@@ -640,6 +640,17 @@ def iconfolder():
             code = actool.main([cat, "--compile", out, *arguments("mixicon", "mac"), "--output-partial-info-plist", os.path.join(tmp, "p.plist")]); got.append((code, err.getvalue().replace(tmp, ""), {n: hashlib.sha256(open(os.path.join(tmp, n), "rb").read()).hexdigest()[:16] for n in ["p.plist", *("out/" + f for f in sorted(os.listdir(out)) if f != "Assets.car")]}))
     return "" if got[0] == got[1] and "out/AppIcon.icns" in got[0][2] else f"at the top {got[0]}, in a folder {got[1]}"
 
+def padnames():
+    """What is wrong with the names of the icon files in the partial Info.plist: actool lists names for the iPad only when there is a file for the iPad, and the names of the other files come first (l-phone, sl-look3-ios)."""
+    import actool
+    got = []; want = [[["60x60"], []], [["60x60", "1024x1024"], ["60x60", "1024x1024", "76x76"]]]
+    for entries, more in (([("a.png", 60, 2, {"idiom": "iphone"}), ("b.png", 1024, 1, {"idiom": "ios-marketing"})], []), ([(f"{n}{pt}.png", pt, s, look(v)) for n, v in (("a", None), ("b", "dark")) for pt, s in ((60, 2), (1024, None))], ["--standalone-icon-behavior", "all"])):
+        with tempfile.TemporaryDirectory(prefix="unified-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            plist = os.path.join(tmp, "p.plist"); actool.main([write(os.path.join(tmp, "in.xcassets"), iconset("AppIcon", entries)), "--compile", tmp, *arguments("mixicon", "ios"), *more, "--output-partial-info-plist", plist])
+            with open(plist, "rb") as f: p = plistlib.load(f)
+        got.append([[n.removeprefix("AppIcon") for n in p[k]["CFBundlePrimaryIcon"].get("CFBundleIconFiles", ())] for k in ("CFBundleIcons", "CFBundleIcons~ipad")])
+    return "" if got == want else f"{got}, not {want}"
+
 def installed():
     """The files that the installed stand-in needs and that STANDIN_FILES of make_developer_dir.py leaves out (selftest_vendor_action.py keeps the list for consumers equal to it). A needed file is a module that a needed file
     imports outside its self-tests, or a data file whose name stands in it."""
@@ -677,7 +688,7 @@ def main(argv):
             except Exception as e: car, other, err = None, None, repr(e)
             bad = ["no digest of Apple's car"] if want is None else [t for t, a, b in (("Assets.car", car, want[0]), ("exit code, Info.plist or stdout", other, want[1])) if a != b]; fails += bool(bad); print(f"{name}: " + ("equal to actool" if not bad else f"FAIL {', '.join(bad)} differs from actool: {car} {other} {err}"))
         lacks = installed() if not argv else []; fails += len(lacks); print("\n".join("installed stand-in: FAIL STANDIN_FILES lacks " + l for l in lacks) or "installed stand-in: every file is on the list")
-        for text, check in (("one name for an image set and a symbol set", namesakes), ("an icon set in a folder", iconfolder)) if not argv else ():
+        for text, check in (("one name for an image set and a symbol set", namesakes), ("an icon set in a folder", iconfolder), ("the names of the icon files", padnames)) if not argv else ():
             bad = ex.submit(check).result(); fails += bool(bad); print(f"{text}: " + (f"FAIL {bad}" if bad else "ok"))
         for (k, strict), f in no.items():
             code, none, err = f.result(); must = k in REFUSED or strict; ok = bool(code) == none == must and (REFUSED.get(k) or NOTED[k])[2] in err; fails += not ok

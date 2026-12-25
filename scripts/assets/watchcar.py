@@ -1498,8 +1498,9 @@ def icon_plist(cat, app_icon):
     if cat.ios: partial["CFBundleIcons~ipad"] = {"CFBundlePrimaryIcon": {"CFBundleIconName": app_icon}}
     if getattr(cat, "icon_files", False) or cat.appearances:  # appearances: Icon Composer, where actool lists the flattened PNGs it writes next to the car
         files = [(float(m[1].partition("x")[0]), m[1], bool(m[2])) for fn in cat.loose or (f"{app_icon}60x60@2x.png", f"{app_icon}76x76@2x~ipad.png") if (m := re.fullmatch(re.escape(app_icon) + r"([\d.]+x[\d.]+)(?:@\dx)?(~ipad)?\.png", fn))]
-        for key, kinds in (("CFBundleIcons", (False,)), ("CFBundleIcons~ipad", (False, True))):  # a set with an image for each size can lack either (mo-u65lcr)
-            if key in partial and (names := [app_icon + n for _, n in sorted({(pt, n) for pt, n, pad in files if pad in kinds})]): partial[key]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = names
+        plain, pad = ([app_icon + n for _, n in sorted({(pt, n) for pt, n, own in files if own == kind})] for kind in (False, True))
+        for key, names in (("CFBundleIcons", plain), ("CFBundleIcons~ipad", pad and plain + [n for n in pad if n not in plain])):  # no names for an iPad without a file of its own (mo-u65lcr: l-phone, sl-look3-ios)
+            if key in partial and names: partial[key]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = names
     for idiom, k in ((IDIOM_PHONE, "CFBundleIcons"), (IDIOM_PAD, "CFBundleIcons~ipad")) if cat.ios and cat.only else ():
         if idiom not in cat.only and not any(r[0][3] == idiom for r in cat.rend):  # a device that is no target of the run and has no image gets no name (mo-u65lcr: zu-one-iphone, zu-one-ipad, zu-ipad-ios, zv-gone3-ios)
             icon = partial[k]["CFBundlePrimaryIcon"]; del icon["CFBundleIconName"]
