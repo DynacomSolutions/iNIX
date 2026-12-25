@@ -141,8 +141,8 @@ def verify_output(text, check_voiceover=False, check_sharesheet=False, required_
     return True, summary
 
 
-def runner_env(runner_app, sim_dev, cfg_path, target_id=None):
-    """Build the SIMCTL_CHILD_* environment variables for XCTRunner.app."""
+def runner_env(runner_app, sim_dev, cfg_path, target_id=None, uiready=None):
+    """Build the SIMCTL_CHILD_* environment variables for XCTRunner.app. UIREADY is the folder that uiready/build.sh made (mo-4zvmmv)."""
     fw = ":".join([
         os.path.join(runner_app, "Frameworks"),
         os.path.join(sim_dev, "Library", "Frameworks"),
@@ -160,6 +160,9 @@ def runner_env(runner_app, sim_dev, cfg_path, target_id=None):
     }
     if target_id:
         child["INIX_TARGET_APP_ID"] = target_id
+    if uiready:
+        child["DYLD_INSERT_LIBRARIES"] = os.path.join(uiready, "uiready.dylib")
+        child["INIX_UIREADY_GAZED"] = os.path.join(uiready, "gazed")
     return {"SIMCTL_CHILD_" + k: v for k, v in child.items()}
 
 
@@ -262,7 +265,10 @@ def run_xcuitest(args):
         return 1
 
     env = dict(base_env)
-    env.update(runner_env(runner_app, sim_dev, cfg_path, target_id=target_id))
+    child = runner_env(runner_app, sim_dev, cfg_path, target_id=target_id, uiready=args.uiready and os.path.abspath(args.uiready))
+    insert = "SIMCTL_CHILD_DYLD_INSERT_LIBRARIES"
+    if insert in child and base_env.get(insert): child[insert] += ":" + base_env[insert]   # the caller's own libraries stay
+    env.update(child)
     env.setdefault("SIM_LAUNCH_HOME", os.path.join(work, "sl"))
     if args.catalogue or target != "ios":
         env["INIX_SIM_CATALOGUE"] = catalogue_for_target(target, override=args.catalogue)
@@ -324,6 +330,9 @@ def self_test():
     assert "/dev/iPhone/Library/PrivateFrameworks" in e["SIMCTL_CHILD_DYLD_FRAMEWORK_PATH"]
     assert e["SIMCTL_CHILD_NSUnbufferedIO"] == "YES"
     assert e["SIMCTL_CHILD_INIX_TARGET_APP_ID"] == "uk.co.dynacom.inix.uiprobe"
+    assert "SIMCTL_CHILD_DYLD_INSERT_LIBRARIES" not in e
+    e = runner_env("/w/LaunchUITests-Runner.app", "/dev/Vision", "/w/cfg.xctestconfiguration", uiready="/kit/uiready")
+    assert (e["SIMCTL_CHILD_DYLD_INSERT_LIBRARIES"], e["SIMCTL_CHILD_INIX_UIREADY_GAZED"]) == ("/kit/uiready/uiready.dylib", "/kit/uiready/gazed")
 
     # 3. sim-launch command builder checks
     c1 = build_simlaunch_cmd("sim-launch", "/w/R.app", "/w/App.app", 300, springboard=False)
@@ -591,6 +600,7 @@ def main(argv=None):
     ap.add_argument("--catalogue", help="override CoreSimulator catalogue JSON path (default: platform catalogue)")
     ap.add_argument("--platform-dev", help="platform Developer directory (default: INIX_SIM_DEVELOPER)")
     ap.add_argument("--xcconfig", help="path to simulator xcconfig binary (default: INIX_XCCONFIG)")
+    ap.add_argument("--uiready", metavar="DIR", help="uiready.dylib and gazed (uiready/build.sh): each event waits until the user of the device looks at the app; visionOS needs it (mo-4zvmmv)")
     ap.add_argument("--target-id", help="override target application bundle identifier")
     ap.add_argument("--springboard", action="store_true", help="boot the platform shell and install the host app through simbridge")
     ap.add_argument("--install-app", action="append", default=[], metavar="APP",

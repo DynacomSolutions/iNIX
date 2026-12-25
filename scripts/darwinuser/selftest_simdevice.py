@@ -7,7 +7,7 @@ import os, plistlib, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARTS = ("simdevice.sh", "simrun.sh", "coresim_catalogue_watchos.json", "coresim_catalogue_xros.json", "fixtures/lshost.c", "fixtures/notifyhost.c", "fixtures/xcconfig.m", "fixtures/simfw.sh",
-         "simbridge", "simfb", "iosurf", "softmtl", "../metal-linux/runtime", "../ci/simroot-layout.sh")
+         "simbridge", "simfb", "iosurf", "softmtl", "uiready", "../metal-linux/runtime", "../ci/simroot-layout.sh")
 CC = """#!/bin/sh
 [ "$1" != --version ] || { echo "stub clang"; exit 0; }
 while [ $# -gt 0 ]; do [ "$1" != -o ] || { mkdir -p "$(dirname "$2")"; printf '#!/bin/sh\\n' > "$2"; chmod +x "$2"; }; shift; done
@@ -47,7 +47,7 @@ def main():
             a, b = os.path.join(HERE, part), os.path.normpath(os.path.join(me, part)); os.makedirs(os.path.dirname(b), exist_ok=True)
             shutil.copytree(a, b) if os.path.isdir(a) else shutil.copy2(a, b)
         write(t + "/cc", CC); write(t + "/mtlhost", HOST); write(me + "/simlaunch.py", TOOL); write(me + "/xcuitest_run.py", TOOL)
-        for part in ("simbridge", "simfb", "iosurf", "softmtl"): write("%s/%s/build.sh" % (me, part), BUILD)     # the real ones need an Apple SDK
+        for part in ("simbridge", "simfb", "iosurf", "softmtl", "uiready"): write("%s/%s/build.sh" % (me, part), BUILD)     # the real ones need an Apple SDK
         for sdk in ("iPhoneSimulator", "WatchSimulator", "XRSimulator"):
             write("%s/sdks/%s.platform/Developer/SDKs/%s.sdk/SDKSettings.json" % (t, sdk, sdk), "{}", 0o644)
         for name, product in (("xros", "xrOS"), ("watchos", "Watch OS")):
@@ -83,7 +83,11 @@ def main():
             check("a run whose executor %s ended fails" % gone, rc == 1 and tool is not None and "executor of %s ended during the run: LLVM ERROR: stub" % daemon in err, err)
         rc, out, err, tool = run("test", "visionos", "--work", "W", INIX_SIM_PLATFORM_DIR=t + "/platform", STUB_END="gpu-1")
         check("a test whose executor ended fails", rc == 1 and tool and tool[:3] == ["xcuitest_run.py", "--target", "visionos"] and "ended during the run" in err, err)
+        ready = tool[tool.index("--uiready") + 1] if tool and "--uiready" in tool else ""
+        check("a visionOS test waits for the window of its app", os.path.basename(ready) == "uiready" and os.path.exists(ready), " ".join(tool or []))
         rc, out, err, tool = run("test", "visionos", "--work", "W"); check("a test without SimulatorHID.framework is refused", rc == 2 and tool is None and "SimulatorHID" in err, err)
+        rc, out, err, tool = run("test", "watchos", "--work", "W", INIX_SIM_RUNTIME=t + "/watchos.simruntime", INIX_SIM_PLATFORM_DIR=t + "/platform")
+        check("a watchOS test has no such wait", rc == 0 and tool and "--uiready" not in tool, err)
         rc, out, err, tool = run("run", "watchos", "A.app", INIX_SIM_RUNTIME=t + "/watchos.simruntime")
         check("the watch needs no executor", rc == 0 and tool and not any("INIX_SOFTMTL" in l for l in tool), err)
         left = [f for f in os.listdir(t) if f.startswith("simdevice.")]; check("no temporary folder stays", not left, " ".join(left))

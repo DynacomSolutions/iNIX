@@ -1,9 +1,9 @@
 #!/bin/bash
 # mo-4zvmmv: the watchOS and visionOS acceptance lane: examples/sim-probe, built on Linux, runs and passes its UI tests in Apple's simulator runtime under dxrun.
 #   watchvision_linux.sh PLATFORM OUT_DIR [EVIDENCE_DIR]      PLATFORM is watchos or visionos
-# 1. Build SimProbe.app and SimProbeUITests.xctest for the platform's simulator.
+# 1. Build SimProbe.app and SimProbeUITests.xctest for the platform's simulator. visionOS: also test uiready.m, which makes a UI test wait for the window of its app.
 # 2. Run: simdevice.sh installs the app, opens it through the shell and keeps the screen. The app must stay alive, and its own colour must be on the screen.
-# 3. Test: simdevice.sh runs both UI tests (launch by bundle identifier; read a label and press a button). Both must pass.
+# 3. Test: simdevice.sh runs both UI tests (launch by bundle identifier; read a label and press a button). Both must pass. visionOS: the test must have waited for the window.
 # Needs INIX_SIM_RUNTIME (the folder that scripts/ci/simrt-inputs.sh pull prints) and the env.sh of the setup action (components swift and dxrun).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
@@ -70,6 +70,15 @@ P
 }
 build > "$EVIDENCE/build.log" 2>&1 || fail "the probe did not build" "$EVIDENCE/build.log"
 echo "watchvision ($platform): built SimProbe.app and SimProbeUITests.xctest in $(($(date +%s) - t0)) s"
+uiready_selftest() {
+  local root; root=$(sh "$REPO/scripts/ci/simroot-layout.sh" "$INIX_SIM_RUNTIME") || return 1
+  INIX_SIM_TARGET=$TRIPLE INIX_SIM_SDK=$SDK bash "$HERE/uiready/build.sh" --selftest "$work/uiready" || return 1
+  SIMROOT=$root SIMHOME=$work/uiready-home sh "$HERE/simrun.sh" 120 "$work/uiready"
+}
+if [ "$platform" = visionos ]; then
+  uiready_selftest > "$EVIDENCE/uiready.log" 2>&1 || fail "uiready did not pass its test" "$EVIDENCE/uiready.log"
+  tail -n 1 "$EVIDENCE/uiready.log"
+fi
 
 # --- 2. run. The shell shows the app some time after it answers the open request, and that time follows the load of the host. So the device runs until the app is
 # on its screen, for at most WATCHVISION_ALIVE seconds (default 900). The app must live until then, and the screenshot of sim-launch must show it too.
@@ -85,4 +94,7 @@ echo "watchvision ($platform): run PASS at $(($(date +%s) - t0)) s"
 bash "$HERE/simdevice.sh" test "$platform" --host-app "$work/b/SimProbe.app" --xctest "$work/b/SimProbeUITests.xctest" --work "$work/t" \
   --require-test testLaunchByBundleId --require-test testButtonCounts > "$EVIDENCE/test.log" 2>&1 || fail "the UI tests failed" "$EVIDENCE/test.log"
 grep -E "^Test Case .*(passed|failed)|Executed [0-9]+ test" "$EVIDENCE/test.log"
+if [ "$platform" = visionos ]; then
+  grep -oE "uiready: the window of process [0-9]+ is in front after [0-9.]+ s" "$EVIDENCE/test.log" || fail "the UI tests did not wait for the window of the app" "$EVIDENCE/test.log"
+fi
 echo "watchvision ($platform): test PASS, all in $(($(date +%s) - t0)) s"

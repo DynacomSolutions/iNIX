@@ -533,6 +533,7 @@ NARROW_RULES = (
     (
         (
             "scripts/darwinuser/simdevice.sh",
+            "scripts/darwinuser/uiready/**",
             "scripts/darwinuser/watchvision*",
             "scripts/darwinuser/coresim_catalogue_watchos.json",
             "scripts/darwinuser/coresim_catalogue_xros.json",
@@ -596,6 +597,7 @@ WATCHVISION_PATHS = [
     "scripts/darwinuser/simfb/**",
     "scripts/darwinuser/simlaunch.py",
     "scripts/darwinuser/softmtl/**",
+    "scripts/darwinuser/uiready/**",
     "scripts/darwinuser/watchvision*",
     "scripts/darwinuser/xcuitest_run.py",
     "scripts/metal-linux/**",
@@ -1194,7 +1196,7 @@ def self_test(workflow):
     if xcui_unlisted:
         bad.append(("xcuitest787_unlisted", xcui_unlisted))
 
-    for wv_file in ("scripts/darwinuser/simdevice.sh", "scripts/darwinuser/watchvision_linux.sh", "scripts/darwinuser/coresim_catalogue_xros.json", "examples/sim-probe/SimProbe.swift"):
+    for wv_file in ("scripts/darwinuser/simdevice.sh", "scripts/darwinuser/uiready/uiready.m", "scripts/darwinuser/watchvision_linux.sh", "scripts/darwinuser/coresim_catalogue_xros.json", "examples/sim-probe/SimProbe.swift"):
         p_wv = plan_for([wv_file], paths)
         if {k for k, v in p_wv.items() if v} != {"setup", "dxinputs_toolchain", "dxinputs_qemu", "dxroot", "simrt", "watchvision"}:
             bad.append((f"watchvision_only_{wv_file}", p_wv))

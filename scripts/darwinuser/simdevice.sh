@@ -54,6 +54,7 @@ build_kit() { # OUT
   sh "$HERE/simfb/build.sh" "$t/SimFramebuffer.framework/SimFramebuffer" & pids+=($!)
   sh "$HERE/iosurf/build.sh" "$t/iosurface.dylib" & pids+=($!)
   sh "$HERE/softmtl/build.sh" --sim "$t/softmtl.dylib" & pids+=($!)
+  if [ "$platform" = visionos ]; then bash "$HERE/uiready/build.sh" "$t/uiready" & pids+=($!); fi   # UI tests wait for the window of the app
   for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
   [ "$rc" -eq 0 ] || { rm -rf "$t"; return 1; }
   printf '#!/bin/sh\nexec sh "%s/simrun.sh" "$@"\n' "$HERE" > "$t/sim-run"; chmod +x "$t/sim-run"
@@ -61,7 +62,7 @@ build_kit() { # OUT
 }
 kit_root=${INIX_SIM_KIT:-${INIX_HOME:+$INIX_HOME/simkit}}; kit_root=${kit_root:-${XDG_CACHE_HOME:-$HOME/.cache}/inix/simkit}
 key=$({ echo "$HERE $TARGET"; "$INIX_CLANG" --version; cat "$SDK/SDKSettings.json"; cd "$HERE"
-  find simdevice.sh simrun.sh fixtures/lshost.c fixtures/notifyhost.c fixtures/xcconfig.m fixtures/simfw.sh simbridge simfb iosurf softmtl ../metal-linux/runtime -type f | LC_ALL=C sort | xargs cat; } | sha256sum | cut -c1-16)
+  find simdevice.sh simrun.sh fixtures/lshost.c fixtures/notifyhost.c fixtures/xcconfig.m fixtures/simfw.sh simbridge simfb iosurf softmtl uiready ../metal-linux/runtime -type f | LC_ALL=C sort | xargs cat; } | sha256sum | cut -c1-16)
 kit=$kit_root/$platform-$key
 if [ ! -d "$kit" ]; then
   mkdir -p "$kit_root"
@@ -142,6 +143,7 @@ if [ "$cmd" = run ]; then
 fi
 [ -e "${INIX_SIM_PLATFORM_DIR:-}/Library/Frameworks/SimulatorHID.framework/SimulatorHID" ] || die "no SimulatorHID.framework for $platform (Platform/ beside RuntimeRoot/, or INIX_SIM_PLATFORM_DIR): a UI test's touches would not reach the app"
 dev=(); [ ! -d "$rt/Developer" ] || dev=(--platform-dev "$rt/Developer")
+[ "$platform" != visionos ] || dev+=(--uiready "$kit/uiready")
 python3 -I "$HERE/xcuitest_run.py" --target "$platform" --simroot "$SIMROOT" --xcconfig "$kit/xcconfig" --timeout 1800 "${dev[@]}" "$@" || rc=$?
 if executor_ended && [ "$rc" -eq 0 ]; then rc=1; fi
 exit "$rc"

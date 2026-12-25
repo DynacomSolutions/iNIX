@@ -47,7 +47,7 @@ Each has a fixture that fails on the old build and passes on the new one.
 | A full free-range cache made `vm_allocate` fail | dyld stopped `backboardd` at random | `sys814.c vm-anywhere` |
 | `mach_vm_read` had no answer | The virtual touchscreen had no usage page, so every touch was dropped | `sys814.c vm-read` |
 | A `vm_remap` without copy inside one process made a copy | SwiftUI's AttributeGraph grows its table this way and lost a value it had just set. visionOS's home app aborted at random, and with it the tap or the next launch of a UI test | `sys814.c vm-remap` |
-| `backboardd` allows a virtual touchscreen 32 ms for the answer to each question, which an emulated process under load does not always keep | One late answer made it a device of no kind, and `backboardd` ignored the tap of a UI test. The setting `DXRUN_RPC_MIN_MS` makes the limit longer | `sys814.c rpc-limit` |
+| `backboardd` allows a virtual touchscreen 32 ms for the answer to each question, which an emulated process under load does not always keep | One late answer makes it a device of no kind, and `backboardd` ignores its touches. The setting `DXRUN_RPC_MIN_MS` makes the limit longer | `sys814.c rpc-limit` |
 | Shared `__ulock` waits stayed in one process | A Metal event could not wake another process | `sys814.c ulock-shared` |
 | Every requested workqueue thread started at once | The clock face had over 180 threads on one lock, and app launches took over 60 s | `sys814.c coop-pool` |
 | The user-mode counter ran at 62.5 MHz | Swift assumes Apple's 24 MHz, so `Task.sleep` returned at once and the daemons spun | `sys814.c timebase` |
@@ -95,3 +95,12 @@ SurfBoard keeps its layout locked until RealityKit has drawn its first frames, a
 
 The app's window follows its launch after some time: SurfBoard places the scene, the app joins the shared scene of the render server, and Lavapipe compiles the pipelines of the first frames.
 On four busy cores this took about five minutes. The lane therefore looks at the screen every 10 s and ends the run when the app's colour is there.
+
+A UI test needs that window too. XCTest sends an event when the main thread of the app is idle, and `backboardd` gives a touch to what it has drawn at that place. On a Mac the window is there by then. Here a frame takes
+one to three seconds, and a tap could come before the window. It then went to the shell's hand menu behind it. In a traced run the tap came 3.9 s too early.
+So `simdevice.sh test visionos` puts a library of our own into the test runner (`uiready/uiready.m`). For an app that the test started, it makes XCTest's wait before an event also wait until the user of the device looks at
+that app. In a simulator the user looks straight ahead, where the window opens. `backboardd` says who is in front (`gazedApplicationPIDWithError:`) only to a program with an entitlement, so the small program `gazed` asks it,
+once for each frame, and reports each change to the library. A window that is already in front costs no time.
+A new app has 10 minutes for its window (`INIX_UIREADY_LIMIT`), and a covered window has a fifth of that, because the test may have to close an alert first. After that the test goes on without this wait.
+The wait is only for apps that the test started: before each event XCTest also waits for the shell itself, and the shell is never the app in front. `uiready/selftest.m` tests both programs without a device, and the lane runs
+it first.
