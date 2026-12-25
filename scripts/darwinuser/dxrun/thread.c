@@ -374,35 +374,81 @@ static void wq_run(struct dx_thread *t, u32 upcall, u8 *events, int nev)
     dx_jump(dx_wqthread, top, self, t->port, t->wq_stack + guard, klist, upcall, (u64)nev);
 }
 
-static u32 prio_flags(u32 pp)
+#define PP_COOPERATIVE 0x08000000u /* the cooperative pool (Swift concurrency) */
+static u32 prio_qos(u32 pp)
 {
-    /* pthread_priority_t -> upcall priority: QoS class bits 8..21 hold a one-hot QoS; convert to thread_qos */
+    /* pthread_priority_t -> thread_qos: QoS class bits 8..21 hold a one-hot QoS */
     u32 qosbits = (pp >> 8) & 0x3fff;
     u32 qos = 0;
     while (qosbits) { qos++; qosbits >>= 1; }
-    if (!qos) qos = 4; /* THREAD_QOS_LEGACY */
-    u32 f = 0x00004000 | (qos & 0xfff);
+    return qos ? qos : 4; /* THREAD_QOS_LEGACY */
+}
+
+static u32 prio_flags(u32 pp)
+{
+    u32 f = 0x00004000 | prio_qos(pp);
     if (pp & 0x80000000u) f |= 0x00010000; /* overcommit */
-    if (pp & 0x08000000u) f |= 0x01000000; /* the cooperative pool (Swift concurrency) */
+    if (pp & PP_COOPERATIVE) f |= 0x01000000;
     return f;
 }
 
 static void wq_new_thread(void);
 
-static int wq_has_pending_locked(void)
+/* mo-4zvmmv: the threads that serve the cooperative pool now, by thread_qos. libdispatch asks for one more thread per job put on a cooperative
+ * queue and leaves the limit to the kernel. XNU (pthread_workqueue.c, workq_cooperative_allowance) admits a request while the threads at its QoS and
+ * above are fewer than the CPUs, and always one for a QoS that has none. Without the limit a process with many Swift tasks got hundreds of
+ * running threads: 186 in watchOS's clock face, 155 of them asleep on one malloc lock, and it took all CPUs for minutes. The pool has room for two
+ * at least: no device these programs were written for has one CPU, and DXRUN_NCPU=1 only makes a job small. */
+static int wq_coop[16];
+
+static int wq_admits_locked(u32 pp)
 {
-    if (wq_pending_mgr > 0 && !wq_mgr) return 1;
-    for (int i = 0; i < 32; i++) if (wq_pending[i].n > 0) return 1;
-    return 0;
+    if (!(pp & PP_COOPERATIVE)) return 1;
+    u32 qos = prio_qos(pp); int n = 0;
+    if (!wq_coop[qos]) return 1;
+    for (u32 q = qos; q < 16; q++) n += wq_coop[q];
+    return n < (dx.ncpu > 2 ? dx.ncpu : 2);
+}
+
+/* the request to serve next, or -1: the first one, and of those for the cooperative pool the one with the highest QoS */
+static int wq_next_locked(void)
+{
+    int best = -1;
+    for (int i = 0; i < 32; i++) {
+        if (wq_pending[i].n <= 0 || !wq_admits_locked(wq_pending[i].pp)) continue;
+        if (best < 0 || (wq_pending[i].pp & wq_pending[best].pp & PP_COOPERATIVE && prio_qos(wq_pending[i].pp) > prio_qos(wq_pending[best].pp))) best = i;
+    }
+    return best;
+}
+
+static int wq_has_pending_locked(void) { return (wq_pending_mgr > 0 && !wq_mgr) || wq_next_locked() >= 0; }
+
+/* a thread has its work: what to do for the rest (wq_more after the unlock). A thread that left the cooperative pool (LEFT) made room there, and no
+ * request will come for what already waits, so it also wakes a parked thread. */
+enum { WQ_NOTHING, WQ_START, WQ_WAKE };
+static int wq_more_locked(int left)
+{
+    if (!wq_has_pending_locked()) return WQ_NOTHING;
+    if (wq_idle > 0) { if (!left) return WQ_NOTHING; wq_seq++; return WQ_WAKE; }
+    if (wq_starting || wq_total >= 512) return WQ_NOTHING;
+    wq_starting++;
+    return WQ_START;
+}
+static void wq_more(int what)
+{
+    if (what == WQ_START) wq_new_thread();
+    else if (what == WQ_WAKE) dx_futex_wake(&wq_seq, 1);
 }
 
 /* park until there is work; returns the upcall flags for the next run */
 static u32 wq_wait_work(struct dx_thread *t, u8 *events, int *nev, int first)
 {
+    int left = 0;
     for (;;) {
         dx_lock(&wqlock);
         if (first) { if (wq_starting > 0) wq_starting--; first = 0; }
         if (wq_mgr == t) { wq_mgr = NULL; __atomic_store_n(&dx_wq_mgr_busy, 0, __ATOMIC_SEQ_CST); } /* the manager parks: it is free again */
+        if (t->wq_coop) { wq_coop[t->wq_coop]--; t->wq_coop = 0; left = 1; }
         u64 kqid; u32 pp;
         /* Mach messages of the events land in the 32 KB below the event list, as XNU's WQ_KEVENT_DATA_SIZE (see wq_run) */
         u64 guard; wq_alloc_size(&guard);
@@ -412,27 +458,26 @@ static u32 wq_wait_work(struct dx_thread *t, u8 *events, int *nev, int first)
             int mgr = !kqid && (pp & 0x02000000u);
             /* this thread is now the one event manager; a pending manager request is served by it too (XNU binds the one request) */
             if (mgr) { wq_mgr = t; wq_pending_mgr = 0; __atomic_store_n(&dx_wq_mgr_busy, 1, __ATOMIC_SEQ_CST); }
-            int spawn_more = wq_idle == 0 && wq_starting == 0 && wq_total < 512 && wq_has_pending_locked();
-            if (spawn_more) wq_starting++;
+            int more = wq_more_locked(left);
             *nev = n; t->wl_kqid = kqid; dx_unlock(&wqlock);
-            if (spawn_more) wq_new_thread();
+            wq_more(more);
             if (mgr) return 0x00040000 | 0x00100000 | 0x00080000 | 0x00004000 | 4; /* the event manager (10.INIX-692) */
             return kqid ? 0x00040000 | 0x00080000 | 0x00400000 | prio_flags(pp) : 0x00040000 | 0x00080000 | 0x00004000 | 4;
         }
         if (wq_pending_mgr > 0 && !wq_mgr) {
             wq_pending_mgr = 0; wq_mgr = t; __atomic_store_n(&dx_wq_mgr_busy, 1, __ATOMIC_SEQ_CST);
-            int spawn_more = wq_idle == 0 && wq_starting == 0 && wq_total < 512 && wq_has_pending_locked();
-            if (spawn_more) wq_starting++;
+            int more = wq_more_locked(left);
             dx_unlock(&wqlock);
-            if (spawn_more) wq_new_thread();
+            wq_more(more);
             *nev = 0; return 0x00040000 | 0x00100000 | 0x00080000 | 0x00004000 | 4;
         }
-        for (int i = 0; i < 32; i++) if (wq_pending[i].n > 0) {
+        int i = wq_next_locked();
+        if (i >= 0) {
             wq_pending[i].n--; u32 p = wq_pending[i].pp;
-            int spawn_more = wq_idle == 0 && wq_starting == 0 && wq_total < 512 && wq_has_pending_locked();
-            if (spawn_more) wq_starting++;
+            if (p & PP_COOPERATIVE) { t->wq_coop = (int)prio_qos(p); wq_coop[t->wq_coop]++; }
+            int more = wq_more_locked(left);
             dx_unlock(&wqlock);
-            if (spawn_more) wq_new_thread();
+            wq_more(more);
             *nev = 0; return 0x00040000 | prio_flags(p);
         }
         int seq = wq_seq;
@@ -518,7 +563,7 @@ long dx_workq_kernreturn(u64 *a, u64 *ret, struct dx_regs *r)
     case 0x200: return 0;                 /* SHOULD_NARROW: no */
     case 0x400: return 0;                 /* SETUP_DISPATCH */
     case 0x20: case 0x30: {               /* QUEUE_REQTHREADS(n, priority) */
-        int n = (int)a[2]; u32 pp = (u32)a[3];
+        int n = (int)a[2], room; u32 pp = (u32)a[3];
         dx_lock(&wqlock);
         if (pp & 0x02000000) { if (n > 0) wq_pending_mgr = 1; } /* coalesced: one manager request, as XNU's */
         else {
@@ -527,7 +572,9 @@ long dx_workq_kernreturn(u64 *a, u64 *ret, struct dx_regs *r)
             if (i == 32) { i = f < 0 ? 0 : f; wq_pending[i].pp = pp; if (f >= 0) wq_pending[i].n = 0; }
             wq_pending[i].n += n;
         }
+        room = wq_admits_locked(pp);
         dx_unlock(&wqlock);
+        if (!room) return 0;   /* a thread that leaves the cooperative pool takes it */
         for (int i = 0; i < (n > 4 ? 4 : n); i++) dx_wq_kick();
         if (n <= 0) dx_wq_kick();
         return 0;

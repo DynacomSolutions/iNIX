@@ -11,9 +11,12 @@
 #include <sys/attr.h>
 #include <sys/fsgetpath.h>
 #include <sys/resource.h>
+#include <sys/sysctl.h>
+#include <dispatch/dispatch.h>
 #include <pthread.h>
 #include <semaphore.h>
 #include <signal.h>
+#include <stdatomic.h>
 #include <stdlib.h>
 #include <sys/wait.h>
 #include <mach/mach.h>
@@ -303,6 +306,48 @@ static int ulock_shared(void)
     return 0;
 }
 
+/* mo-4zvmmv: the cooperative pool (Swift concurrency's threads). libdispatch asks the kernel for one more thread per job and XNU admits only as many as
+ * there are CPUs, and one for a QoS that has none (workq_cooperative_allowance). dxrun started a thread for each job. */
+#define COOPERATIVE 0x4ul /* DISPATCH_QUEUE_COOPERATIVE of libdispatch's queue_private.h, as Swift's runtime passes it */
+static _Atomic int co_now, co_max, co_done;
+static dispatch_semaphore_t co_sem;
+static void co_job(void *us)
+{
+    int n = ++co_now, m = co_max;
+    while (n > m && !atomic_compare_exchange_weak(&co_max, &m, n)) ;
+    if (us) usleep((useconds_t)(uintptr_t)us);
+    co_now--; co_done++;
+}
+static void co_wait(void *ok) { if (!dispatch_semaphore_wait(co_sem, dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC))) ++*(_Atomic int *)ok; }
+static void co_signal(void *n) { for (int i = 0; i < (int)(uintptr_t)n; i++) dispatch_semaphore_signal(co_sem); }
+static int coop_pool(void)
+{
+    int cpus = 0, bad = 0; size_t l = sizeof cpus; sysctlbyname("hw.ncpu", &cpus, &l, NULL, 0);
+    int room = cpus > 2 ? cpus : 2;
+    dispatch_queue_t hi = dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, COOPERATIVE), lo = dispatch_get_global_queue(QOS_CLASS_UTILITY, COOPERATIVE);
+    if (!hi || !lo) { printf("sys814: coop-pool FAIL no cooperative queue\n"); return 1; }
+    dispatch_group_t g = dispatch_group_create();
+    /* many jobs that sleep: no more threads than CPUs, and every job runs */
+    for (int i = 0; i < 48; i++) dispatch_group_async_f(g, hi, (void *)20000ul, co_job);
+    if (dispatch_group_wait(g, dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC))) { printf("sys814: coop-pool FAIL %d of 48 jobs ended\n", co_done); return 1; }
+    printf("sys814: coop-pool %d CPUs, at most %d jobs at once\n", cpus, co_max);
+    if (co_max > room) { printf("sys814: coop-pool FAIL %d jobs at once\n", co_max); bad = 1; }
+    if (co_max < room) { printf("sys814: coop-pool FAIL the pool never had %d threads\n", room); bad = 1; }
+    /* a full pool still serves a lower QoS that has no thread: these jobs wait for that one */
+    static _Atomic int woke; co_sem = dispatch_semaphore_create(0);
+    for (int i = 0; i < room; i++) dispatch_group_async_f(g, hi, &woke, co_wait);
+    usleep(200000);
+    dispatch_group_async_f(g, lo, (void *)(uintptr_t)room, co_signal);
+    if (dispatch_group_wait(g, dispatch_time(DISPATCH_TIME_NOW, 25 * NSEC_PER_SEC)) || woke != room) { printf("sys814: coop-pool FAIL the lower QoS got no thread (%d of %d)\n", woke, room); return 1; }
+    /* no wake is lost when jobs come and go at once */
+    for (int k = 0; k < 300; k++) {
+        co_done = 0;
+        for (int i = 0; i < 8; i++) dispatch_group_async_f(g, i & 1 ? hi : lo, NULL, co_job);
+        if (dispatch_group_wait(g, dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC)) || co_done != 8) { printf("sys814: coop-pool FAIL round %d: %d of 8 jobs in 4 s\n", k, co_done); return 1; }
+    }
+    return bad;
+}
+
 int main(int argc, char **argv)
 {
     const char *m = argc > 1 ? argv[1] : "";
@@ -318,6 +363,7 @@ int main(int argc, char **argv)
     else if (!strcmp(m, "vm-anywhere")) bad = vm_anywhere();
     else if (!strcmp(m, "vm-read")) bad = vm_read_copy();
     else if (!strcmp(m, "ulock-shared")) bad = ulock_shared();
+    else if (!strcmp(m, "coop-pool")) bad = coop_pool();
     else { printf("sys814: FAIL unknown mode '%s'\n", m); return 2; }
     if (!bad) printf("sys814: %s ok\n", m);
     return bad;

@@ -413,6 +413,7 @@ struct dx_thread {
     int is_wq;
     u64 wq_stack;      /* stack region base for wq threads */
     int wq_prio;
+    int wq_coop;       /* the thread_qos of the cooperative pool's request this wq thread serves, or 0 (thread.c, wqlock) */
     int kevent_flags;
     u64 wl_kqid;       /* the workloop this wq thread serves */
     u64 sigmask;
