@@ -3,6 +3,7 @@
 #import <IOSurface/IOSurfaceRef.h>
 #import <Metal/Metal.h>
 #include <dlfcn.h>
+#include <math.h>
 #include <mach/mach.h>
 #include <malloc/malloc.h>
 #include <spawn.h>
@@ -579,9 +580,66 @@ static void check_arguments(void) {
     puts("PASS argument buffer from descriptors");
 }
 
+/* mo-4zvmmv: a texel of a mipmap is the mean of the area that it covers, in linear light for sRGB, and level 0 keeps its contents */
+static void make_mipmaps(id<MTLCommandQueue> queue, id<MTLTexture> texture) {
+    id<MTLCommandBuffer> buffer = [queue commandBuffer];
+    id<MTLBlitCommandEncoder> blit = [buffer blitCommandEncoder];
+    [blit generateMipmapsForTexture:texture];
+    [blit endEncoding];
+    [buffer commit];
+    [buffer waitUntilCompleted];
+    CHECK(buffer.status == MTLCommandBufferStatusCompleted);
+}
+static void check_mipmaps(void) {
+    id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+    id<MTLCommandQueue> queue = [device newCommandQueue];
+    /* 5 x 2 texels, 0 1 2 3 4 and 10 11 12 13 14: 2 x 1 texels of 2.5 x 2 (0 1 and half of 2, 5.8; half of 2, 3 and 4, 8.2), then their mean */
+    MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRG32Float width:5 height:2 mipmapped:YES];
+    d.textureType = MTLTextureType2DArray;
+    d.arrayLength = 2;
+    d.storageMode = MTLStorageModeShared;
+    id<MTLTexture> t = [device newTextureWithDescriptor:d];
+    CHECK(t && t.mipmapLevelCount == 3);
+    float texels[2][5][2], level[2][2], top[2], kept[2][5][2];
+    for (int slice = 0; slice < 2; slice++) {
+        for (int y = 0; y < 2; y++) for (int x = 0; x < 5; x++) { texels[y][x][0] = x + 10 * y; texels[y][x][1] = 100 * slice; }
+        [t replaceRegion:MTLRegionMake2D(0, 0, 5, 2) mipmapLevel:0 slice:slice withBytes:texels bytesPerRow:sizeof texels[0] bytesPerImage:0];
+    }
+    make_mipmaps(queue, t);
+    for (int slice = 0; slice < 2; slice++) {
+        [t getBytes:level bytesPerRow:sizeof level bytesPerImage:0 fromRegion:MTLRegionMake2D(0, 0, 2, 1) mipmapLevel:1 slice:slice];
+        [t getBytes:top bytesPerRow:sizeof top bytesPerImage:0 fromRegion:MTLRegionMake2D(0, 0, 1, 1) mipmapLevel:2 slice:slice];
+        CHECK(fabsf(level[0][0] - 5.8f) < 1e-4f && fabsf(level[1][0] - 8.2f) < 1e-4f && fabsf(top[0] - 7) < 1e-4f);
+        CHECK(fabsf(level[0][1] - 100 * slice) < 1e-3f && fabsf(level[1][1] - 100 * slice) < 1e-3f && fabsf(top[1] - 100 * slice) < 1e-3f);
+    }
+    [t getBytes:kept bytesPerRow:sizeof kept[0] bytesPerImage:0 fromRegion:MTLRegionMake2D(0, 0, 5, 2) mipmapLevel:0 slice:1];
+    CHECK(!memcmp(kept, texels, sizeof kept));
+    /* black and white in sRGB: half the light is 188, half the alpha is 128 */
+    static const struct { MTLPixelFormat format; uint8_t two[2][8], one[8]; NSUInteger size; } pairs[] = {
+        {MTLPixelFormatBGRA8Unorm_sRGB, {{0, 0, 0, 0}, {255, 255, 255, 255}}, {188, 188, 188, 128}, 4},
+        {MTLPixelFormatRGBA8Unorm, {{0, 10, 20, 0}, {200, 30, 20, 100}}, {100, 20, 20, 50}, 4},
+        {MTLPixelFormatRGBA16Float, {{0, 0x3c, 0, 0xc0, 0, 0, 0, 0x3c}, {0, 0x42, 0, 0x40, 0, 0x38, 0, 0x3c}}, {0, 0x40, 0, 0, 0, 0x34, 0, 0x3c}, 8}, /* 1 and 3, -2 and 2, 0 and 0.5, 1 */
+        {MTLPixelFormatRG11B10Float, {{0xc0, 0x03, 0x1e, 0x78}, {0x20, 0x04, 0x1e, 0x78}}, {0x00, 0x04, 0x1e, 0x78}, 4}, /* 1 and 3, then 1 1 */
+    };
+    for (size_t i = 0; i < sizeof pairs / sizeof *pairs; i++) {
+        d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:pairs[i].format width:2 height:1 mipmapped:YES];
+        d.storageMode = MTLStorageModeShared;
+        t = [device newTextureWithDescriptor:d];
+        CHECK(t && t.mipmapLevelCount == 2);
+        uint8_t two[16], one[8] = {0};
+        for (int k = 0; k < 2; k++) memcpy(two + k * pairs[i].size, pairs[i].two[k], pairs[i].size);
+        [t replaceRegion:MTLRegionMake2D(0, 0, 2, 1) mipmapLevel:0 withBytes:two bytesPerRow:2 * pairs[i].size];
+        make_mipmaps(queue, t);
+        [t getBytes:one bytesPerRow:pairs[i].size fromRegion:MTLRegionMake2D(0, 0, 1, 1) mipmapLevel:1];
+        if (memcmp(one, pairs[i].one, pairs[i].size)) fprintf(stderr, "format %lu: %02x %02x %02x %02x %02x %02x %02x %02x\n", (unsigned long)pairs[i].format, one[0], one[1], one[2], one[3], one[4], one[5], one[6], one[7]);
+        CHECK(!memcmp(one, pairs[i].one, pairs[i].size));
+    }
+    puts("PASS mipmaps");
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc == 3 && !strcmp(argv[1], "--passes")) { check_passes(argv[2]); check_memory(argv[2]); check_arguments(); }
+        if (argc == 3 && !strcmp(argv[1], "--passes")) { check_passes(argv[2]); check_memory(argv[2]); check_arguments(); check_mipmaps(); }
         else if (argc > 1) child();
         else parent(argv[0]);
     }

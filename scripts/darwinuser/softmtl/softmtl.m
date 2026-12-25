@@ -27,6 +27,7 @@
 #include <string.h>
 #include <stdatomic.h>
 #include <dlfcn.h>
+#include <math.h>
 #include <pthread.h>
 #include <mach/mach.h>
 #include <os/os_sync_wait_on_address.h>
@@ -1744,6 +1745,120 @@ static BOOL blit_write(id<MTLTexture> dst, MTLRegion region, NSUInteger level, N
     return YES;
 }
 
+/* mo-4zvmmv: mipmaps. Metal makes them for the colour formats that can be filtered, and leaves the filter open. Here a texel is the mean of the area that it covers in the level
+ * above, so each level keeps the mean of level 0, at odd sizes too. sRGB components are averaged in linear light, as a GPU filters them. */
+enum mip_kind { MIP_NONE, MIP_UNORM8, MIP_SRGB8, MIP_SNORM8, MIP_UNORM16, MIP_SNORM16, MIP_HALF, MIP_FLOAT, MIP_UNORM10A2, MIP_FLOAT11 };
+static enum mip_kind mip_format(MTLPixelFormat f, int *components)
+{
+    *components = 1;
+    switch (f) {
+    case MTLPixelFormatA8Unorm: case MTLPixelFormatR8Unorm: return MIP_UNORM8;
+    case MTLPixelFormatR8Unorm_sRGB: return MIP_SRGB8;
+    case MTLPixelFormatR8Snorm: return MIP_SNORM8;
+    case MTLPixelFormatR16Unorm: return MIP_UNORM16;
+    case MTLPixelFormatR16Snorm: return MIP_SNORM16;
+    case MTLPixelFormatR16Float: return MIP_HALF;
+    case MTLPixelFormatR32Float: return MIP_FLOAT;
+    default: break;
+    }
+    *components = 2;
+    switch (f) {
+    case MTLPixelFormatRG8Unorm: return MIP_UNORM8;
+    case MTLPixelFormatRG8Unorm_sRGB: return MIP_SRGB8;
+    case MTLPixelFormatRG8Snorm: return MIP_SNORM8;
+    case MTLPixelFormatRG16Unorm: return MIP_UNORM16;
+    case MTLPixelFormatRG16Snorm: return MIP_SNORM16;
+    case MTLPixelFormatRG16Float: return MIP_HALF;
+    case MTLPixelFormatRG32Float: return MIP_FLOAT;
+    default: break;
+    }
+    *components = 4;
+    switch (f) {
+    case MTLPixelFormatRGBA8Unorm: case MTLPixelFormatBGRA8Unorm: return MIP_UNORM8;
+    case MTLPixelFormatRGBA8Unorm_sRGB: case MTLPixelFormatBGRA8Unorm_sRGB: return MIP_SRGB8;
+    case MTLPixelFormatRGBA8Snorm: return MIP_SNORM8;
+    case MTLPixelFormatRGBA16Unorm: return MIP_UNORM16;
+    case MTLPixelFormatRGBA16Snorm: return MIP_SNORM16;
+    case MTLPixelFormatRGBA16Float: return MIP_HALF;
+    case MTLPixelFormatRGBA32Float: return MIP_FLOAT;
+    case MTLPixelFormatRGB10A2Unorm: case MTLPixelFormatBGR10A2Unorm: return MIP_UNORM10A2;
+    case MTLPixelFormatRG11B10Float: *components = 3; return MIP_FLOAT11;
+    default: return MIP_NONE;
+    }
+}
+/* the unsigned floats of RG11B10Float: a half without its sign and with M mantissa bits */
+static float small_float(uint32_t v, int m) { uint16_t h = (uint16_t)(v << (10 - m)); __fp16 f; memcpy(&f, &h, 2); return f; }
+static uint32_t to_small_float(float v, int m)
+{
+    __fp16 f = v > 0 ? (__fp16)v : 0; uint16_t h; memcpy(&h, &f, 2);
+    uint32_t r = ((uint32_t)h + (1u << (9 - m))) >> (10 - m), infinity = 31u << m;
+    return isnan(v) ? infinity | 1 : r > infinity ? infinity : r;
+}
+static void mip_read(const uint8_t *s, enum mip_kind kind, int n, float *v)
+{
+    uint32_t w;
+    if (kind == MIP_UNORM10A2) { memcpy(&w, s, 4); for (int i = 0; i < 3; i++) v[i] = (w >> 10 * i & 1023) / 1023.0f; v[3] = (w >> 30) / 3.0f; return; }
+    if (kind == MIP_FLOAT11) { memcpy(&w, s, 4); v[0] = small_float(w & 2047, 6); v[1] = small_float(w >> 11 & 2047, 6); v[2] = small_float(w >> 22, 5); return; }
+    for (int i = 0; i < n; i++)
+        switch (kind) {
+        case MIP_SRGB8: if (i < 3) { float c = s[i] / 255.0f; v[i] = c <= 0.04045f ? c / 12.92f : powf((c + 0.055f) / 1.055f, 2.4f); break; } /* alpha is linear */ __attribute__((fallthrough));
+        case MIP_UNORM8: v[i] = s[i] / 255.0f; break;
+        case MIP_SNORM8: v[i] = fmaxf((int8_t)s[i] / 127.0f, -1); break;
+        case MIP_UNORM16: { uint16_t c; memcpy(&c, s + 2 * i, 2); v[i] = c / 65535.0f; break; }
+        case MIP_SNORM16: { int16_t c; memcpy(&c, s + 2 * i, 2); v[i] = fmaxf(c / 32767.0f, -1); break; }
+        case MIP_HALF: { __fp16 c; memcpy(&c, s + 2 * i, 2); v[i] = c; break; }
+        default: memcpy(v + i, s + 4 * i, 4); break;
+        }
+}
+static void mip_write(uint8_t *d, enum mip_kind kind, int n, const float *v)
+{
+    if (kind == MIP_UNORM10A2) { uint32_t w = (uint32_t)lrintf(v[3] * 3) << 30; for (int i = 0; i < 3; i++) w |= (uint32_t)lrintf(v[i] * 1023) << 10 * i; memcpy(d, &w, 4); return; }
+    if (kind == MIP_FLOAT11) { uint32_t w = to_small_float(v[0], 6) | to_small_float(v[1], 6) << 11 | to_small_float(v[2], 5) << 22; memcpy(d, &w, 4); return; }
+    for (int i = 0; i < n; i++)
+        switch (kind) {
+        case MIP_SRGB8: if (i < 3) { float c = v[i]; d[i] = (uint8_t)lrintf(255 * (c <= 0.0031308f ? c * 12.92f : 1.055f * powf(c, 1 / 2.4f) - 0.055f)); break; } __attribute__((fallthrough));
+        case MIP_UNORM8: d[i] = (uint8_t)lrintf(v[i] * 255); break;
+        case MIP_SNORM8: d[i] = (uint8_t)(int8_t)lrintf(v[i] * 127); break;
+        case MIP_UNORM16: { uint16_t c = (uint16_t)lrintf(v[i] * 65535); memcpy(d + 2 * i, &c, 2); break; }
+        case MIP_SNORM16: { int16_t c = (int16_t)lrintf(v[i] * 32767); memcpy(d + 2 * i, &c, 2); break; }
+        case MIP_HALF: { __fp16 c = (__fp16)v[i]; memcpy(d + 2 * i, &c, 2); break; }
+        default: memcpy(d + 4 * i, v + i, 4); break;
+        }
+}
+/* the texels FIRST to LAST of FROM that texel I of TO covers on one axis, and how much of texel K it covers, in parts of FROM */
+static void mip_span(NSUInteger i, NSUInteger from, NSUInteger to, NSUInteger *first, NSUInteger *last) { *first = i * from / to; *last = ((i + 1) * from - 1) / to; }
+static float mip_part(NSUInteger i, NSUInteger k, NSUInteger from, NSUInteger to)
+{
+    NSUInteger start = MAX(k * to, i * from), end = MIN((k + 1) * to, (i + 1) * from);
+    return (float)(end - start) / from;
+}
+/* LEVEL of SLICE from the level above it */
+static BOOL mip_level(id<MTLTexture> t, NSUInteger slice, NSUInteger level)
+{
+    int n; enum mip_kind kind = mip_format(t.pixelFormat, &n);
+    NSUInteger size = pixfmt(t.pixelFormat).bytes, from[3], to[3], of[3] = { t.width, t.height, t.depth };
+    for (int a = 0; a < 3; a++) { from[a] = levels_dim(of[a], level - 1); to[a] = levels_dim(of[a], level); }
+    NSUInteger srow = from[0] * size, simage = srow * from[1], drow = to[0] * size, dimage = drow * to[1];
+    uint8_t *src = malloc(simage * from[2]), *dst = malloc(dimage * to[2]);
+    BOOL ok = src && dst;
+    if (ok) {
+        [t getBytes:src bytesPerRow:srow bytesPerImage:simage fromRegion:MTLRegionMake3D(0, 0, 0, from[0], from[1], from[2]) mipmapLevel:level - 1 slice:slice];
+        for (NSUInteger z = 0; z < to[2]; z++) for (NSUInteger y = 0; y < to[1]; y++) for (NSUInteger x = 0; x < to[0]; x++) {
+            NSUInteger x0, x1, y0, y1, z0, z1; float sum[4] = { 0 }, v[4];
+            mip_span(x, from[0], to[0], &x0, &x1); mip_span(y, from[1], to[1], &y0, &y1); mip_span(z, from[2], to[2], &z0, &z1);
+            for (NSUInteger c = z0; c <= z1; c++) for (NSUInteger b = y0; b <= y1; b++) for (NSUInteger a = x0; a <= x1; a++) {
+                float part = mip_part(x, a, from[0], to[0]) * mip_part(y, b, from[1], to[1]) * mip_part(z, c, from[2], to[2]);
+                mip_read(src + c * simage + b * srow + a * size, kind, n, v);
+                for (int i = 0; i < n; i++) sum[i] += part * v[i];
+            }
+            mip_write(dst + z * dimage + y * drow + x * size, kind, n, sum);
+        }
+        ok = blit_write(t, MTLRegionMake3D(0, 0, 0, to[0], to[1], to[2]), level, slice, dst, drow, dimage, YES);
+    }
+    free(src); free(dst);
+    return ok;
+}
+
 static uint32_t seg_use(INXSeg *g, id r)
 {
     if (!r) return 0;
@@ -2283,7 +2398,14 @@ static void res_use(INXSeg *g, MTLRenderPassAttachmentDescriptor *a, int index, 
 }
 - (void)generateMipmapsForTexture:(id<MTLTexture>)t
 {
-    fprintf(stderr, "softmtl: not executed: generateMipmapsForTexture (levels above 0 keep their contents)\n");
+    int n;
+    if (mip_format(t.pixelFormat, &n) == MIP_NONE) {
+        fprintf(stderr, "softmtl: not executed: generateMipmapsForTexture in pixel format %lu (levels above 0 keep their contents)\n", (unsigned long)t.pixelFormat);
+        return;
+    }
+    NSUInteger slices = t.arrayLength * (t.textureType == MTLTextureTypeCube || t.textureType == MTLTextureTypeCubeArray ? 6 : 1);
+    for (NSUInteger s = 0; s < slices; s++)
+        for (NSUInteger l = 1; l < t.mipmapLevelCount; l++) [_cb->_ops addObject:^BOOL{ return mip_level(t, s, l); }];
 }
 - (void)synchronizeResource:(id<MTLResource>)r { }
 - (void)synchronizeTexture:(id<MTLTexture>)t slice:(NSUInteger)s level:(NSUInteger)l { }
