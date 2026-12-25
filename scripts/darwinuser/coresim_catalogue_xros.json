@@ -26,6 +26,7 @@
     "com.apple.GameController.gamecontrollerd"
    ],
    "launchAfter": "com.apple.frontboard.systemappservices",
+   "gpuJobs": ["com.apple.backboardd", "com.apple.wakeboardd"],
    "backboardService": "com.apple.backboard.hid-services.xpc",
    "frameWriter": "com.apple.wakeboardd",
    "xpcServices": [
