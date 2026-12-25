@@ -217,7 +217,8 @@ class Template:
         sheet = s.sheet = rules(where, root); s.where, s.glyphs = where, {}; m = re.search(r"v\.?\s*(\d+(?:\.\d+)?)", "".join(ids["template-version"].itertext())) if "template-version" in ids else None; s.version = float(m[1]) if m else 0.0
         if s.version > NEWEST: raise CarError(where, f"Template format {m[1]} is newer than the version that this software supports ({NEWEST}.0)")
         if "Regular-M" not in ids and (s.version < 3 or not all(f"{WEIGHTS[w - 1]}-S" in ids for w in VARIABLE)): raise CarError(where, "Symbol image file must have a glyph for Regular weight Medium size")
-        above = {c: p for p in root.iter() for c in p}; tree = ids.get("LayerTree"); s.tree = tree if tree is not None and s.version >= GROUPS and len(tree) and all(name(e) == "g" for e in tree.iter()) else None
+        above = {c: p for p in root.iter() for c in p}; tree = ids.get("LayerTree") if s.version >= GROUPS else None; mixed = tree is not None and any(name(e) != "g" for e in tree.iter())
+        s.tree = tree if tree is not None and len(tree) and not mixed else None; s.blind = len({n for e in tree for n in monochrome(e.get("class"))}) if mixed else 0  # a tree that holds more than groups has layers, but no numbers of subpaths (za and zb of gs24-ios)
         def space(e):
             """The matrix from the space around an element to that of the document, from the groups above it."""
             m = 1, 0, 0, 1, 0, 0
@@ -288,8 +289,12 @@ class Template:
         g = s.glyphs[REGULAR, 1]; x0, y0, x1, y1 = box = turned(union(boxes), (*g.m[:4], 0, 0)); return out, (*g.m[:4], -x0 * f, -y0 * f), g.points_size(box)
 
     def coats(s, g, shapes):
-        """The layers in which the shapes of a glyph are filled with black, the back one first: [(does it clear what is behind it?, opacity, [(does this part erase?, [(shape, subpath), ...]), ...]), ...]. None: actool draws the document.
-        A layer tree whose layers have numbers of subpaths decides for every template, the monochrome classes of the shapes only for a variable one; there a shape in a group is in no layer (gs14-ios, gs15-ios, gs18-ios, gs19-ios)."""
+        """The layers in which a glyph is drawn, the back one first. (does it clear what is behind it?, opacity, [(does this part erase?, [(shape, subpath), ...]), ...]): it fills these subpaths with black. None: it draws the document,
+        whatever opacity it has. A layer tree decides for every template: its layers with numbers of subpaths fill these, the others draw the document (gs15-ios, gs19-ios, gs24-ios). Without a tree, the document is drawn once for each
+        monochrome class of the shapes; only in a variable template do these classes make layers of shapes, and there a shape in a group is in none (gs14-ios, gs18-ios)."""
+        if s.blind and s.variable: S.bad(s.where, "layer tree with other elements than groups in a variable template")
+        document = [None] * max(1, s.blind or len({n for c in g.worn for n in monochrome(c)} if s.version >= LAYERS else ()))
+        if not s.variable and s.tree is None: return document
         every = [(i, j) for i, h in enumerate(shapes) for j in range(len(h.path))]; rule = lambda c: s.sheet.get((".", c.lower()), {}); found = {}
         def numbered(e, kind):
             """[(does the part erase?, its subpaths)] from the classes of an element whose rules have numbers; a number that no subpath has says nothing."""
@@ -297,18 +302,17 @@ class Template:
         if s.tree is not None:
             for e in s.tree:
                 for n in monochrome(e.get("class")): found.setdefault(n, []).extend([p for k in e for p in numbered(k, "shapeGroupLayer-")] or [(False, p) for _, p in numbered(e, "monochrome-")])
-            if not all(found.values()) or not found and not any(numbered(e, "") for e in s.tree): return None
-        elif not s.variable: return None
+            if not found and not any(numbered(e, "") for e in s.tree): return document
         elif not (s.version >= LAYERS and any(map(monochrome, g.worn))): return [(False, 1.0, [(False, every)])]
         else:
             for i, h in enumerate(shapes):
                 if h.wide > PREVIEW_STROKE and h.layers and not h.nested: S.bad(s.where, f"stroke width {g6(h.wide)} in a layer of a variable template")  # actool then draws the stroke of the whole layer (ua to um of gs23-ios)
                 for n in () if h.nested else h.layers: found.setdefault(n, [(False, [])])[0][1].extend(p for p in every if p[0] == i)
-        return [(rule(f"monochrome-{n}").get("-sfsymbols-clear-behind") == "true", max(0.0, min(1.0, S.number(s.where, rule(f"monochrome-{n}").get("opacity", "1"), "opacity", 1.0))), parts) for n, parts in sorted(found.items())]
+        return [(rule(f"monochrome-{n}").get("-sfsymbols-clear-behind") == "true", max(0.0, min(1.0, S.number(s.where, rule(f"monochrome-{n}").get("opacity", "1"), "opacity", 1.0))), parts) if parts else None for n, parts in sorted(found.items())]
 
-def filled(coats, shapes, m, w, h, per, height):
-    """(rows, pixel format, is the rule for its edges exact?) of the layers of a glyph from Template.coats(). m: the matrix of the glyph to points, per: pixels to the point, height: that of the glyph in points."""
-    page, exact, keep = [bytearray(w) for _ in range(h)], True, V.MUL
+def fill(page, coat, shapes, m, per, height):
+    """Fills one layer from Template.coats() on a page. m: the matrix of the glyph to points, per: pixels to the point, height: that of the glyph in points."""
+    keep, (clears, opacity, parts) = V.MUL, coat; a = keep[V.up(255 * opacity)]
     def pixels(picks):
         """Some subpaths in pixels."""
         subs = []
@@ -316,13 +320,14 @@ def filled(coats, shapes, m, w, h, per, height):
             path = [h_.path[j] for k, j in picks if k == i]
             if path: subs += V.V.transform(V.V.transform([sub for sub, _ in path], S.mul(m, h_.m)), (per, 0, 0, -per, 0, height * per))
         return subs
-    for clears, opacity, parts in coats:
-        a = keep[V.up(255 * opacity)]; made = [(erases, subs) for erases, picks in parts if (subs := pixels(picks))]; layer, sure = V.V.coverage(None, w, h, parts=made) if made else ({}, True); exact &= sure  # the parts make one path (xk of gs14-ios)
-        for y, line in layer.items():
-            row = page[y]
+    made = [(erases, subs) for erases, picks in parts if (subs := pixels(picks))]; layer, exact = V.V.coverage(None, page.w, page.h, parts=made) if made else ({}, True); page.exact &= exact  # the parts make one path (xk of gs14-ios)
+    for y, line in layer.items():
+        for c in range(4):
+            row = page.rows[y][c::4]
+            if c < 3 and not any(row): continue
             for x, k in enumerate(line):
-                if k: row[x] = min(255, a[k] + keep[255 - (k if clears else a[k])][row[x]])  # a layer that clears takes the place of what is behind it, also when it is translucent (yb of gs18-ios)
-    return [bytes(v for a in row for v in (0, a)) for row in page], W.GA8, exact
+                if k: row[x] = min(255, a[k] * (c == 3) + keep[255 - (k if clears else a[k])][row[x]])  # a layer that clears takes the place of what is behind it, also when it is translucent (yb of gs18-ios)
+            page.rows[y][c::4] = row
 
 def symbolset(car, folder, name_):
     """One symbol set: the vector glyphs go to the car, the bitmaps to car.bitmaps."""
@@ -349,26 +354,25 @@ def one_file(car, folder, fn, base, props):
         tl = W.tlv(1004, struct.pack("<If", 0, 1.0)) + W.tlv(1006, struct.pack("<I", 1)) + W.tlv(1018, t.metrics(g, unit, points if g in use.values() else ())) + W.tlv(1019, struct.pack("<III", 1, INTENTS[props.get("symbol-rendering-intent")], bits))
         key = {**base, U.PART: U.GLYPH, U.SCALE: 1, U.GLYPH_W: w, U.GLYPH_S: z}; car.add(key, U.csi(1017, fn, 4, 0, 0, 100, b" GVS", tl, b"DWAR" + struct.pack("<II", int(small), len(body)) + body)); car.note(key)
     for z, g in use.items():
-        made, coats, shapes, place = g.size != z, None, [], None
-        if t.variable or t.tree is not None:
-            if made: shapes, place, size = t.derive(z)
-            else: shapes, place = g.outlines()
-            coats = t.coats(g, shapes)
-        if made and coats is None: S.bad(path, "layer tree without numbers in a variable template that has no glyph for Regular weight Medium size")
+        made, shapes, place, items = g.size != z, [], None, None
+        if made: shapes, place, size = t.derive(z)
+        elif t.variable or t.tree is not None: shapes, place = g.outlines()
+        coats = t.coats(g, shapes)
+        if made and None in coats: S.bad(path, "layer tree without numbers in a variable template that has no glyph for Regular weight Medium size")
         if made and any(h.round for h in shapes): car.inexact.add(path)  # its height can differ by a pixel (vs of gs22-ios)
         if made and max(abs(v) for q in (1, REGULAR) for v in t.glyphs[q, 1].box) * 100 / t.size > DERIVED_MAX: car.inexact.add(path)
-        width, height = size if made else g.points_size(); times = max(1, len({n for c in g.worn for n in monochrome(c)}))
+        width, height = size if made else g.points_size()
         if not width or not height: S.bad(path, f"glyph {'without width' if height else 'without height'}")
         if min(width, height) < 100 / t.size: coats = []  # a glyph that is under one point wide or high in a template of 100 points has empty bitmaps (m1000 of gl-caps-ios)
         for s in plat.vector_scales:
             for i, p in enumerate(points):
                 per = p / unit * s; w, h = S.sized(path, math.ceil(width * per), math.ceil(height * per))
-                if coats is not None: rows, fmt, exact = filled(coats, shapes, place, w, h, per, height)
-                else:  # the document, which is cut to its box, once for each monochrome layer
-                    page = V.Page(w, h, (width * per, height * per)); items = g.drawing()
-                    for _ in range(times): V.draw(items, page, (per, 0, 0, -per, 0, height * per), per)
-                    (rows, fmt), exact = V.stored(page), page.exact
-                if not exact: car.inexact.add(path)
+                page = V.Page(w, h, (width * per, height * per))  # the document is cut to its box, the subpaths of a layer are not
+                for coat in coats:
+                    if coat: fill(page, coat, shapes, place, per, height)
+                    else: items = items or g.drawing(); V.draw(items, page, (per, 0, 0, -per, 0, height * per), per)
+                rows, fmt = V.stored(page)
+                if not page.exact: car.inexact.add(path)
                 key = {**base, U.PART: U.IMAGE, U.SCALE: s, U.GLYPH_W: REGULAR, U.GLYPH_S: z, **({U.DIM2: i} if i else {})}; car.note(key); car.bitmaps.append(U.Bmp(key, fn, 4, w, h, rows, fmt, layout=0))
 
 def self_test():

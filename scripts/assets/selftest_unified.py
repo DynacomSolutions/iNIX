@@ -115,7 +115,7 @@ def symbols():
 
 def symbolset(name, data): return {f"{name}.symbolset/{name}.svg": data, f"{name}.symbolset/Contents.json": js({"info": INFO, "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}]})}
 def symbollayers():
-    """Symbol templates as the SF Symbols app writes them: a variable one with layers from the classes of its shapes, one with a layer tree and draw data, a variable one with a matrix on its glyphs, shapes that hide or have a stroke,
+    """Symbol templates as the SF Symbols app writes them: a variable one with layers from the classes of its shapes, one with a layer tree and draw data, one whose tree has no numbers, a variable one with a matrix on its glyphs, shapes that hide or have a stroke,
     one that is drawn once for each layer, one under one point high, one of polygons, which is not variable, and one of the first version."""
     box = lambda x0, x1, h, more="", y=0: f'<path d="M{x0} {-y}L{x0} {-h}L{x1} {-h}L{x1} {-y}Z"{more}/>'; c = lambda *names: f' class="{" ".join(names)}"'; three = lambda make: {f"{w}-S": make(i) for i, w in enumerate(("Ultralight", "Regular", "Black"))}
     layers = three(lambda i: box(0, 90 + i, 70, c("monochrome-0", "multicolor-0:tintColor", "hierarchical-0:secondary", "SFSymbolsPreview007AFF")) + box(10, 50, 50 + 2 * i, c("monochrome-1", "multicolor-1:white"), 10) + box(20, 80, 30 + i, c("Monochrome-2", "monochrome-2", "hierarchical-1:primary"), 20)
@@ -125,7 +125,8 @@ def symbollayers():
     numbers = ".monochrome-0{-sfsymbols-indices:0;opacity:.5}.monochrome-1{-sfsymbols-clear-behind:true}.shapeGroupLayer-0{-sfsymbols-fill-action:draw;-sfsymbols-indices:1 7}.shapeGroupLayer-1{-sfsymbols-fill-action:erase;-sfsymbols-indices:2}"
     turned = template(three(lambda i: f'<g transform="translate(4 -6)">{box(0, 60 + 2 * i, 40, """ stroke="black" stroke-width="4" """)}</g>')).replace(b"matrix(1 0 0 1 ", b"matrix(1.25 0 0 1.25 ")
     first = template({"Regular-M": f'<g{c("a", "b")}>{box(4, 80, 60)}</g>' + box(0, 90, 70, c(""), 66), "Black-L": box(0, 70, 50)}, "1.0", ".a{fill:red}.b{fill:blue}").replace(b'<line id="left-margin-Regular-M" x1="300" x2="300" y1="0" y2="9"/>', b'<rect id="left-margin" x="290" y="1060" width="12" height="80"/>').replace(b'<line id="right-margin-Regular-M" x1="400" x2="400" y1="0" y2="9"/>', b'<rect id="right-margin" x="400" y="1060" width="9.5" height="80"/>')
-    f = {"Layers": template(layers, "5.0", sheet), "Tree": template({"Regular-M": box(0, 90, 70) + box(10, 80, 60, "", 10) + box(30, 60, 40, "", 20)}, "7.0", numbers, tree), "Turned": turned, "First": first,
+    f = {"Layers": template(layers, "5.0", sheet), "Tree": template({"Regular-M": box(0, 90, 70) + box(10, 80, 60, "", 10) + box(30, 60, 40, "", 20)}, "7.0", numbers, tree),
+         "Plain": template({"Regular-M": box(0, 60, 60) + box(40, 100, 50, ' opacity="0.5"')}, "6.0", ".monochrome-1{opacity:0}", f'<g id="LayerTree"><g{c("monochrome-0")}/><g{c("monochrome-1")}/></g>'), "Turned": turned, "First": first,
          "Twice": template({"Regular-M": box(0, 90, 70, c("monochrome-0") + ' opacity="0.5"', 40) + box(0, 60, 30, c("monochrome-1") + ' fill-opacity="0.5"') + box(70, 90, 30, ' opacity="0"') + box(62, 68, 30, ' display="none"')}, "6.0"),
          "Flat": template({"Regular-M": box(0, 90, .8)}), "Corners": template(three(lambda i: f'<polygon points="0,0 {60 + i},0 {60 + i},-50 0,-50"/>'))}
     return {k: v for n, d in f.items() for k, v in symbolset(n, d).items()}
@@ -527,8 +528,8 @@ EXPECTED = {
     "symbolsizes-ios": ('aeb644f71ada9be5', 'b2b61c266f3cd838', (0,)),
     "symbolsizes-mac": ('4a0437c35efbf848', 'b2b61c266f3cd838', None),
     "symbolsizes-watch": ('7a63e8cc010ffbfc', 'b2b61c266f3cd838', (0,)),
-    "symbollayers-ios": ('68fa632f0dcc8bbb', 'b2b61c266f3cd838', (0,)),
-    "symbollayers-mac": ('ff5a8a96317e1086', 'b2b61c266f3cd838', None),
+    "symbollayers-ios": ('9704227a1d2c9fac', 'b2b61c266f3cd838', (0,)),
+    "symbollayers-mac": ('3679869f6199a91d', 'b2b61c266f3cd838', None),
     "paints-ios": ('fec6b471de9fd548', 'b2b61c266f3cd838', (0,)),
     "paints-mac": ('3899a8d0891d312b', 'b2b61c266f3cd838', None)}  # case: Assets.car, the rest, the order of the appearance values
 
