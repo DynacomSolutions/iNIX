@@ -29,14 +29,15 @@ EPS = 5e-4  # share of a level within which the double precision blur is re-summ
 
 def f32(x): return struct.unpack("<f", struct.pack("<f", x))[0]
 
-def distance_field(alpha, n=1024):
-    """alpha: n*n bytes. Returns array('f') of n*n float32."""
-    if len(alpha) != n * n: raise ValueError(f"alpha plane needs {n * n} bytes, got {len(alpha)}")
+def distance_field(alpha, n=1024, h=None):
+    """alpha: h rows of n bytes (h: n when it is not given). Returns array('f') of n*h float32."""
+    h = h or n
+    if len(alpha) != n * h: raise ValueError(f"alpha plane needs {n * h} bytes, got {len(alpha)}")
     INF = math.inf; f32s = lambda it: array.array("f", it).tolist(); kinds = lambda r: r.translate(_ZERO); clear = b"\1" * (n + 2)
     edge_value = [f32(0.5 - f32(1.0 - f32(a / 255.0))) for a in range(256)]  # float32 chain of the C reference
     # mo-u65lcr: each row has two lists instead of one row of the field: near (inside and edge pixels, infinity elsewhere) and far (the same for outside pixels, with the sign changed), so that both sweeps are minima
-    pad = [clear] + [b"\1" + kinds(alpha[y * n:(y + 1) * n]) + b"\1" for y in range(n)] + [clear]; cls, near, far = [], [], []
-    for y in range(n):
+    pad = [clear] + [b"\1" + kinds(alpha[y * n:(y + 1) * n]) + b"\1" for y in range(h)] + [clear]; cls, near, far = [], [], []
+    for y in range(h):
         r = alpha[y * n:(y + 1) * n]; z = [int.from_bytes(q, "little") for q in pad[y:y + 3]]; o = z[0] | z[1] | z[2]; hit = (o | o >> 8 | o >> 16).to_bytes(n + 2, "little")[:n]  # a zero (or off-image) pixel among the nine
         k = bytes(0 if not a else 1 if h else 2 for a, h in zip(r, hit)); cls.append(k)
         near.append([edge_value[a] if c == 1 else INF for a, c in zip(r, k)]); far.append([-edge_value[a] if c == 1 else INF for a, c in zip(r, k)])
@@ -58,8 +59,8 @@ def distance_field(alpha, n=1024):
         walk(range(n - 2, -1, -1), 1)
         if mine[0] and r[n - 1] < INF: r[0] = min(r[0], f32(r[n - 1] + W2))  # flat indexes: the south-west neighbour of column 0 is the last pixel of its own row
         walk(range(1, n), -1)
-    # forward: rows 1..n-1, columns 1..n-2 from W, NW, N, NE; then columns n-2..0 from E. backward: rows n-2..0, columns n-2..0 from E, SE, S, SW; then columns 1..n-1 from W
-    for ys, step in ((range(1, n), 1), (range(n - 2, -1, -1), -1)):
+    # forward: rows 1..h-1, columns 1..n-2 from W, NW, N, NE; then columns n-2..0 from E. backward: rows h-2..0, columns n-2..0 from E, SE, S, SW; then columns 1..n-1 from W
+    for ys, step in ((range(1, h), 1), (range(h - 2, -1, -1), -1)):
         for y in ys: sweep(near, 2, y, step); sweep(far, 0, y, step)
     f = array.array("f")
     for k, p, q in zip(cls, near, far): f.extend([(a if a < INF else FLT_MAX) if c else (-b if b < INF else -FLT_MAX) for c, a, b in zip(k, p, q)])
@@ -90,14 +91,14 @@ def _rsqrt(x):
 def _pick(b, f):  # the one-sided difference of smaller magnitude (backward b = s[x] - s[x-1], forward f = s[x+1] - s[x]); the other one when it is zero
     return (b if b else f) if abs(b) < abs(f) else (f if f else b)
 
-def _unit_gradient(sdf, N):
+def _unit_gradient(sdf, N, H):
     """re::CAEdgeBevelProcessing::computeSDFGradient: minus the one-sided gradient scaled by an approximate float32 rsqrt of its squared length; zero in the first two and the last row and column. Lists of float32 values."""
-    rows = [sdf[y * N:(y + 1) * N] for y in range(N)]; zero = [0.0] * N; ux = []; uy = []
+    rows = [sdf[y * N:(y + 1) * N] for y in range(H)]; zero = [0.0] * N; ux = []; uy = []
     def f32s(it): return array.array("f", it)  # one rounding of the exact double result is the float32 operation
-    for y in range(N):
+    for y in range(H):
         r = rows[y]
         gx = [0.0] * 2 + [_pick(b, f) for b, f in zip(f32s(map(sub, r[2:N - 1], r[1:N - 2])), f32s(map(sub, r[3:N], r[2:N - 1])))] + [0.0]
-        gy = [_pick(b, f) for b, f in zip(f32s(map(sub, r, rows[y - 1])), f32s(map(sub, rows[y + 1], r)))] if 2 <= y < N - 1 else zero
+        gy = [_pick(b, f) for b, f in zip(f32s(map(sub, r, rows[y - 1])), f32s(map(sub, rows[y + 1], r)))] if 2 <= y < H - 1 else zero
         l = f32s(map(add, f32s(map(mul, gx, gx)), f32s(map(mul, gy, gy))))
         rs = [_rsqrt(v) if v > 0 else 0.0 for v in l]
         ux.append(f32s(-g * q for g, q in zip(gx, rs)).tolist()); uy.append(f32s(-g * q for g, q in zip(gy, rs)).tolist())
@@ -111,7 +112,7 @@ def _dot(u, N, y, x):
     (found with the summation probes of scripts/assets/vimage389.c; the products are exact in double, so one rounding per step). Taps outside the image are zero and leave the sums alone.
     mo-u65lcr: the six columns at the left and at the right border have one chain for all taps (mb-lay-vision, a layer that fills its image)."""
     ch = [0.0] * 4; lanes = 3 if 6 <= x < N - 6 else 0
-    for i in range(max(0, 6 - y), min(13, N + 6 - y)):
+    for i in range(max(0, 6 - y), min(13, len(u) + 6 - y)):
         row = u[y + i - 6]; kr = KERNEL[i]
         for j in range(max(0, 6 - x), min(13, N + 6 - x)): ch[j & lanes] = f32(ch[j & lanes] + kr[j] * row[x + j - 6])
     return f32(f32(ch[0] + ch[1]) + f32(ch[2] + ch[3]))
@@ -124,11 +125,11 @@ def _levels(u, N):
         p = Z + r + Z; acc = [_G[0] * v for v in r]
         for j in range(1, 7): acc = [a + _G[j] * (l + q) for a, l, q in zip(acc, p[6 - j:6 - j + N], p[6 + j:6 + j + N])]
         h.append(acc)
-    zero = [0.0] * N; out = bytearray(N * N); scale = 128 * KSCALE
-    for y in range(N):
+    H = len(u); zero = [0.0] * N; out = bytearray(N * H); scale = 128 * KSCALE
+    for y in range(H):
         acc = [_G[0] * v for v in h[y]]
         for j in range(1, 7):
-            up = h[y - j] if y - j >= 0 else zero; dn = h[y + j] if y + j < N else zero
+            up = h[y - j] if y - j >= 0 else zero; dn = h[y + j] if y + j < H else zero
             acc = [a + _G[j] * (p + q) for a, p, q in zip(acc, up, dn)]
         for x, v in enumerate(acc):
             v *= scale; k = int(v)
@@ -136,10 +137,10 @@ def _levels(u, N):
             out[y * N + x] = k & 255  # fcvtzs, then a byte store; |value| < 128
     return out
 
-def normal_field(sdf, n=1024):
-    """sdf: array('f') of n*n. Returns bytes of n*n*2 signed bytes (x, y interleaved)."""
-    out = bytearray(n * n * 2)
-    for comp, u in enumerate(_unit_gradient(sdf, n)): out[comp::2] = _levels(u, n)
+def normal_field(sdf, n=1024, h=None):
+    """sdf: array('f') of h rows of n values (h: n when it is not given). Returns bytes of n*h*2 signed bytes (x, y interleaved)."""
+    h = h or n; out = bytearray(n * h * 2)
+    for comp, u in enumerate(_unit_gradient(sdf, n, h)): out[comp::2] = _levels(u, n)
     return bytes(out)
 
 def sdf_bytes(sdf):

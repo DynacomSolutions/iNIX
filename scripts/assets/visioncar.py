@@ -74,8 +74,7 @@ IDIOM_VISION, ELEMENT_ICON, ELEMENT_LAYER, PART_IMAGE, PART_FLATTENED = 8, 85, 4
 ELEMENT_ASSET, PART_COLOR, MARKER_IMAGE, MARKER_COLOR, IM_VISION = 85, 217, 4, 2, 0x100
 SIZE_PX, SIZE_PT, MAX_LAYERS, PLATFORMS = 1024, 512, 3, ("xros", "xrsimulator")
 MEASURED_SIZES = (32, 1024)  # 5.INIX-599: layer sizes with an oracle car (examples/asset-oracle*/visionos--AppIcon.solidimagestack: 32; v149-*: 1024)
-CHUNK_ROWS = 341  # actool splits the flattened image into chunks of 341 rows at 1024 px
-FLATTENED = "ZZZZFlattenedImage-2.1.0-gamut0"
+FLATTENED = "ZZZZFlattenedImage-2.1.0-gamut0"  # its rows are cut in three parts: 341 rows at 1024 px
 
 def mlec_chunks(pix, h, rows, ver=3):
     """MLEC with LZFSE chunks of `rows` image rows, as actool writes the flattened image (version word 3) and the texture renditions (1)."""
@@ -86,33 +85,42 @@ def mlec_chunks(pix, h, rows, ver=3):
 
 def composite(layers):
     """Premultiplied BGRA of the layers laid over each other, bottom layer first; each is (w, h, RGBA). Pixel-exact against actool: a layer is premultiplied
-    with rounding, then added to the rounded remainder of what lies below."""
-    w, h = layers[0][0], layers[0][1]; out = bytearray(w * h * 4)
-    for _, _, rgba in layers:
-        for i in range(0, w * h * 4, 4):
-            a = rgba[i + 3]
-            if a == 255: out[i:i + 4] = bytes((rgba[i + 2], rgba[i + 1], rgba[i], 255))
-            elif a:
-                k = 255 - a
-                for c in range(4): out[i + c] = ((rgba[i + 2 - c] if c < 3 else 255) * a + 127) // 255 + (out[i + c] * k + 127) // 255
-    return bytes(out)
+    with rounding, then added to the rounded remainder of what lies below. The picture has the size of the bottom layer in whole points; the others lie in its middle and are cut at its edges (vs-mix, vs-odd2, vs-bigodd, vs-smbig).
+    It lies on black: no pixel of it is translucent (vs-clear)."""
+    size = layers[0][:2]; w, h = (v // 2 * 2 for v in size); out = bytearray(w * h * 4)
+    for lw, lh, rgba in layers:
+        x0, y0 = (2 * v for v in frame(*size, lw, lh)[:2]); first, last = max(0, -x0), min(lw, w - x0)
+        for y in range(max(0, -y0), min(lh, h - y0)):
+            to = ((y + y0) * w + x0 - y * lw) * 4
+            for i in range((y * lw + first) * 4, (y * lw + last) * 4, 4):
+                a = rgba[i + 3]
+                if a == 255: out[i + to:i + to + 4] = bytes((rgba[i + 2], rgba[i + 1], rgba[i], 255))
+                elif a:
+                    k = 255 - a
+                    for c in range(3): out[i + to + c] = (rgba[i + 2 - c] * a + 127) // 255 + (out[i + to + c] * k + 127) // 255
+    out[3::4] = b"\xff" * (w * h); return bytes(out)
+
+def frame(w, h, lw, lh):
+    """(x, y, width, height) in points of a layer of lw x lh pixels in the middle of a stack of w x h pixels. actool rounds half a point of the size to the even number and moves the origin down to a whole point
+    (mo-u65lcr: layers of 77 x 51 to 1200 x 1100 pixels, vs-odd2, vs-mix, vs-wee, vs-back, vs-big, vs-rect)."""
+    return (2 * w - 2 * lw) // 8, (2 * h - 2 * lh) // 8, round(lw / 2), round(lh / 2)
 
 def flattened_rgba(layers):
     """Straight RGBA of the flattened image for a sheet; only an opaque result is known (premultiplied equals straight there)."""
-    pre = composite(layers)
-    if any(pre[i + 3] != 255 for i in range(0, len(pre), 4)): raise CarError(".", "the flattened image of this stack is translucent and small enough for an atlas sheet: its pixels on the sheet were not measured against actool")
-    out = bytearray(len(pre))
+    if W.Rgba(layers[0][2])[3::4].strip(b"\xff"): raise CarError(".", "the bottom layer of this stack is translucent and small enough for an atlas sheet: its pixels on the sheet were not measured against actool")
+    pre = composite(layers); out = bytearray(len(pre))
     for i in range(0, len(pre), 4): out[i:i + 4] = bytes((pre[i + 2], pre[i + 1], pre[i], 255))
     return _grey(bytes(out))
 
 def flattened_csi(layers):
-    w, h = layers[0][0], layers[0][1]; stride = (w * 4 + 31) // 32 * 32 if w * 4 % 32 else w * 4  # rows of a multiple of 8 px are already a multiple of 32 bytes
+    w, h = (v // 2 * 2 for v in layers[0][:2]); stride = (w * 4 + 31) // 32 * 32
     t = (W.tlv(1001, struct.pack("<5I", 1, 0, 0, 0, 0)) + W.tlv(1004, struct.pack("<If", 0, 1.0)) + W.tlv(1006, struct.pack("<I", 1)) + W.tlv(1007, struct.pack("<I", stride)))
     pix = composite(layers)
-    if len(pix) < 16384: return W.csi(0, FLATTENED, 0, w, h, 200, b"BGRA", t, W.mlec(pix, h, w, stride, True))  # 5.INIX-599: a small opaque flattened image is one LZFSE stream, version word 2 (32 px car)
-    return W.csi(0, FLATTENED, 0, w, h, 200, b"BGRA", t, mlec_chunks(pix, h, CHUNK_ROWS))
+    if stride != w * 4: pix = b"".join(pix[y * w * 4:(y + 1) * w * 4] + bytes(stride - w * 4) for y in range(h))
+    if w * h < W.CUT_PIXELS: return W.csi(0, FLATTENED, 0, w, h, 200, b"BGRA", t, W.mlec(pix, h, w, stride, True, chunk_px=True))  # 5.INIX-599: a small opaque flattened image is one LZFSE stream, version word 2 (32 px car)
+    return W.csi(0, FLATTENED, 0, w, h, 200, b"BGRA", t, mlec_chunks(pix, h, h // W.cut_parts(len(pix))))
 
-TEXTURE_FORMATS = {1: (55, 4, 4096), 2: (32, 2, 2048)}  # dimension1 -> (pixel format code, bytes per pixel, row bytes): R32Float distance field, RG8Snorm normals
+TEXTURE_FORMATS = {1: (55, 4), 2: (32, 2)}  # dimension1 -> (pixel format code, bytes per pixel): R32Float distance field, RG8Snorm normals
 
 def texture_rtxt(ident, dim):
     """Layout 1007 data (60 bytes): the texture's pixel format and the key of its layout 1008 rendition."""
@@ -120,42 +128,41 @@ def texture_rtxt(ident, dim):
     return b"RTXT" + struct.pack("<7I", 0, TEXTURE_FORMATS[dim][0], 1, 1, 0x10001, 0x1C, 0) + b"".join(struct.pack("<HH", a, v) for a, v in key) + bytes(4)
 
 def texture_meta_csi(name, ident, dim, bottom, n=SIZE_PX):
-    """Layout 1007: header and TLVs equal to actool's; TLV 1014 holds 1 in a layer whose pixels are all opaque (the bottom layer of the 1024 px cars, both layers of the 32 px car) and 0 elsewhere."""
+    """Layout 1007: header and TLVs equal to actool's, with the width of the layer in the place of the height too; TLV 1014 holds 1 in a layer whose pixels are all opaque (the bottom layer of the 1024 px cars, both layers of the 32 px car) and 0 elsewhere."""
     t = W.tlv(1004, struct.pack("<If", 0, 1.0)) + W.tlv(1006, struct.pack("<I", 1)) + W.tlv(1014, struct.pack("<III", 0, 0, int(bottom)))
     return W.csi(1007, name, 0, n, n, 0, b"BGRA", t, texture_rtxt(ident, dim))
 
-def texture_mlec(pix, n):
-    """Texture data as texturecar.mlec_level stores a level (7.INIX-460; the 32 px cars of 5.INIX-599 agree): raw below 4096 bytes, one LZFSE stream below 16 KiB, else chunks of rows.
-    shortcut: the chunk size is the 341 rows of 1024 px (one third) for every larger size; only 32 and 1024 px layers are accepted (MEASURED_SIZES)."""
+def texture_mlec(pix, w, h):
+    """Texture data: raw below 4096 bytes, one LZFSE stream below 4096 pixels, else two or three parts of whole rows and the rows that are left (mo-u65lcr: 32 sizes, vs-size, vs-cut)."""
     if len(pix) < 4096: return b"MLEC" + struct.pack("<III", 0, 0, len(pix)) + pix
-    if len(pix) < 16384: z = W.lzfse_pack(pix); return b"MLEC" + struct.pack("<III", 0, 4, len(z)) + z
-    return mlec_chunks(pix, n, CHUNK_ROWS if n == SIZE_PX else max(n // 3, 1), 1)
+    if w * h < W.CUT_PIXELS: z = W.lzfse_pack(pix); return b"MLEC" + struct.pack("<III", 0, 4, len(z)) + z
+    return mlec_chunks(pix, h, h // W.cut_parts(len(pix)), 1)
 
-def texture_csi(fname, dim, pix, n=SIZE_PX):
-    """Layout 1008: the texture rows in LZFSE chunks of 341 rows (MLEC version word 1, not the 3 of the flattened image). Colour space 0 as in actool."""
-    stride = TEXTURE_FORMATS[dim][2] * n // SIZE_PX
+def texture_csi(fname, dim, pix, n=SIZE_PX, h=None):
+    """Layout 1008: the texture rows in LZFSE chunks, 341 rows for a layer of 1024 pixels (MLEC version word 1, not the 3 of the flattened image). Colour space 0 as in actool. n, h: the pixels of the layer (h: n when it is not given)."""
+    stride = TEXTURE_FORMATS[dim][1] * n; h = h or n
     t = W.tlv(1004, struct.pack("<If", 0, 1.0)) + W.tlv(1006, struct.pack("<I", 1)) + W.tlv(1007, struct.pack("<I", stride))
-    c = bytearray(W.csi(1008, fname, 0, n, n, 200, b"BGRA", t, texture_mlec(pix, n)))
+    c = bytearray(W.csi(1008, fname, 0, n, h, 200, b"BGRA", t, texture_mlec(pix, n, h)))
     c[28:32] = bytes(4)
     return bytes(c)
 
-_TEXTURES = {}  # alpha plane -> textures; a catalogue often holds the same layer image in several icons and the work takes seconds per layer
+_TEXTURES = {}  # (width, alpha plane) -> textures; a catalogue often holds the same layer image in several icons and the work takes seconds per layer
 
-def layer_textures(rgba):
-    """[(dimension1, bytes)] for one layer: distance field (R32Float) and normals (RG8Snorm) of its alpha plane."""
-    alpha = bytes(rgba[3::4]); n = int(len(alpha) ** 0.5)
-    if alpha not in _TEXTURES:
-        sdf = T.distance_field(alpha, n); _TEXTURES[alpha] = [(1, T.sdf_bytes(sdf)), (2, T.normal_field(sdf, n))]
-    return _TEXTURES[alpha]
+def layer_textures(rgba, w):
+    """[(dimension1, bytes)] for one layer of w pixels a row: distance field (R32Float) and normals (RG8Snorm) of its alpha plane."""
+    alpha = bytes(rgba[3::4]); h = len(alpha) // w
+    if (w, alpha) not in _TEXTURES:
+        sdf = T.distance_field(alpha, w, h); _TEXTURES[w, alpha] = [(1, T.sdf_bytes(sdf)), (2, T.normal_field(sdf, w, h))]
+    return _TEXTURES[w, alpha]
 
-def stack_csi(idents, px=SIZE_PX):
-    """Layout 1018: the layer list from the bottom layer up; idents are the layers' name identifiers in that order. px: the layer size."""
-    n = len(idents)
-    ent = b"".join(struct.pack("<12I", 0, 0, 0, 0, px // 2, px // 2, 0, 0x3F800000, 16, 0x55 << 16 | 1, PART_IMAGE << 16 | 2, i << 16 | 17) for i in idents)
+def stack_csi(idents, sizes):
+    """Layout 1018: the layer list from the bottom layer up; idents are the layers' name identifiers and sizes their (width, height) in pixels, in that order. The bottom layer gives the size of the stack."""
+    n, (w, h) = len(idents), sizes[0]
+    ent = b"".join(struct.pack("<2I4iI5I", 0, 0, *frame(w, h, *s), 0, 0x3F800000, 16, 0x55 << 16 | 1, PART_IMAGE << 16 | 2, i << 16 | 17) for i, s in zip(idents, sizes))
     t = (W.tlv(1012, struct.pack("<I", n) + ent + bytes(4)) + W.tlv(1020, struct.pack("<I", n) + (bytes(12) + b"\1") * n + bytes(4))
          + W.tlv(1021, struct.pack("<I", n) + bytes(20 * n) + bytes(4)) + W.stack_tail(n) + W.tlv(1004, struct.pack("<If", 0, 1.0))
          + W.tlv(1005, struct.pack("<II", 20, 0) + b"public.layeredimage\0") + W.tlv(1006, struct.pack("<I", 1)))
-    c = bytearray(W.csi(1018, "Contents.json", 0, px // 2, px // 2, 100, b"ATAD", t, b"DWAR" + bytes(8)))
+    c = bytearray(W.csi(1018, "Contents.json", 0, *frame(w, h, w, h)[2:], 100, b"ATAD", t, b"DWAR" + bytes(8)))
     c[28:32] = bytes(4)  # colour space 0: data, not pixels
     return bytes(c)
 
@@ -169,7 +176,6 @@ def layer_image(stack, layer):
     if len(imgs) != 1 or imgs[0].get("idiom") != "vision" or imgs[0].get("scale") != "2x" or set(imgs[0]) - {"filename", "idiom", "scale"}:
         raise CarError(sub, "unsupported layer image: one entry with idiom vision at scale 2x was measured against actool")
     w, h, rgba = W.read_png(sub, imgs[0], sub)
-    if w != h or w not in MEASURED_SIZES: raise CarError(sub, f"layer image is {w}x{h} px: only square layers of {', '.join(map(str, MEASURED_SIZES))} px were measured against actool (its texture renditions, chunking and sheets at other sizes are not known)")
     return os.path.splitext(sets[0])[0], imgs[0]["filename"], w, h, rgba
 
 def load_stack(path, name):
@@ -181,9 +187,28 @@ def load_stack(path, name):
         if set(e) - {"filename"} or not fn.endswith(".solidimagestacklayer"): raise CarError(path, f"unsupported layer entry {e}")
         names.append(fn[:-len(".solidimagestacklayer")])
     if len(names) < 2: raise CarError(path, f"The visionOS App Icon “{name}” must have at least 2 layers.")  # as actool words it
-    if len(names) > MAX_LAYERS: raise CarError(path, f"{len(names)} layers: only two or three were measured against actool")
     if len(set(names)) != len(names): raise CarError(path, "two layers share a name")
     return [(n, *layer_image(path, n)) for n in reversed(names)]  # Contents.json lists the front layer first
+
+def faults(path, name):
+    """[(what actool says about a stack that is no app icon of the right size, does it say so in the pass for visionOS too)]. It compiles a stack of two or more layers all the same (mo-u65lcr: vs-size, vs-cut, vs-wrong, vs-one)."""
+    names = [os.path.splitext(e["filename"])[0] for e in W.load(os.path.join(path, "Contents.json")).get("layers", []) if isinstance(e, dict) and e.get("filename")]
+    if len(names) < 2: return [(f"The visionOS App Icon \u201c{name}\u201d must have at least 2 layers.", False)]
+    out = []; n, (folder, e, (w, h)) = next(((n, g) for n in reversed(names) if (g := layer_file(path, n))), (None, (None, None, (SIZE_PX, SIZE_PX)))); last = f"The last visionOS App Icon Layer with content, \u201c{n}\u201d, must "
+    if (w, h) != (SIZE_PX, SIZE_PX): out.append(f"{last}exactly fill the image stack. Its current frame is {{{{0, 0}}, {{{w / 2:g}, {h / 2:g}}}}} while the visionOS App Icon's size is {{{SIZE_PT}, {SIZE_PT}}}.")
+    if e:
+        alpha = W.read_png(folder, e, folder)[2][3::4]; low = min(alpha)
+        if low < 255: y, x = divmod(alpha.index(low), w); out.append(f"{last}be a fully opaque bitmap. The pixel at position ({x}, {y}) has an alpha value of {low}.")
+    if len(names) > MAX_LAYERS: out.append(f"The visionOS App Icon \u201c{name}\u201d may not have more than {MAX_LAYERS} layers.")
+    return [(o, True) for o in out]
+
+def layer_file(path, name):
+    """(image set folder, entry, (width, height)) of the first image of a layer, or None."""
+    for folder, _, files in os.walk(os.path.join(path, name + ".solidimagestacklayer")):
+        if folder.endswith(".imageset") and "Contents.json" in files:
+            for e in W.slotted(W.load(os.path.join(folder, "Contents.json")).get("images", [])):
+                if size := W.png_size(folder, e): return folder, e, size
+    return None
 
 def colour_csi(name, comps):
     """Layout 1009 colour (sRGB: red, green, blue, alpha, rounded to float32 and stored as doubles as actool does); equal to actool's rendition byte for byte."""
@@ -222,12 +247,12 @@ def write_car(name, layers, mdt, images=(), colours=(), textures=True):
     if icon:
         sid = facet(name, ELEMENT_ICON, None, 6, 0x101)
         ids = [facet(f"{name}/{n}/{img}", ELEMENT_LAYER, IDIOM_VISION, 4, 0x100, mask=7) for n, img, *_ in layers]  # mask 7: dimension1 0, 1 and 2 (the layer and its two textures)
-        rend.append((key(1, 0, sid, PART_IMAGE), stack_csi(ids, layers[0][3])))
+        rend.append((key(1, 0, sid, PART_IMAGE), stack_csi(ids, [l[3:5] for l in layers])))
         for i, (ident, (n, img, fn, w, h, rgba)) in enumerate(zip(ids, layers)):
             bits.append((ident, fn, w, h, rgba))
             if i: above.add(ident)
             if textures:
-                for dim, pix in layer_textures(rgba):
+                for dim, pix in layer_textures(rgba, w):
                     tkey = lambda part: key(2, IDIOM_VISION, ident, part, ELEMENT_LAYER, dim)
                     rend.append((tkey(0), texture_meta_csi(f"{name}/{n}/{img}", ident, dim, rgba[3::4].count(255) == w * h, w))); rend.append((tkey(PART_IMAGE), texture_csi(fn, dim, pix, w)))
         rend.append((key(2, IDIOM_VISION, sid, PART_FLATTENED), flattened_csi([(w, h, rgba) for *_, w, h, rgba in layers])))
@@ -306,7 +331,10 @@ def compile_catalogues(docs, mdt="1.0", app_icon=None, platform="xros", textures
     images, colours = [load_image(p, n) for n, p in sorted(imgs.items())], [load_colour(p, n) for n, p in sorted(cols.items())]
     if not todo and not images and not colours: return None, {}
     layers = load_stack(todo[0], app_icon) if todo else []
+    for l in layers:
+        if l[3] != l[4] or l[3] not in MEASURED_SIZES: raise CarError(todo[0], f"layer image is {l[3]}x{l[4]} px: this writer has only square layers of {', '.join(map(str, MEASURED_SIZES))} px (unicar.py has every size)")
     if len({l[3] for l in layers}) > 1: raise CarError(todo[0], "the layers of one stack differ in size: only equal layers were measured against actool")
+    if len(layers) > MAX_LAYERS: raise CarError(todo[0], f"{len(layers)} layers: only two or three were measured against actool")
     return write_car(app_icon if todo else None, layers, mdt, images, colours, textures), ({"CFBundleIcons": {"CFBundlePrimaryIcon": app_icon}} if todo else {})
 
 def main(argv):
@@ -411,7 +439,7 @@ def self_test():
     with tempfile.TemporaryDirectory() as t:
         fixtures(t); stack = os.path.join(t, "two.xcassets", "AppIcon.solidimagestack")
         open(os.path.join(stack, "Back.solidimagestacklayer", "Content.imageset", "layer.png"), "wb").write(png(16, 16, bytes(16 * 16 * 4)))
-        refuse(os.path.join(t, "two.xcassets"), "layer image is 16x16 px: only square layers of 32, 1024 px")
+        refuse(os.path.join(t, "two.xcassets"), "layer image is 16x16 px: this writer has only square layers of 32, 1024 px")
         c = json.load(open(os.path.join(stack, "Contents.json"))); c["layers"] = [{"filename": f"L{i}.solidimagestacklayer"} for i in range(4)]; json.dump(c, open(os.path.join(stack, "Contents.json"), "w"))
         refuse(os.path.join(t, "two.xcassets"), "only two or three were measured")
     # 3b. image sets and colour sets (7.INIX-289) against the visionOS whole-catalogue oracle: the colour rendition, facets and rendition keys equal; the image rendition equals

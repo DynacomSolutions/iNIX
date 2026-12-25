@@ -474,8 +474,8 @@ def mlec(pix, h, w=0, stride=0, opaque=None, palette=False, ways=None, chunk_px=
     if w and px and len(pix) < 4096: return min(b"MLEC" + struct.pack("<III", 2 * opaque, 0, len(pix)) + pix, mlec_rowrun(pix, h, w, stride, px, opaque), key=len)
     if len(pix) <= 256: return b"MLEC" + struct.pack("<III", 0, 0, len(pix)) + pix
     # a bitmap is cut from 4096 pixels on, whatever its format is (mo-u65lcr: 327 sizes of icons and icon sheets in all captures); without a width, and in the old watchOS writer, the limit is in bytes
-    if (w * h < 4096 if chunk_px or w and SMALL_CHUNK else len(pix) < (16384 if SMALL_CHUNK else 16385)): z = lzfse_pack(pix); return b"MLEC" + struct.pack("<III", 2 * opaque, 4, len(z)) + z
-    ways = ways or (2 if SMALL_CHUNK and len(pix) < 20000 else CHUNK_WAYS)  # shortcut (5.INIX-560, iOS and macOS only): a 64 px sheet (16384 bytes) is cut in halves in the Xcode 27 oracle, a 102 x 68 sheet (27744 bytes) in thirds; the limit between is a guess
+    if (w * h < CUT_PIXELS if chunk_px or w and SMALL_CHUNK else len(pix) < (16384 if SMALL_CHUNK else 16385)): z = lzfse_pack(pix); return b"MLEC" + struct.pack("<III", 2 * opaque, 4, len(z)) + z
+    ways = ways or (cut_parts(len(pix)) if SMALL_CHUNK else CHUNK_WAYS)
     # Xcode 27 cuts the LZFSE bitmaps of watchOS in thirds (1024 px: 341 + 341 + 341 + 1 rows, Xcode 26.0: 512 + 512)
     rows, bpr, chunks = max(h // ways, 1), len(pix) // h, []  # ways: 2 for bitmaps, 3 for flattened images (7.INIX-473: layout 0 renditions of 400 x 240 to 1400 x 800 in 6 of 6 oracle payloads); the remainder rows are a last chunk
     for y in range(0, h, rows):
@@ -814,7 +814,7 @@ def atlas_csi(name, width, height, scale_pct, pix, stride, palette=True, ga8=Fal
     """Layout 1004: the sheet. palette: deepmap2 when it has at most 256 colours; actool does that when any member is an image set or vector bitmap (flags other than 0), not for sheets of app icons only."""
     if ga8 and MAC_ICON_GA8[0] and not palette:
         t = tlv(1001, struct.pack("<5I", 1, 0, 0, 0, 0)) + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, struct.pack("<I", 1)) + tlv(1007, struct.pack("<I", stride))
-        return csi(1004, name, 0, width, height, scale_pct, GA8, t, mlec(pix, height, width, stride, name.split("-")[1].split(".")[1] == "1", False, 2 if len(pix) < 20000 else None, chunk_px=4096, px=2))
+        return csi(1004, name, 0, width, height, scale_pct, GA8, t, mlec(pix, height, width, stride, name.split("-")[1].split(".")[1] == "1", False, 2 if cut_parts(len(pix)) == 2 else None, chunk_px=True, px=2))
     if ga8 and name.split("-")[1][1:] == ".1.1": stride = (width + 31) // 32 * 32  # the G8 class: the row stride of one byte per pixel (tvos 120 px: 128, v311 66 px: 96)
     t = tlv(1001, struct.pack("<5I", 1, 0, 0, 0, 0)) + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, struct.pack("<I", 1)) + tlv(1007, struct.pack("<I", stride))
     if ga8: return csi(1004, name, 0, width, height, scale_pct, GA8, t, mlec_ga8(pix, width, height, name.split("-")[1].split(".")[1] == "1", palette, True))  # ga8: pix is atlas_pixels_ga8 (classes 2.0.1 and 2.1.1)
@@ -1392,8 +1392,12 @@ def appicon(cat, folder, name):
     cat.bitmap((0, 0, 1, IDIOM_MARKETING, 0, idx, ident, 85, 220), marketing["filename"], 0, w, h, 100, rgba)
     cat.add((0, 0, 1, IDIOM_MARKETING, 0, 0, ident, 85, 218), multisize_csi(name, [(1024, 1024, idx)]))
 
-CHUNK_WAYS = 2
-SMALL_CHUNK = False  # iOS and macOS cars: a bitmap of 16384 bytes is already cut, in halves below 64 KiB (set by compile_catalogues)  # rows of an LZFSE bitmap per chunk = height // CHUNK_WAYS; compile_catalogues sets 3 for watchOS in mode 27
+CHUNK_WAYS = 2  # rows of an LZFSE bitmap per chunk = height // CHUNK_WAYS; compile_catalogues sets 3 for watchOS in mode 27
+SMALL_CHUNK = False  # all cars but those of the old watchOS writer: a bitmap is cut from CUT_PIXELS on (set by compile_catalogues)
+CUT_PIXELS = 4096
+def cut_parts(size):
+    """In how many parts of whole rows actool cuts an LZFSE bitmap or texture of `size` bytes; the rows that are left are one more (mo-u65lcr: 43 sizes from 14000 to 26000 bytes in all captures, vs-cut)."""
+    return 2 if size < 20480 else 3
 
 LOOSE_FILES = {}  # file name -> PNG bytes of the last compile_catalogues call: the loose icons of an Icon Composer bundle (4.INIX-509), written by main
 

@@ -160,7 +160,7 @@ def second_hash(name):
 class Car:
     """The renditions, facets and tables of one car."""
     def __init__(s, plat, mdt, devices=None):
-        s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.errors, s.stacks, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], [], {}, set(), set()
+        s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], set(), set()
         s.unfit, s.mac_icon = None, False  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else set(plat.idioms.values())
         s.targets = own & set(plat.idioms.values())
@@ -188,7 +188,8 @@ class Car:
         return b"KLNI" + struct.pack("<5I", 0, x, y, w, h) + struct.pack("<HHH", layout, len(pairs), 0) + pairs
 
     def sheet(s, members, key, name, opaque, blocks=b"", colour=False):
-        """Packs the bitmaps of one sheet, writes them as layout 1003 and the sheet as layout 1004. colour: the sheet has a colour format, whatever its members are."""
+        """Packs the bitmaps of one sheet, writes them as layout 1003 and the sheet as layout 1004. colour: the sheet has a colour format, whatever its members are. A sheet without any rendition on it has the encoder of icons
+        (vs-clear, vs-hole)."""
         W_, H, pos = W.grow_pack([b.place for b in members]); own = b"BGRA" if colour else members[0].fmt; fmt = DEEP[own] if key.get(GAMUT) else own; n = BYTES[fmt]
         for b, (x, y) in zip(members, pos):
             if not b.phantom: s.add(b.key, csi(1003, b.name, b.flags, b.w, b.h, b.key[SCALE] * 100, b.fmt, b.blocks(s.link(x, y, b.w, b.h, key, b.layout)), b""))
@@ -196,10 +197,11 @@ class Car:
         if icons and fmt not in (W.GA8, GA16):  # a sheet of app icons only has other encoders
             pix, stride = W.atlas_pixels(W_, H, [(x, y, b.w, b.h, b.icon) for b, (x, y) in zip(members, pos)]); s.add(key, W.atlas_csi(name, W_, H, key[SCALE] * 100, pix, stride, False)); return
         ground = {W.GA8: b"\0\xff", GA16: b"\0\0\0\x3c"}.get(fmt, bytes(n)) * W_ if opaque else bytes(n * W_); buf = [bytearray(ground) for _ in range(H)]
-        for b, (x, y) in zip(members, pos):
-            rows = [r[:n] + r + r[-n:] for r in (b.wide if key.get(GAMUT) else b.rows) or stored_rows(b.icon, b.w, b.h, fmt == W.GA8)]; top = H - (y + len(rows)) - 1; rows = [rows[0]] + rows + [rows[-1]]
-            for i, r in enumerate(rows): buf[top + i][(x - 1) * n:(x - 1) * n + len(r)] = r
-        if icons: stride = (n * W_ + 31) // 32 * 32; data = W.mlec(b"".join(r.ljust(stride, b"\0") for r in buf), H, W_, stride, opaque, px=0 if fmt == GA16 else n)
+        for b, (x, y) in sorted(zip(members, pos), key=lambda t: s.order(t[0].key)):
+            rows = [r[:n] + r + r[-n:] for r in (b.wide if key.get(GAMUT) else b.rows) or stored_rows(b.icon, b.w, b.h, fmt == W.GA8)]; top = H - (y + len(rows)) - 1; rows = [rows[0]] + rows + [rows[-1]]; at = (x - 1) * n
+            for i, r in enumerate(rows[max(0, -top):], max(0, top)):  # only a hidden picture can reach over the edge of the sheet
+                r = r[:n * W_ - at]; buf[i][at:at + len(r)] = laid_over(buf[i][at:at + len(r)], r) if b.phantom and opaque else r
+        if icons or all(b.phantom for b in members): stride = (n * W_ + 31) // 32 * 32; data = W.mlec(b"".join(r.ljust(stride, b"\0") for r in buf), H, W_, stride, opaque, px=0 if fmt == GA16 else n)
         else: data, stride = payload([bytes(r) for r in buf], W_, H, fmt, opaque)
         t = W.tlv(1001, struct.pack("<5I", 1, 0, 0, 0, 0)) + blocks + W.tlv(1004, struct.pack("<If", 0, 1.0)) + W.tlv(1006, struct.pack("<I", 1)) + W.tlv(1007, struct.pack("<I", stride))
         s.add(key, csi(1004, name, 0, W_, H, key[SCALE] * 100, fmt, t, data))
@@ -723,25 +725,31 @@ def tv_stack(car, collect):
         dw, dh, px = getattr(rgba, "draw", None) or (w, h, rgba); bs.append((k, Bmp(None, name, 16, w, h, W.premul_rows(px, dw, dh), b"BGRA", rgba[3::4].count(255) == w * h, phantom=True)))
     adopt(car, TV_KEYS, {n: {ELEM: 85, PART: p, IDENT: i} for n, (p, i) in cat.facets.items()}, cat.rend, bs); return out
 
-def over_black(rgba):
-    """The front layer of a stack on black. actool puts this picture on the sheet of the opaque images, without a rendition that points to it (u-stack-vision, b-stk-*)."""
-    out = bytearray(W.premul_rows(rgba, len(rgba) // 4, 1)[0]); out[0::4], out[2::4] = out[2::4], out[0::4]; out[3::4] = b"\xff" * (len(out) // 4); out = W.Rgba(bytes(out)); out.gray = W.is_gray(out); return out
+def laid_over(under, row):
+    """A premultiplied row over the row under it, without transparency. actool paints the front layer of a small stack on the sheet of the opaque images in this way, without a rendition that points to it: in the bottom left
+    corner of a place that is as large as the stack, also over a neighbour (u-stack-vision, b-stk-*, vs-smix, vs-smbig, vs-clear, vs-hole)."""
+    out = bytearray(row)
+    for i in range(0, len(row), 4):
+        k = 255 - row[i + 3]
+        if k: out[i:i + 4] = bytes(row[i + c] + (under[i + c] * k + 127) // 255 for c in range(3)) + b"\xff"
+    return out
 
 def solid_stack(car, folder, name):
-    """A visionOS app icon: the renditions of visioncar.py, whose layer images share sheets with the other images of the catalogue."""
+    """A visionOS app icon: the renditions of visioncar.py, whose layer images share sheets with the other images of the catalogue. Returns the size of the bottom layer, which is that of the stack."""
     import visioncar as V
-    layers = V.load_stack(folder, name); w, h = layers[0][3:5]; car.stacks[name] = (folder, name, layers[0][0], w)
-    if len({l[3:5] for l in layers}) > 1: raise CarError(folder, "the layers of one stack differ in size: only equal layers were compared with actool")
+    layers = V.load_stack(folder, name); sizes = [l[3:5] for l in layers]
     def key(scale, idiom, ident, part, element=V.ELEMENT_ICON, dim=0): return {a: v for a, v in ((SCALE, scale), (IDIOM, idiom), (DIM1, dim), (IDENT, ident), (ELEM, element), (PART, part)) if v}
     def add(k, d): car.add(k, d); car.note(k)
-    sid = car.facet(name, IMAGE, V.ELEMENT_ICON); ids = [car.facet(f"{name}/{n}/{img}", IMAGE, V.ELEMENT_LAYER, ((IDIOM, V.IDIOM_VISION),)) for n, img, *_ in layers]; add(key(1, 0, sid, IMAGE), V.stack_csi(ids, w))
+    sid = car.facet(name, IMAGE, V.ELEMENT_ICON); ids = [car.facet(f"{name}/{n}/{img}", IMAGE, V.ELEMENT_LAYER, ((IDIOM, V.IDIOM_VISION),)) for n, img, *_ in layers]; add(key(1, 0, sid, IMAGE), V.stack_csi(ids, sizes))
     for i, (ident, (n, img, fn, w, h, rgba)) in enumerate(zip(ids, layers)):
         full, grey = rgba[3::4].count(255) == w * h, W.is_gray(rgba); k = key(2, V.IDIOM_VISION, ident, IMAGE); car.note(k)
         if grey and getattr(rgba, "deep", None): car.twins.add(os.path.join(folder, n + ".solidimagestacklayer", fn))
         car.bitmaps.append(Bmp(k, fn, 16, w, h, stored_rows(rgba, w, h, grey), W.GA8 if grey else b"BGRA", full and not i, full=full))
-        for dim, pix in V.layer_textures(rgba): add(key(2, V.IDIOM_VISION, ident, 0, V.ELEMENT_LAYER, dim), V.texture_meta_csi(f"{name}/{n}/{img}", ident, dim, full, w)); add(key(2, V.IDIOM_VISION, ident, IMAGE, V.ELEMENT_LAYER, dim), V.texture_csi(fn, dim, pix, w))
+        for dim, pix in V.layer_textures(rgba, w): add(key(2, V.IDIOM_VISION, ident, 0, V.ELEMENT_LAYER, dim), V.texture_meta_csi(f"{name}/{n}/{img}", ident, dim, full, w)); add(key(2, V.IDIOM_VISION, ident, IMAGE, V.ELEMENT_LAYER, dim), V.texture_csi(fn, dim, pix, w, h))
     flat = [(w, h, rgba) for *_, w, h, rgba in layers]; k = key(2, V.IDIOM_VISION, sid, V.PART_FLATTENED); add(k, V.flattened_csi(flat))
-    if w * h < W.ATLAS_AREA * 2: px = over_black(layers[-1][5]); car.bitmaps.append(Bmp(k, V.FLATTENED, 16, w, h, stored_rows(px, w, h, px.gray), W.GA8 if px.gray else b"BGRA", True, phantom=True))
+    (w, h), (tw, th) = sizes[0], sizes[-1]
+    if w * h < W.ATLAS_AREA * 2: car.bitmaps.append(Bmp(k, V.FLATTENED, 16, w // 2 * 2, h // 2 * 2, W.premul_rows(layers[-1][5], tw, th), b"BGRA", True, phantom=True))  # on the sheet for colours even when it is grey (j-dstk-vision, vs-clear)
+    return w, h
 
 # role -> (width, height) in pixels for the watches of up to 145, up to 183 and more than 183 points; None: no such watch shows the family (mb-comp-*)
 COMPLICATIONS = {"modular": ((52, 52), (58, 58), (64, 64)), "circular": ((32, 32), (36, 36), (40, 40)), "utilitarian": ((40, 40), (44, 44), (50, 50)), "extra-large": ((182, 182), (203, 203), (224, 224)), "graphic-corner": (None, (40, 40), (44, 44)),
@@ -837,6 +845,9 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
     for doc in docs:
         for root, dirs, files in os.walk(doc):
             dirs.sort(); ext = os.path.splitext(root)[1]; label, key = LABELS.get(ext, (None, None)); name = os.path.splitext(os.path.basename(root))[0]; at = f"{doc}:./{os.path.relpath(root, doc).replace(os.sep, '/')}/"
+            if ext == ".solidimagestack" and "Contents.json" in files:
+                import visioncar
+                for what, own_pass in visioncar.faults(root, name): line = f"{at[:-1]}: error: {what}"; wrong[0].append(line); wrong[1].extend([line] * (own_pass and plat == "vision"))
             if not label or "Contents.json" not in files or ".brandassets" in root: continue
             try: es = [e for e in contents(root).get(key) or [] if isinstance(e, dict)]
             except CarError: continue
@@ -862,7 +873,8 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
             if icons and name == icon and here and (plat == "mac" or plat == "catalyst" and any(W.icon_fits(e, "mac") for e in taken)):  # the entry for watchOS has no slot in an icon for the Mac (u-mixicon-mac, u-mixicon-catalyst, mc-emp-mac)
                 every = [(t, odd, icon_text({**e, "platform": None}, "1d" if "[1d]" in t else "2d"), True) if e.get("platform") == "watchos" else v for e, v in zip(es, every) for t, odd, *_ in (v,)]
             if ext == ".imageset" and os.path.dirname(root).endswith(".complicationset"):
-                for lines, more in zip(passes, complication_lines(root, *zip(*((e, v) for e, v in zip(es, every) if not empty(e))), at, plat == "watch" and os.path.basename(os.path.dirname(root)) == f"{comp}.complicationset", float((mdt or "10.0").partition(".")[0]) < 7)): lines += more
+                named = [(e, v) for e, v in zip(es, every) if not empty(e)]
+                for lines, more in zip(passes, complication_lines(root, [e for e, _ in named], [v for _, v in named], at, plat == "watch" and os.path.basename(os.path.dirname(root)) == f"{comp}.complicationset", float((mdt or "10.0").partition(".")[0]) < 7)): lines += more
             if ext == ".launchimage" and plat == "tv":
                 if name == launch and float((mdt or "13.0").partition(".")[0]) >= 13: passes[1].append(f"{at[:-1]}: warning: Launch images are deprecated in tvOS 13.0. Use a launch storyboard or XIB instead.")
                 for e, (t, odd, _, _) in zip(es, every):  # an image of the wrong size (t-lau4)
@@ -941,10 +953,9 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
                 got = tv_stack(car, lambda cat, notes: tvcar.brand(cat, p, os.path.dirname(p), notes))
                 if n == app_icon: partial.update(tvcar.brand_plist(got))
             elif name == "vision":
-                solid_stack(car, p, n); partial.update({"CFBundleIcons": {"CFBundlePrimaryIcon": n}} if n == app_icon else {}); _, _, bottom, side = car.stacks[n]
-                if side != 1024 and n == app_icon:  # u-stack-vision, b-stk-100
-                    at = f"{os.path.dirname(p)}:./{os.path.basename(p)}"; car.errors += [f"{at}: error: The last visionOS App Icon Layer with content, \u201c{bottom}\u201d, must exactly fill the image stack. Its current frame is {{{{0, 0}}, {{{side // 2}, {side // 2}}}}} while the visionOS App Icon's size is {{512, 512}}."] * 3
-                    car.notes.append(f"{at}: warning: The visionOS App Icon \"{n}\" can not be used because it does not have the required size {{512, 512}}. This will be an error in a future Xcode.")
+                size = solid_stack(car, p, n)
+                if n == app_icon: partial["CFBundleIcons"] = {"CFBundlePrimaryIcon": n}
+                if n == app_icon and size != (1024, 1024): car.notes.append(f"{os.path.dirname(p)}:./{os.path.basename(p)}: warning: The visionOS App Icon \"{n}\" can not be used because it does not have the required size {{512, 512}}. This will be an error in a future Xcode.")  # u-stack-vision, b-stk-100, vs-rect
             elif not p.endswith(".icon") and not any(e.get("filename") for k in ICON_FORMS[PLATFORM[platform]] for e in W.icon_entries(p, k)):  # no image of the right size for the platform: no icon and no keys
                 # An error of the run when it is the app icon of iOS or watchOS, unless the set is empty (mk-other-*, wz-one-ios, wz-watch-watch; mk-bare-*, mk-gone-ios). The plist does not name an alternate icon (ma-all-ios, ma-alt-ios).
                 if n != app_icon: others.remove(n)

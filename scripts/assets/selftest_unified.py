@@ -223,8 +223,17 @@ def stack(size=32, names=("Front", "Middle", "Back"), idiom="vision", scale="2x"
         f[d + f"Content.imageset/{n}.png"] = flat(w, w, (30, 60, 160)) if i == len(names) - 1 else png(w, w, lambda x, y, r=r, w=w, i=i: (255, 200 - 40 * i, 40, 255) if (2 * x + 1 - w) ** 2 + (2 * y + 1 - w) ** 2 < 4 * r else (0, 0, 0, 0))
     return f
 
+def stacks():
+    """Stacks whose layers differ in size: a translucent front layer, one that is larger than the stack, odd sizes, four layers, a bottom layer that is translucent in two pixels."""
+    f = {}; soft = lambda w, h, c: png(w, h, lambda x, y: (*c, min(255, 8 * (1 + min(x, y, w - 1 - x, h - 1 - y)))))
+    def add(name, *layers):
+        f[f"{name}.solidimagestack/Contents.json"] = js({"info": INFO, "layers": [{"filename": f"L{i}.solidimagestacklayer"} for i in range(len(layers))]})
+        for i, d in enumerate(layers): at = f"{name}.solidimagestack/L{i}.solidimagestacklayer/"; f.update({at + "Contents.json": js({"info": INFO}), at + "Content.imageset/Contents.json": js(imageset([image("a.png", "2x", "vision")])), at + "Content.imageset/a.png": d})
+    add("AppIcon", soft(40, 28, (255, 80, 40)), soft(77, 51, (90, 200, 60)), flat(96, 64, (30, 60, 160))); add("Large", soft(100, 90, (240, 160, 20)), flat(63, 61, (20, 90, 120)))
+    add("Four", *(soft(20 + 12 * i, 30 + 9 * i, (60 * i, 200 - 50 * i, 90)) for i in range(3)), png(64, 64, lambda x, y: (120, 40, 90, {(3, 60): 11, (60, 3): 22}.get((x, y), 255)))); return f
+
 ALL = tuple(PLATFORMS)
-CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)),
+CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)),
               "tiny": (tiny, ALL), "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "edge": (edge, ALL)}
 
 def write(folder, files):
@@ -236,7 +245,7 @@ def write(folder, files):
 def arguments(kind, plat):
     """The options of actool for a case, besides the catalogue and the output files."""
     name, mdt, devices = PLATFORMS[plat]; devices = ("iphone",) if kind == "phoneicon" else devices; a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
-    return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind == "stack" or kind.endswith("icon") or kind == "edge" and plat in ("ios", "mac") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else []) + (["--complication", "Comp"] if (kind, plat) == ("complications", "watch") else [])
+    return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind in ("stack", "stacks") or kind.endswith("icon") or kind == "edge" and plat in ("ios", "mac") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else []) + (["--complication", "Comp"] if (kind, plat) == ("complications", "watch") else [])
 
 # ---- what Apple's actool wrote ----
 EXPECTED = {
@@ -302,6 +311,7 @@ EXPECTED = {
     "deep-catalyst": ("ac74a938f7ba800c", "b2b61c266f3cd838", (0,)),
     "launch-tv": ("5a0bc96ec2168a59", "f28fac93b263257a", None),
     "stack-vision": ("d175b3312329e38f", "9525e7a9b02a4312", (0,)),
+    "stacks-vision": ("7f83e938290ef3e8", "6a6317608e4e6f93", (0,)),
     "names-ios": ("b6599a7478330b68", "635ebf19e3ec4017", (0,)),
     "names-mac": ("f183c5d04e190b4e", "635ebf19e3ec4017", None),
     "names-tv": ("ed86ddec98d7e0dd", "635ebf19e3ec4017", (0,)),

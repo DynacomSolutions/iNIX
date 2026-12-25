@@ -161,7 +161,7 @@ def unified_platform(o, platform, one):
     return ("catalyst", ["ipad"]) if platform == "macosx" and one("--ui-framework-family") == "uikit" else (platform, o.get("--target-device"))
 
 
-SAID = {"errors": "", "document.errors": "", "notices": ""}  # what check_names() and unified_car() have to say; deliver() prints it
+SAID = {"errors": "", "notices": ""}  # what check_names() and unified_car() have to say; deliver() prints it
 IOS_LIKE = ("iphoneos", "iphonesimulator") + WATCH_PLATFORMS
 
 
@@ -201,7 +201,7 @@ def left_out(o, docs, platform, one, more="", symbols=False):
     """What a run says about its catalogues: errors, warnings and notices, each under a heading. scripts/assets/unicar.py has the lines for the sets; `more`, the other warnings and notices, may begin with a heading of its own."""
     import unicar
     plat, devices = unified_platform(o, platform, one); errors, lines, notices = ("".join(x + "\n" for x in t) for t in unicar.remarks([d for d in docs if not d.rstrip("/").endswith(".icon")], plat, symbols, one("--launch-image"), one("--app-icon"), devices, "--include-all-app-icons" in o or o.get("--alternate-app-icon", []), one("--minimum-deployment-target"), one("--complication")))
-    errors = SAID["document.errors"] + errors; more = WARNINGS + lines + more.removeprefix(WARNINGS) if lines else more
+    more = WARNINGS + lines + more.removeprefix(WARNINGS) if lines else more
     return (ERRORS + errors if errors else "") + more + ("" if not notices else notices if NOTICES in more else NOTICES + notices)
 
 
@@ -467,7 +467,6 @@ def unified_car(o, docs, platform, one):
     for path, kind, text in doubts: print(f"{path}: {'error' if strict else kind}: {text}" + (" (refused: INIX_ACTOOL_STRICT=1)" if strict else ""), file=sys.stderr)
     if strict and doubts: return None
     if got.unfit: SAID["errors"] += f'{got.unfit + ": " if len(docs) == 1 else ""}error: The stickers icon set, app icon set, or icon stack named "{icon}" did not have any applicable content.\n'
-    if got.errors: SAID["document.errors"] = "".join(e + "\n" for e in got.errors)  # actool still writes the car and exits with 0
     if got.notes: said = WARNINGS + "".join(n + "\n" for n in got.notes) + said.removeprefix(WARNINGS)
     return deliver(o, docs, platform, one, files, {**partial, **keys}, said, copies)
 
