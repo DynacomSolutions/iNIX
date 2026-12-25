@@ -76,7 +76,7 @@ def shown(classes):
 def drawn(where, tag, attrib):
     """The shapes of an element without its style: a list of svgdraw shapes, whose path is [([start, (points of a segment), ...], closed), ...]."""
     plain = ET.Element(S.SVG + tag, {k: v for k, v in attrib.items() if k not in ("class", "style", "transform", "stroke", "fill", "display", "visibility", "opacity")}); got = S.Group()
-    if tag == "line": plain.set("stroke", "black")
+    if tag == "line": plain.set("stroke", "black"); plain.set("stroke-width", "1")
     if tag == "path": got.append(S.Shape(S.path_data(where, attrib.get("d") or "", True), None, False, None))
     else: S.walk(where, plain, (1, 0, 0, 1, 0, 0), {**S.DEFAULT}, got, {}, [], 1)
     return got
@@ -162,7 +162,7 @@ class Glyph:
     def document(s):
         """The SVG document actool keeps for the glyph."""
         f = s.factor; w, h = s.points_size(); x, y = s.offset(); lines = []
-        for c in s.kept: rule = s.sheet[".", c.lower()]; lines.append(f".{c}{{" + "".join(f"{k}:{rule[k]};" for k in ordered(rule)) + "}")
+        for c in s.kept: rule = s.sheet[".", c.lower()]; lines.append(f".{c}{{" + "".join(f"{k}:{rule[k]};" for k in ordered(rule)).replace("&", "&amp;").replace("<", "&lt;") + "}")
         style = f"<defs><style>{''.join(lines)}</style></defs>" if lines else ""; m = " ".join(plain(v * f) for v in s.m[:4])
         return (f'<?xml version="1.0" encoding="UTF-8"?>\n<svg version="1.1" viewBox="0 0 {g6(w)} {g6(h)}">{style}{s.body.replace(OPEN, f"matrix({m} {x} {y})", 1)}{s.more}</svg>\n').encode()
 
@@ -178,16 +178,17 @@ class Glyph:
     def outlines(s):
         """([Outline], the matrix from the space of the glyph to points): the shapes in the document of the glyph as a variable template and a layer tree have them, whatever paint, opacity and fill rule they state (gs13-ios to gs20-ios). The
         matrix of the glyph's group and the styles above it are no part of them (s000 and s140 of pubsym-ios)."""
-        out = []; own = ET.fromstring(s.document()).find("g")
+        out = []; own = next(e for e in ET.fromstring(s.document()) if e.tag != "defs")
+        if own.tag != "g": S.bad(s.where, "glyph that is no group, in a template with layers")
         def go(group, m, st, nested):
             for e in group:
                 tag, at = e.tag, e.attrib; n = S.mul(m, S.matrix(s.where, at.get("transform"))); mine = {**st, **{k: v for k, v in at.items() if k in S.INHERIT}}
                 if at.get("clip-path", "none") != "none": S.bad(s.where, "clip path in a symbol")
                 if tag == "g": go(e, n, mine, True); continue
                 hull = [(sub, closed) for shape in drawn(s.where, tag, at) for sub, closed in shape.path]; path = [(sub, closed) for sub, closed in S.path_data(s.where, at.get("d") or "") if len(sub) > 1] if tag == "path" else hull
-                width = S.number(s.where, mine["stroke-width"], "stroke-width") / (s.factor if "stroke-width" in at else 1); seen = stroked(s.where, mine) and S.number(s.where, at.get("opacity", "1"), "opacity", 1.0)
-                out.append(Outline(tag, path, hull, n, width if seen else 0, "stroke-width" in at, width if mine["stroke-width"] is not S.DEFAULT["stroke-width"] else 0, monochrome(at.get("class")), nested, tag in ("circle", "ellipse") or tag == "rect" and bool({"rx", "ry"} & set(at))))
-        go(own, (1, 0, 0, 1, 0, 0), {**S.DEFAULT, **{k: v for k, v in own.attrib.items() if k in S.INHERIT}}, False); return out, S.matrix(s.where, own.get("transform"))
+                width = S.number(s.where, mine.get("stroke-width", "1"), "stroke-width") / (s.factor if "stroke-width" in at else 1); seen = stroked(s.where, mine) and S.number(s.where, at.get("opacity", "1"), "opacity", 1.0)
+                out.append(Outline(tag, path, hull, n, width if seen else 0, "stroke-width" in at, width if "stroke-width" in mine else 0, monochrome(at.get("class")), nested, tag in ("circle", "ellipse") or tag == "rect" and bool({"rx", "ry"} & set(at))))
+        go(own, (1, 0, 0, 1, 0, 0), {**{k: v for k, v in S.DEFAULT.items() if k != "stroke-width"}, **{k: v for k, v in own.attrib.items() if k in S.INHERIT}}, False); return out, S.matrix(s.where, own.get("transform"))
 
 def guide(where, e, style, m, empty=None):
     """(left edge, width) of a margin guide, None when there is none; empty: what one without any extent gives. A line counts as half a unit wide; any other shape has the width of its box, stroke included, which can come from the group around it (pub1 of gl-paths-ios)."""
@@ -327,12 +328,13 @@ def symbolset(car, folder, name_):
     """One symbol set: the vector glyphs go to the car, the bitmaps to car.bitmaps."""
     c = U.contents(folder); props = c.get("properties") or {}; plat = car.plat
     if set(props) - {"symbol-rendering-intent", "localizable", "on-demand-resource-tags"}: U.refuse(folder, f"symbol set property {sorted(props)}")
-    if props.get("symbol-rendering-intent") not in INTENTS: U.refuse(folder, f"rendering intent {props['symbol-rendering-intent']!r}")
+    if props.get("symbol-rendering-intent") not in list(INTENTS): U.refuse(folder, f"rendering intent {props['symbol-rendering-intent']!r}")
     plain = lambda e: all(a.get("appearance") == "luminosity" and a.get("value") in ("light", "dark") for a in e.get("appearances") or [])  # symbol sets have slots for idioms, light, dark and the language direction only; a scale says nothing
     done = U.assign(car, folder, [{k: v for k, v in e.items() if k != "scale"} for e in U.filed(folder, c.get("symbols"), ".symbolset") if plain(e)], "symbol set", frozenset({"language-direction"}))
     if not done or car.again(".symbolset", name_): return
     ident = car.facet(name_, U.GLYPH, after=((U.TARGET, 5),)); before = len(car.bitmaps)
-    for k, e in done: one_file(car, folder, e["filename"], {**{a: v for a, v in k.items() if v}, U.TARGET: 5, U.IDENT: ident, U.ELEM: 85}, props)
+    for k, e in done:
+        with S.reading(os.path.join(folder, e["filename"])): one_file(car, folder, e["filename"], {**{a: v for a, v in k.items() if v}, U.TARGET: 5, U.IDENT: ident, U.ELEM: 85}, props)
     if len(car.bitmaps) > before: car.facets[name_][U.PART] = U.IMAGE  # a set without bitmaps is found by its glyphs (Corners of u-symbollayers-ios)
 
 def one_file(car, folder, fn, base, props):
@@ -356,10 +358,11 @@ def one_file(car, folder, fn, base, props):
         if made and any(h.round for h in shapes): car.inexact.add(path)  # its height can differ by a pixel (vs of gs22-ios)
         if made and max(abs(v) for q in (1, REGULAR) for v in t.glyphs[q, 1].box) * 100 / t.size > DERIVED_MAX: car.inexact.add(path)
         width, height = (box[2] - box[0], box[3] - box[1]) if made else ((g.box[2] - g.box[0]) * t.factor, (g.box[3] - g.box[1]) * t.factor); times = max(1, len({n for c in g.worn for n in monochrome(c)}))
+        if not width or not height: S.bad(path, f"glyph {'without width' if height else 'without height'}")
         if min(width, height) < 100 / t.size: coats = []  # a glyph that is under one point wide or high in a template of 100 points has empty bitmaps (m1000 of gl-caps-ios)
         for s in plat.vector_scales:
             for i, p in enumerate(points):
-                per = p / unit * s; w, h = math.ceil(width * per), math.ceil(height * per)
+                per = p / unit * s; w, h = S.sized(path, math.ceil(width * per), math.ceil(height * per))
                 if coats is not None: rows, fmt, exact = filled(coats, shapes, place, w, h, per, height)
                 else:  # the document, which is cut to its box, once for each monochrome layer
                     page = V.Page(w, h, (width * per, height * per)); items = g.drawing()
@@ -381,6 +384,9 @@ def self_test():
     for b, want in ((f'<g transform="translate(9 -7) rotate(20)"><g/>{two}</g>', b'"0 0 8.56882 7.6996"><g id="s" transform="matrix(0.17 0 0 0.17 -4.29035 6.99848)">'), (f'<g transform="rotate(20)"><g transform="rotate(10)">{two}</g></g>', b'"0 0 10.3661 9.07059"'), ('<path d="M5 0L40 0L40-60L5-60Z"/><g/>', b'"0 0 6.8 10.2"')): assert want in shape(b).document(), shape(b).document()
     assert b'<path clip-rule="evenodd" d="M5 0L9 9" stroke-linecap="round" opacity="1" stroke="none" color="red" visibility="visible"/>' in shape('<path visibility="visible" stroke="none" stroke-linecap="round" opacity="1" d="M5 0L9 9" color="red" clip-rule="evenodd"/>').document()
     box = lambda x: f'<path d="M0 0L{x} 0L{x}-100L0-100Z"/>'; v = Template(template({"Ultralight-S": box(100), "Regular-S": box(200), "Black-S": box(300)}), "t", 17); _, _, b = v.derive(2); assert v.variable and abs(b[2] / (.17 * 1.276) - 181.7905486) < 1e-7
+    assert not DRAW_DATA.fullmatch("0" + " 100" * 40 + " x") and DRAW_DATA.fullmatch("0 100 1 2.5 -3")
+    assert b".a{font-family:'A &amp; B';}" in Template(template({"Regular-M": '<path class="a" d="M5 0L9 9"/>'}, ".a{font-family:'A &amp; B'}"), "t", 17).glyphs[4, 2].document()
+    e = ET.fromstring('<line x1="0" x2="9" y1="7" y2="7" stroke-width="0"/>'); assert level("t", e, (1, 0, 0, 1, 0, 0)) == 7
     for bad in ({"Bold-M": box(5)}, {"Regular-S": box(5)}):
         try: Template(template(bad), "t", 17); raise AssertionError("a template without Regular-M")
         except CarError: pass

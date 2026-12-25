@@ -248,7 +248,8 @@ def render(j, folder, appearance, wide=False, inset=False):
 def svg_picture(p, path):
     """(width, height, straight RGBA) of an SVG layer at the size it has in the picture (vectorcar.py draws it, mo-u65lcr)."""
     import svgdraw, vectorcar
-    doc = svgdraw.document(p["svg"], path); w, h = max(1, p["w"]), max(1, p["h"]); page = vectorcar.render(doc, w / doc.width, w, h); out = bytearray()
+    w, h = max(1, p["w"]), max(1, p["h"]); out = bytearray()
+    with svgdraw.reading(path): doc = svgdraw.document(p["svg"], path); page = vectorcar.render(doc, w / doc.width, w, h)
     for r in page.rows:
         for i in range(0, 4 * w, 4): a = r[i + 3]; out += bytes((min(255, (r[i + 2] * 255 + a // 2) // a), min(255, (r[i + 1] * 255 + a // 2) // a), min(255, (r[i] * 255 + a // 2) // a), a)) if a else b"\0\0\0\0"
     return w, h, W.Rgba(bytes(out))

@@ -4,13 +4,13 @@
 document(data, where) reads the static, filled part of SVG that icon files use: svg, g, defs, use, symbol, path, rect, circle, ellipse, line, polyline, polygon, style rules by class, id and tag name, transforms,
 fill, fill-rule, clip paths, opacity and stroke. What is not drawn here (gradients, masks, text, images, filters, dashes along a curve) raises CarError; nothing is dropped in silence. render() returns premultiplied BGRA rows.
 How exact the pixels are: vraster.py."""
-import math, os, re, sys
+import contextlib, math, os, re, struct, sys, zlib
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
 import vraster as V, vstroke
 from watchcar import CarError
 SVG, XLINK = "{http://www.w3.org/2000/svg}", "{http://www.w3.org/1999/xlink}"
-NUM = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
+NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 NAMES = {n: tuple(int(v[i:i + 2], 16) for i in (0, 2, 4)) for n, v in (p.split(":") for p in """aliceblue:f0f8ff antiquewhite:faebd7 aqua:00ffff aquamarine:7fffd4 azure:f0ffff beige:f5f5dc bisque:ffe4c4 black:000000 blanchedalmond:ffebcd blue:0000ff
 blueviolet:8a2be2 brown:a52a2a burlywood:deb887 cadetblue:5f9ea0 chartreuse:7fff00 chocolate:d2691e coral:ff7f50 cornflowerblue:6495ed cornsilk:fff8dc crimson:dc143c cyan:00ffff darkblue:00008b darkcyan:008b8b darkgoldenrod:b8860b darkgray:a9a9a9
 darkgreen:006400 darkgrey:a9a9a9 darkkhaki:bdb76b darkmagenta:8b008b darkolivegreen:556b2f darkorange:ff8c00 darkorchid:9932cc darkred:8b0000 darksalmon:e9967a darkseagreen:8fbc8f darkslateblue:483d8b darkslategray:2f4f4f darkslategrey:2f4f4f
@@ -30,6 +30,16 @@ OPACITIES = ("fill-opacity", "stroke-opacity")
 SHAPES = ("path", "rect", "circle", "ellipse", "line", "polygon", "polyline")
 DRAWN = ("image", "text")  # what actool draws and this module does not; it passes over every element that is not named here, with all that is in it: a, switch, foreignObject, mask, marker, tspan, ... (fo8-ios, fo10-ios)
 DEFAULT = {"@fill": (0, 0, 0, 1.0), "@stroke": None, "%fill": 1.0, "%stroke": 1.0, "%opacity": 1.0, "fill": "black", "fill-rule": "nonzero", "fill-opacity": "1", "stroke": "none", "stroke-width": "1", "stroke-opacity": "1", "stroke-linecap": "butt", "stroke-linejoin": "miter", "stroke-miterlimit": "4", "stroke-dasharray": "none", "stroke-dashoffset": "0", "color": "black", "clip-rule": "nonzero", "visibility": "visible"}
+
+@contextlib.contextmanager
+def reading(where):
+    """Around the readers and the drawing of a file: a damaged file shows as an error of Python somewhere in them, which becomes an error that names the file."""
+    try: yield
+    except (ArithmeticError, AttributeError, LookupError, MemoryError, RecursionError, TypeError, ValueError, struct.error, zlib.error) as e: raise CarError(where, f"unsupported or damaged drawing ({type(e).__name__}: {str(e)[:200]})") from e
+def sized(where, w, h):
+    """The size of a picture in pixels. A car has 16 bits for the width of a packed picture."""
+    if max(w, h) > 0xffff: raise CarError(where, f"unsupported picture of {w} x {h} pixels: it has more than 65535 pixels on one side")
+    return w, h
 
 def bad(where, msg): raise CarError(where, f"unsupported SVG: {msg} (mo-u65lcr)")
 
@@ -152,20 +162,25 @@ class Shape:
     """One fill or stroke. m: the matrix from the path's units to the document's points; stroke: None or (width, cap, join, limit, dashes, offset); clip: [(path, matrix, even-odd rule)] that all cut the shape."""
     def __init__(s, path, m, evenodd, colour, stroke=None, clip=()): s.path, s.m, s.evenodd, s.colour, s.stroke, s.clip, s.inexact = path, m, evenodd, colour, stroke, clip, False
     def faded(s, k): return Shape(s.path, s.m, s.evenodd, (*s.colour[:3], s.colour[3] * k), s.stroke, s.clip)
+    def pen(s, scale):
+        """(the parts of the path that the stroke draws, the matrix, the width, does the matrix keep the shape of the pen?). The width 0 of a PDF line stands for one pixel, whatever the matrix is (hl0-ios)."""
+        width, cap, _, _, dashes, offset = s.stroke; path = vstroke.drawn(vstroke.dashed(s.path, dashes, offset) if dashes else s.path, cap); a, b, c, d = s.m[:4]
+        if not width: return [(q, closed) for q, (_, closed) in zip(V.transform([p for p, _ in path], s.m), path)], (1, 0, 0, 1, 0, 0), 1 / scale, True
+        return path, s.m, width, abs(a * a + b * b - c * c - d * d) < 1e-9 and abs(a * c + b * d) < 1e-9
     def outline(s, scale):
         """(subpaths in points, even-odd rule, part of the coverage that counts) for a bitmap with `scale` pixels to the point. A stroke of less than a pixel
         is one pixel wide and counts for as much as its width, unless the matrix stretches it (s7-ios strsc)."""
         if not s.stroke: return V.transform([p for p, _ in s.path], s.m), s.evenodd, 1
-        width, cap, join, limit, dashes, offset = s.stroke; path = s.path; a, b, c, d = s.m[:4]; even = abs(a * a + b * b - c * c - d * d) < 1e-9 and abs(a * c + b * d) < 1e-9
-        if dashes: path = vstroke.dashed(path, dashes, offset)
+        path, m, width, even = s.pen(scale); cap, join, limit = s.stroke[1:4]; a, b = m[:2]
         size = scale * math.hypot(a, b) if even else 0; part = min(1, width * size) if size else 1; width = max(width, 1 / size) if size and part else width
-        return V.transform(vstroke.bar(path, width, cap) or vstroke.outline(path, width, cap, join, limit), s.m), False, part
+        return V.transform(vstroke.bar(path, width, cap) or vstroke.outline(path, width, cap, join, limit), m), False, part
     def hairs(s, scale):
         """([(start, end, (is the start an end of the path?, is the end?))] in points, width, what a cap adds to an end, both in pixels) for a stroke of straight lines that is at most one pixel wide, else None."""
         if not s.stroke: return None
-        width, cap, _, _, dashes, offset = s.stroke; a, b, c, d = s.m[:4]; size = scale * math.hypot(a, b) * width
-        if not 0 < size <= 1 + 1e-9 or abs(a * a + b * b - c * c - d * d) > 1e-9 or abs(a * c + b * d) > 1e-9: return None
-        found = vstroke.lines(vstroke.dashed(s.path, dashes, offset) if dashes else s.path); return found and ([(V.point(p, s.m), V.point(q, s.m), ends) for p, q, ends in found], min(1, size), 0 if cap == "butt" else size / 2)
+        path, m, width, even = s.pen(scale); size = scale * math.hypot(*m[:2]) * width
+        if not even or not 0 < size <= 1 + 1e-9: return None
+        found = vstroke.lines(path); still = [q[-1] for sub, _ in s.path for p, q in zip([(sub[0],), *sub[1:]], sub[1:]) if p[-1] == q[-1]]  # lines without a length
+        return found and ([(V.point(p, m), V.point(q, m), ends) for p, q, ends in found + [(q, q, (False, False)) for q in still[:1]]], min(1, size), 0 if s.stroke[1] == "butt" else size / 2)
 
 class Document:
     """width, height in points; items: Group of Shape and Group; pdf: a page, whose size is rounded and not raised to whole pixels."""
@@ -255,6 +270,7 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}):
         if box:
             vb = [float(v) for v in re.findall(NUM, box)]
             if len(vb) != 4 or not all(size): bad(where, "symbol element whose size is not given by its use element")
+            if min(vb[2:]) <= 0: bad(where, f"viewBox '{box}'")
             if turn is None and ref.get("transform"): bad(where, "symbol element with a viewBox and a transform")
             turn = mul(turn or (1, 0, 0, 1, 0, 0), fit(where, vb, *size, ref.get("preserveAspectRatio")))
         return walk(where, ref, m, style, out, ids, rules, depth + 1, False, {**{k: v for k, v in own.items() if k != "transform"}, **({"transform": turn} if turn else {})})
@@ -315,7 +331,8 @@ def self_test():
     group = lambda a, inner: svg(f'<g {a}>{rect % inner}</g>').items[0].colour; assert group('fill="red"', 'fill-opacity=".5"') == group('fill="red" color="red"', 'fill="inherit"') == (255, 0, 0, 1) and group('fill-opacity=".5"', 'fill="red"') == group('fill="red" fill-opacity=".5"', 'fill-opacity="1"') == (255, 0, 0, .5)
     assert group('color="red" fill="currentColor"', 'color="blue"') == (255, 0, 0, 1) and one('<defs><path id="u" d="M0 0h1v1z" fill-opacity=".5"/></defs><use href="#u" fill="red"/>').colour == (255, 0, 0, .5)
     assert not svg('<rect width="0" height="4"/><path d="" /><a><rect width="1" height="1"/></a><foreignObject><rect width="1" height="1"/></foreignObject>').items and len(svg('<g display="none"><rect width="1" height="1"/></g><symbol id="s"><rect width="1" height="1"/></symbol>').items) == 2
-    for body in ('<text>a</text>', '<rect width="1" height="1" filter="url(#f)"/>', '<path d="M0 0 k"/>', '<defs><linearGradient id="g"/></defs><rect width="1" height="1" fill="url(#g)"/>', '<use href="#none"/>'):
+    for body in ('<text>a</text>', '<rect width="1" height="1" filter="url(#f)"/>', '<path d="M0 0 k"/>', '<defs><linearGradient id="g"/></defs><rect width="1" height="1" fill="url(#g)"/>', '<use href="#none"/>', '<rect id="r" width="2" height="2"/><use href="#r" width="4" height="4"/>',
+                 '<defs><symbol id="s" viewBox="0 0 4 4" transform="scale(2)"><path d="M0 0h1v1z"/></symbol></defs><use href="#s" width="4" height="4"/>', '<defs><clipPath id="c"><path d="M0 0h4v4z"/><path d="M0 0h4v4z" transform="scale(2)"/></clipPath></defs><rect width="4" height="4" clip-path="url(#c)"/>'):
         try: svg(body); raise AssertionError(body)
         except CarError: pass
     print("svgdraw ok")

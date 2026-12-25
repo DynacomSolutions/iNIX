@@ -19,9 +19,10 @@ def fix(v): return math.floor(v * ONE + .5)
 def flatten(p0, p1, p2, p3):
     """The points after p0 of a cubic in pixels, in 1/4096 px."""
     e = [[a, d - a, 6 * (b - 2 * c + d), 6 * (a - 2 * b + c)] for a, b, c, d in zip(p0, p1, p2, p3)]; n, out = 1, []
-    while max(abs(v) for c in e for v in c[2:]) > LIMIT and n < 1 << 16:
+    while max(abs(v) for c in e for v in c[2:]) > LIMIT:
         for c in e: c[2] = (c[2] + c[3]) / 8; c[1] = (c[1] - c[2]) / 2; c[3] /= 4
         n *= 2
+        if n > 1 << 16: raise ValueError("a curve of more than a thousand million pixels")
     while n > 1:
         for c in e: c[0] += c[1]; t = c[2]; c[1] += t; c[2] += t - c[3]; c[3] = t
         out.append((fix(e[0][0]), fix(e[1][0]))); n -= 1
@@ -58,10 +59,11 @@ def rectangle(subs):
 
 def polygons(subs, w, h):
     """The subpaths as clipped polygons in 1/4096 px."""
+    beyond = lambda x, y: max(x) < -1 or min(x) > w + 1 or max(y) < -1 or min(y) > h + 1  # clip() leaves nothing of such a curve: its end is enough
     for s in subs:
         p = [(fix(s[0][0]), fix(s[0][1]))]; at = s[0]
         for q in s[1:]:
-            if len(q) == 1: p.append((fix(q[0][0]), fix(q[0][1])))
+            if len(q) == 1 or beyond(*zip(at, *q)): p.append((fix(q[-1][0]), fix(q[-1][1])))
             else: p += flatten(at, *q)
             at = q[-1]
         p = [a for i, a in enumerate(p) if i == 0 or a != p[i - 1]]

@@ -58,10 +58,9 @@ class Page:
         for row, src in zip(s.rows, page.rows):
             if not any(src): continue
             if not any(row): row[:] = src.translate(k); continue
-            for i in range(0, 4 * s.w, 4):
-                if src[i + 3]:
-                    t = [k[v] for v in src[i:i + 4]]; keep = MUL[255 - t[3]]
-                    for j in range(4): row[i + j] = min(255, t[j] + keep[row[i + j]])
+            pairs = list(zip(memoryview(src).cast("I"), memoryview(row).cast("I"))); new = {}  # each pair of a pixel of the other page and one of this page is worked out once
+            for a, b in set(pairs): t = [k[v] for v in a.to_bytes(4, sys.byteorder)]; keep = MUL[255 - t[3]]; new[a, b] = bytes(min(255, u + keep[v]) for u, v in zip(t, b.to_bytes(4, sys.byteorder))) if t[3] else b.to_bytes(4, sys.byteorder)
+            row[:] = b"".join(map(new.__getitem__, pairs))
 
 def draw(items, page, m, scale):
     """Draws svgdraw items; m maps the document's points to pixels with y up, scale is its size."""
@@ -74,7 +73,7 @@ def draw(items, page, m, scale):
             if hairs: cov, exact = vstroke.hairs([(V.point(p, m), V.point(q, m), ends) for p, q, ends in hairs[0]], *hairs[1:], page.w, page.h, page.frame); page.exact &= exact; page.paint(cov, it.colour, clip)
             else:
                 subs, evenodd, part = it.outline(scale)
-                if subs: page.fill(V.transform(subs, m), evenodd, it.colour, clip, part)
+                if subs: page.fill(V.transform(subs, m), evenodd, it.colour, clip, part); page.exact &= part == 1  # a thin stroke that is no set of lines
             if it.inexact: page.exact = False
 
 def render(doc, scale, w, h):
@@ -89,10 +88,10 @@ def container(car, key, name, data, kind, flags=4):
 def load(car, folder, fn):
     """(the drawing, the bytes the car keeps, the pixel format word) of a vector file; car.redone gets the reasons for which those bytes can differ from actool's."""
     path = os.path.join(folder, fn); data = U.read(folder, fn)
-    if fn.lower().endswith(".pdf"):
+    with S.reading(path):
+        if not fn.lower().endswith(".pdf"): return svgdraw.document(data, path), data, b" GVS"
         import pdfdraw
         doc, out = pdfdraw.document(data, path); car.redone.update({path: doc.notes} if doc.notes else {}); return doc, out, b" FDP"
-    return svgdraw.document(data, path), data, b" GVS"
 
 def stored(page):
     """(rows, pixel format) of a page: grey drawings are kept as grey and alpha."""
@@ -118,7 +117,8 @@ def bitmaps(car, folder, done, base, flags, keep):
         for s in car.plat.vector_scales:
             if s in taken: continue
             own = s if s in files else min(files) if min(files) < 2 else max(files)  # the file for "Any" scale or 1x, else the one for the highest scale
-            e, doc, _, _ = files[own]; per = s / (own or 1); w, h = (max(1, up(doc.width * s)), max(1, up(doc.height * s))) if doc.pdf else (math.ceil(doc.width * s - 1e-9), math.ceil(doc.height * s - 1e-9)); fn = e["filename"]; page = render(doc, s, w, h)  # a file for 2x fills the bitmap all the same
+            e, doc, _, _ = files[own]; per = s / (own or 1); w, h = (max(1, up(doc.width * s)), max(1, up(doc.height * s))) if doc.pdf else (math.ceil(doc.width * s - 1e-9), math.ceil(doc.height * s - 1e-9)); fn = e["filename"]  # a file for 2x fills the bitmap all the same
+            with S.reading(os.path.join(folder, fn)): page = render(doc, s, *S.sized(os.path.join(folder, fn), w, h))
             if not page.exact: car.inexact.add(os.path.join(folder, fn))
             rows, fmt = stored(page); n = U.BYTES[fmt]; lay, rect, box = 12, None, struct.pack("<5I", 1, 0, h - min(h, up(doc.height * per)), min(w, up(doc.width * per)), min(h, up(doc.height * per)))
             place = w, h
