@@ -29,6 +29,8 @@
 #include <dlfcn.h>
 #include <pthread.h>
 #include <mach/mach.h>
+#include <os/os_sync_wait_on_address.h>
+#include <time.h>
 #include <xpc/xpc.h>
 #include "bridge.h"
 #include "surface_order.h"
@@ -1473,19 +1475,150 @@ static uint32_t compositor_caps(void)
 /* ------------------------------------------------------------------------------------------------------------------------------------ */
 /* Events and fences */
 
-@interface INXEvent : INXObj <MTLSharedEvent, MTLFence> { @public _Atomic uint64_t _value; }
+/* mo-4zvmmv: an event that another process has too. visionOS's render server and its display daemon pass each frame between them with a pair. The value is in the memory of
+ * a small IOSurface, which has a Mach port and an XPC form already, and waits are on that address (os_sync_wait_on_address, shared). Such an event is exact: a wait blocks,
+ * a listener runs when the value is reached, and a command buffer waits for its turn. An event of this process alone stays as it was: nothing here runs out of order. */
+#define EVENT_MAGIC 0x494e5845u   /* 'INXE' */
+struct shared_event { _Atomic uint64_t value; uint32_t magic; };
+static struct shared_event *shared_event_of(IOSurfaceRef s) { return s && IOSurfaceGetAllocSize(s) >= sizeof(struct shared_event) ? IOSurfaceGetBaseAddress(s) : NULL; }
+static uint64_t uptime_ns(void) { return clock_gettime_nsec_np(CLOCK_UPTIME_RAW); }
+/* how long a command buffer waits for another process. A GPU ends such a command buffer with an error; here the work goes on, and a line says so */
+static uint64_t event_limit_ms(void)
+{
+    static uint64_t ms; static dispatch_once_t once;
+    dispatch_once(&once, ^{ const char *v = getenv("INIX_SOFTMTL_EVENT_MS"); ms = v ? strtoull(v, NULL, 10) : 10000; });
+    return ms;
+}
+
+@interface INXEventHandle : NSObject <NSSecureCoding> { @public IOSurfaceRef _surface; NSString *_label; mach_port_t _port; }
+- (instancetype)initWithSurface:(IOSurfaceRef)surface label:(NSString *)label;
+@end
+@implementation INXEventHandle   /* in place of MTLSharedEventHandle, as INXTextureHandle is for its class */
++ (BOOL)supportsSecureCoding { return YES; }
+- (Class)class { return NSClassFromString(@"MTLSharedEventHandle"); }
+- (BOOL)isKindOfClass:(Class)c { return [super isKindOfClass:c] || c == [self class]; }
+- (instancetype)initWithSurface:(IOSurfaceRef)surface label:(NSString *)label
+{
+    self = [super init];
+    if (!self || !surface) return nil;
+    _surface = (IOSurfaceRef)CFRetain(surface); _label = [label copy];
+    return self;
+}
+- (instancetype)initWithCoder:(NSCoder *)c
+{
+    xpc_object_t x = [c isKindOfClass:[NSXPCCoder class]] ? [(NSXPCCoder *)c decodeXPCObjectOfType:XPC_TYPE_DICTIONARY forKey:@"event"] : nil;
+    IOSurfaceRef s = x ? IOSurfaceLookupFromXPCObject(x) : NULL;
+    self = [self initWithSurface:s label:[c decodeObjectOfClass:[NSString class] forKey:@"label"]];
+    if (s) CFRelease(s);
+    return self;
+}
+- (void)encodeWithCoder:(NSCoder *)c
+{
+    if (![c isKindOfClass:[NSXPCCoder class]]) [NSException raise:NSInvalidArgumentException format:@"a shared event handle goes to another process only"];
+    [(NSXPCCoder *)c encodeXPCObject:IOSurfaceCreateXPCObject(_surface) forKey:@"event"];
+    [c encodeObject:_label forKey:@"label"];
+}
+- (void)dealloc { if (_port) mach_port_deallocate(mach_task_self(), _port); if (_surface) CFRelease(_surface); }
+- (mach_port_t)eventPort { @synchronized (self) { if (!_port) _port = IOSurfaceCreateMachPort(_surface); return _port; } }
+- (uint64_t)labelTraceID { return 0; }
+- (NSString *)label { return _label; }
+@end
+static id event_handle_alloc(Class c, SEL s, struct _NSZone *z) NS_RETURNS_RETAINED { (void)c; (void)s; (void)z; return [INXEventHandle alloc]; }
+
+@interface INXEvent : INXObj <MTLSharedEvent, MTLFence> { @public _Atomic uint64_t _value; IOSurfaceRef _shared; struct shared_event *_cell; NSMutableArray *_listeners; BOOL _watching; }
 @end
 @implementation INXEvent
 + (Protocol *)proto { return @protocol(MTLSharedEvent); }
-- (uint64_t)signaledValue { TRACE("event %p signaledValue %llu", self, (unsigned long long)atomic_load(&_value)); return atomic_load(&_value); }
-- (void)setSignaledValue:(uint64_t)v { TRACE("event %p set %llu", self, (unsigned long long)v); atomic_store(&_value, v); }
-- (BOOL)waitUntilSignaledValue:(uint64_t)v timeoutMS:(uint64_t)ms { return atomic_load(&_value) >= v; }
+- (instancetype)initWithDevice:(id)device surface:(IOSurfaceRef)surface label:(NSString *)label
+{
+    struct shared_event *c = shared_event_of(surface);
+    self = [super init];
+    if (!self || !c || c->magic != EVENT_MAGIC) { if (surface) fprintf(stderr, "softmtl: surface %u of an event handle is no shared event\n", IOSurfaceGetID(surface)); return nil; }
+    _device = device; _label = [label copy]; _shared = (IOSurfaceRef)CFRetain(surface); _cell = c;
+    return self;
+}
+- (void)dealloc { if (_shared) CFRelease(_shared); }
+- (struct shared_event *)cell { @synchronized (self) { return _cell; } }
+- (uint64_t)signaledValue
+{
+    uint64_t v; @synchronized (self) { v = atomic_load(_cell ? &_cell->value : &_value); }
+    TRACE("event %p signaledValue %llu", self, (unsigned long long)v); return v;
+}
+- (void)setSignaledValue:(uint64_t)v
+{
+    TRACE("event %p set %llu", self, (unsigned long long)v);
+    struct shared_event *c;
+    @synchronized (self) { c = _cell; atomic_store(c ? &c->value : &_value, v); }
+    if (c) os_sync_wake_by_address_all((void *)&c->value, sizeof c->value, OS_SYNC_WAKE_BY_ADDRESS_SHARED);   /* an error only says that nobody waits */
+}
+/* a process that ends while it holds the turn never signals: nothing wakes the waiter then, so each wait has an end */
+static BOOL cell_wait(struct shared_event *c, uint64_t v, uint64_t ns)
+{
+    uint64_t start = uptime_ns(), now, cur;
+    while ((cur = atomic_load(&c->value)) < v) {
+        if ((now = uptime_ns() - start) >= ns) return NO;
+        os_sync_wait_on_address_with_timeout((void *)&c->value, cur, sizeof c->value, OS_SYNC_WAIT_ON_ADDRESS_SHARED, OS_CLOCK_MACH_ABSOLUTE_TIME, ns - now);
+    }
+    return YES;
+}
+- (BOOL)waitUntilSignaledValue:(uint64_t)v timeoutMS:(uint64_t)ms
+{
+    struct shared_event *c = [self cell];
+    return c ? cell_wait(c, v, ms > UINT64_MAX / 1000000 ? UINT64_MAX : ms * 1000000) : self.signaledValue >= v;
+}
+- (void)turnForValue:(uint64_t)v
+{
+    struct shared_event *c = [self cell];
+    if (c && !cell_wait(c, v, event_limit_ms() * 1000000))
+        fprintf(stderr, "softmtl: a command buffer went on after %llu ms: event \"%s\" of another process is at %llu, not at %llu\n", (unsigned long long)event_limit_ms(),
+                _label.UTF8String ? _label.UTF8String : "", (unsigned long long)self.signaledValue, (unsigned long long)v);
+}
 - (void)notifyListener:(MTLSharedEventListener *)l atValue:(uint64_t)v block:(MTLSharedEventNotificationBlock)b
 {
-    TRACE("event %p listener at %llu (now %llu)", self, (unsigned long long)v, (unsigned long long)atomic_load(&_value));
-    dispatch_async(l.dispatchQueue ? l.dispatchQueue : dispatch_get_global_queue(0, 0), ^{ b(self, atomic_load(&self->_value)); });
+    TRACE("event %p listener at %llu (now %llu)", self, (unsigned long long)v, (unsigned long long)self.signaledValue);
+    dispatch_queue_t q = l.dispatchQueue ? l.dispatchQueue : dispatch_get_global_queue(0, 0);
+    if (![self cell]) { dispatch_async(q, ^{ b(self, self.signaledValue); }); return; }
+    BOOL start;
+    @synchronized (self) {
+        if (!_listeners) _listeners = [NSMutableArray array];
+        [_listeners addObject:@[ @(v), q, [b copy] ]];
+        start = !_watching; _watching = YES;
+    }
+    if (start) [NSThread detachNewThreadWithBlock:^{ [self watch]; }];
 }
-- (MTLSharedEventHandle *)newSharedEventHandle { return nil; }
+/* one thread for each event with waiting listeners. It looks again after 50 ms at the latest: a listener with a lower value can come at any time */
+- (void)watch
+{
+    [NSThread currentThread].name = @"softmtl event listeners";
+    for (struct shared_event *c = [self cell];;) {
+        uint64_t next = UINT64_MAX, now = atomic_load(&c->value);
+        @synchronized (self) {
+            for (NSUInteger i = 0; i < _listeners.count;) {
+                NSArray *w = _listeners[i]; uint64_t at = [w[0] unsignedLongLongValue];
+                if (at > now) { if (at < next) next = at; i++; continue; }
+                MTLSharedEventNotificationBlock b = w[2];
+                [_listeners removeObjectAtIndex:i];
+                dispatch_async((dispatch_queue_t)w[1], ^{ b(self, now); });
+            }
+            if (!_listeners.count) { _watching = NO; return; }
+        }
+        cell_wait(c, next, 50 * 1000000);
+    }
+}
+- (MTLSharedEventHandle *)newSharedEventHandle
+{
+    @synchronized (self) {
+        if (!_shared) {
+            IOSurfaceRef s = IOSurfaceCreate((__bridge CFDictionaryRef)@{ (__bridge id)kIOSurfaceWidth: @64, (__bridge id)kIOSurfaceHeight: @1,
+                                                                           (__bridge id)kIOSurfaceBytesPerElement: @1, (__bridge id)kIOSurfacePixelFormat: @((uint32_t)'L008') });
+            struct shared_event *c = shared_event_of(s);
+            if (!c) { fprintf(stderr, "softmtl: no surface for a shared event\n"); if (s) CFRelease(s); return nil; }
+            c->magic = EVENT_MAGIC; atomic_store(&c->value, atomic_load(&_value));
+            _shared = s; _cell = c;
+        }
+        return (MTLSharedEventHandle *)[[INXEventHandle alloc] initWithSurface:_shared label:_label];
+    }
+}
 @end
 
 /* ------------------------------------------------------------------------------------------------------------------------------------ */
@@ -2312,11 +2445,15 @@ static BOOL gpu_run(INXSeg *g)
 }
 - (void)pushDebugGroup:(NSString *)s { }
 - (void)popDebugGroup { }
-- (void)encodeWaitForEvent:(id<MTLEvent>)e value:(uint64_t)v { TRACE("cb %p waits for event %p value %llu", self, e, (unsigned long long)v); }
+- (void)encodeWaitForEvent:(id<MTLEvent>)e value:(uint64_t)v
+{
+    TRACE("cb %p waits for event %p value %llu", self, e, (unsigned long long)v);
+    if ([(id)e isKindOfClass:[INXEvent class]]) [_ops addObject:^BOOL{ [(INXEvent *)e turnForValue:v]; return YES; }];
+}
 - (void)encodeSignalEvent:(id<MTLEvent>)e value:(uint64_t)v
 {
     TRACE("cb %p signals event %p value %llu", self, e, (unsigned long long)v);
-    [_ops addObject:^BOOL{ if ([(id)e isKindOfClass:[INXEvent class]]) atomic_store(&((INXEvent *)e)->_value, v); return YES; }];
+    [_ops addObject:^BOOL{ if ([(id)e isKindOfClass:[INXEvent class]]) [(INXEvent *)e setSignaledValue:v]; return YES; }];
 }
 - (void)useResidencySet:(id<MTLResidencySet>)s { }
 - (void)useResidencySets:(const id<MTLResidencySet> [])s count:(NSUInteger)n { }
@@ -2885,6 +3022,18 @@ static void gpu_rpipe(INXState *s, MTLRenderPipelineDescriptor *d)
 - (id<MTLCommandQueue>)newCommandQueueWithDescriptor:(MTLCommandQueueDescriptor *)d { return [self newCommandQueue]; }
 - (id<MTLEvent>)newEvent { INXEvent *e = [INXEvent new]; e->_device = self; return e; }
 - (id<MTLSharedEvent>)newSharedEvent { INXEvent *e = [INXEvent new]; e->_device = self; return e; }
+- (id<MTLSharedEvent>)newSharedEventWithHandle:(MTLSharedEventHandle *)h
+{
+    if (object_getClass(h) != [INXEventHandle class]) { fprintf(stderr, "softmtl: %s\n", h ? "a shared event handle of another device" : "no shared event handle"); return nil; }   /* it names Metal's class as its own */
+    return [[INXEvent alloc] initWithDevice:self surface:((INXEventHandle *)h)->_surface label:h.label];
+}
+- (id<MTLSharedEvent>)newSharedEventWithMachPort:(mach_port_t)port
+{
+    IOSurfaceRef s = IOSurfaceLookupFromMachPort(port);
+    INXEvent *e = [[INXEvent alloc] initWithDevice:self surface:s label:nil];
+    if (s) CFRelease(s);
+    return e;
+}
 - (id<MTLHeap>)newHeapWithDescriptor:(MTLHeapDescriptor *)d { INXHeap *h = [INXHeap new]; h->_device = self; h->_d = [d copy]; return h; }
 - (id<MTLFence>)newFence { INXEvent *e = [INXEvent new]; e->_device = self; return e; }
 
@@ -3081,8 +3230,10 @@ __attribute__((used, section("__DATA,__interpose"))) static const struct { const
 
 __attribute__((constructor)) static void softmtl_handles(void)
 {
-    Class c = passthrough() ? Nil : NSClassFromString(@"MTLSharedTextureHandle");
+    if (passthrough()) return;
+    Class c = NSClassFromString(@"MTLSharedTextureHandle"), e = NSClassFromString(@"MTLSharedEventHandle");
     if (c) class_addMethod(object_getClass(c), @selector(allocWithZone:), (IMP)texture_handle_alloc, "@@:^{_NSZone=}");
+    if (e) class_addMethod(object_getClass(e), @selector(allocWithZone:), (IMP)event_handle_alloc, "@@:^{_NSZone=}");
 }
 
 /* INIX_SOFTMTL_SYM=ADDR,ADDR,...: print dladdr's image and nearest exported symbol for each address at load (as a crash report's

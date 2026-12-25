@@ -117,6 +117,14 @@ static void shared_texture_write(id<MTLTexture> t, int writer) {
         }
 }
 
+/* mo-4zvmmv: a shared Metal event. The private calls carry its Mach port, which RealityKit's processes pass to each other. */
+@protocol event_device <NSObject>
+- (id<MTLSharedEvent>)newSharedEventWithMachPort:(mach_port_t)port;
+@end
+@protocol event_handle <NSObject>
+- (mach_port_t)eventPort;
+@end
+
 /* The simulator exports the XPC pipe functions but its SDK omits them. */
 typedef xpc_object_t (*pipe_create_fn)(mach_port_t, uint64_t);
 typedef int (*pipe_routine_fn)(xpc_object_t, xpc_object_t, xpc_object_t __strong *);
@@ -207,6 +215,25 @@ static void child(void) {
     CHECK(mach_msg(&msg.header, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof msg, 0, MACH_PORT_NULL, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
     CHECK(mach_msg(ack, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof response, reply, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
     CHECK(ack->msgh_id == 795 && shared_texture_is(texture, 0));
+
+    /* mo-4zvmmv: a shared Metal event: the parent's command buffer waits for 4, which this process sets, and signals 5, which this process waits for */
+    id<MTLSharedEvent> event = [(id<MTLDevice>)device newSharedEvent];
+    CHECK(event);
+    event.signaledValue = 3;
+    MTLSharedEventHandle *event_port = [event newSharedEventHandle];
+    CHECK(event_port && [NSStringFromClass([event_port class]) isEqual:@"MTLSharedEventHandle"] && event.signaledValue == 3);
+    id<MTLSharedEvent> same = [(id<MTLDevice>)device newSharedEventWithHandle:event_port];
+    CHECK(same && same.signaledValue == 3);
+    msg.surface.name = [(id<event_handle>)event_port eventPort];
+    msg.header.msgh_id = 796;
+    CHECK(MACH_PORT_VALID(msg.surface.name));
+    msg.surface.disposition = MACH_MSG_TYPE_COPY_SEND;
+    CHECK(mach_msg(&msg.header, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof msg, 0, MACH_PORT_NULL, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
+    CHECK(mach_msg(ack, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof response, reply, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
+    CHECK(ack->msgh_id == 797 && event.signaledValue == 3);
+    CHECK(![event waitUntilSignaledValue:5 timeoutMS:200]);
+    event.signaledValue = 4;
+    CHECK([event waitUntilSignaledValue:5 timeoutMS:10000] && same.signaledValue == 5);
 }
 
 static void check_service(void) {
@@ -326,9 +353,29 @@ static void parent(const char *self) {
     ack.msgh_remote_port = msg->header.msgh_remote_port;
     ack.msgh_id = 795;
     CHECK(mach_msg(&ack, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof ack, 0, MACH_PORT_NULL, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
+
+    CHECK(mach_msg(&msg->header, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof buffer, receive, 15000, MACH_PORT_NULL) == KERN_SUCCESS);
+    CHECK(msg->header.msgh_id == 796 && msg->surface.type == MACH_MSG_PORT_DESCRIPTOR);
+    id<MTLSharedEvent> event = [(id<event_device>)device newSharedEventWithMachPort:msg->surface.name];
+    CHECK(event && event.signaledValue == 3);
+    __block _Atomic uint64_t heard = 0;
+    dispatch_semaphore_t listened = dispatch_semaphore_create(0);
+    MTLSharedEventListener *listener = [[MTLSharedEventListener alloc] initWithDispatchQueue:dispatch_queue_create("simgpu791.event", DISPATCH_QUEUE_SERIAL)];
+    [event notifyListener:listener atValue:4 block:^(id<MTLSharedEvent> e, uint64_t v) { (void)e; heard = v; dispatch_semaphore_signal(listened); }];
+    id<MTLCommandBuffer> turn = [[device newCommandQueue] commandBuffer];
+    [turn encodeWaitForEvent:event value:4];
+    [turn encodeSignalEvent:event value:5];
+    [turn commit];
+    ack.msgh_remote_port = msg->header.msgh_remote_port;
+    ack.msgh_id = 797;
+    CHECK(mach_msg(&ack, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof ack, 0, MACH_PORT_NULL, 10000, MACH_PORT_NULL) == KERN_SUCCESS);
+    [turn waitUntilCompleted];
+    CHECK(turn.status == MTLCommandBufferStatusCompleted && event.signaledValue == 5);
+    CHECK(dispatch_semaphore_wait(listened, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC)) == 0 && heard >= 4);
     int status;
     CHECK(waitpid(pid, &status, 0) == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0);
     puts("PASS shared Metal texture across simulator processes");
+    puts("PASS shared Metal event across simulator processes");
 }
 
 int main(int argc, char **argv) {
