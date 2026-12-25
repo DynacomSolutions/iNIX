@@ -753,13 +753,11 @@ static void submit_insert(char **env, int *ne, char *buf, size_t bl)
     env[(*ne)++] = buf;
 }
 
-/* 14.806: comma-separated label prefixes deprioritised on spawn (inject DXRUN_NICE=19, DXRUN_NCPU=1, DXRUN_CPU_PIN=last if not already set). */
-static int job_lowprio(const char *label)
+/* 1 when LABEL starts with one of the comma-separated prefixes in LIST */
+static int label_listed(const char *label, const char *list)
 {
-    if (!label || !*label) return 0;
-    const char *lp = getenv("LSHOST_LOWPRIO_JOBS");
-    if (!lp || !*lp) return 0;
-    for (const char *p = lp; *p; ) {
+    if (!label || !*label || !list) return 0;
+    for (const char *p = list; *p; ) {
         size_t l = strcspn(p, ",");
         if (l && !strncmp(label, p, l)) return 1;
         p += l; if (*p) p++;
@@ -767,16 +765,36 @@ static int job_lowprio(const char *label)
     return 0;
 }
 
-static void apply_lowprio_env(const char *label, char **env, int *ne, int max_ne)
+/* put the N words of PAIRS into ENV, but not over a name it has already */
+static void env_defaults(const char *const *pairs, int n, char **env, int *ne, int max_ne)
 {
-    if (!job_lowprio(label)) return;
-    static const char *const pairs[] = { "DXRUN_NICE=19", "DXRUN_NCPU=1", "DXRUN_CPU_PIN=last" };
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < n; i++) {
         size_t kl = strcspn(pairs[i], "=");
         int dup = 0;
         for (int k = 0; k < *ne && !dup; k++) dup = !strncmp(env[k], pairs[i], kl + 1);
         if (!dup && *ne < max_ne) env[(*ne)++] = (char *)pairs[i];
     }
+}
+
+/* 14.806: comma-separated label prefixes deprioritised on spawn (inject DXRUN_NICE=19, DXRUN_NCPU=1, DXRUN_CPU_PIN=last if not already set). */
+static int job_lowprio(const char *label)
+{
+    return label_listed(label, getenv("LSHOST_LOWPRIO_JOBS"));
+}
+
+static void apply_lowprio_env(const char *label, char **env, int *ne, int max_ne)
+{
+    static const char *const pairs[] = { "DXRUN_NICE=19", "DXRUN_NCPU=1", "DXRUN_CPU_PIN=last" };
+    if (job_lowprio(label)) env_defaults(pairs, 3, env, ne, max_ne);
+}
+
+/* mo-4zvmmv: LSHOST_NOLOG_JOBS, label prefixes of jobs whose os_log lines nobody reads. The answered com.apple.diagnosticd (LSHOST_SINK) makes
+ * libtrace stream each line, and for each it looks up the caller's image, one by one: 1 to 6 ms a line in a process with 860 images. watchOS's
+ * clock face logs from some 100 threads while it loads its bundles, and the shell's main thread waits for it (45 to 70 s before an app opened). */
+static void apply_nolog_env(const char *label, char **env, int *ne, int max_ne)
+{
+    static const char *const pairs[] = { "OS_ACTIVITY_MODE=disable" };
+    if (label_listed(label, getenv("LSHOST_NOLOG_JOBS"))) env_defaults(pairs, 1, env, ne, max_ne);
 }
 
 /* 14.INIX-830: start a loaded job (0x3ee, as launchd_sim starts an on-demand job: Mac oracle 43675922611); its pid, or a negative errno */
@@ -789,6 +807,7 @@ static pid_t ljob_start(struct ljob *j)
     av[na] = NULL;
     for (char *q = eb, *t; ne < 255 && (t = strsep(&q, "\x1f")); ) if (*t) env[ne++] = t;
     apply_lowprio_env(j->label, env, &ne, 1022);
+    apply_nolog_env(j->label, env, &ne, 1022);
     for (char **q = environ; *q && ne < 1023; q++) {
         if (!strncmp(*q, "LSHOST_", 7)) continue;
         size_t kl = strcspn(*q, "="); int dup = 0;
@@ -1408,6 +1427,7 @@ static pid_t sjob_spawn(struct sjob *j, const unsigned char *pl, const unsigned 
         }
     }
     apply_lowprio_env(j->label, env, &ne, 1022);
+    apply_nolog_env(j->label, env, &ne, 1022);
     for (char **q = environ; *q && ne < 1023; q++) {
         if (!strncmp(*q, "LSHOST_", 7)) continue;
         size_t kl = strcspn(*q, "="); int dup = 0;

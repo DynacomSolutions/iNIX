@@ -283,6 +283,24 @@ static void check_housekeeping_and_entitlements(const char *ent_path, const char
     }
     unsetenv("LSHOST_LOWPRIO_JOBS");
 
+    /* mo-4zvmmv: LSHOST_NOLOG_JOBS turns os_log off in the jobs it lists, and only there. */
+    {
+        char *env[4];
+        int ne = 0;
+        apply_nolog_env("UIKitApplication:com.apple.clockface[1a2b][rb-legacy]", env, &ne, 4);
+        assert(ne == 0);
+        setenv("LSHOST_NOLOG_JOBS", "com.apple.other,UIKitApplication:com.apple.clockface", 1);
+        apply_nolog_env("UIKitApplication:com.apple.clockface[1a2b][rb-legacy]", env, &ne, 4);
+        assert(ne == 1 && !strcmp(env[0], "OS_ACTIVITY_MODE=disable"));
+        ne = 0;
+        apply_nolog_env("UIKitApplication:uk.co.dynacom.inix.simprobe[1a2b][rb-legacy]", env, &ne, 4);
+        assert(ne == 0);
+        env[ne++] = "OS_ACTIVITY_MODE=debug";
+        apply_nolog_env("com.apple.other", env, &ne, 4);
+        assert(ne == 1 && !strcmp(env[0], "OS_ACTIVITY_MODE=debug"));
+        unsetenv("LSHOST_NOLOG_JOBS");
+    }
+
     /* Repeat refusals for the same base label (ignoring [xxxx] suffix) are suppressed after the first log. */
     assert(refused_logged("UIKitApplication:com.apple.chrono.WidgetRenderer-Default[1458][rb-legacy]") == 0);
     assert(refused_logged("UIKitApplication:com.apple.chrono.WidgetRenderer-Default[2a9b][rb-legacy]") == 1);
@@ -582,7 +600,7 @@ lookup = function("ljob_of_name").replace("{", "{\n    searches++;", 1)
 functions = ("ljob_is_nonlaunching", "is_app_service", "served", "find_scoped_reg", "find_reg", "new_reg", "add_service_port", "service_entry",
              "port_is_dead", "lookup_ax_service", "ax_lookup_scoped", "resolve_ax_lookup", "register_scoped_service",
              "demand_watch_active", "demand_check", "prewarm_check", "housekeeping_due", "ljob_names_reset", "sjob_names_reset", "job_denied",
-             "job_lowprio", "apply_lowprio_env",
+             "label_listed", "env_defaults", "job_lowprio", "apply_lowprio_env", "apply_nolog_env",
              "xsize", "xfind", "xdict_names", "xdict_subsvcs", "xext_label", "xext_is_multi", "ext_lookup_name")
 with tempfile.TemporaryDirectory(prefix="lshost-demand-") as directory:
     src = Path(directory) / "demand.c"
@@ -621,6 +639,8 @@ ljob_start_body = source[source.index("static pid_t ljob_start("):source.index("
 sjob_spawn_body = source[source.index("static pid_t sjob_spawn("):source.index("#define JOB_MANAGER_KEY")]
 assert "apply_lowprio_env(j->label, env, &ne, 1022);" in ljob_start_body, "ljob_start must apply LSHOST_LOWPRIO_JOBS"
 assert "apply_lowprio_env(j->label, env, &ne, 1022);" in sjob_spawn_body, "sjob_spawn must apply LSHOST_LOWPRIO_JOBS"
+assert "apply_nolog_env(j->label, env, &ne, 1022);" in ljob_start_body, "ljob_start must apply LSHOST_NOLOG_JOBS"
+assert "apply_nolog_env(j->label, env, &ne, 1022);" in sjob_spawn_body, "sjob_spawn must apply LSHOST_NOLOG_JOBS"
 
 # mo-4zvmmv: 0x3e8 reads the job's MachServices before the app starts (its first check-in can come at once), and an app's exit frees its names
 submit = source[source.index("} else if (id == ROUTINE_JOB_SUBMIT) {"):source.index("} else if (id == ROUTINE_PID_ATTRS) {")]

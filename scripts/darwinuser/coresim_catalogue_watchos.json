@@ -12,7 +12,7 @@
  "simTarget": "arm64-apple-watchos10.0-simulator",
  "jobSets": {
   "carousel": {
-   "_comment": "mo-4zvmmv: the watchOS counterpart of jobSets.springboard (sim-launch --springboard with this catalogue): the LaunchServices daemons plus backboardd and Carousel, the watch's system shell, which serves FrontBoard's system app services. The runtime has no containermanagerd.system job (containermanagerd serves that name too) and no gamecontrollerd. nanoregistryd, systemstatusd and sleepd: Carousel blocks, recurses or retries without end when they are missing; nanotimekitd, relevanced and gizmoappd: the watch face loads, and until it has, Carousel keeps the start-up logo on the screen. The face redraws all the time in software, so it runs at low priority.",
+   "_comment": "mo-4zvmmv: the watchOS counterpart of jobSets.springboard (sim-launch --springboard with this catalogue): the LaunchServices daemons plus backboardd and Carousel, the watch's system shell, which serves FrontBoard's system app services. The runtime has no containermanagerd.system job (containermanagerd serves that name too) and no gamecontrollerd. nanoregistryd, systemstatusd and sleepd: Carousel blocks, recurses or retries without end when they are missing; nanotimekitd, relevanced and gizmoappd: the watch face loads, and until it has, Carousel keeps the start-up logo on the screen. Carousel's main thread waits for the face when it opens an app, so the face keeps its normal priority and its log lines, which cost it most of its start-up time, are off.",
    "launchDaemons": [
     "com.apple.containermanagerd",
     "com.apple.mobile.installd",
@@ -36,7 +36,7 @@
    "lshostEnv": {
     "LSHOST_SINK": "com.apple.diagnosticd",
     "LSHOST_ROUTINE_ERR": "0x388=0",
-    "LSHOST_LOWPRIO_JOBS": "UIKitApplication:com.apple.clockface"
+    "LSHOST_NOLOG_JOBS": "UIKitApplication:com.apple.clockface"
    }
   }
  },
