@@ -5,8 +5,8 @@
 
 watchcar.py, maccar.py, tvcar.py and visioncar.py each write the forms they were measured on. This module writes one car from one rendition model for every platform: image sets (PNG, JPEG, PDF, SVG;
 idioms, scales, appearances, size classes, memory and graphics classes, direction, gamut, slicing, insets), colour sets (system colours too), data sets, symbol sets, sprite atlases and tvOS launch images.
-Every rule here was read from cars that Apple's actool 25098 (Xcode 27.1) wrote for probe catalogues; selftest_unified.py has the digests of 44 of them. A form that was not
-measured raises CarError, and nothing is written.
+Every rule here was read from cars that Apple's actool 25098 (Xcode 27.1) wrote for probe catalogues; selftest_unified.py compares with the digests of such cars. App icons, image stacks and
+complications come from the older writers and share the sheets of the car. A form that was not measured raises CarError, and nothing is written.
 
 actool chooses one thing at random: the order of the value blocks behind APPEARANCEKEYS differs between runs of one command on one catalogue. This writer uses the order of the values; APPEARANCE_ORDER lets a test
 ask for the order of the car it compares with.
@@ -145,7 +145,7 @@ def csi(layout, name, flags, w, h, scale_pct, fmt, tlvs, data):
 TARGET_INDEX = ((27, 0, 13), (26, 0, 12), (18, 0, 11), (17, 4, 10), (17, 0, 9), (16, 0, 8), (15, 0, 7), (14, 0, 6), (13, 0, 5), (12, 2, 4), (12, 0, 3))
 
 def thinning(mdt):
-    """The thinning string of a Mac Catalyst car. actool writes the deployment target as an index: TARGET_INDEX has the first release (major, minor) of each, read from 23 cars with targets from 12.0 to 27.0."""
+    """The thinning string of a Mac Catalyst car. actool writes the deployment target as an index: TARGET_INDEX has the first release (major, minor) of each, read from the cars of 25 targets from 12.0 to 27.0."""
     v = (tuple(map(int, str(mdt).split("."))) + (0,))[:2]; n = next((i for a, b, i in TARGET_INDEX if v >= (a, b)), None); five = lambda v: ",".join([str(v)] * 5)
     if n is None: raise CarError(".", f"unsupported deployment target {mdt} for Mac Catalyst (compared with actool from 12.0)")
     return f"optimized <idiom 2,2,6,7,7> <subtype 32401,32401,32401,32401,0> <scale 2,1,1,1,2> <gamut {five(0)}> <graphics {five(-1)}> <graphicsfallback {five('()')}> <memory {five(16)}> <deployment {five(n)}> <hostedIdioms *>"

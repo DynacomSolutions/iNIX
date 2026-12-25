@@ -4,7 +4,7 @@
 document(data, where) reads filled and stroked paths, clip paths, form XObjects, transparency groups, opacity and the colour spaces DeviceRGB, DeviceGray and ICCBased (matrix and curve profiles). Text, images, shadings,
 patterns, CMYK, soft masks and blend modes raise CarError; nothing is dropped in silence.
 
-actool does not keep the file as it is: it draws the page into a new PDF 1.3 file. Writer makes that file. Its rules were read from the 230 files that Apple's actool 25098 wrote for probe pages: a state operator is only
+actool does not keep the file as it is: it draws the page into a new PDF 1.3 file. Writer makes that file. Its rules were read from the 184 different files that Apple's actool 25098 wrote for probe pages: a state operator is only
 written when a painted path needs it, points are in page space with seven significant digits, lines break after 72 characters, streams are zlib level 1 and the file identifier is zero.
 Two of the colour profiles that CoreGraphics embeds (generic grey, generic RGB) carry Apple's own text. They are not reproduced: such a file gets a plain profile of the same meaning and Result.notes says so."""
 import functools, hashlib, math, os, re, struct, sys, zlib
@@ -457,7 +457,9 @@ class Page:
         while True:
             o = x.value()
             if o is None: break
-            if not isinstance(o, Op): args.append(o); continue
+            if not isinstance(o, Op):
+                if isinstance(o, int) and not -1 << 31 <= o < 1 << 31: bad(s.where, f"integer {o} of more than 32 bits (CoreGraphics stops there and leaves the page empty)")
+                args.append(o); continue
             if o in UNDRAWN: bad(s.where, UNDRAWN[o])
             if o in ("sc", "scn", "SC", "SCN"): need = (g.fill if o[0] == "s" else g.stroke)[0].n
             elif o in COUNT: need = COUNT[o]
@@ -521,7 +523,7 @@ def self_test():
     assert text("q 1 0 0 rg 2 0 0 2 1 1 cm 1 1 2 2 re f Q 0 0 5 5 re W n 0 0 1 RG 1 1 m 3 4 l S") == "q Q q /Cs1 cs 1 0 0 sc 3 3 4 4 re f Q q 0 0 5 5 re W n /Cs1 CS 0 0 1 SC 1\n1 m 3 4 l S Q"
     assert [digits(v) for v in (0.123456789, 1234567.8, 29.999999, 1.1e-6, 9e-7, -.5, 0.45982895, 1e7)] == ["0.1234568", "1234568", "30", "0.0000011", "0", "-0.5", "0.4598290", "10000000"]
     d = document(page("1 0 0 rg 1 2 3 4 re f"), "t")[0]; assert d.width == 8 and d.items[0].colour == (255, 0, 0, 1) and S.V.transform([d.items[0].path[0][0]], d.items[0].m)[0][0] == (1, 6)
-    for b in ("/F 1 Tf (a) Tj", "1 0 0 0 k", "1 m", "zz"):
+    for b in ("/F 1 Tf (a) Tj", "1 0 0 0 k", "1 m", "zz", "0 0 2147483648 1 re f"):
         try: document(page(b), "t"); raise AssertionError(b)
         except CarError: pass
     print("pdfdraw ok")

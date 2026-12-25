@@ -3,7 +3,7 @@
 
 A template holds one drawing for each weight and size ("Regular-M") with guide lines around it. actool writes every drawing as an SVG document of its own (layout 1017, tlv 1018 with its metrics, tlv 1019 with its rendering
 modes) and draws the regular weight for old systems: the M glyph at three point sizes, on macOS the L glyph too. A template with only the S glyphs of Ultralight, Regular and Black is a variable one: its M and L glyphs are
-interpolated from them. The rules were read from the cars that Apple's actool 25098 wrote for 90 probe templates;"""
+interpolated from them. The rules were read from the cars that Apple's actool 25098 wrote for 149 probe templates."""
 import argparse, math, os, re, struct, sys
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
