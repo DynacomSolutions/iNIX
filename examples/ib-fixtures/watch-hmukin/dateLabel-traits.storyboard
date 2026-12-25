@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<document type="com.apple.InterfaceBuilder.WatchKit.Storyboard" version="3.0" toolsVersion="9531" systemVersion="15C50" targetRuntime="watchKit" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" initialViewController="cc00-aa-001">
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="9529"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBWatchKitPlugin" version="9515"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="sc00-aa-001">
+            <objects>
+                <controller identifier="a" id="cc00-aa-001" customClass="InterfaceController" customModule="WatchExt">
+                    <items>
+<dateLabel alignment="left"  id="e0"><accessibilityTraits key="accessibilityTraits" button="YES"/></dateLabel><dateLabel alignment="left"  id="e1"><accessibilityTraits key="accessibilityTraits" link="YES"/></dateLabel><dateLabel alignment="left"  id="e2"><accessibilityTraits key="accessibilityTraits" image="YES"/></dateLabel><dateLabel alignment="left"  id="e3"><accessibilityTraits key="accessibilityTraits" selected="YES"/></dateLabel><dateLabel alignment="left"  id="e4"><accessibilityTraits key="accessibilityTraits" playsSound="YES"/></dateLabel><dateLabel alignment="left"  id="e5"><accessibilityTraits key="accessibilityTraits" keyboardKey="YES"/></dateLabel><dateLabel alignment="left"  id="e6"><accessibilityTraits key="accessibilityTraits" staticText="YES"/></dateLabel><dateLabel alignment="left"  id="e7"><accessibilityTraits key="accessibilityTraits" summaryElement="YES"/></dateLabel><dateLabel alignment="left"  id="e8"><accessibilityTraits key="accessibilityTraits" notEnabled="YES"/></dateLabel><dateLabel alignment="left"  id="e9"><accessibilityTraits key="accessibilityTraits" updatesFrequently="YES"/></dateLabel><dateLabel alignment="left"  id="e10"><accessibilityTraits key="accessibilityTraits" startsMediaSession="YES"/></dateLabel><dateLabel alignment="left"  id="e11"><accessibilityTraits key="accessibilityTraits" adjustable="YES"/></dateLabel><dateLabel alignment="left"  id="e12"><accessibilityTraits key="accessibilityTraits" allowsDirectInteraction="YES"/></dateLabel><dateLabel alignment="left"  id="e13"><accessibilityTraits key="accessibilityTraits" causesPageTurn="YES"/></dateLabel><dateLabel alignment="left"  id="e14"><accessibilityTraits key="accessibilityTraits" header="YES"/></dateLabel><dateLabel alignment="left"  id="e15"><accessibilityTraits key="accessibilityTraits" none="YES"/></dateLabel>
+                    </items>
+                </controller>
+            </objects>
+        </scene>
+    </scenes>
+</document>

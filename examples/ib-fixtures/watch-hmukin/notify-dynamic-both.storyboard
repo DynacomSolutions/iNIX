@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<document type="com.apple.InterfaceBuilder.WatchKit.Storyboard" version="3.0" toolsVersion="9531" systemVersion="15C50" targetRuntime="watchKit" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" initialViewController="cc00-aa-001">
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="9529"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBWatchKitPlugin" version="9515"/>
+    </dependencies>
+    <scenes>
+        <scene sceneID="sc00-aa-001">
+            <objects>
+                <controller identifier="a" id="cc00-aa-001" customClass="InterfaceController" customModule="WatchExt">
+                    <items>
+<label alignment="left" text="T" id="e1"/>
+                    </items>
+                </controller>
+            </objects>
+        </scene>
+        <scene sceneID="sc01-aa-001">
+            <objects>
+                <notificationController id="cc01-aa-001"><items><label alignment="left" text="Alert" id="la1"/></items><notificationCategory key="notificationCategory" identifier="myCategory" id="nc1"></notificationCategory><connections><outlet property="notificationAlertLabel" destination="la1" id="ou1"/><segue destination="cc02-aa-001" kind="relationship" relationship="dynamicNotificationInterface" id="sgd1"/><segue destination="cc03-aa-001" kind="relationship" relationship="dynamicInteractiveNotificationInterface" id="sgd2"/></connections></notificationController>
+            </objects>
+        </scene>
+        <scene sceneID="sc02-aa-001">
+            <objects>
+                <controller id="cc02-aa-001" customClass="NotificationController" customModule="WatchExt"/>
+            </objects>
+        </scene>
+        <scene sceneID="sc03-aa-001">
+            <objects>
+                <controller id="cc03-aa-001" customClass="NotificationController" customModule="WatchExt"/>
+            </objects>
+        </scene>
+    </scenes>
+</document>
