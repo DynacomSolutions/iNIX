@@ -163,8 +163,10 @@ class Car:
     def __init__(s, plat, mdt, devices=None):
         s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], set(), set()
         s.unfit, s.mac_icon, s.stacks, s.lossy, s.redone, s.recoded, s.skipped = None, False, {}, set(), {}, set(), []  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression; {PDF file: why its copy in the car can differ}; texture sets with ASTC pictures; Icon Composer bundles that the car is without
+        odd = [d for d in devices or () if d not in DEVICE_IDIOMS]
+        if odd: raise CarError(".", f"unknown target device '{odd[0]}'")
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else {2} if plat.thin else set(plat.idioms.values())
-        s.targets = own & set(plat.idioms.values())
+        s.targets = own & set(plat.idioms.values()); s.abroad = {d for d in devices or () if not DEVICE_IDIOMS[d] & s.targets}  # abroad: the devices of other platforms that the run names
         if not s.targets: raise CarError(".", f"unsupported target devices {sorted(devices)} for this platform")
         s.reach = {i for t in s.targets for i in TAKES.get(t, (t,))}
 
@@ -914,10 +916,10 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
 
 def symbol_sets(docs, platform, devices=None):
     """[(kind, name, catalogue, relative path, thinnable)] of the sets that get a symbol in the files of --generate-swift-asset-symbols and its companions; kind: "image", "color" or "symbol" (a symbol set). A set
-    counts when this platform keeps one of its entries and the file of that entry is there (zw-oddsym-ios). It is thinnable when it has no universal entry and one of the target devices that the run names has none of its own (nd-*). Icons, brand assets, complication sets, launch images and
+    counts when this platform keeps one of its entries and the file of that entry is there (zw-oddsym-ios). It is thinnable when it has no universal entry and one of the target devices that the run names has none of its own (nd-*). A run can also name devices of other platforms: each of them counts for that (md-*). Only iOS and Mac Catalyst also list the sets that have entries for each other's devices alone. Icons, brand assets, complication sets, launch images and
     data sets have no symbols, and a set whose slots are all empty has none (mb-slotsym-ios); the images of a sprite atlas and of the layers of an image stack outside a brand asset have."""
     if platform not in PLATFORM: raise CarError(docs[0], f"unsupported platform '{platform}'")
-    car, out = Car(PLATS[PLATFORM[platform]], "0", devices), []; asked = car.targets - {4} if devices else set()
+    car, out = Car(PLATS[PLATFORM[platform]], "0", devices), []; asked = car.targets - {4} | car.abroad if devices else set(); kin = {"iphone", "ipad", "mac"} if car.plat.name == "ios" else set()
     TYPES = {"image": IMAGE_TYPES, "symbol": (".svg",)}
     def one(doc, p, name, kind, key, holds, allowed):
         es = contents(p).get(key, []); got, also = set(), set()
@@ -928,6 +930,7 @@ def symbol_sets(docs, platform, devices=None):
             if i not in has or not (on_disk(p, e, TYPES[kind]) if holds == "filename" else e.get(holds)): continue
             k = attributes(car, p, e, allowed, kind + " set")
             if k is not None: got.add(k[IDIOM] if e.get("idiom", "universal") != "universal" else None)
+            elif e.get("idiom") in car.abroad: (got if e["idiom"] in kin and (kind, e["idiom"]) != ("symbol", "mac") else also).add(e["idiom"])  # a symbol set has no slot for the Mac (u-families-ios)
             elif kind == "symbol" and e.get("idiom") == "mac": also.add(7)  # it has no slot in the car of Mac Catalyst and counts here (nd-mboth)
         if got: out.append((kind, name, doc, "./" + os.path.relpath(p, doc).replace(os.sep, "/"), None not in got and not asked <= got | also))
     def go(doc, root, prefix):
@@ -949,6 +952,7 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
     all of them; standalone: False leaves out the icon files next to the car (--standalone-icon-behavior none)."""
     if platform not in PLATFORM: raise CarError(docs[0] if docs else ".", f"unsupported platform '{platform}'")
     old = W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0]; car = Car(PLATS[PLATFORM[platform]], mdt, devices); name = car.plat.name; icons, partial = {}, {}; car.loose = {}
+    if name == "ios" and not car.plat.thin and "mac" in car.abroad: raise CarError(docs[0], "unsupported target device 'mac' in a car for iOS (not compared with actool, mo-u65lcr)")
     try:
         W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0] = "608", 2 if W.XCODE == 26 and name == "watch" else 3, True, name in ("ios", "mac"), name == "mac", png_pixels
         for d in docs:

@@ -305,7 +305,7 @@ def macidiom():
     return f
 
 CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "numbers": (numbers, ("ios",)), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)), "tvicon": (tvicon, ("tv",)),
-              "tiny": (tiny, ALL), "names": (names, ALL), "assetnames": (assetnames, ALL), "resources": (assetnames, ("ios",)), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "macidiom": (macidiom, ("catalyst",)), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
+              "tiny": (tiny, ALL), "names": (names, ALL), "assetnames": (assetnames, ALL), "resources": (assetnames, ("ios",)), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "macidiom": (macidiom, ("catalyst",)), "families": (macidiom, ("ios", "tv", "catalyst")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
 
 def write(folder, files):
     for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
@@ -315,13 +315,13 @@ def write(folder, files):
 
 def symbolfiles(kind, folder):
     """The options that make a run write its symbol files there; such a run writes no car and no partial Info.plist. Without the extensions the Swift file has the resources alone."""
-    if kind not in ("assetnames", "resources"): return []
+    if kind not in ("assetnames", "resources", "families"): return []
     a = ["--generate-swift-asset-symbols", "a.swift", "--generate-objc-asset-symbols", "a.h", "--generate-asset-symbol-index", "a.plist"]; a[1::2] = [os.path.join(folder, n) for n in a[1::2]]
     return a + ["--bundle-identifier", "com.example.app"] + (["--generate-swift-asset-symbol-extensions", "NO"] if kind == "resources" else [])
 
 def arguments(kind, plat):
     """The options of actool for a case, besides the catalogue and the output files."""
-    name, mdt, devices = PLATFORMS[plat]; devices = {"phoneicon": ("iphone",), "macidiom": ("ipad", "mac"), "resources": ()}.get(kind, devices); a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
+    name, mdt, devices = PLATFORMS[plat]; devices = {"phoneicon": ("iphone",), "macidiom": ("ipad", "mac"), "resources": (), "families": ("iphone", "ipad", "tv", "watch", "mac", "vision"), "device-mac": ("iphone", "mac"), "device-odd": ("tv", "foo")}.get(kind, devices); a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
     return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind in ("stack", "stacks") or kind.endswith("icon") or kind == "edge" and plat in ("ios", "mac") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else []) + ([x for n in ("Night", "Small", "Other") for x in ("--alternate-app-icon", n)] if kind == "tvicon" else []) + (["--complication", "Comp"] if (kind, plat) == ("complications", "watch") else [])
 
 # ---- what Apple's actool wrote ----
@@ -404,6 +404,9 @@ EXPECTED = {
     "assetnames-vision": (None, '19d2d812edbe570e', None),
     "assetnames-catalyst": (None, 'b7169540885b819b', None),
     "resources-ios": (None, '18e97d78e15042a7', None),
+    "families-ios": (None, '307340a53d116e80', None),
+    "families-tv": (None, '9a918c447d263e0e', None),
+    "families-catalyst": (None, '307340a53d116e80', None),
     "photos-ios": ("e1888721c84ca2b0", "b2b61c266f3cd838", (0, 1)),
     "photos-mac": ("e61636f1a03a1901", "b2b61c266f3cd838", (0, 1)),
     "photos-tv": ("1d79e026d56caa52", "b2b61c266f3cd838", (0, 1)),
@@ -451,6 +454,7 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
            "json-late": (lambda: {**one("a.png", flat(4, 4, (1, 2, 3)))(), "Comp.complicationset/Contents.json": js({"info": INFO, "assets": [{"idiom": "watch", "role": 5, "filename": "Circular.imageset"}]}),
                                    "Comp.complicationset/Circular.imageset/Contents.json": js(imageset([image("b.png", "2x", "watch")])), "Comp.complicationset/Circular.imageset/b.png": flat(4, 4, (3, 2, 1))}, "ios", "'role' in 'assets' has a value of the wrong type"),  # a kind that iOS leaves out, read for the warnings alone
            "json-nan": (lambda: {"One.imageset/Contents.json": b'{"images": [], "info": {"version": NaN}}'}, "tv", "NaN is not valid JSON"),
+           "device-mac": (one("a.png", flat(4, 4, (1, 2, 3))), "ios", "target device 'mac' in a car for iOS"), "device-odd": (one("a.png", flat(4, 4, (1, 2, 3))), "tv", "unknown target device 'foo'"),
            "stickers": (lambda: {"Pack.stickerpack/Contents.json": js({"info": INFO})}, "ios", "stickerpack")}
 
 NOTED = {"curves": (curves, "ios", "the picture can differ from actool's in single pixels"), "pdf-grey": (one("a.pdf", pdf("0.25 g 1 1 6 6 re f", 9, 9)), "ios", "the copy of this PDF file in the car can differ from actool's: it has a plain grey profile"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension"),
