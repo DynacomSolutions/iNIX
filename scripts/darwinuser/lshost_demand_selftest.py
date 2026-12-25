@@ -79,6 +79,8 @@ static pid_t ljob_start(struct ljob *job)
 static int is_sink(const char *name) { return !strcmp(name, "sink"); }
 static int is_indigo(const char *name) { return 0; }
 static int is_xsvc(const char *name) { return !strcmp(name, "instance"); }
+static struct sjob { int pid, done, xpcsvc; const char *svcs; } sj[4];
+static int nsj;
 
 static int csops_calls, pidpath_calls;
 static int fake_csops_fail_pid;
@@ -281,6 +283,24 @@ static void check_housekeeping_and_entitlements(const char *ent_path, const char
     }
     unsetenv("LSHOST_LOWPRIO_JOBS");
 
+    /* mo-4zvmmv: LSHOST_NOLOG_JOBS turns os_log off in the jobs it lists, and only there. */
+    {
+        char *env[4];
+        int ne = 0;
+        apply_nolog_env("UIKitApplication:com.apple.clockface[1a2b][rb-legacy]", env, &ne, 4);
+        assert(ne == 0);
+        setenv("LSHOST_NOLOG_JOBS", "com.apple.other,UIKitApplication:com.apple.clockface", 1);
+        apply_nolog_env("UIKitApplication:com.apple.clockface[1a2b][rb-legacy]", env, &ne, 4);
+        assert(ne == 1 && !strcmp(env[0], "OS_ACTIVITY_MODE=disable"));
+        ne = 0;
+        apply_nolog_env("UIKitApplication:uk.co.dynacom.inix.simprobe[1a2b][rb-legacy]", env, &ne, 4);
+        assert(ne == 0);
+        env[ne++] = "OS_ACTIVITY_MODE=debug";
+        apply_nolog_env("com.apple.other", env, &ne, 4);
+        assert(ne == 1 && !strcmp(env[0], "OS_ACTIVITY_MODE=debug"));
+        unsetenv("LSHOST_NOLOG_JOBS");
+    }
+
     /* Repeat refusals for the same base label (ignoring [xxxx] suffix) are suppressed after the first log. */
     assert(refused_logged("UIKitApplication:com.apple.chrono.WidgetRenderer-Default[1458][rb-legacy]") == 0);
     assert(refused_logged("UIKitApplication:com.apple.chrono.WidgetRenderer-Default[2a9b][rb-legacy]") == 1);
@@ -446,6 +466,46 @@ static void check_pluginkit_extensions(void)
                    "com.apple.ax.MauiTTSSupport.MauiAUSP"));
 }
 
+/* mo-4zvmmv: the MachServices of an app job that runningboardd submits (0x3e8) are served while the app runs, as launchd registers them */
+static unsigned put_name(unsigned char *q, const char *key, unsigned type, unsigned value)
+{
+    unsigned n = (unsigned)((strlen(key) + 4) & ~3u);
+    memset(q, 0, n); strcpy((char *)q, key);
+    memcpy(q + n, &type, 4); memcpy(q + n + 4, &value, 4);
+    return n + 8;
+}
+static void check_app_services(void)
+{
+    unsigned char d[512]; unsigned at = 12, type = 0xf000, count = 3;
+    at += put_name(d + at, "com.example.app.service", 0x2000, 1);
+    at += put_name(d + at, "com.example.app.off", 0x2000, 0);
+    at += put_name(d + at, "com.example.app.options", 0xf000, 4);  /* a dictionary value: its length word, then a count of 0 */
+    memset(d + at, 0, 4); at += 4;
+    unsigned bytes = at - 8;
+    memcpy(d, &type, 4); memcpy(d + 4, &bytes, 4); memcpy(d + 8, &count, 4);
+    char *names = xdict_names(d, d + at);
+    assert(!strcmp(names, "com.example.app.service,com.example.app.options"));
+    char *none = xdict_names(NULL, d + at), *cut = xdict_names(d, d + 20);
+    assert(!*none && !*cut);  /* a job without MachServices, and a cut message */
+    free(none); free(cut);
+
+    assert(!served("com.example.app.service") && service_entry("com.example.app.service", "com.example.app.service") == -1);
+    sj[0].pid = 300; sj[0].svcs = names; nsj = 1;
+    assert(served("com.example.app.service") && served("com.example.app.options") && !served("com.example.app.off") && !served("com.example.app"));
+    int e = service_entry("com.example.app.service", "com.example.app.service");
+    assert(e >= 0 && reg[e].loaded_job == -1);
+    reg[e].moved = 1; reg[e].cpid = 300;
+    int old = reg[e].port;
+    sjob_names_reset(301);
+    assert(reg[e].moved && reg[e].port == old);  /* another job's exit */
+    sj[0].done = 1;
+    sjob_names_reset(300);
+    assert(!reg[e].moved && reg[e].port != old && !served("com.example.app.service"));
+    sj[0].done = 0; sj[0].xpcsvc = 1;
+    assert(!served("com.example.app.service"));  /* an XPC service job has its own path (is_xsvc) */
+    nsj = 0; free(names);
+}
+
 static void check_until_gone(const char *path)
 {
     char v[600];
@@ -542,6 +602,7 @@ int main(int argc, char **argv)
     check_ax_registry();
     check_housekeeping_and_entitlements(argv[1], argv[2]);
     check_pluginkit_extensions();
+    check_app_services();
     check_until_gone(argv[3]);
     puts("lshost demand self-test passed");
 }
@@ -562,11 +623,11 @@ routine_macros = "\n".join(
 sdup_line = re.search(r"^static char \*sdup\(.*$", source, re.MULTILINE)[0]
 xstr_line = re.search(r"^static const char \*xstr\(.*$", source, re.MULTILINE)[0]
 lookup = function("ljob_of_name").replace("{", "{\n    searches++;", 1)
-functions = ("ljob_is_nonlaunching", "served", "find_scoped_reg", "find_reg", "new_reg", "add_service_port", "service_entry",
+functions = ("ljob_is_nonlaunching", "is_app_service", "served", "find_scoped_reg", "find_reg", "new_reg", "add_service_port", "service_entry",
              "port_is_dead", "lookup_ax_service", "ax_lookup_scoped", "resolve_ax_lookup", "register_scoped_service",
-             "demand_watch_active", "demand_check", "prewarm_check", "housekeeping_due", "ljob_names_reset", "job_denied",
-             "job_lowprio", "apply_lowprio_env",
-             "xsize", "xfind", "xdict_subsvcs", "xext_label", "xext_is_multi", "ext_lookup_name")
+             "demand_watch_active", "demand_check", "prewarm_check", "housekeeping_due", "ljob_names_reset", "sjob_names_reset", "job_denied",
+             "label_listed", "env_defaults", "job_lowprio", "apply_lowprio_env", "apply_nolog_env",
+             "xsize", "xfind", "xdict_names", "xdict_subsvcs", "xext_label", "xext_is_multi", "ext_lookup_name")
 with tempfile.TemporaryDirectory(prefix="lshost-demand-") as directory:
     src = Path(directory) / "demand.c"
     binary = src.with_suffix("")
@@ -582,6 +643,63 @@ with tempfile.TemporaryDirectory(prefix="lshost-demand-") as directory:
     marker = Path(directory) / "marker"
     marker.mkdir()
     subprocess.run([str(binary), str(ent), str(unent), str(marker)], check=True, env=env)
+
+# mo-4zvmmv: a name of LSHOST_NOROUTINE is served, and each of its requests gets MIG_BAD_ID at once; a sink's request stays without an answer.
+refuse_test = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+typedef unsigned mach_port_t;
+typedef int kern_return_t;
+typedef struct { unsigned msgh_bits, msgh_size; mach_port_t msgh_remote_port, msgh_local_port, msgh_voucher_port; int msgh_id; } mach_msg_header_t;
+typedef struct { unsigned char int_rep; } NDR_record_t;
+typedef struct { mach_msg_header_t Head; NDR_record_t NDR; kern_return_t RetCode; } mig_reply_error_t;
+static const NDR_record_t NDR_record = {1};
+enum { MACH_PORT_NULL = 0, KERN_SUCCESS = 0, MIG_BAD_ID = -303, MACH_SEND_MSG = 1, MACH_SEND_TIMEOUT = 16 };
+#define MACH_MSGH_BITS(remote, local) ((remote) | (local) << 8)
+#define MACH_MSGH_BITS_REMOTE(bits) ((bits) & 31)
+static mig_reply_error_t sent;
+static int sends, send_result;
+static mach_port_t destroyed;
+static kern_return_t mach_msg(mach_msg_header_t *h, int options, unsigned size, unsigned limit, mach_port_t port, unsigned timeout, mach_port_t notify)
+{
+    assert(options == (MACH_SEND_MSG | MACH_SEND_TIMEOUT) && size == sizeof sent && !limit && !port && !timeout && !notify);
+    memcpy(&sent, h, size); sends++;
+    return send_result;
+}
+static void mach_msg_destroy(mach_msg_header_t *h) { destroyed = h->msgh_remote_port; }
+""" + "\n".join((function("in_list"), re.search(r"^static int is_indigo\(.*$", source, re.MULTILINE)[0], re.search(r"^static int hid_live\(.*$", source, re.MULTILINE)[0],
+                 re.search(r"^static int is_noroutine\(.*$", source, re.MULTILINE)[0], function("is_sink"), function("refuse_routine"))) + r"""
+int main(void)
+{
+    unsetenv("LSHOST_INDIGO");
+    setenv("LSHOST_SINK", "com.example.log", 1);
+    unsetenv("LSHOST_NOROUTINE");
+    assert(is_sink("com.example.log") && !is_noroutine("com.example.log") && !is_sink("com.example.power"));
+    setenv("LSHOST_NOROUTINE", "com.example.other,com.example.power", 1);
+    assert(is_sink("com.example.power") && is_noroutine("com.example.power") && !is_noroutine("com.example.log") && !is_noroutine("com.example.pow"));
+    mach_msg_header_t h = {MACH_MSGH_BITS(18, 17), 36, 77, 88, 0, 73022};
+    refuse_routine(&h);
+    assert(sends == 1 && sent.Head.msgh_id == 73122 && sent.Head.msgh_remote_port == 77 && sent.Head.msgh_bits == 18 && !sent.Head.msgh_local_port);
+    assert(sent.RetCode == MIG_BAD_ID && sent.NDR.int_rep == 1 && destroyed == MACH_PORT_NULL);   /* the reply took the right */
+    send_result = 0x10000004; h.msgh_remote_port = 78;
+    refuse_routine(&h);
+    assert(sends == 2 && destroyed == 78);   /* not sent: the right is given back */
+    h.msgh_remote_port = MACH_PORT_NULL;
+    refuse_routine(&h);
+    assert(sends == 2);                      /* a message without a reply port */
+    puts("lshost refused routine self-test passed");
+}
+"""
+with tempfile.TemporaryDirectory(prefix="lshost-refuse-") as directory:
+    src = Path(directory) / "refuse.c"
+    src.write_text(refuse_test)
+    subprocess.run([os.environ.get("CC", "cc"), "-std=gnu11", "-O1", "-Wall", "-Werror", str(src), "-o", str(src.with_suffix(""))], check=True)
+    subprocess.run([str(src.with_suffix(""))], check=True)
+serve = source[source.index("static int serve_one(void)"):]
+assert 0 < serve.index("is_noroutine(reg[e].name)) { refuse_routine(&m.h); return 1; }") < serve.index("sink_free(&m.h); return 1;\n    }\n    unsigned id"), \
+    "serve_one must refuse before it keeps a sink's message"
 
 # Regression guard: lshost must stagger service spawns (one per serve_one() pass)
 # rather than burst-spawning all launchDaemons in a while loop before serve_one() runs.
@@ -609,6 +727,13 @@ ljob_start_body = source[source.index("static pid_t ljob_start("):source.index("
 sjob_spawn_body = source[source.index("static pid_t sjob_spawn("):source.index("#define JOB_MANAGER_KEY")]
 assert "apply_lowprio_env(j->label, env, &ne, 1022);" in ljob_start_body, "ljob_start must apply LSHOST_LOWPRIO_JOBS"
 assert "apply_lowprio_env(j->label, env, &ne, 1022);" in sjob_spawn_body, "sjob_spawn must apply LSHOST_LOWPRIO_JOBS"
+assert "apply_nolog_env(j->label, env, &ne, 1022);" in ljob_start_body, "ljob_start must apply LSHOST_NOLOG_JOBS"
+assert "apply_nolog_env(j->label, env, &ne, 1022);" in sjob_spawn_body, "sjob_spawn must apply LSHOST_NOLOG_JOBS"
+
+# mo-4zvmmv: 0x3e8 reads the job's MachServices before the app starts (its first check-in can come at once), and an app's exit frees its names
+submit = source[source.index("} else if (id == ROUTINE_JOB_SUBMIT) {"):source.index("} else if (id == ROUTINE_PID_ATTRS) {")]
+assert 0 < submit.index('j->svcs = xdict_names(xfind(pl, e, "MachServices"), e);') < submit.index("pid_t p = sjob_spawn(j, pl, e);"), "0x3e8 must register MachServices before the spawn"
+assert "(!sj[i].xpcsvc && sj[i].svcs && *sj[i].svcs)) sjob_names_reset(gone);" in source, "an app job's exit must give its names new ports"
 
 # PlugInKit 0x3ef / 0x3ee / 0x32c regression guards (MauiAUSP, MacinTalkAUSP, SiriAUSP).
 assert "#define ROUTINE_LOOKUP_EXT 0x4000032c" in source, "lshost.c must handle 0x32c PlugInKit lookup"

@@ -297,6 +297,7 @@ struct dx_config {
     int taskports;         /* 10.INIX-705: DXRUN_TASKPORTS=1: another process's task port (task_for_pid, dbg.c): a POSIX_SPAWN_START_SUSPENDED child runs
                             * under qemu's gdb stub, and its task, thread and vm calls, ptrace and exceptions are served through it */
     int memshare;          /* 14.INIX-936: DXRUN_MEMSHARE=1: memory entries share the maker's memfd (MAP_SHARED), MAP_MEM_NAMED_CREATE entries get a sparse memfd; off elsewhere */
+    u32 rpc_min_ms;        /* mo-4zvmmv: DXRUN_RPC_MIN_MS=N: a call that sends a request and waits for its answer waits at least N ms (mach.c rpc_limit); off (0) elsewhere */
     int tasktokens;        /* 10.INIX-708: DXRUN_TASKTOKENS=1: task identity tokens (task_create_identity_token, task_identity_token_get_task_port),
                             * and this task's own task port and tokens travel through machbroker: another process's requests on them are served
                             * here (a server thread), including mach_vm_map/remap into this task of memory shared from the sender's task */
@@ -330,6 +331,13 @@ const char *dx_tmp_xdg(void);                                   /* $XDG_RUNTIME_
 int dx_tmp_map(const char *dpath, char *out, size_t n);         /* Darwin /tmp, /var/tmp (and /private/...) -> the run folder */
 void dx_tmp_bridge_attrs(const char *dpath, const char *hpath, struct l_stat *st);
 void dx_tmp_unmap(char *path);
+
+/* ---- POSIX named semaphores (posixsem.c): a descriptor or 0, or a negative Darwin errno ---- */
+long dx_sem_open(const char *name, int oflag, u32 mode, i32 value);
+long dx_sem_close(int fd);
+long dx_sem_unlink(const char *name);
+long dx_sem_wait(int fd, int try);
+long dx_sem_post(int fd);
 int dx_gdb_sock_fmt(char *out, size_t n);                       /* qemu's -g argument, with %d for its pid */
 int dx_gdb_sock_pid(int pid, char *out, size_t n);
 long dx_sun_short(const char *hp, char *out, size_t n, size_t extra); /* net.c: a short link to the directory of host path HP */
@@ -358,6 +366,10 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r);
 long dx_mach(int n, u64 *a, struct dx_regs *r);
 long dx_fileport_makeport(int fd, u32 *out); /* 10.INIX-731 */
 long dx_fileport_makefd(u32 name);
+void dx_fdbox_ready(void); /* mo-4zvmmv: net.c, a file for another dxrun process */
+int dx_fdbox_open(u32 *key);
+int dx_fdbox_send(const u32 *key, int fd);
+long dx_fdbox_take(int box, const u32 *key);
 
 /* a BSD result returned in x0 as is (negative, carry clear): __ulock_* with ULF_NO_ERRNO */
 #define DX_RAW_NEG(e) ((long)(0x4000000000000000ul | (u32)(int)(e)))
@@ -366,6 +378,7 @@ long dx_va_map(u64 hint, u64 size, u64 align, int prot, int lflags, int fd, u64 
 void dx_va_mapped(u64 a, u64 size);
 void dx_va_unmapped(u64 a, u64 size);
 void dx_share_unmapped(u64 a, u64 size); /* 10.INIX-860: mach.c */
+int dx_share_fault(void); int dx_share_atfork(int take); void dx_share_forked(void); /* mo-4zvmmv: mach.c */
 int dx_va_file(u64 a);
 int dx_cs_entitled(const char *key);
 long dx_work_interval_ctl(u64 *a);
@@ -379,6 +392,7 @@ void dx_dir_free(struct dx_dir *d);
 long dx_dir_get(int fd, long *pos, struct dx_dir *d); /* 10.INIX-753: cached while a listing reads on; dx_dir_put after */
 void dx_dir_put(struct dx_dir *d, int eof);
 int dx_va_prot(u64 a);
+int dx_va_region(u64 a, u64 *end, int *prot, int *shared);
 extern volatile int dx_leader_gone; /* 10.INIX-708: the process's main thread has left */
 extern u64 dx_hwcap, dx_hwcap2;
 long dx_mac_syscall(u64 *a);
@@ -406,6 +420,7 @@ struct dx_thread {
     int is_wq;
     u64 wq_stack;      /* stack region base for wq threads */
     int wq_prio;
+    int wq_coop;       /* the thread_qos of the cooperative pool's request this wq thread serves, or 0 (thread.c, wqlock) */
     int kevent_flags;
     u64 wl_kqid;       /* the workloop this wq thread serves */
     u64 sigmask;
@@ -430,6 +445,7 @@ struct dx_thread {
     volatile int last_call;          /* x16 at the entry of its last Darwin system call (the suspend diagnostic) */
     volatile u64 retry_pc;           /* where the stop signal last found it in dxrun's own code */
     u64 wi_id;             /* 10.INIX-842: the work interval this thread is in (work_interval_ctl), 0 for none */
+    u32 share_seen;        /* mo-4zvmmv: mach.c's share_gen at this thread's last dx_share_fault */
 };
 struct dx_thread *dx_thread_for_port(u32 port);
 int dx_thread_suspend(struct dx_thread *t);

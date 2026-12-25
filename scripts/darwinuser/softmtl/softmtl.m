@@ -27,7 +27,12 @@
 #include <string.h>
 #include <stdatomic.h>
 #include <dlfcn.h>
+#include <math.h>
 #include <pthread.h>
+#include <mach/mach.h>
+#include <os/os_sync_wait_on_address.h>
+#include <time.h>
+#include <xpc/xpc.h>
 #include "bridge.h"
 #include "surface_order.h"
 #include "../../metal-linux/runtime/rate_map.h"
@@ -43,6 +48,14 @@ static int tracing(void) { if (trace < 0) { const char *v = getenv("INIX_SOFTMTL
 @interface INXObj : NSObject { @public id _device; NSString *_label; uint32_t _rid; NSString *_gpuerr; }   /* _rid: the object on mtlhost (10.INIX-710), _gpuerr: why it has none */
 + (Protocol *)proto;
 @end
+
+/* mo-4zvmmv: Metal's private protocols are named after the public one they extend (MTLDevice, MTLDeviceSPI), and a Swift caller casts to them: visionOS's
+ * backboardd stops at `device as! MTLDeviceSPI`. Every class here answers any message of them (a miss is logged and gives zero), so it says yes to that name. */
+static BOOL is_spi_of(Protocol *p, Protocol *pub)
+{
+    const char *a = protocol_getName(p), *b = protocol_getName(pub); size_t n = strlen(b);
+    return !strncmp(a, b, n) && !strcmp(a + n, "SPI");
+}
 
 @implementation INXObj
 + (Protocol *)proto { return @protocol(NSObject); }
@@ -67,7 +80,7 @@ static int tracing(void) { if (trace < 0) { const char *v = getenv("INIX_SOFTMTL
     NSUInteger n = inv.methodSignature.methodReturnLength;
     if (n) { void *z = calloc(1, n < 16 ? 16 : n); [inv setReturnValue:z]; free(z); }
 }
-- (BOOL)conformsToProtocol:(Protocol *)p { return protocol_conformsToProtocol([[self class] proto], p) || [super conformsToProtocol:p]; }
+- (BOOL)conformsToProtocol:(Protocol *)p { return protocol_conformsToProtocol([[self class] proto], p) || is_spi_of(p, [[self class] proto]) || [super conformsToProtocol:p]; }
 - (BOOL)respondsToSelector:(SEL)s   /* 10.INIX-715: INIX_SOFTMTL_TRACE logs the selectors a caller checks for and this object does not answer */
 {
     BOOL r = [super respondsToSelector:s];
@@ -103,6 +116,7 @@ static struct pf pixfmt_k(MTLPixelFormat f, BOOL *known)
         return (struct pf){ 4, 1, 1 };
     case MTLPixelFormatRG32Uint: case MTLPixelFormatRG32Sint: case MTLPixelFormatRG32Float: case MTLPixelFormatRGBA16Unorm:
     case MTLPixelFormatRGBA16Snorm: case MTLPixelFormatRGBA16Uint: case MTLPixelFormatRGBA16Sint: case MTLPixelFormatRGBA16Float:
+    case MTLPixelFormatBGRA10_XR: case MTLPixelFormatBGRA10_XR_sRGB:   /* mo-4zvmmv */
     case MTLPixelFormatDepth32Float_Stencil8: return (struct pf){ 8, 1, 1 };
     case MTLPixelFormatRGBA32Uint: case MTLPixelFormatRGBA32Sint: case MTLPixelFormatRGBA32Float: return (struct pf){ 16, 1, 1 };
 #if TARGET_OS_OSX
@@ -164,8 +178,12 @@ static _Atomic unsigned long long allocated;
 @public MTLTextureDescriptor *_d; NSMutableArray<NSMutableData *> *_planes; INXBuffer *_buffer; NSUInteger _offset, _bpr; INXTexture *_parent; uint64_t _gpu_handle;
     NSUInteger _lv0, _sl0, _plv;   /* 10.INIX-714: a view's first level and slice in the root texture, and the root's level count (plane indexing) */
     IOSurfaceRef _iosurface; NSUInteger _iosurfacePlane;   /* 14.INIX-817: IOSurface-backed texture (synced on CPU read/write and GPU bridge runs) */
+    IOSurfaceRef _shared;   /* mo-4zvmmv: the memory of a texture that other processes can open; _planes are windows of it */
+    INXTexture *_alias; __weak INXTexture *_original;   /* mo-4zvmmv: a root's host texture in the other BGRA10_XR format, and the root of such a texture (tex_alias) */
 }
 - (instancetype)initWithDevice:(id)dev descriptor:(MTLTextureDescriptor *)d;
+- (instancetype)initWithDevice:(id)dev sharedDescriptor:(MTLTextureDescriptor *)d;
+- (instancetype)initWithDevice:(id)dev sharedSurface:(IOSurfaceRef)surface;
 - (instancetype)initWithDevice:(id)dev descriptor:(MTLTextureDescriptor *)d iosurface:(IOSurfaceRef)surface plane:(NSUInteger)plane;
 - (NSMutableData *)plane:(NSUInteger)level slice:(NSUInteger)slice;
 - (BOOL)writeRegion:(MTLRegion)r level:(NSUInteger)level slice:(NSUInteger)slice
@@ -231,6 +249,30 @@ static _Atomic unsigned long long allocated;
 /* 10.INIX-710, 10.INIX-714: the texture on mtlhost: every type but multisample, every mip level. A view is its own host texture over the root's memory
  * (newTextureViewWithPixelFormat:...); if the host refuses it, a view that keeps its parent's pixel format, type and ranges runs as the parent. */
 static INXTexture *tex_root(INXTexture *t) { while (t && t->_parent) t = t->_parent; return t; }
+/* mo-4zvmmv: BGRA10_XR and BGRA10_XR_sRGB have the same bits, but the host keeps the colours that the bits stand for, so its image of one cannot be viewed as the other. A view in
+ * the other format is a view of a second host texture of the same planes, the root's alias. CoreAnimation draws the layers of a visionOS app through such views. The samples of a
+ * multisample texture are on the host only, so it has no alias. */
+static BOOL xr10(MTLPixelFormat f) { return f == MTLPixelFormatBGRA10_XR || f == MTLPixelFormatBGRA10_XR_sRGB; }
+static void gpu_newtex(INXTexture *t);
+static void tex_alias(INXTexture *root, MTLPixelFormat f)
+{
+    if (!smb_on() || root->_d.pixelFormat == f || !xr10(f) || !xr10(root->_d.pixelFormat) || root->_d.sampleCount > 1) return;
+    @synchronized (root) {
+        if (root->_alias) return;
+        INXTexture *a = [INXTexture new]; a->_device = root->_device; a->_d = [root->_d copy]; a->_d.pixelFormat = f;
+        a->_planes = root->_planes; a->_plv = root->_plv; a->_buffer = root->_buffer; a->_offset = root->_offset; a->_bpr = root->_bpr;
+        if (root->_iosurface) { a->_iosurface = (IOSurfaceRef)CFRetain(root->_iosurface); a->_iosurfacePlane = root->_iosurfacePlane; }
+        if (root->_shared) a->_shared = (IOSurfaceRef)CFRetain(root->_shared);
+        gpu_newtex(a);
+        a->_original = root; root->_alias = a;
+    }
+}
+/* the texture whose contents a run sends for T: its root, or the root's alias */
+static INXTexture *tex_host(INXTexture *t)
+{
+    INXTexture *root = tex_root(t);
+    return root && root->_alias && root->_alias->_d.pixelFormat == t->_d.pixelFormat ? root->_alias : root;
+}
 /* The bridge sends packed rows and returns buffers before textures. */
 static void buffer_texture_transfer(INXTexture *t, const uint8_t *readback)
 {
@@ -266,7 +308,7 @@ static void gpu_newtex(INXTexture *t)
     if ((d.sampleCount > 1) != multisample || (multisample && d.mipmapLevelCount > 1)) {
         t->_gpuerr = @"multisample texture"; return; }
     if (d.textureType == MTLTextureTypeTextureBuffer) { t->_gpuerr = @"texture buffer"; return; }
-    INXTexture *root = tex_root(t);
+    INXTexture *root = tex_host(t);
     if (t->_parent && !root->_rid) { t->_gpuerr = [NSString stringWithFormat:@"view of a texture not on the host: %@", root->_gpuerr ?: @"?"]; return; }
     struct mw_tex w = { smb_id(SMB_TEX), (int32_t)d.pixelFormat, (int32_t)d.textureType, (int32_t)d.width, (int32_t)d.height, (int32_t)d.depth, (int32_t)d.arrayLength,
                         (int32_t)((d.usage & 7) | 1), (int32_t)d.mipmapLevelCount, (int32_t)(d.sampleCount > 1 ? d.sampleCount : 1), t->_parent ? root->_rid : 0, (int32_t)t->_lv0, (int32_t)t->_sl0, (int32_t)tex_slices(d) };
@@ -384,21 +426,166 @@ static BOOL iosurface_push(INXTexture *t, const MTLRegion *region, BOOL rebuild)
     return complete;
 }
 
+/* mo-4zvmmv: shared textures (newSharedTextureWithDescriptor:, MTLSharedTextureHandle). visionOS's compositor hands its layers' textures from process to process with them.
+ * The memory is one IOSurface that holds every slice and level packed, in the order of _planes, and the descriptor in its last bytes, so the surface of a handle is all that
+ * newSharedTextureWithHandle: needs. Nothing is copied between the processes: as on a GPU, what one writes the other reads, and the order is the callers' concern. */
+#define SHARED_MAGIC 0x54584e49u   /* 'INXT' */
+#define SHARED_ROW 16384u
+struct shared_desc { uint32_t magic, format, type, width, height, depth, levels, layers, usage, options; uint8_t swizzle[4]; };
+
+/* a window of a shared surface, as the NSMutableData that every texture path here reads and writes */
+@interface INXPlane : NSMutableData { @public uint8_t *_at; NSUInteger _n; id _surface; }
+@end
+@implementation INXPlane
+- (NSUInteger)length { return _n; }
+- (const void *)bytes { return _at; }
+- (void *)mutableBytes { return _at; }
+- (void)setLength:(NSUInteger)n { if (n != _n) [NSException raise:NSInvalidArgumentException format:@"a shared texture has a fixed size"]; }
+@end
+
+/* MTLSharedTextureHandle looks up the device of its surface among Metal's own devices (by the surface's kMetalRegistryID). None of those exists here, so its init gives nil
+ * and softmtl_handles() makes an alloc of that class one of these. The methods are the class's own list, as the Objective-C runtime prints it. */
+@interface INXTextureHandle : NSObject <NSSecureCoding> { @public IOSurfaceRef _surface; NSString *_label; }
+- (instancetype)initWithIOSurface:(IOSurfaceRef)surface label:(NSString *)label;
+- (instancetype)initWithMachPort:(mach_port_t)port;
+- (IOSurfaceRef)ioSurface;
+@end
+extern xpc_object_t IOSurfaceCreateXPCObject(IOSurfaceRef surface) NS_RETURNS_RETAINED;   /* the simulator SDK omits the XPC pair */
+extern IOSurfaceRef IOSurfaceLookupFromXPCObject(xpc_object_t object) CF_RETURNS_RETAINED;
+@class INXDevice;
+static INXDevice *the_device(void);
+@implementation INXTextureHandle
++ (BOOL)supportsSecureCoding { return YES; }
+- (Class)class { return NSClassFromString(@"MTLSharedTextureHandle"); }   /* also the name in an archive */
+- (BOOL)isKindOfClass:(Class)c { return [super isKindOfClass:c] || c == [self class]; }
+- (instancetype)initWithIOSurface:(IOSurfaceRef)surface label:(NSString *)label
+{
+    self = [super init];
+    if (!self || !surface) return nil;
+    _surface = (IOSurfaceRef)CFRetain(surface); _label = [label copy];
+    return self;
+}
+- (instancetype)initWithMachPort:(mach_port_t)port
+{
+    IOSurfaceRef s = IOSurfaceLookupFromMachPort(port);
+    self = [self initWithIOSurface:s label:nil];
+    if (s) CFRelease(s);
+    return self;
+}
+- (instancetype)initWithCoder:(NSCoder *)c
+{
+    xpc_object_t x = [c isKindOfClass:[NSXPCCoder class]] ? [(NSXPCCoder *)c decodeXPCObjectOfType:XPC_TYPE_DICTIONARY forKey:@"ioSurface"] : nil;
+    IOSurfaceRef s = x ? IOSurfaceLookupFromXPCObject(x) : NULL;
+    self = [self initWithIOSurface:s label:[c decodeObjectOfClass:[NSString class] forKey:@"label"]];
+    if (s) CFRelease(s);
+    return self;
+}
+- (void)encodeWithCoder:(NSCoder *)c
+{
+    if (![c isKindOfClass:[NSXPCCoder class]]) [NSException raise:NSInvalidArgumentException format:@"a shared texture handle goes to another process only"];
+    [(NSXPCCoder *)c encodeXPCObject:IOSurfaceCreateXPCObject(_surface) forKey:@"ioSurface"];
+    [c encodeObject:_label forKey:@"label"];
+}
+- (void)dealloc { if (_surface) CFRelease(_surface); }
+- (IOSurfaceRef)ioSurface { return _surface; }
+- (mach_port_t)createMachPort { return IOSurfaceCreateMachPort(_surface); }
+- (NSString *)label { return _label; }
+- (id<MTLDevice>)device { return (id<MTLDevice>)the_device(); }
+@end
+static id texture_handle_alloc(Class c, SEL s, struct _NSZone *z) NS_RETURNS_RETAINED { (void)c; (void)s; (void)z; return [INXTextureHandle alloc]; }
+
+static BOOL plane_bytes_checked(MTLTextureDescriptor *d, NSUInteger level, NSUInteger *out)
+{
+    struct pf p = pixfmt(d.pixelFormat);
+    NSUInteger w = levels_dim(d.width, level), h = levels_dim(d.height, level), z = levels_dim(d.depth, level);
+    NSUInteger bw = (w + p.bw - 1) / p.bw, bh = (h + p.bh - 1) / p.bh;
+    NSUInteger sc = d.sampleCount ? d.sampleCount : 1;
+    NSUInteger n = 0;
+    if (__builtin_mul_overflow(bw, bh, &n) || __builtin_mul_overflow(n, z, &n) ||
+        __builtin_mul_overflow(n, (NSUInteger)p.bytes, &n) || __builtin_mul_overflow(n, sc, &n))
+        return NO;
+    *out = n;
+    return YES;
+}
+static NSUInteger plane_bytes(MTLTextureDescriptor *d, NSUInteger level)
+{
+    NSUInteger n = 0;
+    return plane_bytes_checked(d, level, &n) ? n : NSUIntegerMax;
+}
+static BOOL texture_bytes_checked(MTLTextureDescriptor *d, NSUInteger *out)
+{
+    if (!d.width || !d.height || !d.depth || !d.mipmapLevelCount || !d.arrayLength ||
+        d.width > 16384 || d.height > 16384 || d.depth > 2048 || d.mipmapLevelCount > 16 || d.arrayLength > 2048 || d.sampleCount > 8)
+        return NO;
+    NSUInteger n = 0, pb = 0;
+    for (NSUInteger l = 0; l < d.mipmapLevelCount; l++) {
+        if (!plane_bytes_checked(d, l, &pb) || __builtin_add_overflow(n, pb, &n)) return NO;
+    }
+    if (__builtin_mul_overflow(n, tex_slices(d), &n)) return NO;
+    *out = n;
+    return YES;
+}
+static NSUInteger texture_bytes(MTLTextureDescriptor *d)
+{
+    NSUInteger n = 0;
+    return texture_bytes_checked(d, &n) ? n : NSUIntegerMax;
+}
+static struct shared_desc *shared_trailer(IOSurfaceRef s)
+{
+    size_t n = IOSurfaceGetAllocSize(s); uint8_t *b = IOSurfaceGetBaseAddress(s);
+    return b && n >= sizeof(struct shared_desc) ? (struct shared_desc *)(b + (n - sizeof(struct shared_desc)) / 16 * 16) : NULL;
+}
+
 @implementation INXTexture
 + (Protocol *)proto { return @protocol(MTLTexture); }
-- (instancetype)initWithDevice:(id)dev descriptor:(MTLTextureDescriptor *)d
+- (instancetype)initWithDevice:(id)dev descriptor:(MTLTextureDescriptor *)d { return [self initWithDevice:dev descriptor:d shared:NULL]; }
+- (instancetype)initWithDevice:(id)dev sharedDescriptor:(MTLTextureDescriptor *)d
+{
+    /* "The texture's storage mode must be private" (Metal's own rule); a multisample texture's samples stay on the host */
+    if (d.storageMode != MTLStorageModePrivate || d.sampleCount > 1 || refuse_format(d.pixelFormat)) {
+        fprintf(stderr, "softmtl: no shared texture with storage mode %lu and %lu samples\n", (unsigned long)d.storageMode, (unsigned long)d.sampleCount); return nil; }
+    NSUInteger tb = 0;
+    if (!texture_bytes_checked(d, &tb) || tb > SIZE_MAX - sizeof(struct shared_desc) - 16 - SHARED_ROW) {
+        fprintf(stderr, "softmtl: shared texture descriptor dimensions overflow\n"); return nil; }
+    NSUInteger rows = (tb + sizeof(struct shared_desc) + 16 + SHARED_ROW - 1) / SHARED_ROW;
+    IOSurfaceRef s = IOSurfaceCreate((__bridge CFDictionaryRef)@{ (__bridge id)kIOSurfaceWidth: @(SHARED_ROW), (__bridge id)kIOSurfaceHeight: @(rows),
+                                                                   (__bridge id)kIOSurfaceBytesPerElement: @1, (__bridge id)kIOSurfacePixelFormat: @((uint32_t)'L008') });
+    struct shared_desc *t = s ? shared_trailer(s) : NULL;
+    if (!t) { fprintf(stderr, "softmtl: no surface for a shared texture of %lu bytes\n", (unsigned long)texture_bytes(d)); if (s) CFRelease(s); return nil; }
+    MTLTextureSwizzleChannels c = d.swizzle;
+    *t = (struct shared_desc){ SHARED_MAGIC, (uint32_t)d.pixelFormat, (uint32_t)d.textureType, (uint32_t)d.width, (uint32_t)d.height, (uint32_t)d.depth, (uint32_t)d.mipmapLevelCount,
+                               (uint32_t)d.arrayLength, (uint32_t)d.usage, (uint32_t)d.resourceOptions, { c.red, c.green, c.blue, c.alpha } };
+    self = [self initWithDevice:dev descriptor:d shared:s];
+    CFRelease(s);
+    return self;
+}
+- (instancetype)initWithDevice:(id)dev sharedSurface:(IOSurfaceRef)surface
+{
+    struct shared_desc *p = shared_trailer(surface), t;
+    if (!p || p->magic != SHARED_MAGIC) { fprintf(stderr, "softmtl: surface %u of a texture handle is no shared texture\n", IOSurfaceGetID(surface)); return nil; }
+    t = *p;   /* the other process can still write to it */
+    MTLTextureDescriptor *d = [MTLTextureDescriptor new];
+    d.textureType = t.type; d.pixelFormat = t.format; d.width = t.width; d.height = t.height; d.depth = t.depth; d.mipmapLevelCount = t.levels; d.arrayLength = t.layers;
+    d.usage = t.usage; d.resourceOptions = t.options; d.swizzle = MTLTextureSwizzleChannelsMake(t.swizzle[0], t.swizzle[1], t.swizzle[2], t.swizzle[3]);
+    return [self initWithDevice:dev descriptor:d shared:surface];
+}
+- (instancetype)initWithDevice:(id)dev descriptor:(MTLTextureDescriptor *)d shared:(IOSurfaceRef)shared
 {
     self = [super init];
     if (!self || refuse_format(d.pixelFormat)) return nil;
+    NSUInteger at = 0, tb = 0;
+    if (shared && (!texture_bytes_checked(d, &tb) || IOSurfaceGetAllocSize(shared) < sizeof(struct shared_desc) || tb > IOSurfaceGetAllocSize(shared) - sizeof(struct shared_desc))) return nil;
     _device = dev; _d = [d copy];
     _planes = [NSMutableArray array]; _plv = d.mipmapLevelCount;
-    struct pf p = pixfmt(d.pixelFormat);
-    NSUInteger slices = d.arrayLength * (d.textureType == MTLTextureTypeCube || d.textureType == MTLTextureTypeCubeArray ? 6 : 1);
+    if (shared) _shared = (IOSurfaceRef)CFRetain(shared);
+    NSUInteger slices = tex_slices(d);
     for (NSUInteger s = 0; s < slices; s++)
         for (NSUInteger l = 0; l < d.mipmapLevelCount; l++) {
-            NSUInteger w = levels_dim(d.width, l), h = levels_dim(d.height, l), z = levels_dim(d.depth, l);
-            NSUInteger n = ((w + p.bw - 1) / p.bw) * ((h + p.bh - 1) / p.bh) * z * p.bytes * (d.sampleCount ? d.sampleCount : 1);
-            [_planes addObject:[NSMutableData dataWithLength:n]];
+            NSUInteger n = plane_bytes(d, l);
+            if (shared) {
+                INXPlane *p = [INXPlane new]; p->_at = (uint8_t *)IOSurfaceGetBaseAddress(shared) + at; p->_n = n; p->_surface = (__bridge id)shared; at += n;
+                [_planes addObject:p];
+            } else [_planes addObject:[NSMutableData dataWithLength:n]];
             atomic_fetch_add(&allocated, n);
         }
     gpu_newtex(self);
@@ -418,7 +605,7 @@ static BOOL iosurface_push(INXTexture *t, const MTLRegion *region, BOOL rebuild)
     }
     return self;
 }
-- (void)dealloc { if (_iosurface) CFRelease(_iosurface); smb_free(1, _rid); }
+- (void)dealloc { if (_iosurface) CFRelease(_iosurface); if (_shared) CFRelease(_shared); smb_free(1, _rid); }
 - (NSMutableData *)plane:(NSUInteger)level slice:(NSUInteger)slice
 {
     NSUInteger i = (slice + _sl0) * _plv + level + _lv0;
@@ -433,7 +620,12 @@ static BOOL iosurface_push(INXTexture *t, const MTLRegion *region, BOOL rebuild)
 - (NSUInteger)sampleCount { return _d.sampleCount; }
 - (NSUInteger)arrayLength { return _d.arrayLength; }
 - (MTLTextureUsage)usage { return _d.usage; }
-- (BOOL)isShareable { return _iosurface != NULL; }
+- (BOOL)isShareable { return _shared || _iosurface; }
+- (id)newSharedTextureHandle
+{
+    if (!_shared) { fprintf(stderr, "softmtl: no shared handle for texture %p\n", self); return nil; }
+    return [[INXTextureHandle alloc] initWithIOSurface:_shared label:_label];
+}
 - (IOSurfaceRef)iosurface { return _iosurface; }
 - (NSUInteger)iosurfacePlane { return _iosurfacePlane; }
 - (BOOL)isFramebufferOnly { return NO; }
@@ -571,6 +763,7 @@ static BOOL iosurface_push(INXTexture *t, const MTLRegion *region, BOOL rebuild)
     d.width = levels_dim(_d.width, lv.location); d.height = levels_dim(_d.height, lv.location); d.depth = levels_dim(_d.depth, lv.location);
     d.arrayLength = tt == MTLTextureTypeCube || tt == MTLTextureTypeCubeArray ? (sl.length >= 6 ? sl.length / 6 : 1) : sl.length;
     d.swizzle = sw;
+    tex_alias(root, f);
     gpu_newtex(t);
     TRACE("texture view %p of %p format %lu -> %lu type %lu levels %lu+%lu slices %lu+%lu (host %u%s%s)", t, self, (unsigned long)_d.pixelFormat, (unsigned long)f, (unsigned long)tt,
           (unsigned long)lv.location, (unsigned long)lv.length, (unsigned long)sl.location, (unsigned long)sl.length, t->_rid, t->_gpuerr ? ": " : "", t->_gpuerr ? t->_gpuerr.UTF8String : "");
@@ -830,18 +1023,59 @@ static void fc_wrap_class(Class k)
 }
 
 /* 10.INIX-710: an argument encoder from the layout mtlhost read in the function's AIR (4.INIX-598: a buffer member is a device address, a
- * texture or sampler member a bindless index, each 8 bytes). */
-@interface INXArgEnc : INXObj <MTLArgumentEncoder> { @public struct mw_argbuf_v2 _ab; id<MTLBuffer> _buf; NSUInteger _off; }
+ * texture or sampler member a bindless index, each 8 bytes). mo-4zvmmv: or from argument descriptors, then with a range for each of them. */
+struct arg_range { NSUInteger first, count, offset, stride; };
+@interface INXArgEnc : INXObj <MTLArgumentEncoder> { @public struct mw_argbuf_v2 _ab; NSData *_ranges; NSUInteger _align; id<MTLBuffer> _buf; NSUInteger _off; }
+- (instancetype)initWithArguments:(NSArray<MTLArgumentDescriptor *> *)arguments;
 @end
+
+/* The size and alignment of a member of type T in a Metal struct (Metal Shading Language, 2.1 to 2.3): a vector of three takes the room of four, a matrix is its columns, and
+ * everything that is no number is an 8-byte handle or address. A struct or an array has no layout of its own here: NO. */
+static BOOL member_layout(MTLDataType t, NSUInteger *size, NSUInteger *align)
+{
+    static const struct { MTLDataType scalar; uint8_t bytes; } vectors[] = {   /* T, T2, T3 and T4 have consecutive numbers */
+        { MTLDataTypeFloat, 4 }, { MTLDataTypeHalf, 2 }, { MTLDataTypeBFloat, 2 }, { MTLDataTypeInt, 4 }, { MTLDataTypeUInt, 4 }, { MTLDataTypeShort, 2 }, { MTLDataTypeUShort, 2 },
+        { MTLDataTypeChar, 1 }, { MTLDataTypeUChar, 1 }, { MTLDataTypeBool, 1 }, { MTLDataTypeLong, 8 }, { MTLDataTypeULong, 8 } };
+    static const struct { MTLDataType first; uint8_t bytes; } matrices[] = { { MTLDataTypeFloat2x2, 4 }, { MTLDataTypeHalf2x2, 2 } };   /* 2x2, 2x3, 2x4, 3x2 ... 4x4, columns first */
+    if (t == MTLDataTypeNone || t == MTLDataTypeStruct || t == MTLDataTypeArray) return NO;
+    for (size_t i = 0; i < sizeof vectors / sizeof *vectors; i++) if (t >= vectors[i].scalar && t < vectors[i].scalar + 4) {
+        NSUInteger n = t - vectors[i].scalar + 1; *size = *align = (n == 3 ? 4 : n) * vectors[i].bytes; return YES;
+    }
+    for (size_t i = 0; i < sizeof matrices / sizeof *matrices; i++) if (t >= matrices[i].first && t < matrices[i].first + 9) {
+        NSUInteger k = t - matrices[i].first, columns = k / 3 + 2, rows = k % 3 + 2; *align = (rows == 3 ? 4 : rows) * matrices[i].bytes; *size = columns * *align; return YES;
+    }
+    *size = *align = 8; return YES;
+}
+
 @implementation INXArgEnc
 + (Protocol *)proto { return @protocol(MTLArgumentEncoder); }
+/* mo-4zvmmv: the struct that has the described members in the order of their indices; an array takes one index for each element */
+- (instancetype)initWithArguments:(NSArray<MTLArgumentDescriptor *> *)arguments
+{
+    if (!(self = [super init])) return nil;
+    NSMutableData *ranges = [NSMutableData data]; NSUInteger end = 0, widest = 1, next = 0;
+    for (MTLArgumentDescriptor *a in [arguments sortedArrayUsingComparator:^NSComparisonResult(MTLArgumentDescriptor *x, MTLArgumentDescriptor *y) { return x.index < y.index ? NSOrderedAscending : x.index > y.index; }]) {
+        NSUInteger size, align, count = a.arrayLength ?: 1;
+        if (!member_layout(a.dataType, &size, &align) || a.index < next) {
+            fprintf(stderr, "softmtl: no argument encoder: argument %lu of type %lu\n", (unsigned long)a.index, (unsigned long)a.dataType); return nil;
+        }
+        if (a.constantBlockAlignment > align) align = a.constantBlockAlignment;
+        struct arg_range r = { a.index, count, (end + align - 1) / align * align, size };
+        [ranges appendBytes:&r length:sizeof r]; end = r.offset + count * size; next = a.index + count;
+        if (align > widest) widest = align;
+    }
+    _ranges = ranges; _align = widest; _ab.length = (int32_t)((end + widest - 1) / widest * widest);
+    return self;
+}
 - (NSUInteger)encodedLength { return (NSUInteger)_ab.length; }
-- (NSUInteger)alignment { return 16; }
+- (NSUInteger)alignment { return MAX(_align, 16); }
 - (void)setArgumentBuffer:(id<MTLBuffer>)b offset:(NSUInteger)o { _buf = b; _off = o; }
 - (void)setArgumentBuffer:(id<MTLBuffer>)b startOffset:(NSUInteger)o arrayElement:(NSUInteger)e { _buf = b; _off = o + e * (NSUInteger)_ab.length; }
 - (void *)slot:(NSUInteger)i
 {
     for (int k = 0; k < _ab.nid; k++) if ((NSUInteger)_ab.ids[k] == i && _buf) return (char *)_buf.contents + _off + _ab.offs[k];
+    const struct arg_range *r = _ranges.bytes, *end = r ? r + _ranges.length / sizeof *r : r;
+    for (; r < end; r++) if (i >= r->first && i - r->first < r->count && _buf) return (char *)_buf.contents + _off + r->offset + (i - r->first) * r->stride;
     return NULL;
 }
 - (void)put:(NSUInteger)i value:(uint64_t)v { uint64_t *p = [self slot:i]; if (p) memcpy(p, &v, 8); else TRACE("gpu: argument encoder has no member %lu", (unsigned long)i); }
@@ -1337,19 +1571,150 @@ static uint32_t compositor_caps(void)
 /* ------------------------------------------------------------------------------------------------------------------------------------ */
 /* Events and fences */
 
-@interface INXEvent : INXObj <MTLSharedEvent, MTLFence> { @public _Atomic uint64_t _value; }
+/* mo-4zvmmv: an event that another process has too. visionOS's render server and its display daemon pass each frame between them with a pair. The value is in the memory of
+ * a small IOSurface, which has a Mach port and an XPC form already, and waits are on that address (os_sync_wait_on_address, shared). Such an event is exact: a wait blocks,
+ * a listener runs when the value is reached, and a command buffer waits for its turn. An event of this process alone stays as it was: nothing here runs out of order. */
+#define EVENT_MAGIC 0x494e5845u   /* 'INXE' */
+struct shared_event { _Atomic uint64_t value; uint32_t magic; };
+static struct shared_event *shared_event_of(IOSurfaceRef s) { return s && IOSurfaceGetAllocSize(s) >= sizeof(struct shared_event) ? IOSurfaceGetBaseAddress(s) : NULL; }
+static uint64_t uptime_ns(void) { return clock_gettime_nsec_np(CLOCK_UPTIME_RAW); }
+/* how long a command buffer waits for another process. A GPU ends such a command buffer with an error; here the work goes on, and a line says so */
+static uint64_t event_limit_ms(void)
+{
+    static uint64_t ms; static dispatch_once_t once;
+    dispatch_once(&once, ^{ const char *v = getenv("INIX_SOFTMTL_EVENT_MS"); ms = v ? strtoull(v, NULL, 10) : 10000; });
+    return ms;
+}
+
+@interface INXEventHandle : NSObject <NSSecureCoding> { @public IOSurfaceRef _surface; NSString *_label; mach_port_t _port; }
+- (instancetype)initWithSurface:(IOSurfaceRef)surface label:(NSString *)label;
+@end
+@implementation INXEventHandle   /* in place of MTLSharedEventHandle, as INXTextureHandle is for its class */
++ (BOOL)supportsSecureCoding { return YES; }
+- (Class)class { return NSClassFromString(@"MTLSharedEventHandle"); }
+- (BOOL)isKindOfClass:(Class)c { return [super isKindOfClass:c] || c == [self class]; }
+- (instancetype)initWithSurface:(IOSurfaceRef)surface label:(NSString *)label
+{
+    self = [super init];
+    if (!self || !surface) return nil;
+    _surface = (IOSurfaceRef)CFRetain(surface); _label = [label copy];
+    return self;
+}
+- (instancetype)initWithCoder:(NSCoder *)c
+{
+    xpc_object_t x = [c isKindOfClass:[NSXPCCoder class]] ? [(NSXPCCoder *)c decodeXPCObjectOfType:XPC_TYPE_DICTIONARY forKey:@"event"] : nil;
+    IOSurfaceRef s = x ? IOSurfaceLookupFromXPCObject(x) : NULL;
+    self = [self initWithSurface:s label:[c decodeObjectOfClass:[NSString class] forKey:@"label"]];
+    if (s) CFRelease(s);
+    return self;
+}
+- (void)encodeWithCoder:(NSCoder *)c
+{
+    if (![c isKindOfClass:[NSXPCCoder class]]) [NSException raise:NSInvalidArgumentException format:@"a shared event handle goes to another process only"];
+    [(NSXPCCoder *)c encodeXPCObject:IOSurfaceCreateXPCObject(_surface) forKey:@"event"];
+    [c encodeObject:_label forKey:@"label"];
+}
+- (void)dealloc { if (_port) mach_port_deallocate(mach_task_self(), _port); if (_surface) CFRelease(_surface); }
+- (mach_port_t)eventPort { @synchronized (self) { if (!_port) _port = IOSurfaceCreateMachPort(_surface); return _port; } }
+- (uint64_t)labelTraceID { return 0; }
+- (NSString *)label { return _label; }
+@end
+static id event_handle_alloc(Class c, SEL s, struct _NSZone *z) NS_RETURNS_RETAINED { (void)c; (void)s; (void)z; return [INXEventHandle alloc]; }
+
+@interface INXEvent : INXObj <MTLSharedEvent, MTLFence> { @public _Atomic uint64_t _value; IOSurfaceRef _shared; struct shared_event *_cell; NSMutableArray *_listeners; BOOL _watching; }
 @end
 @implementation INXEvent
 + (Protocol *)proto { return @protocol(MTLSharedEvent); }
-- (uint64_t)signaledValue { TRACE("event %p signaledValue %llu", self, (unsigned long long)atomic_load(&_value)); return atomic_load(&_value); }
-- (void)setSignaledValue:(uint64_t)v { TRACE("event %p set %llu", self, (unsigned long long)v); atomic_store(&_value, v); }
-- (BOOL)waitUntilSignaledValue:(uint64_t)v timeoutMS:(uint64_t)ms { return atomic_load(&_value) >= v; }
+- (instancetype)initWithDevice:(id)device surface:(IOSurfaceRef)surface label:(NSString *)label
+{
+    struct shared_event *c = shared_event_of(surface);
+    self = [super init];
+    if (!self || !c || c->magic != EVENT_MAGIC) { if (surface) fprintf(stderr, "softmtl: surface %u of an event handle is no shared event\n", IOSurfaceGetID(surface)); return nil; }
+    _device = device; _label = [label copy]; _shared = (IOSurfaceRef)CFRetain(surface); _cell = c;
+    return self;
+}
+- (void)dealloc { if (_shared) CFRelease(_shared); }
+- (struct shared_event *)cell { @synchronized (self) { return _cell; } }
+- (uint64_t)signaledValue
+{
+    uint64_t v; @synchronized (self) { v = atomic_load(_cell ? &_cell->value : &_value); }
+    TRACE("event %p signaledValue %llu", self, (unsigned long long)v); return v;
+}
+- (void)setSignaledValue:(uint64_t)v
+{
+    TRACE("event %p set %llu", self, (unsigned long long)v);
+    struct shared_event *c;
+    @synchronized (self) { c = _cell; atomic_store(c ? &c->value : &_value, v); }
+    if (c) os_sync_wake_by_address_all((void *)&c->value, sizeof c->value, OS_SYNC_WAKE_BY_ADDRESS_SHARED);   /* an error only says that nobody waits */
+}
+/* a process that ends while it holds the turn never signals: nothing wakes the waiter then, so each wait has an end */
+static BOOL cell_wait(struct shared_event *c, uint64_t v, uint64_t ns)
+{
+    uint64_t start = uptime_ns(), now, cur;
+    while ((cur = atomic_load(&c->value)) < v) {
+        if ((now = uptime_ns() - start) >= ns) return NO;
+        os_sync_wait_on_address_with_timeout((void *)&c->value, cur, sizeof c->value, OS_SYNC_WAIT_ON_ADDRESS_SHARED, OS_CLOCK_MACH_ABSOLUTE_TIME, ns - now);
+    }
+    return YES;
+}
+- (BOOL)waitUntilSignaledValue:(uint64_t)v timeoutMS:(uint64_t)ms
+{
+    struct shared_event *c = [self cell];
+    return c ? cell_wait(c, v, ms > UINT64_MAX / 1000000 ? UINT64_MAX : ms * 1000000) : self.signaledValue >= v;
+}
+- (void)turnForValue:(uint64_t)v
+{
+    struct shared_event *c = [self cell];
+    if (c && !cell_wait(c, v, event_limit_ms() * 1000000))
+        fprintf(stderr, "softmtl: a command buffer went on after %llu ms: event \"%s\" of another process is at %llu, not at %llu\n", (unsigned long long)event_limit_ms(),
+                _label.UTF8String ? _label.UTF8String : "", (unsigned long long)self.signaledValue, (unsigned long long)v);
+}
 - (void)notifyListener:(MTLSharedEventListener *)l atValue:(uint64_t)v block:(MTLSharedEventNotificationBlock)b
 {
-    TRACE("event %p listener at %llu (now %llu)", self, (unsigned long long)v, (unsigned long long)atomic_load(&_value));
-    dispatch_async(l.dispatchQueue ? l.dispatchQueue : dispatch_get_global_queue(0, 0), ^{ b(self, atomic_load(&self->_value)); });
+    TRACE("event %p listener at %llu (now %llu)", self, (unsigned long long)v, (unsigned long long)self.signaledValue);
+    dispatch_queue_t q = l.dispatchQueue ? l.dispatchQueue : dispatch_get_global_queue(0, 0);
+    if (![self cell]) { dispatch_async(q, ^{ b(self, self.signaledValue); }); return; }
+    BOOL start;
+    @synchronized (self) {
+        if (!_listeners) _listeners = [NSMutableArray array];
+        [_listeners addObject:@[ @(v), q, [b copy] ]];
+        start = !_watching; _watching = YES;
+    }
+    if (start) [NSThread detachNewThreadWithBlock:^{ [self watch]; }];
 }
-- (MTLSharedEventHandle *)newSharedEventHandle { return nil; }
+/* one thread for each event with waiting listeners. It looks again after 50 ms at the latest: a listener with a lower value can come at any time */
+- (void)watch
+{
+    [NSThread currentThread].name = @"softmtl event listeners";
+    for (struct shared_event *c = [self cell];;) {
+        uint64_t next = UINT64_MAX, now = atomic_load(&c->value);
+        @synchronized (self) {
+            for (NSUInteger i = 0; i < _listeners.count;) {
+                NSArray *w = _listeners[i]; uint64_t at = [w[0] unsignedLongLongValue];
+                if (at > now) { if (at < next) next = at; i++; continue; }
+                MTLSharedEventNotificationBlock b = w[2];
+                [_listeners removeObjectAtIndex:i];
+                dispatch_async((dispatch_queue_t)w[1], ^{ b(self, now); });
+            }
+            if (!_listeners.count) { _watching = NO; return; }
+        }
+        cell_wait(c, next, 50 * 1000000);
+    }
+}
+- (MTLSharedEventHandle *)newSharedEventHandle
+{
+    @synchronized (self) {
+        if (!_shared) {
+            IOSurfaceRef s = IOSurfaceCreate((__bridge CFDictionaryRef)@{ (__bridge id)kIOSurfaceWidth: @64, (__bridge id)kIOSurfaceHeight: @1,
+                                                                           (__bridge id)kIOSurfaceBytesPerElement: @1, (__bridge id)kIOSurfacePixelFormat: @((uint32_t)'L008') });
+            struct shared_event *c = shared_event_of(s);
+            if (!c) { fprintf(stderr, "softmtl: no surface for a shared event\n"); if (s) CFRelease(s); return nil; }
+            c->magic = EVENT_MAGIC; atomic_store(&c->value, atomic_load(&_value));
+            _shared = s; _cell = c;
+        }
+        return (MTLSharedEventHandle *)[[INXEventHandle alloc] initWithSurface:_shared label:_label];
+    }
+}
 @end
 
 /* ------------------------------------------------------------------------------------------------------------------------------------ */
@@ -1400,6 +1765,7 @@ static void gpu_summary(void)
     uint64_t _visibleRevisions[3][31];
     NSUInteger _tileWidth, _tileHeight, _tileRenderWidth, _tileRenderHeight, _renderBegin;
     BOOL _tileConfigured;
+    int32_t _cull[2];   /* MTLCullMode, MTLWinding */
 }
 @end
 
@@ -1433,6 +1799,143 @@ static BOOL blit_write(id<MTLTexture> dst, MTLRegion region, NSUInteger level, N
     return YES;
 }
 
+/* mo-4zvmmv: mipmaps. Metal makes them for the colour formats that can be filtered, and leaves the filter open. Here a texel is the mean of the area that it covers in the level
+ * above, so each level keeps the mean of level 0, at odd sizes too. sRGB components are averaged in linear light, as a GPU filters them. */
+enum mip_kind { MIP_NONE, MIP_UNORM8, MIP_SRGB8, MIP_SNORM8, MIP_UNORM16, MIP_SNORM16, MIP_HALF, MIP_FLOAT, MIP_UNORM10A2, MIP_FLOAT11, MIP_XR10, MIP_XR10_SRGB };
+static enum mip_kind mip_format(MTLPixelFormat f, int *components)
+{
+    *components = 1;
+    switch (f) {
+    case MTLPixelFormatA8Unorm: case MTLPixelFormatR8Unorm: return MIP_UNORM8;
+    case MTLPixelFormatR8Unorm_sRGB: return MIP_SRGB8;
+    case MTLPixelFormatR8Snorm: return MIP_SNORM8;
+    case MTLPixelFormatR16Unorm: return MIP_UNORM16;
+    case MTLPixelFormatR16Snorm: return MIP_SNORM16;
+    case MTLPixelFormatR16Float: return MIP_HALF;
+    case MTLPixelFormatR32Float: return MIP_FLOAT;
+    default: break;
+    }
+    *components = 2;
+    switch (f) {
+    case MTLPixelFormatRG8Unorm: return MIP_UNORM8;
+    case MTLPixelFormatRG8Unorm_sRGB: return MIP_SRGB8;
+    case MTLPixelFormatRG8Snorm: return MIP_SNORM8;
+    case MTLPixelFormatRG16Unorm: return MIP_UNORM16;
+    case MTLPixelFormatRG16Snorm: return MIP_SNORM16;
+    case MTLPixelFormatRG16Float: return MIP_HALF;
+    case MTLPixelFormatRG32Float: return MIP_FLOAT;
+    default: break;
+    }
+    *components = 4;
+    switch (f) {
+    case MTLPixelFormatRGBA8Unorm: case MTLPixelFormatBGRA8Unorm: return MIP_UNORM8;
+    case MTLPixelFormatRGBA8Unorm_sRGB: case MTLPixelFormatBGRA8Unorm_sRGB: return MIP_SRGB8;
+    case MTLPixelFormatRGBA8Snorm: return MIP_SNORM8;
+    case MTLPixelFormatRGBA16Unorm: return MIP_UNORM16;
+    case MTLPixelFormatRGBA16Snorm: return MIP_SNORM16;
+    case MTLPixelFormatRGBA16Float: return MIP_HALF;
+    case MTLPixelFormatRGBA32Float: return MIP_FLOAT;
+    case MTLPixelFormatBGRA10_XR: return MIP_XR10;
+    case MTLPixelFormatBGRA10_XR_sRGB: return MIP_XR10_SRGB;
+    case MTLPixelFormatRGB10A2Unorm: case MTLPixelFormatBGR10A2Unorm: return MIP_UNORM10A2;
+    case MTLPixelFormatRG11B10Float: *components = 3; return MIP_FLOAT11;
+    default: return MIP_NONE;
+    }
+}
+/* the unsigned floats of RG11B10Float: a half without its sign and with M mantissa bits */
+static float small_float(uint32_t v, int m) { uint16_t h = (uint16_t)(v << (10 - m)); __fp16 f; memcpy(&f, &h, 2); return f; }
+static uint32_t to_small_float(float v, int m)
+{
+    __fp16 f = v > 0 ? (__fp16)v : 0; uint16_t h; memcpy(&h, &f, 2);
+    uint32_t r = ((uint32_t)h + (1u << (9 - m))) >> (10 - m), infinity = 31u << m;
+    return isnan(v) ? infinity | 1 : r > infinity ? infinity : r;
+}
+/* the sRGB transform and its inverse, odd about 0 for the extended range */
+static float from_srgb(float v) { float a = fabsf(v); return copysignf(a <= 0.04045f ? a / 12.92f : powf((a + 0.055f) / 1.055f, 2.4f), v); }
+static float to_srgb(float v) { float a = fabsf(v); return copysignf(a <= 0.0031308f ? a * 12.92f : 1.055f * powf(a, 1 / 2.4f) - 0.055f, v); }
+/* the colours of BGRA10_XR_sRGB by their 10-bit code: a window's layer has millions of them */
+static const float *xr10_linear(void)
+{
+    static float v[1024]; static dispatch_once_t once;
+    dispatch_once(&once, ^{ for (int i = 0; i < 1024; i++) v[i] = from_srgb((i - 384) / 510.0f); });
+    return v;
+}
+static void mip_read(const uint8_t *s, enum mip_kind kind, int n, float *v)
+{
+    uint32_t w;
+    if (kind == MIP_XR10 || kind == MIP_XR10_SRGB) {
+        uint16_t c[4]; memcpy(c, s, 8); const float *linear = kind == MIP_XR10_SRGB ? xr10_linear() : NULL;
+        for (int i = 0; i < 3; i++) v[i] = linear ? linear[c[i] >> 6] : ((c[i] >> 6) - 384) / 510.0f;
+        v[3] = fminf(fmaxf(((c[3] >> 6) - 384) / 510.0f, 0), 1);
+        return;
+    }
+    if (kind == MIP_UNORM10A2) { memcpy(&w, s, 4); for (int i = 0; i < 3; i++) v[i] = (w >> 10 * i & 1023) / 1023.0f; v[3] = (w >> 30) / 3.0f; return; }
+    if (kind == MIP_FLOAT11) { memcpy(&w, s, 4); v[0] = small_float(w & 2047, 6); v[1] = small_float(w >> 11 & 2047, 6); v[2] = small_float(w >> 22, 5); return; }
+    for (int i = 0; i < n; i++)
+        switch (kind) {
+        case MIP_SRGB8: if (i < 3) { v[i] = from_srgb(s[i] / 255.0f); break; } /* alpha is linear */ __attribute__((fallthrough));
+        case MIP_UNORM8: v[i] = s[i] / 255.0f; break;
+        case MIP_SNORM8: v[i] = fmaxf((int8_t)s[i] / 127.0f, -1); break;
+        case MIP_UNORM16: { uint16_t c; memcpy(&c, s + 2 * i, 2); v[i] = c / 65535.0f; break; }
+        case MIP_SNORM16: { int16_t c; memcpy(&c, s + 2 * i, 2); v[i] = fmaxf(c / 32767.0f, -1); break; }
+        case MIP_HALF: { __fp16 c; memcpy(&c, s + 2 * i, 2); v[i] = c; break; }
+        default: memcpy(v + i, s + 4 * i, 4); break;
+        }
+}
+static void mip_write(uint8_t *d, enum mip_kind kind, int n, const float *v)
+{
+    if (kind == MIP_XR10 || kind == MIP_XR10_SRGB) {
+        uint16_t c[4];
+        for (int i = 0; i < 4; i++) c[i] = (uint16_t)((int)fminf(fmaxf(floorf((kind == MIP_XR10_SRGB && i < 3 ? to_srgb(v[i]) : v[i]) * 510 + 384.5f), 0), 1023) << 6);
+        memcpy(d, c, 8); return;
+    }
+    if (kind == MIP_UNORM10A2) { uint32_t w = (uint32_t)lrintf(v[3] * 3) << 30; for (int i = 0; i < 3; i++) w |= (uint32_t)lrintf(v[i] * 1023) << 10 * i; memcpy(d, &w, 4); return; }
+    if (kind == MIP_FLOAT11) { uint32_t w = to_small_float(v[0], 6) | to_small_float(v[1], 6) << 11 | to_small_float(v[2], 5) << 22; memcpy(d, &w, 4); return; }
+    for (int i = 0; i < n; i++)
+        switch (kind) {
+        case MIP_SRGB8: if (i < 3) { d[i] = (uint8_t)lrintf(255 * to_srgb(v[i])); break; } __attribute__((fallthrough));
+        case MIP_UNORM8: d[i] = (uint8_t)lrintf(v[i] * 255); break;
+        case MIP_SNORM8: d[i] = (uint8_t)(int8_t)lrintf(v[i] * 127); break;
+        case MIP_UNORM16: { uint16_t c = (uint16_t)lrintf(v[i] * 65535); memcpy(d + 2 * i, &c, 2); break; }
+        case MIP_SNORM16: { int16_t c = (int16_t)lrintf(v[i] * 32767); memcpy(d + 2 * i, &c, 2); break; }
+        case MIP_HALF: { __fp16 c = (__fp16)v[i]; memcpy(d + 2 * i, &c, 2); break; }
+        default: memcpy(d + 4 * i, v + i, 4); break;
+        }
+}
+/* the texels FIRST to LAST of FROM that texel I of TO covers on one axis, and how much of texel K it covers, in parts of FROM */
+static void mip_span(NSUInteger i, NSUInteger from, NSUInteger to, NSUInteger *first, NSUInteger *last) { *first = i * from / to; *last = ((i + 1) * from - 1) / to; }
+static float mip_part(NSUInteger i, NSUInteger k, NSUInteger from, NSUInteger to)
+{
+    NSUInteger start = MAX(k * to, i * from), end = MIN((k + 1) * to, (i + 1) * from);
+    return (float)(end - start) / from;
+}
+/* LEVEL of SLICE from the level above it */
+static BOOL mip_level(id<MTLTexture> t, NSUInteger slice, NSUInteger level)
+{
+    int n; enum mip_kind kind = mip_format(t.pixelFormat, &n);
+    NSUInteger size = pixfmt(t.pixelFormat).bytes, from[3], to[3], of[3] = { t.width, t.height, t.depth };
+    for (int a = 0; a < 3; a++) { from[a] = levels_dim(of[a], level - 1); to[a] = levels_dim(of[a], level); }
+    NSUInteger srow = from[0] * size, simage = srow * from[1], drow = to[0] * size, dimage = drow * to[1];
+    uint8_t *src = malloc(simage * from[2]), *dst = malloc(dimage * to[2]);
+    BOOL ok = src && dst;
+    if (ok) {
+        [t getBytes:src bytesPerRow:srow bytesPerImage:simage fromRegion:MTLRegionMake3D(0, 0, 0, from[0], from[1], from[2]) mipmapLevel:level - 1 slice:slice];
+        for (NSUInteger z = 0; z < to[2]; z++) for (NSUInteger y = 0; y < to[1]; y++) for (NSUInteger x = 0; x < to[0]; x++) {
+            NSUInteger x0, x1, y0, y1, z0, z1; float sum[4] = { 0 }, v[4];
+            mip_span(x, from[0], to[0], &x0, &x1); mip_span(y, from[1], to[1], &y0, &y1); mip_span(z, from[2], to[2], &z0, &z1);
+            for (NSUInteger c = z0; c <= z1; c++) for (NSUInteger b = y0; b <= y1; b++) for (NSUInteger a = x0; a <= x1; a++) {
+                float part = mip_part(x, a, from[0], to[0]) * mip_part(y, b, from[1], to[1]) * mip_part(z, c, from[2], to[2]);
+                mip_read(src + c * simage + b * srow + a * size, kind, n, v);
+                for (int i = 0; i < n; i++) sum[i] += part * v[i];
+            }
+            mip_write(dst + z * dimage + y * drow + x * size, kind, n, sum);
+        }
+        ok = blit_write(t, MTLRegionMake3D(0, 0, 0, to[0], to[1], to[2]), level, slice, dst, drow, dimage, YES);
+    }
+    free(src); free(dst);
+    return ok;
+}
+
 static uint32_t seg_use(INXSeg *g, id r)
 {
     if (!r) return 0;
@@ -1445,7 +1948,7 @@ static uint32_t seg_use(INXSeg *g, id r)
         INXTexture *t = gpu_tex(r);
         if (!t) { INXTexture *x = r; seg_refuse(g, [NSString stringWithFormat:@"texture %lux%lu format %lu not on the host: %@", (unsigned long)x->_d.width, (unsigned long)x->_d.height,
                                                     (unsigned long)x->_d.pixelFormat, x->_gpuerr ? x->_gpuerr : @"a view"]); return 0; }
-        [g->_res addObject:tex_root(t)];   /* a view's contents are its root's (10.INIX-714) */
+        [g->_res addObject:tex_host(t)];   /* a view's contents are its root's (10.INIX-714) */
         if (t->_parent) [g->_res addObject:t];   /* kept alive until the run; gpu_run sends roots only */
         return t->_rid;
     }
@@ -1456,7 +1959,7 @@ static uint32_t seg_use(INXSeg *g, id r)
 static void seg_mark_tex_written(INXSeg *g, id<MTLTexture> tex)
 {
     if (!g || ![(id)tex isKindOfClass:[INXTexture class]]) return;
-    INXTexture *root = tex_root((INXTexture *)tex);
+    INXTexture *root = tex_host((INXTexture *)tex);
     if (!root) return;
     track_surface(g->_surfaces, root);
     if (!g->_writtenTex) g->_writtenTex = [NSMutableSet set];
@@ -1825,6 +2328,19 @@ static void res_use(INXSeg *g, MTLRenderPassAttachmentDescriptor *a, int index, 
     if (!_seg) return;
     MTLDepthStencilDescriptor *x = d ? ((INXState *)d)->_desc : nil;
     int32_t w[2] = { x ? (int32_t)x.depthCompareFunction : (int32_t)MTLCompareFunctionAlways, x ? x.depthWriteEnabled : 0 }; seg_rec(_seg, MR_DEPTH, w, 8, NULL, 0);
+    /* mo-4zvmmv: a face that always passes and keeps its values is no stencil test */
+    MTLStencilDescriptor *f[2] = { x.frontFaceStencil, x.backFaceStencil };
+    struct mr_stencil k = { 0 };
+    for (int i = 0; i < 2; i++) {
+        MTLStencilDescriptor *q = f[i];
+        k.face[i].compare = q ? (int32_t)q.stencilCompareFunction : (int32_t)MTLCompareFunctionAlways;
+        if (!q) continue;
+        k.face[i].fail = (int32_t)q.stencilFailureOperation; k.face[i].depth_fail = (int32_t)q.depthFailureOperation; k.face[i].pass = (int32_t)q.depthStencilPassOperation;
+        k.face[i].read_mask = q.readMask; k.face[i].write_mask = q.writeMask;
+        if (k.face[i].compare != MTLCompareFunctionAlways || k.face[i].fail || k.face[i].depth_fail || k.face[i].pass) k.on = 1;
+    }
+    if (compositor_caps() & MW_COMPOSITOR_CAP_STENCIL) seg_rec(_seg, MR_STENCIL, &k, sizeof k, NULL, 0);
+    else if (k.on) [self note:"stencil test"];
 }
 - (void)setBlendColorRed:(float)r green:(float)g blue:(float)b alpha:(float)a { if (!_seg) return; float k[4] = { r, g, b, a }; seg_rec(_seg, MR_BLENDC, k, 16, NULL, 0); }
 - (void)setScissorRect:(MTLScissorRect)r
@@ -1858,12 +2374,34 @@ static void res_use(INXSeg *g, MTLRenderPassAttachmentDescriptor *a, int index, 
     if (c > 1) { [self note:"setViewports"]; return; }
     [self setViewport:v[0]];
 }
-- (void)setCullMode:(MTLCullMode)m { if (m != MTLCullModeNone) [self note:"setCullMode"]; }
-- (void)setFrontFacingWinding:(MTLWinding)w { }
+- (void)setCullMode:(MTLCullMode)m
+{
+    _cull[0] = (int32_t)m;
+    if (_seg && compositor_caps() & MW_COMPOSITOR_CAP_STENCIL) seg_rec(_seg, MR_CULL, _cull, sizeof _cull, NULL, 0);
+    else if (m != MTLCullModeNone) [self note:"setCullMode"];
+}
+- (void)setFrontFacingWinding:(MTLWinding)w
+{
+    _cull[1] = (int32_t)w;
+    if (_seg && compositor_caps() & MW_COMPOSITOR_CAP_STENCIL) seg_rec(_seg, MR_CULL, _cull, sizeof _cull, NULL, 0);
+}
 - (void)setTriangleFillMode:(MTLTriangleFillMode)m { if (m != MTLTriangleFillModeFill) [self note:"setTriangleFillMode"]; }
 - (void)setDepthBias:(float)b slopeScale:(float)s clamp:(float)c { if (b || s) [self note:"setDepthBias"]; }
 - (void)setDepthClipMode:(MTLDepthClipMode)m { if (m != MTLDepthClipModeClip) [self note:"setDepthClipMode"]; }
-- (void)setStencilReferenceValue:(uint32_t)v { [self note:"setStencilReferenceValue"]; }
+- (void)setStencilReferenceValue:(uint32_t)v { [self setStencilFrontReferenceValue:v backReferenceValue:v]; }
+- (void)setStencilFrontReferenceValue:(uint32_t)f backReferenceValue:(uint32_t)b
+{
+    uint32_t w[2] = { f, b };
+    if (_seg && compositor_caps() & MW_COMPOSITOR_CAP_STENCIL) seg_rec(_seg, MR_STENCIL_REF, w, sizeof w, NULL, 0);
+    else if (f || b) [self note:"setStencilReferenceValue"];
+}
+/* mo-4zvmmv: RealityKit asks with these which of its objects are behind others, and draws nothing for a result of 0 */
+- (void)setVisibilityResultMode:(MTLVisibilityResultMode)m offset:(NSUInteger)o
+{
+    struct mr_visibility k = { (uint32_t)m, 0, o };
+    if (_seg && compositor_caps() & MW_COMPOSITOR_CAP_VISIBILITY) seg_rec(_seg, MR_VISIBILITY, &k, sizeof k, NULL, 0);
+    else if (m != MTLVisibilityResultModeDisabled) [self note:"setVisibilityResultMode"];
+}
 - (void)drawPrimitives:(MTLPrimitiveType)t vertexStart:(NSUInteger)s vertexCount:(NSUInteger)n instanceCount:(NSUInteger)ic baseInstance:(NSUInteger)bi
 {
     if (!_seg) { _cb->_draws++; return; }
@@ -1944,7 +2482,14 @@ static void res_use(INXSeg *g, MTLRenderPassAttachmentDescriptor *a, int index, 
 }
 - (void)generateMipmapsForTexture:(id<MTLTexture>)t
 {
-    fprintf(stderr, "softmtl: not executed: generateMipmapsForTexture (levels above 0 keep their contents)\n");
+    int n;
+    if (mip_format(t.pixelFormat, &n) == MIP_NONE) {
+        fprintf(stderr, "softmtl: not executed: generateMipmapsForTexture in pixel format %lu (levels above 0 keep their contents)\n", (unsigned long)t.pixelFormat);
+        return;
+    }
+    NSUInteger slices = t.arrayLength * (t.textureType == MTLTextureTypeCube || t.textureType == MTLTextureTypeCubeArray ? 6 : 1);
+    for (NSUInteger s = 0; s < slices; s++)
+        for (NSUInteger l = 1; l < t.mipmapLevelCount; l++) [_cb->_ops addObject:^BOOL{ return mip_level(t, s, l); }];
 }
 - (void)synchronizeResource:(id<MTLResource>)r { }
 - (void)synchronizeTexture:(id<MTLTexture>)t slice:(NSUInteger)s level:(NSUInteger)l { }
@@ -1962,8 +2507,15 @@ static BOOL gpu_run(INXSeg *g)
         return NO;
     }
     if (!g->_dispatches && !g->_draws && !g->_res.count) return YES;
-    NSMutableData *m = [NSMutableData data];
+    NSUInteger total = g->_cmd.length;   /* mo-4zvmmv: one allocation; the contents of a 4K scene are tens of megabytes */
+    for (id r in g->_res) {
+        total += sizeof(struct mw_rec) + 8;
+        if ([r isKindOfClass:[INXBuffer class]]) total += ((INXBuffer *)r)->_length;
+        else for (NSData *pl in ((INXTexture *)r)->_planes) total += pl.length;
+    }
+    NSMutableData *m = [NSMutableData dataWithCapacity:total];
     NSMutableSet<INXTexture *> *writeback = [NSMutableSet set];
+    NSMutableDictionary<NSNumber *, NSNumber *> *sent = [NSMutableDictionary dictionary];   /* mo-4zvmmv: where a shared or paired texture's contents are in m, by texture ID */
     for (id r in g->_res) {
         if ([r isKindOfClass:[INXBuffer class]]) {
             INXBuffer *b = r; uint32_t h[2] = { b->_rid, 0 };
@@ -1985,6 +2537,7 @@ static BOOL gpu_run(INXSeg *g)
             uint32_t h[2] = { t->_rid, 0 }; NSUInteger n = 0;   /* a root: all its planes, slice-major (mtlwire.h MR_TEX) */
             for (NSData *pl in t->_planes) n += pl.length;
             struct mw_rec rec = { MR_TEX, 0, 8 + n }; [m appendBytes:&rec length:sizeof rec]; [m appendBytes:h length:8];
+            if (t->_shared || t->_alias || t->_original) sent[@(t->_rid)] = @(m.length);
             for (NSData *pl in t->_planes) [m appendData:pl];
         }
     }
@@ -2015,10 +2568,16 @@ static BOOL gpu_run(INXSeg *g)
             NSUInteger size = 0;
             for (NSData *pl in t->_planes) size += pl.length;
             if (size != n) { complete = NO; continue; }
+            INXTexture *pair = t->_alias ?: t->_original;   /* the run can have written the same planes in the other format */
+            if (pair && [g->_res containsObject:pair] && ![g->_writtenTex containsObject:t]) continue;
             buffer_texture_transfer(t, (const uint8_t *)d);
             NSUInteger at = 0;
+            NSNumber *place = sent[@(rid)];
+            const char *before = place ? (const char *)m.bytes + place.unsignedIntegerValue : NULL;
             for (NSMutableData *pl in t->_planes) {
-                memcpy(pl.mutableBytes, d + at, pl.length);
+                /* mtlhost sends the textures that a run only read back too, and another process can have written to a shared one in the meantime. A run can write one plane in each
+                 * of the two formats of a pair. */
+                if (!before || memcmp(before + at, d + at, pl.length)) memcpy(pl.mutableBytes, d + at, pl.length);
                 at += pl.length;
             }
             if ([writeback containsObject:t]) {
@@ -2131,7 +2690,19 @@ static BOOL gpu_run(INXSeg *g)
     if (!c.texture && !any) { seg_refuse(g, @"render pass without a colour target"); return e; }
     if (c.texture) res_use(g, c, 0, layers);
     if (d.depthAttachment.texture) res_use(g, d.depthAttachment, -1, layers);
-    if (d.stencilAttachment.texture && d.stencilAttachment.texture != d.depthAttachment.texture) seg_refuse(g, @"render pass with a separate stencil target");
+    MTLRenderPassStencilAttachmentDescriptor *s = d.stencilAttachment;
+    if (s.texture) {
+        if (compositor_caps() & MW_COMPOSITOR_CAP_STENCIL) {
+            /* the stencil of a multisample attachment is not resolved: nothing here reads the result, and Metal's filter for it is not in the bridge */
+            if (s.resolveTexture && (s.storeAction == MTLStoreActionMultisampleResolve || s.storeAction == MTLStoreActionStoreAndMultisampleResolve)) [e note:"stencil resolve"];
+            struct mr_stencil_att k = { att_use(g, s, layers), (int32_t)s.loadAction, (int32_t)s.storeAction, s.clearStencil };
+            seg_rec(g, MR_STENCIL_ATT, &k, sizeof k, NULL, 0);
+        } else if (s.texture != d.depthAttachment.texture) seg_refuse(g, @"render pass with a separate stencil target");
+    }
+    if (d.visibilityResultBuffer && compositor_caps() & MW_COMPOSITOR_CAP_VISIBILITY) {
+        uint32_t results = seg_use(g, d.visibilityResultBuffer);
+        seg_rec(g, MR_VISIBILITY_BUF, &results, sizeof results, NULL, 0);
+    }
     MTLRenderPassDepthAttachmentDescriptor *z = d.depthAttachment;
     MTLClearColor k = c.clearColor;
     struct mr_rbegin b = { c.texture ? att_use(g, c, layers) : 0, (int32_t)c.loadAction, (int32_t)c.storeAction, 0, { k.red, k.green, k.blue, k.alpha },
@@ -2162,7 +2733,7 @@ static BOOL gpu_run(INXSeg *g)
         } else continue;
         if (![(id)stored isKindOfClass:[INXTexture class]]) continue;
         INXTexture *t = (INXTexture *)stored;
-        INXTexture *root = tex_root(t);
+        INXTexture *root = tex_host(t);
         if (!root->_iosurface || t->_lv0 || t->_sl0 || root->_d.sampleCount > 1 ||
             width != root->_d.width || height != root->_d.height) continue;
         if (!g->_cleared) g->_cleared = [NSMutableSet set];
@@ -2172,11 +2743,15 @@ static BOOL gpu_run(INXSeg *g)
 }
 - (void)pushDebugGroup:(NSString *)s { }
 - (void)popDebugGroup { }
-- (void)encodeWaitForEvent:(id<MTLEvent>)e value:(uint64_t)v { TRACE("cb %p waits for event %p value %llu", self, e, (unsigned long long)v); }
+- (void)encodeWaitForEvent:(id<MTLEvent>)e value:(uint64_t)v
+{
+    TRACE("cb %p waits for event %p value %llu", self, e, (unsigned long long)v);
+    if ([(id)e isKindOfClass:[INXEvent class]]) [_ops addObject:^BOOL{ [(INXEvent *)e turnForValue:v]; return YES; }];
+}
 - (void)encodeSignalEvent:(id<MTLEvent>)e value:(uint64_t)v
 {
     TRACE("cb %p signals event %p value %llu", self, e, (unsigned long long)v);
-    [_ops addObject:^BOOL{ if ([(id)e isKindOfClass:[INXEvent class]]) atomic_store(&((INXEvent *)e)->_value, v); return YES; }];
+    [_ops addObject:^BOOL{ if ([(id)e isKindOfClass:[INXEvent class]]) [(INXEvent *)e setSignaledValue:v]; return YES; }];
 }
 - (void)useResidencySet:(id<MTLResidencySet>)s { }
 - (void)useResidencySets:(const id<MTLResidencySet> [])s count:(NSUInteger)n { }
@@ -2215,7 +2790,8 @@ static BOOL gpu_run(INXSeg *g)
     [_surfaces removeAllObjects];
     dispatch_group_async(_done, q, ^{
         BOOL complete = allReserved;
-        for (id op in ops) {
+        /* mo-4zvmmv: a pool for each: libdispatch drains a worker's own pool when its queue is empty, and the queue of a renderer that draws all the time never is */
+        for (id op in ops) @autoreleasepool {
             INXSeg *g = [op isKindOfClass:[INXSeg class]] ? op : nil;
             BOOL ok = allReserved && (g ? gpu_run(g) : ((BOOL (^)(void))op)());
             if (!ok && !me->_error && g && (g->_rateMapped || (allReserved && g->_visible))) {
@@ -2711,6 +3287,14 @@ static void gpu_rpipe(INXState *s, MTLRenderPipelineDescriptor *d)
     if (planeCount ? plane >= planeCount : plane > 0) return nil;
     return [[INXTexture alloc] initWithDevice:self descriptor:d iosurface:surface plane:plane];
 }
+- (BOOL)supportsSharedTextureHandles { return YES; }
+- (id<MTLTexture>)newSharedTextureWithDescriptor:(MTLTextureDescriptor *)d { return d ? [[INXTexture alloc] initWithDevice:self sharedDescriptor:d] : nil; }
+- (id<MTLTexture>)newSharedTextureWithHandle:(id)h
+{
+    IOSurfaceRef s = [h respondsToSelector:@selector(ioSurface)] ? [(INXTextureHandle *)h ioSurface] : NULL;
+    if (!s) { fprintf(stderr, "softmtl: a shared texture handle without a surface\n"); return nil; }
+    return [[INXTexture alloc] initWithDevice:self sharedSurface:s];
+}
 - (MTLSizeAndAlign)heapTextureSizeAndAlignWithDescriptor:(MTLTextureDescriptor *)d
 {
     INXTexture *t = [[INXTexture alloc] initWithDevice:self descriptor:d];
@@ -2737,8 +3321,22 @@ static void gpu_rpipe(INXState *s, MTLRenderPipelineDescriptor *d)
 - (id<MTLCommandQueue>)newCommandQueueWithDescriptor:(MTLCommandQueueDescriptor *)d { return [self newCommandQueue]; }
 - (id<MTLEvent>)newEvent { INXEvent *e = [INXEvent new]; e->_device = self; return e; }
 - (id<MTLSharedEvent>)newSharedEvent { INXEvent *e = [INXEvent new]; e->_device = self; return e; }
+- (id<MTLSharedEvent>)newSharedEventWithHandle:(MTLSharedEventHandle *)h
+{
+    if (object_getClass(h) != [INXEventHandle class]) { fprintf(stderr, "softmtl: %s\n", h ? "a shared event handle of another device" : "no shared event handle"); return nil; }   /* it names Metal's class as its own */
+    return [[INXEvent alloc] initWithDevice:self surface:((INXEventHandle *)h)->_surface label:h.label];
+}
+- (id<MTLSharedEvent>)newSharedEventWithMachPort:(mach_port_t)port
+{
+    IOSurfaceRef s = IOSurfaceLookupFromMachPort(port);
+    INXEvent *e = [[INXEvent alloc] initWithDevice:self surface:s label:nil];
+    if (s) CFRelease(s);
+    return e;
+}
 - (id<MTLHeap>)newHeapWithDescriptor:(MTLHeapDescriptor *)d { INXHeap *h = [INXHeap new]; h->_device = self; h->_d = [d copy]; return h; }
 - (id<MTLFence>)newFence { INXEvent *e = [INXEvent new]; e->_device = self; return e; }
+/* mo-4zvmmv: RealityKit describes the argument buffer of its draws this way */
+- (id<MTLArgumentEncoder>)newArgumentEncoderWithArguments:(NSArray<MTLArgumentDescriptor *> *)a { INXArgEnc *e = [[INXArgEnc alloc] initWithArguments:a]; if (e) e->_device = self; return e; }
 
 - (id<MTLLibrary>)libraryFromData:(NSData *)data error:(NSError **)err what:(NSString *)what
 {
@@ -2930,6 +3528,43 @@ __attribute__((used, section("__DATA,__interpose"))) static const struct { const
     { (const void *)softmtl_copy_all_observer, (const void *)MTLCopyAllDevicesWithObserver },
 #endif
 };
+
+__attribute__((constructor)) static void softmtl_handles(void)
+{
+    if (passthrough()) return;
+    Class c = NSClassFromString(@"MTLSharedTextureHandle"), e = NSClassFromString(@"MTLSharedEventHandle");
+    if (c) class_addMethod(object_getClass(c), @selector(allocWithZone:), (IMP)texture_handle_alloc, "@@:^{_NSZone=}");
+    if (e) class_addMethod(object_getClass(e), @selector(allocWithZone:), (IMP)event_handle_alloc, "@@:^{_NSZone=}");
+}
+
+/* mo-4zvmmv: RealityKit's renderer asks for its audio engine (PHASEEngine) between two frames, and again after each failure. There is no audio device here, and PHASE finds that
+ * out only when it has made its filters, which takes seconds: visionOS drew one frame in that time. The first failure therefore counts for the process: later requests get
+ * the same nil at once. An engine that starts is not touched. All initialisers have at most three arguments, each in an integer register. */
+typedef void *(*phase_init_t)(void *self, SEL s, void *a, void *b, void *c);
+static struct { SEL s; phase_init_t f; } phase_inits[16];
+static int phase_ninits;
+static _Atomic int phase_failed;
+static void *phase_init(void *self, SEL s, void *a, void *b, void *c)
+{
+    void *r = NULL;
+    for (int i = 0; i < phase_ninits; i++) if (phase_inits[i].s == s) { r = phase_inits[i].f(self, s, a, b, c); break; }
+    if (!r && !phase_failed) { phase_failed = 1; fprintf(stderr, "softmtl: no PHASE engine in this process: it could not start, and it is not tried again\n"); }
+    return r;
+}
+static id phase_alloc(Class c, SEL s, struct _NSZone *z) NS_RETURNS_RETAINED { (void)s; (void)z; return phase_failed ? nil : class_createInstance(c, 0); }
+__attribute__((constructor)) static void phase_once(void)
+{
+    Class c = passthrough() ? Nil : objc_getClass("PHASEEngine");
+    unsigned n = 0; Method *m = c ? class_copyMethodList(c, &n) : NULL;
+    for (unsigned i = 0; i < n && phase_ninits < 16; i++) {
+        SEL s = method_getName(m[i]); const char *type = method_getTypeEncoding(m[i]);
+        if (strncmp(sel_getName(s), "initWith", 8) || !type || type[0] != '@' || method_getNumberOfArguments(m[i]) > 5) continue;
+        phase_inits[phase_ninits].s = s; phase_inits[phase_ninits].f = (phase_init_t)method_getImplementation(m[i]); phase_ninits++;
+        method_setImplementation(m[i], (IMP)phase_init);
+    }
+    free(m);
+    if (phase_ninits) class_addMethod(object_getClass(c), @selector(allocWithZone:), (IMP)phase_alloc, "@@:^{_NSZone=}");
+}
 
 /* INIX_SOFTMTL_SYM=ADDR,ADDR,...: print dladdr's image and nearest exported symbol for each address at load (as a crash report's
  * symbolication would), to name the frames of a dxrun backtrace (DXRUN_BT). */

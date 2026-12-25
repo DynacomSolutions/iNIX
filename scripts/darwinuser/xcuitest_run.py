@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""14.INIX-813: run an iOS or tvOS XCUITest bundle under dxrun with Apple's testmanagerd and XCTRunner. Standard library only.
+"""14.INIX-813: run an iOS, tvOS, watchOS or visionOS XCUITest bundle under dxrun with Apple's testmanagerd and XCTRunner. Standard library only.
 
-  python3 -I scripts/darwinuser/xcuitest_run.py --host-app UIProbe.app --xctest LaunchUITests.xctest --work WORK [--target ios|tvos] [--springboard] [--timeout SECONDS]
+  python3 -I scripts/darwinuser/xcuitest_run.py --host-app UIProbe.app --xctest LaunchUITests.xctest --work WORK [--target ios|tvos|watchos|visionos] [--springboard] [--timeout SECONDS]
   For the tvOS launch gate, use --target tvos --require-test testLaunchByBundleId with tvOS builds of the app, bundle and stand-ins.
+  watchOS and visionOS (mo-4zvmmv) work the same way: --target watchos or --target visionos, with that platform's runtime, test frameworks and stand-ins.
   For VoiceOver, use --check-voiceover with UITests.xctest.
   For the ShareSheet gate, use --check-sharesheet --host-app ShareHost.app --xctest ShareHostUITests.xctest --install-app SampleApp.app --work WORK.
   python3 -I scripts/darwinuser/xcuitest_run.py --self-test
@@ -13,10 +14,11 @@ This harness does four steps:
 3. Starts `<Name>-Runner.app` under `sim-launch --xcuitest` so lshost serves `com.apple.testmanagerd`
    (including socket check-in) and `com.apple.dt.automationmode-writer` on demand.
    When the platform shell is enabled, sim-launch installs the host app and any apps supplied with `--install-app`.
-   On tvOS (`--target tvos`), it uses `coresim_catalogue_tvos.json` (`jobSets.pineboard`, `com.apple.PineBoard`).
+   On tvOS (`--target tvos`), it uses `coresim_catalogue_tvos.json` (`jobSets.pineboard`, `com.apple.PineBoard`), on watchOS
+   `coresim_catalogue_watchos.json` (`jobSets.carousel`, `com.apple.Carousel`), on visionOS `coresim_catalogue_xros.json` (`jobSets.surfboard`, `com.apple.SurfBoard`).
 4. Checks the test output with the 2.INIX-539 rule: at least one test executed, zero failures, and no uncaught exception or UI-testing init error.
 """
-import argparse, os, plistlib, re, shutil, subprocess, sys, tempfile
+import argparse, json, os, plistlib, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -40,19 +42,44 @@ TARGET_SIMRUN_DEFAULTS = {
 }
 
 
+CATALOGUES = {
+    "ios": "coresim_catalogue.json",
+    "tvos": "coresim_catalogue_tvos.json",
+    "watchos": "coresim_catalogue_watchos.json",
+    "visionos": "coresim_catalogue_xros.json",
+}
+
+
 def catalogue_for_target(target, override=None):
-    """Return the CoreSimulator catalogue path for target ('ios' or 'tvos'), or override when given."""
+    """Return the CoreSimulator catalogue path for target (a key of CATALOGUES), or override when given."""
     if override:
         return os.path.abspath(override)
-    if target == "tvos":
-        return os.path.join(HERE, "coresim_catalogue_tvos.json")
-    return os.path.join(HERE, "coresim_catalogue.json")
+    return os.path.join(HERE, CATALOGUES[target])
+
+
+def simrun_defaults(target, simroot):
+    """Return sim-run's runtime and device values for target. iOS has sim-run's own defaults and tvOS a fixed record. watchOS and visionOS (mo-4zvmmv)
+    take the version from the runtime (as sim-launch does) and the device from the platform catalogue's default device."""
+    if target in TARGET_SIMRUN_DEFAULTS:
+        return TARGET_SIMRUN_DEFAULTS[target]
+    with open(catalogue_for_target(target)) as fh:
+        cat = json.load(fh)
+    dev = next(d for d in cat["devicetypes"] if d["name"] == cat["defaultDevice"])
+    with open(os.path.join(simroot, "System", "Library", "CoreServices", "SystemVersion.plist"), "rb") as fh:
+        sv = plistlib.load(fh)
+    return {
+        "SIM_VERSION": sv["ProductVersion"],
+        "SIM_BUILD": sv["ProductBuildVersion"],
+        "SIM_PRODUCT_CLASS": dev["inix"]["productClass"],
+        "SIM_DEVICE_NAME": dev["name"],
+        "SIM_MODEL": dev["inix"]["modelIdentifier"],
+    }
 
 
 def simrun_env_for_target(target, base_env, fw_env):
-    """Build the environment dict for sim-run xcconfig make for target ('ios' or 'tvos')."""
+    """Build the environment dict for sim-run xcconfig make for target (a key of CATALOGUES)."""
     env = dict(base_env)
-    for k, v in TARGET_SIMRUN_DEFAULTS[target].items():
+    for k, v in simrun_defaults(target, env.get("SIMROOT")).items():
         env.setdefault(k, v)
     env["SIM_EXTRA_ENV"] = fw_env
     return env
@@ -114,8 +141,8 @@ def verify_output(text, check_voiceover=False, check_sharesheet=False, required_
     return True, summary
 
 
-def runner_env(runner_app, sim_dev, cfg_path, target_id=None):
-    """Build the SIMCTL_CHILD_* environment variables for XCTRunner.app."""
+def runner_env(runner_app, sim_dev, cfg_path, target_id=None, uiready=None):
+    """Build the SIMCTL_CHILD_* environment variables for XCTRunner.app. UIREADY is the folder that uiready/build.sh made (mo-4zvmmv)."""
     fw = ":".join([
         os.path.join(runner_app, "Frameworks"),
         os.path.join(sim_dev, "Library", "Frameworks"),
@@ -133,6 +160,9 @@ def runner_env(runner_app, sim_dev, cfg_path, target_id=None):
     }
     if target_id:
         child["INIX_TARGET_APP_ID"] = target_id
+    if uiready:
+        child["DYLD_INSERT_LIBRARIES"] = os.path.join(uiready, "uiready.dylib")
+        child["INIX_UIREADY_GAZED"] = os.path.join(uiready, "gazed")
     return {"SIMCTL_CHILD_" + k: v for k, v in child.items()}
 
 
@@ -163,7 +193,7 @@ def build_simlaunch_cmd(
         cmd += ["--device", device]
     if udid:
         cmd += ["--udid", udid]
-    if springboard or target == "tvos" or voiceover_groups or sharesheet or install_apps:
+    if springboard or target != "ios" or voiceover_groups or sharesheet or install_apps:
         cmd += ["--springboard", "--install-app", host_app]
         for app in install_apps:
             cmd += ["--install-app", app]
@@ -235,9 +265,12 @@ def run_xcuitest(args):
         return 1
 
     env = dict(base_env)
-    env.update(runner_env(runner_app, sim_dev, cfg_path, target_id=target_id))
+    child = runner_env(runner_app, sim_dev, cfg_path, target_id=target_id, uiready=args.uiready and os.path.abspath(args.uiready))
+    insert = "SIMCTL_CHILD_DYLD_INSERT_LIBRARIES"
+    if insert in child and base_env.get(insert): child[insert] += ":" + base_env[insert]   # the caller's own libraries stay
+    env.update(child)
     env.setdefault("SIM_LAUNCH_HOME", os.path.join(work, "sl"))
-    if args.catalogue or target == "tvos":
+    if args.catalogue or target != "ios":
         env["INIX_SIM_CATALOGUE"] = catalogue_for_target(target, override=args.catalogue)
     elif "INIX_SIM_CATALOGUE" not in env:
         env["INIX_SIM_CATALOGUE"] = catalogue_for_target(target)
@@ -297,6 +330,9 @@ def self_test():
     assert "/dev/iPhone/Library/PrivateFrameworks" in e["SIMCTL_CHILD_DYLD_FRAMEWORK_PATH"]
     assert e["SIMCTL_CHILD_NSUnbufferedIO"] == "YES"
     assert e["SIMCTL_CHILD_INIX_TARGET_APP_ID"] == "uk.co.dynacom.inix.uiprobe"
+    assert "SIMCTL_CHILD_DYLD_INSERT_LIBRARIES" not in e
+    e = runner_env("/w/LaunchUITests-Runner.app", "/dev/Vision", "/w/cfg.xctestconfiguration", uiready="/kit/uiready")
+    assert (e["SIMCTL_CHILD_DYLD_INSERT_LIBRARIES"], e["SIMCTL_CHILD_INIX_UIREADY_GAZED"]) == ("/kit/uiready/uiready.dylib", "/kit/uiready/gazed")
 
     # 3. sim-launch command builder checks
     c1 = build_simlaunch_cmd("sim-launch", "/w/R.app", "/w/App.app", 300, springboard=False)
@@ -309,7 +345,7 @@ def self_test():
     assert "--test-timeout" not in xc1, xc1
     xc2 = build_xcconfig_cmd("sim-run", "/w/xcconfig", "/w/T.xctestconfiguration", "/w/T.xctest", "T", "uk.co.app", "/w/App.app", test_timeout=180)
     assert xc2[-2:] == ["--test-timeout", "180"], xc2
-    for opts in ({"target": "tvos"}, {"voiceover_groups": True}, {"sharesheet": True}):
+    for opts in ({"target": "tvos"}, {"target": "watchos"}, {"target": "visionos"}, {"voiceover_groups": True}, {"sharesheet": True}):
         cmd = build_simlaunch_cmd("sim-launch", "/w/R.app", "/w/App.app", 600, **opts)
         start = cmd.index("--springboard") + 1
         assert cmd[start:start + 2] == ["--install-app", "/w/App.app"], cmd
@@ -389,7 +425,10 @@ def self_test():
     sb_src = open(os.path.join(HERE, "simbridge", "simbridge.m")).read()
     assert "INIX_BRIDGE_INSTALL_ONLY" in sb_src and "com.apple.accessibility.loaded" in sb_src and "INIX_BRIDGE_SHELL_ID" in sb_src
     ls_src = open(os.path.join(HERE, "fixtures", "lshost.c")).read()
-    assert "com.apple.iphone.axserver" in ls_src and "com.apple.SpringBoard" in ls_src and "com.apple.PineBoard" in ls_src
+    shells = re.search(r"static int is_system_shell\(.*?\n}", ls_src, re.S).group(0)
+    assert "com.apple.iphone.axserver" in ls_src and "is_system_shell(lj[k].label)" in ls_src
+    for shell in ("com.apple.SpringBoard", "com.apple.PineBoard", "com.apple.Carousel", "com.apple.SurfBoard"):
+        assert '"%s"' % shell in shells, ("lshost does not know the system shell", shell)
     io_src = open(os.path.join(HERE, "iosurf", "iosurf.m")).read()
     for sel in ("- (OSType)pixelFormat", "- (NSInteger)width", "- (NSInteger)height", "- (NSInteger)bytesPerRow", "- (void *)baseAddress"):
         assert sel in io_src, ("missing INIXSurface selector", sel)
@@ -408,6 +447,30 @@ def self_test():
     if XCTEST_DIR not in sys.path:
         sys.path.insert(0, XCTEST_DIR)
     import uitest_layout as U
+
+    # 6b. watchOS and visionOS (mo-4zvmmv): the platform's own shell, catalogue, products folder and device; the version is the runtime's own
+    wv_base = tempfile.mkdtemp(prefix="xcuitest-wv-selftest.")
+    try:
+        core = os.path.join(wv_base, "System", "Library", "CoreServices")
+        os.makedirs(core)
+        with open(os.path.join(core, "SystemVersion.plist"), "wb") as fh:
+            plistlib.dump({"ProductVersion": "99.1", "ProductBuildVersion": "99X1"}, fh)
+        for target, catalogue, jobset, shell, products, device, model, product in (
+            ("watchos", "coresim_catalogue_watchos.json", "carousel", "com.apple.Carousel", "Debug-watchsimulator", "Apple Watch Series 11 (46mm)", "Watch7,18", "N227b"),
+            ("visionos", "coresim_catalogue_xros.json", "surfboard", "com.apple.SurfBoard", "Debug-xrsimulator", "Apple Vision Pro", "RealityDevice14,1", "N301"),
+        ):
+            path = catalogue_for_target(target)
+            assert os.path.basename(path) == catalogue and U.TARGETS[target][1] == products, (target, path, U.TARGETS[target])
+            with open(path) as fh:
+                cat = json.load(fh)
+            assert SL.shell_jobset(cat) == jobset and SL.shell_bundle_id(cat) == shell, target
+            assert shell in cat["jobSets"][jobset]["launchDaemons"], target
+            env = simrun_env_for_target(target, {"SIMROOT": wv_base}, "DYLD_FRAMEWORK_PATH=/x")
+            got = {k: env[k] for k in ("SIM_VERSION", "SIM_BUILD", "SIM_DEVICE_NAME", "SIM_MODEL", "SIM_PRODUCT_CLASS")}
+            assert got == {"SIM_VERSION": "99.1", "SIM_BUILD": "99X1", "SIM_DEVICE_NAME": device, "SIM_MODEL": model, "SIM_PRODUCT_CLASS": product}, got
+            assert simrun_env_for_target(target, {"SIMROOT": wv_base, "SIM_BUILD": "own"}, "")["SIM_BUILD"] == "own", target
+    finally:
+        shutil.rmtree(wv_base, ignore_errors=True)
 
     tv_base = tempfile.mkdtemp(prefix="xcuitest-tvos-selftest.")
     try:
@@ -532,11 +595,12 @@ def main(argv=None):
     ap.add_argument("--host-app", help="target app bundle (.app)")
     ap.add_argument("--xctest", help="UI test bundle (.xctest)")
     ap.add_argument("--work", help="working directory for assembled runner and device logs")
-    ap.add_argument("--target", choices=("ios", "tvos"), default="ios", help="simulator target platform (default: ios)")
+    ap.add_argument("--target", choices=tuple(CATALOGUES), default="ios", help="simulator target platform (default: ios)")
     ap.add_argument("--simroot", help="override SIMROOT runtime path (default: SIMROOT env)")
     ap.add_argument("--catalogue", help="override CoreSimulator catalogue JSON path (default: platform catalogue)")
     ap.add_argument("--platform-dev", help="platform Developer directory (default: INIX_SIM_DEVELOPER)")
     ap.add_argument("--xcconfig", help="path to simulator xcconfig binary (default: INIX_XCCONFIG)")
+    ap.add_argument("--uiready", metavar="DIR", help="uiready.dylib and gazed (uiready/build.sh): each event waits until the user of the device looks at the app; visionOS needs it (mo-4zvmmv)")
     ap.add_argument("--target-id", help="override target application bundle identifier")
     ap.add_argument("--springboard", action="store_true", help="boot the platform shell and install the host app through simbridge")
     ap.add_argument("--install-app", action="append", default=[], metavar="APP",

@@ -1,0 +1,66 @@
+# scripts/darwinuser/watchvision_linux.sh visionos: what the lane printed, then the steps of its UI tests (mo-4zvmmv). x86-64 Linux, 4 CPUs; paths shortened.
+watchvision (visionos): built SimProbe.app and SimProbeUITests.xctest in 119 s
+uiready selftest: ok (16/16)
+uk.co.dynacom.inix.simprobe: 340522
+alive after 328.056 s
+screenshot evidence/visionos.png 3840x2160
+visionos screen 3840x2160: 20.8% has the app's colour (at least 2.0% needed): the app is on the screen
+watchvision (visionos): run PASS at 566 s
+Test Case '-[SimProbeUITests.SimProbeUITests testButtonCounts]' passed (208.998 seconds).
+Test Case '-[SimProbeUITests.SimProbeUITests testLaunchByBundleId]' passed (89.700 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 298.698 (298.720) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 298.698 (298.724) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 298.698 (298.873) seconds
+uiready: the window of process 345249 is in front after 1.8 s
+watchvision (visionos): test PASS, all in 1288 s
+
+# test.log
+    t =      nans Interface orientation changed to Unknown
+Test Suite 'All tests' started at 2026-12-25 14:41:51.057.
+Test Suite 'SimProbeUITests.xctest' started at 2026-12-25 14:41:51.206.
+Test Suite 'SimProbeUITests' started at 2026-12-25 14:41:51.207.
+Test Case '-[SimProbeUITests.SimProbeUITests testButtonCounts]' started.
+    t =     0.05s Start Test at 2026-12-25 14:41:51.256
+    t =     0.75s Set Up
+    t =     1.40s Open uk.co.dynacom.inix.simprobe
+    t =     1.61s     Launch uk.co.dynacom.inix.simprobe
+    t =     4.30s         Setting up automation session
+    t =    50.30s         Wait for uk.co.dynacom.inix.simprobe to idle
+    t =   110.95s             App event loop idle notification not received, will attempt to continue.
+    t =   112.02s Waiting 60.0s for "taps" StaticText to exist
+    t =   113.05s     Checking `Expect predicate `existsNoRetry == 1` for object "taps" StaticText`
+    t =   113.06s         Checking existence of `"taps" StaticText`
+    t =   116.21s Find the "taps" StaticText
+    t =   116.56s Tap "tap" Button
+uiready: the window of process 345249 is not in front yet, the event waits
+uiready: the window of process 345249 is in front after 1.8 s
+    t =   118.50s     Wait for uk.co.dynacom.inix.simprobe to idle
+    t =   118.65s     Find the "tap" Button
+    t =   118.97s     Check for interrupting elements affecting "tap" Button
+    t =   119.27s         Wait for com.apple.SurfBoard to idle
+    t =   120.67s     Synthesize event
+    t =   206.01s     Wait for uk.co.dynacom.inix.simprobe to idle
+    t =   206.55s Waiting 60.0s for "Taps: 1" StaticText to exist
+    t =   207.56s     Checking `Expect predicate `existsNoRetry == 1` for object "Taps: 1" StaticText`
+    t =   207.56s         Checking existence of `"Taps: 1" StaticText`
+    t =   207.90s Terminate uk.co.dynacom.inix.simprobe:345249
+    t =   209.00s Tear Down
+Test Case '-[SimProbeUITests.SimProbeUITests testButtonCounts]' passed (208.998 seconds).
+Test Case '-[SimProbeUITests.SimProbeUITests testLaunchByBundleId]' started.
+    t =     0.00s Start Test at 2026-12-25 14:45:20.226
+    t =     4.04s Set Up
+    t =     4.05s Open uk.co.dynacom.inix.simprobe
+    t =     4.13s     Launch uk.co.dynacom.inix.simprobe
+    t =     6.04s         Setting up automation session
+    t =    53.55s         Wait for uk.co.dynacom.inix.simprobe to idle
+    t =    88.64s Terminate uk.co.dynacom.inix.simprobe:346106
+    t =    89.70s Tear Down
+Test Case '-[SimProbeUITests.SimProbeUITests testLaunchByBundleId]' passed (89.700 seconds).
+Test Suite 'SimProbeUITests' passed at 2026-12-25 14:46:49.927.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 298.698 (298.720) seconds
+Test Suite 'SimProbeUITests.xctest' passed at 2026-12-25 14:46:49.930.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 298.698 (298.724) seconds
+Test Suite 'All tests' passed at 2026-12-25 14:46:49.931.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 298.698 (298.873) seconds
+exited 0
+xcuitest_run: PASS (executed 2 test(s), 0 failures, sim-launch rc 0)

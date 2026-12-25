@@ -45,6 +45,8 @@ enum {
     MW_COMPOSITOR_CAP_TILE = 1u << 0,
     MW_COMPOSITOR_CAP_SIMDGROUP = 1u << 1,
     MW_COMPOSITOR_CAP_SHUFFLE = 1u << 2,
+    MW_COMPOSITOR_CAP_STENCIL = 1u << 3,   /* mo-4zvmmv: MR_STENCIL_ATT to MR_CULL */
+    MW_COMPOSITOR_CAP_VISIBILITY = 1u << 4,   /* MR_VISIBILITY_BUF and MR_VISIBILITY */
 };
 
 enum { MW_SECONDARY_COLORS = 7 };
@@ -136,8 +138,17 @@ enum {
     MR_RENDER_LAYERS = 53,   /* u32 layer count before MR_RBEGIN (non-rate-map layered pass) */
     MR_TILE_TGMEM_LEN = 54,  /* u32 length before MR_RBEGIN (persistent tile threadgroupMemoryLength) */
     MR_TILE_TGMEM = 55,      /* struct mr_tile_tgmem inside a render pass */
+    MR_STENCIL_ATT = 56,     /* struct mr_stencil_att before MR_RBEGIN */
+    MR_STENCIL = 57,         /* struct mr_stencil inside a render pass */
+    MR_STENCIL_REF = 58,     /* u32 front, back inside a render pass */
+    MR_CULL = 59,            /* i32 MTLCullMode, MTLWinding inside a render pass */
+    MR_VISIBILITY_BUF = 60,  /* u32 buffer before MR_RBEGIN: the pass's visibilityResultBuffer */
+    MR_VISIBILITY = 61,      /* struct mr_visibility inside a render pass */
 };
 struct mr_viewport { double x, y, width, height, near, far; };
+struct mr_stencil_att { uint32_t tex; int32_t load, store; uint32_t clear; };
+struct mr_stencil { int32_t on, pad; struct { int32_t compare, fail, depth_fail, pass; uint32_t read_mask, write_mask; } face[2]; };   /* front, back, with Metal's numbers */
+struct mr_visibility { uint32_t mode, pad; uint64_t offset; };   /* MTLVisibilityResultMode */
 struct mr_scissor { uint32_t x, y, width, height; };
 struct mr_resolve { int32_t index; uint32_t tex; int32_t filter, pad; };   /* index 0-7: colour attachment; -1: depth, FILTER an MTLMultisampleDepthResolveFilter */
 struct mr_dispatchind { uint32_t buf, pad; uint64_t off; uint32_t t[3], pad2; };

@@ -24,6 +24,8 @@
  *   LSHOST_XPC_FLAGS   the XPC_FLAGS each program starts with (below)
  *   LSHOST_LOG     a file for lshost's own lines and the services' output; clients keep lshost's stdout and stderr (10.INIX-770:
  *                  `simctl launch --console-pty` shows only the app's output, not backboardd's)
+ *   LSHOST_CLIENT_APP  a bundle identifier: the job of that app that runningboardd submits (0x3e8) also keeps lshost's stdout and stderr, as
+ *                  `simctl launch --console` shows the output of an app that the shell opened (mo-4zvmmv: watchOS's UI test runner)
  * 10.INIX-730, for a shell's steps run one after the other (scripts/gatekeeper/live730.py; the Darwin root has no shell):
  *   LSHOST_GAP     seconds between a client's exit and the next client's start (`sleep 5` between two steps)
  *   LSHOST_CLIENT_TIMEOUT  a client still running after this many seconds gets SIGTERM, then SIGKILL 5 s later; its status is logged
@@ -147,9 +149,15 @@ static int is_indigo(const char *n) { return getenv("LSHOST_INDIGO") && !strcmp(
  * spool of a simulator input lane (simlaunch.py sets LSHOST_INDIGO). Every other lane keeps the earlier sink behaviour, so that ws821 and the LaunchServices
  * lanes see no change */
 static int hid_live(void) { return getenv("LSHOST_INDIGO") != NULL; }
+/* mo-4zvmmv: LSHOST_NOROUTINE "NAME,...": MIG services whose name exists and that know no routine: each request gets MIG_BAD_ID (refuse_routine). In a simulator IOKit only
+ * looks com.apple.PowerManagement.control up for a power assertion (published IOPMAssertions.c), but the list of batteries is a request, and visionOS's shell waits for the
+ * answer on its main thread: a sink held it for ever. */
+static int in_list(const char *list, const char *n);
+static int is_noroutine(const char *n) { return in_list(getenv("LSHOST_NOROUTINE"), n); }
 static int is_sink(const char *n)
 {
     if (is_indigo(n)) return 1;  /* kept like a sink: its port is in the port set, serve_one gives its messages to indigo_register */
+    if (is_noroutine(n)) return 1;  /* and here to refuse_routine */
     /* 14.INIX-936: without the Indigo spool (every lane but the simulator input lanes) the host HID service stays a sink, as before */
     if (!hid_live() && !strcmp(n, "com.apple.iohideventsystem")) return 1;
     const char *p = getenv("LSHOST_SINK");
@@ -165,10 +173,20 @@ static int is_sink(const char *n)
 static int ljob_of_name(const char *n);
 static int ljob_is_nonlaunching(int i, const char *n);
 static int is_xsvc(const char *n);
+static int is_app_service(const char *n);
+/* the jobs that are a platform's system shell: iOS, tvOS, watchOS and visionOS (mo-4zvmmv) */
+static int is_system_shell(const char *label)
+{
+    static const char *const shells[] = { "com.apple.SpringBoard", "com.apple.PineBoard", "com.apple.Carousel", "com.apple.SurfBoard" };
+    for (unsigned i = 0; i < sizeof shells / sizeof *shells; i++) if (!strcmp(label, shells[i])) return 1;
+    return 0;
+}
+
 static int served(const char *n)
 {
     if (is_sink(n)) return 1;
     if (ljob_of_name(n) >= 0) return 1;  /* 14.INIX-830: a MachServices name of a loaded job (its plist; launchd registers it at load) */
+    if (is_app_service(n)) return 1;
     const char *pre = getenv("LSHOST_NAMES");
     if (!pre) pre = "com.apple.lsd.,com.apple.security.translocation";
     while (*pre) {
@@ -743,13 +761,11 @@ static void submit_insert(char **env, int *ne, char *buf, size_t bl)
     env[(*ne)++] = buf;
 }
 
-/* 14.806: comma-separated label prefixes deprioritised on spawn (inject DXRUN_NICE=19, DXRUN_NCPU=1, DXRUN_CPU_PIN=last if not already set). */
-static int job_lowprio(const char *label)
+/* 1 when LABEL starts with one of the comma-separated prefixes in LIST */
+static int label_listed(const char *label, const char *list)
 {
-    if (!label || !*label) return 0;
-    const char *lp = getenv("LSHOST_LOWPRIO_JOBS");
-    if (!lp || !*lp) return 0;
-    for (const char *p = lp; *p; ) {
+    if (!label || !*label || !list) return 0;
+    for (const char *p = list; *p; ) {
         size_t l = strcspn(p, ",");
         if (l && !strncmp(label, p, l)) return 1;
         p += l; if (*p) p++;
@@ -757,16 +773,36 @@ static int job_lowprio(const char *label)
     return 0;
 }
 
-static void apply_lowprio_env(const char *label, char **env, int *ne, int max_ne)
+/* put the N words of PAIRS into ENV, but not over a name it has already */
+static void env_defaults(const char *const *pairs, int n, char **env, int *ne, int max_ne)
 {
-    if (!job_lowprio(label)) return;
-    static const char *const pairs[] = { "DXRUN_NICE=19", "DXRUN_NCPU=1", "DXRUN_CPU_PIN=last" };
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < n; i++) {
         size_t kl = strcspn(pairs[i], "=");
         int dup = 0;
         for (int k = 0; k < *ne && !dup; k++) dup = !strncmp(env[k], pairs[i], kl + 1);
         if (!dup && *ne < max_ne) env[(*ne)++] = (char *)pairs[i];
     }
+}
+
+/* 14.806: comma-separated label prefixes deprioritised on spawn (inject DXRUN_NICE=19, DXRUN_NCPU=1, DXRUN_CPU_PIN=last if not already set). */
+static int job_lowprio(const char *label)
+{
+    return label_listed(label, getenv("LSHOST_LOWPRIO_JOBS"));
+}
+
+static void apply_lowprio_env(const char *label, char **env, int *ne, int max_ne)
+{
+    static const char *const pairs[] = { "DXRUN_NICE=19", "DXRUN_NCPU=1", "DXRUN_CPU_PIN=last" };
+    if (job_lowprio(label)) env_defaults(pairs, 3, env, ne, max_ne);
+}
+
+/* mo-4zvmmv: LSHOST_NOLOG_JOBS, label prefixes of jobs whose os_log lines nobody reads. The answered com.apple.diagnosticd (LSHOST_SINK) makes
+ * libtrace stream each line, and for each it looks up the caller's image, one by one: 1 to 6 ms a line in a process with 860 images. watchOS's
+ * clock face logs from some 100 threads while it loads its bundles, and the shell's main thread waits for it (45 to 70 s before an app opened). */
+static void apply_nolog_env(const char *label, char **env, int *ne, int max_ne)
+{
+    static const char *const pairs[] = { "OS_ACTIVITY_MODE=disable" };
+    if (label_listed(label, getenv("LSHOST_NOLOG_JOBS"))) env_defaults(pairs, 1, env, ne, max_ne);
 }
 
 /* 14.INIX-830: start a loaded job (0x3ee, as launchd_sim starts an on-demand job: Mac oracle 43675922611); its pid, or a negative errno */
@@ -779,6 +815,7 @@ static pid_t ljob_start(struct ljob *j)
     av[na] = NULL;
     for (char *q = eb, *t; ne < 255 && (t = strsep(&q, "\x1f")); ) if (*t) env[ne++] = t;
     apply_lowprio_env(j->label, env, &ne, 1022);
+    apply_nolog_env(j->label, env, &ne, 1022);
     for (char **q = environ; *q && ne < 1023; q++) {
         if (!strncmp(*q, "LSHOST_", 7)) continue;
         size_t kl = strcspn(*q, "="); int dup = 0;
@@ -1172,7 +1209,7 @@ static void sjob_reap(void)
             pid_t gone = sj[i].pid;
             jm_cache_drop(gone);
             sj[i].done = 1; sj[i].st = st; mon_end(sj[i].mon, &sj[i].nmon, sj[i].label, sj[i].program, sj[i].addl, sj[i].addl_n, st);
-            if (sj[i].ext && !sj[i].multi) sjob_names_reset(gone);
+            if ((sj[i].ext && !sj[i].multi) || (!sj[i].xpcsvc && sj[i].svcs && *sj[i].svcs)) sjob_names_reset(gone);
             fprintf(stderr, "lshost: job %s pid %d exited status 0x%x\n", sj[i].label, gone, st);
         }
     }
@@ -1269,6 +1306,32 @@ static char *xdict_envw(const unsigned char *ev, const unsigned char *e, const c
     return out;
 }
 
+/* the names in a job plist's MachServices dictionary, ',' between; a name whose value is false is left out */
+static char *xdict_names(const unsigned char *d, const unsigned char *e)
+{
+    size_t cap = 256, len = 0;
+    char *out = malloc(cap);
+    if (!out) { fprintf(stderr, "lshost: out of memory\n"); exit(2); }
+    out[0] = 0;
+    if (!d || d + 12 > e || *(const unsigned *)d != 0xf000) return out;
+    unsigned cnt = *(const unsigned *)(d + 8);
+    const unsigned char *q = d + 12;
+    for (unsigned i = 0; i < cnt && q < e; i++) {
+        size_t kl = strnlen((const char *)q, (size_t)(e - q));
+        if (q + kl >= e) break;
+        const unsigned char *v = q + ((kl + 4) & ~3u);
+        unsigned n = xsize(v, e);
+        if (!n || v + n > e) break;
+        if (kl && (*(const unsigned *)v != 0x2000 || *(const unsigned *)(v + 4) != 0)) {
+            while (len + kl + 2 > cap) { cap *= 2; out = realloc(out, cap); if (!out) { fprintf(stderr, "lshost: out of memory\n"); exit(2); } }
+            if (len) out[len++] = ',';
+            memcpy(out + len, q, kl); len += kl; out[len] = 0;
+        }
+        q = v + n;
+    }
+    return out;
+}
+
 static char *xdict_subsvcs(const unsigned char *sub, const unsigned char *e, const char *label)
 {
     if (!sub || sub + 12 > e || *(const unsigned *)sub != 0xf000 || !label || !*label) return sdup("");
@@ -1325,6 +1388,16 @@ static int sjob_has_svc(const struct sjob *j, const char *n)
 {
     if (!j || !n || !*n) return 0;
     return !strcmp(j->label, n) || (j->svcs && *j->svcs && in_list(j->svcs, n));
+}
+
+static int g_cout = -1, g_cerr = -1;  /* lshost's original stdout and stderr when LSHOST_LOG took their place, or -1 */
+
+/* mo-4zvmmv: is LABEL the job of the app APP? runningboardd's label is UIKitApplication:APP[xxxx][rb-legacy] */
+static int is_client_app(const char *label, const char *app)
+{
+    static const char pre[] = "UIKitApplication:";
+    size_t n = app ? strlen(app) : 0;
+    return n && label && !strncmp(label, pre, sizeof pre - 1) && !strncmp(label + sizeof pre - 1, app, n) && label[sizeof pre - 1 + n] == '[';
 }
 
 static pid_t sjob_spawn(struct sjob *j, const unsigned char *pl, const unsigned char *e)
@@ -1384,6 +1457,7 @@ static pid_t sjob_spawn(struct sjob *j, const unsigned char *pl, const unsigned 
         }
     }
     apply_lowprio_env(j->label, env, &ne, 1022);
+    apply_nolog_env(j->label, env, &ne, 1022);
     for (char **q = environ; *q && ne < 1023; q++) {
         if (!strncmp(*q, "LSHOST_", 7)) continue;
         size_t kl = strcspn(*q, "="); int dup = 0;
@@ -1394,8 +1468,14 @@ static pid_t sjob_spawn(struct sjob *j, const unsigned char *pl, const unsigned 
     if (ne < 1023) submit_insert(env, &ne, ib, sizeof ib);
     env[ne] = NULL;
     posix_spawnattr_t sa; posix_spawnattr_init(&sa); posix_spawnattr_setflags(&sa, POSIX_SPAWN_SETSID);
+    posix_spawn_file_actions_t fa, *fap = NULL;
+    if (g_cout >= 0 && !j->xpcsvc && is_client_app(j->label, getenv("LSHOST_CLIENT_APP"))) {
+        posix_spawn_file_actions_init(&fa); fap = &fa;
+        posix_spawn_file_actions_adddup2(&fa, g_cout, 1); posix_spawn_file_actions_adddup2(&fa, g_cerr, 2);
+    }
     pid_t p = 0;
-    int r = posix_spawn(&p, j->program, NULL, &sa, av, env);
+    int r = posix_spawn(&p, j->program, fap, &sa, av, env);
+    if (fap) posix_spawn_file_actions_destroy(fap);
     posix_spawnattr_destroy(&sa);
     free(ab); free(eb);
     if (r) { fprintf(stderr, "lshost: job %s: spawn %s: %d\n", j->label, j->program, r); return -r; }
@@ -1605,6 +1685,15 @@ static void xsvc_demand(const char *n, const unsigned char *inst)
 static int is_xsvc(const char *n)
 {
     for (int i = 0; i < nsj; i++) if (sj[i].xpcsvc && sjob_has_svc(&sj[i], n)) return 1;
+    return 0;
+}
+
+/* mo-4zvmmv: a name in the MachServices of a running submitted job (0x3e8): launchd registers them when it takes the job. FrontBoard passes an app's
+ * Info.plist SBMachServices there; visionOS's RealityHUD stops when it cannot check in its own service. Not done yet: XPCServiceEndpoints of such a job
+ * in put_attrs (no oracle of an app job with MachServices) */
+static int is_app_service(const char *n)
+{
+    for (int i = 0; i < nsj; i++) if (!sj[i].xpcsvc && !sj[i].done && sj[i].svcs && *sj[i].svcs && in_list(sj[i].svcs, n)) return 1;
     return 0;
 }
 
@@ -2565,6 +2654,13 @@ static int job_routine(mach_msg_header_t *h, unsigned id, unsigned off, unsigned
         j->ptype = pt && !strcmp(pt, "App") ? 256 : 0;  /* the Mac: an App job's process type is 256 */
         if (!strncmp(label, "UIKitApplication:", sizeof "UIKitApplication:" - 1))
             fprintf(stderr, "lshost: submit %s\n", j->label);
+        j->svcs = xdict_names(xfind(pl, e, "MachServices"), e);
+        if (*j->svcs) {
+            fprintf(stderr, "lshost: job %s serves %s\n", j->label, j->svcs);
+            char *sb = sdup(j->svcs);
+            for (char *q = sb, *t; (t = strsep(&q, ",")); ) if (*t) unserved_drop(t);
+            free(sb);
+        }
         pid_t p = sjob_spawn(j, pl, e);
         wkey(&w, "job-handle"); w32(&w, 0xa000); wput(&w, j->uuid, 16); nb++;
         if (p > 0) { j->pid = p; job_state(&w, &nb, j); }
@@ -2679,6 +2775,22 @@ static void sink_free(mach_msg_header_t *h)
             p += sizeof *o;
         } else p += sizeof(mach_msg_port_descriptor_t);
     }
+}
+
+/* mo-4zvmmv: the answer of a MIG server to a request for a routine that it does not have */
+static void refuse_routine(mach_msg_header_t *h)
+{
+    mig_reply_error_t r;
+    memset(&r, 0, sizeof r);
+    r.Head.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(h->msgh_bits), 0);
+    r.Head.msgh_size = sizeof r;
+    r.Head.msgh_remote_port = h->msgh_remote_port;
+    r.Head.msgh_id = h->msgh_id + 100;
+    r.NDR = NDR_record;
+    r.RetCode = MIG_BAD_ID;
+    if (h->msgh_remote_port != MACH_PORT_NULL && mach_msg(&r.Head, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof r, 0, MACH_PORT_NULL, 0, MACH_PORT_NULL) == KERN_SUCCESS)
+        h->msgh_remote_port = MACH_PORT_NULL;  /* the reply took the right */
+    mach_msg_destroy(h);
 }
 
 /* 14.INIX-936: the active host HID service accepts backboardd's initial MIG handshake (request 70000); only without the Indigo spool (see hid_live). */
@@ -2914,6 +3026,7 @@ static int serve_one(void)
                 }
             }
         }
+        for (int e = 0; e < nreg; e++) if (reg[e].port == m.h.msgh_local_port && is_noroutine(reg[e].name)) { refuse_routine(&m.h); return 1; }
         sink_free(&m.h); return 1;
     }
     unsigned id = m.h.msgh_id, off = sizeof m.h;
@@ -2977,7 +3090,7 @@ static int serve_one(void)
     if (ax_service && !scoped_ax && (lookup || id == ROUTINE_REGISTER)) {
         for (int k = 0; k < nlj; k++) {
             if (lj[k].pid > 0 && !lj[k].done &&
-                (!strcmp(lj[k].label, "com.apple.SpringBoard") || !strcmp(lj[k].label, "com.apple.PineBoard"))) {
+                is_system_shell(lj[k].label)) {
                 shell_pid = (unsigned)lj[k].pid;
                 break;
             }
@@ -3269,11 +3382,10 @@ int main(int argc, char **argv)
         }
     }
     if (!ng) { fprintf(stderr, "usage: lshost SERVICE ARG... [-- CLIENT ARG...]...\n"); return 2; }
-    int cout = -1, cerr = -1;
     if (getenv("LSHOST_LOG")) { /* 10.INIX-770: services and lshost write to the log; clients get the original descriptors back */
         int lf = open(getenv("LSHOST_LOG"), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
         if (lf < 0) { fprintf(stderr, "lshost: open %s: %d\n", getenv("LSHOST_LOG"), errno); return 2; }
-        cout = fcntl(1, F_DUPFD_CLOEXEC, 10); cerr = fcntl(2, F_DUPFD_CLOEXEC, 10);
+        g_cout = fcntl(1, F_DUPFD_CLOEXEC, 10); g_cerr = fcntl(2, F_DUPFD_CLOEXEC, 10);
         dup2(lf, 1); dup2(lf, 2); close(lf);
     }
     int after = getenv("LSHOST_AFTER") ? atoi(getenv("LSHOST_AFTER")) : 1, rc = 0;
@@ -3320,9 +3432,9 @@ int main(int argc, char **argv)
             }
             env[ne] = NULL;
             posix_spawn_file_actions_t fa, *fap = NULL;
-            if (cout >= 0 && next >= nsvc) {
+            if (g_cout >= 0 && next >= nsvc) {
                 posix_spawn_file_actions_init(&fa); fap = &fa;
-                posix_spawn_file_actions_adddup2(&fa, cout, 1); posix_spawn_file_actions_adddup2(&fa, cerr, 2);
+                posix_spawn_file_actions_adddup2(&fa, g_cout, 1); posix_spawn_file_actions_adddup2(&fa, g_cerr, 2);
             }
             /* Sample before the child can submit its first frame. */
             struct timespec started;

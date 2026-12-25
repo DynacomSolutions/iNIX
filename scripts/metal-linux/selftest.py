@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """4.INIX-598 self-test: python3 -I scripts/metal-linux/selftest.py
 The parser, data layout and structuriser run everywhere. The corpus translation needs llvm-dis, spirv-as and spirv-val and is skipped without them."""
-import glob, io, json, os, re, shutil, struct, subprocess, sys, tempfile, unittest
+import glob, io, itertools, json, os, re, shutil, struct, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -1216,6 +1216,36 @@ class ComputeDerivatives(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
             air2spv.assemble(text, os.path.join(t, "derivative-nv.spv"))
 
+    @unittest.skipUnless(TOOLS, "needs spirv-as and spirv-val")
+    def test_level_of_detail_queries_validate(self):
+        """mo-4zvmmv: texture.calculate_clamped_lod() is the first component of OpImageQueryLod, calculate_unclamped_lod() the second."""
+        def lod_ir(shape, coord, access="i32 0"):
+            name = f"@air.calculate_{{}}_lod_texture_{shape}"
+            args = "ptr addrspace(1) %tex, ptr addrspace(2) %smp, " + f"{coord} zeroinitializer" + (f", {access}" if access else "")
+            decl = f"(ptr addrspace(1), ptr addrspace(2), {coord}" + (", i32)" if access else ")") + "\n"
+            return _kernel715(
+                f"  %c = call float {name.format('clamped')}({args})\n  %u = call float {name.format('unclamped')}({args})\n"
+                "  %d = fsub float %c, %u\n  store float %d, ptr addrspace(1) %buf, align 4\n",
+                ['!{i32 0, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", '
+                 f'!"air.arg_type_name", !"texture{shape}<float, sample>"}}',
+                 '!{i32 1, !"air.sampler", !"air.location_index", i32 0, i32 1}', BUF715.replace("!{i32 0", "!{i32 2", 1)],
+                "".join(f"declare float {name.format(k)}{decl}" for k in ("clamped", "unclamped")),
+                params="ptr addrspace(1) %tex, ptr addrspace(2) %smp, ptr addrspace(1) %buf")
+
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
+            for shape, coord in (("2d", "<2 x float>"), ("2d_array", "<2 x float>"), ("cube", "<3 x float>"), ("3d", "<3 x float>")):
+                with self.subTest(shape=shape):
+                    text, refl, _ = _tx715(lod_ir(shape, coord))
+                    queries = re.findall(r"(%\w+) = OpImageQueryLod ", text)
+                    self.assertEqual(len(queries), 2)
+                    self.assertRegex(text, rf"OpCompositeExtract %\w+ {queries[0]} 0\n")
+                    self.assertRegex(text, rf"OpCompositeExtract %\w+ {queries[1]} 1\n")
+                    self.assertIn("OpCapability ImageQuery", text)
+                    self.assertEqual(refl.count("compute_derivatives"), 1)   # the level comes from the differences inside a quad
+                    air2spv.assemble(text, os.path.join(t, "lod.spv"))
+        with self.assertRaisesRegex(air2spv.Unsupported, "calculate_clamped_lod_texture_2d"):   # another argument list is refused, not guessed
+            _tx715(lod_ir("2d", "<2 x float>", access=""))
+
     def sample_ir(self, level="false", bias="1.0", min_lod="0.0", dynamic_offset=False):
         args = ['!{i32 0, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", '
                 '!"air.arg_type_name", !"texture2d<float, sample>"}',
@@ -1279,9 +1309,15 @@ class ComputeDerivatives(unittest.TestCase):
     def test_derivative_rejects_invalid_signatures_and_stages(self):
         with self.assertRaisesRegex(air2spv.Unsupported, "invalid signature"):
             _tx715(self.derivative_ir("dfdx.f32", "i32"))
-        src = self.derivative_ir("dfdy.f32", "float")
-        with self.assertRaisesRegex(air2spv.Unsupported, "requires a fragment or compute entry point"):
-            _tx715(src.replace("!air.kernel", "!air.vertex"))
+
+    def test_derivative_in_a_vertex_function_is_zero(self):
+        for intrinsic, ty in (("dfdx.v2f32", "<2 x float>"), ("dfdy.f32", "float"), ("fwidth.v4f16", "<4 x half>")):
+            with self.subTest(intrinsic=intrinsic):
+                text, _, _ = _tx715(self.derivative_ir(intrinsic, ty).replace("!air.kernel", "!air.vertex"))
+                self.assertNotRegex(text, "OpDPd|OpFwidth|DerivativeControl|ComputeDerivative")
+                nulls = re.findall(r"(%\S+) = OpConstantNull ", text)
+                body = text[text.index("OpFunction "):]
+                self.assertTrue([n for n in nulls if re.search(re.escape(n) + r"(?!\w)", body)], text)   # the zero is what the function goes on with
 
     def test_discard_execution_models(self):
         src = _kernel715("  call void @air.discard_fragment()\n", [], params="")
@@ -2061,6 +2097,39 @@ define <{ <4 x float>, <4 x float> }> @f() {
 """
 
 
+FS_OPTIONS = """@a = internal addrspace(2) externally_initialized constant i8 undef, section "air.fc_initializer", align 1
+@b = internal addrspace(2) externally_initialized constant i8 undef, section "air.fc_initializer", align 1
+@on_a = internal addrspace(2) global i8 0, align 1
+@on_b = internal addrspace(2) global i8 0, align 1
+@llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @init, ptr null }]
+declare i8 @air.normalize_function_constant_predicate.i8(i8)
+define internal void @init() section "air.static_init" {
+  %a = load i8, ptr addrspace(2) @a, align 1
+  %na = call i8 @air.normalize_function_constant_predicate.i8(i8 %a)
+  store i8 %na, ptr addrspace(2) @on_a
+  %b = load i8, ptr addrspace(2) @b, align 1
+  %nb = call i8 @air.normalize_function_constant_predicate.i8(i8 %b)
+  store i8 %nb, ptr addrspace(2) @on_b
+  ret void
+}
+define <{ <4 x float>, <2 x i32>, <4 x float> }> @f() {
+  ret <{ <4 x float>, <2 x i32>, <4 x float> }> zeroinitializer
+}
+!air.fragment = !{!0}
+!air.function_constants = !{!7, !8}
+!0 = !{ptr @f, !1, !5}
+!1 = !{!2, !3, !4}
+!2 = !{!"air.function_constant", !6, !"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"float4"}
+!3 = !{!"air.function_constant", !9, !"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"int2"}
+!4 = !{!"air.render_target", i32 1, i32 0, !"air.arg_type_name", !"float4"}
+!5 = !{}
+!6 = !{ptr addrspace(2) @on_a, !"bool", !"a"}
+!7 = !{ptr addrspace(2) @a, !"bool", !"a", i32 3, i1 false}
+!8 = !{ptr addrspace(2) @b, !"bool", !"b", i32 4, i1 false}
+!9 = !{ptr addrspace(2) @on_b, !"bool", !"b"}
+"""
+
+
 FS666_MIXED = """@state = internal addrspace(2) externally_initialized constant <4 x i32> undef, section "air.fc_initializer", align 16
 @attachment = internal addrspace(2) global i32 0, align 4
 @float_on = internal addrspace(2) global i8 0
@@ -2310,6 +2379,27 @@ class Lowering666(unittest.TestCase):
                 with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
                     air2spv.assemble(text, os.path.join(t, "f.spv"))
 
+    @unittest.skipUnless(TOOLS, "needs llvm-dis, spirv-as and spirv-val")
+    def test_outputs_that_share_an_attachment(self):   # mo-4zvmmv: a function that clears attachments of any type
+        source = FS_OPTIONS
+        tx = air2spv.Tx(llparse.parse(source), "f"); text, refl, _ = tx.run()
+        self.assertEqual([r for r in refl if r.startswith("rendertarget")], ["rendertarget 0", "rendertarget 1"])
+        locations = [line.rsplit(" ", 1)[1] for line in text.splitlines() if " Location " in line]
+        self.assertCountEqual(locations, ["1", "8", "9"])   # the two for attachment 0 have locations of their own
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
+            path = os.path.join(t, "f.spv"); air2spv.assemble(text, path)
+            with open(path, "rb") as fh: data = fh.read()
+        lines = [line.split() for line in air2spv.option_words(data, tx.rt_options)]
+        self.assertEqual([line[0] for line in lines], ["rtoption"] * 2)
+        self.assertEqual([line[2:] for line in lines], [["0", "3", "0"], ["0", "4", "0"]])   # attachment, constant, bit
+        words = struct.unpack(f"<{len(data) // 4}I", data)
+        self.assertEqual([words[int(line[1])] for line in lines], [8, 9])
+        for old, new in (('!2 = !{!"air.function_constant", !6, !"air.render_target"', '!2 = !{!"air.render_target"'),   # one of the two is always there
+                         ("store i8 %na, ptr addrspace(2) @on_a", "store i8 1, ptr addrspace(2) @on_a")):                 # not a function constant
+            with self.subTest(new=new), self.assertRaisesRegex(air2spv.Unsupported, "share colour attachment 0"):
+                self.assertEqual(source.count(old), 1)
+                air2spv.Tx(llparse.parse(source.replace(old, new)), "f").run()
+
     def test_rejects_unbounded_colour_index(self):
         bad = FS666.replace("and i32 %shifted, 2", "and i32 %shifted, 8")
         with self.assertRaisesRegex(air2spv.Unsupported, "render target index from a function constant expression"):
@@ -2546,6 +2636,144 @@ def static_visible_helper(stage):
     ).replace("call i32 @custom_fn.MTL_VISIBLE_FN_REF(i32 %x)", "call i32 %fn(i32 %x)")
 
 
+STENCIL_FRAGMENT = """
+define <{ <4 x float>, i32 }> @f() {
+entry:
+  ret <{ <4 x float>, i32 }> <{ <4 x float> zeroinitializer, i32 7 }>
+}
+!air.fragment = !{!0}
+!0 = !{ptr @f, !1, !2}
+!1 = !{!3, !4}
+!2 = !{}
+!3 = !{!"air.render_target", i32 0, i32 0}
+!4 = !{!"air.stencil"}
+"""
+
+
+WIDE_VARYINGS = """target triple = "air64_v28-apple-macosx26.0.0"
+define <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> @v(i16 %a, <2 x i16> %b, <3 x half> %c, i32 %d) {
+  %r0 = insertvalue <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> zeroinitializer, i16 %a, 1
+  %r1 = insertvalue <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> %r0, <2 x i16> %b, 2
+  %r2 = insertvalue <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> %r1, <3 x half> %c, 3
+  %r3 = insertvalue <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> %r2, i32 %d, 4
+  ret <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> %r3
+}
+!air.STAGE = !{!0}
+!0 = !{ptr @v, !1, !2}
+!1 = !{!3, !4, !5, !6, !7}
+!2 = !{!8, !9, !10, !11}
+!3 = !{OUT0, !"air.arg_type_name", !"float4"}
+!4 = !{OUTa, !"air.arg_type_name", !"ushort"}
+!5 = !{OUTb, !"air.arg_type_name", !"ushort2"}
+!6 = !{OUTc, !"air.arg_type_name", !"half3"}
+!7 = !{OUTd, !"air.arg_type_name", !"uint"}
+!8 = !{i32 0, INa, !"air.arg_type_name", !"ushort"}
+!9 = !{i32 1, INb, !"air.arg_type_name", !"ushort2"}
+!10 = !{i32 2, INc, !"air.arg_type_name", !"half3"}
+!11 = !{i32 3, INd, !"air.arg_type_name", !"uint"}
+"""
+
+
+class WideVaryings(unittest.TestCase):   # mo-4zvmmv: Lavapipe's compiler fails on 16-bit integers between the stages too
+    def types(self, stage, wide):
+        """The scalar widths of the stage variables between vertex and fragment, by name, and the conversions."""
+        source = WIDE_VARYINGS.replace("STAGE", stage)
+        for n, name in enumerate("abcd"):
+            source = source.replace("OUT" + name, '!"air.vertex_output", !"user(%s)"' % name if stage == "vertex" else '!"air.render_target", i32 %d, i32 0' % (n + 1))
+            source = source.replace("IN" + name, '!"air.fragment_input", !"user(%s)", !"air.flat"' % name if stage == "fragment" else '!"air.vertex_input", !"air.location_index", i32 %d, i32 1' % n)
+        source = source.replace("OUT0", '!"air.position"' if stage == "vertex" else '!"air.render_target", i32 0, i32 0')
+        with patch.dict(os.environ, {"INIX_AIR_VARY32": "1" if wide else "0"}): text = air2spv.Tx(llparse.parse(source), "v").run()[0]
+        lines = [line.split() for line in text.splitlines()]; define = {line[0]: line[2:] for line in lines if len(line) > 2 and line[1] == "="}
+        def width(ty): return int(define[ty][1]) if define[ty][0] in ("OpTypeInt", "OpTypeFloat") else width(define[ty][1])
+        names = {line[1]: re.search(r"user\((.)\)", line[2])[1] for line in lines if line[0] == "OpName" and "user(" in line[2]}
+        if TOOLS:
+            with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t: air2spv.assemble(text, os.path.join(t, "v.spv"))
+        return {name: width(define[define[v][1]][2]) for v, name in names.items()}, [line[2] for line in lines if len(line) > 2 and line[2] in ("OpFConvert", "OpUConvert", "OpSConvert")]
+
+    def test_only_16_bit_ones_change(self):
+        for stage in ("vertex", "fragment"):
+            with self.subTest(stage=stage):
+                narrow, own = self.types(stage, False); wide, more = self.types(stage, True)   # a fragment stage has conversions of its own, for its colour outputs
+                self.assertEqual(narrow, {"a": 16, "b": 16, "c": 16, "d": 32}); self.assertEqual(wide, dict.fromkeys("abcd", 32))
+                self.assertEqual({op: more.count(op) - own.count(op) for op in more}, {"OpUConvert": 2, "OpFConvert": 1})
+
+
+class SharedModules(unittest.TestCase):   # mo-4zvmmv: CoreImage's libraries keep all functions in one module, which the translator refuses
+    def test_a_refused_module_is_read_once(self):
+        import metal
+        seen = []
+
+        def one(work, **_):
+            name, bitcode, _ = work
+            seen.append(bitcode)
+            if bitcode == b"good": return [f"function {name} kernel {name}.spv", "  local 1 1 1"]
+            return [f"function {name} unsupported -", "  reason " + bitcode.decode()]
+        functions = [{"name": n, "bitcode": c} for n, c in (("a", b"refused"), ("b", b"good"), ("c", b"good"), ("d", b"refused"), ("e", b"other"))]
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as out, patch.object(metal, "parse", return_value={"functions": functions}), \
+                patch.object(air2spv, "translate_one", one), patch.dict(os.environ, {"INIX_AIR_JOBS": "1"}):
+            lines = air2spv.translate_lib(b"", out)
+        self.assertEqual(sorted(seen), [b"good", b"good", b"other", b"refused"])    # each good function has a SPIR-V file of its own
+        self.assertEqual(lines, ["function a unsupported -", "  reason refused", "function b kernel b.spv", "  local 1 1 1", "function c kernel c.spv", "  local 1 1 1",
+                                 "function d unsupported -", "  reason refused", "function e unsupported -", "  reason other"])
+
+
+class StencilOutput(unittest.TestCase):   # mo-4zvmmv: the stencil value of a fragment function (RealityKit's portals)
+    @unittest.skipUnless(TOOLS, "needs spirv-as and spirv-val")
+    def test_execution_mode(self):
+        with patch.object(air2spv, "disasm", return_value=STENCIL_FRAGMENT):
+            text, reflection, *_ = air2spv.translate(b"")
+        self.assertIn("stencil", reflection)
+        self.assertEqual(len(re.findall(r"OpExecutionMode %\w+ StencilRefReplacingEXT", text)), 1)
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as temp:
+            air2spv.assemble(text, os.path.join(temp, "stencil.spv"))   # spirv-val refuses the output without the mode
+        with patch.object(air2spv, "disasm", return_value=STENCIL_FRAGMENT.replace("!1 = !{!3, !4}", "!1 = !{!3}").replace(
+                "define <{ <4 x float>, i32 }>", "define <{ <4 x float> }>").replace(
+                "ret <{ <4 x float>, i32 }> <{ <4 x float> zeroinitializer, i32 7 }>", "ret <{ <4 x float> }> zeroinitializer")):
+            text, *_ = air2spv.translate(b"")
+        self.assertNotIn("StencilRefReplacingEXT", text)
+
+
+# mo-4zvmmv: array<texture2d, 2> [[texture(3)]] and array<sampler, 2> [[sampler(1)]]: each argument is a pointer to its handles
+HANDLE_ARRAYS = """
+define <4 x float> @f(ptr %t, ptr %s) {
+entry:
+  %tp = getelementptr inbounds [2 x ptr addrspace(1)], ptr %t, i64 0, i64 1
+  %tex = load ptr addrspace(1), ptr %tp, align 8
+  %sp = getelementptr inbounds [2 x ptr addrspace(2)], ptr %s, i64 0, i64 1
+  %smp = load ptr addrspace(2), ptr %sp, align 8
+  %r = tail call { <4 x float>, i8 } @air.sample_texture_2d.v4f32(ptr addrspace(1) %tex, ptr addrspace(2) %smp, <2 x float> zeroinitializer, i1 true, <2 x i32> zeroinitializer, i1 false, float 0.0, float 0.0, i32 0)
+  %c = extractvalue { <4 x float>, i8 } %r, 0
+  ret <4 x float> %c
+}
+declare { <4 x float>, i8 } @air.sample_texture_2d.v4f32(ptr addrspace(1), ptr addrspace(2), <2 x float>, i1, <2 x i32>, i1, float, float, i32)
+!air.fragment = !{!0}
+!0 = !{ptr @f, !1, !2}
+!1 = !{!3}
+!2 = !{!4, !5}
+!3 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"float4"}
+!4 = !{i32 0, !"air.texture", !"air.location_index", i32 3, i32 2, !"air.sample", !"air.arg_type_name", !"array<texture2d<float, sample>, 2>", !"air.arg_name", !"layers"}
+!5 = !{i32 1, !"air.sampler", !"air.location_index", i32 1, i32 2, !"air.arg_type_name", !"array<sampler, 2>", !"air.arg_name", !"filters"}
+"""
+
+
+class HandleArrays(unittest.TestCase):
+    @unittest.skipUnless(TOOLS, "needs spirv-as and spirv-val")
+    def test_arrays_of_textures_and_samplers(self):
+        with patch.object(air2spv, "disasm", return_value=HANDLE_ARRAYS):
+            text, reflection, *_ = air2spv.translate(b"")
+        self.assertIn("texture 3 sample array<texture2d<float,sample>,2> layers", reflection)
+        self.assertIn("sampler 1 filters", reflection)
+        constants = {name: int(value) for name, value in re.findall(r"^(%\w+) = OpConstant %\w+ (\d+)$", text, re.M)}
+        sums = re.findall(r"^(%\w+) = OpIAdd %\w+ (%\w+) (%\w+)$", text, re.M)
+        for first in (3 + air2spv.SLOT_TEX, 1 + air2spv.SLOT_SMP):
+            array = [name for name, _, offset in sums if constants.get(offset) == 8 * first]
+            self.assertEqual(len(array), 1)
+            # element 1 is 8 bytes after the address of the table entry, not after the handle that the entry holds
+            self.assertEqual([constants.get(offset) for _, base, offset in sums if base == array[0]], [8])
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as temp:
+            air2spv.assemble(text, os.path.join(temp, "arrays.spv"))
+
+
 @unittest.skipUnless(TOOLS and shutil.which("llvm-as") and shutil.which("llvm-link"), "needs LLVM and SPIR-V tools")
 class VisibleFunctionTables(unittest.TestCase):
     @staticmethod
@@ -2726,14 +2954,28 @@ entry:
         self.assertIn("visible_table 1", reflection)
         self.assertFalse(any(line.startswith("visible_table_fc") for line in reflection))
 
+    def test_table_predicate_through_a_program_scope_constant(self):
+        # mo-4zvmmv: `constant bool flag = is_function_constant_defined(c) ? c : default;` that the predicate reads, as in CoreRE's lit vertex stage
+        stage = "@table_flag = internal addrspace(2) global i8 0\n" + fs666_table_default(1)
+        use = "  %table_on = call i8 @air.normalize_function_constant_predicate.i8(i8 %table_selected)"
+        self.assertEqual(stage.count(use), 1)
+        keep = "  store i8 %table_selected, ptr addrspace(2) @table_flag\n"
+        read = "  %table_kept = load i8, ptr addrspace(2) @table_flag\n"
+        # a load before the store has the initial value, and with two stores the tracer does not know which one counts: the table stays required
+        for order, known in ((keep + read, True), (read + keep, False), (keep + keep + read, False)):
+            with self.subTest(order=order):
+                _, reflection, *_ = self.translate(stage.replace(use, order + use.replace("%table_selected", "%table_kept")), ("times_three",))
+                self.assertIn("visible_table 1", reflection)
+                self.assertEqual([line for line in reflection if line.startswith("visible_table_fc")], ["visible_table_fc_default 1 6 2 32768 1"] if known else [])
+
     def test_boolean_table_predicate_with_function_constant_default(self):
-        for default in ("false", "true"):
-            with self.subTest(default=default):
+        for default, test in itertools.product(("false", "true"), ("trunc i8 %table_byte to i1", "icmp ne i8 %table_byte, 0")):   # mo-4zvmmv: CoreRE compares
+            with self.subTest(default=default, test=test):
                 stage = fs666_table_default(0)
                 stage = stage.replace("constant <4 x i32> undef", "constant i8 undef")
                 stage = stage.replace('@table_enabled, !"uint4"', '@table_enabled, !"bool"')
-                stage = re.sub(r"  %table_words = .*?  %table_defined", """  %table_byte = load i8, ptr addrspace(2) @table_enabled
-  %table_bit = trunc i8 %table_byte to i1
+                stage = re.sub(r"  %table_words = .*?  %table_defined", f"""  %table_byte = load i8, ptr addrspace(2) @table_enabled
+  %table_bit = {test}
   %table_defined""", stage, flags=re.S)
                 stage = stage.replace(
                     "  %table_selected = select i1 %table_defined, i8 %table_bit, i8 0",
@@ -2743,11 +2985,42 @@ entry:
                 _, reflection, *_ = self.translate(stage, ("times_three",))
                 self.assertIn(f"visible_table_fc_default 1 6 0 4294967295 {int(default == 'true')}", reflection)
 
+        # a comparison with another value says nothing the runtime can use, so the table stays required
+        _, reflection, *_ = self.translate(stage.replace("icmp ne i8 %table_byte, 0", "icmp ne i8 %table_byte, 1"), ("times_three",))
+        self.assertIn("visible_table 1", reflection)
+        self.assertFalse(any(line.startswith("visible_table_fc") for line in reflection))
+
     def test_refuse_unlinked_or_incompatible_call(self):
         with self.assertRaisesRegex(air2spv.Unsupported, "requires a linked stage"):
             self.translate(VISIBLE_TABLE_STAGE, ())
         with self.assertRaisesRegex(air2spv.Unsupported, "matches the call signature"):
             self.translate(VISIBLE_TABLE_STAGE, ("wrong_type",))
+
+    def test_unlinked_stage_with_a_table_behind_a_function_constant(self):
+        # RealityKit's vertex functions fetch through a table only when a function constant says so, and link no visible function otherwise
+        for stage in (FS666_MIXED_TABLE, FS666_PACKED_TABLE):
+            with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as temp:
+                lines = air2spv.translate_one(("f", self.bitcode(stage), temp), strict=True)
+                self.assertIn("  visible_table 1", lines)
+                self.assertTrue(any(line.startswith("  visible_table_fc 1 6 ") for line in lines), lines)
+                self.assertTrue(list(Path(temp).glob("*.spv")))
+        # the call itself has no function to reach: the error path only, and no result but zero
+        text, *_ = self.translate(FS666_PACKED_TABLE, ())
+        self.assertIn("OpAtomicOr", text)
+        # a table argument that is always there is still refused
+        always = re.sub(r'(!\{i32 \d+), !"air.function_constant", [^,]+, !"air.visible_function_table"', r'\1, !"air.visible_function_table"', FS666_PACKED_TABLE)
+        self.assertNotEqual(always, FS666_PACKED_TABLE)
+        with self.assertRaisesRegex(air2spv.Unsupported, "requires a linked stage"):
+            self.translate(always, ())
+        # and so is a second table without a function constant beside the first one
+        both = (FS666_PACKED_TABLE.replace("@f(ptr addrspace(1) %table) {", "@f(ptr addrspace(1) %table, ptr addrspace(1) %other) {", 1)
+                .replace("linked:\n", """linked:
+  %other_function = call ptr @air.get_function_pointer_visible_function_table(ptr addrspace(1) %other, i32 0)
+  %other_result = call i32 %other_function(i32 6)
+""", 1).replace("!4 = !{!8}", "!4 = !{!8, !11}")
+                + '!11 = !{i32 1, !"air.visible_function_table", !"air.location_index", i32 2, i32 1, !"air.arg_name", !"other"}\n')
+        with self.assertRaisesRegex(air2spv.Unsupported, "requires a linked stage"):
+            self.translate(both, ())
 
     def test_refuse_invalid_table_slot_or_pointer_escape(self):
         bad_slot = VISIBLE_TABLE_STAGE.replace('"air.location_index", i32 1', '"air.location_index", i32 31')

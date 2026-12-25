@@ -222,6 +222,253 @@ static int check_rgba16f_resolve(IMDevice *d, IMLibrary *l, int samples) {
     return 0;
 }
 
+/* mo-4zvmmv: a stencil8 texture beside a depth32Float one, as RealityKit has them, and face culling. "v" is a triangle over half of the target that is counter-clockwise on the
+ * screen, "v_resolve" covers all of it. */
+typedef struct { IMTexture *t, *res, *z, *zres, *s; int s_load; const IMStencil *front, *back; uint32_t ref[2]; int cull, winding; } StencilPass;
+static int stencil_pass(IMDevice *d, IMRender *r, StencilPass p, unsigned char *out) {
+    const double black[4] = {0, 0, 0, 0};
+    IMCmd *c = im_cmd_create(d);
+    if (p.res) im_cmd_render_set_resolve(c, 0, p.res);
+    if (p.zres) CK(!im_cmd_render_set_depth_resolve(c, p.zres, 0));
+    if (p.s) im_cmd_render_set_stencil(c, p.s, p.s_load, 1, 0x10);
+    int rc = im_cmd_render_begin_depth(c, p.t, 2, p.res ? 3 : 1, black, p.z, 2, 1, 1.0);
+    if (!rc) {
+        im_cmd_set_render(c, r);
+        if (p.z) im_cmd_set_depth_state(c, 7, 1);
+        im_cmd_set_stencil_state(c, p.front, p.back); im_cmd_set_stencil_reference(c, p.ref[0], p.ref[1]); im_cmd_set_cull(c, p.cull, p.winding);
+        rc = im_cmd_draw(c, 3, 0, 3, 1, 0);
+        im_cmd_render_end(c);
+    }
+    if (rc || im_cmd_commit(c)) { snprintf(err, sizeof err, "%s", im_cmd_error(c) ? im_cmd_error(c) : "?"); im_cmd_release(c); return -1; }
+    im_cmd_release(c);
+    return im_texture_get(p.res ? p.res : p.t, 0, 0, 8, 8, out, 32);
+}
+static int check_stencil(IMDevice *d, IMLibrary *l, int samples) {
+    IMFunction *v = im_function_create(l, "v", NULL, 0, err, sizeof err), *w = im_function_create(l, "v_resolve", NULL, 0, err, sizeof err);
+    IMFunction *f = im_function_create(l, "f_resolve", NULL, 0, err, sizeof err); CK(v && w && f);
+    IMRender *half = im_render_create(d, v, f, NULL, NULL, 70, 1, err, sizeof err), *all = im_render_create(d, w, f, NULL, NULL, 70, 1, err, sizeof err);
+    IMRender *nodepth = im_render_create(d, w, f, NULL, NULL, 70, 1, err, sizeof err); CK(half && all && nodepth);
+    CK(!im_render_set_depth_format(half, 252) && !im_render_set_depth_format(all, 252));
+    int type = samples > 1 ? 4 : 2;
+    IMTexture *res = samples > 1 ? im_texture_create(d, 70, 8, 8, 5, err, sizeof err) : NULL, *zres = samples > 1 ? im_texture_create(d, 252, 8, 8, 5, err, sizeof err) : NULL;
+    IMTexture *t = im_texture_create_mip(d, 70, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err), *s = im_texture_create_mip(d, 253, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err);
+    IMTexture *z = im_texture_create_mip(d, 252, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err), *z2 = im_texture_create_mip(d, 252, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err);
+    CK(t && s && z && z2 && (samples == 1 || (res && zres)));
+    const IMStencil write = {7, 0, 0, 2, 0xFF, 0xFF}, low = {7, 0, 0, 2, 0xFF, 0x0F}, equal = {2, 0, 0, 0, 0xFF, 0xFF}, differs = {5, 0, 0, 0, 0xFF, 0xFF}, high = {2, 0, 0, 0, 0xF0, 0xFF}, never = {0};
+    unsigned char tri[256], all_px[256], got[256], none[256] = {0};
+    StencilPass p = {t, res, z, zres, s, 2, &write, &write, {0x5A, 0x5A}, 0, 0};
+    CK(!stencil_pass(d, half, p, tri));                                   /* clears the stencil to 0x10 and writes 0x5A in the triangle */
+    CK(!stencil_pass(d, all, (StencilPass){.t = t, .res = res, .z = z}, all_px));
+    int drawn = 0;
+    for (int i = 0; i < 64; i++) drawn += tri[i * 4 + 2] != 0;
+    CK(drawn > 20 && drawn < 45);
+    if (zres) {
+        float depth[64];
+        CK(!im_texture_get(zres, 0, 0, 8, 8, depth, 32));
+        int near = 0;
+        for (int i = 0; i < 64; i++) { CK(depth[i] == 0.0f || depth[i] == 1.0f); near += depth[i] == 0.0f; }
+        CK(near > 20 && near < 45);
+    }
+    p = (StencilPass){t, res, z2, zres, s, 1, &equal, &equal, {0x5A, 0x5A}, 0, 0};
+    CK(!stencil_pass(d, all, p, got)); CK(!memcmp(got, tri, 256));        /* another depth texture: the stencil came from its own texture */
+    p.z = p.zres = NULL; p.front = p.back = &differs;
+    CK(!stencil_pass(d, nodepth, p, got));                                /* no depth texture; the rest of the target */
+    for (int i = 0; i < 256; i++) { int sum = got[i] + tri[i]; CK(sum >= all_px[i] - 1 && sum <= all_px[i] + 1); }
+    unsigned char rest[256]; memcpy(rest, got, 256);
+    p.front = p.back = &high; p.ref[0] = p.ref[1] = 0x1F;
+    CK(!stencil_pass(d, nodepth, p, got)); CK(!memcmp(got, rest, 256));   /* read mask: 0x10 equals 0x1F in the high four bits */
+    p.front = p.back = &low; p.ref[0] = p.ref[1] = 0xFF;
+    CK(!stencil_pass(d, nodepth, p, got)); CK(!memcmp(got, all_px, 256)); /* write mask: now 0x5F and 0x1F */
+    p.front = p.back = &equal; p.ref[0] = p.ref[1] = 0x5F;
+    CK(!stencil_pass(d, nodepth, p, got)); CK(!memcmp(got, tri, 256));
+    for (int ccw = 0; ccw < 2; ccw++) {                                   /* the triangle's front is its counter-clockwise side only with that winding */
+        p = (StencilPass){t, res, z, NULL, s, 2, &write, &never, {1, 2}, 0, ccw};
+        CK(!stencil_pass(d, half, p, got)); CK(!memcmp(got, ccw ? tri : none, 256));
+        p.front = p.back = &write;
+        CK(!stencil_pass(d, half, p, got));
+        StencilPass q = {t, res, NULL, NULL, s, 1, &equal, &equal, {ccw ? 1 : 2, ccw ? 1 : 2}, 0, 0};
+        CK(!stencil_pass(d, nodepth, q, got)); CK(!memcmp(got, tri, 256)); /* each face has its reference value */
+        for (int cull = 1; cull < 3; cull++) {
+            CK(!stencil_pass(d, half, (StencilPass){.t = t, .res = res, .z = z, .cull = cull, .winding = ccw}, got));
+            CK(!memcmp(got, (cull == 1) == (ccw == 1) ? none : tri, 256));
+        }
+    }
+    IMTexture *z16 = im_texture_create_mip(d, 250, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err); CK(z16);
+    p = (StencilPass){.t = t, .res = res, .z = z16, .s = s, .s_load = 1};
+    CK(stencil_pass(d, all, p, got) == -1); CK(strstr(err, "stencil attachment"));   /* two images of two formats: refused, not drawn without the stencil */
+    p.z = z; p.s = t;
+    CK(stencil_pass(d, all, p, got) == -1); CK(strstr(err, "stencil attachment in pixel format 70"));
+    err[0] = 0;
+    for (int fmt = 250; fmt <= 253; fmt += fmt == 250 ? 2 : 1) {   /* no shader writes a depth or stencil texture; a texture that asks for it is one to draw to all the same */
+        IMTexture *q = im_texture_create_mip(d, fmt, type, 8, 8, 1, 1, 1, samples, 7, err, sizeof err); CK(q); im_texture_release(q);
+    }
+    im_texture_release(z16); im_texture_release(z2); im_texture_release(z); im_texture_release(s); im_texture_release(t);
+    if (res) im_texture_release(res);
+    if (zres) im_texture_release(zres);
+    im_render_release(nodepth); im_render_release(all); im_render_release(half); im_function_release(f); im_function_release(w); im_function_release(v);
+    printf("%d sample%s: a stencil8 texture keeps its values for passes with another depth texture and with none; masks, faces and culling as Metal's\n", samples, samples > 1 ? "s" : "");
+    return 0;
+}
+
+/* mo-4zvmmv: "options" has a red float4, a uint4 and a green float2 output for attachment 0 and a blue float4 output for attachment 1, each under a bool function constant */
+static int options_pass(IMDevice *d, IMFunction *v, IMFunction *f, int format, unsigned char *zero, unsigned char *one) {
+    IMRender *r = im_render_create(d, v, f, NULL, NULL, format, 1, err, sizeof err);
+    if (!r) return -1;
+    IMTexture *t = im_texture_create(d, format, 8, 8, 5, err, sizeof err), *u = im_texture_create(d, 70, 8, 8, 5, err, sizeof err); CK(t && u);
+    const double clear[4] = {1, 1, 1, 1}, grey[4] = {0.2, 0.2, 0.2, 0.2};
+    IMCmd *c = im_cmd_create(d);
+    im_cmd_render_set_color(c, 1, u, 2, 1, grey);
+    CK(!im_cmd_render_begin(c, t, 2, 1, clear));
+    im_cmd_set_render(c, r);
+    int rc = im_cmd_draw(c, 3, 0, 3, 1, 0);
+    if (rc) snprintf(err, sizeof err, "%s", im_cmd_error(c));
+    CK(!rc);
+    im_cmd_render_end(c);
+    CK(!im_cmd_commit(c));
+    CK(!im_texture_get(t, 0, 0, 8, 8, zero, 32)); CK(!im_texture_get(u, 0, 0, 8, 8, one, 32));
+    im_cmd_release(c); im_texture_release(u); im_texture_release(t); im_render_release(r);
+    return 0;
+}
+static int all_texels(const unsigned char *p, const unsigned char *want) { for (int i = 0; i < 64; i++) if (memcmp(p + i * 4, want, 4)) return 0; return 1; }
+static int check_options(IMDevice *d, IMLibrary *l) {
+    static const struct { uint32_t on; int format; unsigned char zero[4]; } want[] = {
+        {1, 70, {255, 0, 0, 255}},        /* the float4 output */
+        {2 | 8, 73, {10, 20, 30, 40}},    /* the uint4 output */
+        {8, 70, {255, 255, 255, 255}},    /* none: the clear colour stays */
+        {0, 70, {255, 255, 255, 255}},
+    };
+    static const unsigned char blue[4] = {0, 0, 255, 255};
+    IMFunction *v = im_function_create(l, "v_resolve", NULL, 0, err, sizeof err); CK(v);
+    unsigned char zero[256], one[256];
+    for (size_t i = 0; i <= sizeof want / sizeof *want; i++) {
+        int both = i == sizeof want / sizeof *want; uint32_t on = both ? 1 | 4 : want[i].on;
+        IMConstant k[4]; for (uint32_t j = 0; j < 4; j++) k[j] = (IMConstant){.index = j, .bits = on >> j & 1};
+        IMFunction *f = im_function_create(l, "options", k, 4, err, sizeof err); CK(f);
+        int rc = options_pass(d, v, f, both ? 70 : want[i].format, zero, one);
+        im_function_release(f);
+        if (both) { CK(rc == -1 && strstr(err, "two outputs for colour attachment 0")); err[0] = 0; break; }
+        CK(!rc); CK(all_texels(zero, want[i].zero)); CK(!(on & 8) || all_texels(one, blue));
+    }
+    im_function_release(v);
+    puts("function constants choose the output of a colour attachment and its type; an attachment without one keeps its contents");
+    return 0;
+}
+
+/* mo-4zvmmv: 16-bit integers from the vertex to the fragment stage, and a vertex stage that has them in a pipeline without a fragment stage, which writes the depth only.
+ * Lavapipe's compiler ended the process there (air2spv.py: vary32). */
+static int check_short_varyings(IMDevice *d, IMLibrary *l) {
+    static const unsigned char want[2][4] = {{255, 255, 255, 255}, {0xA5, 0xC3, 0x80, 0xFE}};
+    const double clear[4] = {1, 1, 1, 1};
+    IMFunction *v = im_function_create(l, "v_short", NULL, 0, err, sizeof err), *f = im_function_create(l, "f_short", NULL, 0, err, sizeof err); CK(v && f);
+    IMTexture *t = im_texture_create(d, 70, 8, 8, 5, err, sizeof err), *z = im_texture_create(d, 252, 8, 8, 5, err, sizeof err); CK(t && z);
+    for (int colour = 0; colour < 2; colour++) {
+        IMRender *r = im_render_create(d, v, colour ? f : NULL, NULL, NULL, 70, 1, err, sizeof err); CK(r);
+        CK(!im_render_set_depth_format(r, 252));
+        IMCmd *c = im_cmd_create(d);
+        CK(!im_cmd_render_begin_depth(c, t, 2, 1, clear, z, 2, 1, 1.0));
+        im_cmd_set_render(c, r); im_cmd_set_depth_state(c, 7, 1);
+        int rc = im_cmd_draw(c, 3, 0, 3, 1, 0);
+        if (rc) snprintf(err, sizeof err, "%s", im_cmd_error(c));
+        CK(!rc);
+        im_cmd_render_end(c);
+        CK(!im_cmd_commit(c));
+        im_cmd_release(c); im_render_release(r);
+        float depth[64]; CK(!im_texture_get(z, 0, 0, 8, 8, depth, 32));
+        for (int i = 0; i < 64; i++) CK(depth[i] == 0.0f);
+        unsigned char got[256]; CK(!im_texture_get(t, 0, 0, 8, 8, got, 32)); CK(all_texels(got, want[colour]));
+    }
+    im_texture_release(z); im_texture_release(t); im_function_release(f); im_function_release(v);
+    puts("ushort vertex outputs reach the fragment stage with all their bits, and draw without one");
+    return 0;
+}
+
+/* mo-4zvmmv: visibility results. "v" covers half of the target at depth 0, "v_resolve" all of it. */
+static int check_visibility(IMDevice *d, IMLibrary *l, int samples) {
+    const double black[4] = {0, 0, 0, 0};
+    IMFunction *v = im_function_create(l, "v", NULL, 0, err, sizeof err), *w = im_function_create(l, "v_resolve", NULL, 0, err, sizeof err);
+    IMFunction *f = im_function_create(l, "f_resolve", NULL, 0, err, sizeof err); CK(v && w && f);
+    IMRender *half = im_render_create(d, v, f, NULL, NULL, 70, 1, err, sizeof err), *all = im_render_create(d, w, NULL, NULL, NULL, 70, 1, err, sizeof err); CK(half && all);
+    CK(!im_render_set_depth_format(half, 252) && !im_render_set_depth_format(all, 252));
+    int type = samples > 1 ? 4 : 2;
+    IMTexture *t = im_texture_create_mip(d, 70, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err), *z = im_texture_create_mip(d, 252, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err); CK(t && z);
+    enum { SLOTS = 80 };   /* more than one pool of the runtime */
+    uint64_t start[SLOTS + 1]; for (int i = 0; i <= SLOTS; i++) start[i] = 7;
+    IMBuffer *b = im_buffer_create(d, sizeof start, start), *copy = im_buffer_create(d, sizeof start, NULL); CK(b && copy);
+    uint64_t *got = im_buffer_contents(b), *seen = im_buffer_contents(copy), tri = 0;
+    for (int pass = 0; pass < 2; pass++) {
+        IMCmd *c = im_cmd_create(d);
+        im_cmd_render_set_visibility(c, b);
+        CK(!im_cmd_render_begin_depth(c, t, 2, 1, black, z, 2, 1, 1.0));
+        im_cmd_set_render(c, half); im_cmd_set_depth_state(c, 1, 1);             /* less: the first triangle is in front of the clear depth */
+        im_cmd_set_visibility(c, 2, 0); CK(!im_cmd_draw(c, 3, 0, 3, 1, 0));
+        im_cmd_set_visibility(c, 2, 8); CK(!im_cmd_draw(c, 3, 0, 3, 1, 0));      /* the same triangle again is not less */
+        im_cmd_set_render(c, all);
+        im_cmd_set_visibility(c, 1, 16); CK(!im_cmd_draw(c, 3, 0, 3, 1, 0));     /* a pipeline without a fragment stage, visible beside the triangle */
+        im_cmd_set_visibility(c, 1, 24); CK(!im_cmd_draw(c, 3, 0, 3, 1, 0));     /* now hidden everywhere */
+        im_cmd_set_depth_state(c, 7, 0);                                         /* always */
+        im_cmd_set_visibility(c, 0, 0); CK(!im_cmd_draw(c, 3, 0, 3, 1, 0));      /* not counted */
+        for (int i = 4; i < SLOTS; i++) { im_cmd_set_visibility(c, i & 1 ? 1 : 2, (uint64_t)i * 8); if (i % 3) CK(!im_cmd_draw(c, 3, 0, 3, i % 3, 0)); }
+        im_cmd_render_end(c);
+        CK(!im_cmd_copy_buffer(c, b, 0, copy, 0, sizeof start));                 /* work after the pass reads the results */
+        CK(!im_cmd_commit(c)); im_cmd_release(c);
+        tri = got[0];
+        CK(tri > (uint64_t)20 * samples && tri < (uint64_t)45 * samples); CK(got[1] == 0 && got[2] == 1 && got[3] == 0);
+        for (int i = 4; i < SLOTS; i++) CK(got[i] == (uint64_t)(i & 1 ? i % 3 != 0 : 64 * samples * (i % 3)));
+        CK(got[SLOTS] == 7);                                                     /* an offset that no draw used keeps its value */
+        CK(!memcmp(got, seen, sizeof start));
+    }
+    for (int bad = 0; bad < 3; bad++) {                                          /* no buffer, an offset past its end, an offset between two results */
+        IMCmd *c = im_cmd_create(d);
+        im_cmd_render_set_visibility(c, bad ? b : NULL);
+        CK(!im_cmd_render_begin_depth(c, t, 2, 1, black, z, 2, 1, 1.0));
+        im_cmd_set_visibility(c, 1, bad == 1 ? sizeof start : bad == 2 ? 4 : 0);
+        CK(im_cmd_error(c) && strstr(im_cmd_error(c), "visibility result"));
+        im_cmd_render_end(c); CK(im_cmd_commit(c) == -1); im_cmd_release(c);
+    }
+    im_buffer_release(copy); im_buffer_release(b); im_texture_release(z); im_texture_release(t); im_render_release(all); im_render_release(half);
+    im_function_release(f); im_function_release(w); im_function_release(v);
+    printf("%d sample%s: visibility results count the samples that pass the depth test (%llu for the triangle)\n", samples, samples > 1 ? "s" : "", (unsigned long long)tri);
+    return 0;
+}
+
+/* mo-4zvmmv: a fragment function that reads its attachment (programmable blending) in level 1 of slice 1, where every other level and slice has another value */
+static int check_attachment_read(IMDevice *d, IMLibrary *l) {
+    IMFunction *w = im_function_create(l, "v_resolve", NULL, 0, err, sizeof err); CK(w);
+    IMTexture *t = im_texture_create_mip(d, 70, 3, 16, 16, 1, 2, 2, 1, 5, err, sizeof err); CK(t);
+    unsigned char other[16 * 16 * 4], got[8 * 8 * 4];
+    memset(other, 200, sizeof other);
+    uint32_t last[2];
+    for (int k = 0; k < 2; k++) {   /* a function that reads attachment 0, then one that reads attachment 1 */
+        IMFunction *f = im_function_create(l, k ? "f_read1" : "f_read0", NULL, 0, err, sizeof err); CK(f);
+        IMRender *r = im_render_create(d, w, f, NULL, NULL, 70, 1, err, sizeof err); CK(r);
+        for (int slice = 0; slice < 2; slice++) for (int level = 0; level < 2; level++) CK(!im_texture_replace_level(t, level, slice, 0, 0, 0, 16 >> level, 16 >> level, 1, other, 64 >> level, 0));
+        for (int round = 0; round < 2; round++) {
+            IMTexture *probe[4];   /* two views and their copies: the first round's copies are released with their views, so the next four textures get the same places */
+            for (int i = 0; i < 4; i++) { probe[i] = im_texture_create(d, 70, 1, 1, 1, err, sizeof err); CK(probe[i]); }
+            if (round) CK(im_texture_index(probe[3]) == last[k]); else last[k] = im_texture_index(probe[3]);
+            for (int i = 0; i < 4; i++) im_texture_release(probe[i]);
+            IMTexture *to = im_texture_view(t, 70, 2, 1, 1, 1, 1, err, sizeof err), *second = im_texture_view(t, 70, 2, 1, 1, 0, 1, err, sizeof err); CK(to && second);
+            const double clear[2][4] = {{0.4, 0.8, 0, 1}, {0.2, 0.6, 1, 0.4}};
+            IMCmd *c = im_cmd_create(d);
+            if (k) im_cmd_render_set_color(c, 1, second, 2, 1, clear[1]);
+            CK(!im_cmd_render_begin(c, to, 2, 1, clear[0]));
+            im_cmd_set_render(c, r);
+            for (int i = 0; i < 2 - k; i++) if (im_cmd_draw(c, 3, 0, 3, 1, 0)) { snprintf(err, sizeof err, "%s", im_cmd_error(c)); CK(!"draw"); }
+            im_cmd_render_end(c); CK(!im_cmd_commit(c)); im_cmd_release(c);
+            /* two draws from 102 204 0 255: 51 102 64 128, then 26 51 96 64. One from 51 153 255 102: 89 77 128 51 */
+            const int want[2][4] = {{26, 51, 96, 64}, {89, 77, 128, 51}};
+            CK(!im_texture_get_level(t, 1, 1, 0, 0, 0, 8, 8, 1, got, 32, 0));
+            for (int i = 0; i < 8 * 8 * 4; i++) if (abs(got[i] - want[k][i & 3]) > 1) { printf("attachment %d: %d %d %d %d at %d\n", k, got[i & ~3], got[(i & ~3) + 1], got[(i & ~3) + 2], got[(i & ~3) + 3], i / 4); return 1; }
+            CK(!im_texture_get_level(t, 0, 1, 0, 0, 0, 16, 16, 1, other, 64, 0));
+            for (size_t i = 0; i < sizeof other; i++) CK(other[i] == 200);
+            im_texture_release(second); im_texture_release(to);
+        }
+        im_render_release(r); im_function_release(f);
+    }
+    im_texture_release(t); im_function_release(w);
+    puts("attachment reads in a view of level 1 and slice 1");
+    return 0;
+}
 int main(int argc, char **argv) {
     CK(argc == 2 || (argc == 3 && !strcmp(argv[2], "--resolve-only")));
     IMDevice *d = im_device_create(err, sizeof err); CK(d);
@@ -232,6 +479,13 @@ int main(int argc, char **argv) {
     CK(!check_rgba16f_resolve(d, l, 4));
     CK(!check_rgba16f_resolve(d, l, 8));
     if (argc == 3) return 0;
+    CK(!check_stencil(d, l, 1));
+    CK(!check_stencil(d, l, 4));
+    CK(!check_options(d, l));
+    CK(!check_short_varyings(d, l));
+    CK(!check_visibility(d, l, 1));
+    CK(!check_visibility(d, l, 4));
+    CK(!check_attachment_read(d, l));
     IMFunction *v = im_function_create(l, "v", NULL, 0, err, sizeof err), *f = im_function_create(l, "f", NULL, 0, err, sizeof err), *k = im_function_create(l, "k", NULL, 0, err, sizeof err); CK(v && f && k);
     CK(!check_mrt(d, v, l));
     IMRender *r = im_render_create(d, v, f, NULL, NULL, 70, 1, err, sizeof err);

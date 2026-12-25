@@ -9,6 +9,11 @@
                                            current ones (WWDR G3, Apple Root CA) are built in
       [--signing-time ISO-DATE]            the time in the signatures and of the files the export writes (default: now). With it, one archive gives one IPA, byte for byte
       [--rcodesign BIN] [--timestamp-url URL|none] [--xcode 26.0|27.0] [--now ISO-DATE] [-allowProvisioningUpdates]
+      [--watch-stub EXE] [--ios-sdk DIR]   mo-4zvmmv: the container executable of a watch-only archive (or $INIX_WATCH_STUB, $INIX_SDK_IPHONEOS with clang)
+      [--watch-icon PNG]                   mo-4zvmmv: a 1024 px icon for that container when the watch app's Assets.car gives none (or $INIX_WATCH_ICON)
+
+mo-4zvmmv: an archive that holds only a standalone watch app is exported for the App Store methods inside the iPhone container that App Store Connect
+accepts (distribute/watch_container.py). The watch app is signed first, then the container.
 
 The single-dash flags are xcodebuild's own, so a build script can call this in place of xcodebuild. Exit 0 and `** EXPORT SUCCEEDED **`, or exit 70 and
 `error: exportArchive <reason>` then `** EXPORT FAILED **`, as Xcode does (rc 70 is EX_SOFTWARE, what xcodebuild returned in every Mac run).
@@ -387,11 +392,41 @@ def summary_of(item, app, ident, team, team_name, signed):
     return out
 
 
-def export(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir=None, ts="none", apple_root=None, xcode="27.0", when=None):
+def watch_only_archive(archive, opts, work, watch_stub, ios_sdk, log, watch_icon=None):
+    """mo-4zvmmv: the archive itself, or for an App Store method and an archive of one standalone watch app an archive of its iPhone container below work."""
+    if METHOD_ALIAS.get(opts.get("method"), opts.get("method")) not in STORE: return archive
+    try:
+        props = plistlib.loads(safe_extract.read_file(archive, "Info.plist")).get("ApplicationProperties") or {}
+        path = os.path.join("Products", props["ApplicationPath"]); app = os.path.join(archive, path)
+    except (safe_extract.Unsafe, OSError, KeyError, TypeError, ValueError): return archive  # resolve() says what is wrong
+    if not path.endswith(".app") or not os.path.isdir(app) or not safe_extract.inside(archive, path): return archive  # resolve() refuses it
+    links_stay(app)  # as in resolve(): before a file of the app is read
+    sys.path.append(os.path.join(HERE, "..", "distribute"))
+    import watch_container as W
+    if not W.is_standalone_watch_app(app): return archive
+    if not (opts.get("teamID") or props.get("Team")): raise no_team()  # the team comes first, as for every archive
+    try:
+        r = W.build(archive, os.path.join(work, "container", os.path.basename(app)), stub=watch_stub, ios_sdk=ios_sdk, icon=watch_icon)
+        out = W.write_archive(r["app"], os.path.join(work, "Container.xcarchive"), archive)
+    except (ValueError, OSError, subprocess.TimeoutExpired) as e: raise Refusal(f"Watch-only archive: {e}")  # W.Refused is a ValueError
+    log.append(f"watch-only archive: exported inside the iPhone container {r['container_id']} with Watch/ app {r['watch_id']}")
+    if not r["sdk_build"]: log.append("watch-only archive: DTSDKBuild and DTPlatformBuild are left out of the container (--ios-sdk of the stub's SDK gives them)")
+    return out
+
+
+def export(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir=None, ts="none", apple_root=None, xcode="27.0", when=None, watch_stub=None, ios_sdk=None, watch_icon=None):
     """Returns (the .ipa path, the name of the archive); raises Refusal."""
     when = (when or now).astimezone(datetime.timezone.utc).replace(microsecond=0, tzinfo=None); stamp = int(when.replace(tzinfo=datetime.timezone.utc).timestamp())
     log = [f"iNIX exportArchive (9.INIX-681) {when:%Y-%m-%d %H:%M:%S} +0000", f"archive {archive}",
            "profile signatures verified against the given Apple root" if apple_root else "profile signatures NOT verified (no --apple-root)"]
+    work = tempfile.mkdtemp(prefix="inix-681-w-")  # mo-4zvmmv: holds the container of a watch-only archive
+    try:
+        archive = watch_only_archive(archive, opts, work, watch_stub, ios_sdk, log, watch_icon)
+        return export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir, ts, apple_root, xcode, when, stamp, log)
+    finally: shutil.rmtree(work, ignore_errors=True)
+
+
+def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir, ts, apple_root, xcode, when, stamp, log):
     top, app, method, team, ident, plan, bid_of = resolve(archive, opts, ids, profs, now, log, xcode)
     if not ident.info["not_before"] <= when.replace(tzinfo=datetime.timezone.utc) <= ident.info["not_after"]: raise Refusal(f'The signing time {when:%Y-%m-%d} is outside the validity of "{ident.cn}"')
     chain = chain_of(ident.info["der"], certificates(ident.chain, wwdr_dir, apple_root) + list(C.APPLE_CA)); whole = bool(chain) and C.names(chain[-1])[0] == C.names(chain[-1])[1]
@@ -475,6 +510,8 @@ def main(argv=None):
     a.add_argument("--identity", action="append", default=[]); a.add_argument("--profiles"); a.add_argument("--apple-root"); a.add_argument("--wwdr")
     a.add_argument("--rcodesign", default=os.environ.get("INIX_RCODESIGN")); a.add_argument("--timestamp-url", default="none")
     a.add_argument("--xcode", default="27.0", choices=("26.0", "27.0")); a.add_argument("--now"); a.add_argument("--signing-time")
+    a.add_argument("--watch-stub", default=os.environ.get("INIX_WATCH_STUB")); a.add_argument("--ios-sdk", default=os.environ.get("INIX_SDK_IPHONEOS"))
+    a.add_argument("--watch-icon", default=os.environ.get("INIX_WATCH_ICON"))
     a = a.parse_args(argv)
     def date(s): d = datetime.datetime.fromisoformat(s.replace("Z", "+00:00")); return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
     when = date(a.signing_time) if a.signing_time else None; now = date(a.now) if a.now else when or datetime.datetime.now(datetime.timezone.utc)
@@ -482,7 +519,7 @@ def main(argv=None):
         opts = plistlib.load(open(a.exportOptionsPlist, "rb"))
         if a.allowProvisioningUpdates: opts["_allowProvisioningUpdates"] = True
         _, name = export(os.path.abspath(a.archivePath.rstrip("/")), a.exportPath, opts, load_identities(a.identity), load_profiles(a.profiles, a.apple_root),
-                         a.rcodesign, now, a.wwdr, a.timestamp_url, a.apple_root, a.xcode, when)
+                         a.rcodesign, now, a.wwdr, a.timestamp_url, a.apple_root, a.xcode, when, a.watch_stub, a.ios_sdk, a.watch_icon)
     except Refusal as r:
         for x in r.all():
             print(f"error: exportArchive {x.line}")

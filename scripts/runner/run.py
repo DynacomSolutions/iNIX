@@ -943,7 +943,7 @@ def select_groups(cells, changed, every=False, delta=None, wdelta=None, tdelta=N
 # starts only when its part of the plan is not empty. `gate` (the ci-gate job) holds the same plan, so a leg that was not selected may be skipped and a selected one may not.
 # Paths the `go build, vet and test` step of shard 1 reads: the Go code, the Go tests' fixtures (their "../x" and "examples/x" literals) and the runner.
 GO_INPUTS = re.compile(r"^(.*\.go$|go\.(mod|sum)$|inix\.json$|(cmd|internal|schemas|evidence)/|examples/(ios-ipados-lab|xcodeproj-fixtures|xcodeproj-multi|asset-oracle|shared-core|visionos-lab|tvos-lab|watch-companion|ios-extensions|macos-lab)/|"
-                       r"docs/research/(evidence/|artifacts/inix-(051|182|408)-)|scripts/(runner|coverage|asc-upload|bundle|ios-lab|launch-static|sdk|signing|xcodeproj-ingest)/|\.github/workflows/ci\.yml$)")
+                       r"docs/research/(evidence/|artifacts/inix-(051|182|408)-)|scripts/(runner|coverage|asc-upload|bundle|ios-lab|launch-static|sdk|signing|xcodeproj-ingest)/|scripts/darwinuser/simdevice\.sh$|\.github/workflows/ci\.yml$)")
 # The swift-build and SwiftPM line check of shard 1 (swb_rules_check.py, swb_specs.py) reads the ingest rules.
 SWB_INPUTS = re.compile(r"^(scripts/xcodeproj-ingest/|\.github/workflows/ci\.yml$)")
 # `run.py shards --check` (shard 1) reads the manifest, the weights, the runner and the workflow.

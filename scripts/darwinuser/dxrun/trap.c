@@ -75,13 +75,13 @@ static void sys_call(struct l_ucontext *uc, u64 pc);
 static u64 cur_sp_trap(void) { u64 sp; __asm__ volatile("mov %0, sp" : "=r"(sp)); return sp; }
 
 /* 10.INIX-831: calls XNU does not restart under SA_RESTART (they return EINTR, and their callers retry when they want): kevent*, select,
- * pselect, poll, __semwait_signal (nanosleep, usleep), sigsuspend, the psynch and ulock waits, workq_kernreturn */
+ * pselect, poll, __semwait_signal (nanosleep, usleep), sigsuspend, sem_wait, the psynch and ulock waits, workq_kernreturn */
 static int restartable(int nr)
 {
     switch (nr) {
     case 93: case 407: case 394: case 395: case 230: case 417: case 334: case 423: case 111: case 410:
     case 363: case 369: case 374: case 375: case 301: case 305: case 306: case 307: case 308: case 309: case 310:
-    case 515: case 544: case 368:
+    case 515: case 544: case 368: case 271: case 420:
         return 0;
     }
     return 1;

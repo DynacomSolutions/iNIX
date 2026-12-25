@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 W="$(mkdir -p "$1" && cd "$1" && pwd)"; R=scripts/metal-linux/runtime; A=docs/research/artifacts
-"${CC:-cc}" -std=c11 -O2 -fPIC -shared -w -DINIX_AIR2SPV="\"$PWD/scripts/metal-linux/air2spv.py\"" -o "$W/libinixmtl.so" $R/inixmtl.c -lvulkan
+"${CC:-cc}" -std=c11 -O2 -fPIC -shared -w -DINIX_AIR2SPV="\"$PWD/scripts/metal-linux/air2spv.py\"" -o "$W/libinixmtl.so" $R/inixmtl.c -lvulkan -lz -lm
 "${CC:-cc}" -std=c11 -O2 -Wall -I $R -o "$W/bench644" scripts/metal-linux/bench644.c -L "$W" -linixmtl -lm -Wl,-rpath,"$W"
 mkdir -p "$W/out"
 export INIX_MTL_TMPDIR="$W" INIX_MTL_COOPMAT=1 INIX_MTL_FENCE_TIMEOUT_MS="${INIX_MTL_FENCE_TIMEOUT_MS:-10000}" MESA_SHADER_CACHE_DISABLE=true

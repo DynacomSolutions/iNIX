@@ -7,9 +7,12 @@
 #        simrt-inputs.sh protect      (no platform: all three; main's CI) tag each KEY artefact 0.0.0-KEY, which the registry's retention policy keeps (as setup.sh protect does for the other inputs)
 #        simrt-inputs.sh env          (no platform: all three; prints the exports of VMRTSIM_ROOTS for the pulled roots)
 #        simrt-inputs.sh pins         (no network: the pin table, one line per platform; scripts/ci/selftest_simrt_inputs.py reads it)
+#        INIX_SIMRT_PLATFORM=... simrt-inputs.sh files      (no network: the Apple files that build puts beside the runtime, as the list of scripts/darwinuser/sysvol.py many)
 #   build  ROOT/root from the Xcode 27.1 Cirrus image: RuntimeRoot/ is the 27.0 simulator runtime of the Data volume (the asset's Restore dmg, streamed to disk
 #          by scripts/darwinuser/sysvol_stream.py, its size and SHA-256 checked against the pins below, unpacked by scripts/darwinuser/fetchsim.sh with a pinned
 #          7-Zip). The shared cache file is left as Apple ships it (FETCHSIM_NO_PATCH=1, 10.INIX-674): no byte rewrite of an Apple file.
+#          Developer/ is the same platform's test frameworks (scripts/darwinuser/root/sim-developer.txt), and Platform/ is CoreSimulator's folder of the
+#          platform, whose SimulatorHID.framework brings a UI test's touches to the app. Both are for the UI test lanes.
 #   push   ROOT/root as two layers: cache.tar.zst (RuntimeRoot/System/Library/Caches/com.apple.dyld) and runtime.tar.zst (the rest)
 #   pull   the root into a per-node cache, INIX_SIMRT_CACHE (default /var/cache/ci-pkg/inix-simrt, the org pool's hostPath, else ROOT/cache), as simroot-inputs.sh pull does:
 #          layers streamed through zstd into tar, digests checked on the way, one unpack per node and key (flock). Prints the root's path.
@@ -34,8 +37,8 @@ pins() { # PLATFORM: prints ASSET DMG SIZE SHA SIMBUILD
 case "${1:-}" in
 pins) for p in tvos watchos xros; do echo "$p $(pins $p)"; done; exit 0 ;;
 env | protect) ;;
-key | exists | build | push | pull) pins "$P" >/dev/null || exit 2; set -- "$1" $(pins "$P") ;;
-*) sed -n 2,18p "$0"; exit 2 ;;
+key | exists | build | push | pull | files) pins "$P" >/dev/null || exit 2; set -- "$1" $(pins "$P") ;;
+*) sed -n '2,/^#   env /p' "$0"; exit 2 ;;
 esac
 CMD=$1
 if [ "$CMD" != env ] && [ "$CMD" != protect ]; then ASSET=$2 DMG=$3 SIZE=$4 SHA=$5 SIMBUILD=$6; fi
@@ -57,8 +60,14 @@ key() {
   { hash_recipe_files "$SELF" "$HERE/common.sh"
     cat "$HERE/pip-fsapfs.txt" "$HERE/numpy-requirements.txt" "$DU/fetchsim.sh" "$DU/sysvol.py" "$DU/sysvol_stream.py" \
       "$SDK/dyldcache.py" "$SDK/lazy_sdks.py" "$SDK/apfs_extract.py" "$SDK/tart_reassemble.py" "$SDK/xcode_images.py"
-    [ "$P" != tvos ] || cat "$DU/root/sim-developer.txt"
+    cat "$DU/root/sim-developer.txt"
     echo "$P $ASSET $DMG $SIZE $SHA $SIMVER $SIMBUILD $DXROOT_PIN"; } | sha256sum | cut -c1-32
+}
+# 14.787 (tvOS), mo-4zvmmv (watchOS, visionOS): what build puts beside the runtime
+files() {
+  case $P in tvos) x=AppleTVSimulator c=appletvos ;; watchos) x=WatchSimulator c=watchos ;; xros) x=XRSimulator c=xros ;; esac
+  sed -e "s#\$ROOT#$R#g" -e "s#/Applications/Xcode_27\.app/#/Applications/$APP/#g" -e "s#/iPhoneSimulator\.platform/#/$x.platform/#g" "$DU/root/sim-developer.txt"
+  printf 'tree\t%s\t%s\t.dSYM\n' "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/Platforms/$c/Library/Frameworks" "$R/Platform/Library/Frameworks"
 }
 # the tag a consumer reads: 0.0.0-KEY (kept by retention once main's run protects it) before KEY
 tag() { for t in "0.0.0-$(key)" "$(key)"; do oras manifest fetch --plain-http "$REG/ci/$NAME:$t" >/dev/null 2>&1 && { echo "$t"; return 0; }; done; return 1; }
@@ -71,6 +80,7 @@ need_pin() {
 
 case "$CMD" in
 key) key ;;
+files) files ;;
 exists) tag >/dev/null ;;
 protect)
   for p in ${INIX_SIMRT_PLATFORM:-tvos watchos xros}; do
@@ -126,17 +136,14 @@ build)
     mkdir -p "$R"; mv "$rt" "$R/RuntimeRoot"; rm -rf "$ROOT/work/sim"
     : > "$ROOT/.runtime-done"
   fi
-  if [ "$P" = tvos ]; then
-    # 14.787: AppleTVSimulator platform test frameworks of Xcode 27.1 (XCTest, XCUIAutomation, XCTRunner.app, Swift modules)
-    rm -rf "$R/Developer"
-    sed -e "s#\$ROOT#$R#g" -e "s#/Applications/Xcode_27\.app/#/Applications/$APP/#g" -e "s#/iPhoneSimulator\.platform/#/AppleTVSimulator.platform/#g" "$DU/root/sim-developer.txt" | SYSVOL_NAME=Data timeout 21600 python3 -I "$DU/sysvol.py" many
-    for f in Library/Frameworks/XCTest.framework Library/Frameworks/XCUIAutomation.framework Library/Xcode/Agents/xctest Library/Xcode/Agents/XCTRunner.app; do
-      [ -e "$R/Developer/$f" ] || { echo "simrt: $f missing in $R/Developer" >&2; exit 1; }
-    done
-  fi
+  rm -rf "$R/Developer" "$R/Platform"
+  files | SYSVOL_NAME=Data timeout 21600 python3 -I "$DU/sysvol.py" many
+  for f in Developer/Library/Frameworks/XCTest.framework Developer/Library/Frameworks/XCUIAutomation.framework Developer/Library/Xcode/Agents/xctest \
+    Developer/Library/Xcode/Agents/XCTRunner.app Platform/Library/Frameworks/SimulatorHID.framework; do
+    [ -e "$R/$f" ] || { echo "simrt: $R/$f is missing" >&2; exit 1; }
+  done
   printf 'key %s\npin %s\nplatform %s\nruntime %s (%s)\nasset %s\n' "$(key)" "$DXROOT_PIN" "$P" "$SIMVER" "$SIMBUILD" "$ASSET" > "$R/.inix-simrt"
-  du -sh "$R" "$R/$CACHE"
-  [ ! -d "$R/Developer" ] || du -sh "$R/Developer"
+  du -sh "$R" "$R/$CACHE" "$R/Developer" "$R/Platform"
   rm -rf "$ROOT/dl" "$ROOT/deps-src" "$ROOT/work" "$ROOT/source-cache" ;;
 push)
   need_pin

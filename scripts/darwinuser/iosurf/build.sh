@@ -15,6 +15,8 @@ fi
 out=$1
 t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
-python3 -I "$here/gen.py" "$sdk/System/Library/Frameworks/IOSurface.framework/IOSurface.tbd" "$here/iosurf.m" "$t/fwd.S"
-"$INIX_CLANG" --target="$target" -isysroot "$sdk" -fuse-ld=lld -dynamiclib -fobjc-arc -O2 \
+# mo-4zvmmv: the watchOS SDK has no IOSurface or IOKit framework (fixtures/simfw.sh makes them; nothing is made for the other platforms)
+mkdir "$t/F"; tbd=$(sh "$here/../fixtures/simfw.sh" "$sdk" "$target" "$t/F" IOSurface IOKit | head -1)
+python3 -I "$here/gen.py" "$tbd" "$here/iosurf.m" "$t/fwd.S"
+"$INIX_CLANG" --target="$target" -isysroot "$sdk" -F "$t/F" -D__WATCHOS_PROHIBITED= -D__WATCHOS_UNAVAILABLE= -fuse-ld=lld -dynamiclib -fobjc-arc -O2 \
   -framework Foundation -framework IOSurface -install_name @rpath/libinix_iosurface.dylib -o "$out" "$t/fwd.S" "$here/iosurf.m"

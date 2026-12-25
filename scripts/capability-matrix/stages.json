@@ -438,7 +438,7 @@
     "limits": "simctl install does not push the Watch/ app; no device; on Linux under dxrun (10.INIX-674) install, container, listapps and uninstall equal the Mac step by step"
    },
    "run": {
-    "state": "partial",
+    "state": "demonstrated",
     "cites": [
      "docs/research/inix-178-results.json",
      "docs/research/evidence/inix-258-evidence.json#stages.runtime",
@@ -452,11 +452,12 @@
      "docs/research/artifacts/inix-690/linux-watchos.txt",
      "docs/research/inix-675-watch-pairing.md",
      "docs/research/artifacts/inix-675/linux-pair675.txt",
-     "run:42090078409"
+     "run:42090078409",
+     "docs/research/mo-4zvmmv-watch-vision-devices.md",
+     "docs/research/artifacts/mo-4zvmmv/linux-watchos.txt"
     ],
     "basis": "simulator",
-    "limits": "sendMessage and updateApplicationContext 6 of 6; transferUserInfo and transferFile 0 of 6 (simulator limit, also for the Xcode-built pair); on Linux under dxrun (10.INIX-674, 690) a command-line program runs through simctl spawn and launch with the Mac's exit codes, and the SwiftUI WatchLab launch gets past its thread-local reads but is refused: WatchKit finds no LaunchServices record of the app (no simulator lsd on Linux); on Linux (10.INIX-675) simctl pair, unpair, pair_activate, boot of a pair and the pair states equal the Mac (61 EQ), WatchConnectivity traffic is refused with the watch app launch (10.INIX-694)",
-    "owner": "7.INIX-436"
+    "limits": "On Linux under dxrun (mo-4zvmmv) the watch's own shell opens a SwiftUI app, the app stays alive and its picture is captured (examples/sim-probe, scripts/darwinuser/watchvision_linux.sh); sendMessage and updateApplicationContext 6 of 6 on the Mac; transferUserInfo and transferFile 0 of 6 (simulator limit, also for the Xcode-built pair); on Linux under dxrun (10.INIX-674, 690) a command-line program runs through simctl spawn and launch with the Mac's exit codes; on Linux (10.INIX-675) simctl pair, unpair, pair_activate, boot of a pair and the pair states equal the Mac (61 EQ), WatchConnectivity traffic between two devices on Linux is not shown (10.INIX-694); no physical device"
    },
    "test": {
     "state": "demonstrated",
@@ -466,19 +467,23 @@
      "run:40679656205",
      "docs/research/inix-674-watch-vision-runtime.md",
      "docs/research/artifacts/inix-674/linux-watchos.txt",
-     "run:41918693372"
+     "run:41918693372",
+     "docs/research/mo-4zvmmv-watch-vision-devices.md",
+     "docs/research/artifacts/mo-4zvmmv/linux-watchos.txt"
     ],
     "basis": "simulator",
-    "limits": "Simulator only; on Linux under dxrun (10.INIX-674) Control, UnitTests and SwiftTests through Agents/xctest equal the Mac line for line; XCUITest is not run"
+    "limits": "Simulator only; on Linux under dxrun (10.INIX-674) Control, UnitTests and SwiftTests through Agents/xctest equal the Mac line for line; XCUITest runs on Linux too (mo-4zvmmv): launch by bundle identifier, read a label, press a button (2 tests, scripts/darwinuser/watchvision_linux.sh)"
    },
    "distribute": {
     "state": "partial",
     "cites": [
      "docs/research/inix-286-results.json",
-     "docs/research/inix-344-xcode-export.md"
+     "docs/research/inix-344-xcode-export.md",
+     "docs/research/mo-4zvmmv-watch-container.md",
+     "docs/research/inix-592-asc-validate.md"
     ],
-    "limits": "Standalone watchOS-only IPA has no validation path (negative result, 8.INIX-424)",
-    "no_owner": "negative result 8.INIX-424"
+    "limits": "A standalone watch app is exported inside the iPhone container that App Store Connect accepted in an earlier test build of ours (VALID, 10.INIX-592), and an offline check applies 24 rules (mo-4zvmmv). No artefact of this tool has been uploaded yet: an upload needs the owner's approval. A bare standalone watchOS IPA is refused by Apple (8.INIX-424)",
+    "no_owner": "owner-approved upload"
    }
   },
   "visionOS": {
@@ -548,17 +553,18 @@
     "limits": "No device; on Linux under dxrun (10.INIX-674) install, container, listapps and uninstall equal the Mac step by step"
    },
    "run": {
-    "state": "unsupported",
+    "state": "demonstrated",
     "cites": [
      "docs/research/inix-435-vm-simulator-limits.md",
      "run:40248517446",
      "docs/research/inix-674-watch-vision-runtime.md",
      "docs/research/artifacts/inix-674/linux-xros.txt",
-     "run:41918693372"
+     "run:41918693372",
+     "docs/research/mo-4zvmmv-watch-vision-devices.md",
+     "docs/research/artifacts/mo-4zvmmv/linux-visionos.txt"
     ],
     "basis": "simulator",
-    "limits": "SurfBoard crashes for every app, including Preferences (audio server in the VM); command-line cells run; on Linux under dxrun (10.INIX-674) VisionLab starts and is still running at terminate, with no Mac oracle to compare",
-    "owner": "10.INIX-485"
+    "limits": "On Linux under dxrun (mo-4zvmmv) SurfBoard opens a SwiftUI app, the app stays alive and its window is in the captured picture (examples/sim-probe, scripts/darwinuser/watchvision_linux.sh; RealityKit draws on Lavapipe). On the Mac VM SurfBoard crashes for every app, including Preferences (audio server in the VM, 10.INIX-485), so there is no Mac picture to compare; command-line cells run there; no physical device"
    },
    "test": {
     "state": "demonstrated",
@@ -570,9 +576,11 @@
      "docs/research/inix-695-vision-unit-tests.md",
      "docs/research/artifacts/inix-695/linux-xros.txt",
      "docs/research/artifacts/inix-695/mac-oracle695.txt",
-     "run:42062326186"
+     "run:42062326186",
+     "docs/research/mo-4zvmmv-watch-vision-devices.md",
+     "docs/research/artifacts/mo-4zvmmv/linux-visionos.txt"
     ],
-    "limits": "Logic tests on the visionOS 27.0 simulator: on Linux under dxrun (10.INIX-695) the Control.xctest negative control (UIDevice visionOS 27.0, 3 tests, 1 failure), the Linux-built UnitTests (3 tests, 0 failures) and SwiftTests (2 tests in 1 suite passed) of examples/xctest-oracle/bundles-xr.tar.gz run through the XRSimulator Agents/xctest and equal the Mac (run 42062326186) line for line, dates and durations masked; XCUITest not shown: it needs a UI app launch, which fails on the Mac VM (SurfBoard, 10.INIX-485); no device",
+    "limits": "Logic tests on the visionOS 27.0 simulator: on Linux under dxrun (10.INIX-695) the Control.xctest negative control (UIDevice visionOS 27.0, 3 tests, 1 failure), the Linux-built UnitTests (3 tests, 0 failures) and SwiftTests (2 tests in 1 suite passed) of examples/xctest-oracle/bundles-xr.tar.gz run through the XRSimulator Agents/xctest and equal the Mac (run 42062326186) line for line, dates and durations masked; XCUITest runs on Linux (mo-4zvmmv): launch by bundle identifier, read a label, press a button (2 tests, scripts/darwinuser/watchvision_linux.sh), with no Mac run to compare (SurfBoard fails on the Mac VM, 10.INIX-485); no physical device",
     "basis": "simulator"
    },
    "distribute": {

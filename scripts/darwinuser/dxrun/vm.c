@@ -171,38 +171,37 @@ static u64 first_gap(u64 a, u64 size, u64 align)
     return a;
 }
 
+/* map in the lowest cached gap >= min_addr with room; -17 when no cached gap is left to try; valock held. Mappings that other code places (qemu, the kernel for a received
+ * message) fall into freed ranges too, so a cached gap can be in use again. Such an entry is stale and goes as a whole: the loop ends after VA_FREE_MAX rounds (mo-4zvmmv) */
+static long map_cached(u64 min_addr, u64 size, u64 align, int prot, int lflags, int fd, u64 off)
+{
+    u64 cand = 0;
+    for (int i; (i = va_free_find(min_addr, size, align, &cand)) >= 0; ) {
+        long r = try_at(cand, size, prot, lflags, fd, off);
+        if (r != -17) return r;
+        va_free[i] = va_free[--va_nfree];
+    }
+    return -17;
+}
+
 /* map size bytes (a multiple of 16 KiB) at the first free address >= hint aligned to align; returns the address or -errno */
 long dx_va_map(u64 hint, u64 size, u64 align, int prot, int lflags, int fd, u64 off)
 {
     if (align < 0x4000) align = 0x4000;
     dx_lock(&valock);
-    u64 min_addr = (hint && hint >= VA_LOW) ? hint : VA_LOW;
-    u64 cand = 0;
-    for (int ftry = 0; ftry < 4 && va_free_find(min_addr, size, align, &cand) >= 0; ftry++) {
-        long fr = try_at(cand, size, prot, lflags, fd, off);
-        if (fr >= 0 || fr < -4095) {
-            va_free_consume((u64)fr, (u64)fr + size);
-            dx_unlock(&valock);
-            return fr;
-        }
-        if (fr != -17) {
-            dx_unlock(&valock);
-            return fr;
-        }
-        va_free_consume(cand, cand + size);
+    long r = map_cached((hint && hint >= VA_LOW) ? hint : VA_LOW, size, align, prot, lflags, fd, off);
+    if (r != -17) {
+        if (r >= 0 || r < -4095) va_free_consume((u64)r, (u64)r + size);
+        dx_unlock(&valock);
+        return r;
     }
     u64 start = hint ? hint : cursor;
     if (start < VA_LOW) start = cursor;
     u64 a = (start + align - 1) & ~(align - 1);
-    long r = -12;
+    r = -12;
     for (int tries = 0; tries < 16 && a + size >= a && a + size <= VA_HIGH; tries++) {
         r = try_at(a, size, prot, lflags, fd, off);
         if (r >= 0 || r < -4095 || r != -17) break;
-        if (va_free_find(a, size, align, &cand) >= 0) {
-            a = cand;
-            va_free_consume(cand, cand + size);
-            continue;
-        }
         /* 12.INIX-693: under qemu-user the first look at /proc/self/maps is skipped and the next aligned range past this one is tried.
          * qemu 11.0.3 builds that file itself and failed inside it in trustdFileHelper ("QEMU internal SIGSEGV {code=MAPERR, addr=0x20}",
          * straight after an occupied first try for the 35 MB ICU data map). Later tries read the file as before. */
@@ -225,6 +224,7 @@ void dx_va_mapped(u64 a, u64 size)
     dx_lock(&valock);
     va_free_consume(a, a + size);
     dx_unlock(&valock);
+    dx_share_unmapped(a, size); /* mo-4zvmmv: what was mapped here before is gone */
 }
 
 /* a range was unmapped: let the cursor come back down when it was the last allocation, else cache the gap */
@@ -237,9 +237,9 @@ void dx_va_unmapped(u64 a, u64 size)
     dx_dyld_altname_unmapped(a, size);
 }
 
-/* the /proc/self/maps line of the mapping that holds a, from its first space on (" rwxp offset dev inode path"), in line[sz]; 0 when no
- * mapping holds a */
-static int maps_line(u64 a, char *line, int sz)
+/* the /proc/self/maps line of the mapping that holds a, from its first space on (" rwxp offset dev inode path"), in line[sz], and the
+ * mapping's end in *end (end may be NULL); 0 when no mapping holds a */
+static int maps_line(u64 a, char *line, int sz, u64 *end)
 {
     int fd = (int)lsys4(L_openat, L_AT_FDCWD, maps_path(), L_O_CLOEXEC, 0), found = 0;
     if (fd < 0) return -1;
@@ -254,7 +254,7 @@ static int maps_line(u64 a, char *line, int sz)
             for (; *p && *p != '-'; p++) lo = lo * 16 + (u64)(*p <= '9' ? *p - '0' : *p - 'a' + 10);
             if (*p) p++;
             for (; *p && *p != ' '; p++) hi = hi * 16 + (u64)(*p <= '9' ? *p - '0' : *p - 'a' + 10);
-            if (a >= lo && a < hi && *p) { dx_strlcpy(line, p, (u64)sz); found = 1; break; }
+            if (a >= lo && a < hi && *p) { dx_strlcpy(line, p, (u64)sz); if (end) *end = hi; found = 1; break; }
             l = e + 1;
         }
         have -= l - b; memmove(b, l, (size_t)have);
@@ -264,12 +264,22 @@ static int maps_line(u64 a, char *line, int sz)
     return found;
 }
 
+/* mo-4zvmmv: the mapping that holds a: its end, its protection, and whether it is MAP_SHARED. 0 when nothing is mapped at a. Without a maps file: ordinary memory */
+int dx_va_region(u64 a, u64 *end, int *prot, int *shared)
+{
+    char p[256];
+    int r = maps_line(a, p, sizeof p, end);
+    if (r < 0) { *end = ~0ul; *prot = PROT_READ | PROT_WRITE; *shared = 0; return 1; }
+    if (!r) return 0;
+    *prot = (p[1] == 'r' ? PROT_READ : 0) | (p[2] == 'w' ? PROT_WRITE : 0) | (p[3] == 'x' ? PROT_EXEC : 0); *shared = p[4] == 's';
+    return 1;
+}
+
 /* the protection of the mapping that holds a, from /proc/self/maps; PROT_READ | PROT_WRITE when it is not found */
 int dx_va_prot(u64 a)
 {
-    char p[256];
-    if (maps_line(a, p, sizeof p) <= 0) return PROT_READ | PROT_WRITE;
-    return (p[1] == 'r' ? PROT_READ : 0) | (p[2] == 'w' ? PROT_WRITE : 0) | (p[3] == 'x' ? PROT_EXEC : 0);
+    u64 end; int prot, shared;
+    return dx_va_region(a, &end, &prot, &shared) ? prot : PROT_READ | PROT_WRITE;
 }
 
 /* 14.INIX-841: 1 when the mapping that holds a maps a file (an inode in /proc/self/maps), 0 for anonymous memory and for no mapping,
@@ -277,7 +287,7 @@ int dx_va_prot(u64 a)
 int dx_va_file(u64 a)
 {
     char p[256];
-    int r = maps_line(a, p, sizeof p);
+    int r = maps_line(a, p, sizeof p, NULL);
     if (r <= 0) return r;
     const char *q = p;
     for (int f = 0; f < 3; f++) { while (*q == ' ') q++; while (*q && *q != ' ') q++; } /* perms, offset, dev; then the inode */

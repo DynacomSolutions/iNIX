@@ -11,5 +11,5 @@ if [ "${INIX_MTLHOST_OWNERSHIP_TEST:-0}" = 1 ]; then
     set -- "$rt/../bridge717_ownership.c" -Wl,--wrap=im_stitch_stage,--wrap=im_link_visible_stage,--wrap=im_cmd_set_visible_table,--wrap=vkCreateDevice,--wrap=free
 fi
 ${CC:-cc} -std=c11 -O2 -g -Wall -Wno-missing-field-initializers -I"$rt" -DINIX_AIR2SPV="\"$root/scripts/metal-linux/air2spv.py\"" -DINIX_MATH_TABLE="\"$rt/applef32.bin.z\"" \
-    -o "$out" "$here/mtlhost.c" "$@" -lvulkan -lz
+    -o "$out" "$here/mtlhost.c" "$@" -lvulkan -lz -lm
 echo "$out"

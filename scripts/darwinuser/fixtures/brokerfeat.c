@@ -1,19 +1,26 @@
 /* 10.INIX-659: broker completeness under dxrun and machbroker. Build for arm64-apple-macos with the macOS SDK.
  *   brokerfeat          parent: notification requests in one process, then a spawned child and a fork child
- *   brokerfeat spawnee  posix_spawn child: special and registered ports, no-senders, send-once, port-deleted, move ordering
+ *   brokerfeat spawnee  posix_spawn child: special and registered ports, no-senders, send-once, port-deleted, move ordering, fileports
+ * Run it with DXRUN_TASKTOKENS=1 (fileports need it).
  * The expected behaviour is XNU's (osfmk/ipc/mach_port.c mach_port_request_notification, ipc_right.c, ipc_port.c ipc_port_destroy,
- * ipc_notify.c, kern/ipc_tt.c ipc_task_init and task_get/set_special_port, bsd/kern/kern_exec.c exec_handle_port_actions); see
+ * ipc_notify.c, kern/ipc_tt.c ipc_task_init and task_get/set_special_port, bsd/kern/kern_exec.c exec_handle_port_actions,
+ * bsd/kern/kern_descrip.c sys_fileport_makefd and fileport_releasefg); see
  * docs/research/inix-659-broker-completeness.md. Prints "brokerfeat: ok" and exits 0 when everything holds. */
+#include <errno.h>
+#include <fcntl.h>
 #include <mach/mach.h>
 #include <mach/notify.h>
+#include <poll.h>
 #include <spawn.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/socket.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
 extern char **environ;
+extern int fileport_makeport(int fd, mach_port_t *port), fileport_makefd(mach_port_t port); /* xnu bsd/sys/fileport.h */
 #define CHECK(c, ...) do { if (!(c)) { fprintf(stderr, "brokerfeat %s: FAIL ", who); fprintf(stderr, __VA_ARGS__); fputc('\n', stderr); exit(1); } } while (0)
 static const char *who = "parent";
 #define ME mach_task_self()
@@ -134,6 +141,22 @@ static void local(void)
     CHECK(mach_port_type(ME, x, &t) == KERN_SUCCESS && (t & MACH_PORT_TYPE_DEAD_NAME), "x type 0x%x", t);
     mach_port_urefs_t r = 0;
     CHECK(mach_port_get_refs(ME, x, MACH_PORT_RIGHT_DEAD_NAME, &r) == KERN_SUCCESS && r == 2, "dead name urefs %u", r);
+    /* mo-4zvmmv: two ports watch each other, then the program gives back its send rights. The rights of the two requests are the kernel's: the calls
+     * drop the send rights, no MACH_NOTIFY_SEND_ONCE comes, and no send-once right shows under either name (ipc_right_dealloc, ipc_right_info) */
+    mach_port_t m = newport(1), n = newport(1);
+    CHECK(request(m, MACH_NOTIFY_DEAD_NAME, 1, n, MACH_MSG_TYPE_MAKE_SEND_ONCE, &prev) == KERN_SUCCESS && !prev, "m watched on n");
+    CHECK(request(n, MACH_NOTIFY_DEAD_NAME, 1, m, MACH_MSG_TYPE_MAKE_SEND_ONCE, &prev) == KERN_SUCCESS && !prev, "n watched on m");
+    CHECK(mach_port_type(ME, m, &t) == KERN_SUCCESS && (t & 0x1f0000) == MACH_PORT_TYPE_SEND_RECEIVE, "watched type 0x%x", t);
+    CHECK(mach_port_deallocate(ME, m) == KERN_SUCCESS && mach_port_deallocate(ME, n) == KERN_SUCCESS, "give back the send rights");
+    nothing_on(m); nothing_on(n);
+    CHECK(mach_port_type(ME, m, &t) == KERN_SUCCESS && (t & 0x1f0000) == MACH_PORT_TYPE_RECEIVE, "type 0x%x after the send right went", t);
+    /* a cancelled request hands its right back, and dropping that right is what sends MACH_NOTIFY_SEND_ONCE */
+    CHECK(request(m, MACH_NOTIFY_DEAD_NAME, 0, MACH_PORT_NULL, MACH_MSG_TYPE_MAKE_SEND_ONCE, &prev) == KERN_SUCCESS && prev, "cancel");
+    CHECK(mach_port_deallocate(ME, prev) == KERN_SUCCESS, "deallocate the cancelled request's right");
+    recv_on(n, &b, MACH_NOTIFY_SEND_ONCE);
+    nothing_on(m);
+    printf("brokerfeat parent: a pending request keeps its send-once right when the program gives back the port's send right\n");
+
     /* send-possible with sync on a dead name is immediate: a dead-name notification and one more reference */
     CHECK(request(x, MACH_NOTIFY_SEND_POSSIBLE, 1, q, MACH_MSG_TYPE_MAKE_SEND_ONCE, &prev) == KERN_SUCCESS && !prev, "send-possible");
     recv_on(q, &b, MACH_NOTIFY_DEAD_NAME);
@@ -168,7 +191,20 @@ static int spawnee(void)
     mach_port_t m = b.p.p[0].name;
     CHECK(b.p.p[0].disposition == MACH_MSG_TYPE_MOVE_RECEIVE, "300 right");
     recv_on(m, &b, 301); recv_on(m, &b, 302); recv_on(m, &b, 303);
-    printf("brokerfeat spawnee: special and registered ports inherited; port-deleted; 301 302 303 in order on the moved right\n");
+    /* mo-4zvmmv: a socket and a file of the parent. The open file itself comes over: a socket works, and the offset is the parent's */
+    recv_on(c, &b, 350);
+    mach_port_t fs = b.p.p[0].name, ff = b.p.p[1].name;
+    int sk = fileport_makefd(fs), fd = fileport_makefd(ff);
+    CHECK(sk >= 0 && fd >= 0, "fileport_makefd: socket %d, file %d, errno %d", sk, fd, errno);
+    CHECK(fcntl(sk, F_GETFD) == FD_CLOEXEC && fcntl(fd, F_GETFD) == FD_CLOEXEC, "a descriptor of a fileport without close-on-exec");
+    char d[8] = { 0 };
+    CHECK(read(fd, d, 2) == 2 && !memcmp(d, "cd", 2), "read '%s' at the shared offset", d);
+    CHECK(read(sk, d, 4) == 4 && !memcmp(d, "ping", 4), "read '%s' from the parent's socket", d);
+    CHECK(write(sk, "pong", 4) == 4, "write to the parent's socket");
+    close(sk); close(fd);
+    CHECK(mach_port_deallocate(ME, fs) == KERN_SUCCESS && mach_port_deallocate(ME, ff) == KERN_SUCCESS, "drop the fileports");
+    recv_on(c, &b, 360); /* the parent saw the end of the stream while this process lives */
+    printf("brokerfeat spawnee: special and registered ports inherited; port-deleted; 301 302 303 in order on the moved right; fileports\n");
     send_simple(boot, MACH_MSG_TYPE_COPY_SEND, 0, 0, 400, "done");
     return 0;
 }
@@ -213,6 +249,23 @@ int main(int argc, char **argv)
     send_simple(m, MACH_MSG_TYPE_COPY_SEND, 0, 0, 302, "two");
     send_ports(c, 300, m, MACH_MSG_TYPE_MOVE_RECEIVE, MACH_PORT_NULL, 0);
     send_simple(m, MACH_MSG_TYPE_COPY_SEND, 0, 0, 303, "three");
+
+    int sv[2]; char tn[1024], d[8] = { 0 }; mach_port_t fs, ff;
+    snprintf(tn, sizeof tn, "%s/brokerfeat.XXXXXX", getenv("TMPDIR") ? getenv("TMPDIR") : "/tmp");
+    int tf = mkstemp(tn);
+    CHECK(tf >= 0 && !unlink(tn) && write(tf, "abcdef", 6) == 6 && lseek(tf, 2, SEEK_SET) == 2, "temporary file %s: errno %d", tn, errno);
+    CHECK(!socketpair(AF_UNIX, SOCK_STREAM, 0, sv) && write(sv[0], "ping", 4) == 4, "socketpair");
+    CHECK(!fileport_makeport(sv[1], &fs) && !fileport_makeport(tf, &ff), "fileport_makeport: errno %d", errno);
+    close(sv[1]);
+    send_ports(c, 350, fs, MACH_MSG_TYPE_MOVE_SEND, ff, MACH_MSG_TYPE_COPY_SEND);
+    CHECK(mach_port_deallocate(ME, ff) == KERN_SUCCESS, "drop the file's port");
+    CHECK(read(sv[0], d, 4) == 4 && !memcmp(d, "pong", 4), "read '%s' from the spawnee", d);
+    CHECK(read(tf, d, 2) == 2 && !memcmp(d, "ef", 2), "read '%s' behind the spawnee's two bytes", d);
+    struct pollfd pf = { sv[0], POLLIN, 0 };
+    CHECK(poll(&pf, 1, 20000) == 1 && read(sv[0], d, 1) == 0, "no end of the stream after the last right to its other end went");
+    close(sv[0]); close(tf);
+    send_simple(c, MACH_MSG_TYPE_COPY_SEND, 0, 0, 360, "end seen");
+    printf("brokerfeat parent: the spawnee used a socket and a file of this process through fileports; the socket closed with the last right\n");
     recv_on(boot, &b, 400);
     reap(pid);
     recv_on(q, &b, MACH_NOTIFY_DEAD_NAME);

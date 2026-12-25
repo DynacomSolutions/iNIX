@@ -93,6 +93,11 @@ struct dx_port {
     /* 10.INIX-659: notification requests, each the name of a send-once right this space holds for it (mach_port_request_notification).
      * dnreq is the entry's one request slot (dead-name, or send-possible when spreq); nsreq and pdreq belong to the receive right. */
     u32 nsreq, dnreq, pdreq; int spreq;
+    /* mo-4zvmmv: how many of sorefs belong to pending notification requests. xnu keeps such a right in the kernel, never in the space, so no call of
+     * the program drops, moves or sees it. Without the count, two ports that watch each other for MACH_NOTIFY_DEAD_NAME (the ring buffer pairs of the
+     * visionOS runtime's wakeboardd) lost their requests when the program gave back a send right with mach_port_deallocate: the request's right went
+     * first, and each port got a false MACH_NOTIFY_SEND_ONCE. */
+    u32 kso;
     u32 grants; /* remote entry: send rights the broker counts for this process (released when srefs reaches 0) */
     u64 timer_deadline; int timer_armed;
     void (*kq_hook)(u32 name);
@@ -151,13 +156,14 @@ static void ksrv_start(void);
 static int xtask_remote(u32 name);
 static int xtask_call(u32 task, u32 id, const u32 *args, u32 words, u32 *out, u32 outwords);
 static int xtask_share(u64 addr, u64 size, u32 *out);
+static int remap_own(u64 src, u64 size, u64 *addrp, u64 mask, int fl, u32 *protp);
 static int mementry_memfd(struct dx_port *p, u32 name, u64 base, int copy);
 static int xtask_map_shared(u32 src_task, u64 *addrp, u64 size, u64 mask, int fl, u64 src, int copy, u32 *protp);
 static int xtask_map_entry(u32 entry, u64 *addrp, u64 size, u64 mask, int fl, u64 off, int copy, u32 *protp, u32 want);
 #define DXK_PID 0x44580001u   /* dxrun's own requests between the dxruns of two tasks (10.INIX-708): the pid behind a task port */
 #define DXK_SHARE 0x44580002u /* make a range of this task shared (a memfd) and name it for another process */
 #define DXK_ENTRY 0x44580003u /* the same for the memory a memory entry of this task names */
-#define DXK_FILE 0x44580004u  /* 10.INIX-731: the pid and descriptor behind a fileport of this task, and its open flags */
+#define DXK_FILE 0x44580004u  /* 10.INIX-731: put the open file behind a fileport of this task into the caller's socket */
 #define DXK_SEMA 0x44580005u  /* 10.INIX-951: the tid and memfd behind a semaphore of this task, shared via futex */
 #define DXK_EVLINK 0x44580006u /* 14.INIX-789: the tid, memfd and side (0/1) behind a mach_eventlink port of this task */
 
@@ -405,6 +411,9 @@ static void leave_set(struct dx_port *m, u32 member, u32 set)
     for (int i = 0; i < m->npsets; i++) if (m->psets[i] == set) { m->psets[i] = m->psets[--m->npsets]; break; }
 }
 
+/* the send-once rights the program itself holds under this name (mo-4zvmmv) */
+static u32 own_so(struct dx_port *p) { return p->sorefs > p->kso ? p->sorefs - p->kso : 0; }
+
 /* ---- notifications (10.INIX-659) ----
  * Messages as osfmk/ipc/ipc_notify.c sends them, in the receiver's form: MACH_MSGH_BITS(0, MOVE_SEND_ONCE), the request's send-once right as
  * the destination, mach_msg_id MACH_NOTIFY_*; dead-name, port-deleted and send-possible carry NDR + the name, no-senders NDR + mscount. */
@@ -461,13 +470,16 @@ static void release_send(u32 name, struct dx_port *p)
     send_dropped(name, p);
 }
 
+/* mo-4zvmmv: the last send right of a fileport went here (ipc held). One that other tasks can name keeps its file until their rights go too, as a memory entry its pages */
+static void fileport_dropped(u32 name, struct dx_port *p) { if (p->gid) defer_ns(name, 1); else destroy_port(name); }
+
 /* a send-once right destroyed unused: its port gets MACH_NOTIFY_SEND_ONCE (from the broker when the port is in another process) */
 static void sendonce_dropped(u32 name, struct dx_port *p)
 {
-    if (!p->sorefs) return;
+    if (!own_so(p)) return;
     if (p->remote && p->kind == P_NORMAL) { p->sorefs--; defer_rel(p, 0, 1); }
     else if (p->kind == P_DEAD) p->sorefs--;
-    else note_sendonce(name);
+    else { p->kso++; note_sendonce(name); } /* the right goes to the kernel, which sends the notification on it */
 }
 
 static void drain_queue(struct dx_port *p)
@@ -504,7 +516,7 @@ static int drop_recv(u32 name, struct dx_port *p)
     if (p->nsreq) { u32 n = p->nsreq; p->nsreq = 0; note_sendonce(n); p = lookup(name); if (!p) return 0; }
     drain_queue(p);
     while (p->npsets) leave_set(p, name, p->psets[0]);
-    if (p->srefs || p->sorefs || p->exc_refs) { p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = 0; dead_fire(name, p); }
+    if (p->srefs || p->sorefs || p->exc_refs) { p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = p->kso = 0; dead_fire(name, p); }
     else entry_free(name, p);
     return 0;
 }
@@ -581,7 +593,7 @@ void dx_thread_port_gone(u32 name)
     if (p && p->kind == P_THREAD) {
         exc_thread_clear(p);
         if (p->srefs) p->srefs--;
-        if (p->srefs || p->sorefs) { p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = 0; dead_fire(name, p); }
+        if (p->srefs || p->sorefs) { p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = p->kso = 0; dead_fire(name, p); }
         else destroy_port(name);
     }
     dx_unlock(&ipc);
@@ -594,7 +606,7 @@ static u32 port_type(struct dx_port *p)
     if (p->kind == P_DEAD) return p->srefs ? 0x100000 : 0;
     if (p->srefs) t |= 0x10000;
     if (p->recv) t |= 0x20000;
-    if (p->sorefs) t |= 0x40000;
+    if (own_so(p)) t |= 0x40000;
     return t;
 }
 
@@ -637,6 +649,7 @@ static int port_mod_refs(u32 name, u32 right, int delta)
     p = lookup(name);
     if (p && p->kind == P_NORMAL && !p->recv && !p->srefs && !p->sorefs) entry_free(name, p);
     else if (p && p->kind == P_EVENTLINK && !p->srefs && !p->gid) destroy_port(name);
+    else if (p && p->kind == P_FILEPORT && !p->srefs) fileport_dropped(name, p);
     bk_flush();
     dx_unlock(&ipc);
     return r;
@@ -646,11 +659,11 @@ static int port_mod_refs(u32 name, u32 right, int delta)
  * entry, so the gid still finds it, and its snapshot stays with the broker for the other processes that name it */
 /* 10.INIX-860: a memory entry that left this task and has no send right anywhere now (ipc held): nothing can name it, so its pages go (its
  * memfd closes; a task that mapped it keeps its mapping), and so do the broker's record of the gid and the bytes MEMPUT gave it */
-static void mementry_gone(u32 name)
+static void mementry_gone(u32 name) /* mo-4zvmmv: also a fileport */
 {
     struct dx_port *p = lookup(name);
-    if (!p || p->kind != P_MEMENTRY || p->srefs) return;
-    DX_TRACE(1, "dxrun: memory entry 0x%x (gid %lu) has no senders: freed\n", name, p->gid);
+    if (!p || (p->kind != P_MEMENTRY && p->kind != P_FILEPORT) || p->srefs) return;
+    DX_TRACE(1, "dxrun: %s 0x%x (gid %lu) has no senders: freed\n", p->kind == P_FILEPORT ? "fileport" : "memory entry", name, p->gid);
     u64 g = p->gid; port_set_gid(p, 0);
     if (g) bk_call(BK_DESTROY, &g, 8, NULL, 0, NULL, 0); /* the broker drops its record and the bytes MEMPUT gave it */
     destroy_port(name);
@@ -672,14 +685,14 @@ static int port_deallocate(u32 name)
     struct dx_port *p = lookup(name);
     if (!p) { dx_unlock(&ipc); return name ? KERN_INVALID_NAME : KERN_SUCCESS; }
     if (p->kind == P_DEAD) { if (p->srefs) p->srefs--; if (!p->srefs) dead_free(p); }
-    else if (p->sorefs) sendonce_dropped(name, p);
+    else if (own_so(p)) sendonce_dropped(name, p);
     else if (p->srefs) release_send(name, p);
     else if (p->kind == P_TASK || p->kind == P_HOST || p->kind == P_THREAD || p->kind == P_CLOCK || p->kind == P_IOKIT || p->kind == P_IDTOKEN) { }
     else { dx_unlock(&ipc); return KERN_INVALID_RIGHT; }
     p = lookup(name);
     if (p && p->kind == P_NORMAL && !p->recv && !p->srefs && !p->sorefs) entry_free(name, p);
     else if (p && p->kind == P_MEMENTRY && !p->srefs) mementry_dropped(name, p);
-    else if (p && p->kind == P_FILEPORT && !p->srefs && !p->gid) destroy_port(name);
+    else if (p && p->kind == P_FILEPORT && !p->srefs) fileport_dropped(name, p);
     else if (p && p->kind == P_EVENTLINK && !p->srefs && !p->gid) destroy_port(name);
     else if (p && p->kind == P_WORKINTERVAL && !p->srefs) destroy_port(name);
     bk_flush();
@@ -959,6 +972,7 @@ static void kdeliver(u32 to, u32 *m, u32 size)
     struct dx_port *p = lookup(to);
     if (!p) return;
     if (p->kind == P_DEAD) { if (p->srefs && !--p->srefs) dead_free(p); return; } /* a send-once right turned dead name: the message is destroyed */
+    if (p->kso) p->kso--; /* the request's right is used up below, or by bk_send */
     if (p->remote) {
         u32 h[6] = { (m[0] & MSGH_COMPLEX) | MT_MOVE_SEND_ONCE, size, to, 0, 0, m[5] };
         bk_send(5 /* BK_SEND */, h, (u8 *)m, size, MT_MOVE_SEND_ONCE, 0);
@@ -971,6 +985,14 @@ static void kdeliver(u32 to, u32 *m, u32 size)
         ((u32 *)q->data)[3] = to;
         enqueue(p, q);
     } else if (p->kind == P_NORMAL && !p->srefs && !p->sorefs) entry_free(to, p);
+}
+
+/* the right of a request that is cancelled or replaced goes back to the program (`previous`) */
+static u32 req_handback(u32 n)
+{
+    struct dx_port *p = n ? lookup(n) : NULL;
+    if (p && p->kso) p->kso--;
+    return n;
 }
 
 /* mach_port_request_notification (osfmk/ipc/mach_port.c, ipc_right_request_alloc). notify/poly: the send-once right for the
@@ -987,8 +1009,8 @@ static int req_notify(u32 name, u32 msgid, u32 sync, u32 notify, u32 poly, u32 *
     struct dx_port *p = lookup(name), *np = notify ? lookup(notify) : NULL;
     int r = KERN_SUCCESS;
     if (!p) { dx_unlock(&ipc); return KERN_INVALID_NAME; }
-    if (notify && (!np || (poly == MT_MAKE_SEND_ONCE ? !np->recv : poly == MT_MOVE_SEND_ONCE ? !np->sorefs : 1))) { dx_unlock(&ipc); return KERN_INVALID_CAPABILITY; }
-#define TAKE() do { if (notify && poly == MT_MAKE_SEND_ONCE) np->sorefs++; } while (0)
+    if (notify && (!np || (poly == MT_MAKE_SEND_ONCE ? !np->recv : poly == MT_MOVE_SEND_ONCE ? !own_so(np) : 1))) { dx_unlock(&ipc); return KERN_INVALID_CAPABILITY; }
+#define TAKE() do { if (notify) { if (poly == MT_MAKE_SEND_ONCE) np->sorefs++; np->kso++; } } while (0)
     if (msgid == N_PORT_DESTROYED || msgid == N_NO_SENDERS) {
         if (!p->recv) r = KERN_INVALID_RIGHT;
         else if (msgid == N_PORT_DESTROYED) {
@@ -996,7 +1018,7 @@ static int req_notify(u32 name, u32 msgid, u32 sync, u32 notify, u32 poly, u32 *
             else { TAKE(); p->pdreq = notify; }
         } else {
             TAKE();
-            *previous = p->nsreq; p->nsreq = notify;
+            *previous = req_handback(p->nsreq); p->nsreq = notify;
             /* fires at once when there are no send rights and sync <= mscount; otherwise when the send rights next reach 0 */
             if (notify && !p->srefs && !p->exc_refs) {
                 if (p->gid) defer_ns(name, sync <= p->mscount);
@@ -1013,7 +1035,7 @@ static int req_notify(u32 name, u32 msgid, u32 sync, u32 notify, u32 poly, u32 *
         } else if (!p->srefs && !p->sorefs && !p->recv) r = KERN_INVALID_RIGHT;
         else {
             TAKE();
-            *previous = p->dnreq; p->dnreq = notify; p->spreq = msgid == N_SEND_POSSIBLE;
+            *previous = req_handback(p->dnreq); p->dnreq = notify; p->spreq = msgid == N_SEND_POSSIBLE;
             /* armed send-possible fires when the queue is not full; dxrun queues have no limit, so at once */
             if (notify && msgid == N_SEND_POSSIBLE && sync) { p->dnreq = 0; p->spreq = 0; note_word(notify, N_SEND_POSSIBLE, name); }
         }
@@ -1159,7 +1181,7 @@ static int msg_send(u32 *hdr, u8 *buf, u32 size, u64 opt, u32 timeout)
     }
     if (p->remote) { int kr = bk_send(5 /* BK_SEND */, hdr, buf, size, dd, rd); bk_flush(); dx_unlock(&ipc); return kr; }
     if (p->kind == P_NORMAL && !p->recv) { dx_unlock(&ipc); return MACH_SEND_INVALID_DEST; }
-    if (dd == MT_MOVE_SEND_ONCE && p->sorefs) p->sorefs--;
+    if (dd == MT_MOVE_SEND_ONCE && own_so(p)) p->sorefs--;
     else if (dd == MT_MOVE_SEND && p->srefs) p->srefs--;
     u32 h2[6]; memcpy(h2, hdr, 24); h2[1] = size;
     struct qmsg *m = build_qmsg(h2, buf, size, dd, rd);
@@ -1179,6 +1201,11 @@ static u32 trailer_size(u64 opt)
     static const u32 sz[] = { 8, 12, 20, 52, 60, 68, 68, 68 };
     return el < 8 ? sz[el] : 68;
 }
+
+/* mo-4zvmmv: the receive limit in ms of a message call. A limit that suits a program at full speed is too short for one that an emulator runs beside a hundred others:
+ * backboardd gives a virtual touchscreen 32 ms for each question about it, and one late answer makes it a device of no kind, whose touches are dropped. With
+ * DXRUN_RPC_MIN_MS=N a call that sends a request and receives its answer waits N ms or longer. A limit of 0 (look, do not wait) and a receive alone (a timer) stay. */
+static u32 rpc_limit(u64 opt, u32 ms) { return (opt & 3) == 3 && ms && ms < dx.rpc_min_ms ? dx.rpc_min_ms : ms; }
 
 /* receive into buf (capacity cap); aux, if given, receives an empty aux header */
 static int msg_recv(u32 name, u8 *buf, u32 cap, u64 opt, u32 timeout, u8 *aux, u32 auxcap)
@@ -1273,7 +1300,7 @@ static void kreply(u32 rport, struct qmsg *q)
         if (kr) DX_TRACE(1, "dxrun: reply id %u to another process failed 0x%x\n", m[5], kr);
         bk_flush(); dx_free(q); return;
     }
-    if (rp && rp->sorefs) rp->sorefs--;
+    if (rp && own_so(rp)) rp->sorefs--;
     if (rp && rp->recv) enqueue(rp, q); else dx_free(q);
 }
 static u32 exc_guard_behavior; /* task_set_exc_guard_behavior (9.INIX-679) */
@@ -1391,6 +1418,25 @@ void dx_reply_raw(u32 reply, u32 id, u32 *msg, u32 size)
     dx_lock(&ipc);
     kreply(reply, q);
     dx_unlock(&ipc);
+}
+/* mo-4zvmmv: a copy of SZ bytes of this program at ADDR for an out-of-line reply, and a KERN_ code. The copy goes through a memory file: write(2) answers EFAULT for a
+ * range that the program cannot read, where a plain copy would stop it. The caller frees the copy with vm_deallocate, which rounds to 4 KiB pages as this does. */
+static int vm_read_copy(u64 addr, u64 sz, u64 *out)
+{
+    *out = 0;
+    if (sz >> 32) return KERN_INVALID_ARGUMENT; /* the reply's count has 32 bits */
+    if (!sz) return KERN_SUCCESS;
+    int m = (int)lsys2(L_memfd_create, "dxrun-vm-read", 1 /* MFD_CLOEXEC */);
+    if (m < 0) return KERN_RESOURCE_SHORTAGE;
+    u64 n = 0; long r = 1;
+    while (n < sz && (r = lsys3(L_write, m, addr + n, sz - n)) > 0) n += (u64)r;
+    int kr = n == sz ? KERN_SUCCESS : r == -14 /* EFAULT */ ? KERN_INVALID_ADDRESS : KERN_RESOURCE_SHORTAGE;
+    if (!kr) {
+        r = lsys6(L_mmap, 0, (sz + 0xfff) & ~0xffful, PROT_READ | PROT_WRITE, L_MAP_PRIVATE, m, 0);
+        if (r < 0 && r > -4096) kr = KERN_RESOURCE_SHORTAGE; else *out = (u64)r;
+    }
+    lsys1(L_close, m);
+    return kr;
 }
 /* Enqueue a kernel-made exception in its receiver format (IPC locked). */
 static void exception_enqueue(struct dx_port *p, const u32 *msg, u32 size)
@@ -2025,7 +2071,7 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
             if (n && n != ~0u) carry_right(n, MT_COPY_SEND);
         }
         struct dx_port *rq = lookup(reply);
-        if (rq && rq->sorefs) rq->sorefs--;
+        if (rq && own_so(rq)) rq->sorefs--;
         if (rq && rq->recv) enqueue(rq, q); else dx_free(q);
         dx_unlock(&ipc);
         return 0;
@@ -2172,15 +2218,10 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
         out[2] = sz && sz <= have ? (u32)xtask_share(base + start, sz, out + 3) : KERN_INVALID_ARGUMENT;
         reply_simple(reply, id, out, 8); return 0;
     }
-    /* on a fileport of this task: reply rc, the id of the thread that answers, descriptor, Linux open flags. A thread id, not the pid:
-     * a daemon's main thread often ends (dispatch_main), and Linux then makes /proc/PID of the group leader root's (no mm to own it),
-     * while /proc/TID of a live thread of the same process stays the user's */
-    case DXK_FILE:
-        if (!dx.tasktokens || kind != P_FILEPORT) goto unimplemented;
-        dx_lock(&ipc); { int f = dp->fpfd; dx_unlock(&ipc);
-          long fl = f > 0 ? lsys3(L_fcntl, f, 3 /* F_GETFL */, 0) : -9;
-          out[2] = fl < 0 ? KERN_INVALID_ARGUMENT : KERN_SUCCESS; out[3] = (u32)lsys0(L_gettid); out[4] = (u32)f; out[5] = fl < 0 ? 0 : (u32)fl; }
-        reply_simple(reply, id, out, 6); return 0;
+    case DXK_FILE: /* on a fileport of this task, args: the key of the caller's socket (dx_fdbox_open); reply: rc. The file is in that socket before the reply leaves */
+        if (!dx.tasktokens || kind != P_FILEPORT || size < 64) goto unimplemented;
+        dx_lock(&ipc); dp = lookup(dest); out[2] = dp && dp->kind == P_FILEPORT && !dx_fdbox_send(a, dp->fpfd) ? KERN_SUCCESS : KERN_INVALID_ARGUMENT; dx_unlock(&ipc);
+        reply_simple(reply, id, out, 3); return 0;
     case DXK_SEMA: {
         if (!dx.tasktokens) goto unimplemented;
         dx_lock(&ipc);
@@ -2346,7 +2387,7 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
         if (p) switch (a[1]) {
             case 0: r = p->kind == P_DEAD ? 0 : p->srefs; break;
             case 1: r = p->recv ? 1 : 0; break;
-            case 2: r = p->sorefs; break;
+            case 2: r = own_so(p); break;
             case 3: r = p->kind == P_SET; break;
             case 4: r = p->kind == P_DEAD ? p->srefs : 0; break;
         }
@@ -2406,7 +2447,7 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
                 if (!p->srefs) kr = KERN_INVALID_RIGHT;
                 break;
             case MT_MOVE_SEND_ONCE:
-                if (!p->sorefs) kr = KERN_INVALID_RIGHT;
+                if (!own_so(p)) kr = KERN_INVALID_RIGHT;
                 break;
             default: kr = KERN_INVALID_VALUE;
         }
@@ -2435,6 +2476,15 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
         u64 addr = *(u64 *)a, sz = *(u64 *)(a + 2);
         long rr = lsys3(L_mprotect, addr & ~0xffful, ((addr & 0xfff) + sz + 0xfff) & ~0xffful, vmprot(a[5] & 7));
         reply_rc(reply, id, rr ? KERN_PROTECTION_FAILURE : KERN_SUCCESS); return 0;
+    }
+    case 4804: { /* mach_vm_read(address, size) -> out-of-line data (mo-4zvmmv); IOHIDEventSystemClient answers each property request of the event server with it */
+        u64 ad, sz, buf = 0; memcpy(&ad, a, 8); memcpy(&sz, a + 2, 8);
+        int kr = vm_read_copy(ad, sz, &buf);
+        if (kr) { DX_TRACE(1, "dxrun: mach_vm_read 0x%lx size 0x%lx failed %d\n", ad, sz, kr); reply_rc(reply, id, kr); return 0; }
+        u32 m[14]; memset(m, 0, sizeof m);
+        m[0] = MSGH_COMPLEX; m[6] = 1; memcpy(m + 7, &buf, 8); m[9] = 1u << 8 | 1u << 24; m[10] = (u32)sz; /* out-of-line memory, virtual copy */
+        m[12] = 1; m[13] = (u32)sz; /* NDR, count */
+        dx_reply_raw(reply, id, m, sizeof m); return 0;
     }
     case 4807: { /* mach_vm_copy(source, size, dest); BOM storage grows its image with it */
         memmove((void *)*(u64 *)(a + 4), (void *)*(u64 *)a, *(u64 *)(a + 2));
@@ -2498,7 +2548,12 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
             out[2] = (u32)kr; *(u64 *)(out + 3) = kr ? 0 : addr; out[5] = vp; out[6] = 7;
             reply_simple(reply, id, out, 7); return 0;
         }
-        /* a copy: a shared remap would need the source to be a shared mapping, which nothing has needed so far */
+        if (!(int)m[9]) { /* mo-4zvmmv: no copy: both addresses show the same pages */
+            u32 vp = 0; int kr = remap_own(src, sz, &addr, mask, fl, &vp);
+            DX_TRACE(1, "dxrun: mach_vm_remap 0x%lx size 0x%lx flags 0x%x -> 0x%x at 0x%lx protection %u\n", src, sz, fl, kr, addr, vp);
+            out[2] = (u32)kr; *(u64 *)(out + 3) = kr ? 0 : addr; out[5] = vp; out[6] = 7;
+            reply_simple(reply, id, out, 7); return 0;
+        }
         int prot = dx_va_prot(src), kr = vm_map_anon(&addr, sz, mask, fl, PROT_READ | PROT_WRITE);
         if (!kr) {
             memcpy((void *)addr, (void *)src, sz);
@@ -2939,7 +2994,7 @@ long dx_mach(int n, u64 *x, struct dx_regs *r)
         if (opt & 1) kr = msg_send(msg, (u8 *)msg, (u32)x[2], opt, (u32)x[5]);
         if (kr == KERN_SUCCESS && (opt & 2)) {
             u8 *rb = n == 32 && x[7] ? (u8 *)x[7] : (u8 *)msg;
-            kr = msg_recv((u32)x[4], rb, (u32)x[3], opt, (u32)x[5], NULL, 0);
+            kr = msg_recv((u32)x[4], rb, (u32)x[3], opt, rpc_limit(opt, (u32)x[5]), NULL, 0);
         }
         return kr;
     }
@@ -2956,7 +3011,7 @@ long dx_mach(int n, u64 *x, struct dx_regs *r)
         }
         int kr = KERN_SUCCESS;
         if (opt & 1) kr = msg_send(hdr, sbuf, ssize, opt, (u32)x[7]);
-        if (kr == KERN_SUCCESS && (opt & 2)) kr = msg_recv((u32)(x[5] >> 32), rbuf, rsize, opt, (u32)x[7], aux, auxcap);
+        if (kr == KERN_SUCCESS && (opt & 2)) kr = msg_recv((u32)(x[5] >> 32), rbuf, rsize, opt, rpc_limit(opt, (u32)x[7]), aux, auxcap);
         return kr;
     }
     case 33: return sema_signal((u32)x[0], 0);
@@ -3316,7 +3371,7 @@ static void bk_flush(void)
         else if (d.kind == D_SO) { struct dx_port *p = lookup(d.name); if (p) note_sendonce(d.name); }
         else {
             struct dx_port *p = lookup(d.name);
-            if (p && p->kind == P_MEMENTRY) { /* 10.INIX-860: mementry_dropped */
+            if (p && (p->kind == P_MEMENTRY || p->kind == P_FILEPORT)) { /* 10.INIX-860: mementry_dropped, fileport_dropped */
                 u32 r[2] = { 1, 1 };
                 if (!p->srefs && p->gid && p->gid == d.gid && bk_call(BK_ARM, &d.gid, 8, NULL, 0, r, sizeof r) == 0 && !r[0] && !r[1]) mementry_gone(d.name);
                 continue;
@@ -3466,7 +3521,11 @@ static int bk_export_ctx(u32 name, u32 disp, u64 *gid, u32 *flags, struct bkctx 
             p = lookup(name);
         }
         *gid = p->gid;
-        if (disp == MT_MOVE_SEND && p->srefs > 1) { p->srefs--; if (c) bk_record_undo(c, name, BK_U_SREF); }
+        if (disp == MT_MOVE_SEND && p->srefs > (p->kind != P_FILEPORT)) { /* the last right of a fileport goes too */
+            p->srefs--;
+            if (c) bk_record_undo(c, name, BK_U_SREF);
+            else if (!p->srefs) fileport_dropped(name, p);
+        }
         return KERN_SUCCESS;
     }
     if (p->kind == P_TASK && p->tpid && (disp == MT_MOVE_SEND || disp == MT_COPY_SEND || disp == MT_MAKE_SEND)) {
@@ -3502,7 +3561,7 @@ static int bk_export_ctx(u32 name, u32 disp, u64 *gid, u32 *flags, struct bkctx 
         }
         break;
     case MT_MOVE_SEND_ONCE:
-        if (p->sorefs) { p->sorefs--; if (c) bk_record_undo(c, name, BK_U_SOREF); }
+        if (own_so(p)) { p->sorefs--; if (c) bk_record_undo(c, name, BK_U_SOREF); }
         break;
     case MT_MAKE_SEND:
         p->mscount++;
@@ -3665,7 +3724,7 @@ static int bk_send(u32 op, u32 *hdr, u8 *buf, u32 size, u32 dd, u32 rd)
         for (u32 i = 0; i < ndeal; i++) lsys2(L_munmap, dl[i].addr, dl[i].len);
         if (op == BK_SEND) { /* the send used up the destination right */
             dp = lookup(hdr[2]);
-            if (dp && dd == MT_MOVE_SEND_ONCE && dp->sorefs) dp->sorefs--;
+            if (dp && dd == MT_MOVE_SEND_ONCE && own_so(dp)) dp->sorefs--;
             else if (dp && dd == MT_MOVE_SEND && dp->srefs) { dp->srefs--; send_dropped(hdr[2], dp); }
             bk_check_free(hdr[2]);
         }
@@ -3679,6 +3738,7 @@ static int bk_send(u32 op, u32 *hdr, u8 *buf, u32 size, u32 dd, u32 rd)
             if (ul[i].kind == BK_U_DEAD && up->kind == P_DEAD && !up->srefs) dead_free(up);
             else if (ul[i].kind == BK_U_MEM && up->kind == P_MEMENTRY && !up->srefs) mementry_dropped(ul[i].name, up);
             else if (ul[i].kind == BK_U_SREF && up->kind == P_NORMAL) send_dropped(ul[i].name, up);
+            else if (ul[i].kind == BK_U_SREF && up->kind == P_FILEPORT && !up->srefs) fileport_dropped(ul[i].name, up);
         }
         for (int i = 0; i < c.nn; i++) bk_check_free(c.names[i]);
     }
@@ -3773,7 +3833,7 @@ static void bk_dead(u64 gid)
             evlink_kill(p->evlink);
             evlink_put(p->evlink); p->evlink = NULL;
         }
-        p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = 0; p->grants = 0;
+        p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = p->kso = 0; p->grants = 0;
         if (!p->srefs && !p->exc_refs) p->srefs = 1;
         dead_fire(n, p);
         bk_flush();
@@ -3797,7 +3857,7 @@ static void bk_event(u32 op, u8 *b, u32 n)
     } else if (op == BK_NOSENDERS) {
         dx_lock(&ipc);
         int i = find_gid(gid);
-        if (i) { struct dx_port *p = &ports[i]; if (p->recv && !p->remote && p->nsreq && !p->srefs) ns_fire(mkname(i), p); else if (p->kind == P_MEMENTRY && !p->srefs) mementry_gone(mkname(i)); }
+        if (i) { struct dx_port *p = &ports[i]; if (p->recv && !p->remote && p->nsreq && !p->srefs) ns_fire(mkname(i), p); else if ((p->kind == P_MEMENTRY || p->kind == P_FILEPORT) && !p->srefs) mementry_gone(mkname(i)); }
         bk_flush();
         dx_unlock(&ipc);
     }
@@ -4049,12 +4109,13 @@ void dx_broker_forked(void)
     ndq = 0;
     for (int i = 1; i < nports; i++) {
         struct dx_port *p = &ports[i];
-        if (p->kind != P_NORMAL && p->kind != P_SET && p->kind != P_DEAD && p->kind != P_SEMA && p->kind != P_TIMER && p->kind != P_EVENTLINK) continue;
+        if (p->kind != P_NORMAL && p->kind != P_SET && p->kind != P_DEAD && p->kind != P_SEMA && p->kind != P_TIMER && p->kind != P_EVENTLINK && p->kind != P_FILEPORT) continue;
         while (p->head) { struct qmsg *m = p->head; p->head = m->next; dx_free(m); }
         if (p->members) dx_free(p->members);
         if (p->shsema) { shsema_put(p->shsema); p->shsema = NULL; }
         if (p->evlink) { evlink_put(p->evlink); p->evlink = NULL; }
         if (p->memfd > 0) { lsys1(L_close, p->memfd); p->memfd = 0; }
+        if (p->kind == P_FILEPORT && p->fpfd > 0) lsys1(L_close, p->fpfd);
         memset(p, 0, sizeof *p);
     }
     gid_tab_clear();
@@ -4142,33 +4203,146 @@ static int xtask_call(u32 task, u32 id, const u32 *args, u32 words, u32 *out, u3
     return kr;
 }
 
-/* DXK_SHARE, in the source task: the pages of [addr, addr+size) become a MAP_SHARED mapping of a memfd that holds what they held.
- * out: pid, fd, the offset of addr in the fd (u64), the protection (VM_PROT_*) */
-static struct { u64 lo, hi; int fd; } shares[128];
-static int nshares;
+/* The ranges of this task that are MAP_SHARED mappings of a memfd: made for another task (xtask_share), or by a remap inside this one (remap_own), whose second address is
+ * an entry too. off: the place of lo in the memfd. Each entry has its own descriptor. shlock guards the table */
+static struct share { u64 lo, hi, off; int fd; } *shares; /* grows: wakeboardd shares six ranges for each client that connects (mo-4zvmmv) */
+static int nshares, capshares, share_owner; /* the thread that is in share_make */
+static volatile u32 share_gen; /* counts the calls of share_make */
 DX_LOCK(shlock);
-static int xtask_share(u64 addr, u64 size, u32 *out)
+static int share_dup(int fd) /* out of the program's way when there is room there */
 {
-    u64 lo = addr & ~0x3ffful, hi = (addr + size + 0x3fff) & ~0x3ffful;
-    if (!size || hi <= lo) return KERN_INVALID_ARGUMENT;
-    int prot = dx_va_prot(lo), fd = -1;
-    u64 base = lo;
+    int n = (int)lsys3(L_fcntl, fd, 1030 /* F_DUPFD_CLOEXEC */, 900);
+    return n >= 0 ? n : (int)lsys3(L_fcntl, fd, 1030, 3);
+}
+static void share_add(u64 lo, u64 hi, u64 off, int fd)
+{
+    if (nshares == capshares) { capshares = capshares ? capshares * 2 : 64; shares = dx_realloc(shares, (size_t)capshares * sizeof *shares); }
+    shares[nshares++] = (struct share){ lo, hi, off, fd };
+}
+/* [a, end) has other pages now. The rest of an entry that held some of it stays */
+static void share_drop(u64 a, u64 end)
+{
+    for (int i = 0; i < nshares; ) {
+        struct share s = shares[i];
+        if (s.hi <= a || end <= s.lo) { i++; continue; }
+        if (s.lo < a && end < s.hi) { int fd = share_dup(s.fd); if (fd >= 0) share_add(end, s.hi, s.off + (end - s.lo), fd); }
+        if (s.lo < a) shares[i++].hi = a;
+        else if (end < s.hi) { shares[i].lo = end; shares[i++].off += end - s.lo; }
+        else { lsys1(L_close, s.fd); shares[i] = shares[--nshares]; }
+    }
+}
+/* The pages of [lo, hi), one mapping with protection prot, move into a memfd that takes their place, as the last entry of the table. Another thread may write there
+ * meanwhile: the range is read-only until the new mapping stands, and dx_share_fault lets that write start again. Zero pages stay holes of the memfd */
+static int share_make(u64 lo, u64 hi, int prot)
+{
+    int low = (int)lsys2(L_memfd_create, "dxrun-shared", 1 /* MFD_CLOEXEC */), fd = low < 0 ? low : share_dup(low);
+    if (low >= 0) lsys1(L_close, low);
+    if (fd < 0) return KERN_RESOURCE_SHORTAGE;
+    long r = lsys2(L_ftruncate, fd, hi - lo);
+    __atomic_store_n(&share_owner, (int)lsys0(L_gettid), __ATOMIC_SEQ_CST); __atomic_add_fetch(&share_gen, 1, __ATOMIC_SEQ_CST);
+    if (r >= 0 && (prot & PROT_WRITE)) r = lsys3(L_mprotect, lo, hi - lo, prot & ~PROT_WRITE);
+    for (u64 p = lo, run = lo; r >= 0 && p <= hi; p += 4096) { /* [run, p): pages that hold something */
+        if (p < hi) { const u64 *w = (const u64 *)p; int i = 0; while (i < 512 && !w[i]) i++; if (i < 512) continue; }
+        while (run < p) { r = lsys4(L_pwrite64, fd, run, p - run, run - lo); if (r <= 0) { r = -14; break; } run += (u64)r; }
+        run = p + 4096;
+    }
+    if (r >= 0) r = lsys6(L_mmap, lo, hi - lo, prot, L_MAP_SHARED | L_MAP_FIXED, fd, 0);
+    if (r != (long)lo) lsys3(L_mprotect, lo, hi - lo, prot);
+    __atomic_store_n(&share_owner, 0, __ATOMIC_SEQ_CST);
+    if (r != (long)lo) { lsys1(L_close, fd); DX_TRACE(1, "dxrun: cannot share 0x%lx-0x%lx: %ld\n", lo, hi, r); return KERN_INVALID_ADDRESS; }
+    share_drop(lo, hi); share_add(lo, hi, 0, fd);
+    DX_TRACE(1, "dxrun: 0x%lx-0x%lx is shared (memfd %d)\n", lo, hi, fd);
+    return KERN_SUCCESS;
+}
+/* a thread met a page it may not write (signal.c). When a range was made shared since the last time, that can be the reason: wait for the end of it and answer 1, the
+ * instruction starts again. A page that the program itself made read-only faults again at once and gets 0 */
+int dx_share_fault(void)
+{
+    struct dx_thread *t = dx_self();
+    if (!t || t->share_seen == share_gen || share_owner == t->tid) return 0;
+    dx_lock(&shlock); t->share_seen = share_gen; dx_unlock(&shlock);
+    return 1;
+}
+
+/* mach_vm_remap inside this task without copy (mo-4zvmmv): the target shows the source's own pages, as xnu's does. *addrp: the target's address, in and out. *protp: the
+ * protection (VM_PROT_*) that all of it has. The part of the source that the program cannot write is copied, since it stays as it is: libffi maps a page of its code so.
+ * A writable mapping that is shared already but not in the table (a file the program mapped MAP_SHARED) is copied too */
+static int remap_own(u64 src, u64 size, u64 *addrp, u64 mask, int fl, u32 *protp)
+{
+    u64 doff = src & 0x3fff, lo = src - doff, len = ((fl & VM_FLAGS_RETURN_DATA_ADDR ? doff : 0) + size + 0x3fff) & ~0x3ffful, hi = lo + len, dst = *addrp;
+    if (!size || len < size || hi <= lo) return KERN_INVALID_ARGUMENT;
+    if (lsys3(L_msync, src & ~0xffful, ((src & 0xfff) + size + 0xfff) & ~0xffful, 0)) return KERN_INVALID_ADDRESS; /* not all of the source is mapped */
+    int kr = vm_map_anon(&dst, len, mask, fl, PROT_READ | PROT_WRITE), all = PROT_READ | PROT_WRITE | PROT_EXEC;
+    if (kr) return kr;
     dx_lock(&shlock);
-    for (int i = 0; i < nshares; i++) if (lo >= shares[i].lo && hi <= shares[i].hi) { fd = shares[i].fd; base = shares[i].lo; break; }
-    if (fd < 0) {
-        if (!(prot & PROT_READ) || nshares >= (int)(sizeof shares / sizeof shares[0])) { dx_unlock(&shlock); return KERN_INVALID_ADDRESS; }
-        fd = (int)lsys2(L_memfd_create, "dxrun-shared", 0);
-        if (fd < 0) { dx_unlock(&shlock); return KERN_RESOURCE_SHORTAGE; }
-        u64 len = hi - lo, done = 0;
-        if (lsys2(L_ftruncate, fd, len) < 0) { lsys1(L_close, fd); dx_unlock(&shlock); return KERN_RESOURCE_SHORTAGE; }
-        while (done < len) { long w = lsys4(L_pwrite64, fd, lo + done, len - done, done); if (w <= 0) break; done += (u64)w; }
-        long r = done == len ? lsys6(L_mmap, lo, len, prot, L_MAP_SHARED | L_MAP_FIXED, fd, 0) : -14;
-        if (r != (long)lo) { lsys1(L_close, fd); dx_unlock(&shlock); DX_TRACE(1, "dxrun: cannot share 0x%lx-0x%lx: %ld\n", lo, hi, r); return KERN_INVALID_ADDRESS; }
-        shares[nshares].lo = lo; shares[nshares].hi = hi; shares[nshares].fd = fd; nshares++;
-        DX_TRACE(1, "dxrun: 0x%lx-0x%lx is shared (memfd %d)\n", lo, hi, fd);
+    for (u64 p = lo, e; p < hi; p = e) {
+        u64 at = dst + (p - lo); int prot, shared, i;
+        if (!dx_va_region(p, &e, &prot, &shared)) { if (p < src + size) kr = KERN_INVALID_ADDRESS; break; } /* a file can end inside Darwin's last page */
+        if (e > hi) e = hi;
+        for (i = 0; i < nshares && !(shared && p >= shares[i].lo && p < shares[i].hi); i++) ;
+        if ((prot & 3) == 3 && !shared && !share_make(p, e, prot)) i = nshares - 1;
+        if (i < nshares) {
+            if (e > shares[i].hi) e = shares[i].hi;
+            u64 off = shares[i].off + (p - shares[i].lo);
+            if (lsys6(L_mmap, at, e - p, prot, L_MAP_SHARED | L_MAP_FIXED, shares[i].fd, off) != (long)at) { kr = KERN_NO_SPACE; break; }
+            int fd = share_dup(shares[i].fd); if (fd >= 0) share_add(at, at + (e - p), off, fd);
+        } else {
+            if (prot & PROT_READ) memcpy((void *)at, (void *)p, e - p);
+            lsys3(L_mprotect, at, e - p, prot);
+            if (prot & PROT_EXEC) __clear_cache((void *)at, (void *)(at + (e - p)));
+        }
+        all &= prot;
     }
     dx_unlock(&shlock);
-    u64 off = addr - base;
+    if (kr) { if (lsys2(L_munmap, dst, len) == 0) dx_va_unmapped(dst, len); return kr; }
+    *addrp = dst + ((fl & VM_FLAGS_RETURN_DATA_ADDR) ? doff : 0);
+    *protp = (all & PROT_READ ? 1 : 0) | (all & PROT_WRITE ? 2 : 0) | (all & PROT_EXEC ? 4 : 0);
+    return KERN_SUCCESS;
+}
+
+/* fork (spawn.c). shlock is held across the clone, so no range is half made in the child. The child then takes a copy of each shared range, as xnu's fork gives it, while
+ * the thread that called fork waits. dx_share_atfork answers whether there is one */
+int dx_share_atfork(int take) { if (take) dx_lock(&shlock); else dx_unlock(&shlock); return nshares; }
+void dx_share_forked(void)
+{
+    for (int i = 0; i < nshares; i++) {
+        struct share *s = &shares[i];
+        for (u64 p = s->lo, e; p < s->hi; p = e) {
+            int prot, shared;
+            if (!dx_va_region(p, &e, &prot, &shared)) break;
+            if (e > s->hi) e = s->hi;
+            if (lsys6(L_mmap, p, e - p, PROT_READ | PROT_WRITE, L_MAP_PRIVATE | L_MAP_ANON | L_MAP_NORESERVE | L_MAP_FIXED, -1, 0) != (long)p) dx_fatal("fork: no memory for a shared range");
+            for (u64 o = s->off + (p - s->lo), end = o + (e - p), at; o < end; ) { /* the memfd's data, not its holes */
+                long r = lsys3(L_lseek, s->fd, o, 3 /* SEEK_DATA */); if (r < 0 || (u64)r >= end) break;
+                at = p + ((u64)r - (s->off + (p - s->lo)));
+                r = lsys4(L_pread64, s->fd, at, e - at, r); if (r <= 0) break;
+                o = s->off + (at - s->lo) + (u64)r;
+            }
+            lsys3(L_mprotect, p, e - p, prot);
+        }
+        lsys1(L_close, s->fd);
+    }
+    nshares = 0;
+}
+
+/* DXK_SHARE, in the source task: the pages of [addr, addr+size) become a MAP_SHARED mapping of a memfd that holds what they held.
+ * out: pid, fd, the offset of addr in the fd (u64), the protection (VM_PROT_*) */
+static int xtask_share(u64 addr, u64 size, u32 *out)
+{
+    u64 lo = addr & ~0x3ffful, hi = (addr + size + 0x3fff) & ~0x3ffful, off = 0;
+    if (!size || hi <= lo) return KERN_INVALID_ARGUMENT;
+    int kr = KERN_SUCCESS, fd = -1, i, prot = 0;
+    dx_lock(&shlock);
+    for (u64 p = lo, e; p < hi && !kr; p = e) { /* all of it is there and readable */
+        int one = 0, shared;
+        if (!dx_va_region(p, &e, &one, &shared) || !(one & PROT_READ)) kr = KERN_INVALID_ADDRESS;
+        if (p == lo) prot = one;
+    }
+    for (i = 0; i < nshares && !(lo >= shares[i].lo && hi <= shares[i].hi); i++) ;
+    if (!kr && i == nshares) { kr = share_make(lo, hi, prot); i = nshares - 1; }
+    if (!kr) { fd = shares[i].fd; off = shares[i].off + (addr - shares[i].lo); }
+    dx_unlock(&shlock);
+    if (kr) return kr;
     out[0] = dx.host_pid; out[1] = (u32)fd; out[2] = (u32)off; out[3] = (u32)(off >> 32);
     out[4] = (prot & PROT_READ ? 1 : 0) | (prot & PROT_WRITE ? 2 : 0) | (prot & PROT_EXEC ? 4 : 0);
     return KERN_SUCCESS;
@@ -4210,11 +4384,8 @@ static int mementry_memfd(struct dx_port *p, u32 name, u64 base, int copy)
  * find it (an entry made, the range freed, a new range at that address, a new entry). Entries keep their own duplicates of the descriptor */
 void dx_share_unmapped(u64 a, u64 size)
 {
-    dx_lock(&shlock);
-    for (int i = 0; i < nshares; )
-        if (shares[i].lo < a + size && a < shares[i].hi) { lsys1(L_close, shares[i].fd); shares[i] = shares[--nshares]; }
-        else i++;
-    dx_unlock(&shlock);
+    if (!nshares) return;
+    dx_lock(&shlock); share_drop(a, a + size); dx_unlock(&shlock);
 }
 
 /* mach_vm_remap into this task from the task port src_task of another process: the source's pages, shared (copy FALSE) or copy-on-write
@@ -4261,14 +4432,15 @@ static int xtask_map_reply(u32 *o, u64 *addrp, u64 size, u64 mask, int fl, int c
  * sys_fileport_makefd; libxpc's xpc_fd_create and xpc_fd_dup carry descriptors in XPC messages with them). logd hands `log show` its
  * store (/var/db/diagnostics, timesync, /var/db/uuidtext) this way. The port keeps dxrun's own duplicate of the descriptor. It leaves
  * the process as 708's task ports do: the broker routes requests on it back here (ksrv), and fileport_makefd in another process asks
- * for a thread id and the descriptor (DXK_FILE) and opens /proc/TID/fd/N with the same access mode: the same file or directory, with a
- * file offset of its own (xnu shares the fileglob, and with it the offset; no reader here depends on that). A socket cannot be
- * reopened that way: makefd answers EINVAL for it. */
+ * for the open file (DXK_FILE). mo-4zvmmv: it arrives over a socket (net.c dx_fdbox_*), so both processes share one open file, and a
+ * socket can go too: visionOS's render server hands each app one end of a socketpair. The duplicate here closes with the port's last
+ * send right in any process (fileport_dropped), as fileport_no_senders does, so the other end of a socketpair sees its end. */
 long dx_fileport_makeport(int fd, u32 *out)
 {
     int f = (int)lsys3(L_fcntl, fd, 1030 /* F_DUPFD_CLOEXEC */, 900);
     if (f < 0) return -9; /* EBADF */
     dx_lock(&ipc);
+    dx_fdbox_ready();
     u32 n = alloc_port(P_FILEPORT); struct dx_port *p = lookup(n); p->srefs = 1; p->fpfd = f;
     dx_unlock(&ipc);
     *out = n;
@@ -4283,10 +4455,11 @@ long dx_fileport_makefd(u32 name)
     if (p && p->kind == P_FILEPORT) { long f = lsys3(L_fcntl, p->fpfd, 1030, 0); dx_unlock(&ipc); return f < 0 ? -24 : f; }
     dx_unlock(&ipc);
     if (!xtask_remote(name)) return -22; /* EINVAL */
-    u32 o[4];
-    if (xtask_call(name, DXK_FILE, NULL, 0, o, 4) || o[0]) return -22;
-    char path[64]; dx_snprintf(path, sizeof path, "/proc/%u/fd/%u", o[1], o[2]);
-    long f = lsys4(L_openat, L_AT_FDCWD, path, (o[3] & (3 | L_O_APPEND | L_O_NONBLOCK | L_O_DIRECTORY)) | L_O_CLOEXEC, 0);
-    DX_TRACE(1, "dxrun: fileport 0x%x: %s -> fd %ld\n", name, path, f);
-    return f < 0 ? -22 : f;
+    u32 key[8], rc;
+    int box = dx_fdbox_open(key);
+    if (box < 0) return -24; /* EMFILE */
+    xtask_call(name, DXK_FILE, key, 8, &rc, 1); /* a refusal leaves the socket empty */
+    long f = dx_fdbox_take(box, key);
+    DX_TRACE(1, "dxrun: fileport 0x%x of another process -> fd %ld\n", name, f);
+    return f;
 }

@@ -45,12 +45,24 @@ def proc_stat_fields(pid):
     return raw[end + 1:].split()
 
 
+def live_task(pid):
+    """A thread of process PID that still runs, or None. A program whose main thread called dispatch_main() (visionOS's wakeboardd does) lives on in
+    its other threads. Linux then shows the main thread as a zombie and gives no command line for it."""
+    for tid in sorted(map(int, os.listdir(f"/proc/{pid}/task")), key=lambda t: t != pid):
+        try:
+            if proc_stat_fields(f"{pid}/task/{tid}")[0] not in (b"Z", b"X"):
+                return tid
+        except (OSError, IndexError):  # it ended just now
+            pass
+    return None
+
+
 def pid_alive(pid):
     if not 0 < pid < 2**31:
         return False
     if sys.platform == "linux":
         try:
-            return proc_stat_fields(pid)[0] not in (b"Z", b"X")
+            return live_task(pid) is not None
         except FileNotFoundError:
             return False
         except (OSError, IndexError):
@@ -84,16 +96,15 @@ def frame_writer_belongs_to_launch(pid, launcher_pid, executable):
     """Check the guest executable and the Linux parent chain back to sim-launch."""
     try:
         # dxrun puts the guest executable after --, including when started by QEMU.
-        with open(f"/proc/{pid}/cmdline", "rb") as f:
+        with open(f"/proc/{pid}/task/{live_task(pid)}/cmdline", "rb") as f:
             argv = f.read().split(b"\0")
         if argv[argv.index(b"--") + 1] != os.fsencode(executable):
             return False
         # A restarted job can have its own session. It still descends from sim-launch.
         while pid > 1 and pid != launcher_pid:
-            fields = proc_stat_fields(pid)
-            if fields[0] in (b"Z", b"X"):
+            if not pid_alive(pid):
                 return False
-            pid = int(fields[1])
+            pid = int(proc_stat_fields(pid)[1])
     except (OSError, IndexError, ValueError):
         return False
     return pid == launcher_pid

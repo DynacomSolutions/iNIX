@@ -456,13 +456,22 @@ int main(int argc, char **argv)
         if (getenv("INIX_BRIDGE_CTL") && *getenv("INIX_BRIDGE_CTL")) island_control(@(getenv("INIX_BRIDGE_CTL")));
         // 14.INIX-813: in install-only mode (XCUITest), register for com.apple.accessibility.loaded before lookup/install so early SpringBoard posts are not missed
         int install_only = getenv("INIX_BRIDGE_INSTALL_ONLY") && *getenv("INIX_BRIDGE_INSTALL_ONLY");
+        // mo-4zvmmv: INIX_BRIDGE_WAIT_AX waits for accessibility in the same way and then opens the app: watchOS's WatchKit stops a UI test runner that
+        // the shell did not launch
+        int wait_ax = install_only || (getenv("INIX_BRIDGE_WAIT_AX") && *getenv("INIX_BRIDGE_WAIT_AX"));
         __block int ax_ready = 0;
         int ax_tok = 0;
-        if (install_only) {
+        if (wait_ax) {
             notify_register_dispatch("com.apple.accessibility.loaded", &ax_tok, dispatch_get_main_queue(), ^(int t) {
                 (void)t; ax_ready = 1;
             });
         }
+        // mo-4zvmmv: INIX_BRIDGE_SHOWN names the notification that the device posts when its display shows the shell for the first time. The registration comes first
+        // here too, since a notification that is posted before it is lost
+        const char *shown_name = getenv("INIX_BRIDGE_SHOWN");
+        __block int shown = !(shown_name && *shown_name);
+        int shown_tok = 0, wait_shown = !shown;
+        if (wait_shown) notify_register_dispatch(shown_name, &shown_tok, dispatch_get_main_queue(), ^(int t) { (void)t; shown = 1; });
         double secs = argc > 2 ? atof(argv[2]) : 120;
         // 14.INIX-869: run the LaunchServices lookup and app install before touching FrontBoardServices.
         // sim-launch starts the bridge once lsd checks in com.apple.lsd.mapdb, so lookup and install overlap with
@@ -501,9 +510,17 @@ int main(int argc, char **argv)
             }
         }
         if (argc > 3 && install_app(argv[3]) != 0) return 1;
-        if (install_only) {
-            double ax_wait = fmax(360.0, secs * 0.5);
-            printf("simbridge: install-only mode, waiting up to %.0f s for com.apple.accessibility.loaded\n", ax_wait);
+        double ax_wait = fmax(360.0, secs * 0.5);
+        if (wait_shown) {
+            // An app that opens earlier starts in the background. The open still works after the limit, so this is a note and no failure
+            NSDate *s0 = [NSDate date], *send = [NSDate dateWithTimeIntervalSinceNow:ax_wait];
+            printf("simbridge: waiting up to %.0f s for %s\n", ax_wait, shown_name);
+            while (!shown && [send timeIntervalSinceNow] > 0) [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+            notify_cancel(shown_tok);
+            printf("simbridge: the display %s after %.0f s\n", shown ? "shows the shell" : "does not show the shell", -[s0 timeIntervalSinceNow]);
+        }
+        if (wait_ax) {
+            printf("simbridge: %swaiting up to %.0f s for com.apple.accessibility.loaded\n", install_only ? "install-only mode, " : "", ax_wait);
             NSDate *at0 = [NSDate date];
             NSDate *aend = [NSDate dateWithTimeIntervalSinceNow:ax_wait];
             int probe_ticks = 0;
@@ -525,8 +542,8 @@ int main(int argc, char **argv)
                 if (getenv("INIX_BRIDGE_WARM_VOICEOVER") && *getenv("INIX_BRIDGE_WARM_VOICEOVER"))
                     warm_voiceover();
             }
-            printf("simbridge: ax_ready=%d after %.0f s, exiting install-only\n", ax_ready, -[at0 timeIntervalSinceNow]);
-            return ax_ready ? 0 : 1;
+            printf("simbridge: ax_ready=%d after %.0f s%s\n", ax_ready, -[at0 timeIntervalSinceNow], install_only ? ", exiting install-only" : "");
+            if (install_only || !ax_ready) return ax_ready ? 0 : 1;
         }
         void *h = dlopen("/System/Library/PrivateFrameworks/FrontBoardServices.framework/FrontBoardServices", RTLD_NOW);
         if (!h) { printf("simbridge: FrontBoardServices: %s\n", dlerror()); return 1; }

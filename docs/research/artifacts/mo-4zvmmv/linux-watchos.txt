@@ -1,0 +1,61 @@
+# scripts/darwinuser/watchvision_linux.sh watchos: what the lane printed, then the steps of its UI tests (mo-4zvmmv). x86-64 Linux, 4 CPUs; paths shortened.
+watchvision (watchos): built SimProbe.app and SimProbeUITests.xctest in 181 s
+uk.co.dynacom.inix.simprobe: 351429
+alive after 33.1193 s
+screenshot evidence/watchos.png 416x496
+watchos screen 416x496: 87.6% has the app's colour (at least 60.0% needed): the app is on the screen
+watchvision (watchos): run PASS at 335 s
+Test Case '-[SimProbeUITests.SimProbeUITests testButtonCounts]' passed (31.088 seconds).
+Test Case '-[SimProbeUITests.SimProbeUITests testLaunchByBundleId]' passed (23.544 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 54.632 (54.651) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 54.632 (54.686) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 54.632 (54.695) seconds
+watchvision (watchos): test PASS, all in 586 s
+
+# test.log
+Test Suite 'All tests' started at 2026-12-25 14:55:52.212.
+Test Suite 'SimProbeUITests.xctest' started at 2026-12-25 14:55:52.220.
+Test Suite 'SimProbeUITests' started at 2026-12-25 14:55:52.221.
+Test Case '-[SimProbeUITests.SimProbeUITests testButtonCounts]' started.
+    t =     0.02s Start Test at 2026-12-25 14:55:52.234
+    t =     0.87s Set Up
+    t =     0.94s Open uk.co.dynacom.inix.simprobe
+    t =     0.99s     Launch uk.co.dynacom.inix.simprobe
+    t =     0.99s         Waiting for system app quiescence
+    t =     3.04s         Wait for accessibility to load
+    t =    17.89s         Setting up automation session
+    t =    18.60s         Wait for uk.co.dynacom.inix.simprobe to idle
+    t =    21.32s Waiting 60.0s for "taps" StaticText to exist
+    t =    22.33s     Checking `Expect predicate `existsNoRetry == 1` for object "taps" StaticText`
+    t =    22.34s         Checking existence of `"taps" StaticText`
+    t =    23.48s Find the "taps" StaticText
+    t =    23.68s Tap "tap" Button
+    t =    23.69s     Wait for uk.co.dynacom.inix.simprobe to idle
+    t =    25.04s     Find the "tap" Button
+    t =    25.34s     Check for interrupting elements affecting "tap" Button
+    t =    25.80s     Synthesize event
+    t =    27.94s     Wait for uk.co.dynacom.inix.simprobe to idle
+    t =    28.84s Waiting 60.0s for "Taps: 1" StaticText to exist
+    t =    29.84s     Checking `Expect predicate `existsNoRetry == 1` for object "Taps: 1" StaticText`
+    t =    29.84s         Checking existence of `"Taps: 1" StaticText`
+    t =    30.01s Terminate uk.co.dynacom.inix.simprobe:382624
+    t =    31.09s Tear Down
+Test Case '-[SimProbeUITests.SimProbeUITests testButtonCounts]' passed (31.088 seconds).
+Test Case '-[SimProbeUITests.SimProbeUITests testLaunchByBundleId]' started.
+    t =     0.00s Start Test at 2026-12-25 14:56:23.327
+    t =     0.28s Set Up
+    t =     0.29s Open uk.co.dynacom.inix.simprobe
+    t =     0.38s     Launch uk.co.dynacom.inix.simprobe
+    t =     7.30s         Setting up automation session
+    t =    11.85s         Wait for uk.co.dynacom.inix.simprobe to idle
+    t =    22.48s Terminate uk.co.dynacom.inix.simprobe:383063
+    t =    23.54s Tear Down
+Test Case '-[SimProbeUITests.SimProbeUITests testLaunchByBundleId]' passed (23.544 seconds).
+Test Suite 'SimProbeUITests' passed at 2026-12-25 14:56:46.871.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 54.632 (54.651) seconds
+Test Suite 'SimProbeUITests.xctest' passed at 2026-12-25 14:56:46.906.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 54.632 (54.686) seconds
+Test Suite 'All tests' passed at 2026-12-25 14:56:46.908.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 54.632 (54.695) seconds
+exited 0
+xcuitest_run: PASS (executed 2 test(s), 0 failures, sim-launch rc 0)

@@ -305,9 +305,10 @@ if lane simrun && [ -n "${SIMROOT:-}" ]; then
       want='swapprobe: 12 frames: begin 1, add 1, callback queue com.apple.SimFramebuffer.2, submit 1'
       wantcb='swapprobe: 12 callbacks: error NULL, swapchain same, ctx in frame order, t_begin from SwapBegin, t_done not before t_begin, queue com.apple.SimFramebuffer.2'
       wantsc='swapprobe: second CreateSwapchain: the same swapchain'
-      [ $rc -eq 0 ] && grep -qxF "$want" "$S/swapprobe.out" && grep -qxF "$wantcb" "$S/swapprobe.out" && grep -qxF "$wantsc" "$S/swapprobe.out" && grep -q '^swapprobe: dump last: SFBF .* colour of frame 12$' "$S/swapprobe.out" \
-        || { cat "$S/swapprobe.out" >&2; tail -n 20 "$S/swapprobe.err" >&2; fail "swapprobe with the SimFramebuffer stand-in: rc $rc, want 0, '$want', '$wantcb', '$wantsc' and frame 12 in the last dump"; }
-      echo "ok sim-run swapprobe: the stand-in's swap protocol as the Mac's (begin 1, add 1, queue com.apple.SimFramebuffer.2, submit 1), 12 completion callbacks, one swapchain, frames 1, 10 and the last dumped"
+      wantown='swapprobe: own queue, stack block: 3 of 3 callbacks'
+      [ $rc -eq 0 ] && grep -qxF "$want" "$S/swapprobe.out" && grep -qxF "$wantcb" "$S/swapprobe.out" && grep -qxF "$wantsc" "$S/swapprobe.out" && grep -qxF "$wantown" "$S/swapprobe.out" && grep -q '^swapprobe: dump last: SFBF .* colour of frame 12$' "$S/swapprobe.out" \
+        || { cat "$S/swapprobe.out" >&2; tail -n 20 "$S/swapprobe.err" >&2; fail "swapprobe with the SimFramebuffer stand-in: rc $rc, want 0, '$want', '$wantcb', '$wantsc', '$wantown' and frame 12 in the last dump"; }
+      echo "ok sim-run swapprobe: the stand-in's swap protocol as the Mac's (begin 1, add 1, queue com.apple.SimFramebuffer.2, submit 1), 12 completion callbacks, 3 more on the queue of the caller, one swapchain, frames 1, 10 and the last dumped"
     fi
   fi
 fi
@@ -576,7 +577,7 @@ fi
 if lane darwinapps darwinservices && [ -n "${INIX_DARWIN_RUN:-}" ] && [ -n "${DXRUN:-}" ] && [ -n "${DXROOT:-}" ]; then
   R=$(cd "$here/../.." && pwd)
   rm -rf "$S/sys814"
-  bash "$R/scripts/darwinuser/sys814_linux.sh" "$S/sys814" open-null qtn-apply tempdir madv-zero fsgetpath-root > "$S/sys814.log" 2>&1 \
+  bash "$R/scripts/darwinuser/sys814_linux.sh" "$S/sys814" open-null qtn-apply tempdir madv-zero fsgetpath-root posix-sem vm-anywhere vm-read vm-remap rpc-limit ulock-shared coop-pool timebase boot-time token-path pair-names ${INIX_MACHBROKER:+broker} > "$S/sys814.log" 2>&1 \
     || { tail -n 40 "$S/sys814.log" >&2; fail "a system-call answer differs from xnu under dxrun"; }
   echo "ok dxrun answers as xnu: $(grep -c '^sys814: .* ok$' "$S/sys814.log") checks"
 fi

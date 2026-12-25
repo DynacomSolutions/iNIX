@@ -4,6 +4,7 @@
  *
  *   mtlhost DIR        makes the FIFOs DIR/req and DIR/resp and serves one client after another until killed
  *   mtlhost DIR -1     serves one client, then exits
+ *   mtlhost --translate FILE.metallib...   (mo-4zvmmv) translates libraries into INIX_AIR_CACHE, so that the clients of this machine find them there, then exits
  * Build: sh scripts/darwinuser/softmtl/hostbuild.sh OUT. INIX_MTLHOST_TRACE=1 logs each request on stderr. */
 #define _GNU_SOURCE
 #include "inixmtl.h"
@@ -59,8 +60,33 @@ static int fail(const char *fmt, ...)
 
 static int fmt_bpp(int f)
 {
-    switch (f) { case 1: case 10: return 1; case 30: case 25: case 23: return 2; case 53: case 54: case 55: case 65: case 70: case 71: case 73: case 74: case 80: case 81: case 252: return 4;
-    case 105: case 110: case 113: case 114: case 115: case 260: return 8; case 123: case 124: case 125: return 16; default: return 0; }
+    switch (f) { case 1: case 10: case 13: case 14: case 253: return 1; case 20: case 23: case 25: case 30: case 250: return 2; case 53: case 54: case 55: case 65: case 70: case 71: case 73: case 74: case 80: case 81: case 252: return 4;
+    case 105: case 110: case 113: case 114: case 115: case 260: case 552: case 553: return 8; case 123: case 124: case 125: return 16; default: return 0; }
+}
+
+static int library_report(IMLibrary *l, uint32_t id)
+{
+    int c = im_library_count(l), ok = 0; for (int i = 0; i < c; i++) ok += !im_library_refusal(l, i);
+    fprintf(stderr, "mtlhost: library %u: %d functions, %d translated, %d refused\n", id, c, ok, c - ok);
+    for (int i = 0; i < c; i++) if (im_library_refusal(l, i)) fprintf(stderr, "mtlhost: library %u refused %s: %s\n", id, im_library_name(l, i), im_library_refusal(l, i));
+    return c;
+}
+
+/* The translation is keyed by the library, the translator and the settings the Vulkan device asks for, so it is made here with the same device and calls as op_lib. */
+static int translate_files(char **files)
+{
+    int bad = 0;
+    for (uint32_t id = 1; files[id - 1]; id++) {
+        const char *f = files[id - 1]; char err[1024] = "";
+        FILE *h = fopen(f, "rb"); struct stat st; char *data = NULL; IMLibrary *l = NULL;
+        if (!h || fstat(fileno(h), &st) || !S_ISREG(st.st_mode) || !(data = malloc((size_t)st.st_size + 1)) || fread(data, 1, (size_t)st.st_size, h) != (size_t)st.st_size) snprintf(err, sizeof err, "cannot be read");
+        else l = im_library_create_stitch_source(dev, data, (size_t)st.st_size, err, sizeof err);
+        if (h) fclose(h);
+        if (l) { fprintf(stderr, "mtlhost: library %u is %s\n", id, f); library_report(l, id); im_library_discard_stitch_data(l); }
+        else { fprintf(stderr, "mtlhost: %s: %s\n", f, err); bad = 1; }
+        free(data);
+    }
+    return bad;
 }
 
 static int op_lib(const char *p, size_t n)
@@ -71,10 +97,7 @@ static int op_lib(const char *p, size_t n)
     IMLibrary *l = im_library_create_stitch_source(dev, p + 4, n - 4, err, sizeof err);
     if (!l) return fail("library: %s", err);
     tset(&libs, id, l);
-    int32_t c = im_library_count(l); put(&c, 4);
-    int ok = 0; for (int i = 0; i < c; i++) ok += !im_library_refusal(l, i);
-    fprintf(stderr, "mtlhost: library %u: %d functions, %d translated, %d refused\n", id, c, ok, c - ok);
-    for (int i = 0; i < c; i++) if (im_library_refusal(l, i)) fprintf(stderr, "mtlhost: library %u refused %s: %s\n", id, im_library_name(l, i), im_library_refusal(l, i));
+    int32_t c = library_report(l, id); put(&c, 4);
     return reply(0);
 }
 
@@ -624,6 +647,39 @@ static int op_run(const char *p, size_t n)
         case MR_DEPTH:
             if (r.len < 8) { snprintf(why, sizeof why, "short MR_DEPTH"); ok = 0; break; }
             im_cmd_set_depth_state(c, i0, i1); break;
+        case MR_STENCIL_ATT: {   /* mo-4zvmmv */
+            struct mr_stencil_att k; if (r.len != sizeof k) { snprintf(why, sizeof why, "invalid MR_STENCIL_ATT length"); ok = 0; break; }
+            memcpy(&k, d, sizeof k); Tex *x = tget(&texs, k.tex);
+            if (!x) { snprintf(why, sizeof why, "render pass: stencil texture %u is not on the host", k.tex); ok = 0; break; }
+            im_cmd_render_set_stencil(c, x->t, k.load, k.store, k.clear); break;
+        }
+        case MR_STENCIL: {
+            struct mr_stencil k; if (r.len != sizeof k) { snprintf(why, sizeof why, "invalid MR_STENCIL length"); ok = 0; break; }
+            memcpy(&k, d, sizeof k); IMStencil face[2];
+            for (int i = 0; i < 2; i++) {
+                if ((k.face[i].compare | k.face[i].fail | k.face[i].depth_fail | k.face[i].pass) & ~7) { snprintf(why, sizeof why, "invalid MR_STENCIL state"); ok = 0; break; }
+                face[i] = (IMStencil){ k.face[i].compare, k.face[i].fail, k.face[i].depth_fail, k.face[i].pass, k.face[i].read_mask, k.face[i].write_mask };
+            }
+            if (ok) im_cmd_set_stencil_state(c, k.on ? &face[0] : NULL, k.on ? &face[1] : NULL);
+            break;
+        }
+        case MR_STENCIL_REF:
+            if (r.len != 8) { snprintf(why, sizeof why, "invalid MR_STENCIL_REF length"); ok = 0; break; }
+            im_cmd_set_stencil_reference(c, (uint32_t)i0, (uint32_t)i1); break;
+        case MR_CULL:
+            if (r.len != 8) { snprintf(why, sizeof why, "invalid MR_CULL length"); ok = 0; break; }
+            im_cmd_set_cull(c, i0, i1); break;
+        case MR_VISIBILITY_BUF: {   /* mo-4zvmmv */
+            IMBuffer *b = r.len == 4 ? tget(&bufs, (uint32_t)i0) : NULL;
+            if (!b) { snprintf(why, sizeof why, "render pass: the visibility result buffer is not on the host"); ok = 0; break; }
+            im_cmd_render_set_visibility(c, b); break;
+        }
+        case MR_VISIBILITY: {
+            struct mr_visibility k; if (r.len != sizeof k) { snprintf(why, sizeof why, "invalid MR_VISIBILITY length"); ok = 0; break; }
+            memcpy(&k, d, sizeof k);
+            if (k.mode > 2) { snprintf(why, sizeof why, "invalid MR_VISIBILITY mode"); ok = 0; break; }
+            im_cmd_set_visibility(c, (int)k.mode, k.offset); break;
+        }
         case MR_VIEWPORT: {
             struct mr_viewport viewport;
             if (r.len != sizeof viewport) {
@@ -776,7 +832,7 @@ static int serve(void)
             break;
         }
         case MW_COMPOSITOR_CAPS: {
-            uint32_t caps = 0;
+            uint32_t caps = MW_COMPOSITOR_CAP_STENCIL | MW_COMPOSITOR_CAP_VISIBILITY;
             if (im_device_has_tile_shaders(dev)) caps |= MW_COMPOSITOR_CAP_TILE;
             if (im_device_has_simdgroup(dev)) caps |= MW_COMPOSITOR_CAP_SIMDGROUP;
             if (im_device_has_simd_shuffle(dev)) caps |= MW_COMPOSITOR_CAP_SHUFFLE;
@@ -805,12 +861,14 @@ static int serve(void)
 
 int main(int argc, char **argv)
 {
-    if (argc < 2) { fprintf(stderr, "usage: mtlhost DIR [-1]\n"); return 2; }
+    int translate = argc > 1 && !strcmp(argv[1], "--translate");
+    if (argc < 2 + translate) { fprintf(stderr, "usage: mtlhost DIR [-1]\n       mtlhost --translate FILE.metallib...\n"); return 2; }
     signal(SIGPIPE, SIG_IGN);
     tracing = getenv("INIX_MTLHOST_TRACE") ? atoi(getenv("INIX_MTLHOST_TRACE")) : 0;
     char err[1024] = "";
     dev = im_device_create(err, sizeof err);
     if (!dev) { fprintf(stderr, "mtlhost: no Vulkan device: %s\n", err); return 1; }
+    if (translate) return translate_files(argv + 2);
     char req[4096], resp[4096];
     snprintf(req, sizeof req, "%s/req", argv[1]); snprintf(resp, sizeof resp, "%s/resp", argv[1]);
     mkdir(argv[1], 0700);

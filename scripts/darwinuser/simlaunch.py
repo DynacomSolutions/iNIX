@@ -183,6 +183,10 @@ def ws_test():
         assert run("lshost: a\n", name=None)[0] == ("timeout", None), "no launchAfter must never restart"
         assert run("lshost: a\n" + ck)[0] == ("timeout", None), "checked in, spawn pending: keep waiting"
         assert run("lshost: a\n", dead=lambda: True)[0] == ("timeout", None), "device already gone"
+        gone = "lshost: ended before client ran: service com.apple.lsd pid 17220 exited status 0x86\n"
+        for text, want in (("lshost: a\n" + gone, ("com.apple.lsd", "0x86")), ("lshost: a\n", None), (gone + "lshost: a\n" * 60, None), ("x " + gone, None)):
+            open(lg, "w").write(text); assert ended_daemon(lg) == want, (text[:60], ended_daemon(lg))
+        assert ended_daemon(lg + ".none") is None
         assert run("lshost: a\n", end=100)[0] == ("timeout", None), "limit before the bound"
         r, t = run("lshost: a\n", bound=0.75)
         assert r == ("restart", None) and t == 0.75, (r, t)
@@ -239,7 +243,24 @@ def ws_test():
 
                 got = wait_spawn(lg, mark, nm, 0.75, True, 0, 2, clock=lambda: now, sleep=retry)
                 assert got == expected, (retry_kind, got, expected)
-        assert RESTART_MSG % 241 == "sim-launch: restart after no display.services in 241 s\n", RESTART_MSG
+        assert restart_msg(nm, 241) == "sim-launch: restart after no display.services in 241 s\n", restart_msg(nm, 241)
+        # mo-4zvmmv: visionOS's backboardd never checks in display.services, so its job set names the first service that daemon does check in
+        hid = "com.apple.backboard.hid-services.xpc"
+        assert backboard_service({}) == nm and backboard_service({"backboardService": hid}) == hid
+        assert restart_msg(hid, 241) == "sim-launch: restart after no hid-services.xpc in 241 s\n", restart_msg(hid, 241)
+        for name, jobset, want in (("coresim_catalogue.json", "springboard", nm), ("coresim_catalogue_tvos.json", "pineboard", nm),
+                                   ("coresim_catalogue_watchos.json", "carousel", nm), ("coresim_catalogue_xros.json", "surfboard", hid)):
+            with open(os.path.join(HERE, name)) as fh: js = json.load(fh)["jobSets"][jobset]
+            assert backboard_service(js) == want, (name, backboard_service(js))
+            # the job whose frames are the screen is one of the set's own daemons
+            assert frame_writer(js) == ("com.apple.wakeboardd" if jobset == "surfboard" else "com.apple.backboardd"), (name, frame_writer(js))
+            assert frame_writer(js) in js["launchDaemons"], (name, frame_writer(js))
+            assert set(js.get("jobEnv", {})) <= set(js["launchDaemons"]), (name, js.get("jobEnv"))
+            # a UI test's touchscreen may answer backboardd later than the 32 ms that Apple allows
+            if jobset in ("carousel", "surfboard"): assert "DXRUN_RPC_MIN_MS=2000" in jobset_env(js, "com.apple.backboardd", []), (name, js.get("jobEnv"))
+        some = {"jobEnv": {"a.b": {"ONE": "1", "TWO": "2"}}}
+        assert jobset_env(some, "a.b", []) == ["ONE=1", "TWO=2"] and jobset_env(some, "a.b", ["ONE=x"]) == ["TWO=2"], jobset_env(some, "a.b", ["ONE=x"])
+        assert jobset_env(some, "a.c", []) == [] and jobset_env({}, "a.b", []) == []
     finally:
         shutil.rmtree(base, ignore_errors=True)
 
@@ -822,10 +843,27 @@ def merge_lshost_extensions(env, prefixes):
 
 
 def springboard_prefs_test():
-    p = plistlib.loads(plistlib.dumps(SPRINGBOARD_PREFS, fmt=plistlib.FMT_BINARY))
-    ok = p == {"SBSuppressDynamicIslandCompletely": True}
-    print("simlaunch self-test: %s (SpringBoard's default preferences)" % ("ok" if ok else "FAIL"))
-    if not ok: sys.exit(1)
+    bad = []; t = tempfile.mkdtemp(prefix="simlaunch-prefs."); island = {"SBSuppressDynamicIslandCompletely": True}
+    try:
+        folder = os.path.join(t, "Library/Preferences"); os.makedirs(folder)
+        some = {"shellPreferences": {"One": True}, "shellBundleId": "a.shell"}
+        for cat, springboard, no_island, want in (({}, True, True, {"com.apple.springboard.plist": island}), ({}, True, False, {}), ({}, False, False, {}),
+                                                  (some, True, False, {"a.shell.plist": {"One": True}}), (some, True, True, {"a.shell.plist": dict(island, One=True)}),
+                                                  (some, False, False, {})):
+            write_shell_preferences(t, cat, springboard, no_island); got = {}
+            for name in os.listdir(folder):
+                with open(os.path.join(folder, name), "rb") as f: got[name] = plistlib.load(f)
+                os.unlink(os.path.join(folder, name))
+            if got != want: bad.append("%r instead of %r" % (got, want))
+        for name, jobset in (("coresim_catalogue.json", "springboard"), ("coresim_catalogue_tvos.json", "pineboard"),
+                             ("coresim_catalogue_watchos.json", "carousel"), ("coresim_catalogue_xros.json", "surfboard")):
+            with open(os.path.join(HERE, name)) as f: got = json.load(f)["jobSets"][jobset].get("shellPreferences")
+            if got != ({"BKNoWatchdogs": True} if jobset == "surfboard" else None): bad.append("%s: %r" % (name, got))
+    finally:
+        shutil.rmtree(t, ignore_errors=True)
+    for b in bad: print("simlaunch self-test: FAIL shell preferences " + b)
+    print("simlaunch self-test: %s (the preferences that the system shell starts with)" % ("FAIL" if bad else "ok"))
+    if bad: sys.exit(1)
 
 
 def voiceover_prefs_test():
@@ -1068,6 +1106,38 @@ def simctl_screenshot_test(base):
     with (subprocess.Popen(command, stdin=subprocess.PIPE) as writer,
           subprocess.Popen(command, stdin=subprocess.PIPE, start_new_session=True) as other_writer):
         simctl_screenshot_cases(base, executable, writer.pid, other_writer.pid)
+    exited_main_thread_screenshot(base, executable)
+
+
+def exited_main_thread_screenshot(base, executable):
+    """mo-4zvmmv: a frame writer whose main thread called dispatch_main() (visionOS's wakeboardd) still runs; one that was killed does not."""
+    from iosnap import SnapError, current_frame_writer, live_task, pid_alive
+
+    code = ("import ctypes, sys, threading, time\nthreading.Thread(target=time.sleep, args=(60,), daemon=True).start()\n"
+            "print('up', flush=True)\nctypes.CDLL(None).pthread_exit(None)")
+    log = os.path.join(base, "exited-main.log")
+    with subprocess.Popen([sys.executable, "-I", "-c", code, "--", executable], stdout=subprocess.PIPE) as writer:
+        try:
+            assert writer.stdout.readline() == b"up\n"
+            if not wait_proc(writer.pid, lambda _, state: state == "Z"):
+                raise AssertionError("the writer's main thread did not end")
+            with open(log, "w") as f:
+                f.write(f"lshost: spawned {executable} pid {writer.pid}\n")
+            state = {"pid": os.getpid(), "launchLog": log, "frameExecutable": executable}
+            assert pid_alive(writer.pid) and live_task(writer.pid) != writer.pid
+            assert current_frame_writer(state)[0] == writer.pid
+            try:
+                current_frame_writer(dict(state, frameExecutable="/runtime/usr/libexec/other"))
+                raise AssertionError("another program was taken for the frame writer")
+            except SnapError:
+                pass
+        finally:
+            writer.kill()
+    try:
+        current_frame_writer(state)
+        raise AssertionError("a killed frame writer counted as running")
+    except SnapError as e:
+        assert "is not running" in str(e), e
 
 
 def simctl_screenshot_cases(base, executable, writer, other_writer):
@@ -1497,6 +1567,17 @@ def xcuitest_test():
             pb = tv_cat.get("jobSets", {}).get("pineboard") or {}
             if "com.apple.PineBoard" not in (pb.get("launchDaemons") or ()):
                 bad.append("tvOS pineboard jobSet missing com.apple.PineBoard")
+        # mo-4zvmmv: only the watch's shell opens the runner, and only in a UI test run with the shell
+        for name, want in (("coresim_catalogue.json", False), ("coresim_catalogue_tvos.json", False), ("coresim_catalogue_watchos.json", True), ("coresim_catalogue_xros.json", False)):
+            with open(os.path.join(HERE, name)) as fh: c = json.load(fh)
+            if runner_by_shell(c, True, True) != want: bad.append("runner_by_shell(%s) != %r" % (name, want))
+            if runner_by_shell(c, False, True) or runner_by_shell(c, True, False): bad.append("runner_by_shell(%s) without the shell or without a UI test" % name)
+        if set(data_folders(True)) - set(data_folders(False)) != {"var/db/com.apple.dt.automationmode"}: bad.append("data_folders: %r" % (data_folders(True),))
+        if [bridge_mode(True, True), bridge_mode(True, False), bridge_mode(False, False)] != [["INIX_BRIDGE_WAIT_AX=1"], ["INIX_BRIDGE_INSTALL_ONLY=1"], []]:
+            bad.append("bridge_mode")
+        for name, jobset in (("coresim_catalogue.json", "springboard"), ("coresim_catalogue_watchos.json", "carousel"), ("coresim_catalogue_xros.json", "surfboard")):
+            with open(os.path.join(HERE, name)) as fh: got = bridge_shown(json.load(fh)["jobSets"][jobset])
+            if got != (["INIX_BRIDGE_SHOWN=com.apple.RealitySimulation.DisplayRevealFirstBoot"] if jobset == "surfboard" else []): bad.append("bridge_shown(%s): %r" % (name, got))
         # 14.787: tvOS com.apple.PineBoard.plist lives in System/Library/LaunchAngels; resolve_daemon_plist falls back cleanly
         sla = os.path.join(sr, "System", "Library", "LaunchAngels"); os.makedirs(sla)
         pb_plist = os.path.join(sla, "com.apple.PineBoard.plist")
@@ -2037,7 +2118,56 @@ def reap(pids, term_wait=2.0, kill_wait=5.0):
         if all(gone(p) for p in pids): break
 
 
-RESTART_MSG = "sim-launch: restart after no display.services in %d s\n"
+def backboard_service(cat):
+    """The service whose check-in shows that backboardd started. visionOS's backboardd never checks in display.services (the display is wakeboardd's), so
+    without its own name there every boot slower than DS_BOUND was started again (mo-4zvmmv)."""
+    return cat.get("backboardService") or "com.apple.backboard.display.services"
+
+
+def frame_writer(cat):
+    """The label of the job that owns the display, so whose frames are the device's screen: backboardd, but wakeboardd on visionOS (mo-4zvmmv)."""
+    return cat.get("frameWriter") or "com.apple.backboardd"
+
+
+def runner_by_shell(cat, springboard, xcuitest):
+    """Does the system shell open the UI test runner? On iOS, tvOS and visionOS lshost starts it from its staged path. WatchKit looks up the
+    LaunchServices record of its own process and stops a runner that the shell did not launch, so watchOS's catalogue says runnerLaunch: shell (mo-4zvmmv)."""
+    return bool(springboard and xcuitest and cat.get("runnerLaunch") == "shell")
+
+
+def bridge_mode(xcuitest, by_shell):
+    """The bridge's words for a UI test run: install and wait for accessibility, then end (lshost starts the runner), or then open the runner."""
+    if by_shell: return ["INIX_BRIDGE_WAIT_AX=1"]
+    return ["INIX_BRIDGE_INSTALL_ONLY=1"] if xcuitest else []
+
+
+def bridge_shown(cat):
+    """The bridge's word for the notification that the display shows the shell (mo-4zvmmv). visionOS's SurfBoard keeps its layout locked until RealityKit has drawn
+    its first frames, which takes minutes on a busy host, and an app that opens before that starts in the background."""
+    return ["INIX_BRIDGE_SHOWN=" + cat["shownNotification"]] if cat.get("shownNotification") else []
+
+
+def data_folders(xcuitest):
+    """The folders of a new device's data. A UI test also needs the one automationmode-writer keeps its state in: that daemon does not make it, so
+    testmanagerd could not turn Automation Mode on, and an app on watchOS then refuses the test's session ("Lost connection to the application", mo-4zvmmv)."""
+    return ("Library/Caches", "Library/Preferences", "tmp", "var/run", "var/spool/mdt") + (("var/db/com.apple.dt.automationmode",) if xcuitest else ())
+
+
+def restart_msg(service, waited):
+    return "sim-launch: restart after no %s in %d s\n" % (service.replace("com.apple.backboard.", ""), waited)
+
+
+def ended_daemon(log):
+    """mo-4zvmmv: the daemon whose end stopped the device before the app started (lshost's last line), or None. launchd starts such a daemon again; lshost
+    ends. lsd did so in 1 of about 30 starts: containermanagerd could not move its container into place while the device's data folder was new."""
+    try: ls = open(log, "rb").read().splitlines()[-40:]
+    except OSError: return None
+    for l in reversed(ls):
+        m = re.match(rb"lshost: ended before client ran: service (\S+) pid \d+ exited status (0x[0-9a-f]+)$", l)
+        if m: return m[1].decode(errors="replace"), m[2].decode()
+    return None
+
+
 DS_BOUND = 240  # seconds; passing launches check in display.services within 60 s at the slowest (10.INIX-877), so 4 times that
 
 
@@ -2130,14 +2260,13 @@ def default_device(cat, known):
     return known[0]["name"] if known else DEFAULT_DEVICE
 
 
+SHELL_JOBSETS = ("springboard", "pineboard", "carousel", "surfboard")
+
+
 def shell_jobset(cat):
-    """Return the system-shell job set name for a catalogue ('springboard' on iOS, 'pineboard' on tvOS)."""
+    """Return the system-shell job set name for a catalogue ('springboard' on iOS, 'pineboard' on tvOS, 'carousel' on watchOS, 'surfboard' on visionOS)."""
     jsets = cat.get("jobSets") or {}
-    if "springboard" in jsets:
-        return "springboard"
-    if "pineboard" in jsets:
-        return "pineboard"
-    return "springboard"
+    return next((n for n in SHELL_JOBSETS if n in jsets), "springboard")
 
 
 def shell_bundle_id(cat):
@@ -2293,6 +2422,9 @@ SPRINGBOARD_DAEMON_ENV = {
     "com.apple.PosterBoard": (("DXRUN_NICE", "19"), ("DXRUN_NCPU", "1"), ("DXRUN_CPU_PIN", "last")),
     "com.apple.InputUI": (("DXRUN_NICE", "19"), ("DXRUN_NCPU", "1")),
     "com.apple.AccessibilityUIServer": (("DXRUN_NICE", "10"), ("DXRUN_NCPU", "1")),
+    # mo-4zvmmv: visionOS's display daemon asks libxpc whether launchd manages it and exits if not ("this process is not managed by launchd"). libxpc
+    # answers from bit 0 of XPC_FLAGS and sends launchd no request. No other daemon of the job sets asks, so only this one gets the bit.
+    "com.apple.wakeboardd": (("XPC_FLAGS", "0x1"),),
 }
 SPRINGBOARD_LOWPRIO_JOBS = "UIKitApplication:com.apple.chrono.WidgetRenderer-Default"
 
@@ -2321,6 +2453,20 @@ def springboard_daemon_env_defaults(label, existing_words, springboard, voiceove
             continue
         out.append("%s=%s" % (k, v))
     return out
+
+
+def write_shell_preferences(data, cat, springboard, no_island):
+    """The preferences that the device's system shell starts with: the job set's shellPreferences (mo-4zvmmv) and, with NO_ISLAND, SPRINGBOARD_PREFS."""
+    values = dict(cat.get("shellPreferences") or {}, **(SPRINGBOARD_PREFS if no_island else {})) if springboard else {}
+    if values:
+        with open(os.path.join(data, "Library/Preferences", shell_bundle_id(cat) + ".plist"), "wb") as f:
+            plistlib.dump(values, f, fmt=plistlib.FMT_BINARY)
+
+
+def jobset_env(cat, label, existing_words):
+    """mo-4zvmmv: the NAME=VALUE words that the job set gives LABEL (jobEnv: {LABEL: {NAME: VALUE}}), without the names that EXISTING_WORDS set."""
+    present = {w.partition("=")[0] for w in existing_words}
+    return ["%s=%s" % (k, v) for k, v in cat.get("jobEnv", {}).get(label, {}).items() if k not in present]
 
 
 def springboard_bridge_env_defaults(existing_words, environ=None):
@@ -2533,20 +2679,19 @@ def main(argv):
     info = plistlib.load(open(os.path.join(src, "Info.plist"), "rb"))
     bid, exe_name = info.get("CFBundleIdentifier"), info.get("CFBundleExecutable")
     if not bid or not exe_name: die(2, "%s/Info.plist has no CFBundleIdentifier or CFBundleExecutable" % src)
-    system_app, bridge_install = bridge_app_location(src, simroot) if bridge and not xcuitest else (None, [])
+    by_shell = runner_by_shell(cat, springboard, xcuitest)
+    system_app, bridge_install = bridge_app_location(src, simroot) if bridge and (by_shell or not xcuitest) else (None, [])
 
     # a fresh device, laid out as simctl.py create and install lay it out (short paths: a socket path is limited to 108 bytes)
     home = os.environ.get("SIM_LAUNCH_HOME") or (os.path.join(os.environ["INIX_HOME"], "sim-launch") if os.environ.get("INIX_HOME") else tempfile.mkdtemp(prefix="sim-launch."))
     dev = os.path.join(home, udid); data = os.path.join(dev, "data"); logs = os.path.join(dev, "Logs")
-    for p in ("Library/Caches", "Library/Preferences", "tmp", "var/run", "var/spool/mdt"): os.makedirs(os.path.join(data, p))
+    for p in data_folders(xcuitest): os.makedirs(os.path.join(data, p))
     os.makedirs(logs)
     open(os.path.join(data, "var/run/memory_warning_simulation"), "wb").close()  # libdispatch needs it (10.INIX-690)
     seed_audio_plists(data)
-    if springboard and not io_shots and rplat == "iOS":
-        # 14.INIX-865: SpringBoard draws no Dynamic Island, as in the Mac's screenshot: CoreSimulatorBridge sets this preference for each
-        # `simctl io screenshot` on the Mac (14.INIX-862); a device that starts with it gives the same frames
-        with open(os.path.join(data, "Library/Preferences/com.apple.springboard.plist"), "wb") as f:
-            plistlib.dump(SPRINGBOARD_PREFS, f, fmt=plistlib.FMT_BINARY)
+    # 14.INIX-865: SpringBoard draws no Dynamic Island, as in the Mac's screenshot: CoreSimulatorBridge sets this preference for each
+    # `simctl io screenshot` on the Mac (14.INIX-862); a device that starts with it gives the same frames
+    write_shell_preferences(data, cat, springboard, springboard and not io_shots and rplat == "iOS")
     if voiceover_groups:
         # 14.INIX-815 / 2.INIX-506: seed AXSVoiceOverNavigationStyle = 1 (Groups) before cfprefsd and VoiceOver start
         write_voiceover_groups_prefs(data)
@@ -2579,10 +2724,12 @@ def main(argv):
     # 14.INIX-813: with --springboard --xcuitest, installd sweeps unregistered bundle containers on boot, so run XCTRunner from its staged source path
     # 10.INIX-830: the same holds for the launchservices job set (installd runs there too): the first WKWebView run in it ended with
     # `lshost: spawn .../Bundle/Application/UUID/WkHostProbe.app/WkHostProbe: 2` (ENOENT, the swept container), so it runs from its source path as well
-    exe = os.path.join(src, exe_name) if ((springboard and xcuitest) or (js in ("launchservices", "wkhost") and not springboard)) else os.path.join(app, exe_name)
+    exe = os.path.join(src, exe_name) if ((springboard and xcuitest and not by_shell) or (js in ("launchservices", "wkhost") and not springboard)) else os.path.join(app, exe_name)
 
     # the environment CoreSimulator gives a launched app (simctl.py sim_env and cmd_launch; oracle 41581646533)
-    plat = os.path.join(dxroot, "Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/Platforms", cat.get("platformDir", "iphoneos"))
+    # INIX_SIM_PLATFORM_DIR: CoreSimulator's folder of the platform, when it comes with the runtime (scripts/ci/simrt-inputs.sh) and not with the dxroot
+    plat = os.environ.get("INIX_SIM_PLATFORM_DIR") or os.path.join(
+        dxroot, "Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/Platforms", cat.get("platformDir", "iphoneos"))
     disp = os.path.join(data, "Library/Application Support/Simulator/extended_display.plist")
     lsock = "/private/var/tmp/com.apple.launchd.%s"
     rnd = lambda: uuid.uuid4().hex[:10]
@@ -2619,6 +2766,8 @@ def main(argv):
         "XPC_FLAGS": "0x0", "XPC_SIMULATOR_LAUNCHD_NAME": "com.apple.CoreSimulator.SimDevice." + udid,
         "XPC_SERVICE_NAME": "UIKitApplication:%s[%04x][rb-legacy]" % (bid, int(uuid.uuid4().hex[:4], 16)),
     }
+    if cat.get("extendedDisplay") is False:  # mo-4zvmmv: a watch or a Vision Pro has no second display (the spawn step of the Mac oracle of 10.INIX-674)
+        for k in ("IPHONE_TVOUT_EXTENDED_PROPERTIES", "SIMULATOR_EXTENDED_DISPLAY_PROPERTIES"): env.pop(k)
     # 14.INIX-807, 14.INIX-817: the iNIX IOSurface stand-in (and optional softmtl GPU stand-in when INIX_SOFTMTL is set) go into every job and the app, first in DYLD_INSERT_LIBRARIES
     surf = sim_standin_inserts()
     def inserts(more): return ["DYLD_INSERT_LIBRARIES=" + ":".join(surf + more)] if surf + more else []
@@ -2656,7 +2805,7 @@ def main(argv):
         extra = os.environ.get("INIX_JOB_ENV_" + label.replace(".", "_"), "").split()
         if not extra and job_label != label:
             extra = os.environ.get("INIX_JOB_ENV_" + job_label.replace(".", "_"), "").split()
-        if label == "com.apple.backboardd" or job_label == "com.apple.backboardd":
+        if frame_writer(cat) in (label, job_label):
             backboard_executable = a[0]
             for i, word in enumerate(extra):
                 key, _, value = word.partition("=")
@@ -2666,6 +2815,7 @@ def main(argv):
                     break
         more = [w[22:] for w in extra if w.startswith("DYLD_INSERT_LIBRARIES=")]
         job_env_words = [w for w in extra if not w.startswith("DYLD_INSERT_LIBRARIES=")]
+        job_env_words += jobset_env(cat, job_label, job_env_words)
         job_env_words += springboard_daemon_env_defaults(job_label, job_env_words, springboard, voiceover_groups=voiceover_groups)
         if label != job_label:
             job_env_words += springboard_daemon_env_defaults(label, job_env_words, springboard, voiceover_groups=voiceover_groups)
@@ -2710,7 +2860,7 @@ def main(argv):
             ["INIX_BRIDGE_CTL=" + ctl] if io_shots or ax_after is not None else []) + (
             ["INIX_BRIDGE_AX_AFTER=%g" % ax_after] if ax_after is not None else []) + (
             ["INIX_BRIDGE_INSTALL_EXTRA=" + ":".join(install_apps)] if install_apps else []) + (
-            ["INIX_BRIDGE_INSTALL_ONLY=1"] if xcuitest else []) + (
+            bridge_mode(xcuitest, by_shell)) + bridge_shown(cat) + (
             ["INIX_BRIDGE_WARM_VOICEOVER=1"] if (xcuitest and voiceover_groups) else []) + (
             [bridge, bid, str(limit)] + bridge_install)
         names += sorted(job.get("MachServices", {}))
@@ -2760,6 +2910,7 @@ def main(argv):
     lf = os.path.join(logs, "lshost-loaded-%s.txt" % bid)
     extra_loaded = list(cat.get("loadedJobs", []))
     if xcuitest: extra_loaded += testmanagerd_jobs(simroot, logs)
+    if by_shell: env["LSHOST_CLIENT_APP"] = bid  # the runner is runningboardd's job, and its output is the verdict: it comes to this command's own streams
     if voiceover_groups: extra_loaded += voiceover_jobs(simroot)
     if sharesheet: extra_loaded += sharesheet_jobs(simroot)
     job_inserts = voiceover_job_inserts(surf) if voiceover_groups else None
@@ -2790,7 +2941,7 @@ def main(argv):
     if xpc_paths:
         env["LSHOST_XPC_PATHS"] = ":".join(xpc_paths)
         env.setdefault("LSHOST_XPC_HOME", data)
-    env.update(cat.get("lshostEnv", {}))  # a job set's lshost settings (10.INIX-694: the diagnosticd sink, lsd's user-sessions answer)
+    env.update(cat.get("lshostEnv", {}))  # a job set's lshost and dxrun settings (10.INIX-694: the diagnosticd sink, lsd's user-sessions answer; mo-4zvmmv: visionOS's shared memory entries)
     if webkit_enabled:
         merge_lshost_extensions(env, webkit_extension_prefixes(bid))
     if voiceover_groups:
@@ -2830,7 +2981,7 @@ def main(argv):
     # dxrun as run.sh starts it (qemu-aarch64 with a Neoverse N2 model on x86_64), with the app's environment as the guest's whole
     # environment (simctl.py dx_command): DXRUN_GUEST_ENV keeps dxrun's own settings out of it
     cpu = os.environ.get("DXRUN_QEMU_CPU") or "neoverse-n2,pauth-impdef=on"
-    client = (bridge_group + ["--"] + app_words + [exe] + list(argv[1:])) if (bridge_group and xcuitest) else (bridge_group if bridge_group else app_words + [exe] + list(argv[1:]))
+    client = (bridge_group + ["--"] + app_words + [exe] + list(argv[1:])) if (bridge_group and xcuitest and not by_shell) else (bridge_group if bridge_group else app_words + [exe] + list(argv[1:]))
     inner = [dxrun, "-r", dxroot, lshost] + words + ["--"] + client
     # 10.INIX-862: no __CFPREFERENCES_AVOID_DAEMON here: the device's processes use its cfprefsd, as on the Mac. 4.INIX-616 keeps the
     # setting for dxrun batches of build tools (run.sh, ibtool and the like), which run outside any device.
@@ -2922,19 +3073,20 @@ def main(argv):
         sys.exit(code)
 
     # the app's pid: lshost logs its spawn once backboardd has checked in (the app's start, as FrontBoard would report it)
-    mark = (lambda line: spawn_pid(line, exe)) if (springboard and not xcuitest) else ("lshost: spawned %s pid " % exe).encode()
+    mark = (lambda line: spawn_pid(line, exe)) if (springboard and (by_shell or not xcuitest)) else ("lshost: spawned %s pid " % exe).encode()
     # 14.INIX-877: the restart looks for display.services, the first thing backboardd does; SpringBoard's own check-in comes later
-    after = "com.apple.backboard.display.services" if springboard else cat.get("launchAfter")
+    after = backboard_service(cat) if springboard else cat.get("launchAfter")
     first, ta = True, t0
     while True:
         res, pid = wait_spawn(log, mark, after, ds_bound, first, ta, t0 + limit, lambda: pr.poll() is not None)
-        if res != "restart": break
-        # 10.INIX-877: backboardd never checked in display.services (cause open). One restart, within what is left of --timeout.
+        gone = ended_daemon(log) if first and pid is None and pr.poll() is not None else None
+        if res != "restart" and not gone: break
+        # 10.INIX-877: backboardd never checked in display.services (cause open), or mo-4zvmmv: a daemon ended. One restart, within what is left of --timeout.
         waited = int(time.monotonic() - ta)
         halt(True, "-attempt1")
         try: os.replace(log, log + ".attempt1")
         except OSError: pass
-        sys.stderr.write(RESTART_MSG % waited); sys.stderr.flush()
+        sys.stderr.write("sim-launch: restart after %s ended with status %s in %d s\n" % (gone + (waited,)) if gone else restart_msg(after, waited)); sys.stderr.flush()
         first, ta = False, time.monotonic()
         start(max(1, int(limit - (ta - t0))))
     if pid is None: stop(1, "%s did not start (exit %s after %d s)" % (bid, pr.poll(), time.monotonic() - t0))
@@ -2946,7 +3098,7 @@ def main(argv):
             from sfbraw2png import frame_writer_pid
             frame_pid = frame_writer_pid(log, backboard_executable)
         if frame_pid is None:
-            msg = "screenshot: cannot identify the backboardd frame writer in %s" % log
+            msg = "screenshot: cannot identify the %s frame writer in %s" % (frame_writer(cat).rpartition(".")[2], log)
             if shot or io_shots: stop(1, msg)
             print(msg, file=sys.stderr)
     if frame_pid is not None:
@@ -3042,7 +3194,7 @@ def main(argv):
                 stop(1, "screenshot: %s" % ex)
             if res is None: time.sleep(1)
         if writer_error is not None: stop(1, "screenshot: %s" % writer_error)
-        if res is None: stop(1, "screenshot: backboardd kept no frame in %s (is the app on screen? give --alive more seconds)" % frame_dir)
+        if res is None: stop(1, "screenshot: %s kept no frame in %s (is the app on screen? give --alive more seconds)" % (frame_writer(cat).rpartition(".")[2], frame_dir))
         print("screenshot %s %dx%d" % (shot, res[0], res[1]), flush=True)
     # simctl terminate: the app is stopped; then its launchd jobs and the device's broker
     try: os.kill(pid, signal.SIGKILL)

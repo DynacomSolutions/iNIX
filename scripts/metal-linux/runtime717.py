@@ -136,9 +136,79 @@ declare i32 @lin.MTL_VISIBLE_FN_REF(i32) section "air.externally_defined"
 !4 = !{i32 1, !"air.thread_position_in_grid", !"air.arg_type_name", !"uint", !"air.arg_name", !"t"}
 !6 = !{!"air.visible_function_reference", ptr @lin.MTL_VISIBLE_FN_REF, !"lin"}
 """
+# mo-4zvmmv: three outputs for attachment 0 and one for attachment 1, each under a bool function constant, as in a function that clears attachments of any type
+OPTIONS = T + "".join(f'@c{i} = internal addrspace(2) externally_initialized constant i8 undef, section "air.fc_initializer", align 1\n@on{i} = internal addrspace(2) global i8 0, align 1\n'
+                      for i in range(4)) + """@llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @init, ptr null }]
+declare i8 @air.normalize_function_constant_predicate.i8(i8)
+define internal void @init() section "air.static_init" {
+""" + "".join(f"""  %v{i} = load i8, ptr addrspace(2) @c{i}, align 1
+  %n{i} = tail call i8 @air.normalize_function_constant_predicate.i8(i8 %v{i})
+  store i8 %n{i}, ptr addrspace(2) @on{i}, align 1
+""" for i in range(4)) + """  ret void
+}
+define <{ <4 x float>, <4 x i32>, <2 x float>, <4 x float> }> @options() {
+  ret <{ <4 x float>, <4 x i32>, <2 x float>, <4 x float> }> <{ <4 x float> <float 1.0, float 0.0, float 0.0, float 1.0>, <4 x i32> <i32 10, i32 20, i32 30, i32 40>,
+                                                              <2 x float> <float 0.0, float 1.0>, <4 x float> <float 0.0, float 0.0, float 1.0, float 1.0> }>
+}
+!air.fragment = !{!0}
+!air.function_constants = !{!20, !21, !22, !23}
+!0 = !{ptr @options, !1, !2}
+!1 = !{!3, !4, !5, !6}
+!2 = !{}
+""" + "".join(f"""!{3 + i} = !{{!"air.function_constant", !{10 + i}, !"air.render_target", i32 {loc}, i32 0, !"air.arg_type_name", !"{ty}"}}
+!{10 + i} = !{{ptr addrspace(2) @on{i}, !"bool", !"c{i}"}}
+!{20 + i} = !{{ptr addrspace(2) @c{i}, !"bool", !"c{i}", i32 {i}, i1 false}}
+""" for i, (loc, ty) in enumerate(((0, "float4"), (0, "uint4"), (0, "float2"), (1, "float4"))))
+# mo-4zvmmv: ushort and ushort2 vertex outputs, as the vertex stage of RealityKit's unlit material has; the values have their high bits set
+V_SHORT = V_RESOLVE.replace("v_resolve", "v_short").replace("<{ <4 x float> }>", "<{ <4 x float>, i16, <2 x i16> }>").replace(
+    "  ret ", """  %first = icmp ult i32 %vid, 3
+  %one = select i1 %first, i16 -23101, i16 0
+  %two = select i1 %first, <2 x i16> <i16 -32767, i16 -2>, <2 x i16> zeroinitializer
+  %r1 = insertvalue <{ <4 x float>, i16, <2 x i16> }> %r, i16 %one, 1
+  %r2 = insertvalue <{ <4 x float>, i16, <2 x i16> }> %r1, <2 x i16> %two, 2
+  ret """).replace("> }> %r\n}", "> }> %r2\n}").replace("!1 = !{!2}", "!1 = !{!2, !5, !6}") + """!5 = !{!"air.vertex_output", !"generated(3oneT)", !"air.arg_type_name", !"ushort", !"air.arg_name", !"one"}
+!6 = !{!"air.vertex_output", !"generated(3twoDv2_T)", !"air.arg_type_name", !"ushort2", !"air.arg_name", !"two"}
+"""
+F_SHORT = T + """define <4 x float> @f_short(i16 %one, <2 x i16> %two) {
+  %x = extractelement <2 x i16> %two, i64 0
+  %y = extractelement <2 x i16> %two, i64 1
+  %a = lshr i16 %one, 8
+  %b = and i16 %one, 255
+  %c = lshr i16 %x, 8
+  %d = and i16 %y, 255
+  %v0 = insertelement <4 x i16> undef, i16 %a, i32 0
+  %v1 = insertelement <4 x i16> %v0, i16 %b, i32 1
+  %v2 = insertelement <4 x i16> %v1, i16 %c, i32 2
+  %v3 = insertelement <4 x i16> %v2, i16 %d, i32 3
+  %floats = uitofp <4 x i16> %v3 to <4 x float>
+  %out = fdiv <4 x float> %floats, <float 255.0, float 255.0, float 255.0, float 255.0>
+  ret <4 x float> %out
+}
+!air.fragment = !{!0}
+!0 = !{ptr @f_short, !1, !2}
+!1 = !{!3}
+!2 = !{!4, !5}
+!3 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"float4"}
+!4 = !{i32 0, !"air.fragment_input", !"generated(3oneT)", !"air.flat", !"air.arg_type_name", !"ushort", !"air.arg_name", !"one"}
+!5 = !{i32 1, !"air.fragment_input", !"generated(3twoDv2_T)", !"air.flat", !"air.arg_type_name", !"ushort2", !"air.arg_name", !"two"}
+"""
+# mo-4zvmmv: programmable blending: half of what the attachment has at this pixel, plus 0.25 in one component
+READ = lambda k: T + f"""define <4 x float> @f_read{k}(<4 x float> %c) {{
+  %h = fmul <4 x float> %c, <float 0.5, float 0.5, float 0.5, float 0.5>
+  %r = fadd <4 x float> %h, <float {"0.25" if k else "0.0"}, float 0.0, float {"0.0" if k else "0.25"}, float 0.0>
+  ret <4 x float> %r
+}}
+!air.fragment = !{{!0}}
+!0 = !{{ptr @f_read{k}, !1, !2}}
+!1 = !{{!3}}
+!2 = !{{!4}}
+!3 = !{{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"float4"}}
+!4 = !{{i32 0, !"air.render_target", i32 {k}, !"air.arg_type_name", !"float4", !"air.arg_name", !"c"}}
+"""
 fs = [dict(name=n, type=t, bitcode=metal.llvm("llvm-as", s.encode())) for n, t, s in (
     ("v", 0, V), ("f", 1, F), ("mrt", 1, MRT), ("k", 2, K), ("e", 2, E),
     ("v_resolve", 0, V_RESOLVE), ("f_resolve", 1, F_RESOLVE), ("f_resolve_half", 1, F_RESOLVE_HALF),
+    ("options", 1, OPTIONS), ("v_short", 0, V_SHORT), ("f_short", 1, F_SHORT), ("f_read0", 1, READ(0)), ("f_read1", 1, READ(1)),
 )]
 lib = metal.pack_multi(fs)
 if sys.argv[1] != "--self-test": open(sys.argv[1], "wb").write(lib); sys.exit(0)
@@ -149,7 +219,8 @@ import air2spv
 with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
     lines = air2spv.translate_lib(lib, t)
 stages = [l.split()[2] for l in lines if l.startswith("function ")]
-assert stages == ["vertex", "fragment", "fragment", "kernel", "kernel", "vertex", "fragment", "fragment"], lines
+assert stages == ["vertex", "fragment", "fragment", "kernel", "kernel", "vertex", "fragment", "fragment", "fragment", "vertex", "fragment", "fragment", "fragment"], lines
+assert [" ".join(l.split()[2:]) for l in lines if l.startswith("  rtoption ")] == ["0 0 0", "0 1 0", "0 2 0"], lines
 assert "  external lin" in lines, lines
 assert "  barycentric" in lines, lines
 print("runtime717 self-test: ok")

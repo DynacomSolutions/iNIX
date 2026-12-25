@@ -42,7 +42,7 @@ iosurface=${INIX_IOSURFACE:-"$work/libinix_iosurface.dylib"}
         INIX_SIM_TARGET="$target" sh scripts/darwinuser/iosurf/build.sh "$iosurface"
     fi
     "$INIX_CLANG" --target="$target" -isysroot "$INIX_SDK_IPHONESIMULATOR" -fuse-ld=lld \
-        -fobjc-arc -Wall -Wextra -Werror -framework Foundation -framework Metal -framework IOSurface \
+        -fobjc-arc -Wall -Wextra -Werror -framework Foundation -framework Metal -framework IOSurface -framework PHASE \
         scripts/darwinuser/fixtures/simgpu791.m -o "$work/simgpu791"
     "$INIX_SWIFT_BIN/swiftc" -swift-version 5 -O -target "$target" -sdk "$sdk" -resource-dir "$resources" \
         -module-cache-path "$work/modules" -tools-directory "$INIX_LLVM_BIN" -use-ld=lld \
@@ -83,6 +83,19 @@ grep -Eq '^DEVICE .*softmtl.*llvmpipe' "$evidence/simulator-metalrun598.log" || 
 grep -Fxq 'gate598: 53 same, 0 within the documented ULP bound, 0 different or missing, 53 Mac cases' \
     "$evidence/gate598.txt" || cmp_rc=1
 
+# mo-4zvmmv: a separate stencil texture and face culling, from the simulator's encoder to the shader executor
+python3 -I scripts/metal-linux/runtime717.py "$work/passes.metallib"
+SIM_EXTRA_ENV="$inserts INIX_SOFTMTL_GPU=$work/gpu" sh scripts/darwinuser/simrun.sh 60 \
+    "$work/simgpu791" --passes "$work/passes.metallib" >"$evidence/passes.log" 2>&1 || { cat "$evidence/passes.log"; exit 1; }
+cat "$evidence/passes.log"
+grep -Fxq 'PASS stencil8 and depth32Float textures in one render pass, and face culling' "$evidence/passes.log"
+grep -Fxq 'PASS visibility results of a render pass' "$evidence/passes.log"
+grep -Fxq 'PASS memory of the runs that wait in one queue' "$evidence/passes.log"
+grep -Fxq 'PASS argument buffer from descriptors' "$evidence/passes.log"
+grep -Fxq 'PASS mipmaps' "$evidence/passes.log"
+grep -Fxq 'PASS views of a BGRA10_XR texture in its other format' "$evidence/passes.log"
+grep -Fxq 'PASS a PHASE engine that could not start is not tried again' "$evidence/passes.log"
+
 # XPC file descriptors need task tokens in dxrun. sim-launch also enables them.
 export DXRUN_BROKER="$work/broker.sock"
 timeout -k 5 75 "$INIX_MACHBROKER" -socket "$DXRUN_BROKER" >"$evidence/machbroker.log" 2>&1 &
@@ -100,8 +113,12 @@ SIM_EXTRA_ENV="DXRUN_TASKTOKENS=1 LSHOST_QUIET=1 LSHOST_SINK=com.apple.metal.sim
     "$work/simgpu791" >"$evidence/iosurface.log" 2>&1 || { cat "$evidence/iosurface.log"; exit 1; }
 cat "$evidence/iosurface.log"
 for result in 'com.apple.metal.simulator bootstrap lookup' \
+    'IOSurface functions with no surface' \
     'IOSurface Mach port across simulator processes and Metal plane read/write' \
-    'IOSurface XPC object across simulator processes'; do
+    'IOSurface XPC object across simulator processes' \
+    'IOSurface Mach port of a surface its sender has released' \
+    'shared Metal texture across simulator processes' \
+    'shared Metal event across simulator processes'; do
     grep -Fxq "PASS $result" "$evidence/iosurface.log"
 done
 test "$metal_rc" -eq 0 && test "$cmp_rc" -eq 0

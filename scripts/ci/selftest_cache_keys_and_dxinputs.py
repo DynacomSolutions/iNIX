@@ -423,7 +423,7 @@ def test_workflows():
         "dxinputs-cocoapods",
         "dxinputs-protobuf",
     }
-    for j in ("vmrtsim", "sbseed", "simgpu793", "vo789", "xcuitest787-ios", "xcuitest787-tvos", "darwin-only"):
+    for j in ("vmrtsim", "sbseed", "simgpu793", "vo789", "xcuitest787-ios", "xcuitest787-tvos", "watchvision", "darwin-only"):
         overlap = _needs_set(jobs[j]) & heavy_optional
         check(f"non-Tauri job {j} excludes optional tool inputs", not overlap, str(sorted(overlap)))
 

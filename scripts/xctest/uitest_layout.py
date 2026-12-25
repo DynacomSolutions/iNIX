@@ -18,7 +18,7 @@ ARM64 = 0x0100000C
 # 10.INIX-495: target -> (platform folder under Platforms, products configuration folder). The iOS entry is the Xcode 26.0 reference; the others use Xcode's naming
 # (Debug-appletvsimulator, Debug-watchsimulator, Debug for macOS) and the same template/framework recipe, found by name, whatever of it the platform folder has.
 TARGETS = {"ios": ("iPhoneSimulator.platform", "Debug-iphonesimulator"), "tvos": ("AppleTVSimulator.platform", "Debug-appletvsimulator"),
-           "watchos": ("WatchSimulator.platform", "Debug-watchsimulator"), "macos": ("MacOSX.platform", "Debug")}
+           "watchos": ("WatchSimulator.platform", "Debug-watchsimulator"), "visionos": ("XRSimulator.platform", "Debug-xrsimulator"), "macos": ("MacOSX.platform", "Debug")}
 
 
 def thin(src, dst):
@@ -108,7 +108,7 @@ def no_test_bundles(keep_signatures):
 
 def assemble_products(host_app, xctest, xcode_dev, out, config=None, target="ios", keep_signatures=False, platform_dev=None):
     """Build PRODUCTS/<config>/{<Name>-Runner.app, <host>.app} and PRODUCTS/<Name>.xctestrun; return the .xctestrun path.
-    target (10.INIX-495) is ios, tvos, watchos (simulators) or macos. A macOS runner has the Contents layout and the test bundle sits in Contents/PlugIns. A test framework the platform
+    target (10.INIX-495) is ios, tvos, watchos, visionos (simulators) or macos. A macOS runner has the Contents layout and the test bundle sits in Contents/PlugIns. A test framework the platform
     folder lacks is skipped with a note on stderr (iOS keeps the Xcode 26.0 recipe, so a missing one is an error there). keep_signatures keeps the code signatures already on the
     host app and test bundle (for example the ad hoc ones rcodesign made on Linux); the runner and the Apple frameworks are never signed here.
     platform_dev (14.INIX-813): when given, use this platform Developer directory directly (e.g. INIX_SIM_DEVELOPER) instead of <xcode_dev>/Platforms/<Platform>/Developer."""

@@ -3,6 +3,68 @@
  "platformDir": "xros",
  "simPlatform": "visionOS-simulator",
  "extendedDisplay": false,
+ "defaultDevice": "Apple Vision Pro",
+ "shellBundleId": "com.apple.SurfBoard",
+ "simTarget": "arm64-apple-xros1.0-simulator",
+ "jobSets": {
+  "surfboard": {
+   "_comment": "mo-4zvmmv: the visionOS counterpart of jobSets.springboard (sim-launch --springboard with this catalogue): the LaunchServices daemons plus wakeboardd (the owner of the headset's display: it is the process that uses SimFramebuffer, and SurfBoard stops without it), vhmdd, backboardd, systemstatusd and SurfBoard, the headset's system shell, which serves FrontBoard's system app services. jobEnv: CoreAnimation can draw a layer with one large shader for all cases until the driver has compiled the layer's own one. Lavapipe needs minutes for the large one, so backboardd does without it. backboardd also allows a UI test's touchscreen 32 ms for the answer to each question, and drops the touches of one that answers later. An emulated process is often later, so the loader makes that limit 2 seconds. shellPreferences: SurfBoard ends an app in the background that does not answer a scene update within 10 seconds of real time, which an emulated app often needs. The simulator already has no such limit in the foreground, and BKNoWatchdogs is the system's own switch for both. shownNotification: SurfBoard keeps its layout locked, and opens every app in the background, until RealityKit has drawn its first frames.",
+   "launchDaemons": [
+    "com.apple.containermanagerd.system",
+    "com.apple.containermanagerd",
+    "com.apple.mobile.installd",
+    "com.apple.runningboardd",
+    "com.apple.installcoordinationd",
+    "com.apple.lsd",
+    "com.apple.wakeboardd",
+    "com.apple.vhmdd",
+    "com.apple.backboardd",
+    "com.apple.systemstatusd",
+    "com.apple.SurfBoard"
+   ],
+   "launchOnDemand": [
+    "com.apple.GameController.gamecontrollerd"
+   ],
+   "launchAfter": "com.apple.frontboard.systemappservices",
+   "gpuJobs": ["com.apple.backboardd", "com.apple.wakeboardd"],
+   "gpuLibraries": [
+    "/usr/share/wakeboardd.bundle/default.metallib",
+    "/System/Library/PrivateFrameworks/CoreRE.framework/default.metallib",
+    "/System/Library/PrivateFrameworks/CoreRE.framework/custom.metallib",
+    "/System/Library/PrivateFrameworks/CoreRE.framework/mvf.metallib",
+    "/System/Library/PrivateFrameworks/CoreRE.framework/mxi.metallib",
+    "/System/Library/PrivateFrameworks/RealitySimulation.framework/default.metallib",
+    "/System/Library/Frameworks/MetalPerformanceShaders.framework/Frameworks/MPSImage.framework/default.metallib",
+    "/System/Library/Frameworks/QuartzCore.framework/default.metallib",
+    "/System/Library/Frameworks/CoreImage.framework/ci_stdlib.metallib",
+    "/System/Library/Frameworks/CoreImage.framework/ci_filters.metallib",
+    "/System/Library/Frameworks/CoreImage.framework/ci_raw.metallib",
+    "/System/Library/Frameworks/CoreImage.framework/ci_stdlib_stitchable.metallib",
+    "/System/Library/Frameworks/CoreImage.framework/ci_filters_stitchable.metallib",
+    "/System/Library/Frameworks/CoreImage.framework/ci_raw_stitchable.metallib"
+   ],
+   "jobEnv": {
+    "com.apple.backboardd": {
+     "CA_DISABLE_GENERIC_SHADERS": "1",
+     "DXRUN_RPC_MIN_MS": "2000"
+    }
+   },
+   "shellPreferences": {
+    "BKNoWatchdogs": true
+   },
+   "backboardService": "com.apple.backboard.hid-services.xpc",
+   "frameWriter": "com.apple.wakeboardd", "shownNotification": "com.apple.RealitySimulation.DisplayRevealFirstBoot",
+   "xpcServices": [
+    "/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc"
+   ],
+   "lshostEnv": {
+    "LSHOST_SINK": "com.apple.diagnosticd",
+    "LSHOST_NOROUTINE": "com.apple.PowerManagement.control",
+    "LSHOST_ROUTINE_ERR": "0x388=0",
+    "DXRUN_MEMSHARE": "1"
+   }
+  }
+ },
  "runtime": {
   "isInternal": false,
   "lastUsage": {

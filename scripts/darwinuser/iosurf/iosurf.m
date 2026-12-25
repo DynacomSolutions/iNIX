@@ -7,6 +7,7 @@
 // unlock, a lookup in the same process maps the memory again. Every other IOSurface function is logged (INIX_IOSURFACE_LOG) and forwarded.
 #import <Foundation/Foundation.h>
 #include <IOSurface/IOSurfaceRef.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <stdarg.h>
 #include <stdbool.h>
@@ -43,6 +44,9 @@ struct hdr {
     struct plane_hdr planes[INIX_MAX_PLANES];
     inix_surface_lock_word pixel_lock;  // Both lock words are zero in older headers.
     inix_surface_lock_word metal_completion;
+    // mo-4zvmmv: Mach ports to this surface that nobody has looked up yet, whether its creator has released it, whether the file has lost its name
+    _Atomic int32_t ports;
+    _Atomic uint32_t released, unnamed;
 };
 
 static const char *dir(void) {
@@ -65,6 +69,19 @@ void inix_iosurf_log(const char *fmt, ...) {
     int fd = open(p, O_WRONLY | O_APPEND | O_CREAT, 0644); if (fd >= 0) { write(fd, b, n); close(fd); }
 }
 
+// mo-4zvmmv: a Mach port holds its surface on a Mac, so a sender may release the surface before the receiver looks the port up. QuartzCore does, and
+// backboardd's render server then read through the NULL of the lookup. The file keeps its name until the creator has released the surface and every port
+// has been looked up; the process that finds both true removes it. A port that nobody looks up leaves the file, as a killed creator does.
+static void drop_name(struct hdr *h) {
+    if (!atomic_load(&h->released) || atomic_load(&h->ports) > 0 || atomic_exchange(&h->unnamed, 1)) return;
+    char p[1100]; snprintf(p, sizeof p, "%s/%u", dir(), h->id); unlink(p);
+}
+static void port_taken(struct hdr *h) {
+    int32_t n = atomic_load(&h->ports);
+    while (n > 0 && !atomic_compare_exchange_weak(&h->ports, &n, n - 1)) { }   // a second look-up of one port takes nothing
+    drop_name(h);
+}
+
 @interface INIXSurface : NSObject <INIXSurfaceSync> {
 @public
     struct hdr *h;
@@ -83,8 +100,8 @@ static const struct plane_hdr *plane_at(INIXSurface *s, NSUInteger i) {
 @implementation INIXSurface
 - (unsigned long)_cfTypeID { return IOSurfaceGetTypeID(); }   // the framework's own type: CFGetTypeID(s) == IOSurfaceGetTypeID()
 - (void)dealloc {
-    if (creator) { char p[1100]; snprintf(p, sizeof p, "%s/%u", dir(), h->id); unlink(p); }
     if (h) {
+        if (creator) { atomic_store(&h->released, 1); drop_name(h); }
         munmap(h, maplen);
         close(fd);
     }
@@ -318,10 +335,11 @@ static mach_port_t my_CreateMachPort(IOSurfaceRef s) {
     vm_address_t a = 0; vm_size_t sz = 16384; mach_port_t port = MACH_PORT_NULL;
     if (vm_allocate(mach_task_self(), &a, sz, VM_FLAGS_ANYWHERE) != KERN_SUCCESS) return MACH_PORT_NULL;
     ((uint32_t *)(uintptr_t)a)[0] = PMAGIC; ((uint32_t *)(uintptr_t)a)[1] = S(s)->h->id;
+    atomic_fetch_add(&S(s)->h->ports, 1);
     memory_object_size_t esz = sz;
     kern_return_t kr = mach_make_memory_entry_64(mach_task_self(), &esz, (memory_object_offset_t)a, VM_PROT_READ | VM_PROT_WRITE | MAP_MEM_VM_COPY, &port, MACH_PORT_NULL);
     vm_deallocate(mach_task_self(), a, sz);
-    if (kr != KERN_SUCCESS) { inix_iosurf_log("IOSurfaceCreateMachPort id %u: memory entry failed (%d)", S(s)->h->id, kr); return MACH_PORT_NULL; }
+    if (kr != KERN_SUCCESS) { port_taken(S(s)->h); inix_iosurf_log("IOSurfaceCreateMachPort id %u: memory entry failed (%d)", S(s)->h->id, kr); return MACH_PORT_NULL; }
     inix_iosurf_log("IOSurfaceCreateMachPort id %u -> port 0x%x", S(s)->h->id, port);
     return port;
 }
@@ -333,8 +351,10 @@ static IOSurfaceRef my_LookupFromMachPort(mach_port_t port) {
     uint32_t m = ((uint32_t *)(uintptr_t)a)[0], id = ((uint32_t *)(uintptr_t)a)[1];
     vm_deallocate(mach_task_self(), a, sz);
     if (m != PMAGIC) { inix_iosurf_log("IOSurfaceLookupFromMachPort 0x%x: not a surface port", port); return NULL; }
-    INIXSurface *s = map_id(id);
-    inix_iosurf_log("IOSurfaceLookupFromMachPort 0x%x -> id %u%s", port, id, s ? "" : " (no such surface)");
+    errno = 0;
+    INIXSurface *s = map_id(id); int e = errno;
+    if (s) port_taken(s->h);
+    inix_iosurf_log("IOSurfaceLookupFromMachPort 0x%x -> id %u%s%s", port, id, s ? "" : ": no such surface: ", s ? "" : strerror(e));
     return s ? (__bridge_retained IOSurfaceRef)s : NULL;
 }
 /* The XPC file descriptor keeps the backing file alive after the creator unlinks its name. */
@@ -367,16 +387,18 @@ static IOSurfaceRef _Nullable my_LookupFromXPCObject(xpc_object_t x) CF_RETURNS_
     inix_iosurf_log("IOSurfaceLookupFromXPCObject -> id %u%s", id, s ? "" : " (no such surface)");
     return s ? (__bridge_retained IOSurfaceRef)s : NULL;
 }
-static IOSurfaceID my_GetID(IOSurfaceRef s) { return S(s)->h->id; }
-static size_t my_GetWidth(IOSurfaceRef s) { return S(s)->h->width; }
-static size_t my_GetHeight(IOSurfaceRef s) { return S(s)->h->height; }
-static size_t my_GetBytesPerElement(IOSurfaceRef s) { return S(s)->h->bpe; }
-static size_t my_GetBytesPerRow(IOSurfaceRef s) { return S(s)->h->bpr; }
-static size_t my_GetElementWidth(IOSurfaceRef s) { return S(s)->h->ew; }
-static size_t my_GetElementHeight(IOSurfaceRef s) { return S(s)->h->eh; }
-static size_t my_GetAllocSize(IOSurfaceRef s) { return S(s)->h->alloc; }
-static OSType my_GetPixelFormat(IOSurfaceRef s) { return S(s)->h->fmt; }
-static void *my_GetBaseAddress(IOSurfaceRef s) { return S(s)->base; }
+// mo-4zvmmv: Apple's functions take a NULL surface: the getters give 0, a lock gives kIOReturnBadArgument, the rest does nothing (asked in the watchOS and
+// visionOS runtimes). QuartzCore and RealityKit ask for the size or the pixel format of a surface that they could not get, so a fault here ends backboardd.
+static IOSurfaceID my_GetID(IOSurfaceRef s) { return s ? S(s)->h->id : 0; }
+static size_t my_GetWidth(IOSurfaceRef s) { return s ? S(s)->h->width : 0; }
+static size_t my_GetHeight(IOSurfaceRef s) { return s ? S(s)->h->height : 0; }
+static size_t my_GetBytesPerElement(IOSurfaceRef s) { return s ? S(s)->h->bpe : 0; }
+static size_t my_GetBytesPerRow(IOSurfaceRef s) { return s ? S(s)->h->bpr : 0; }
+static size_t my_GetElementWidth(IOSurfaceRef s) { return s ? S(s)->h->ew : 0; }
+static size_t my_GetElementHeight(IOSurfaceRef s) { return s ? S(s)->h->eh : 0; }
+static size_t my_GetAllocSize(IOSurfaceRef s) { return s ? S(s)->h->alloc : 0; }
+static OSType my_GetPixelFormat(IOSurfaceRef s) { return s ? S(s)->h->fmt : 0; }
+static void *my_GetBaseAddress(IOSurfaceRef s) { return s ? S(s)->base : NULL; }
 static size_t my_GetPlaneCount(IOSurfaceRef s) { return [S(s) planeCount]; }
 static void *my_GetBaseAddressOfPlane(IOSurfaceRef s, size_t i) { return [S(s) baseAddressOfPlaneAtIndex:i]; }
 static size_t my_GetWidthOfPlane(IOSurfaceRef s, size_t i) { return (size_t)[S(s) widthOfPlaneAtIndex:i]; }
@@ -385,23 +407,23 @@ static size_t my_GetBytesPerRowOfPlane(IOSurfaceRef s, size_t i) { return (size_
 static size_t my_GetBytesPerElementOfPlane(IOSurfaceRef s, size_t i) { return (size_t)[S(s) bytesPerElementOfPlaneAtIndex:i]; }
 static size_t my_GetElementWidthOfPlane(IOSurfaceRef s, size_t i) { return (size_t)[S(s) elementWidthOfPlaneAtIndex:i]; }
 static size_t my_GetElementHeightOfPlane(IOSurfaceRef s, size_t i) { return (size_t)[S(s) elementHeightOfPlaneAtIndex:i]; }
-static uint32_t my_GetSeed(IOSurfaceRef s) { return atomic_load(&S(s)->h->seed); }
+static uint32_t my_GetSeed(IOSurfaceRef s) { return s ? atomic_load(&S(s)->h->seed) : 0; }
 static kern_return_t my_Lock(IOSurfaceRef s, IOSurfaceLockOptions o, uint32_t *seed) {
-    return [S(s) lockWithOptions:o seed:seed];
+    return s ? [S(s) lockWithOptions:o seed:seed] : kIOReturnBadArgument;
 }
 static kern_return_t my_Unlock(IOSurfaceRef s, IOSurfaceLockOptions o, uint32_t *seed) {
-    return [S(s) unlockWithOptions:o seed:seed];
+    return s ? [S(s) unlockWithOptions:o seed:seed] : kIOReturnBadArgument;
 }
-static int32_t my_GetUseCount(IOSurfaceRef s) { return atomic_load(&S(s)->h->use); }
-static void my_IncrementUseCount(IOSurfaceRef s) { atomic_fetch_add(&S(s)->h->use, 1); }
-static void my_DecrementUseCount(IOSurfaceRef s) { atomic_fetch_sub(&S(s)->h->use, 1); }
-static Boolean my_IsInUse(IOSurfaceRef s) { return atomic_load(&S(s)->h->use) > 0; }
-static void my_SetValue(IOSurfaceRef s, CFStringRef k, CFTypeRef v) { if (k && v) S(s)->values[(__bridge NSString *)k] = (__bridge id)v; }
-static CFTypeRef my_CopyValue(IOSurfaceRef s, CFStringRef k) { id v = k ? S(s)->values[(__bridge NSString *)k] : nil; return v ? CFBridgingRetain(v) : NULL; }
-static void my_RemoveValue(IOSurfaceRef s, CFStringRef k) { if (k) [S(s)->values removeObjectForKey:(__bridge NSString *)k]; }
-static void my_SetValues(IOSurfaceRef s, CFDictionaryRef d) { if (d) [S(s)->values addEntriesFromDictionary:(__bridge NSDictionary *)d]; }
-static CFDictionaryRef my_CopyAllValues(IOSurfaceRef s) { return CFBridgingRetain([S(s)->values copy]); }
-static void my_RemoveAllValues(IOSurfaceRef s) { [S(s)->values removeAllObjects]; }
+static int32_t my_GetUseCount(IOSurfaceRef s) { return s ? atomic_load(&S(s)->h->use) : 0; }
+static void my_IncrementUseCount(IOSurfaceRef s) { if (s) atomic_fetch_add(&S(s)->h->use, 1); }
+static void my_DecrementUseCount(IOSurfaceRef s) { if (s) atomic_fetch_sub(&S(s)->h->use, 1); }
+static Boolean my_IsInUse(IOSurfaceRef s) { return s && atomic_load(&S(s)->h->use) > 0; }
+static void my_SetValue(IOSurfaceRef s, CFStringRef k, CFTypeRef v) { if (s && k && v) S(s)->values[(__bridge NSString *)k] = (__bridge id)v; }
+static CFTypeRef my_CopyValue(IOSurfaceRef s, CFStringRef k) { id v = s && k ? S(s)->values[(__bridge NSString *)k] : nil; return v ? CFBridgingRetain(v) : NULL; }
+static void my_RemoveValue(IOSurfaceRef s, CFStringRef k) { if (s && k) [S(s)->values removeObjectForKey:(__bridge NSString *)k]; }
+static void my_SetValues(IOSurfaceRef s, CFDictionaryRef d) { if (s && d) [S(s)->values addEntriesFromDictionary:(__bridge NSDictionary *)d]; }
+static CFDictionaryRef my_CopyAllValues(IOSurfaceRef s) { return s ? CFBridgingRetain([S(s)->values copy]) : NULL; }
+static void my_RemoveAllValues(IOSurfaceRef s) { if (s) [S(s)->values removeAllObjects]; }
 static kern_return_t my_GetBulkAttachments(IOSurfaceRef surface, void *out, size_t *size) {
     if (![(__bridge id)surface isKindOfClass:[INIXSurface class]])
         return IOSurfaceGetBulkAttachments(surface, out, size);

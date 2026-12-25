@@ -214,6 +214,21 @@ void im_cmd_render_set_resolve(IMCmd *c, int index, IMTexture *t);
 int im_cmd_render_set_depth_resolve(IMCmd *c, IMTexture *t, int filter);
 int im_cmd_render_begin_depth(IMCmd *c, IMTexture *target, int load_action, int store_action, const double clear[4], IMTexture *depth, int depth_load, int depth_store, double clear_depth);
 void im_cmd_set_depth_state(IMCmd *c, int compare, int write);
+/* mo-4zvmmv: the stencil attachment of the next pass, as a render pass descriptor's stencilAttachment (the actions as in im_cmd_render_begin): a texture in pixel format 253 or
+ * the pass's depth texture in format 260. With a depth attachment beside a 253 texture both must have one size and sample count, and the depth format must be 252 or 260. */
+void im_cmd_render_set_stencil(IMCmd *c, IMTexture *t, int load_action, int store_action, uint32_t clear);
+/* the stencil half of an MTLDepthStencilDescriptor, with Metal's numbers, for the draws that follow in the pass; NULL switches the test off, as at the start of each pass.
+ * Metal's reference value is 0 at the start of a pass. */
+typedef struct { int compare, fail, depth_fail, pass; uint32_t read_mask, write_mask; } IMStencil;
+void im_cmd_set_stencil_state(IMCmd *c, const IMStencil *front, const IMStencil *back);
+void im_cmd_set_stencil_reference(IMCmd *c, uint32_t front, uint32_t back);
+/* an MTLCullMode and an MTLWinding for the draws that follow in the pass; a pass starts with no culling and clockwise front faces */
+void im_cmd_set_cull(IMCmd *c, int mode, int winding);
+/* the visibilityResultBuffer of the next pass; NULL for none */
+void im_cmd_render_set_visibility(IMCmd *c, IMBuffer *b);
+/* setVisibilityResultMode:offset: with an MTLVisibilityResultMode (0 off, 1 boolean, 2 counting). The 64-bit result is in the buffer for all work after the pass; draws that use
+ * the same offset in one pass count together. */
+void im_cmd_set_visibility(IMCmd *c, int mode, uint64_t offset);
 /* Bind a map to the next single-layer render pass. NULL clears it.
  * The data entry point takes the parameter buffer format, copied before return. */
 int im_cmd_render_set_rate_map(IMCmd *c, const IMRateMap *map, uint32_t layer);

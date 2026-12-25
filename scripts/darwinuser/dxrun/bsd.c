@@ -15,6 +15,7 @@ void dx_net_close(int fd);
 int dx_net_nosig(int fd);
 int dx_pair_fd(long fd);
 long dx_pair_msg(int n, u64 *a);
+long dx_pair_name(int n, u64 *a);
 long dx_necp_open(u64 *a);
 long dx_necp_client_action(u64 *a);
 
@@ -1842,6 +1843,22 @@ static long do_csops(u64 *a)
     return -2;
 }
 
+/* mo-4zvmmv: proc_info_extended_id(callnum, pid, flavor, flags, ext_id, arg, buffer, size): proc_info of a process that must still be the one the caller means
+ * (xnu bsd/kern/proc_info.c, proc_pidinfo: ESRCH when its version or unique ID differs; both flags together are EINVAL; only PROC_INFO_CALL_PIDINFO compares).
+ * libproc's proc_pidpath_audittoken is this call. BaseBoard finds the bundle of a client with it: without it visionOS's SurfBoard made every scene for a
+ * process without a name, and the renderer refused them all. A process's version and unique ID are its pid here (dx_pidversion, flavor 17). */
+static long do_proc_info_extended_id(u64 *a, u64 *ret)
+{
+    u32 flags = (u32)a[3] & 3 /* PIF_COMPARE_IDVERSION 1, PIF_COMPARE_UNIQUEID 2 */;
+    if (flags == 3) return -22;
+    if ((int)a[0] == 2 && flags) {
+        int pid = (int)a[1] ? (int)a[1] : (int)dx.host_pid;
+        if (!proc_path_of(pid) || a[4] != (u64)(u32)pid) return -3;
+    }
+    u64 p[6] = { a[0], a[1], a[2], a[5], a[6], a[7] };
+    return do_proc_info(p, ret);
+}
+
 static long do_rlimit(u64 *a, int set)
 {
     static const int map[] = { 0, 1, 2, 3, 4, 5, 6 /* RSS->... */ };
@@ -2360,6 +2377,7 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r)
     }
     case DS_csops: case DS_csops_audittoken: return do_csops(a);
     case DS_proc_info: return do_proc_info(a, ret1);
+    case DS_proc_info_extended_id: return do_proc_info_extended_id(a, ret1);
     case DS___mac_syscall: return dx_mac_syscall(a);
     case DS_shared_region_check_np: return -22;
     case DS_shared_region_map_and_slide_2_np: return -22;
@@ -2482,8 +2500,8 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r)
     case DS_getsockopt: case DS_setsockopt: case DS_getsockname: case DS_getpeername:
         if (dx.taskports && ux_sock((long)a[0])) return ux_call(n, a); /* 10.INIX-705: AF_UNIX only, under DXRUN_TASKPORTS */
         /* 10.INIX-750: libuv's uv__stream_open sets SO_OOBINLINE on a spawned child's stdio socketpair and fails the spawn (node's
-         * spawnSync: ENOSYS) on any error but ENOTSOCK and EINVAL; XNU accepts the option. Socket options only, as for send and receive */
-        if ((n == DS_getsockopt || n == DS_setsockopt) && dx_pair_fd((long)a[0])) return ux_call(n, a);
+         * spawnSync: ENOSYS) on any error but ENOTSOCK and EINVAL; XNU accepts the option. The two names of a pair: net.c dx_pair_name (mo-4zvmmv) */
+        if (dx_pair_fd((long)a[0])) return n == DS_getsockopt || n == DS_setsockopt ? ux_call(n, a) : dx_pair_name(n, a);
         { /* 10.INIX-750: a descriptor that is not a socket (pipe, file, tty): EBADF or ENOTSOCK, as on the Mac (tests/sockopt_not_socket.rs).
            * libuv sets SO_OOBINLINE on node's piped stdout and accepts ENOTSOCK */
             struct l_stat st;
@@ -2619,6 +2637,12 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r)
         if (n == DS_shm_unlink) return R(lsys3(L_unlinkat, L_AT_FDCWD, p, 0));
         return R(lsys4(L_openat, L_AT_FDCWD, p, oflags((int)a[1]) | L_O_CLOEXEC, a[2]));
     }
+    case DS_sem_open: return dx_sem_open((const char *)a[0], (int)a[1], (u32)a[2], (i32)a[3]); /* mo-4zvmmv: posixsem.c */
+    case DS_sem_close: return dx_sem_close((int)a[0]);
+    case DS_sem_unlink: return dx_sem_unlink((const char *)a[0]);
+    case DS_sem_wait: case DS_sem_wait_nocancel: return dx_sem_wait((int)a[0], 0);
+    case DS_sem_trywait: return dx_sem_wait((int)a[0], 1);
+    case DS_sem_post: return dx_sem_post((int)a[0]);
     case DS_csrctl: /* System Integrity Protection as on a stock Mac: every check refused, active configuration 0 */
         if (a[0] == 1 && a[1] && a[2] >= 4) { *(u32 *)a[1] = 0; return 0; }
         return -1; /* EPERM */

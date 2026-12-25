@@ -358,12 +358,18 @@ def tess_vertex_shader(members, locs):
 
 
 def vary32(ty):
-    """INIX_AIR_VARY32=1 (the runtime sets it on CPU devices): 16-bit float vertex outputs and fragment inputs travel as 32-bit, converted on either side. llvmpipe's LLVM 20
-    aborts ("Cannot emit physreg copy instruction") on a tessellation pipeline whose evaluation shader writes a half varying."""
+    """INIX_AIR_VARY32=1 (the runtime sets it on CPU devices): 16-bit vertex outputs and fragment inputs travel as 32-bit, converted on either side. llvmpipe's LLVM 20
+    aborts ("Cannot emit physreg copy instruction") on a tessellation pipeline whose evaluation shader writes a half varying, and LLVM 23 does so on a vertex shader that
+    writes a ushort one (mo-4zvmmv)."""
     if os.environ.get("INIX_AIR_VARY32") != "1": return ty
-    if ty == ("float", 16): return SF32
-    if ty[0] == "vec" and ty[2] == ("float", 16): return ("vec", ty[1], SF32)
-    return ty
+    wide = {("float", 16): SF32, ("int", 16): SU32}
+    if ty[0] == "vec": return ("vec", ty[1], wide.get(ty[2], ty[2]))
+    return wide.get(ty, ty)
+
+
+def vary_convert(ty):
+    """The conversion between a stage variable of type TY and its vary32 form. Bits that UConvert adds to a short are the ones it drops on the other side."""
+    return "OpFConvert" if (ty[2] if ty[0] == "vec" else ty)[0] == "float" else "OpUConvert"
 
 
 def tess_control_shader(members, locs, patch):
@@ -471,6 +477,7 @@ class Tx:
         self._contain = contain if instrument_safety else False
         self.colour_variant = colour_variant
         self.mixed_colour = None
+        self.rt_options = []   # (OpName, attachment, constant index, bit): output_options
         self.s = Spv()
         self.f = fold_aggregate_extracts(mod.funcs[fname])
         self.block_prefix = "B"
@@ -1431,6 +1438,17 @@ class Tx:
                     if slot != "-" and (idx in self.fc_args or pn not in self.used_locals()): self.refl.append(f"optbuffer {slot}")
                     if slot != "-" and ("air.read_write" in tags or "air.write" in tags): self.refl.append(f"bufwrite {slot}")   # 10.INIX-721: the runtime refuses an unbound argument that may be written
                     if slot != "-" and "air.struct_type_info" in d: self.refl.extend(struct_members(self.m, slot, d["air.struct_type_info"]))
+            elif tag in ("air.texture", "air.sampler") and t == ("ptr", 0) and d.get("air.arg_type_name", ("str", ""))[1].startswith("array<"):
+                # mo-4zvmmv: array<texture, N> or array<sampler, N>: a pointer to N handles passed by value, which are the N table entries from the first slot
+                if d["air.location_index"][0] != "int": raise Unsupported("array argument at an index given by a function constant")
+                slot = d["air.location_index"][1]
+                if not hasattr(self, "_table") or self._table is None: self._table = self.pc_load(PC_TABLE[self.stage], SU64)
+                v = self.op(SU64, "OpIAdd", self._table, self.u64(8 * (slot + (SLOT_TEX if tag == "air.texture" else SLOT_SMP))))
+                name = d.get("air.arg_name", ("str", "-"))[1]
+                if tag == "air.texture":
+                    acc = "write" if "air.write" in tags else "read_write" if "air.read_write" in tags else "sample" if "air.sample" in tags else "read"
+                    self.refl.append(f"texture {slot} {acc} {d['air.arg_type_name'][1].replace(' ', '')} {name}")
+                else: self.refl.append(f"sampler {slot} {name}")
             elif tag in ("air.texture", "air.buffer") and t == ("ptr", 0) and d.get("air.arg_type_name", ("str", ""))[1].startswith("array_ref<"):
                 # array_ref<texture> or array_ref<device void *>: a pointer to consecutive table entries from the first slot (the count comes from a function constant)
                 if d["air.location_index"][0] != "int": raise Unsupported("array_ref argument at an index given by a function constant")
@@ -1534,6 +1552,13 @@ class Tx:
             i = defs[value[1]]
             if i.op == "load" and i.args[0][0] == "global" and not i.extra.get("ptr_cast"):
                 g = i.args[0][1]
+                if g in self.global_off:
+                    # mo-4zvmmv: a program-scope constant that this constructor set before the load, and nothing else sets
+                    kept, body = self.fc_selector_store(g), blocks[0][1]
+                    if kept is None or not any(s.op == "store" and s.args[1] == i.args[0] and s.ty == i.ty for s in body[:body.index(i)]):
+                        return
+                    value = kept[1]
+                    continue
                 if g not in self.fc or (guard is not None and guard != g):
                     return
                 ix, _, ty = self.fc[g]
@@ -1570,6 +1595,8 @@ class Tx:
             elif (i.op == "call" and i.extra["callee"].startswith("air.normalize_function_constant_predicate.")
                     and i.extra["argty"] == [i.ty] and i.ty[0] == "int"):
                 mask = (1 << i.ty[1]) - 1 if mask & 1 else 0
+            elif i.op == "icmp" and i.extra["pred"] == "ne" and i.extra["src"][0] == "int" and i.args[1] == ("const", i.extra["src"], "int", 0):
+                mask = (1 << i.extra["src"][1]) - 1 if mask & 1 else 0
             elif i.op in ("and", "lshr") and i.args[1][:3] == ("const", i.ty, "int"):
                 literal = i.args[1][3]
                 if i.op == "and":
@@ -1679,7 +1706,7 @@ class Tx:
         self.s.names.append(f'OpName {v} "inix.in.{name}"')
         self.varyings.append(("in", name, v))
         r = self.op(wt, "OpLoad", v)
-        return r if wt == st else self.op(st, "OpFConvert", r)
+        return r if wt == st else self.op(st, vary_convert(st), r)
 
     def guard_cond(self):
         """dispatchThreads with a partial last threadgroup: threads outside the grid return at once (kernels without barriers or derivatives only)."""
@@ -3240,8 +3267,13 @@ class Tx:
             expected = ("vec", int(width), et) if width else et
             if i.ty != expected or i.extra["argty"] != [expected]:
                 raise Unsupported(f"invalid signature for {c}")
-            self.require_derivatives(c)
             st = self.sty(i.ty)
+            if self.stage == "vertex" and not getattr(self, "in_ctor", False):
+                # Metal's derivatives are fragment functions (Metal Shading Language specification, table 6.19): a vertex has no neighbour on the screen, so there the
+                # language gives them no value. Helpers that a vertex and a fragment function share still call them (RealityKit's rounded clipping), and refusing
+                # the function would lose the whole draw: zero, the derivative of a value that is the same everywhere.
+                self.vals[i.res] = self.s.null(st); return
+            self.require_derivatives(c)
             name = {"dfdx": "OpDPdx", "dfdy": "OpDPdy", "fwidth": "OpFwidth"}[derivative]
             if et == llparse.HALF:
                 wst = ("vec", st[1], SF32) if st[0] == "vec" else SF32
@@ -3280,6 +3312,8 @@ class Tx:
         if m: self.depth_tex(i, m.group(1), TEX_SHAPE[m.group(2)]); return
         m = re.fullmatch(r"air\.(get_width|get_height|get_array_size|get_num_mip_levels)_depth_(2d|2d_array)", c)
         if m: self.tex_query(i, m.group(1), TEX_SHAPE[m.group(2)]); return
+        m = LOD_CALL.fullmatch(c)
+        if m: self.tex_lod(i, m.group(1) == "clamped", TEX_SHAPE[m.group(2)]); return
         m = TEX_CALL.fullmatch(c)
         if m:
             what, shape = m.group(1), TEX_SHAPE[m.group(2)]
@@ -4845,6 +4879,25 @@ class Tx:
         if rt != SU32: r = self.op(rt, "OpUConvert", r)
         self.vals[i.res] = r
 
+    def tex_lod(self, i, clamped, shape):
+        """mo-4zvmmv: calculate_clamped_lod and calculate_unclamped_lod (texture, sampler, coordinates, access): OpImageQueryLod gives both, the level
+        that an implicit sample reads (clamped by the sampler and by the levels of the view) and the computed level. Neither language takes the slice of
+        an array texture. One difference stays: with a nearest mip filter Vulkan's clamped level is a whole number, and Metal's keeps its fraction."""
+        dim, arrayed = shape
+        a = i.args
+        if not (len(a) == 4 and a[3][0] == "const"): raise Unsupported(f"call {i.extra['callee']}")
+        self.require_derivatives("a level of detail query")
+        self.s.caps.add("ImageQuery")
+        img, imgty = self.load_image(self.val(a[0]), False, dim, arrayed, SF32)
+        if a[1][0] == "global" and a[1][1] in self.csmp_state:
+            smpl, pixel = self.const_sampler(a[1][1])
+            if pixel: raise Unsupported("a level of detail query with a coord::pixel sampler")
+        else: smpl = self.load_sampler(self.val(a[1]))
+        si = self.nonuniform(self.op(("sampledimage", imgty), "OpSampledImage", img, smpl))
+        r = self.op(("vec", 2, SF32), "OpImageQueryLod", si, self.val(a[2]))
+        r = self.op(SF32, "OpCompositeExtract", r, "0" if clamped else "1")
+        self.vals[i.res] = r if self.sty(i.ty) == SF32 else self.op(self.sty(i.ty), "OpFConvert", r)
+
     # ---- control flow -------------------------------------------------------------------------------------------------------------------------------------------------------
     def phi_stores(self, bname):
         for res, v in self.phi_edges.get(bname, ()):
@@ -4975,7 +5028,7 @@ class Tx:
                 wt = vary32(self.sty(t))
                 var = self.s.var("Output", wt, "vout"); self.s.annot.append(f"OpDecorate {var} Location {self._out_loc}")
                 self.s.names.append(f'OpName {var} "inix.out.{name}"'); self.varyings.append(("out", name, var))
-                if wt != self.sty(t): v = self.op(wt, "OpFConvert", v)
+                if wt != self.sty(t): v = self.op(wt, vary_convert(wt), v)
             else: raise Unsupported(f"vertex output {tags[0]}")
             self.e(f"OpStore {var} {v}")
         if point_size is not None:
@@ -5000,6 +5053,25 @@ class Tx:
         if layer_output is not None:
             self.e(f"OpStore {layer_output} {layer}")
 
+    def output_options(self):
+        """mo-4zvmmv: {output: (attachment, constant index, bit)} for the colour outputs that share an attachment, each under a function constant, as in a function that clears
+        attachments of any type (int to float4 for each of them). Metal has the one whose constant is true. SPIR-V allows one variable for a location, so each gets a location of its
+        own above the attachments, and the runtime keeps those that a pipeline turns on (`rtoption`; inixmtl.c: select_outputs)."""
+        at = {}
+        for k, o in enumerate(self.outs):
+            pred = None
+            if len(o) > 1 and o[0] == ("str", "air.function_constant"): pred, o = o[1], o[2:]
+            loc = fixed_render_target_location(o[1]) if o[0] == ("str", "air.render_target") else None
+            if loc is not None: at.setdefault(loc, []).append((k, pred))
+        options = {}
+        for loc, group in at.items():
+            for k, pred in group if len(group) > 1 else ():
+                node = md_list(self.m, pred) if pred is not None else None
+                bit = self.fc_bit(node[0][1]) if node and node[0][0] == "global" else None
+                if bit is None: raise Unsupported(f"outputs that share colour attachment {loc} and are not each under one bit of a function constant")
+                options[k] = (loc, *bit)
+        return options
+
     def fragment_outputs(self):
         rt = self.f.ret
         if rt == llparse.VOID: return
@@ -5009,7 +5081,8 @@ class Tx:
         if layout is not None:
             self.emit_mixed_colour(members, layout)
             return
-        for (t, v), o in zip(members, self.outs):
+        options = self.output_options()
+        for number, ((t, v), o) in enumerate(zip(members, self.outs)):
             pred = None
             if len(o) > 1 and o[0] == ("str", "air.function_constant"):
                 # a colour output that exists when a function constant is true: written either way. Without the constant Metal has no such output, and a
@@ -5045,10 +5118,14 @@ class Tx:
                 if et[0] == "float":                      # half outputs widen, exactly, so the snap below works in float as Apple's conversion does
                     wide = ("vec", ot[1], SF32) if ot[0] == "vec" else SF32
                     if et != SF32: v = self.op(wide, "OpFConvert", v)
-                    if loc == 0 and ot == ("vec", 4, et): self.shader_blend(et, v)
+                    if loc == 0 and ot == ("vec", 4, et) and number not in options: self.shader_blend(et, v)
                     ot = wide; v = self.snap_unorm8(ot, v, loc)
-                var = self.s.var("Output", ot, "rt"); self.s.annot.append(f"OpDecorate {var} Location {loc}")
-                self.refl.append(f"rendertarget {loc}")
+                var = self.s.var("Output", ot, "rt")
+                if number in options:
+                    name = f"inix.option.{len(self.rt_options)}"; self.s.names.append(f'OpName {var} "{name}"')
+                    self.s.annot.append(f"OpDecorate {var} Location {8 + len(self.rt_options)}"); self.rt_options.append((name, *options[number]))
+                else: self.s.annot.append(f"OpDecorate {var} Location {loc}")
+                if f"rendertarget {loc}" not in self.refl: self.refl.append(f"rendertarget {loc}")
             elif tags[0] == "air.depth":
                 if t != llparse.FLOAT or getattr(self, "depth", False):
                     raise Unsupported("fragment depth requires one float output")
@@ -5265,6 +5342,7 @@ class Tx:
         if self.stage == "fragment":
             s.modes.append(f"OpExecutionMode {main} OriginUpperLeft")
             if getattr(self, "depth", False): s.modes.append(f"OpExecutionMode {main} DepthReplacing")
+            if "stencil" in self.refl: s.modes.append(f"OpExecutionMode {main} StencilRefReplacingEXT")   # Vulkan wants it with FragStencilRefEXT
             if getattr(self, "interlock", False): s.modes.append(f"OpExecutionMode {main} PixelInterlockOrderedEXT")
         if self.patch:
             # Metal's defaults (pow2 partitioning, which Vulkan does not have, and clockwise winding); the pipeline's own settings are not seen here.
@@ -5434,6 +5512,7 @@ FCMP = {"oeq": "OpFOrdEqual", "one": "OpFOrdNotEqual", "ogt": "OpFOrdGreaterThan
         "ueq": "OpFUnordEqual", "une": "OpFUnordNotEqual", "ugt": "OpFUnordGreaterThan", "uge": "OpFUnordGreaterThanEqual", "ult": "OpFUnordLessThan", "ule": "OpFUnordLessThanEqual"}
 CASTS_ = {"zext", "sext", "trunc", "fptrunc", "fpext", "uitofp", "sitofp", "fptoui", "fptosi", "bitcast", "ptrtoint", "inttoptr", "addrspacecast"}
 TEX_CALL = re.compile(r"air\.(sample|gather|read|write|get_width|get_height|get_depth|get_array_size|get_num_mip_levels)_texture_(1d|1d_array|2d|2d_array|3d|cube|cube_array)(_grad)?(?:\..*)?")
+LOD_CALL = re.compile(r"air\.calculate_(clamped|unclamped)_lod_texture_(1d|1d_array|2d|2d_array|3d|cube|cube_array)(?:\..*)?")   # mo-4zvmmv
 TEX_SHAPE = {"1d": ("1D", 0), "1d_array": ("1D", 1), "2d": ("2D", 0), "2d_array": ("2D", 1), "3d": ("3D", 0), "cube": ("Cube", 0), "cube_array": ("Cube", 1)}
 DIM_N = {"1D": 1, "2D": 2, "3D": 3, "Cube": 3}   # coordinates a sample takes (a cube: a direction)
 GLSL_F = {"fabs": "FAbs", "sqrt": "Sqrt", "rsqrt": "InverseSqrt", "sin": "Sin", "cos": "Cos", "tan": "Tan", "exp": "Exp", "exp2": "Exp2", "log": "Log", "log2": "Log2",
@@ -5805,8 +5884,8 @@ def assemble(text, out):
         if r.returncode: raise Unsupported("spirv-val: " + (r.stderr.decode() + r.stdout.decode())[:2000])
 
 
-def location_words(spv, varyings):
-    """Word offsets of the Location literal of each varying, so the runtime can match vertex outputs and fragment inputs by name."""
+def named_locations(spv):
+    """{OpName: word offset of the Location literal} of the variables of a module."""
     words = struct.unpack(f"<{len(spv) // 4}I", spv)
     names, locs = {}, {}
     i = 5
@@ -5816,12 +5895,22 @@ def location_words(spv, varyings):
             raw = struct.pack(f"<{wc - 2}I", *words[i + 2:i + wc]); names[raw.split(b"\0")[0].decode()] = words[i + 1]
         if opc == 71 and words[i + 2] == 30: locs[words[i + 1]] = i + 3   # OpDecorate id Location n
         i += wc
-    out = []
+    return {name: locs[vid] for name, vid in names.items() if vid in locs}
+
+
+def location_words(spv, varyings):
+    """Word offsets of the Location literal of each varying, so the runtime can match vertex outputs and fragment inputs by name."""
+    locs, out = named_locations(spv), []
     for d, name, _ in varyings:
-        vid = names.get(f"inix.{d}.{name}")
-        if vid is None or vid not in locs: raise Unsupported(f"varying {name} lost in assembly")
-        out.append(f"varying {d} {locs[vid]} {name}")
+        if f"inix.{d}.{name}" not in locs: raise Unsupported(f"varying {name} lost in assembly")
+        out.append(f"varying {d} {locs[f'inix.{d}.{name}']} {name}")
     return out
+
+
+def option_words(spv, options):
+    """`rtoption WORD ATTACHMENT CONSTANT BIT` for each output of output_options."""
+    locs = named_locations(spv) if options else {}
+    return [f"rtoption {locs[name]} {loc} {index} {bit}" for name, loc, index, bit in options]
 
 
 def inline_calls(m, root, *, prefix="inl"):
@@ -6257,14 +6346,24 @@ def validate_stitched_calls(m, roots, *, allow_visible_calls=False, guard_visibl
 VISIBLE_TABLE_LOOKUP = "air.get_function_pointer_visible_function_table"
 
 
-def lower_visible_calls(m, root, symbols, *, optional=False):
-    """Lower AIR table calls to typed dispatch helpers for the existing inliner."""
+def has_conditional_table(m, root):
+    """Whether a function constant decides if ROOT has one of its visible function table arguments."""
+    return any(len(info) > 3 and info[1] == ("str", "air.function_constant") and info[3] == ("str", "air.visible_function_table")
+               for info in entry_info(m, root)[2])
+
+
+def lower_visible_calls(m, root, symbols, *, optional=False, unlinked=False):
+    """Lower AIR table calls to typed dispatch helpers for the existing inliner.
+
+    unlinked: the pipeline links no visible function. Metal makes such a pipeline when a function constant leaves the table argument out, so the
+    calls become the error path. The runtime refuses a draw that has the table switched on and none bound."""
     stage, _, inputs = entry_info(m, root)
     fn = m.funcs[root]
-    tables = {}
+    tables, conditional = {}, set()
     occupied = set()
     for info in inputs:
-        if len(info) > 3 and info[1] == ("str", "air.function_constant"):
+        guarded = len(info) > 3 and info[1] == ("str", "air.function_constant")
+        if guarded:
             info = info[:1] + info[3:]
         if len(info) < 2:
             continue
@@ -6281,6 +6380,7 @@ def lower_visible_calls(m, root, symbols, *, optional=False):
                 not 0 <= arg < len(fn.params) or loc[1] in tables.values()):
             raise Unsupported("invalid visible function table buffer index")
         tables[fn.params[arg][1]] = loc[1]
+        if guarded: conditional.add(fn.params[arg][1])
     if occupied.intersection(tables.values()):
         raise Unsupported("visible function table overlaps a buffer binding")
 
@@ -6323,12 +6423,14 @@ def lower_visible_calls(m, root, symbols, *, optional=False):
                     types[1] not in (u32, ("int", 64)) or args[0][0] != "local" or args[0][1] not in tables):
                 raise Unsupported("visible call requires a stage table argument and an integer index")
             table = args[0][1]
+            if unlinked and table not in conditional:
+                raise Unsupported("visible function table lookup requires a linked stage")
             used[table] = tables[table]
             signature = (i.ty, tuple(types))
             if signature not in helpers:
                 compatible = [(n, f) for n, f in enumerate(targets, 1)
                               if f.ret == i.ty and tuple(t for t, _ in f.params) == signature[1][2:]]
-                if not compatible:
+                if not compatible and not unlinked:
                     raise Unsupported("no linked visible function matches the call signature")
                 helper = f"inix.visible.dispatch.{len(helpers)}"
                 if helper in m.funcs or helper in m.decls:
@@ -6420,9 +6522,10 @@ def translate(bc, *, stitch_graphs=None, stitch_libraries=(), implicit_tile_imag
     entries = [n for n in m.funcs if not m.funcs[n].section]
     names = [n for n in entries if not n.startswith("_GLOBAL__")]
     visible_tables = {}
-    if len(names) > 1 or stitch_graphs or visible_functions or linked_visible:   # helper functions Apple's compiler left out of line: inline them into the stage function
-        staged = {m.md[r][0][1] for key in STAGES for r in m.named_md.get(key, []) if m.md[r] and m.md[r][0][0] == "global"}
-        stage_fns = [n for n in names if n in staged]
+    staged_names = {m.md[r][0][1] for key in STAGES for r in m.named_md.get(key, []) if m.md[r] and m.md[r][0][0] == "global"}
+    unlinked = not visible_functions and any(has_conditional_table(m, n) for n in names if n in staged_names)
+    if len(names) > 1 or stitch_graphs or visible_functions or linked_visible or unlinked:   # helper functions Apple's compiler left out of line: inline them into the stage function
+        stage_fns = [n for n in names if n in staged_names]
         if len(stage_fns) != 1: raise Unsupported(f"module defines {names}")
         roots = stage_fns
         stitched = bool(stitch_graphs or visible_functions or linked_visible)
@@ -6430,11 +6533,11 @@ def translate(bc, *, stitch_graphs=None, stitch_libraries=(), implicit_tile_imag
             roots = stage_fns + list(global_constructors(m))
             # Check signatures and recursion before inlining. Helper arguments can resolve visible calls.
             validate_stitched_calls(m, roots, allow_visible_calls=True, guard_visible_refs=True)
-        if visible_functions:
+        if visible_functions or unlinked:
             # Expose stage arguments to the table lowering by inlining local helper calls first.
             inline_calls(m, stage_fns[0], prefix="vftinl")
             visible_tables = lower_visible_calls(m, stage_fns[0], visible_functions,
-                                                 optional=guard_visible_refs or bool(stitch_graphs))
+                                                 optional=guard_visible_refs or bool(stitch_graphs) or unlinked, unlinked=unlinked)
         for root in roots:
             inline_calls(m, root)
         if stitched:
@@ -6798,7 +6901,7 @@ def translate_one(args, *, stitch_graphs=None, stitch_libraries=(), strict=False
         with open(spv, "rb") as fh: data = fh.read()
         varying_words = location_words(data, varyings)
         variants = colour_variant_files(tx, name, out, varying_words) if tx.mixed_colour else []
-        lines = [f"function {name} {stage} {name}.spv"] + ["  " + x for x in refl + varying_words + variants]
+        lines = [f"function {name} {stage} {name}.spv"] + ["  " + x for x in refl + varying_words + variants + option_words(data, tx.rt_options)]
         lines += ["  " + a for a in getattr(tx, "argbuf_lines", [])] + ["  " + line for line in argbuf_layouts(tx)]
         if stage == "vertex" and tx.patch: lines += ["  " + x for x in tess_stage_files(tx, name, out)]
         return lines + ["  " + x for x in meta_lines(tx.m)]
@@ -6901,15 +7004,25 @@ def translate_lib(data, out, *, implicit_tile_imageblock=False):
     work = [(f["name"], f["bitcode"], out) for f in lib.get("functions", [lib])]
     translate_entry = partial(translate_one, implicit_tile_imageblock=implicit_tile_imageblock)
     jobs = int(os.environ.get("INIX_AIR_JOBS", "1") or 1)
-    if jobs > 1 and len(work) > 1:
-        import multiprocessing
-        order = sorted(range(len(work)), key=lambda i: len(work[i][1]), reverse=True)
-        with multiprocessing.get_context("fork").Pool(jobs) as pool:
-            done = pool.map(translate_entry, [work[i] for i in order], chunksize=1)
-        parts = [None] * len(work)
-        for i, part in zip(order, done):
-            parts[i] = part
-    else: parts = [translate_entry(w) for w in work]
+    parts = [None] * len(work)
+
+    def run(some):
+        order = sorted(some, key=lambda i: len(work[i][1]), reverse=True)
+        if jobs > 1 and len(order) > 1:
+            import multiprocessing
+            with multiprocessing.get_context("fork").Pool(jobs) as pool:
+                done = pool.map(translate_entry, [work[i] for i in order], chunksize=1)
+        else: done = [translate_entry(work[i]) for i in order]
+        for i, part in zip(order, done): parts[i] = part
+
+    # mo-4zvmmv: functions can share one module (CoreImage's ci_filters: 615 functions, one module of 0.6 MB). A refusal is about the module, so one of them speaks for all.
+    first = {}
+    for i, (_, bitcode, _) in enumerate(work): first.setdefault(bitcode, i)
+    run(first.values())
+    for i, (name, bitcode, _) in enumerate(work):
+        lead = first[bitcode]
+        if parts[i] is None and parts[lead][0] == f"function {work[lead][0]} unsupported -": parts[i] = [f"function {name} unsupported -"] + parts[lead][1:]
+    run([i for i, part in enumerate(parts) if part is None])
     lines = [x for p in parts for x in p]
     with open(os.path.join(out, "library.txt"), "w") as fh: fh.write("\n".join(lines) + "\n")
     return lines
