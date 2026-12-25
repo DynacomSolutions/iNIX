@@ -3280,6 +3280,8 @@ class Tx:
         if m: self.depth_tex(i, m.group(1), TEX_SHAPE[m.group(2)]); return
         m = re.fullmatch(r"air\.(get_width|get_height|get_array_size|get_num_mip_levels)_depth_(2d|2d_array)", c)
         if m: self.tex_query(i, m.group(1), TEX_SHAPE[m.group(2)]); return
+        m = LOD_CALL.fullmatch(c)
+        if m: self.tex_lod(i, m.group(1) == "clamped", TEX_SHAPE[m.group(2)]); return
         m = TEX_CALL.fullmatch(c)
         if m:
             what, shape = m.group(1), TEX_SHAPE[m.group(2)]
@@ -4845,6 +4847,25 @@ class Tx:
         if rt != SU32: r = self.op(rt, "OpUConvert", r)
         self.vals[i.res] = r
 
+    def tex_lod(self, i, clamped, shape):
+        """mo-4zvmmv: calculate_clamped_lod and calculate_unclamped_lod (texture, sampler, coordinates, access): OpImageQueryLod gives both, the level
+        that an implicit sample reads (clamped by the sampler and by the levels of the view) and the computed level. Neither language takes the slice of
+        an array texture. One difference stays: with a nearest mip filter Vulkan's clamped level is a whole number, and Metal's keeps its fraction."""
+        dim, arrayed = shape
+        a = i.args
+        if not (len(a) == 4 and a[3][0] == "const"): raise Unsupported(f"call {i.extra['callee']}")
+        self.require_derivatives("a level of detail query")
+        self.s.caps.add("ImageQuery")
+        img, imgty = self.load_image(self.val(a[0]), False, dim, arrayed, SF32)
+        if a[1][0] == "global" and a[1][1] in self.csmp_state:
+            smpl, pixel = self.const_sampler(a[1][1])
+            if pixel: raise Unsupported("a level of detail query with a coord::pixel sampler")
+        else: smpl = self.load_sampler(self.val(a[1]))
+        si = self.nonuniform(self.op(("sampledimage", imgty), "OpSampledImage", img, smpl))
+        r = self.op(("vec", 2, SF32), "OpImageQueryLod", si, self.val(a[2]))
+        r = self.op(SF32, "OpCompositeExtract", r, "0" if clamped else "1")
+        self.vals[i.res] = r if self.sty(i.ty) == SF32 else self.op(self.sty(i.ty), "OpFConvert", r)
+
     # ---- control flow -------------------------------------------------------------------------------------------------------------------------------------------------------
     def phi_stores(self, bname):
         for res, v in self.phi_edges.get(bname, ()):
@@ -5265,6 +5286,7 @@ class Tx:
         if self.stage == "fragment":
             s.modes.append(f"OpExecutionMode {main} OriginUpperLeft")
             if getattr(self, "depth", False): s.modes.append(f"OpExecutionMode {main} DepthReplacing")
+            if "stencil" in self.refl: s.modes.append(f"OpExecutionMode {main} StencilRefReplacingEXT")   # Vulkan wants it with FragStencilRefEXT
             if getattr(self, "interlock", False): s.modes.append(f"OpExecutionMode {main} PixelInterlockOrderedEXT")
         if self.patch:
             # Metal's defaults (pow2 partitioning, which Vulkan does not have, and clockwise winding); the pipeline's own settings are not seen here.
@@ -5434,6 +5456,7 @@ FCMP = {"oeq": "OpFOrdEqual", "one": "OpFOrdNotEqual", "ogt": "OpFOrdGreaterThan
         "ueq": "OpFUnordEqual", "une": "OpFUnordNotEqual", "ugt": "OpFUnordGreaterThan", "uge": "OpFUnordGreaterThanEqual", "ult": "OpFUnordLessThan", "ule": "OpFUnordLessThanEqual"}
 CASTS_ = {"zext", "sext", "trunc", "fptrunc", "fpext", "uitofp", "sitofp", "fptoui", "fptosi", "bitcast", "ptrtoint", "inttoptr", "addrspacecast"}
 TEX_CALL = re.compile(r"air\.(sample|gather|read|write|get_width|get_height|get_depth|get_array_size|get_num_mip_levels)_texture_(1d|1d_array|2d|2d_array|3d|cube|cube_array)(_grad)?(?:\..*)?")
+LOD_CALL = re.compile(r"air\.calculate_(clamped|unclamped)_lod_texture_(1d|1d_array|2d|2d_array|3d|cube|cube_array)(?:\..*)?")   # mo-4zvmmv
 TEX_SHAPE = {"1d": ("1D", 0), "1d_array": ("1D", 1), "2d": ("2D", 0), "2d_array": ("2D", 1), "3d": ("3D", 0), "cube": ("Cube", 0), "cube_array": ("Cube", 1)}
 DIM_N = {"1D": 1, "2D": 2, "3D": 3, "Cube": 3}   # coordinates a sample takes (a cube: a direction)
 GLSL_F = {"fabs": "FAbs", "sqrt": "Sqrt", "rsqrt": "InverseSqrt", "sin": "Sin", "cos": "Cos", "tan": "Tan", "exp": "Exp", "exp2": "Exp2", "log": "Log", "log2": "Log2",
@@ -6257,14 +6280,24 @@ def validate_stitched_calls(m, roots, *, allow_visible_calls=False, guard_visibl
 VISIBLE_TABLE_LOOKUP = "air.get_function_pointer_visible_function_table"
 
 
-def lower_visible_calls(m, root, symbols, *, optional=False):
-    """Lower AIR table calls to typed dispatch helpers for the existing inliner."""
+def has_conditional_table(m, root):
+    """Whether a function constant decides if ROOT has one of its visible function table arguments."""
+    return any(len(info) > 3 and info[1] == ("str", "air.function_constant") and info[3] == ("str", "air.visible_function_table")
+               for info in entry_info(m, root)[2])
+
+
+def lower_visible_calls(m, root, symbols, *, optional=False, unlinked=False):
+    """Lower AIR table calls to typed dispatch helpers for the existing inliner.
+
+    unlinked: the pipeline links no visible function. Metal makes such a pipeline when a function constant leaves the table argument out, so the
+    calls become the error path. The runtime refuses a draw that has the table switched on and none bound."""
     stage, _, inputs = entry_info(m, root)
     fn = m.funcs[root]
-    tables = {}
+    tables, conditional = {}, set()
     occupied = set()
     for info in inputs:
-        if len(info) > 3 and info[1] == ("str", "air.function_constant"):
+        guarded = len(info) > 3 and info[1] == ("str", "air.function_constant")
+        if guarded:
             info = info[:1] + info[3:]
         if len(info) < 2:
             continue
@@ -6281,6 +6314,7 @@ def lower_visible_calls(m, root, symbols, *, optional=False):
                 not 0 <= arg < len(fn.params) or loc[1] in tables.values()):
             raise Unsupported("invalid visible function table buffer index")
         tables[fn.params[arg][1]] = loc[1]
+        if guarded: conditional.add(fn.params[arg][1])
     if occupied.intersection(tables.values()):
         raise Unsupported("visible function table overlaps a buffer binding")
 
@@ -6323,12 +6357,14 @@ def lower_visible_calls(m, root, symbols, *, optional=False):
                     types[1] not in (u32, ("int", 64)) or args[0][0] != "local" or args[0][1] not in tables):
                 raise Unsupported("visible call requires a stage table argument and an integer index")
             table = args[0][1]
+            if unlinked and table not in conditional:
+                raise Unsupported("visible function table lookup requires a linked stage")
             used[table] = tables[table]
             signature = (i.ty, tuple(types))
             if signature not in helpers:
                 compatible = [(n, f) for n, f in enumerate(targets, 1)
                               if f.ret == i.ty and tuple(t for t, _ in f.params) == signature[1][2:]]
-                if not compatible:
+                if not compatible and not unlinked:
                     raise Unsupported("no linked visible function matches the call signature")
                 helper = f"inix.visible.dispatch.{len(helpers)}"
                 if helper in m.funcs or helper in m.decls:
@@ -6420,9 +6456,10 @@ def translate(bc, *, stitch_graphs=None, stitch_libraries=(), implicit_tile_imag
     entries = [n for n in m.funcs if not m.funcs[n].section]
     names = [n for n in entries if not n.startswith("_GLOBAL__")]
     visible_tables = {}
-    if len(names) > 1 or stitch_graphs or visible_functions or linked_visible:   # helper functions Apple's compiler left out of line: inline them into the stage function
-        staged = {m.md[r][0][1] for key in STAGES for r in m.named_md.get(key, []) if m.md[r] and m.md[r][0][0] == "global"}
-        stage_fns = [n for n in names if n in staged]
+    staged_names = {m.md[r][0][1] for key in STAGES for r in m.named_md.get(key, []) if m.md[r] and m.md[r][0][0] == "global"}
+    unlinked = not visible_functions and any(has_conditional_table(m, n) for n in names if n in staged_names)
+    if len(names) > 1 or stitch_graphs or visible_functions or linked_visible or unlinked:   # helper functions Apple's compiler left out of line: inline them into the stage function
+        stage_fns = [n for n in names if n in staged_names]
         if len(stage_fns) != 1: raise Unsupported(f"module defines {names}")
         roots = stage_fns
         stitched = bool(stitch_graphs or visible_functions or linked_visible)
@@ -6430,11 +6467,11 @@ def translate(bc, *, stitch_graphs=None, stitch_libraries=(), implicit_tile_imag
             roots = stage_fns + list(global_constructors(m))
             # Check signatures and recursion before inlining. Helper arguments can resolve visible calls.
             validate_stitched_calls(m, roots, allow_visible_calls=True, guard_visible_refs=True)
-        if visible_functions:
+        if visible_functions or unlinked:
             # Expose stage arguments to the table lowering by inlining local helper calls first.
             inline_calls(m, stage_fns[0], prefix="vftinl")
             visible_tables = lower_visible_calls(m, stage_fns[0], visible_functions,
-                                                 optional=guard_visible_refs or bool(stitch_graphs))
+                                                 optional=guard_visible_refs or bool(stitch_graphs) or unlinked, unlinked=unlinked)
         for root in roots:
             inline_calls(m, root)
         if stitched:

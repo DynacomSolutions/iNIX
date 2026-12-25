@@ -1216,6 +1216,36 @@ class ComputeDerivatives(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
             air2spv.assemble(text, os.path.join(t, "derivative-nv.spv"))
 
+    @unittest.skipUnless(TOOLS, "needs spirv-as and spirv-val")
+    def test_level_of_detail_queries_validate(self):
+        """mo-4zvmmv: texture.calculate_clamped_lod() is the first component of OpImageQueryLod, calculate_unclamped_lod() the second."""
+        def lod_ir(shape, coord, access="i32 0"):
+            name = f"@air.calculate_{{}}_lod_texture_{shape}"
+            args = "ptr addrspace(1) %tex, ptr addrspace(2) %smp, " + f"{coord} zeroinitializer" + (f", {access}" if access else "")
+            decl = f"(ptr addrspace(1), ptr addrspace(2), {coord}" + (", i32)" if access else ")") + "\n"
+            return _kernel715(
+                f"  %c = call float {name.format('clamped')}({args})\n  %u = call float {name.format('unclamped')}({args})\n"
+                "  %d = fsub float %c, %u\n  store float %d, ptr addrspace(1) %buf, align 4\n",
+                ['!{i32 0, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", '
+                 f'!"air.arg_type_name", !"texture{shape}<float, sample>"}}',
+                 '!{i32 1, !"air.sampler", !"air.location_index", i32 0, i32 1}', BUF715.replace("!{i32 0", "!{i32 2", 1)],
+                "".join(f"declare float {name.format(k)}{decl}" for k in ("clamped", "unclamped")),
+                params="ptr addrspace(1) %tex, ptr addrspace(2) %smp, ptr addrspace(1) %buf")
+
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
+            for shape, coord in (("2d", "<2 x float>"), ("2d_array", "<2 x float>"), ("cube", "<3 x float>"), ("3d", "<3 x float>")):
+                with self.subTest(shape=shape):
+                    text, refl, _ = _tx715(lod_ir(shape, coord))
+                    queries = re.findall(r"(%\w+) = OpImageQueryLod ", text)
+                    self.assertEqual(len(queries), 2)
+                    self.assertRegex(text, rf"OpCompositeExtract %\w+ {queries[0]} 0\n")
+                    self.assertRegex(text, rf"OpCompositeExtract %\w+ {queries[1]} 1\n")
+                    self.assertIn("OpCapability ImageQuery", text)
+                    self.assertEqual(refl.count("compute_derivatives"), 1)   # the level comes from the differences inside a quad
+                    air2spv.assemble(text, os.path.join(t, "lod.spv"))
+        with self.assertRaisesRegex(air2spv.Unsupported, "calculate_clamped_lod_texture_2d"):   # another argument list is refused, not guessed
+            _tx715(lod_ir("2d", "<2 x float>", access=""))
+
     def sample_ir(self, level="false", bias="1.0", min_lod="0.0", dynamic_offset=False):
         args = ['!{i32 0, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", '
                 '!"air.arg_type_name", !"texture2d<float, sample>"}',
@@ -2546,6 +2576,36 @@ def static_visible_helper(stage):
     ).replace("call i32 @custom_fn.MTL_VISIBLE_FN_REF(i32 %x)", "call i32 %fn(i32 %x)")
 
 
+STENCIL_FRAGMENT = """
+define <{ <4 x float>, i32 }> @f() {
+entry:
+  ret <{ <4 x float>, i32 }> <{ <4 x float> zeroinitializer, i32 7 }>
+}
+!air.fragment = !{!0}
+!0 = !{ptr @f, !1, !2}
+!1 = !{!3, !4}
+!2 = !{}
+!3 = !{!"air.render_target", i32 0, i32 0}
+!4 = !{!"air.stencil"}
+"""
+
+
+class StencilOutput(unittest.TestCase):   # mo-4zvmmv: the stencil value of a fragment function (RealityKit's portals)
+    @unittest.skipUnless(TOOLS, "needs spirv-as and spirv-val")
+    def test_execution_mode(self):
+        with patch.object(air2spv, "disasm", return_value=STENCIL_FRAGMENT):
+            text, reflection, *_ = air2spv.translate(b"")
+        self.assertIn("stencil", reflection)
+        self.assertEqual(len(re.findall(r"OpExecutionMode %\w+ StencilRefReplacingEXT", text)), 1)
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as temp:
+            air2spv.assemble(text, os.path.join(temp, "stencil.spv"))   # spirv-val refuses the output without the mode
+        with patch.object(air2spv, "disasm", return_value=STENCIL_FRAGMENT.replace("!1 = !{!3, !4}", "!1 = !{!3}").replace(
+                "define <{ <4 x float>, i32 }>", "define <{ <4 x float> }>").replace(
+                "ret <{ <4 x float>, i32 }> <{ <4 x float> zeroinitializer, i32 7 }>", "ret <{ <4 x float> }> zeroinitializer")):
+            text, *_ = air2spv.translate(b"")
+        self.assertNotIn("StencilRefReplacingEXT", text)
+
+
 @unittest.skipUnless(TOOLS and shutil.which("llvm-as") and shutil.which("llvm-link"), "needs LLVM and SPIR-V tools")
 class VisibleFunctionTables(unittest.TestCase):
     @staticmethod
@@ -2748,6 +2808,32 @@ entry:
             self.translate(VISIBLE_TABLE_STAGE, ())
         with self.assertRaisesRegex(air2spv.Unsupported, "matches the call signature"):
             self.translate(VISIBLE_TABLE_STAGE, ("wrong_type",))
+
+    def test_unlinked_stage_with_a_table_behind_a_function_constant(self):
+        # RealityKit's vertex functions fetch through a table only when a function constant says so, and link no visible function otherwise
+        for stage in (FS666_MIXED_TABLE, FS666_PACKED_TABLE):
+            with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as temp:
+                lines = air2spv.translate_one(("f", self.bitcode(stage), temp), strict=True)
+                self.assertIn("  visible_table 1", lines)
+                self.assertTrue(any(line.startswith("  visible_table_fc 1 6 ") for line in lines), lines)
+                self.assertTrue(list(Path(temp).glob("*.spv")))
+        # the call itself has no function to reach: the error path only, and no result but zero
+        text, *_ = self.translate(FS666_PACKED_TABLE, ())
+        self.assertIn("OpAtomicOr", text)
+        # a table argument that is always there is still refused
+        always = re.sub(r'(!\{i32 \d+), !"air.function_constant", [^,]+, !"air.visible_function_table"', r'\1, !"air.visible_function_table"', FS666_PACKED_TABLE)
+        self.assertNotEqual(always, FS666_PACKED_TABLE)
+        with self.assertRaisesRegex(air2spv.Unsupported, "requires a linked stage"):
+            self.translate(always, ())
+        # and so is a second table without a function constant beside the first one
+        both = (FS666_PACKED_TABLE.replace("@f(ptr addrspace(1) %table) {", "@f(ptr addrspace(1) %table, ptr addrspace(1) %other) {", 1)
+                .replace("linked:\n", """linked:
+  %other_function = call ptr @air.get_function_pointer_visible_function_table(ptr addrspace(1) %other, i32 0)
+  %other_result = call i32 %other_function(i32 6)
+""", 1).replace("!4 = !{!8}", "!4 = !{!8, !11}")
+                + '!11 = !{i32 1, !"air.visible_function_table", !"air.location_index", i32 2, i32 1, !"air.arg_name", !"other"}\n')
+        with self.assertRaisesRegex(air2spv.Unsupported, "requires a linked stage"):
+            self.translate(both, ())
 
     def test_refuse_invalid_table_slot_or_pointer_escape(self):
         bad_slot = VISIBLE_TABLE_STAGE.replace('"air.location_index", i32 1', '"air.location_index", i32 31')
