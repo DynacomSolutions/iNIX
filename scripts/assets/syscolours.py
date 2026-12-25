@@ -131,6 +131,8 @@ systemGray2 systemGray3 systemGray4 systemGray5 systemGray6 systemGroupedBackgro
     "xros": "systemCyan systemMint",  # known by the platform word "universal" only
 }
 FALLBACK = (1, (0.567, 0.464, 1.0, 1.0))
+UNIVERSAL = set("""label quaternaryLabel secondaryLabel systemBlue systemBrown systemCyan systemGray systemGreen systemIndigo systemMint systemOrange systemPink systemPurple systemRed systemTeal systemYellow
+tertiaryLabel""".split())  # the names that every platform has: a reference to one fits every catalogue, whatever its platform word is
 TITLES = {"ios": "iOS", "osx": "macOS", "tvos": "tvOS", "watchos": "watchOS", "universal": "Universal", "xros": "xros"}  # the platform word of a colour reference in the warnings
 OWN = {"ios": ("ios", "iOS"), "mac": ("osx", "macOS"), "tv": ("tvos", "tvOS"), "watch": ("watchos", "watchOS"), "vision": (None, "visionOS")}  # platform -> (its own word, its name)
 INHERITS = {"tv": "ios", "vision": "ios"}  # these tables hold the rows that differ from the iOS ones
@@ -157,7 +159,7 @@ def find(platform, word, reference, appearance, warn=None):
     row = rows(table).get(name)
     if platform == "vision" and word == "xros" and name in MISSING["xros"].split(): row = None
     if row is None and name not in missing(table) | (set(MISSING["xros"].split()) if platform == "vision" and word == "xros" else set()): return None
-    if warn and word != own: warn(f"references a system color named {reference} for platform {TITLES[word]}, but the catalog is building for {title}. The color may appear differently at runtime.")
+    if warn and word != own and name not in UNIVERSAL: warn(f"references a system color named {reference} for platform {TITLES[word]}, but the catalog is building for {title}. The color may appear differently at runtime.")
     if row is None:
         if warn: warn(f"Unable to find {TITLES[word]} system color named: {reference}, older systems will not see the expected value")
         return FALLBACK
@@ -169,7 +171,7 @@ def self_test():
     f = lambda v: struct.unpack("<f", struct.pack("<f", v))[0]
     assert find("ios", "ios", "systemBlueColor", 0) == (1, (0.0, f(.533), 1.0, 1.0)) == find("tv", "tvos", "systemBlueColor", 0)  # the blue of the captures of Xcode 26.0 and 27.0
     assert find("mac", "osx", "systemRedColor", 0) == (1, (1.0, 59 / 255, 48 / 255, 1.0)) == find("mac", "osx", "systemRedColor", 8) and find("mac", "osx", "systemRedColor", 6) == (1, (1.0, 69 / 255, 58 / 255, 1.0))
-    got = []; assert find("mac", "osx", "textColor", 0, got.append) == FALLBACK and len(got) == 1 and find("ios", "ios", "noSuchColor", 0) is None and find("watch", "watchos", "tertiaryLabelColor", 0)[1][3] == .3
+    got = []; assert find("mac", "osx", "textColor", 0, got.append) == FALLBACK and len(got) == 1 and find("ios", "universal", "labelColor", 0, got.append) and len(got) == 1 and find("ios", "ios", "noSuchColor", 0) is None and find("watch", "watchos", "tertiaryLabelColor", 0)[1][3] == .3
     print("syscolours ok")
 
 if __name__ == "__main__": self_test()

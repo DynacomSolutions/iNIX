@@ -777,7 +777,7 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None)
         if ext == ".imageset":
             odd |= idiom in ("watch", "vision") and (dark or sc in ("1x", "3x")) or (idiom, sc) in (("car", "1x"), ("ipad", "3x"), ("mac", "3x"), ("tv", "3x"))
             fields = lambda i: [i, e.get("subtype"), width if width in VARIANTS["screen-width"][1] else None, sc, *(e.get(n) for n in ("width-class", "height-class", "memory")), GFX_TEXT.get(gfx), *(e.get(n) for n in ("display-gamut", "language-direction")), lum.get("luminosity"), lum.get("contrast"), None, None]
-        elif ext == ".colorset": odd |= idiom in ("watch", "vision") and dark; fields = lambda i: [i, None, None, lum.get("luminosity"), None, None, None]
+        elif ext == ".colorset": odd |= idiom in ("watch", "vision") and dark; fields = lambda i: [i, None, None, lum.get("luminosity"), lum.get("contrast"), None, None]
         elif ext == ".dataset": odd |= idiom == "car"; fields = lambda i: [i, None, None, None, None]
         elif ext == ".symbolset": odd |= idiom in ("watch", "vision") and dark; fields = lambda i: [i, e.get("language-direction"), None, lum.get("luminosity")]
         else: odd = idiom == "tv" and (sc, e.get("minimum-system-version")) not in (("1x", "9.0"), ("2x", "11.0")); fields = lambda i: [i, e.get("subtype"), sc, *(e.get(n) for n in ("orientation", "extent", "minimum-system-version"))]
@@ -805,11 +805,15 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None)
                     passes[1].extend(f"{at[:-1]}: warning: A {what}" for what in [t for d, n, t in needs if (d, n, "2x") not in have] + ["1024x1024 app store icon is required for iOS apps"] * (("ios-marketing", "1024x1024", "1x") not in have))
                     notices += [f"{at}{t[:t.rindex('[2d]')]}: notice: {OLD_ICONS[k]}" for e, (t, *_) in zip(es, every) if usable(e) and (k := (e.get("idiom"), e.get("size"), e.get("scale"))) in OLD_ICONS]
             if ext == ".appiconset" and name == icon and plat == "watch" and here and not {"universal", "watch-marketing"} & {e.get("idiom") for e in es if usable(e)}: passes[1].append(f"{at[:-1]}: warning: A 1024x1024 App Store icon is required for watchOS apps")
-            if ext == ".launchimage" and plat == "tv" and name == launch:
-                passes[1].append(f"{at[:-1]}: warning: Launch images are deprecated in tvOS 13.0. Use a launch storyboard or XIB instead.")
+            if ext == ".launchimage" and plat == "tv":
+                if name == launch: passes[1].append(f"{at[:-1]}: warning: Launch images are deprecated in tvOS 13.0. Use a launch storyboard or XIB instead.")
                 for e, (t, odd, _, _) in zip(es, every):  # an image of the wrong size (t-lau4)
-                    size, want = None if odd or not there(e) else png_size(os.path.join(root, e["filename"])), (1920 * int(e["scale"][0]), 1080 * int(e["scale"][0])) if not odd else None
-                    if size and size != want: line = f"{at}{t[:t.rindex('[2d]')]}: warning: {name}.launchimage/{e['filename']} is {size[0]}x{size[1]} but should be {want[0]}x{want[1]}."; passes[0].append(line); passes[1].append(line)
+                    size, want = None if odd or e.get("idiom") != "tv" or not there(e) else png_size(os.path.join(root, e["filename"])), (1920 * int(e["scale"][0]), 1080 * int(e["scale"][0])) if e.get("idiom") == "tv" and not odd else None
+                    if size and size != want: line = f"{at}{t[:t.rindex('[2d]')]}: warning: {name}.launchimage/{e['filename']} is {size[0]}x{size[1]} but should be {want[0]}x{want[1]}."; passes[0].append(line); passes[1].extend([line] * (name == launch))
+            for e, (t, odd, _, _) in zip(es, every) if ext == ".colorset" else ():
+                if not odd and e["idiom"] in own and "reference" in e["color"] and (PLATS[plat].dark or not e.get("appearances")):
+                    import syscolours
+                    syscolours.find(PLATS[plat].name, e["color"].get("platform"), e["color"]["reference"], 0, lambda what: passes[1].append(f"{at}{t[:t.rindex('[2d]')]}: warning: {name + ' ' if what.startswith('references') else ''}{what}"))
             rows = [(t, odd, e) for e, (t, odd, _, _) in zip(es, every)]; seen = [(t, odd, e) for e, (_, _, t, odd) in zip(es, every) if odd is not None]
             for lines, entries in (wrong[0], rows), (wrong[1], seen):
                 if ext == ".imageset" and len({bool(e.get("scale")) for _, odd, e in entries if not odd and usable(e)}) == 2:

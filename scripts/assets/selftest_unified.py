@@ -106,6 +106,12 @@ def colours():
             "Linear.colorset/Contents.json": s(u(c("0.500", "0.250", "1.500", space="extended-linear-srgb"))), "Empty.colorset/Contents.json": s({"idiom": "universal"}),
             "Devices.colorset/Contents.json": s(*({"idiom": n, "color": c(f"0.{i}00", "0.500", "0.500")} for i, n in enumerate(("iphone", "ipad", "mac", "tv", "watch", "vision"), 1)))}
 
+def syscolours():
+    """References to system colours: of this platform, of another one, without a platform, and names that a platform does not know."""
+    r = lambda word, name, **k: {"idiom": "universal", "color": {"platform": word, "reference": name}, **k}; s = lambda *v: js({"info": INFO, "colors": list(v)}); high = {"appearances": [{"appearance": "luminosity", "value": "dark"}, {"appearance": "contrast", "value": "high"}]}
+    return {"Phone.colorset/Contents.json": s(r("ios", "systemRedColor"), dark(r("ios", "systemBlueColor"))), "Mac.colorset/Contents.json": s(r("osx", "controlAccentColor"), r("osx", "systemRedColor", **high)),
+            "Every.colorset/Contents.json": s(r("universal", "labelColor"), r("universal", "systemGray2Color", **high)), "Bed.colorset/Contents.json": s(r("tvos", "systemTealColor")), "Wrist.colorset/Contents.json": s(r("watchos", "systemPinkColor"))}
+
 def atlas():
     f = {"Hero.spriteatlas/Contents.json": js({"info": INFO})}
     for i, (w, h) in enumerate(((20, 12), (9, 30), (16, 16))):
@@ -193,7 +199,7 @@ def stack(size=32, names=("Front", "Middle", "Back"), idiom="vision", scale="2x"
     return f
 
 ALL = tuple(PLATFORMS)
-CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)),
+CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)),
               "tiny": (tiny, ALL), "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",))}
 
 def write(folder, files):
@@ -245,6 +251,12 @@ EXPECTED = {
     "colours-watch": ("3703bdbf18b73bf7", "3f3092b33293df95", (0,)),
     "colours-vision": ("ed363823f86a5432", "b2b61c266f3cd838", (2, 1, 0)),
     "colours-catalyst": ("405a661e91fe88bd", "3f3092b33293df95", (2, 0, 1)),
+    "syscolours-ios": ("6a17266ef87e169c", "7d1ee2ed8cf05aa2", (3, 1, 0)),
+    "syscolours-mac": ("27bb7aaedb6c881b", "a83a56ea75614ec9", (6, 1, 0)),
+    "syscolours-tv": ("81e6e6f99a4b2875", "ae8ecd614f59500e", (3, 1, 0)),
+    "syscolours-watch": ("807b6a70147cfdbc", "2288c1c5b561c190", (0,)),
+    "syscolours-vision": ("7a997353cf3122ca", "f43b8aa363ed0ab7", (0, 1, 3)),
+    "syscolours-catalyst": ("5e1786a454a3617e", "7d1ee2ed8cf05aa2", (1, 3, 0)),
     "atlas-ios": ("bffabccc86d2bc46", "b2b61c266f3cd838", (0,)),
     "atlas-mac": ("80fd76ec913ede42", "b2b61c266f3cd838", None),
     "atlas-tv": ("f6964eb0d0af5ba1", "b2b61c266f3cd838", (0,)),
