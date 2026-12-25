@@ -27,6 +27,8 @@
  * 10.INIX-730, for a shell's steps run one after the other (scripts/gatekeeper/live730.py; the Darwin root has no shell):
  *   LSHOST_GAP     seconds between a client's exit and the next client's start (`sleep 5` between two steps)
  *   LSHOST_CLIENT_TIMEOUT  a client still running after this many seconds gets SIGTERM, then SIGKILL 5 s later; its status is logged
+ * mo-jd0wzg, for a service that empties a folder at its start, which other services use (simlaunch.py staging_gate):
+ *   LSHOST_UNTIL_GONE  "LABEL=PATH": once the service LABEL has started, no further program starts until PATH is gone or LABEL has ended
  * Built for a tvOS or watchOS simulator with -D__TVOS_PROHIBITED= -D__TVOS_UNAVAILABLE= (or the WATCHOS pair): the SDK marks
  * mach_msg, task_set_special_port and posix_spawn unavailable there, though the simulator's libSystem has them. */
 #include <mach/mach.h>
@@ -973,6 +975,28 @@ static int housekeeping_due(int received, long long *last_ns, long long now_ns)
         *last_ns = now_ns;
         return 1;
     }
+    return 0;
+}
+
+/* mo-jd0wzg: LSHOST_UNTIL_GONE "LABEL=PATH": the start of the service LABEL is over when it has removed PATH. Until then lshost serves its messages and
+ * starts the loaded jobs it asks for, but no further program of the command line. It needs no time limit: a service that ends lifts the wait, and
+ * the caller limits the whole run. */
+static const char *g_until_gone;  /* the path lshost waits for now, or NULL */
+static long long g_until_gone_ns;
+static int until_gone_begin(const char *label, long long now_ns)
+{
+    const char *v = getenv("LSHOST_UNTIL_GONE"), *eq = v ? strchr(v, '=') : NULL;
+    if (!label || !eq || strlen(label) != (size_t)(eq - v) || strncmp(v, label, (size_t)(eq - v))) return 0;
+    g_until_gone = eq + 1; g_until_gone_ns = now_ns;
+    fprintf(stderr, "lshost: no further program starts until %s has removed %s\n", label, g_until_gone);
+    return 1;
+}
+static int until_gone_waits(int service_runs, long long now_ns)
+{
+    if (!g_until_gone) return 0;
+    if (service_runs && !access(g_until_gone, F_OK)) return 1;
+    fprintf(stderr, "lshost: %s after %lld ms: %s\n", service_runs ? "removed" : "the service ended", (now_ns - g_until_gone_ns) / 1000000, g_until_gone);
+    g_until_gone = NULL;
     return 0;
 }
 
@@ -2849,7 +2873,7 @@ static int serve_one(void)
     indigo_pump();
     union { mach_msg_header_t h; char b[65536]; } m;
     memset(&m, 0, sizeof m.h);
-    mach_msg_timeout_t rcv_ms = g_ind_client ? 20 : getenv("LSHOST_SPOOL") ? 250 : demand_watch_active() ? 200 : 1000;
+    mach_msg_timeout_t rcv_ms = g_ind_client || g_until_gone ? 20 : getenv("LSHOST_SPOOL") ? 250 : demand_watch_active() ? 200 : 1000;
     kern_return_t kr = mach_msg(&m.h, MACH_RCV_MSG | MACH_RCV_TIMEOUT | MACH_RCV_LARGE |
                                 MACH_RCV_TRAILER_TYPE(MACH_MSG_TRAILER_FORMAT_0) | MACH_RCV_TRAILER_ELEMENTS(MACH_RCV_TRAILER_AUDIT), 0, sizeof m, g_set, rcv_ms, MACH_PORT_NULL);
     if (kr) { if (kr != MACH_RCV_TIMED_OUT) fprintf(stderr, "lshost: recv 0x%x\n", kr); return 0; }
@@ -3268,12 +3292,14 @@ int main(int argc, char **argv)
     int gap = getenv("LSHOST_GAP") ? atoi(getenv("LSHOST_GAP")) : 0, ctmo = getenv("LSHOST_CLIENT_TIMEOUT") ? atoi(getenv("LSHOST_CLIENT_TIMEOUT")) : 0;
     time_t cstart = 0, cend = 0; int termed = 0;
     pid_t early_svc_pid = -1; int early_svc_st = 0; const char *early_svc_name = NULL;
+    int gate = 0;  /* mo-jd0wzg: the service that LSHOST_UNTIL_GONE names */
     long long last_poll_ns = 0;
     for (;;) {
         if (!ready && (getenv("LSHOST_AFTER_NAME") ? after_name_seen : ncheckin >= after)) ready = time(NULL);
         /* Spawn at most one service per serve_one() pass so early daemons (cfprefsd, notifyhost, containermanagerd)
          * can check in and be served before later daemons start, avoiding cold-boot thundering-herd exits. */
-        if (cur < 0 && next < ng && (next < nsvc || (ready && time(NULL) >= ready + delay && (!cend || time(NULL) >= cend + gap)))) {
+        if (cur < 0 && next < ng && (next < nsvc || (ready && time(NULL) >= ready + delay && (!cend || time(NULL) >= cend + gap)))
+            && !until_gone_waits(svc[gate] > 0, mono_ns())) {
 #if TARGET_OS_SIMULATOR
             /* 10.INIX-694: launchd gives its jobs XPC_FLAGS=0x0 (Mac oracle); without LSHOST_XPC_FLAGS that is the value here too */
             if (!getenv("LSHOST_XPC_FLAGS")) setenv("XPC_FLAGS", "0x0", 1);
@@ -3321,6 +3347,7 @@ int main(int argc, char **argv)
             fprintf(stderr, "lshost: spawned %s pid %d\n", av[0], p); spawned_add(p);
             if (jmeta) ljob_add(p, jlabel, av[0], jmeta);
             if (next < nsvc) { svc[next] = p; svc_name[next] = jlabel ? jlabel : av[0]; live++; if (next < 32) g_svc[next] = p; } else { cur = p; cstart = time(NULL); termed = 0; }
+            if (next < nsvc && until_gone_begin(jlabel, mono_ns())) gate = next;
             next++;
         }
         int got = serve_one();

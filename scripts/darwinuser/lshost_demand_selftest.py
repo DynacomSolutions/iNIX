@@ -446,9 +446,33 @@ static void check_pluginkit_extensions(void)
                    "com.apple.ax.MauiTTSSupport.MauiAUSP"));
 }
 
+static void check_until_gone(const char *path)
+{
+    char v[600];
+    unsetenv("LSHOST_UNTIL_GONE");
+    assert(!until_gone_begin("com.apple.containermanagerd", 0) && !until_gone_waits(1, 0));
+    setenv("LSHOST_UNTIL_GONE", "no-path", 1);
+    assert(!until_gone_begin("no-path", 0) && !until_gone_waits(1, 0));
+    snprintf(v, sizeof v, "com.apple.containermanagerd=%s", path);
+    setenv("LSHOST_UNTIL_GONE", v, 1);
+    /* Only the label itself: the other daemon's label starts with it, and a service without a label is no match. */
+    assert(!until_gone_begin("com.apple.containermanagerd.system", 0) && !until_gone_begin("com.apple.container", 0) && !until_gone_begin(NULL, 0));
+    assert(!until_gone_waits(1, 0));
+
+    assert(access(path, F_OK) == 0);
+    assert(until_gone_begin("com.apple.containermanagerd", 5000000));
+    assert(until_gone_waits(1, 5000000) && until_gone_waits(1, 900000000000LL));  /* no time limit */
+    assert(!until_gone_waits(0, 900000000000LL) && !g_until_gone);  /* the service ended: the start goes on, once and for all */
+    assert(!until_gone_waits(1, 900000000000LL));
+
+    assert(until_gone_begin("com.apple.containermanagerd", 0) && until_gone_waits(1, 0));
+    assert(rmdir(path) == 0);
+    assert(!until_gone_waits(1, 1000000) && !g_until_gone);
+}
+
 int main(int argc, char **argv)
 {
-    assert(argc == 3);
+    assert(argc == 4);
     lj[0] = (struct ljob){1, 0, 0, 0, 1, "disabled-job", "auto", ""};
     for (int i = 1; i < 328; i++) {
         lj[i] = (struct ljob){1, 1, 0, 0, 1, "other-job", "service.other", ""};
@@ -518,6 +542,7 @@ int main(int argc, char **argv)
     check_ax_registry();
     check_housekeeping_and_entitlements(argv[1], argv[2]);
     check_pluginkit_extensions();
+    check_until_gone(argv[3]);
     puts("lshost demand self-test passed");
 }
 """
@@ -529,6 +554,7 @@ refused = source[source.index("#define MAX_REFUSED_LOG"):source.index("static vo
 hk_match = re.search(r"^#define HOUSEKEEPING_INTERVAL_NS .*$", source, re.MULTILINE)
 assert hk_match is not None, "Cannot find HOUSEKEEPING_INTERVAL_NS in lshost.c"
 hk_macro = hk_match[0]
+until_gone = source[source.index("static const char *g_until_gone;"):source.index("/* 14.INIX-830: a loaded job's MachServices after it has exited")]
 routine_macros = "\n".join(
     re.search(rf"^#define {macro}\b.*$", source, re.MULTILINE)[0]
     for macro in ("ROUTINE_LOOKUP", "ROUTINE_LOOKUP_EXT", "ROUTINE_LOOKUP_DOMAIN", "BOOTSTRAP_FLAG_PER_PID")
@@ -548,18 +574,23 @@ with tempfile.TemporaryDirectory(prefix="lshost-demand-") as directory:
     unent = Path(directory) / "SpringBoard"
     ent.write_bytes(b"\x00" * 65536 + b"<!DOCTYPE plist><plist><dict><key>com.apple.private.xpc.launchd.job-manager</key><true/></dict></plist>")
     unent.write_bytes(b"\x00" * 65536 + b"<!DOCTYPE plist><plist><dict><key>com.apple.other</key><true/></dict></plist>")
-    src.write_text("\n".join((stubs, routine_macros, registry, function("in_list"), lookup, hk_macro, jm_cache, unserved, refused,
+    src.write_text("\n".join((stubs, routine_macros, registry, function("in_list"), lookup, hk_macro, until_gone, jm_cache, unserved, refused,
                               sdup_line, xstr_line, *(function(name) for name in functions), test)))
     subprocess.run([os.environ.get("CC", "cc"), "-std=c11", "-O1", str(src), "-o", str(binary)],
                    check=True)
     env = {key: value for key, value in os.environ.items() if key != "LSHOST_NAMES"}
-    subprocess.run([str(binary), str(ent), str(unent)], check=True, env=env)
+    marker = Path(directory) / "marker"
+    marker.mkdir()
+    subprocess.run([str(binary), str(ent), str(unent), str(marker)], check=True, env=env)
 
 # Regression guard: lshost must stagger service spawns (one per serve_one() pass)
 # rather than burst-spawning all launchDaemons in a while loop before serve_one() runs.
 main_body = source[source.index("int main("):]
 assert "if (cur < 0 && next < ng && (next < nsvc ||" in main_body, "lshost main must spawn one service per serve_one() pass"
 assert "while (cur < 0 && next < ng && (next < nsvc ||" not in main_body, "lshost main must not burst-spawn all services before serve_one()"
+assert "&& !until_gone_waits(svc[gate] > 0, mono_ns())) {" in main_body, "lshost main must not start a program while LSHOST_UNTIL_GONE waits"
+assert "if (next < nsvc && until_gone_begin(jlabel, mono_ns())) gate = next;" in main_body, "lshost main must begin the wait when it starts the service"
+assert "g_ind_client || g_until_gone ? 20 :" in source, "lshost must look at the path of LSHOST_UNTIL_GONE every 20 ms"
 assert "lshost: ended before client ran: service %s pid %d exited status 0x%x" in main_body, "lshost must log early service exit at shutdown tail"
 assert "setvbuf(stderr, NULL, _IOLBF, 0);" in main_body, "lshost must line-buffer stderr"
 assert "demand_watch_active() ? 200 : 1000" in source, "lshost idle demand_watch_active timeout must be 200 ms"
