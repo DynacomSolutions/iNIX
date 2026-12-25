@@ -13,7 +13,12 @@ def m255(a, b): t = a * b + 128; return (t + (t >> 8)) >> 8
 MUL = [bytes(m255(a, b) for b in range(256)) for a in range(256)]
 def up(v): return math.floor(v + .5)
 
-def product(a, b): return bytes(x if y == 255 else y if x == 255 else MUL[x][y] if x and y else 0 for x, y in zip(a, b))
+FLAT = re.compile(rb"\xff{16,}|\0{16,}")
+def product(a, b):
+    """The coverage a cut by the mask b. A mask is mostly full or empty, so its long runs are not worked out pixel by pixel."""
+    out, at, few = [], 0, lambda i, j: bytes(MUL[x][y] if x and y else 0 for x, y in zip(a[i:j], b[i:j]))
+    for m in FLAT.finditer(b): i, j = m.span(); out += few(at, i), a[i:j] if b[i] else bytes(j - i); at = j
+    return b"".join((*out, few(at, len(b))))
 RUN = re.compile(rb"([^\0])\1*", re.S)
 def runs(line):
     """(start, length, value) of the runs of one coverage other than 0."""
