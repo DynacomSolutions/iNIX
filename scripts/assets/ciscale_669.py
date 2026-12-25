@@ -225,7 +225,21 @@ def _f32_outward(lo, hi, varying):
     return lo32.astype(np.float64), hi32.astype(np.float64)
 
 
+BAND = 128  # the lines that _halve works on at a time
+
+
 def _halve(x, axis, bounds=None, fr=None):
+    """_halve_lines() in bands of lines, which do not depend on each other: a 1024 pixel icon needs a quarter of the memory."""
+    band = lambda a, i: a[i:i + BAND] if axis else a[:, i:i + BAND]
+    shape = list(x.shape); shape[axis] = shape[axis] // 2 - 6
+    out = [np.empty(shape) for _ in range(1 if bounds is None else 3)]
+    for i in range(0, x.shape[1 - axis], BAND):
+        got = _halve_lines(band(x, i), axis, bounds and tuple(band(b, i) for b in bounds), fr)
+        for a, part in zip(out, (got,) if bounds is None else (got[0], *got[1])): band(a, i)[...] = part
+    return out[0] if bounds is None else (out[0], tuple(out[1:]))
+
+
+def _halve_lines(x, axis, bounds=None, fr=None):
     """Halve along one padded axis, with optional lower and upper input bounds.
 
     Core Image sums symmetric fetches in f32. It then multiplies the centre
