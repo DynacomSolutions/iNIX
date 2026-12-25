@@ -101,7 +101,14 @@ mkdir -p "$work/build" "$work/bundles" "$work/mc" "$work/cmc"
 cat > "$work/build/UITests.swift" <<'SWIFT'
 import XCTest
 
+/// In xcuitest787_limits.m: how long XCTest waits for a snapshot of the app and for a touch.
+@_silgen_name("xcuitest787_set_request_limits") func setRequestLimits()
+
 // The app starts once, and each step runs once, when the state it needs is there:
+//   - VoiceOver can read the app only when the app answers. A new app first loads its accessibility code, on its main thread, and launch()
+//     does not wait for that. VoiceOver asks when the app comes to the front, for a few seconds, and then not again until the screen changes.
+//     On a slow node it asked too early and stayed silent. So the test first waits until the app answers a query for its element. Then it
+//     touches the element once: VoiceOver reads what is under a finger.
 //   - A move needs a VoiceOver that has read the app. Before that it fails ("No speech available") or moves over the home screen.
 //     enable() does not wait for this: the lane turns VoiceOver on before the test, and then enable() returns at once.
 //     currentSpeech() returns the last phrase and moves nothing, so the test can ask for it until the phrase is one of the app.
@@ -111,8 +118,8 @@ import XCTest
 final class UITests: XCTestCase {
     /// What VoiceOver says for the only element of the app, on a Mac too (docs/research/artifacts/inix-506-final.txt).
     static let element = "Back button"
-    /// How long VoiceOver may need for the first phrase of the app, in seconds: half of the time that the test has (--test-timeout).
-    static let speechLimit: TimeInterval = 300
+    /// How long the app may need to answer, and VoiceOver to read it, in seconds: half of the time that the test has (--test-timeout).
+    static let limit: TimeInterval = 300
 
     @MainActor
     func testVoiceOverNavigationAndAudit() throws {
@@ -120,28 +127,34 @@ final class UITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "uk.co.dynacom.inix.uiprobe")
         app.launch()
+        setRequestLimits()
+        let back = app.buttons["Back"]
+        guard back.waitForExistence(timeout: Self.limit) else { return XCTFail("The app did not show its element within \(Self.limit) s") }
+        print("INIX506 the app is ready")
         let voiceOver = XCUIDevice.shared.voiceOverService
         try voiceOver.enable()
         print("INIX506 enable ok")
-
+        back.tap()
         let start = Date()
         var phrase = "nothing"
         while !phrase.contains(Self.element) {
-            guard Date().timeIntervalSince(start) < Self.speechLimit else {
-                return XCTFail("VoiceOver did not read the app within \(Self.speechLimit) s. Its last phrase: \(phrase)")
+            guard Date().timeIntervalSince(start) < Self.limit else {
+                return XCTFail("VoiceOver did not read the touched element within \(Self.limit) s. Its last phrase: \(phrase)")
             }
             Thread.sleep(forTimeInterval: 0.5)
             if let output = try? voiceOver.currentSpeech() { phrase = output.utterance }
         }
-        print("INIX506 VoiceOver read the app after \(Int(Date().timeIntervalSince(start))) s: \(phrase)")
+        print("INIX506 VoiceOver read the element \(Int(Date().timeIntervalSince(start))) s after the touch: \(phrase)")
 
         let steps: [(name: String, run: @MainActor () throws -> XCUIVoiceOverService.Output)] = [
             ("moveForward", voiceOver.moveForward), ("currentSpeech", voiceOver.currentSpeech), ("moveBackward", voiceOver.moveBackward),
             ("moveIn", voiceOver.moveIn), ("moveOut", voiceOver.moveOut),
         ]
         for step in steps {
+            let start = Date()
             let output = try step.run()
-            print("INIX506 \(step.name): \(output)")
+            // XCTest gives each of these steps 9 s.
+            print("INIX506 \(step.name): \(output) in \(String(format: "%.1f", Date().timeIntervalSince(start))) s")
             XCTAssertTrue(output.utterance.contains(Self.element), "\(step.name) left the app: \(output.utterance)")
         }
 
@@ -201,7 +214,7 @@ set +e
     -module-name UITests -wmo -c \
     "$work/build/UITests.swift" \
     -o "$work/build/UITests.o"
-  # XCTest gives up after 60 s, and a slow device needs longer: half of the time that the test has, like speechLimit.
+  # XCTest gives up after 60 s, and a slow device needs longer: half of the time that the test has, like the limit in the test.
   "$INIX_CLANG" --target="$TARGET" -isysroot "$INIX_SDK_IPHONESIMULATOR" -O1 "-DXCUITEST787_LIMIT=$((TEST_TIMEOUT / 2))" \
     -c "$HERE/xcuitest787_limits.m" -o "$work/build/limits.o"
 

@@ -13,6 +13,7 @@
  */
 #import <Foundation/Foundation.h>
 #import <objc/runtime.h>
+#include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -45,4 +46,22 @@ __attribute__((constructor)) static void set_limits(void)
         [NSUserDefaults.standardUserDefaults registerDefaults:@{ @"XCUIApplicationStateTimeout" : @(XCUITEST787_LIMIT) }];
     }
     fprintf(stderr, "xcuitest787 limits: XCTest waits up to %d s for testmanagerd and for the app\n", XCUITEST787_LIMIT);
+}
+
+/* For a test that reads or touches the app. Call it when the app has started: the first setter also tells testmanagerd, so it needs the session.
+ *   - A snapshot of the app has 60 s. The app answers when its main thread is free, and it first loads its accessibility code there. This took
+ *     56 s in a slow run. A snapshot that is late fails the test, in waitForExistence too.
+ *   - A touch has 30 s until testmanagerd confirms it. This took 9 s. */
+void xcuitest787_set_request_limits(void)
+{
+    const char *setters[] = { "_XCTSetAXIPCTimeout", "_XCTSetEventConfirmationTimeout" };
+    for (int i = 0; i < 2; i++) {
+        void (*set)(double) = (void (*)(double))dlsym(RTLD_DEFAULT, setters[i]);
+        if (!set) {
+            fprintf(stderr, "xcuitest787 limits: this XCTest has no %s, so its limit would come back. Adapt xcuitest787_limits.m.\n", setters[i]);
+            abort();
+        }
+        set(XCUITEST787_LIMIT);
+    }
+    fprintf(stderr, "xcuitest787 limits: XCTest waits up to %d s for a snapshot of the app and for a touch\n", XCUITEST787_LIMIT);
 }
