@@ -69,7 +69,7 @@ SL=
 save_evidence() {
   local dest="$EVIDENCE/xcuitest787-$ONLY"
   mkdir -p "$dest" 2>/dev/null || return 0
-  for f in "$work/build.log" "$work/xcuitest.log"; do
+  for f in "$work/build.log" "$work/xcuitest.log" "$work/verdict.txt"; do
     [ -f "$f" ] && cp "$f" "$dest/" 2>/dev/null || true
   done
   if [ -n "$SL" ] && [ -d "$SL" ]; then
@@ -101,7 +101,15 @@ fail() {
   if [ -f "$work/xcuitest.log" ]; then
     tail -n 60 "$work/xcuitest.log" >&2 || true
   fi
+  [ ! -s "$work/verdict.txt" ] || cat "$work/verdict.txt" >&2
   exit 1
+}
+
+# mo-jd0wzg: name the first fault in the device log. It reports only, the result of the lane is that of xcuitest_run.py.
+verdict() {
+  local log
+  log=$(find "$SL" -name 'launch-*.log' 2>/dev/null | head -n 1 || true)
+  [ -z "$log" ] || python3 -I "$HERE/xcuitest787_verdict.py" "$log" "$work/xcuitest.log" | tee "$work/verdict.txt" || true
 }
 
 # Build a Swift resource directory matching scripts/xctest/run.py so swiftc finds
@@ -136,7 +144,9 @@ compile_shim() {
 build_launch_xctest() {
   local triple=$1 sdk=$2 dev=$3 akey=$4 dep=$5 out_dir=$6
   local obj="$work/LaunchUITests.o" bin="$work/LaunchUITests.bin"
-  local shim="$work/shim.o"
+  local shim="$work/shim.o" limits="$work/limits.o"
+  # mo-jd0wzg: XCTest gives up after 60 s, and a slow device needs longer. A third of the run's time leaves enough for the boot and the test.
+  "$INIX_CLANG" -target "$triple" -isysroot "$sdk" -O1 "-DXCUITEST787_LIMIT=$((TIMEOUT / 3))" -c "$HERE/xcuitest787_limits.m" -o "$limits" || return 1
   if [ -d "$dev/usr/lib/XCTest.swiftmodule" ]; then
     compile_shim "$triple" "$sdk" "$shim" || return 1
     "$INIX_SWIFT_BIN/swiftc" \
@@ -149,9 +159,9 @@ build_launch_xctest() {
       "$REPO/examples/xctest-probe/Tests/LaunchUITests.swift" -o "$obj" || return 1
     "$INIX_CLANG" \
       -target "$triple" -isysroot "$sdk" "--ld-path=$LD_BIN" -mlinker-version=1000 -bundle \
-      "$obj" "$shim" \
+      "$obj" "$limits" "$shim" \
       "-L$sdk/usr/lib/swift" "-F$dev/Library/Frameworks" "-L$dev/usr/lib" \
-      -framework Foundation -framework XCTest -framework XCUIAutomation \
+      -framework Foundation -lobjc -framework XCTest -framework XCUIAutomation \
       -Wl,-rpath,@loader_path/Frameworks -Wl,-rpath,@executable_path/Frameworks \
       -o "$bin" || return 1
   else
@@ -179,7 +189,7 @@ OBJC
       "-F$dev/Library/Frameworks" "-L$dev/usr/lib" \
       -framework Foundation -framework XCTest -framework XCUIAutomation \
       -Wl,-rpath,@loader_path/Frameworks -Wl,-rpath,@executable_path/Frameworks \
-      -o "$bin" "$work/LaunchUITests.m" || return 1
+      -o "$bin" "$work/LaunchUITests.m" "$limits" || return 1
   fi
   python3 -I - "$akey" "$dep" "$sdk/SDKSettings.json" "$bin" "$out_dir" "$REPO/scripts/bundle" <<'PY' || return 1
 import os, sys
@@ -333,6 +343,10 @@ assemble(spec, sys.argv[3])
 PY
     "$INIX_RCODESIGN" sign "$work/bundles/UIProbe.app" || exit 1
     build_launch_xctest "$TRIPLE" "$SDK" "$SIM_DEV" "iphonesimulator" "17.0" "$work/bundles" || exit 1
+    # Without this library SpringBoard aborts in some boots, see xcuitest787_springboard.m.
+    "$INIX_CLANG" -target "$TRIPLE" -isysroot "$SDK" "--ld-path=$LD_BIN" -mlinker-version=1000 -O1 -fobjc-arc -dynamiclib \
+      -framework Foundation -install_name @rpath/springboard.dylib -o "$work/springboard.dylib" "$HERE/xcuitest787_springboard.m" || exit 1
+    "$INIX_RCODESIGN" sign "$work/springboard.dylib" || exit 1
   ) > "$work/build.log" 2>&1 || fail "iOS build failed"
 
   # Resolve SIM_LAUNCH_HOME so INIX_SB_LSD_SEED matches its fixed BUILDINFO path when available.
@@ -367,6 +381,7 @@ PY
 
   echo "xcuitest787 (ios): running xcuitest_run.py --target ios"
   rc=0
+  INIX_JOB_ENV_com_apple_SpringBoard="DYLD_INSERT_LIBRARIES=$work/springboard.dylib" \
   python3 -I "$HERE/xcuitest_run.py" \
     --target ios \
     --springboard \
@@ -377,6 +392,7 @@ PY
     --require-test testLaunchByBundleId \
     --timeout "$TIMEOUT" \
     --work "$work/run" 2>&1 | tee "$work/xcuitest.log" || rc=$?
+  verdict
   [ "$rc" -eq 0 ] || fail "iOS xcuitest_run.py failed (rc $rc)"
   echo "xcuitest787 (ios): PASS in $(( $(date +%s) - LANE_T0 )) s"
   exit 0
@@ -504,6 +520,7 @@ python3 -I "$HERE/xcuitest_run.py" \
   --require-test testLaunchByBundleId \
   --timeout "$TIMEOUT" \
   --work "$work/run" 2>&1 | tee "$work/xcuitest.log" || rc=$?
+verdict
 if [ "$rc" -ne 0 ]; then
   echo "xcuitest787 (tvos): diagnostic listing of PineBoard and frontboard plists under $TVOS_SIMROOT" >&2
   find "$TVOS_SIMROOT" -maxdepth 5 -iname "*pineboard*" >&2 2>/dev/null || true

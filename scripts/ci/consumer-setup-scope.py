@@ -541,6 +541,15 @@ NARROW_RULES = (
         ),
         {"watchvision": True},
     ),
+    # mo-jd0wzg: the XCTest limits, the library for SpringBoard and the verdict helper of the lanes vo789 and xcuitest787
+    (
+        (
+            "scripts/darwinuser/xcuitest787_limits.m",
+            "scripts/darwinuser/xcuitest787_springboard.m",
+            "scripts/darwinuser/xcuitest787_verdict.py",
+        ),
+        {"vo789": True, "xcuitest787": True},
+    ),
     # 14.787: live iOS and tvOS XCUITest acceptance lanes under dxrun (xcuitest787-ios, xcuitest787-tvos)
     (
         (
@@ -573,6 +582,10 @@ XCUITEST787_PATHS = [
     "scripts/bundle/**",
     "scripts/darwinuser/fixtures/lshost.c",
     "scripts/darwinuser/simlaunch.py",
+    "scripts/darwinuser/xcuitest787_limits.m",
+    "scripts/darwinuser/xcuitest787_springboard.m",
+    "scripts/darwinuser/xcuitest787_verdict.py",
+    "scripts/darwinuser/dxrun/**",  # mo-jd0wzg: #1310 changed dxrun/vm.c without a run of these lanes; 5 of the next 22 tvOS runs then failed at the boot
 ]
 
 
@@ -627,6 +640,10 @@ VO789_PATHS = [
     "examples/xctest-probe/**",
     "scripts/darwinuser/fixtures/lshost.c",
     "scripts/darwinuser/simlaunch.py",
+    "scripts/darwinuser/xcuitest787_limits.m",
+    "scripts/darwinuser/xcuitest787_springboard.m",
+    "scripts/darwinuser/xcuitest787_verdict.py",
+    "scripts/darwinuser/dxrun/**",  # mo-jd0wzg, as in XCUITEST787_PATHS
 ]
 
 
@@ -1105,6 +1122,8 @@ def self_test(workflow):
     p_dxrun = plan_for(["scripts/darwinuser/dxrun/main.c"], paths)
     if lanes_of(p_dxrun, "sample_lanes") != [lane for lane in ALL_SAMPLE if lane not in SEED_LANES] or [x["lane"] for x in p_dxrun["seed_sample_lanes"]] != ["pingshot", "springboard", "siminput", "iosnap", "simaccept466-share", "simaccept466-safari"] or lanes_of(p_dxrun, "tauri_lanes") != ["tauri2run"] or not p_dxrun["darwin_only"] or not p_dxrun["simrt"] or not p_dxrun["vmrtsim"] or p_dxrun["timing"]:
         bad.append(("dxrun_skips_non_dxrun_tauri", p_dxrun))
+    if not (p_dxrun["vo789"] and p_dxrun["xcuitest787"]):
+        bad.append(("dxrun_runs_the_live_xcuitest_lanes", p_dxrun))
 
     p_vmrt = plan_for(["scripts/ci/simrt-inputs.sh"], paths)
     if (
@@ -1164,6 +1183,12 @@ def self_test(workflow):
         p_vs = plan_for([vo_shared], paths)
         if not (p_vs["vo789"] and p_vs["xcuitest787"] and p_vs["simrt"] and p_vs["simroot"] and p_vs["sbseed"]) or not p_vs["sample_lanes"] or not p_vs["seed_sample_lanes"]:
             bad.append((f"vo789_xcuitest787_shared_{vo_shared}", p_vs))
+
+    for lane_file in ("scripts/darwinuser/xcuitest787_limits.m", "scripts/darwinuser/xcuitest787_springboard.m", "scripts/darwinuser/xcuitest787_verdict.py"):
+        p_lf = plan_for([lane_file], paths)
+        if not (p_lf["vo789"] and p_lf["xcuitest787"] and p_lf["simrt"] and p_lf["simroot"] and p_lf["sbseed"]) or any(
+                p_lf[k] for k in ("sample_lanes", "seed_sample_lanes", "tauri_lanes", "vmrtsim", "simgpu793", "darwin_only", "timing")):
+            bad.append((f"vo789_and_xcuitest787_only_{lane_file}", p_lf))
 
     vo789_unlisted = [p for p in VO789_PATHS if not any(glob_match(_probe_for_pattern(p), q) for q in paths)]
     if vo789_unlisted:

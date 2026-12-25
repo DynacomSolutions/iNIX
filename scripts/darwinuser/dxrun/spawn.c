@@ -309,6 +309,30 @@ static int runs_darwin(const char *path)
     return is_script(hp, interp, sizeof interp) && !dx_hostpath(interp, ih, sizeof ih) && is_macho(ih);
 }
 
+/* mo-jd0wzg: wait until Linux shows the command line of PID, a child whose exec has begun. execve closes the close-on-exec pipe before it sets
+ * the new process's argument area, so for up to some milliseconds on a busy host /proc/PID/cmdline is empty although posix_spawn's pipe is at
+ * its end. On a Mac the process is complete when posix_spawn returns. Here a caller that asked about it at once got "no such process"
+ * (cs_path_of in bsd.c reads that file): task_info(TASK_AUDIT_TOKEN) failed for runningboardd, which then removed the job of the app it had
+ * just started, and SpringBoard started the app a second time.
+ * An empty command line has one other cause: the main thread has ended (state Z), with the process or before its other threads
+ * (dispatch_main, 10.INIX-711). The exec is then long done and the file stays empty, so that ends the wait too. */
+static void wait_cmdline(int pid)
+{
+    char p[64], b[1];
+    dx_snprintf(p, sizeof p, "/proc/%d/cmdline", pid);
+    for (;;) {
+        long fd = lsys4(L_openat, L_AT_FDCWD, p, L_O_CLOEXEC, 0);
+        if (fd < 0) return;
+        long n = lsys3(L_read, fd, b, 1);
+        lsys1(L_close, fd);
+        if (n && n != -4) return; /* a first byte, or an error that another look would not change */
+        struct dx_pstat st;
+        if (dx_procstat(pid, &st) || st.state == 'Z' || st.state == 'X') return;
+        struct l_timespec ts = { 0, 50000 };
+        lsys2(L_nanosleep, &ts, 0);
+    }
+}
+
 long dx_posix_spawn(u64 *a, u64 *ret)
 {
     /* posix_spawn(pid_t *pid, const char *path, struct _posix_spawn_args_desc *ad, char **argv, char **envp) */
@@ -385,11 +409,14 @@ long dx_posix_spawn(u64 *a, u64 *ret)
     lsys1(L_close, pp[1]);
     if (sp[1] >= 0) lsys1(L_close, sp[1]);
     int err = 0;
-    long n = lsys3(L_read, pp[0], &err, 4);
+    long n;
+    while ((n = lsys3(L_read, pp[0], &err, 4)) == -4) /* mo-jd0wzg: a signal (SIGCHLD of an earlier child) is not the end of the exec */
+        continue;
     lsys1(L_close, pp[0]);
     if (n == 4) { int st; lsys4(L_wait4, pid, &st, 0, 0); if (darwin) dx_ports_give_back(&gifts); if (sp[0] >= 0) lsys1(L_close, sp[0]); return -err; }
     if (sp[0] >= 0) { u8 b; while (lsys3(L_read, sp[0], &b, 1) == -4)
             continue; lsys1(L_close, sp[0]); }
+    if (darwin) wait_cmdline((int)pid);
     if (pidp) *(int *)pidp = (int)pid;
     *ret = 0;
     DX_TRACE(1, "dxrun: posix_spawn %s -> pid %ld\n", path, pid);

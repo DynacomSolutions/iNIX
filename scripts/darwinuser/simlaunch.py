@@ -1648,6 +1648,54 @@ def lshost_checkin(daemon_services, notify_name=None):
     return ""
 
 
+# mo-jd0wzg: containermanagerd_system builds every new container in data/Containers/Staging, then moves it into place. containermanagerd lists that
+# folder once, at its own start, and deletes what it finds. When both start at the same time, it can take a container that is half made: the program
+# that asked for it gets GENERAL_FILESYSTEM_ERROR (127) and aborts, at the boot (lsd, installcoordinationd). So nothing may ask for a container
+# before that clean-up. lshost waits for it: a marker is in the folder before the device starts, and it is gone once containermanagerd has the list.
+STAGING_CLEANER = "com.apple.containermanagerd"
+
+
+def staging_gate(data, daemons):
+    """LSHOST_UNTIL_GONE 'LABEL=PATH' (fixtures/lshost.c): no job after containermanagerd starts until it has removed the marker PATH.
+    Empty for a device that does not have both daemons (tvOS: containermanagerd alone does both parts)."""
+    if CHECKIN_SCOPED_SERVICE not in daemons or STAGING_CLEANER not in daemons: return ""
+    return "%s=%s" % (STAGING_CLEANER, os.path.join(data, "Containers", "Staging", "inix-boot"))
+
+
+def staging_mark(gate):
+    """Put the marker of staging_gate in place, before each start of the device."""
+    if gate: os.makedirs(gate.partition("=")[2], exist_ok=True)
+
+
+def staging_test():
+    bad = []
+    base = tempfile.mkdtemp(prefix="simlaunch-staging.")
+    try:
+        both = [CFPREFSD, CHECKIN_SCOPED_SERVICE, STAGING_CLEANER, "com.apple.lsd"]
+        gate = staging_gate(base, both)
+        marker = os.path.join(base, "Containers", "Staging", "inix-boot")
+        if gate != "com.apple.containermanagerd=" + marker: bad.append("both daemons: %r" % gate)
+        if os.path.exists(marker): bad.append("the marker is there before the start")
+        for n in (1, 2):  # a restart needs the marker again, and one that is still there does no harm
+            staging_mark(gate)
+            if not os.path.isdir(marker): bad.append("start %d: no marker" % n)
+        for daemons in (["com.apple.backboardd"], [STAGING_CLEANER, "com.apple.lsd"], [CHECKIN_SCOPED_SERVICE]):
+            if staging_gate(base, daemons): bad.append("a wait with %s" % daemons)
+        staging_mark("")
+        # the wait helps only when no job that can ask for a container starts before containermanagerd
+        for name in sorted(os.listdir(HERE)):
+            if not (name.startswith("coresim_catalogue") and name.endswith(".json")): continue
+            for js, v in sorted(__import__("json").load(open(os.path.join(HERE, name))).get("jobSets", {}).items()):
+                d = v.get("launchDaemons", [])
+                if STAGING_CLEANER in d and CHECKIN_SCOPED_SERVICE in d and d[:2] != [CHECKIN_SCOPED_SERVICE, STAGING_CLEANER]:
+                    bad.append("%s, job set %s: %s start first" % (name, js, d[:2]))
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+    for b in bad: print("simlaunch self-test: FAIL staging " + b)
+    print("simlaunch self-test: %s (nothing starts before containermanagerd has emptied its Staging folder)" % ("FAIL" if bad else "ok"))
+    if bad: sys.exit(1)
+
+
 def checkin_test():
     """LSHOST_CHECKIN scoped ownership: with/without notifyhost, skipped optional daemons, duplicate owners, and absent."""
     bad = []
@@ -1919,6 +1967,7 @@ def self_test():
     ff_test()
     notify_test()
     checkin_test()
+    staging_test()
     spawn_test()
     relaunch_test()
     bridge_test()
@@ -2871,6 +2920,8 @@ def main(argv):
     env.update({"LSHOST_NAMES": ",".join(n + "$" for n in names), "LSHOST_XPC_FLAGS": "0x0", "LSHOST_QUIET": "2" if springboard else "1", "LSHOST_LOG": log})
     checkin_map = lshost_checkin(daemon_services, nname)
     if checkin_map: env["LSHOST_CHECKIN"] = checkin_map
+    gate = staging_gate(data, loaded_daemons)
+    if gate: env["LSHOST_UNTIL_GONE"] = gate
     after_name = launch_after_name(cat, bridge)
     if after_name: env["LSHOST_AFTER_NAME"] = after_name
     if xsv: env.update({"LSHOST_XPC_SERVICES": ";".join(xsv), "LSHOST_XPC_HOME": data})  # the services' HOME, as the daemons' (oracle 43581973670)
@@ -2961,6 +3012,7 @@ def main(argv):
         """The device's broker, then the device (bounded by lim seconds), with their relays; called once, or twice after a restart."""
         nonlocal bk, pr, seen, relays
         if os.path.exists(sock): os.unlink(sock)
+        staging_mark(env.get("LSHOST_UNTIL_GONE", ""))
         device_limit, broker_limit = launch_watchdog_limits(lim, alive_s, ax_after, done_file)
         bk = subprocess.Popen([to, str(broker_limit), broker, "-socket", sock], stdin=subprocess.DEVNULL, stdout=open(os.path.join(logs, "machbroker.log"), "wb"),
                               stderr=subprocess.STDOUT, start_new_session=True)
