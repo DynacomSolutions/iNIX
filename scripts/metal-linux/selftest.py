@@ -2097,6 +2097,39 @@ define <{ <4 x float>, <4 x float> }> @f() {
 """
 
 
+FS_OPTIONS = """@a = internal addrspace(2) externally_initialized constant i8 undef, section "air.fc_initializer", align 1
+@b = internal addrspace(2) externally_initialized constant i8 undef, section "air.fc_initializer", align 1
+@on_a = internal addrspace(2) global i8 0, align 1
+@on_b = internal addrspace(2) global i8 0, align 1
+@llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @init, ptr null }]
+declare i8 @air.normalize_function_constant_predicate.i8(i8)
+define internal void @init() section "air.static_init" {
+  %a = load i8, ptr addrspace(2) @a, align 1
+  %na = call i8 @air.normalize_function_constant_predicate.i8(i8 %a)
+  store i8 %na, ptr addrspace(2) @on_a
+  %b = load i8, ptr addrspace(2) @b, align 1
+  %nb = call i8 @air.normalize_function_constant_predicate.i8(i8 %b)
+  store i8 %nb, ptr addrspace(2) @on_b
+  ret void
+}
+define <{ <4 x float>, <2 x i32>, <4 x float> }> @f() {
+  ret <{ <4 x float>, <2 x i32>, <4 x float> }> zeroinitializer
+}
+!air.fragment = !{!0}
+!air.function_constants = !{!7, !8}
+!0 = !{ptr @f, !1, !5}
+!1 = !{!2, !3, !4}
+!2 = !{!"air.function_constant", !6, !"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"float4"}
+!3 = !{!"air.function_constant", !9, !"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"int2"}
+!4 = !{!"air.render_target", i32 1, i32 0, !"air.arg_type_name", !"float4"}
+!5 = !{}
+!6 = !{ptr addrspace(2) @on_a, !"bool", !"a"}
+!7 = !{ptr addrspace(2) @a, !"bool", !"a", i32 3, i1 false}
+!8 = !{ptr addrspace(2) @b, !"bool", !"b", i32 4, i1 false}
+!9 = !{ptr addrspace(2) @on_b, !"bool", !"b"}
+"""
+
+
 FS666_MIXED = """@state = internal addrspace(2) externally_initialized constant <4 x i32> undef, section "air.fc_initializer", align 16
 @attachment = internal addrspace(2) global i32 0, align 4
 @float_on = internal addrspace(2) global i8 0
@@ -2345,6 +2378,27 @@ class Lowering666(unittest.TestCase):
                 self.assertCountEqual(locations, ["0", "1", "2"])
                 with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
                     air2spv.assemble(text, os.path.join(t, "f.spv"))
+
+    @unittest.skipUnless(TOOLS, "needs llvm-dis, spirv-as and spirv-val")
+    def test_outputs_that_share_an_attachment(self):   # mo-4zvmmv: a function that clears attachments of any type
+        source = FS_OPTIONS
+        tx = air2spv.Tx(llparse.parse(source), "f"); text, refl, _ = tx.run()
+        self.assertEqual([r for r in refl if r.startswith("rendertarget")], ["rendertarget 0", "rendertarget 1"])
+        locations = [line.rsplit(" ", 1)[1] for line in text.splitlines() if " Location " in line]
+        self.assertCountEqual(locations, ["1", "8", "9"])   # the two for attachment 0 have locations of their own
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
+            path = os.path.join(t, "f.spv"); air2spv.assemble(text, path)
+            with open(path, "rb") as fh: data = fh.read()
+        lines = [line.split() for line in air2spv.option_words(data, tx.rt_options)]
+        self.assertEqual([line[0] for line in lines], ["rtoption"] * 2)
+        self.assertEqual([line[2:] for line in lines], [["0", "3", "0"], ["0", "4", "0"]])   # attachment, constant, bit
+        words = struct.unpack(f"<{len(data) // 4}I", data)
+        self.assertEqual([words[int(line[1])] for line in lines], [8, 9])
+        for old, new in (('!2 = !{!"air.function_constant", !6, !"air.render_target"', '!2 = !{!"air.render_target"'),   # one of the two is always there
+                         ("store i8 %na, ptr addrspace(2) @on_a", "store i8 1, ptr addrspace(2) @on_a")):                 # not a function constant
+            with self.subTest(new=new), self.assertRaisesRegex(air2spv.Unsupported, "share colour attachment 0"):
+                self.assertEqual(source.count(old), 1)
+                air2spv.Tx(llparse.parse(source.replace(old, new)), "f").run()
 
     def test_rejects_unbounded_colour_index(self):
         bad = FS666.replace("and i32 %shifted, 2", "and i32 %shifted, 8")

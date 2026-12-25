@@ -136,9 +136,33 @@ declare i32 @lin.MTL_VISIBLE_FN_REF(i32) section "air.externally_defined"
 !4 = !{i32 1, !"air.thread_position_in_grid", !"air.arg_type_name", !"uint", !"air.arg_name", !"t"}
 !6 = !{!"air.visible_function_reference", ptr @lin.MTL_VISIBLE_FN_REF, !"lin"}
 """
+# mo-4zvmmv: three outputs for attachment 0 and one for attachment 1, each under a bool function constant, as in a function that clears attachments of any type
+OPTIONS = T + "".join(f'@c{i} = internal addrspace(2) externally_initialized constant i8 undef, section "air.fc_initializer", align 1\n@on{i} = internal addrspace(2) global i8 0, align 1\n'
+                      for i in range(4)) + """@llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @init, ptr null }]
+declare i8 @air.normalize_function_constant_predicate.i8(i8)
+define internal void @init() section "air.static_init" {
+""" + "".join(f"""  %v{i} = load i8, ptr addrspace(2) @c{i}, align 1
+  %n{i} = tail call i8 @air.normalize_function_constant_predicate.i8(i8 %v{i})
+  store i8 %n{i}, ptr addrspace(2) @on{i}, align 1
+""" for i in range(4)) + """  ret void
+}
+define <{ <4 x float>, <4 x i32>, <2 x float>, <4 x float> }> @options() {
+  ret <{ <4 x float>, <4 x i32>, <2 x float>, <4 x float> }> <{ <4 x float> <float 1.0, float 0.0, float 0.0, float 1.0>, <4 x i32> <i32 10, i32 20, i32 30, i32 40>,
+                                                              <2 x float> <float 0.0, float 1.0>, <4 x float> <float 0.0, float 0.0, float 1.0, float 1.0> }>
+}
+!air.fragment = !{!0}
+!air.function_constants = !{!20, !21, !22, !23}
+!0 = !{ptr @options, !1, !2}
+!1 = !{!3, !4, !5, !6}
+!2 = !{}
+""" + "".join(f"""!{3 + i} = !{{!"air.function_constant", !{10 + i}, !"air.render_target", i32 {loc}, i32 0, !"air.arg_type_name", !"{ty}"}}
+!{10 + i} = !{{ptr addrspace(2) @on{i}, !"bool", !"c{i}"}}
+!{20 + i} = !{{ptr addrspace(2) @c{i}, !"bool", !"c{i}", i32 {i}, i1 false}}
+""" for i, (loc, ty) in enumerate(((0, "float4"), (0, "uint4"), (0, "float2"), (1, "float4"))))
 fs = [dict(name=n, type=t, bitcode=metal.llvm("llvm-as", s.encode())) for n, t, s in (
     ("v", 0, V), ("f", 1, F), ("mrt", 1, MRT), ("k", 2, K), ("e", 2, E),
     ("v_resolve", 0, V_RESOLVE), ("f_resolve", 1, F_RESOLVE), ("f_resolve_half", 1, F_RESOLVE_HALF),
+    ("options", 1, OPTIONS),
 )]
 lib = metal.pack_multi(fs)
 if sys.argv[1] != "--self-test": open(sys.argv[1], "wb").write(lib); sys.exit(0)
@@ -149,7 +173,8 @@ import air2spv
 with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
     lines = air2spv.translate_lib(lib, t)
 stages = [l.split()[2] for l in lines if l.startswith("function ")]
-assert stages == ["vertex", "fragment", "fragment", "kernel", "kernel", "vertex", "fragment", "fragment"], lines
+assert stages == ["vertex", "fragment", "fragment", "kernel", "kernel", "vertex", "fragment", "fragment", "fragment"], lines
+assert [" ".join(l.split()[2:]) for l in lines if l.startswith("  rtoption ")] == ["0 0 0", "0 1 0", "0 2 0"], lines
 assert "  external lin" in lines, lines
 assert "  barycentric" in lines, lines
 print("runtime717 self-test: ok")

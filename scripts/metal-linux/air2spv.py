@@ -471,6 +471,7 @@ class Tx:
         self._contain = contain if instrument_safety else False
         self.colour_variant = colour_variant
         self.mixed_colour = None
+        self.rt_options = []   # (OpName, attachment, constant index, bit): output_options
         self.s = Spv()
         self.f = fold_aggregate_extracts(mod.funcs[fname])
         self.block_prefix = "B"
@@ -5037,6 +5038,25 @@ class Tx:
         if layer_output is not None:
             self.e(f"OpStore {layer_output} {layer}")
 
+    def output_options(self):
+        """mo-4zvmmv: {output: (attachment, constant index, bit)} for the colour outputs that share an attachment, each under a function constant, as in a function that clears
+        attachments of any type (int to float4 for each of them). Metal has the one whose constant is true. SPIR-V allows one variable for a location, so each gets a location of its
+        own above the attachments, and the runtime keeps those that a pipeline turns on (`rtoption`; inixmtl.c: select_outputs)."""
+        at = {}
+        for k, o in enumerate(self.outs):
+            pred = None
+            if len(o) > 1 and o[0] == ("str", "air.function_constant"): pred, o = o[1], o[2:]
+            loc = fixed_render_target_location(o[1]) if o[0] == ("str", "air.render_target") else None
+            if loc is not None: at.setdefault(loc, []).append((k, pred))
+        options = {}
+        for loc, group in at.items():
+            for k, pred in group if len(group) > 1 else ():
+                node = md_list(self.m, pred) if pred is not None else None
+                bit = self.fc_bit(node[0][1]) if node and node[0][0] == "global" else None
+                if bit is None: raise Unsupported(f"outputs that share colour attachment {loc} and are not each under one bit of a function constant")
+                options[k] = (loc, *bit)
+        return options
+
     def fragment_outputs(self):
         rt = self.f.ret
         if rt == llparse.VOID: return
@@ -5046,7 +5066,8 @@ class Tx:
         if layout is not None:
             self.emit_mixed_colour(members, layout)
             return
-        for (t, v), o in zip(members, self.outs):
+        options = self.output_options()
+        for number, ((t, v), o) in enumerate(zip(members, self.outs)):
             pred = None
             if len(o) > 1 and o[0] == ("str", "air.function_constant"):
                 # a colour output that exists when a function constant is true: written either way. Without the constant Metal has no such output, and a
@@ -5082,10 +5103,14 @@ class Tx:
                 if et[0] == "float":                      # half outputs widen, exactly, so the snap below works in float as Apple's conversion does
                     wide = ("vec", ot[1], SF32) if ot[0] == "vec" else SF32
                     if et != SF32: v = self.op(wide, "OpFConvert", v)
-                    if loc == 0 and ot == ("vec", 4, et): self.shader_blend(et, v)
+                    if loc == 0 and ot == ("vec", 4, et) and number not in options: self.shader_blend(et, v)
                     ot = wide; v = self.snap_unorm8(ot, v, loc)
-                var = self.s.var("Output", ot, "rt"); self.s.annot.append(f"OpDecorate {var} Location {loc}")
-                self.refl.append(f"rendertarget {loc}")
+                var = self.s.var("Output", ot, "rt")
+                if number in options:
+                    name = f"inix.option.{len(self.rt_options)}"; self.s.names.append(f'OpName {var} "{name}"')
+                    self.s.annot.append(f"OpDecorate {var} Location {8 + len(self.rt_options)}"); self.rt_options.append((name, *options[number]))
+                else: self.s.annot.append(f"OpDecorate {var} Location {loc}")
+                if f"rendertarget {loc}" not in self.refl: self.refl.append(f"rendertarget {loc}")
             elif tags[0] == "air.depth":
                 if t != llparse.FLOAT or getattr(self, "depth", False):
                     raise Unsupported("fragment depth requires one float output")
@@ -5844,8 +5869,8 @@ def assemble(text, out):
         if r.returncode: raise Unsupported("spirv-val: " + (r.stderr.decode() + r.stdout.decode())[:2000])
 
 
-def location_words(spv, varyings):
-    """Word offsets of the Location literal of each varying, so the runtime can match vertex outputs and fragment inputs by name."""
+def named_locations(spv):
+    """{OpName: word offset of the Location literal} of the variables of a module."""
     words = struct.unpack(f"<{len(spv) // 4}I", spv)
     names, locs = {}, {}
     i = 5
@@ -5855,12 +5880,22 @@ def location_words(spv, varyings):
             raw = struct.pack(f"<{wc - 2}I", *words[i + 2:i + wc]); names[raw.split(b"\0")[0].decode()] = words[i + 1]
         if opc == 71 and words[i + 2] == 30: locs[words[i + 1]] = i + 3   # OpDecorate id Location n
         i += wc
-    out = []
+    return {name: locs[vid] for name, vid in names.items() if vid in locs}
+
+
+def location_words(spv, varyings):
+    """Word offsets of the Location literal of each varying, so the runtime can match vertex outputs and fragment inputs by name."""
+    locs, out = named_locations(spv), []
     for d, name, _ in varyings:
-        vid = names.get(f"inix.{d}.{name}")
-        if vid is None or vid not in locs: raise Unsupported(f"varying {name} lost in assembly")
-        out.append(f"varying {d} {locs[vid]} {name}")
+        if f"inix.{d}.{name}" not in locs: raise Unsupported(f"varying {name} lost in assembly")
+        out.append(f"varying {d} {locs[f'inix.{d}.{name}']} {name}")
     return out
+
+
+def option_words(spv, options):
+    """`rtoption WORD ATTACHMENT CONSTANT BIT` for each output of output_options."""
+    locs = named_locations(spv) if options else {}
+    return [f"rtoption {locs[name]} {loc} {index} {bit}" for name, loc, index, bit in options]
 
 
 def inline_calls(m, root, *, prefix="inl"):
@@ -6851,7 +6886,7 @@ def translate_one(args, *, stitch_graphs=None, stitch_libraries=(), strict=False
         with open(spv, "rb") as fh: data = fh.read()
         varying_words = location_words(data, varyings)
         variants = colour_variant_files(tx, name, out, varying_words) if tx.mixed_colour else []
-        lines = [f"function {name} {stage} {name}.spv"] + ["  " + x for x in refl + varying_words + variants]
+        lines = [f"function {name} {stage} {name}.spv"] + ["  " + x for x in refl + varying_words + variants + option_words(data, tx.rt_options)]
         lines += ["  " + a for a in getattr(tx, "argbuf_lines", [])] + ["  " + line for line in argbuf_layouts(tx)]
         if stage == "vertex" and tx.patch: lines += ["  " + x for x in tess_stage_files(tx, name, out)]
         return lines + ["  " + x for x in meta_lines(tx.m)]

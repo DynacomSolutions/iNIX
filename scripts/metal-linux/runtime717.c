@@ -307,6 +307,50 @@ static int check_stencil(IMDevice *d, IMLibrary *l, int samples) {
     return 0;
 }
 
+/* mo-4zvmmv: "options" has a red float4, a uint4 and a green float2 output for attachment 0 and a blue float4 output for attachment 1, each under a bool function constant */
+static int options_pass(IMDevice *d, IMFunction *v, IMFunction *f, int format, unsigned char *zero, unsigned char *one) {
+    IMRender *r = im_render_create(d, v, f, NULL, NULL, format, 1, err, sizeof err);
+    if (!r) return -1;
+    IMTexture *t = im_texture_create(d, format, 8, 8, 5, err, sizeof err), *u = im_texture_create(d, 70, 8, 8, 5, err, sizeof err); CK(t && u);
+    const double clear[4] = {1, 1, 1, 1}, grey[4] = {0.2, 0.2, 0.2, 0.2};
+    IMCmd *c = im_cmd_create(d);
+    im_cmd_render_set_color(c, 1, u, 2, 1, grey);
+    CK(!im_cmd_render_begin(c, t, 2, 1, clear));
+    im_cmd_set_render(c, r);
+    int rc = im_cmd_draw(c, 3, 0, 3, 1, 0);
+    if (rc) snprintf(err, sizeof err, "%s", im_cmd_error(c));
+    CK(!rc);
+    im_cmd_render_end(c);
+    CK(!im_cmd_commit(c));
+    CK(!im_texture_get(t, 0, 0, 8, 8, zero, 32)); CK(!im_texture_get(u, 0, 0, 8, 8, one, 32));
+    im_cmd_release(c); im_texture_release(u); im_texture_release(t); im_render_release(r);
+    return 0;
+}
+static int all_texels(const unsigned char *p, const unsigned char *want) { for (int i = 0; i < 64; i++) if (memcmp(p + i * 4, want, 4)) return 0; return 1; }
+static int check_options(IMDevice *d, IMLibrary *l) {
+    static const struct { uint32_t on; int format; unsigned char zero[4]; } want[] = {
+        {1, 70, {255, 0, 0, 255}},        /* the float4 output */
+        {2 | 8, 73, {10, 20, 30, 40}},    /* the uint4 output */
+        {8, 70, {255, 255, 255, 255}},    /* none: the clear colour stays */
+        {0, 70, {255, 255, 255, 255}},
+    };
+    static const unsigned char blue[4] = {0, 0, 255, 255};
+    IMFunction *v = im_function_create(l, "v_resolve", NULL, 0, err, sizeof err); CK(v);
+    unsigned char zero[256], one[256];
+    for (size_t i = 0; i <= sizeof want / sizeof *want; i++) {
+        int both = i == sizeof want / sizeof *want; uint32_t on = both ? 1 | 4 : want[i].on;
+        IMConstant k[4]; for (uint32_t j = 0; j < 4; j++) k[j] = (IMConstant){.index = j, .bits = on >> j & 1};
+        IMFunction *f = im_function_create(l, "options", k, 4, err, sizeof err); CK(f);
+        int rc = options_pass(d, v, f, both ? 70 : want[i].format, zero, one);
+        im_function_release(f);
+        if (both) { CK(rc == -1 && strstr(err, "two outputs for colour attachment 0")); err[0] = 0; break; }
+        CK(!rc); CK(all_texels(zero, want[i].zero)); CK(!(on & 8) || all_texels(one, blue));
+    }
+    im_function_release(v);
+    puts("function constants choose the output of a colour attachment and its type; an attachment without one keeps its contents");
+    return 0;
+}
+
 int main(int argc, char **argv) {
     CK(argc == 2 || (argc == 3 && !strcmp(argv[2], "--resolve-only")));
     IMDevice *d = im_device_create(err, sizeof err); CK(d);
@@ -319,6 +363,7 @@ int main(int argc, char **argv) {
     if (argc == 3) return 0;
     CK(!check_stencil(d, l, 1));
     CK(!check_stencil(d, l, 4));
+    CK(!check_options(d, l));
     IMFunction *v = im_function_create(l, "v", NULL, 0, err, sizeof err), *f = im_function_create(l, "f", NULL, 0, err, sizeof err), *k = im_function_create(l, "k", NULL, 0, err, sizeof err); CK(v && f && k);
     CK(!check_mrt(d, v, l));
     IMRender *r = im_render_create(d, v, f, NULL, NULL, 70, 1, err, sizeof err);

@@ -154,6 +154,7 @@ typedef struct {
     uint32_t index, lane, shift, mask, start, count;
     struct { uint32_t *spv; size_t words; } shader[2][8];
 } ColourVariants;
+typedef struct { uint32_t word, loc, index, bit; } RtOption;   /* a fragment output that a bit of a function constant turns on: where its Location is, its attachment */
 
 typedef struct {
     char name[256]; int type; int supported; char reason[600];
@@ -169,6 +170,7 @@ typedef struct {
     int conditional_depth;                      /* Uses fragment Z when the Metal depth output is absent. */
     int stencil;                                /* 10.INIX-719: it writes [[stencil]] (air2spv.py: `stencil`) */
     ColourVariants *colour_variants;
+    int nrtoption; RtOption *rtoption;          /* mo-4zvmmv: select_outputs */
     int rtfc; uint32_t rtfc_default;            /* 10.INIX-719: 1 + the function constant that indexes its colour output, and the index without it (air2spv.py: `rtfc N D`); 0: none */
     uint32_t rtfc_lane, rtfc_shift, rtfc_mask;    /* rtfclane: extract a colour index from one uint4 word */
     int imageblock_fc, imageblock_bit;          /* 10.INIX-719: 1 + the function constant, and its bit, under which it uses an imageblock (air2spv.py: `imageblockfc N B`); 0: none */
@@ -204,6 +206,7 @@ struct IMRender {
     IMDevice *d; IMFunction *vf, *ff, *of, *mf; VkShaderModule vmod, fmod, omod, mmod; VkFormat color, depth; int rasterize, color_a8; IMBlend blend[8];
     int rtread;                                               /* bit 0: the fragment function reads colour attachment 0; bit 1: others (10.INIX-719, SPEC_RTREADALL) */
     int shblend, depth_out; VkShaderModule fmod_sb;           /* it can blend in the shader (SPEC_SHBLEND); it writes depth; its module with the interlock kept */
+    uint32_t *fspv; size_t nfspv; uint32_t unwritten;         /* mo-4zvmmv: select_outputs: its words, and the attachments whose outputs are all off */
     int nattr, nbind; VkVertexInputAttributeDescription attr[16]; VkVertexInputBindingDescription bind[8];   /* MTLVertexDescriptor */
     int nvar; RendVariant var[16];
     int tess; VkShaderModule tvmod, tcmod; int partition, winding, step; float maxf;   /* a tessellation pipeline (4.INIX-645) */
@@ -1156,6 +1159,7 @@ static void destroy_library(IMLibrary *l) {
                 for (int loc = 0; loc < 8; loc++) free(f->colour_variants->shader[kind][loc].spv);
             free(f->colour_variants);
         }
+        free(f->rtoption);
         free(f->tvspv);
         free(f->tcspv);
         free(f->consts);
@@ -1324,6 +1328,16 @@ static IMLibrary *translate_library(IMDevice *d, const void *data, size_t len, c
         else if (!strcmp(line, "barycentric")) cur->barycentric = 1;
         else if (!strcmp(line, "conditional_depth")) cur->conditional_depth = 1;
         else if (!strcmp(line, "stencil")) cur->stencil = 1;
+        else if (sscanf(line, "rtoption %u %u %u %u", &u1, &u2, &u3, &u4) == 4) {
+            RtOption *grown = realloc(cur->rtoption, sizeof *grown * (size_t)(cur->nrtoption + 1));
+            if (grown) cur->rtoption = grown;
+            if (!grown || u1 < 5 + 3 || u1 >= cur->nwords || cur->spv[u1 - 2] >= cur->spv[3] || u2 >= 8 || u4 >= 32) {
+                cur->supported = 0;
+                snprintf(cur->reason, sizeof cur->reason, "invalid optional colour output");
+                continue;
+            }
+            cur->rtoption[cur->nrtoption++] = (RtOption){u1, u2, u3, u4};
+        }
         else if (sscanf(line, "rtfc %u %u", &u1, &u2) == 2) { cur->rtfc = (int)u1 + 1; cur->rtfc_default = u2; }
         else if (sscanf(line, "rtfclane %u %u %u %u", &u1, &u2, &u3, &u4) == 4 && u2 < 4 && u3 < 32 && u4 > 0 && u4 < 8) {
             cur->rtfc = (int)u1 + 1; cur->rtfc_lane = u2; cur->rtfc_shift = u3; cur->rtfc_mask = u4;
@@ -2080,6 +2094,48 @@ static VkShaderModule strip_interlock(IMDevice *d, const uint32_t *w, size_t n, 
     VkShaderModule mod = module(d, o, m, err, errlen); free(o); return mod;
 }
 
+/* mo-4zvmmv: a fragment function can have several outputs for one attachment, each under a function constant (air2spv.py: output_options). Its module holds them all, at locations of
+   their own. The words that this makes hold the outputs that the pipeline's constants turn on, at their attachments, and nothing of the others. */
+static int select_outputs(IMRender *r, const uint32_t *w, size_t n, char *err, size_t errlen) {
+    const LibFn *fn = r->ff->fn; uint32_t bound = w[3], all = 0, on = 0; size_t m = 5;
+    enum { OFF = 1, ON = 2 };   /* ON + the attachment */
+    uint8_t *state = calloc(bound, 1); uint32_t *o = malloc(n * 4);
+    if (!state || !o) { seterr(err, errlen, "could not allocate the outputs of %s", fn->name); goto fail; }
+    for (int i = 0; i < fn->nrtoption; i++) {
+        const RtOption *k = &fn->rtoption[i]; uint32_t bit = 1u << k->loc;
+        int enabled = function_constant_word(r->ff, k->index, 0, 0) >> k->bit & 1;
+        state[w[k->word - 2]] = enabled ? (uint8_t)(ON + k->loc) : OFF;
+        all |= bit;
+        if (enabled && on & bit) { seterr(err, errlen, "the function constants of %s turn on two outputs for colour attachment %u", fn->name, k->loc); goto fail; }
+        if (enabled) on |= bit;
+    }
+    memcpy(o, w, 5 * 4);
+    for (size_t i = 5, len; i < n; i += len) {
+        uint32_t op = w[i] & 0xFFFF; len = w[i] >> 16;
+        if (!len || len > n - i) { seterr(err, errlen, "the shader of %s is damaged", fn->name); goto fail; }
+        if (op == 15) {   /* OpEntryPoint: model, function, name (its last word has a zero byte at the top), the interface */
+            size_t at = m, k = 3;
+            while (k < len && w[i + k] >> 24) k++;
+            k = k < len ? k + 1 : len;
+            memcpy(o + m, w + i, k * 4); m += k;
+            for (; k < len; k++) if (w[i + k] >= bound || state[w[i + k]] != OFF) o[m++] = w[i + k];
+            o[at] = (uint32_t)(m - at) << 16 | op;
+            continue;
+        }
+        uint32_t id = op == 59 && len > 2 ? w[i + 2] : (op == 5 || op == 62 || op == 71) && len > 2 ? w[i + 1] : 0;   /* OpVariable; OpName, OpStore, OpDecorate */
+        uint8_t s = id < bound ? state[id] : 0;
+        if (s == OFF) continue;
+        memcpy(o + m, w + i, len * 4);
+        if (s && op == 71 && len == 4 && w[i + 2] == 30) o[m + 3] = s - ON;   /* Location */
+        m += len;
+    }
+    free(state); r->fspv = o; r->nfspv = m; r->unwritten = all & ~on;
+    return 0;
+fail:
+    free(state); free(o);
+    return -1;
+}
+
 static int patch_varyings(IMRender *r, char *err, size_t errlen) {
     /* vertex (or mesh) outputs get locations in declaration order; fragment inputs take the location of the output with the same name */
     IMFunction *src = r->vf ? r->vf : r->mf;
@@ -2164,6 +2220,10 @@ IMRender *im_render_create(IMDevice *d, IMFunction *vertex, IMFunction *fragment
                 }
             }
         }
+        if (r->ff->fn->nrtoption) {
+            if (select_outputs(r, w, n, err, errlen)) { free(patched); im_render_release(r); return NULL; }
+            w = r->fspv; n = r->nfspv;
+        }
         for (size_t i = 5; i < n && (w[i] >> 16); i += w[i] >> 16) {
             if ((w[i] & 0xFFFF) == 71 && (w[i] >> 16) == 4 && w[i + 2] == 1 && w[i + 3] == SPEC_SHBLEND) r->shblend = 1;
             if ((w[i] & 0xFFFF) == 16 && (w[i] >> 16) >= 3 && w[i + 2] == 12) r->depth_out = 1;
@@ -2195,6 +2255,7 @@ void im_render_release(IMRender *r) {
     im_function_release(r->ff);
     im_function_release(r->of);
     im_function_release(r->mf);
+    free(r->fspv);
     free(r);
 }
 
@@ -2310,7 +2371,7 @@ static VkPipeline render_variant(IMCmd *cmd, IMRender *r, int prim, uint32_t ox,
         st[ns++] = (VkPipelineShaderStageCreateInfo){VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, NULL, 0, VK_SHADER_STAGE_MESH_BIT_EXT, r->mmod, "main", spec_info(&sm)};
     }
     if (sb && !r->fmod_sb) {
-        r->fmod_sb = module(r->d, r->ff->fn->spv, r->ff->fn->nwords, cmd->err, sizeof cmd->err);
+        r->fmod_sb = module(r->d, r->fspv ? r->fspv : r->ff->fn->spv, r->fspv ? r->nfspv : r->ff->fn->nwords, cmd->err, sizeof cmd->err);
         if (!r->fmod_sb) { spec_free(&sv); spec_free(&sf); spec_free(&so); spec_free(&sm); spec_free(&sc); return VK_NULL_HANDLE; }
     }
     if (r->ff) {
@@ -2359,6 +2420,7 @@ static VkPipeline render_variant(IMCmd *cmd, IMRender *r, int prim, uint32_t ox,
         uint32_t mask = fn->rtfc_mask ? fn->rtfc_mask : 7u;
         for (uint32_t i = 0; i < 8; i++) if (i != at && (i & mask) == i) bas[i].colorWriteMask = 0;
     }
+    for (uint32_t i = 0; i < 8; i++) if (r->unwritten & 1u << i) bas[i].colorWriteMask = 0;
     if (sv.oom || sf.oom || so.oom || sm.oom || sc.oom) {
         spec_free(&sv); spec_free(&sf); spec_free(&so); spec_free(&sm); spec_free(&sc);
         snprintf(cmd->err, sizeof cmd->err, "out of memory for render pipeline specialisation constants");
