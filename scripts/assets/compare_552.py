@@ -34,7 +34,8 @@ def loose(ours, theirs, catalogue):
     """Are two symbol files the same but for what actool leaves to chance? That is the order of the sets with one leaf name, such as the layers "Content" of two image stacks, and the scratch catalogue with a random name that the
     large icon of a tvOS brand asset comes from: actool names its layers without the folder of the brand asset, and as the first or the last of the sets with their name (mo-u65lcr)."""
     if not ours.startswith(b"<?xml"):
-        a, b = ([p.strip("\n") for p in t.decode().split("\n\n")] for t in (ours, theirs)); word = lambda p: re.sub(r"\W", "", p.split('"')[1].rsplit("/", 1)[-1]) if '"' in p else p; return sorted(a) == sorted(b) and [word(p) for p in a] == [word(p) for p in b]
+        a, b = ([p.strip("\n") for p in t.decode().split("\n\n")] for t in (ours, theirs)); word = lambda p: re.sub(r"\W", "", p.split('"')[1].rsplit("/", 1)[-1]) if '"' in p else p
+        return sorted(a) == sorted(b) and [word(p) for p in a if " resource namespace." not in p] == [word(p) for p in b if " resource namespace." not in p]  # a namespace stands where its first set is
     a, b = plistlib.loads(ours), plistlib.loads(theirs); leaf = lambda e: os.path.basename(e["relativePath"]); scratch = {e["relativePath"] for v in b.values() for e in v if "/Large-AppIcon-Scratch-" in e["catalogPath"]}
     for e in (e for d in (a, b) for v in d.values() for e in v):
         if (path := re.sub(r"^\./[^/]*\.brandassets/", "./", e["relativePath"])) in scratch: e.update(catalogPath=catalogue, relativePath=path)
