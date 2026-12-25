@@ -577,7 +577,7 @@ fi
 if lane darwinapps darwinservices && [ -n "${INIX_DARWIN_RUN:-}" ] && [ -n "${DXRUN:-}" ] && [ -n "${DXROOT:-}" ]; then
   R=$(cd "$here/../.." && pwd)
   rm -rf "$S/sys814"
-  bash "$R/scripts/darwinuser/sys814_linux.sh" "$S/sys814" open-null qtn-apply tempdir madv-zero fsgetpath-root posix-sem vm-anywhere vm-read ulock-shared coop-pool timebase boot-time token-path pair-names > "$S/sys814.log" 2>&1 \
+  bash "$R/scripts/darwinuser/sys814_linux.sh" "$S/sys814" open-null qtn-apply tempdir madv-zero fsgetpath-root posix-sem vm-anywhere vm-read ulock-shared coop-pool timebase boot-time token-path pair-names ${INIX_MACHBROKER:+broker} > "$S/sys814.log" 2>&1 \
     || { tail -n 40 "$S/sys814.log" >&2; fail "a system-call answer differs from xnu under dxrun"; }
   echo "ok dxrun answers as xnu: $(grep -c '^sys814: .* ok$' "$S/sys814.log") checks"
 fi

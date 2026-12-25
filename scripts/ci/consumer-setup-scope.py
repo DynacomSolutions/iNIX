@@ -234,6 +234,7 @@ NARROW_RULES = (
             "docs/research/artifacts/inix-752/**",
             "scripts/darwinuser/fixtures/xpcsvc814.c",
             "scripts/darwinuser/xpcsvc814_linux.sh",
+            "scripts/darwinuser/fixtures/brokerfeat.c",
             "scripts/darwinuser/fixtures/sys814.c",
             "scripts/darwinuser/sys814_linux.sh",
             "scripts/darwinuser/wk927_linux.sh",

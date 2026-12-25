@@ -23,6 +23,8 @@
 #               (a) two starts on a root of symlinks to DXROOT: the second changes nothing (inode and mtime of every folder), and a folder removed
 #               in between (C) is made again; (b) a root whose var is not writable (chmod 555 in a root of our own, the shared DXROOT is never changed):
 #               dxrun starts, the probe runs, and var stays empty
+#   broker      two processes under machbroker (fixtures/brokerfeat.c, needs INIX_MACHBROKER): port rights and their notifications (10.INIX-659), a pending request's
+#               send-once right, and sockets and files through fileports (mo-4zvmmv): dxrun could not pass a socket, and visionOS's render server hands one to each app
 #   bash scripts/darwinuser/sys814_linux.sh OUT_DIR MODE...     (the consumer entry's environment: env.sh of the setup action)
 # Needs INIX_CLANG, INIX_SDK_MACOSX, INIX_DARWIN_RUN (run.sh), DXRUN and DXROOT. Exit 0 when each mode printed "sys814: MODE ok".
 set -uo pipefail
@@ -60,8 +62,15 @@ userfolders() {
   [ $bad = 0 ] && echo "sys814: userfolders ok"
   return $bad
 }
+broker() {
+  "$INIX_CLANG" --target=arm64-apple-macos14.0 -isysroot "$INIX_SDK_MACOSX" -fuse-ld=lld -O1 -o "$OUT/brokerfeat" "$HERE/fixtures/brokerfeat.c" || return 1
+  DXRUN_TASKTOKENS=1 MACHBROKER=${INIX_MACHBROKER:?} sh "$HERE/broker.sh" sh "$RUN" 120 "$OUT/brokerfeat" > "$OUT/broker.txt" 2>&1; echo "== rc $?" >> "$OUT/broker.txt"
+  grep -E '^brokerfeat' "$OUT/broker.txt"
+  grep -q '^brokerfeat: ok$' "$OUT/broker.txt" || { echo "sys814: broker FAILED (rc/log in $OUT/broker.txt)"; tail -n 5 "$OUT/broker.txt"; return 1; }
+  echo "sys814: broker ok"
+}
 for m in "$@"; do
-  if [ "$m" = userfolders ]; then userfolders || rc=1; continue; fi
+  if [ "$m" = userfolders ] || [ "$m" = broker ]; then "$m" || rc=1; continue; fi
   sh "$RUN" 60 "$OUT/sys814" "$m" > "$OUT/$m.txt" 2>&1; echo "== rc $?" >> "$OUT/$m.txt"
   if [ "$m" = posix-sem ] && grep -q '^sys814: posix-sem ok$' "$OUT/$m.txt"; then
     env -u TMPDIR -u DXRUN_TMP sh "$RUN" 60 "$OUT/sys814" "$m" > "$OUT/$m.txt" 2>&1; echo "== rc $? (no run folder)" >> "$OUT/$m.txt"

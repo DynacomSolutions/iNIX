@@ -162,7 +162,7 @@ static int xtask_map_entry(u32 entry, u64 *addrp, u64 size, u64 mask, int fl, u6
 #define DXK_PID 0x44580001u   /* dxrun's own requests between the dxruns of two tasks (10.INIX-708): the pid behind a task port */
 #define DXK_SHARE 0x44580002u /* make a range of this task shared (a memfd) and name it for another process */
 #define DXK_ENTRY 0x44580003u /* the same for the memory a memory entry of this task names */
-#define DXK_FILE 0x44580004u  /* 10.INIX-731: the pid and descriptor behind a fileport of this task, and its open flags */
+#define DXK_FILE 0x44580004u  /* 10.INIX-731: put the open file behind a fileport of this task into the caller's socket */
 #define DXK_SEMA 0x44580005u  /* 10.INIX-951: the tid and memfd behind a semaphore of this task, shared via futex */
 #define DXK_EVLINK 0x44580006u /* 14.INIX-789: the tid, memfd and side (0/1) behind a mach_eventlink port of this task */
 
@@ -469,6 +469,9 @@ static void release_send(u32 name, struct dx_port *p)
     send_dropped(name, p);
 }
 
+/* mo-4zvmmv: the last send right of a fileport went here (ipc held). One that other tasks can name keeps its file until their rights go too, as a memory entry its pages */
+static void fileport_dropped(u32 name, struct dx_port *p) { if (p->gid) defer_ns(name, 1); else destroy_port(name); }
+
 /* a send-once right destroyed unused: its port gets MACH_NOTIFY_SEND_ONCE (from the broker when the port is in another process) */
 static void sendonce_dropped(u32 name, struct dx_port *p)
 {
@@ -645,6 +648,7 @@ static int port_mod_refs(u32 name, u32 right, int delta)
     p = lookup(name);
     if (p && p->kind == P_NORMAL && !p->recv && !p->srefs && !p->sorefs) entry_free(name, p);
     else if (p && p->kind == P_EVENTLINK && !p->srefs && !p->gid) destroy_port(name);
+    else if (p && p->kind == P_FILEPORT && !p->srefs) fileport_dropped(name, p);
     bk_flush();
     dx_unlock(&ipc);
     return r;
@@ -654,11 +658,11 @@ static int port_mod_refs(u32 name, u32 right, int delta)
  * entry, so the gid still finds it, and its snapshot stays with the broker for the other processes that name it */
 /* 10.INIX-860: a memory entry that left this task and has no send right anywhere now (ipc held): nothing can name it, so its pages go (its
  * memfd closes; a task that mapped it keeps its mapping), and so do the broker's record of the gid and the bytes MEMPUT gave it */
-static void mementry_gone(u32 name)
+static void mementry_gone(u32 name) /* mo-4zvmmv: also a fileport */
 {
     struct dx_port *p = lookup(name);
-    if (!p || p->kind != P_MEMENTRY || p->srefs) return;
-    DX_TRACE(1, "dxrun: memory entry 0x%x (gid %lu) has no senders: freed\n", name, p->gid);
+    if (!p || (p->kind != P_MEMENTRY && p->kind != P_FILEPORT) || p->srefs) return;
+    DX_TRACE(1, "dxrun: %s 0x%x (gid %lu) has no senders: freed\n", p->kind == P_FILEPORT ? "fileport" : "memory entry", name, p->gid);
     u64 g = p->gid; port_set_gid(p, 0);
     if (g) bk_call(BK_DESTROY, &g, 8, NULL, 0, NULL, 0); /* the broker drops its record and the bytes MEMPUT gave it */
     destroy_port(name);
@@ -687,7 +691,7 @@ static int port_deallocate(u32 name)
     p = lookup(name);
     if (p && p->kind == P_NORMAL && !p->recv && !p->srefs && !p->sorefs) entry_free(name, p);
     else if (p && p->kind == P_MEMENTRY && !p->srefs) mementry_dropped(name, p);
-    else if (p && p->kind == P_FILEPORT && !p->srefs && !p->gid) destroy_port(name);
+    else if (p && p->kind == P_FILEPORT && !p->srefs) fileport_dropped(name, p);
     else if (p && p->kind == P_EVENTLINK && !p->srefs && !p->gid) destroy_port(name);
     else if (p && p->kind == P_WORKINTERVAL && !p->srefs) destroy_port(name);
     bk_flush();
@@ -2208,15 +2212,10 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
         out[2] = sz && sz <= have ? (u32)xtask_share(base + start, sz, out + 3) : KERN_INVALID_ARGUMENT;
         reply_simple(reply, id, out, 8); return 0;
     }
-    /* on a fileport of this task: reply rc, the id of the thread that answers, descriptor, Linux open flags. A thread id, not the pid:
-     * a daemon's main thread often ends (dispatch_main), and Linux then makes /proc/PID of the group leader root's (no mm to own it),
-     * while /proc/TID of a live thread of the same process stays the user's */
-    case DXK_FILE:
-        if (!dx.tasktokens || kind != P_FILEPORT) goto unimplemented;
-        dx_lock(&ipc); { int f = dp->fpfd; dx_unlock(&ipc);
-          long fl = f > 0 ? lsys3(L_fcntl, f, 3 /* F_GETFL */, 0) : -9;
-          out[2] = fl < 0 ? KERN_INVALID_ARGUMENT : KERN_SUCCESS; out[3] = (u32)lsys0(L_gettid); out[4] = (u32)f; out[5] = fl < 0 ? 0 : (u32)fl; }
-        reply_simple(reply, id, out, 6); return 0;
+    case DXK_FILE: /* on a fileport of this task, args: the key of the caller's socket (dx_fdbox_open); reply: rc. The file is in that socket before the reply leaves */
+        if (!dx.tasktokens || kind != P_FILEPORT || size < 64) goto unimplemented;
+        dx_lock(&ipc); dp = lookup(dest); out[2] = dp && dp->kind == P_FILEPORT && !dx_fdbox_send(a, dp->fpfd) ? KERN_SUCCESS : KERN_INVALID_ARGUMENT; dx_unlock(&ipc);
+        reply_simple(reply, id, out, 3); return 0;
     case DXK_SEMA: {
         if (!dx.tasktokens) goto unimplemented;
         dx_lock(&ipc);
@@ -3361,7 +3360,7 @@ static void bk_flush(void)
         else if (d.kind == D_SO) { struct dx_port *p = lookup(d.name); if (p) note_sendonce(d.name); }
         else {
             struct dx_port *p = lookup(d.name);
-            if (p && p->kind == P_MEMENTRY) { /* 10.INIX-860: mementry_dropped */
+            if (p && (p->kind == P_MEMENTRY || p->kind == P_FILEPORT)) { /* 10.INIX-860: mementry_dropped, fileport_dropped */
                 u32 r[2] = { 1, 1 };
                 if (!p->srefs && p->gid && p->gid == d.gid && bk_call(BK_ARM, &d.gid, 8, NULL, 0, r, sizeof r) == 0 && !r[0] && !r[1]) mementry_gone(d.name);
                 continue;
@@ -3511,7 +3510,11 @@ static int bk_export_ctx(u32 name, u32 disp, u64 *gid, u32 *flags, struct bkctx 
             p = lookup(name);
         }
         *gid = p->gid;
-        if (disp == MT_MOVE_SEND && p->srefs > 1) { p->srefs--; if (c) bk_record_undo(c, name, BK_U_SREF); }
+        if (disp == MT_MOVE_SEND && p->srefs > (p->kind != P_FILEPORT)) { /* the last right of a fileport goes too */
+            p->srefs--;
+            if (c) bk_record_undo(c, name, BK_U_SREF);
+            else if (!p->srefs) fileport_dropped(name, p);
+        }
         return KERN_SUCCESS;
     }
     if (p->kind == P_TASK && p->tpid && (disp == MT_MOVE_SEND || disp == MT_COPY_SEND || disp == MT_MAKE_SEND)) {
@@ -3724,6 +3727,7 @@ static int bk_send(u32 op, u32 *hdr, u8 *buf, u32 size, u32 dd, u32 rd)
             if (ul[i].kind == BK_U_DEAD && up->kind == P_DEAD && !up->srefs) dead_free(up);
             else if (ul[i].kind == BK_U_MEM && up->kind == P_MEMENTRY && !up->srefs) mementry_dropped(ul[i].name, up);
             else if (ul[i].kind == BK_U_SREF && up->kind == P_NORMAL) send_dropped(ul[i].name, up);
+            else if (ul[i].kind == BK_U_SREF && up->kind == P_FILEPORT && !up->srefs) fileport_dropped(ul[i].name, up);
         }
         for (int i = 0; i < c.nn; i++) bk_check_free(c.names[i]);
     }
@@ -3842,7 +3846,7 @@ static void bk_event(u32 op, u8 *b, u32 n)
     } else if (op == BK_NOSENDERS) {
         dx_lock(&ipc);
         int i = find_gid(gid);
-        if (i) { struct dx_port *p = &ports[i]; if (p->recv && !p->remote && p->nsreq && !p->srefs) ns_fire(mkname(i), p); else if (p->kind == P_MEMENTRY && !p->srefs) mementry_gone(mkname(i)); }
+        if (i) { struct dx_port *p = &ports[i]; if (p->recv && !p->remote && p->nsreq && !p->srefs) ns_fire(mkname(i), p); else if ((p->kind == P_MEMENTRY || p->kind == P_FILEPORT) && !p->srefs) mementry_gone(mkname(i)); }
         bk_flush();
         dx_unlock(&ipc);
     }
@@ -4094,12 +4098,13 @@ void dx_broker_forked(void)
     ndq = 0;
     for (int i = 1; i < nports; i++) {
         struct dx_port *p = &ports[i];
-        if (p->kind != P_NORMAL && p->kind != P_SET && p->kind != P_DEAD && p->kind != P_SEMA && p->kind != P_TIMER && p->kind != P_EVENTLINK) continue;
+        if (p->kind != P_NORMAL && p->kind != P_SET && p->kind != P_DEAD && p->kind != P_SEMA && p->kind != P_TIMER && p->kind != P_EVENTLINK && p->kind != P_FILEPORT) continue;
         while (p->head) { struct qmsg *m = p->head; p->head = m->next; dx_free(m); }
         if (p->members) dx_free(p->members);
         if (p->shsema) { shsema_put(p->shsema); p->shsema = NULL; }
         if (p->evlink) { evlink_put(p->evlink); p->evlink = NULL; }
         if (p->memfd > 0) { lsys1(L_close, p->memfd); p->memfd = 0; }
+        if (p->kind == P_FILEPORT && p->fpfd > 0) lsys1(L_close, p->fpfd);
         memset(p, 0, sizeof *p);
     }
     gid_tab_clear();
@@ -4307,14 +4312,15 @@ static int xtask_map_reply(u32 *o, u64 *addrp, u64 size, u64 mask, int fl, int c
  * sys_fileport_makefd; libxpc's xpc_fd_create and xpc_fd_dup carry descriptors in XPC messages with them). logd hands `log show` its
  * store (/var/db/diagnostics, timesync, /var/db/uuidtext) this way. The port keeps dxrun's own duplicate of the descriptor. It leaves
  * the process as 708's task ports do: the broker routes requests on it back here (ksrv), and fileport_makefd in another process asks
- * for a thread id and the descriptor (DXK_FILE) and opens /proc/TID/fd/N with the same access mode: the same file or directory, with a
- * file offset of its own (xnu shares the fileglob, and with it the offset; no reader here depends on that). A socket cannot be
- * reopened that way: makefd answers EINVAL for it. */
+ * for the open file (DXK_FILE). mo-4zvmmv: it arrives over a socket (net.c dx_fdbox_*), so both processes share one open file, and a
+ * socket can go too: visionOS's render server hands each app one end of a socketpair. The duplicate here closes with the port's last
+ * send right in any process (fileport_dropped), as fileport_no_senders does, so the other end of a socketpair sees its end. */
 long dx_fileport_makeport(int fd, u32 *out)
 {
     int f = (int)lsys3(L_fcntl, fd, 1030 /* F_DUPFD_CLOEXEC */, 900);
     if (f < 0) return -9; /* EBADF */
     dx_lock(&ipc);
+    dx_fdbox_ready();
     u32 n = alloc_port(P_FILEPORT); struct dx_port *p = lookup(n); p->srefs = 1; p->fpfd = f;
     dx_unlock(&ipc);
     *out = n;
@@ -4329,10 +4335,11 @@ long dx_fileport_makefd(u32 name)
     if (p && p->kind == P_FILEPORT) { long f = lsys3(L_fcntl, p->fpfd, 1030, 0); dx_unlock(&ipc); return f < 0 ? -24 : f; }
     dx_unlock(&ipc);
     if (!xtask_remote(name)) return -22; /* EINVAL */
-    u32 o[4];
-    if (xtask_call(name, DXK_FILE, NULL, 0, o, 4) || o[0]) return -22;
-    char path[64]; dx_snprintf(path, sizeof path, "/proc/%u/fd/%u", o[1], o[2]);
-    long f = lsys4(L_openat, L_AT_FDCWD, path, (o[3] & (3 | L_O_APPEND | L_O_NONBLOCK | L_O_DIRECTORY)) | L_O_CLOEXEC, 0);
-    DX_TRACE(1, "dxrun: fileport 0x%x: %s -> fd %ld\n", name, path, f);
-    return f < 0 ? -22 : f;
+    u32 key[8], rc;
+    int box = dx_fdbox_open(key);
+    if (box < 0) return -24; /* EMFILE */
+    xtask_call(name, DXK_FILE, key, 8, &rc, 1); /* a refusal leaves the socket empty */
+    long f = dx_fdbox_take(box, key);
+    DX_TRACE(1, "dxrun: fileport 0x%x of another process -> fd %ld\n", name, f);
+    return f;
 }

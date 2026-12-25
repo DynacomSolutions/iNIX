@@ -518,6 +518,70 @@ long dx_pair_msg(int n, u64 *a)
     }
     return do_recvmsg((int)a[0], (struct d_msghdr *)a[1], (int)a[2], 0);
 }
+/* mo-4zvmmv: an open file for another dxrun process (mach.c dx_fileport_makefd): SCM_RIGHTS passes the open file itself, so a socket works and the file offset is shared,
+ * as with xnu's fileglob. The process that wants the file makes a datagram socket under an abstract name nobody can guess and sends the name with a secret through
+ * Mach; the file's owner answers there. Any process of the machine can send to an abstract name it finds in /proc/net/unix, so only a message with the secret counts.
+ * key: 4 words of the name, 4 words of the secret. The name fills sun_path, because qemu-user adds a byte to a shorter one that does not end in 0. */
+#define FDBOX_SA 110   /* sizeof(struct sockaddr_un) */
+static void fdbox_addr(const u32 *key, u8 *sa)
+{
+    char t[64]; int n = dx_snprintf(t, sizeof t, "dxrun-file-%08x%08x%08x%08x", key[0], key[1], key[2], key[3]);
+    memset(sa, '.', FDBOX_SA); sa[0] = 1 /* AF_UNIX */; sa[1] = 0; sa[2] = 0 /* abstract */;
+    memcpy(sa + 3, t, (size_t)n);
+}
+/* a socket out of the program's descriptor numbers */
+static int fdbox_socket(void)
+{
+    long s = lsys3(L_socket, 1, 2 | 0x80000 /* SOCK_DGRAM | SOCK_CLOEXEC */, 0);
+    if (s < 0) return -1;
+    long h = lsys3(L_fcntl, s, 1030 /* F_DUPFD_CLOEXEC */, 900);
+    lsys1(L_close, s);
+    return h < 0 ? -1 : (int)h;
+}
+/* the owner's socket is made with its first fileport, in the program's own thread: the server thread that uses it never takes a low number for a moment */
+static int fdbox_out = -1;
+void dx_fdbox_ready(void) { if (fdbox_out < 0) fdbox_out = fdbox_socket(); }
+
+int dx_fdbox_send(const u32 *key, int fd)
+{
+    u8 sa[FDBOX_SA]; fdbox_addr(key, sa);
+    u64 ctl[3] = { 20, 1 | 1ul << 32 /* SOL_SOCKET, SCM_RIGHTS */, (u32)fd };
+    struct { const void *p; u64 n; } iov = { key + 4, 16 };
+    struct l_msghdr m; memset(&m, 0, sizeof m);
+    m.name = sa; m.namelen = sizeof sa; m.iov = &iov; m.iovlen = 1; m.control = ctl; m.controllen = sizeof ctl;
+    long r = lsys3(L_sendmsg, fdbox_out, &m, 0x4040 /* MSG_NOSIGNAL | MSG_DONTWAIT */);
+    return r == 16 ? 0 : -1;
+}
+
+int dx_fdbox_open(u32 *key)
+{
+    if (lsys3(L_getrandom, key, 32, 0) != 32) return -1; /* the host's bytes also under DXRUN_SEED: another run's are no secret */
+    int s = fdbox_socket();
+    if (s < 0) return -1;
+    u8 sa[FDBOX_SA]; fdbox_addr(key, sa);
+    if (lsys3(L_bind, s, sa, sizeof sa) < 0) { lsys1(L_close, s); return -1; }
+    return s;
+}
+
+/* the file that dx_fdbox_send put into the socket, with close-on-exec as fileport_makefd gives it, or a negative Darwin errno; the socket goes */
+long dx_fdbox_take(int box, const u32 *key)
+{
+    long fd = -22; /* EINVAL */
+    for (;;) {
+        u32 w[8]; u64 ctl[8]; struct { void *p; u64 n; } iov = { w, sizeof w };
+        struct l_msghdr m; memset(&m, 0, sizeof m); memset(ctl, 0, sizeof ctl);
+        m.iov = &iov; m.iovlen = 1; m.control = ctl; m.controllen = sizeof ctl;
+        long r = lsys3(L_recvmsg, box, &m, 0x40000040 /* MSG_CMSG_CLOEXEC | MSG_DONTWAIT */);
+        if (r == -4 /* EINTR */) continue;
+        if (r < 0) break;
+        int got = m.controllen >= 20 && ctl[0] >= 20 && ctl[1] == (1 | 1ul << 32) ? (int)(u32)ctl[2] : -1;
+        if (r == 16 && !memcmp(w, key + 4, 16)) { fd = got < 0 ? -24 /* EMFILE: the process has no number left for it */ : got; break; }
+        if (got >= 0) lsys1(L_close, got);
+    }
+    lsys1(L_close, box);
+    return fd;
+}
+
 /* mo-4zvmmv: getsockname and getpeername on a connected socketpair, also without DXRUN_NET: xnu's sun_noname for both ends. Network.framework
  * asks for both names before it takes a connected socket (nw_connection_create_with_connected_socket), and visionOS's apps reach the render
  * server over one end of a socketpair that it wraps */

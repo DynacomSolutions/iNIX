@@ -365,6 +365,10 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r);
 long dx_mach(int n, u64 *a, struct dx_regs *r);
 long dx_fileport_makeport(int fd, u32 *out); /* 10.INIX-731 */
 long dx_fileport_makefd(u32 name);
+void dx_fdbox_ready(void); /* mo-4zvmmv: net.c, a file for another dxrun process */
+int dx_fdbox_open(u32 *key);
+int dx_fdbox_send(const u32 *key, int fd);
+long dx_fdbox_take(int box, const u32 *key);
 
 /* a BSD result returned in x0 as is (negative, carry clear): __ulock_* with ULF_NO_ERRNO */
 #define DX_RAW_NEG(e) ((long)(0x4000000000000000ul | (u32)(int)(e)))
