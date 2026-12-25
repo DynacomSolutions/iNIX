@@ -18,7 +18,7 @@
 #                      runs, but the screen stays empty. INIX_MTLHOST: a prebuilt executor (scripts/darwinuser/softmtl/hostbuild.sh); INIX_SIM_GPU_LOGS: a
 #                      folder for its logs; INIX_AIR_CACHE: the folder of the translated shaders (default: air/ in the folder of the stand-ins)
 #   and the dxrun component's env.sh: INIX_CLANG, DXROOT, DXRUN, INIX_MACHBROKER and INIX_SDK_IPHONESIMULATOR (the other simulator SDKs are beside it)
-# Exit status: that of sim-launch or of xcuitest_run.py; 2 for a usage error or a missing input.
+# Exit status: that of sim-launch or of xcuitest_run.py; 1 also when a shader executor ended during the run; 2 for a usage error or a missing input.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 die() { echo "simdevice: $*" >&2; exit 2; }
@@ -83,7 +83,7 @@ export SIMROOT INIX_SIM_CATALOGUE=$CATALOGUE INIX_LSHOST=$kit/lshost INIX_NOTIFY
   INIX_SIM_FRAMEBUFFER=$kit/SimFramebuffer.framework/SimFramebuffer INIX_IOSURFACE=$kit/iosurface.dylib INIX_SIM_LAUNCH=$HERE/simlaunch.py
 # the settings that env.sh makes for an iOS device
 unset INIX_SOFTMTL INIX_SIM_SOFTMTL INIX_SOFTMTL_GPU INIX_SIM_JOBSET INIX_SIM_DEVICE INIX_SIM_DEVELOPER INIX_XCCONFIG INIX_SB_LSD_SEED SIMHOME SIMROOT_HOME
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/simdevice.XXXXXX"); hosts=()
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/simdevice.XXXXXX"); hosts=() host_jobs=()
 cleanup() { local p; for p in ${hosts[@]+"${hosts[@]}"}; do kill "$p" 2>/dev/null || true; done; wait; rm -rf "$tmp"; }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -112,11 +112,21 @@ start_executors() {
   for job in ${libraries[@]+"${libraries[@]}"}; do "$host" --translate "$job" || true; done > "${INIX_SIM_GPU_LOGS:-$tmp}/mtlhost-translate.log" 2>&1
   while read -r job; do
     dir=$tmp/gpu-${#hosts[@]}; mkdir "$dir"
-    "$host" "$dir" > "${INIX_SIM_GPU_LOGS:-$tmp}/mtlhost-$job.log" 2>&1 & hosts+=($!)
+    "$host" "$dir" > "${INIX_SIM_GPU_LOGS:-$tmp}/mtlhost-$job.log" 2>&1 & hosts+=($!); host_jobs+=("$job")
     for i in $(seq 100); do [ ! -p "$dir/resp" ] || break; sleep 0.1; done
     [ -p "$dir/resp" ] || { echo "simdevice: mtlhost did not start" >&2; cat "${INIX_SIM_GPU_LOGS:-$tmp}/mtlhost-$job.log" >&2; return 1; }
     i=INIX_JOB_ENV_${job//./_}; export "$i=INIX_SOFTMTL_GPU=$dir${!i:+ ${!i}}"
   done < <(job_sets gpuJobs)
+}
+# The daemon of an executor that ended draws nothing more, so the screen and the run after that prove nothing.
+executor_ended() {
+  local i ended=1
+  for i in ${hosts[@]+"${!hosts[@]}"}; do
+    if ! kill -0 "${hosts[$i]}" 2>/dev/null; then
+      ended=0; echo "simdevice: the shader executor of ${host_jobs[$i]} ended during the run: $(tail -n 1 "${INIX_SIM_GPU_LOGS:-$tmp}/mtlhost-${host_jobs[$i]}.log")" >&2
+    fi
+  done
+  return "$ended"
 }
 job_sets() { python3 -I -c 'import json, sys; [print(j) for s in json.load(open(sys.argv[1]))["jobSets"].values() for j in s.get(sys.argv[2], ())]' "$CATALOGUE" "$1"; }   # KEY
 if [ "$platform" = visionos ]; then
@@ -125,8 +135,13 @@ if [ "$platform" = visionos ]; then
 fi
 [ ! -d "$rt/Platform" ] || export INIX_SIM_PLATFORM_DIR=$rt/Platform
 rc=0
-if [ "$cmd" = run ]; then python3 -I "$HERE/simlaunch.py" --springboard --timeout 1800 "$@" || rc=$?; exit "$rc"; fi
+if [ "$cmd" = run ]; then
+  python3 -I "$HERE/simlaunch.py" --springboard --timeout 1800 "$@" || rc=$?
+  if executor_ended && [ "$rc" -eq 0 ]; then rc=1; fi
+  exit "$rc"
+fi
 [ -e "${INIX_SIM_PLATFORM_DIR:-}/Library/Frameworks/SimulatorHID.framework/SimulatorHID" ] || die "no SimulatorHID.framework for $platform (Platform/ beside RuntimeRoot/, or INIX_SIM_PLATFORM_DIR): a UI test's touches would not reach the app"
 dev=(); [ ! -d "$rt/Developer" ] || dev=(--platform-dev "$rt/Developer")
 python3 -I "$HERE/xcuitest_run.py" --target "$platform" --simroot "$SIMROOT" --xcconfig "$kit/xcconfig" --timeout 1800 "${dev[@]}" "$@" || rc=$?
+if executor_ended && [ "$rc" -eq 0 ]; then rc=1; fi
 exit "$rc"
