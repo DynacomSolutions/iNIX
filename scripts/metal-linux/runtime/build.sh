@@ -8,7 +8,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; root="$(cd "$here/../../.." && pwd)"
 out="$(mkdir -p "$1" && cd "$1" && pwd)"; shift
 SWIFTC="${SWIFTC:-swiftc}"; CC="${CC:-cc}"
-"$CC" -std=c11 -O2 -g -fPIC -shared -Wall -Wno-missing-field-initializers -DINIX_AIR2SPV="\"$root/scripts/metal-linux/air2spv.py\"" -DINIX_MATH_TABLE="\"$here/applef32.bin.z\"" -o "$out/libinixmtl.so" "$here/inixmtl.c" -lvulkan -lz
+"$CC" -std=c11 -O2 -g -fPIC -shared -Wall -Wno-missing-field-initializers -DINIX_AIR2SPV="\"$root/scripts/metal-linux/air2spv.py\"" -DINIX_MATH_TABLE="\"$here/applef32.bin.z\"" -o "$out/libinixmtl.so" "$here/inixmtl.c" -lvulkan -lz -lm
 mkdir -p "$out/cmod"; cp "$here/inixmtl.h" "$here/module.modulemap" "$out/cmod/"
 "$SWIFTC" -swift-version 5 -O -parse-as-library -emit-library -emit-module -module-name Metal -I "$out/cmod" -L "$out" -linixmtl \
   -emit-module-path "$out/Metal.swiftmodule" -o "$out/libMetal.so" "$here/Metal.swift" -Xlinker -rpath -Xlinker "$out"

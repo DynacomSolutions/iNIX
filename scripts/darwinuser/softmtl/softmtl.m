@@ -116,6 +116,7 @@ static struct pf pixfmt_k(MTLPixelFormat f, BOOL *known)
         return (struct pf){ 4, 1, 1 };
     case MTLPixelFormatRG32Uint: case MTLPixelFormatRG32Sint: case MTLPixelFormatRG32Float: case MTLPixelFormatRGBA16Unorm:
     case MTLPixelFormatRGBA16Snorm: case MTLPixelFormatRGBA16Uint: case MTLPixelFormatRGBA16Sint: case MTLPixelFormatRGBA16Float:
+    case MTLPixelFormatBGRA10_XR: case MTLPixelFormatBGRA10_XR_sRGB:   /* mo-4zvmmv */
     case MTLPixelFormatDepth32Float_Stencil8: return (struct pf){ 8, 1, 1 };
     case MTLPixelFormatRGBA32Uint: case MTLPixelFormatRGBA32Sint: case MTLPixelFormatRGBA32Float: return (struct pf){ 16, 1, 1 };
 #if TARGET_OS_OSX
@@ -1747,7 +1748,7 @@ static BOOL blit_write(id<MTLTexture> dst, MTLRegion region, NSUInteger level, N
 
 /* mo-4zvmmv: mipmaps. Metal makes them for the colour formats that can be filtered, and leaves the filter open. Here a texel is the mean of the area that it covers in the level
  * above, so each level keeps the mean of level 0, at odd sizes too. sRGB components are averaged in linear light, as a GPU filters them. */
-enum mip_kind { MIP_NONE, MIP_UNORM8, MIP_SRGB8, MIP_SNORM8, MIP_UNORM16, MIP_SNORM16, MIP_HALF, MIP_FLOAT, MIP_UNORM10A2, MIP_FLOAT11 };
+enum mip_kind { MIP_NONE, MIP_UNORM8, MIP_SRGB8, MIP_SNORM8, MIP_UNORM16, MIP_SNORM16, MIP_HALF, MIP_FLOAT, MIP_UNORM10A2, MIP_FLOAT11, MIP_XR10, MIP_XR10_SRGB };
 static enum mip_kind mip_format(MTLPixelFormat f, int *components)
 {
     *components = 1;
@@ -1781,6 +1782,8 @@ static enum mip_kind mip_format(MTLPixelFormat f, int *components)
     case MTLPixelFormatRGBA16Snorm: return MIP_SNORM16;
     case MTLPixelFormatRGBA16Float: return MIP_HALF;
     case MTLPixelFormatRGBA32Float: return MIP_FLOAT;
+    case MTLPixelFormatBGRA10_XR: return MIP_XR10;
+    case MTLPixelFormatBGRA10_XR_sRGB: return MIP_XR10_SRGB;
     case MTLPixelFormatRGB10A2Unorm: case MTLPixelFormatBGR10A2Unorm: return MIP_UNORM10A2;
     case MTLPixelFormatRG11B10Float: *components = 3; return MIP_FLOAT11;
     default: return MIP_NONE;
@@ -1794,14 +1797,30 @@ static uint32_t to_small_float(float v, int m)
     uint32_t r = ((uint32_t)h + (1u << (9 - m))) >> (10 - m), infinity = 31u << m;
     return isnan(v) ? infinity | 1 : r > infinity ? infinity : r;
 }
+/* the sRGB transform and its inverse, odd about 0 for the extended range */
+static float from_srgb(float v) { float a = fabsf(v); return copysignf(a <= 0.04045f ? a / 12.92f : powf((a + 0.055f) / 1.055f, 2.4f), v); }
+static float to_srgb(float v) { float a = fabsf(v); return copysignf(a <= 0.0031308f ? a * 12.92f : 1.055f * powf(a, 1 / 2.4f) - 0.055f, v); }
+/* the colours of BGRA10_XR_sRGB by their 10-bit code: a window's layer has millions of them */
+static const float *xr10_linear(void)
+{
+    static float v[1024]; static dispatch_once_t once;
+    dispatch_once(&once, ^{ for (int i = 0; i < 1024; i++) v[i] = from_srgb((i - 384) / 510.0f); });
+    return v;
+}
 static void mip_read(const uint8_t *s, enum mip_kind kind, int n, float *v)
 {
     uint32_t w;
+    if (kind == MIP_XR10 || kind == MIP_XR10_SRGB) {
+        uint16_t c[4]; memcpy(c, s, 8); const float *linear = kind == MIP_XR10_SRGB ? xr10_linear() : NULL;
+        for (int i = 0; i < 3; i++) v[i] = linear ? linear[c[i] >> 6] : ((c[i] >> 6) - 384) / 510.0f;
+        v[3] = fminf(fmaxf(((c[3] >> 6) - 384) / 510.0f, 0), 1);
+        return;
+    }
     if (kind == MIP_UNORM10A2) { memcpy(&w, s, 4); for (int i = 0; i < 3; i++) v[i] = (w >> 10 * i & 1023) / 1023.0f; v[3] = (w >> 30) / 3.0f; return; }
     if (kind == MIP_FLOAT11) { memcpy(&w, s, 4); v[0] = small_float(w & 2047, 6); v[1] = small_float(w >> 11 & 2047, 6); v[2] = small_float(w >> 22, 5); return; }
     for (int i = 0; i < n; i++)
         switch (kind) {
-        case MIP_SRGB8: if (i < 3) { float c = s[i] / 255.0f; v[i] = c <= 0.04045f ? c / 12.92f : powf((c + 0.055f) / 1.055f, 2.4f); break; } /* alpha is linear */ __attribute__((fallthrough));
+        case MIP_SRGB8: if (i < 3) { v[i] = from_srgb(s[i] / 255.0f); break; } /* alpha is linear */ __attribute__((fallthrough));
         case MIP_UNORM8: v[i] = s[i] / 255.0f; break;
         case MIP_SNORM8: v[i] = fmaxf((int8_t)s[i] / 127.0f, -1); break;
         case MIP_UNORM16: { uint16_t c; memcpy(&c, s + 2 * i, 2); v[i] = c / 65535.0f; break; }
@@ -1812,11 +1831,16 @@ static void mip_read(const uint8_t *s, enum mip_kind kind, int n, float *v)
 }
 static void mip_write(uint8_t *d, enum mip_kind kind, int n, const float *v)
 {
+    if (kind == MIP_XR10 || kind == MIP_XR10_SRGB) {
+        uint16_t c[4];
+        for (int i = 0; i < 4; i++) c[i] = (uint16_t)((int)fminf(fmaxf(floorf((kind == MIP_XR10_SRGB && i < 3 ? to_srgb(v[i]) : v[i]) * 510 + 384.5f), 0), 1023) << 6);
+        memcpy(d, c, 8); return;
+    }
     if (kind == MIP_UNORM10A2) { uint32_t w = (uint32_t)lrintf(v[3] * 3) << 30; for (int i = 0; i < 3; i++) w |= (uint32_t)lrintf(v[i] * 1023) << 10 * i; memcpy(d, &w, 4); return; }
     if (kind == MIP_FLOAT11) { uint32_t w = to_small_float(v[0], 6) | to_small_float(v[1], 6) << 11 | to_small_float(v[2], 5) << 22; memcpy(d, &w, 4); return; }
     for (int i = 0; i < n; i++)
         switch (kind) {
-        case MIP_SRGB8: if (i < 3) { float c = v[i]; d[i] = (uint8_t)lrintf(255 * (c <= 0.0031308f ? c * 12.92f : 1.055f * powf(c, 1 / 2.4f) - 0.055f)); break; } __attribute__((fallthrough));
+        case MIP_SRGB8: if (i < 3) { d[i] = (uint8_t)lrintf(255 * to_srgb(v[i])); break; } __attribute__((fallthrough));
         case MIP_UNORM8: d[i] = (uint8_t)lrintf(v[i] * 255); break;
         case MIP_SNORM8: d[i] = (uint8_t)(int8_t)lrintf(v[i] * 127); break;
         case MIP_UNORM16: { uint16_t c = (uint16_t)lrintf(v[i] * 65535); memcpy(d + 2 * i, &c, 2); break; }

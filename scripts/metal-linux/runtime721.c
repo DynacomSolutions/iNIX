@@ -62,6 +62,23 @@ int main(int argc, char **argv) {
         printf("pixel format %d: %d byte texels round-trip\n", narrow[i].format, narrow[i].bytes);
         im_texture_release(n);
     }
+    /* bgra10_XR and bgra10_XR_sRGB: every code comes back in every colour, alpha within 0...1 (codes 384 to 894), and the 6 lower bits read as 0 */
+    for (int f = 552; f <= 553; f++) {
+        static unsigned short from[1024][4], to[1024][4];
+        IMTexture *n = im_texture_create(d, f, 64, 16, 5, err, sizeof err); CK(n);
+        for (int k = 0; k < 1024; k++) for (int j = 0; j < 4; j++)
+            from[k][j] = (unsigned short)((j == 0 ? k : j == 1 ? 1023 - k : j == 2 ? k * 389 % 1024 : k) << 6 | (k & 63));
+        CK(!im_texture_replace(n, 0, 0, 64, 16, from, 512)); CK(!im_texture_get(n, 0, 0, 64, 16, to, 512));
+        for (int k = 0; k < 1024; k++) {
+            for (int j = 0; j < 3; j++) CK(to[k][j] == (from[k][j] & 0xffc0));
+            CK(to[k][3] == (k < 384 ? 384 : k > 894 ? 894 : k) << 6);
+        }
+        CK(!im_texture_view(n, 115, 2, 0, 1, 0, 1, err, sizeof err) && strstr(err, "view in pixel format 115"));
+        CK(!im_texture_view(n, 1105 - f, 2, 0, 1, 0, 1, err, sizeof err));
+        IMTexture *same_format = im_texture_view(n, f, 2, 0, 1, 0, 1, err, sizeof err); CK(same_format);
+        printf("pixel format %d: 1024 codes round-trip, no view in another format\n", f);
+        im_texture_release(same_format); im_texture_release(n);
+    }
     /* buffer arguments */
     size_t len; unsigned char *lib = slurp(argv[1], &len); CK(lib);
     IMLibrary *l = im_library_create(d, lib, len, err, sizeof err); CK(l);
@@ -149,6 +166,35 @@ int main(int argc, char **argv) {
         CK(!memcmp(bytes, encoded, sizeof bytes));
         printf("sRGB format %d: argument buffer decodes reads and encodes writes\n", formats[i]);
         im_cmd_release(cm); im_buffer_release(args); im_texture_release(srgb);
+    }
+    /* mo-4zvmmv: the values that a shader reads and writes in bgra10_XR and bgra10_XR_sRGB. Apple documents the values of the codes 0 and 1022 as the limits */
+    const float xr_read[2][4] = {{-0.752941f, 0.5f, 1.25098f, 128.0f / 510.0f}, {-0.5271f, 0.214041f, 1.66894f, 128.0f / 510.0f}};
+    const unsigned short xr_written[2][4] = {{767, 639, 512, 0}, {833, 759, 658, 0}};   /* 0.75, 0.5 and 0.25 */
+    for (int i = 0; i < 2; i++) {
+        IMTexture *xr = im_texture_create(d, 552 + i, 8, 8, 3, err, sizeof err); CK(xr);
+        const unsigned short input[] = {1022 << 6, 639 << 6, 0, 512 << 6};
+        CK(!im_texture_replace(xr, 0, 0, 1, 1, input, sizeof input));
+        uint64_t handle = im_texture_handle(xr);
+        IMBuffer *args = im_buffer_create(d, sizeof handle, &handle); CK(args);
+        cm = im_cmd_create(d); im_cmd_set_compute(cm, sp);
+        im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 0, im_buffer_address(o));
+        im_cmd_set_buffer(cm, IM_STAGE_KERNEL, 1, im_buffer_address(args));
+        CK(!im_cmd_dispatch(cm, 1, 1, 1, 1, 1, 1, 0)); CK(!im_cmd_commit(cm));
+        const float *values = im_buffer_contents(o);
+        for (int channel = 0; channel < 4; channel++) CK(fabsf(values[channel] - xr_read[i][channel]) < 0.0006f);
+        unsigned short codes[4];
+        CK(!im_texture_get(xr, 0, 0, 1, 1, codes, sizeof codes));
+        for (int channel = 0; channel < 3; channel++) CK(codes[channel] == xr_written[i][channel] << 6);
+        im_cmd_release(cm); im_buffer_release(args); im_texture_release(xr);
+        /* a render pass: colours stop at the codes 0 and 1023, alpha at 1 */
+        xr = im_texture_create(d, 552 + i, 8, 8, 5, err, sizeof err); CK(xr);
+        cm = im_cmd_create(d);
+        const double outside[] = {-1, 0.5, 2, 2};
+        CK(!im_cmd_render_begin(cm, xr, 2, 1, outside)); im_cmd_render_end(cm); CK(!im_cmd_commit(cm));
+        CK(!im_texture_get(xr, 7, 7, 1, 1, codes, sizeof codes));
+        CK(codes[0] == 1023 << 6 && codes[1] == (i ? 759 : 639) << 6 && codes[2] == 0 && codes[3] == 894 << 6);
+        printf("pixel format %d: a shader reads and writes linear values, a render pass clamps them\n", 552 + i);
+        im_cmd_release(cm); im_texture_release(xr);
     }
     printf("ok\n"); return 0;
 }

@@ -719,9 +719,13 @@ static VkFormat vkfmt(int mtl, int *bpp) {
     case 123: *bpp = 16; return VK_FORMAT_R32G32B32A32_UINT;
     case 124: *bpp = 16; return VK_FORMAT_R32G32B32A32_SINT;
     case 125: *bpp = 16; return VK_FORMAT_R32G32B32A32_SFLOAT;
+    /* mo-4zvmmv: BGRA10_XR and BGRA10_XR_sRGB, the formats of a visionOS app's layers. Vulkan has no such format: the image has the shader's linear values, and tex_copy_level
+     * converts the contents. A value outside the format's range is therefore clamped at the end of the run, not by the draw. */
+    case 552: case 553: *bpp = 8; return VK_FORMAT_R16G16B16A16_SFLOAT;
     default: *bpp = 0; return VK_FORMAT_UNDEFINED;
     }
 }
+static int xr10_fmt(int mtl) { return mtl == 552 || mtl == 553; }
 static int depth_fmt(int mtl) { return mtl == 250 || mtl == 252 || mtl == 253 || mtl == 260; }   /* the depth and stencil formats of vkfmt */
 /* the aspect that shaders and copies use, and all aspects of the image */
 static VkImageAspectFlags fmt_aspect(int mtl) { return mtl == 253 ? VK_IMAGE_ASPECT_STENCIL_BIT : depth_fmt(mtl) ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT; }
@@ -980,7 +984,8 @@ IMTexture *im_texture_view(IMTexture *base, int format, int type, int level0, in
     t->base_level = level0; t->base_slice = slice0; t->shadow = NULL; t->mem = VK_NULL_HANDLE; t->rtview = VK_NULL_HANDLE; t->dsview = VK_NULL_HANDLE; t->aview = VK_NULL_HANDLE; t->sview = VK_NULL_HANDLE; t->uview = VK_NULL_HANDLE; memset(t->lv, 0, sizeof t->lv);
     t->w = base->w >> level0 ? base->w >> level0 : 1; t->h = base->h >> level0 ? base->h >> level0 : 1; t->depth = base->depth >> level0 ? base->depth >> level0 : 1;
     int bpp; t->fmt = vkfmt(format, &bpp);
-    if (t->fmt == VK_FORMAT_UNDEFINED || bpp != base->bpp) { seterr(err, errlen, "view in pixel format %d of a texture in format %d", format, base->mtl_fmt); free(t); return NULL; }
+    /* the image of 552 and 553 does not have their bits, so no other format can view it, and they can view no other */
+    if (t->fmt == VK_FORMAT_UNDEFINED || bpp != base->bpp || ((xr10_fmt(format) || xr10_fmt(base->mtl_fmt)) && format != base->mtl_fmt)) { seterr(err, errlen, "view in pixel format %d of a texture in format %d", format, base->mtl_fmt); free(t); return NULL; }
     VkFormatProperties fp; vkGetPhysicalDeviceFormatProperties(d->phys, t->fmt, &fp);
     t->storage = base->storage && (fp.optimalTilingFeatures & VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT);
     int srgbw = base->storage && !t->storage && srgb_storage_fmt(t->fmt) != VK_FORMAT_UNDEFINED;   /* 10.INIX-715: as in im_texture_create_mip */
@@ -1007,6 +1012,40 @@ IMTexture *im_texture_view(IMTexture *base, int format, int type, int level0, in
     return t;
 }
 
+/* mo-4zvmmv: the contents of formats 552 and 553, as Apple documents them: blue, green, red and alpha in the upper 10 bits of 16, shader value = (code - 384) / 510. In 553 the colours
+ * then take the sRGB transform, which is odd about 0 (Apple's range, -0.5271 to 1.66894, is that of the codes 0 and 1022). Alpha is clamped to 0...1. Half floats are close
+ * enough together to keep every code. */
+static uint16_t xr10_half[3][1024], xr10_code[3][65536];   /* 552's colours, 553's colours, alpha */
+static float xr10_decode(int kind, int code) {
+    float v = (float)(code - 384) / 510.0f, a = fabsf(v);
+    if (kind == 2) return v < 0 ? 0 : v > 1 ? 1 : v;
+    return kind ? copysignf(a <= 0.04045f ? a / 12.92f : powf((a + 0.055f) / 1.055f, 2.4f), v) : v;
+}
+static int xr10_encode(int kind, float v) {
+    float a = fabsf(v);
+    if (v != v) return 384;
+    if (kind == 2) v = v < 0 ? 0 : v > 1 ? 1 : v;
+    else if (kind) v = copysignf(a <= 0.0031308f ? a * 12.92f : 1.055f * powf(a, 1 / 2.4f) - 0.055f, v);
+    v = floorf(v * 510.0f + 384.5f);
+    return v < 0 ? 0 : v > 1023 ? 1023 : (int)v;
+}
+static void xr10_tables(void) {
+    for (int k = 0; k < 3; k++) {
+        for (int i = 0; i < 1024; i++) { _Float16 h = (_Float16)xr10_decode(k, i); memcpy(&xr10_half[k][i], &h, 2); }
+        for (int i = 0; i < 65536; i++) { uint16_t b = (uint16_t)i; _Float16 h; memcpy(&h, &b, 2); xr10_code[k][i] = (uint16_t)(xr10_encode(k, (float)h) << 6); }
+    }
+}
+/* N texels between the image's RGBA16Float and the contents' BGRA10_XR */
+static void xr10_row(int mtl, uint16_t *to, const uint16_t *from, int n, int upload) {
+    static pthread_once_t once = PTHREAD_ONCE_INIT; pthread_once(&once, xr10_tables);
+    int k = mtl == 553;
+    for (int i = 0; i < n; i++, to += 4, from += 4) {
+        uint16_t x = from[0], y = from[1], z = from[2], w = from[3];
+        if (upload) { to[0] = xr10_half[k][z >> 6]; to[1] = xr10_half[k][y >> 6]; to[2] = xr10_half[k][x >> 6]; to[3] = xr10_half[2][w >> 6]; }
+        else { to[0] = xr10_code[k][z]; to[1] = xr10_code[k][y]; to[2] = xr10_code[k][x]; to[3] = xr10_code[2][w]; }
+    }
+}
+
 static int tex_copy_level(IMTexture *t, int level, int x, int y, int z, int w, int h, int dd, int slice, void *bytes, size_t bpr, size_t bpi, int upload) {
     IMDevice *d = t->d; int tb = t->mtl_fmt == 260 ? 4 : t->bpp; size_t row = (size_t)w * tb, img = row * (size_t)h;   /* 260: the depth aspect, 4 of each 8 bytes */
     level += t->base_level; slice += t->base_slice;
@@ -1014,7 +1053,8 @@ static int tex_copy_level(IMTexture *t, int level, int x, int y, int z, int w, i
     if (!bpi) bpi = bpr * (size_t)h;
     IMBuffer *s = im_buffer_create(d, img * (size_t)dd, NULL); if (!s) return -1;
     if (upload) for (int k = 0; k < dd; k++) for (int r = 0; r < h; r++) {
-        if (tb == t->bpp) memcpy((char *)s->map + k * img + r * row, (char *)bytes + k * bpi + r * bpr, row);
+        if (xr10_fmt(t->mtl_fmt)) xr10_row(t->mtl_fmt, (uint16_t *)((char *)s->map + k * img + r * row), (const uint16_t *)((char *)bytes + k * bpi + r * bpr), w, 1);
+        else if (tb == t->bpp) memcpy((char *)s->map + k * img + r * row, (char *)bytes + k * bpi + r * bpr, row);
         else for (int q = 0; q < w; q++) memcpy((char *)s->map + k * img + r * row + q * tb, (char *)bytes + k * bpi + r * bpr + q * t->bpp, tb);
     }
     VkCommandBuffer cb = once_begin(d);
@@ -1025,7 +1065,8 @@ static int tex_copy_level(IMTexture *t, int level, int x, int y, int z, int w, i
     full_barrier(cb);
     int r = once_end(d, cb);
     if (!upload) for (int k = 0; k < dd; k++) for (int q = 0; q < h; q++) {
-        if (tb == t->bpp) memcpy((char *)bytes + k * bpi + q * bpr, (char *)s->map + k * img + q * row, row);
+        if (xr10_fmt(t->mtl_fmt)) xr10_row(t->mtl_fmt, (uint16_t *)((char *)bytes + k * bpi + q * bpr), (const uint16_t *)((char *)s->map + k * img + q * row), w, 0);
+        else if (tb == t->bpp) memcpy((char *)bytes + k * bpi + q * bpr, (char *)s->map + k * img + q * row, row);
         else for (int x0 = 0; x0 < w; x0++) { memcpy((char *)bytes + k * bpi + q * bpr + x0 * t->bpp, (char *)s->map + k * img + q * row + x0 * tb, tb); memset((char *)bytes + k * bpi + q * bpr + x0 * t->bpp + tb, 0, t->bpp - tb); }
     }
     im_buffer_release(s);
@@ -4299,19 +4340,26 @@ int im_cmd_fill_buffer(IMCmd *c, IMBuffer *b, size_t off, size_t n, int value) {
     if ((off | n) & 3) { snprintf(c->err, sizeof c->err, "fillBuffer on a range not aligned to 4 bytes is not supported"); return -1; }
     full_barrier(c->cb); vkCmdFillBuffer(c->cb, b->buf, off, n, 0x01010101u * (uint32_t)(value & 0xFF)); full_barrier(c->cb); return 0;
 }
+static int no_xr10_copy(IMCmd *c, IMTexture *t) {
+    if (!xr10_fmt(t->mtl_fmt)) return 0;
+    snprintf(c->err, sizeof c->err, "a copy of texels in pixel format %d on the device timeline is not supported", t->mtl_fmt); return -1;
+}
 static VkBufferImageCopy image_copy(IMTexture *t, size_t off, size_t bpr, size_t bpi, int slice, int x, int y, int z, int w, int h, int d) {
     uint32_t rl = bpr ? (uint32_t)(bpr / (size_t)t->bpp) : 0, ih = bpr && bpi ? (uint32_t)(bpi / bpr) : 0;
     VkBufferImageCopy r = {off, rl, ih, {t->aspect, 0, (uint32_t)slice, 1}, {x, y, z}, {(uint32_t)w, (uint32_t)h, (uint32_t)d}}; return r;
 }
 int im_cmd_copy_buffer_to_texture(IMCmd *c, IMBuffer *b, size_t off, size_t bpr, size_t bpi, IMTexture *t, int slice, int x, int y, int z, int w, int h, int d) {
+    if (no_xr10_copy(c, t)) return -1;
     VkBufferImageCopy r = image_copy(t, off, bpr, bpi, slice, x, y, z, w, h, d);
     full_barrier(c->cb); vkCmdCopyBufferToImage(c->cb, b->buf, t->img, VK_IMAGE_LAYOUT_GENERAL, 1, &r); full_barrier(c->cb); return 0;
 }
 int im_cmd_copy_texture_to_buffer(IMCmd *c, IMTexture *t, int slice, int x, int y, int z, int w, int h, int d, IMBuffer *b, size_t off, size_t bpr, size_t bpi) {
+    if (no_xr10_copy(c, t)) return -1;
     VkBufferImageCopy r = image_copy(t, off, bpr, bpi, slice, x, y, z, w, h, d);
     full_barrier(c->cb); vkCmdCopyImageToBuffer(c->cb, t->img, VK_IMAGE_LAYOUT_GENERAL, b->buf, 1, &r); full_barrier(c->cb); return 0;
 }
 int im_cmd_copy_texture(IMCmd *c, IMTexture *s, int ss, int sx, int sy, int sz, int w, int h, int d, IMTexture *t, int ds, int dx, int dy, int dz) {
+    if (s->mtl_fmt != t->mtl_fmt && (no_xr10_copy(c, s) || no_xr10_copy(c, t))) return -1;
     VkImageCopy r = {{s->aspect, 0, (uint32_t)ss, 1}, {sx, sy, sz}, {t->aspect, 0, (uint32_t)ds, 1}, {dx, dy, dz}, {(uint32_t)w, (uint32_t)h, (uint32_t)d}};
     full_barrier(c->cb); vkCmdCopyImage(c->cb, s->img, VK_IMAGE_LAYOUT_GENERAL, t->img, VK_IMAGE_LAYOUT_GENERAL, 1, &r); full_barrier(c->cb); return 0;
 }

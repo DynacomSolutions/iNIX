@@ -61,7 +61,7 @@ static int fail(const char *fmt, ...)
 static int fmt_bpp(int f)
 {
     switch (f) { case 1: case 10: case 13: case 14: case 253: return 1; case 20: case 23: case 25: case 30: case 250: return 2; case 53: case 54: case 55: case 65: case 70: case 71: case 73: case 74: case 80: case 81: case 252: return 4;
-    case 105: case 110: case 113: case 114: case 115: case 260: return 8; case 123: case 124: case 125: return 16; default: return 0; }
+    case 105: case 110: case 113: case 114: case 115: case 260: case 552: case 553: return 8; case 123: case 124: case 125: return 16; default: return 0; }
 }
 
 static int library_report(IMLibrary *l, uint32_t id)
