@@ -37,18 +37,10 @@ def edit_json(path, fn):
 neg = []
 def negative(nid, cid, desc, expected, log, stage="resource_processing"):
     neg.append({"id": nid, "stage": stage, "description": desc, "command_id": cid, "expected_failure": expected, "result": "pass" if expected in log else "fail"})
-c = copy_fixture("n1", lambda d: edit_json(d / "AppIcon-Legacy-Full.appiconset/Contents.json", lambda c: [i.update(size="512x512") for i in c["images"] if i["idiom"] == "watch-marketing"]))
-log = run("neg-marketing-size", PY + ["scripts/assets/watchcar.py", c, "--compile", str(W / "n1o"), "--app-icon", "AppIcon-Legacy-Full"], expect=1)
-negative("neg-marketing-icon-size", "neg-marketing-size", "legacy watch icon set whose watch-marketing icon is not 1024x1024", "the watch-marketing icon must be 1024x1024 at 1x", log)
+# mo-u65lcr: an icon entry without a slot and one whose image has another size are no errors any more: actool warns and leaves them out.
 c = copy_fixture("n2", lambda d: edit_json(d / "Complication-Circular.complicationset/Contents.json", lambda c: c["assets"][0].update(role="graphic-extra-large")))
 log = run("neg-unsupported-family", PY + ["scripts/assets/watchcar.py", c, "--compile", str(W / "n2o"), "--complication", "Complication-Circular"], expect=1)
 negative("neg-unsupported-complication-family", "neg-unsupported-family", "complication role graphic-extra-large is not one of the measured families", "unsupported complication family 'graphic-extra-large'", log)
-c = copy_fixture("n3", lambda d: shutil.copy(d / "AppIcon-Legacy-Full.appiconset/notificationCenter-38mm-48.png", d / "AppIcon-Legacy-Full.appiconset/appLauncher-40mm-88.png"))
-log = run("neg-icon-image-size", PY + ["scripts/assets/watchcar.py", c, "--compile", str(W / "n3o"), "--app-icon", "AppIcon-Legacy-Full"], expect=1)
-negative("neg-icon-image-size", "neg-icon-image-size", "legacy icon entry whose image has another size than its slot", "the entry needs 88x88", log)
-c = copy_fixture("n4", lambda d: edit_json(d / "AppIcon-Legacy-Full.appiconset/Contents.json", lambda c: c["images"][0].update(subtype="46mm")))
-log = run("neg-unlisted-size", PY + ["scripts/swiftbuild/standins/actool.py", c, "--compile", str(W / "n4o"), "--platform", "watchos", "--app-icon", "AppIcon-Legacy-Full"], expect=1)
-negative("neg-unlisted-watch-size", "neg-unlisted-size", "the actool stand-in rejects a watch icon size that was not measured against actool", "unsupported watch icon entry", log)
 for who in ("device", "sim"):
     negative(f"neg-checker-icon-name-{who}", "watchos-lab-selftest", f"checker rejects a {who} watch app whose CFBundleIconName is not in Assets.car", "mutant: icon name absent from Assets.car is rejected", "\n".join(l for l in lab.splitlines() if l.startswith(f"ok   {who} ")), "packaging")
     negative(f"neg-checker-complication-name-{who}", "watchos-lab-selftest", f"checker rejects a {who} watch app whose complication set is not in Assets.car", "mutant: complication set absent from Assets.car is rejected", "\n".join(l for l in lab.splitlines() if l.startswith(f"ok   {who} ")), "packaging")

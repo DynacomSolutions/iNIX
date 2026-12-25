@@ -27,7 +27,7 @@ def norm_runner(b, work_b):
     if RUNNER_ENV:
         return b.replace((RUNNER_ENV + "/work").encode(), work_b)
     return RUNNER_RE.sub(lambda _: work_b, b)
-SKIP = ("exit.txt", "stdout.txt")  # stdout carries simulator runtime noise lines on some runs; compared on its own below when it is clean
+SKIP = ("exit.txt", "stdout.txt")  # stdout carries simulator runtime noise lines on some runs; compared on its own below when it is clean, without the notes of the stand-in (stderr)
 VIRAPTOR_078: set = set()  # none since INIX-569: an iOS image set beside the launch image now compiles to actool's car
 # y_thin holds MarketingPic (idiom ios-marketing), for which actool prints an "unassigned child" warning the stand-in does not reproduce, so y_thin is refused.
 # The marketing set has no symbol on any platform, so y_thin_nomkt runs the same catalogue without it and compares the three files (not stdout) with y_thin's.
@@ -105,7 +105,7 @@ def run(xcode, ref, names, part=None):
                 if key in sums: ok = hashlib.sha256(a).hexdigest() == sums[key]
                 else: ok = a == norm_runner(ref_bytes(os.path.join(theirs, f)), work.encode()).replace(f"/{NOMKT[1]}/".encode(), f"/{n}/".encode())
                 if not ok: bad.append(f)
-            so_m, so_t = open(os.path.join(mine, "stdout.txt"), "rb").read(), norm_runner(open(os.path.join(theirs, "stdout.txt"), "rb").read(), work.encode())
+            so_m, so_t = b"".join(l for l in open(os.path.join(mine, "stdout.txt"), "rb") if b": note: " not in l), norm_runner(open(os.path.join(theirs, "stdout.txt"), "rb").read(), work.encode())
             if b"objc[" not in so_t and so_m != so_t and n != NOMKT[0]: bad.append("stdout.txt")
             ok = not bad and int(open(os.path.join(theirs, "exit.txt")).read()) == 0
             res[(n, r)] = ("equal" if ok else "WRONG", f"differs {bad}" if bad else "")

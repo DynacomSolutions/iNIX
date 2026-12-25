@@ -316,12 +316,10 @@ def lzfse_stored(data):
 lzvn_encode = lzfse.lzvn_encode  # a port of Apple's encoder: actool's index planes under 4096 bytes equal it byte for byte (7.INIX-445)
 
 def lzfse_pack(data):
-    """LZFSE stream for data, as Apple's encoder chooses the block kind: below 4096 bytes one LZVN block ('bvxn'), otherwise 'bvx2' blocks (LZ matches with FSE-coded symbols, lzfse.py);
-    a stored block ('bvx-') when that is not smaller. shortcut: the match finder is simpler than Apple's (lzfse.py), so noisy photographs come out a little larger."""
-    if len(data) >= 4096:
-        z = lzfse.encode(data, True)
-        if len(z) < len(data) + 8: return z
-    elif len(data) >= 8:
+    """LZFSE stream for data, as Apple's encoder chooses the block kind: from 4096 bytes on 'bvx2' blocks (LZ matches with FSE-coded symbols, lzfse.py), also when they are larger than the data (mo-u65lcr: 26 blocks
+    are up to 82 bytes larger, and no capture has a stored block of that size); below that one LZVN block ('bvxn'), or a stored block ('bvx-') when LZVN does not make it smaller."""
+    if len(data) >= 4096: return lzfse.encode(data, True)
+    if len(data) >= 8:
         z = lzvn_encode(data)
         if len(z) + 12 < len(data) + 8: return b"bvxn" + struct.pack("<II", len(data), len(z)) + z + b"bvx$"
     return lzfse_stored(data)
@@ -461,9 +459,10 @@ def smallest_dm2(pix, rows, w, h, stride, opaque):
         if c: cands.append(c)
     return min((c for c in reversed(cands) if c is cands[0] or fits_dm2(c, room)), key=len)
 
-def mlec(pix, h, w=0, stride=0, opaque=None, palette=False, ways=None, chunk_px=None):
+def mlec(pix, h, w=0, stride=0, opaque=None, palette=False, ways=None, chunk_px=None, px=4):
     """The pixel data of a bitmap rendition. With palette set (actool does that for image set and vector content, flags other than 0; app icons stay LZFSE) and the width and row stride
-    it is one of the deepmap2 forms, whatever its size (mo-u65lcr: images from 1 x 1 pixel). Other content of less than 257 bytes of pixels stays raw.
+    it is one of the deepmap2 forms, whatever its size (mo-u65lcr: images from 1 x 1 pixel). An app icon or a sheet of icons of less than 4096 bytes is stored as raw rows or as row runs, whatever is smaller
+    (mo-u65lcr: 24 of 24 bitmaps of 16 to 44 pixels in all captures). px: the bytes of a pixel, 0 for a 16-bit icon, which has the LZFSE form at every size (nq-deep*).
     The MLEC version word: bit 1 (value 2) marks opaque pixels, bit 0 (value 1) the chunked LZFSE form; actool's cars hold 2 and 3 for opaque icons and 0 and 2 for deepmap2, and CoreUI
     (macOS runner, 4.INIX-234) drops the alpha channel of a bitmap whose word has bit 1 set, so a translucent bitmap gets 0 or 1. opaque: None works it out from the rows; without a width every pixel counts as opaque."""
     if opaque is None: opaque = not w or all(pix[y * stride + 3:y * stride + 4 * w:4].count(255) == w for y in range(h))
@@ -472,6 +471,7 @@ def mlec(pix, h, w=0, stride=0, opaque=None, palette=False, ways=None, chunk_px=
         # an image of more than CHUNK_PIXELS pixels: every chunk has the form that is the smallest for it (mo-u65lcr: 18 of 18 chunked images; a sheet of 1526 x 1536 pixels has chunks of two forms)
         if runs := chunk_runs(w, h): return mlec_chunks([(n, smallest_dm2(pix[y * stride:(y + n) * stride], rows[y:y + n], w, n, stride, opaque)) for y, n in runs], opaque)
         return smallest_dm2(pix, rows, w, h, stride, opaque)
+    if w and px and len(pix) < 4096: return min(b"MLEC" + struct.pack("<III", 2 * opaque, 0, len(pix)) + pix, mlec_rowrun(pix, h, w, stride, px, opaque), key=len)
     if len(pix) <= 256: return b"MLEC" + struct.pack("<III", 0, 0, len(pix)) + pix
     # a bitmap is cut from 4096 pixels on, whatever its format is (mo-u65lcr: 327 sizes of icons and icon sheets in all captures); without a width, and in the old watchOS writer, the limit is in bytes
     if (w * h < 4096 if chunk_px or w and SMALL_CHUNK else len(pix) < (16384 if SMALL_CHUNK else 16385)): z = lzfse_pack(pix); return b"MLEC" + struct.pack("<III", 2 * opaque, 4, len(z)) + z
@@ -482,26 +482,27 @@ def mlec(pix, h, w=0, stride=0, opaque=None, palette=False, ways=None, chunk_px=
         n = min(rows, h - y); z = lzfse_pack(pix[y * bpr:(y + n) * bpr]); chunks.append(struct.pack("<IIII", 0, 0, n, len(z)) + z)
     return b"MLEC" + struct.pack("<III", 2 * opaque + 1, 4, len(chunks)) + b"KCBC" + b"KCBC".join(chunks)
 
-def mlec_rowrun(pix, h, w, stride):
-    """MLEC type 1, the row-run form of tiny flattened tvOS images (7.INIX-445, 42 of 42 probe payloads): version word 2, then u32 4, w, h, one u32 offset per row (from the start of the data; a row equal to the
-    row above shares its offset) and per distinct row the ops: u32 0x80000000 | n and one pixel for a run of n >= 4 equal pixels, u32 n and n pixels for the others (runs of 3 or fewer are literals)."""
+def mlec_rowrun(pix, h, w, stride, px=4, opaque=True):
+    """MLEC type 1, the row-run form of tiny flattened tvOS images (7.INIX-445, 42 of 42 probe payloads) and of small app icons (mo-u65lcr): the version word (2 opaque, 0 not), then u32 4 (3 for grey and alpha), w, h, one u32 offset per
+    row (from the start of the data; a row equal to the row above shares its offset) and per distinct row the ops: u32 0x80000000 | n and one pixel for a run of n equal pixels, u32 n and n pixels for the others. A run is one
+    when it saves bytes against a literal: from 4 pixels of 4 bytes, from 6 pixels of 2 bytes. px: the bytes of a pixel."""
     offs, recs, prev, pos = [], [], None, 12 + 4 * h
     for y in range(h):
-        r = struct.unpack(f"<{w}I", pix[y * stride:y * stride + 4 * w])
-        if r == prev: offs.append(offs[-1]); continue
-        prev = r; offs.append(pos); out, lit, i = [], [], 0
+        line = pix[y * stride:y * stride + px * w]
+        if line == prev: offs.append(offs[-1]); continue
+        prev = line; r = [line[i:i + px] for i in range(0, px * w, px)]; offs.append(pos); out, lit, i = [], [], 0
         while i < w:
             j = i
             while j < w and r[j] == r[i]: j += 1
-            if j - i >= 4:
-                if lit: out += [len(lit)] + lit; lit = []
-                out += [0x80000000 | j - i, r[i]]
+            if (j - i - 1) * px > 8:
+                if lit: out += [struct.pack("<I", len(lit))] + lit; lit = []
+                out += [struct.pack("<I", 0x80000000 | j - i), r[i]]
             else: lit += r[i:j]
             i = j
-        if lit: out += [len(lit)] + lit
-        recs += out; pos += 4 * len(out)
-    body = struct.pack(f"<{3 + h + len(recs)}I", 4, w, h, *offs, *recs)
-    return b"MLEC" + struct.pack("<III", 2, 1, len(body)) + body
+        if lit: out += [struct.pack("<I", len(lit))] + lit
+        recs += out; pos += sum(map(len, out))
+    body = struct.pack(f"<{3 + h}I", 4 if px == 4 else 3, w, h, *offs) + b"".join(recs)
+    return b"MLEC" + struct.pack("<III", 2 * opaque, 1, len(body)) + body
 
 def mlec_flat(pix, h, w, stride):
     """The pixel data of a ZZZZFlattenedImage. Under 4096 pixel bytes the smaller of raw pixels (type 0) and the row-run form (type 1), as in the probes (1x1 to 32x16 images of one colour, bands, noise, gradients);
@@ -549,6 +550,18 @@ def _dm2_rows(body, w, h):
     if (w2, h2) != (w, h) or len(plane) != w * h: raise ValueError("deepmap2 size does not match the rendition")
     return [b"".join(pal[i] for i in plane[y * w:(y + 1) * w]) for y in range(h)]
 
+def _runs(u, w, h, px):
+    """The rows of a bitmap in the row-run form (mlec_rowrun)."""
+    if struct.unpack("<3I", u[:12]) != (4 if px == 4 else 3, w, h): raise ValueError("row-run header does not match the rendition")
+    rows = []
+    for q in struct.unpack(f"<{h}I", u[12:12 + 4 * h]):
+        r = b""
+        while len(r) < px * w:
+            op, = struct.unpack("<I", u[q:q + 4]); n = op & 0x7FFFFFFF; one = op >> 31; q += 4; r += u[q:q + px] * n if one else u[q:q + px * n]; q += px if one else px * n
+        if len(r) != px * w: raise ValueError("row-run row has the wrong length")
+        rows.append(r)
+    return rows
+
 def _pixels(c, d, w, h):
     ver, typ, n = struct.unpack("<III", d[4:16]); stride = (w * 4 + 31) // 32 * 32
     if typ == 11 and d[16:20] == b"KCBC":  # chunked (7.INIX-473, mlec_chunks)
@@ -556,18 +569,7 @@ def _pixels(c, d, w, h):
         for _ in range(n): r_, ln = struct.unpack("<II", d[q + 12:q + 20]); rows += _dm2_rows(d[q + 36:q + 20 + ln], w, r_); q += 20 + ln
         return w, h, rows
     if typ == 11: return w, h, _dm2_rows(d[32:16 + n], w, h)
-    if typ == 1:  # row-run form (mlec_rowrun)
-        u = struct.unpack(f"<{n // 4}I", d[16:16 + n]); rows = []
-        if u[:3] != (4, w, h): raise ValueError("row-run header does not match the rendition")
-        for y in range(h):
-            q, r = u[3 + y] // 4, []
-            while len(r) < w:
-                op = u[q]; q += 1
-                if op >> 31: r += [u[q]] * (op & 0x7FFFFFFF); q += 1
-                else: r += u[q:q + op]; q += op
-            if len(r) != w: raise ValueError("row-run row has the wrong length")
-            rows.append(struct.pack(f"<{w}I", *r))
-        return w, h, rows
+    if typ == 1: return w, h, _runs(d[16:16 + n], w, h, 4)
     if typ == 0: pix = d[16:16 + n]
     elif ver & 1 == 0 and ver < 4: pix = lzfse.decode(d[16:16 + n])  # bit 1 marks opaque pixels, see mlec
     elif ver in (1, 3):
@@ -606,7 +608,7 @@ def mlec_ga8(raw, w, h, opaque, palette, sheet=False):
     sheet (4.INIX-415): the sheets of the opaque class (2.1.1) and the sheets without any grey (all grey bytes zero) are written in the second form (2 1 10 2, ga8_dm2) with or without palette, as in 5 of 5 oracle cases;
     the translucent grey sheet with grey (v311 2.0.1) and every member keep the first form. shortcut: that choice is read from 16 oracle payloads, not from actool's rule (its size order differs from ours)."""
     if sheet and (opaque or not any(raw[0::2])) and (dm := ga8_dm2(raw, w, h)): hdr, raw = (2, 1, 10, 2), dm
-    elif not palette: return mlec(raw, h, w, 2 * w, opaque, False)
+    elif not palette: return mlec(raw, h, w, 2 * w, opaque, False, px=2)
     else: return ga8_image(raw, w, h, opaque)
     z = lzvn_encode(raw) if len(raw) < 4096 else lzfse.encode(raw)
     return _dm2_mlec(b"dmp2" + bytes(hdr) + struct.pack("<HHI", w, h, len(z)) + z, opaque, 2)
@@ -657,6 +659,7 @@ def ga8_bytes(c):
                 rows, ln = struct.unpack("<II", d[q + 12:q + 20]); out += _ga8_unbody(d[q + 36:q + 20 + ln], w, rows); q += 20 + ln
             return out
         if typ == 11: return _ga8_unbody(d[32:16 + n], w, h)
+        if typ == 1: return b"".join(_runs(d[16:16 + n], w, h, 2))
         return _plain(d, ver, typ, n)
     except (IndexError, struct.error, lzfse.LzfseError) as e: raise ValueError(f"damaged bitmap data: {e}")
 
@@ -691,7 +694,7 @@ def bitmap_csi(name, flags, w, h, scale_pct, rgba, ga8=False, opaque=None):
          + tlv(1006, struct.pack("<I", getattr(rgba, "turn", 1))) + tlv(1007, struct.pack("<I", stride)))
     if ga8:
         raw = ga8_rows(rgba, w, h); full = rgba[3::4].count(255) == w * h if opaque is None else opaque
-        if not flags: return csi(12, name, flags, w, h, scale_pct, GA8, t, mlec(b"".join(raw[y * 2 * w:(y + 1) * 2 * w].ljust(stride, b"\0") for y in range(h)), h, w, stride, full))  # the rows of an icon are padded (j-dleg-ios, 180 px)
+        if not flags: return csi(12, name, flags, w, h, scale_pct, GA8, t, mlec(b"".join(raw[y * 2 * w:(y + 1) * 2 * w].ljust(stride, b"\0") for y in range(h)), h, w, stride, full, px=2))  # the rows of an icon are padded (j-dleg-ios, 180 px)
         return csi(12, name, flags, w, h, scale_pct, GA8, t, mlec_ga8(raw, w, h, full, True))
     return csi(12, name, flags, w, h, scale_pct, b"BGRA", t, mlec(pix, h, w, stride, opaque, flags != 0))
 
@@ -811,7 +814,7 @@ def atlas_csi(name, width, height, scale_pct, pix, stride, palette=True, ga8=Fal
     """Layout 1004: the sheet. palette: deepmap2 when it has at most 256 colours; actool does that when any member is an image set or vector bitmap (flags other than 0), not for sheets of app icons only."""
     if ga8 and MAC_ICON_GA8[0] and not palette:
         t = tlv(1001, struct.pack("<5I", 1, 0, 0, 0, 0)) + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, struct.pack("<I", 1)) + tlv(1007, struct.pack("<I", stride))
-        return csi(1004, name, 0, width, height, scale_pct, GA8, t, mlec(pix, height, width, stride, name.split("-")[1].split(".")[1] == "1", False, 2 if len(pix) < 20000 else None, chunk_px=4096))
+        return csi(1004, name, 0, width, height, scale_pct, GA8, t, mlec(pix, height, width, stride, name.split("-")[1].split(".")[1] == "1", False, 2 if len(pix) < 20000 else None, chunk_px=4096, px=2))
     if ga8 and name.split("-")[1][1:] == ".1.1": stride = (width + 31) // 32 * 32  # the G8 class: the row stride of one byte per pixel (tvos 120 px: 128, v311 66 px: 96)
     t = tlv(1001, struct.pack("<5I", 1, 0, 0, 0, 0)) + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, struct.pack("<I", 1)) + tlv(1007, struct.pack("<I", stride))
     if ga8: return csi(1004, name, 0, width, height, scale_pct, GA8, t, mlec_ga8(pix, width, height, name.split("-")[1].split(".")[1] == "1", palette, True))  # ga8: pix is atlas_pixels_ga8 (classes 2.0.1 and 2.1.1)
@@ -905,9 +908,48 @@ def png_size(folder, entry):
     return struct.unpack(">II", d[16:24]) if d[:8] == b"\x89PNG\r\n\x1a\n" else None
 
 
-def icon_entries(folder):
-    """The entries of an app icon set. One whose file is not there counts as an empty slot: actool warns about it and goes on (mo-u65lcr, zv-gone1-ios, zv-gone3-ios, zv-gone-mac)."""
-    return [{k: v for k, v in e.items() if k != "filename" or os.path.exists(os.path.join(folder, str(v)))} for e in load(os.path.join(folder, "Contents.json")).get("images", []) if isinstance(e, dict)]
+ICON_IDIOMS = {"ios": {"iphone", "ipad", "ios-marketing", "car"}, "mac": {"mac"}, "watch": {"watch", "watch-marketing"}}; ICON_PLATFORMS = {"ios": "ios", "mac": "macos", "watch": "watchos"}
+
+def icon_fits(e, plat):
+    """Is this entry of an app icon set for the platform ("ios", "mac" or "watch")? An unknown one is: the writers refuse it."""
+    if e.get("idiom") == "universal": return e.get("platform", ICON_PLATFORMS[plat]) == ICON_PLATFORMS[plat]
+    return not any(e.get("idiom") in v for k, v in ICON_IDIOMS.items() if k != plat)
+
+MAC_SLOTS = {(pt, k) for pt in (16, 32, 128, 256, 512) for k in (1, 2)}
+def icon_slotted(e):
+    """Is there a slot for this entry of an app icon set? An entry of another size, scale, role or subtype is an unassigned child on every platform (mc-odd-ios, mc-odd-mac, mc-odd-watch, 4.INIX-185). True for a single-size
+    entry and for an unknown idiom: the writers look at those."""
+    idiom, size, scale, what = e.get("idiom"), e.get("size"), e.get("scale"), (e.get("role"), e.get("subtype"))
+    if idiom == "watch": slot = LEGACY_SLOTS.get(what); return bool(slot) and size == slot[1] and scale in ((f"{slot[2]}x",) if slot[2] else ("2x", "3x"))
+    if idiom not in ("watch-marketing", "mac", *IOS_LEGACY_IDIOM): return bool(idiom)
+    try: pt, k = float(size.partition("x")[0]), int(scale.removesuffix("x"))
+    except (AttributeError, ValueError): return False
+    return size == f"{pt:g}x{pt:g}" and what == (None, None) and ((pt, k) == (1024, 1) if idiom == "watch-marketing" else (pt, k) in MAC_SLOTS if idiom == "mac" else k in IOS_LEGACY.get((idiom, pt), ()))
+
+def wrong_size(folder, e):
+    """((width, height), the (width, height) that the entry asks for) of an app icon PNG that has another size, else None."""
+    size = png_size(folder, e)
+    try: want = tuple(round(v * int((e.get("scale") or "1x")[0])) for v in pts(e["size"]))
+    except (KeyError, ValueError, AttributeError, TypeError): return None
+    return (size, want) if size and size != want else None
+
+def slot_winners(entries, slot, name=lambda e: e.get("filename")):
+    """The positions of the entries that have their slot. Of several entries for one slot() actool takes one that names no file, else the one whose file name comes first, whatever their order in Contents.json: the others are
+    unassigned children (mb-slot-ios, mb-sort-ios). It does so before it looks at the files: a slot whose entry has no usable file stays empty (mb-gone-ios)."""
+    best = {}
+    for i, e in enumerate(entries): fn = str(name(e) or ""); rank = bool(fn), unicodedata.normalize("NFD", fn), i; k = slot(e); best[k] = min(best.get(k, rank), rank)
+    return {i for *_, i in best.values()}
+
+def icon_slot(e): return repr(sorted((k, repr(v)) for k, v in e.items() if k != "filename"))  # what tells the slot of an app icon entry from the others
+def slotted(entries):
+    """The entries of an app icon set or of a layer that have a slot of their own."""
+    es = [e for e in entries if isinstance(e, dict)]; has = slot_winners(es, icon_slot); return [e for i, e in enumerate(es) if i in has and e.get("idiom") and not e.get("unassigned")]
+
+def icon_entries(folder, plat=None):
+    """The entries of an app icon set, one for each slot. One whose file is not there counts as an empty slot: actool warns about it and goes on (mo-u65lcr, zv-gone1-ios, zv-gone3-ios, zv-gone-mac).
+    plat ("ios", "mac" or "watch"): the entries for this platform, because Xcode's template for a multiplatform app has one set for all of them (u-mixicon-*); an image of the wrong size counts as an empty slot too (wz-*)."""
+    got = [{k: v for k, v in e.items() if k != "filename" or os.path.exists(os.path.join(folder, str(v)))} for e in slotted(load(os.path.join(folder, "Contents.json")).get("images", [])) if icon_slotted(e)]
+    return [{k: v for k, v in e.items() if k != "filename"} if wrong_size(folder, e) else e for e in got if icon_fits(e, plat)] if plat else got
 
 def orientation(png):
     """The orientation (1 to 8) of a PNG file with an eXIf chunk before its image data; 1 without one. actool ignores a later chunk (y-chunk2-ios)."""
@@ -924,6 +966,7 @@ def read_png(folder, entry, path, want=None):
     try:
         with open(os.path.join(folder, fn), "rb") as f: data = f.read()
     except (OSError, TypeError): raise CarError(folder, f"image '{fn}' is missing")
+    if not fn.lower().endswith(".png"): raise CarError(folder, f"unsupported image format of '{fn}'")  # the name decides, not the content: actool leaves an unknown type out with a warning (zz-ext2-ios)
     if COLOUR_CHECK[0]: colour_check(data, os.path.join(folder, fn))
     w, h, rgba = (PNG_READER[0] or png_decode)(data, os.path.join(folder, fn))
     rgba.turn = orientation(data)
@@ -1118,7 +1161,7 @@ def mac_imageset_560(cat, folder, name):
         w, h, rgba = read_png(folder, e, folder); sc = int(e["scale"][0]); cat.bitmap((0, 0, sc, 0, 0, 0, ident, 85, 181), e["filename"], 16, w, h, sc * 100, rgba)
 
 def ios_appicon_560(cat, folder, name, e):
-    imgs = icon_entries(folder)
+    imgs = icon_entries(folder, "ios")
     if len(imgs) == 3 and any(i.get("appearances") for i in imgs): return ios_dark_tinted_appicon_560(cat, folder, name, imgs)
     if len(imgs) != 1 or e.get("platform") != "ios" or e.get("size") != "1024x1024" or set(e) - {"filename", "idiom", "platform", "size"}:
         raise CarError(folder, "unsupported iOS app icon: one universal 1024x1024 entry with platform ios and no appearance, or the three of the any, dark and tinted appearances, are supported")
@@ -1194,7 +1237,7 @@ def ios_colorset_608(cat, folder, name):
     cat.pending.clear()
 
 def ios_appicon_608(cat, folder, name, e):
-    imgs, per = icon_entries(folder), {}
+    imgs, per = icon_entries(folder, "ios"), {}
     for x in imgs:  # 4.INIX-608: the any icon with optional luminosity dark and tinted variants (NetNewsWire-iOS; examples/asset-fixtures-608 i01 to i04)
         ap = x.get("appearances"); v = ap[0].get("value") if isinstance(ap, list) and len(ap) == 1 and ap[0].get("appearance") == "luminosity" else None if not ap else "?"
         if x.get("idiom") != "universal" or x.get("platform") != "ios" or x.get("size") != "1024x1024" or set(x) - {"filename", "idiom", "platform", "size", "appearances"} or v not in ICON_APPEARANCES or v in per:
@@ -1217,9 +1260,9 @@ def ios_appicon_608(cat, folder, name, e):
     except iconscale.ScaleError as x: raise CarError(folder, f"{x} (4.INIX-635)")
     cat.icon_files = True
 
-FORM = ["608"]  # which iOS/macOS writer the plain names below use: "608" (4.INIX-608, its fixtures and examples/asset-fixtures-608; the default, own_car of the stand-in) or "560"
-# (5.INIX-560, the per-asset oracle runs of bytes549.py; mobile_car of the stand-in sets it). The two were written apart and differ in what they accept; a catalogue both take goes to the 608
-# writer (scripts/swiftbuild/standins/actool.py, both_cars), and bytes549.py checks that maccar.py and the 560 writer give the same macOS car on every oracle run (INIX-636).
+FORM = ["608"]  # which iOS/macOS writer the plain names below use: "608" (4.INIX-608, its fixtures and examples/asset-fixtures-608; the default) or "560"
+# (5.INIX-560, the per-asset oracle runs of bytes549.py, which sets it). The two were written apart and differ in what they accept; bytes549.py checks that maccar.py and the 560 writer give the same macOS car on every
+# oracle run (INIX-636). The stand-in uses unicar.py, which takes the icons of the 608 writer (mo-u65lcr).
 def add_image(cat, *a, **k): return (add_image_560 if FORM[0] == "560" else add_image_608)(cat, *a, **k)
 def ios_imageset(cat, folder, name): return (ios_imageset_560 if FORM[0] == "560" else ios_imageset_608)(cat, folder, name)
 def ios_colorset(cat, folder, name): return (ios_colorset_560 if FORM[0] == "560" else ios_colorset_608)(cat, folder, name)
@@ -1255,8 +1298,8 @@ def icon_composer(cat, folder, name):
 # The legacy iOS icon set (5.INIX-560: ios--AppIcon-Legacy, Xcode 26.0 and 27.0; mo-u65lcr: sets with the iPad sizes at 1x and 83.5 pt, and sets with sizes missing, Xcode 27.1). dimension2 numbers the point sizes
 # of the set in ascending order. A 60 pt icon at 3x is stored twice: as an ordinary scale 3 icon and as 180 px at scale 2 with subtype 1792, for which it counts as a size of 90 pt.
 IOS_LEGACY = {("iphone", 20): (2, 3), ("iphone", 29): (1, 2, 3), ("iphone", 40): (2, 3), ("iphone", 57): (1, 2), ("iphone", 60): (2, 3), ("ipad", 20): (1, 2), ("ipad", 29): (1, 2), ("ipad", 40): (1, 2), ("ipad", 50): (1, 2), ("ipad", 72): (1, 2), ("ipad", 76): (1, 2),
-              ("ipad", 83.5): (2,), ("ios-marketing", 1024): (1,)}
-IOS_LEGACY_IDIOM = {"iphone": IDIOM_PHONE, "ipad": IDIOM_PAD, "ios-marketing": 6}
+              ("ipad", 83.5): (2,), ("car", 60): (2, 3), ("ios-marketing", 1024): (1,)}
+IOS_LEGACY_IDIOM = {"iphone": IDIOM_PHONE, "ipad": IDIOM_PAD, "car": 4, "ios-marketing": 6}
 
 def ios_legacy_appicon(cat, folder, name, imgs):
     seen = {}; imgs = [e for e in imgs if e.get("idiom") != "iphone"] if cat.only == (IDIOM_PAD,) and cat.thin else imgs
@@ -1265,7 +1308,7 @@ def ios_legacy_appicon(cat, folder, name, imgs):
         try: pt = float(size.partition("x")[0]); sc = int(scale[0])
         except (ValueError, IndexError): raise CarError(folder, f"unsupported icon entry {e}")
         if sc not in IOS_LEGACY.get((e.get("idiom"), pt), ()) or size != f"{pt:g}x{pt:g}" or set(e) - {"filename", "idiom", "scale", "size"} or (e["idiom"], pt, sc) in seen:
-            raise CarError(folder, f"unsupported legacy iOS icon entry {e}: the sizes of actool (iphone 20, 29, 40, 57, 60, ipad 20, 29, 40, 50, 72, 76, 83.5 and the 1024 marketing icon) are supported, each once")
+            raise CarError(folder, f"unsupported legacy iOS icon entry {e}: the sizes of actool (iphone 20, 29, 40, 57, 60, ipad 20, 29, 40, 50, 72, 76, 83.5, car 60 and the 1024 marketing icon) are supported, each once")
         if e.get("filename"): seen[e["idiom"], pt, sc] = e
     if not seen: raise CarError(folder, "unsupported legacy iOS icon: the set holds no image")
     slots = [(IOS_LEGACY_IDIOM[i], 0, pt, sc, sc, e) for (i, pt, sc), e in seen.items()] + [(IDIOM_PHONE, 1792, 90.0, 2, 3, e) for (i, pt, sc), e in seen.items() if (i, pt, sc) == ("iphone", 60, 3)]
@@ -1302,7 +1345,7 @@ def mac_appicon(cat, folder, name, imgs):
 
 def appicon(cat, folder, name):
     if cat.plat in ("tv", "vision"): raise CarError(folder, "app icons of tvOS and visionOS are written by tvcar.py and visioncar.py, not by this writer")
-    imgs = icon_entries(folder)
+    imgs = icon_entries(folder, "mac" if cat.mac else "ios" if cat.ios else "watch")
     if cat.mac: return mac_appicon(cat, folder, name, imgs)
     single = [e for e in imgs if e.get("idiom") == "universal"]
     if single and cat.ios: return ios_appicon(cat, folder, name, single[0])

@@ -14,6 +14,7 @@ WEIGHTS = ("Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold
 # platform -> (points of the M size, points to the template unit, point sizes of the bitmaps, glyph sizes that get bitmaps)
 DRAWN = {"ios": (17, .17, (15, 17, 20), (2,)), "tv": (17, .17, (15, 17, 20), (2,)), "vision": (17, .17, (15, 17, 20), (2,)), "watch": (17, .1608778, (17,), (2,)), "mac": (13, .13, (11, 13, 17), (2, 3))}
 DERIVED = {2: (1.276, .8179055), 3: (1.647, .63021)}  # size -> (its scale over the S glyph, the way from the Ultralight to the Regular S glyph) of a variable template
+DERIVED_MAX = 3000  # units: larger interpolated glyphs show the rounding of DERIVED (equal up to 3000 units, s5-ios; other pixels at 20000, s8-ios); a real template has about 150
 INTENTS = {None: 0, "automatic": 0, "template": 1, "multicolor": 2, "hierarchical": 3, "palette": 4}
 WIREFRAME = "SFSymbolsPreviewWireframe"  # the class of the outline SF Symbols shows: its rule is applied, its name is not kept
 SHAPES = ("path", "rect", "circle", "ellipse", "line", "polyline", "polygon")
@@ -187,7 +188,7 @@ def symbolset(car, folder, name_):
     if set(c) - {"symbols", "info", "properties"} or set(props) - {"symbol-rendering-intent", "localizable", "on-demand-resource-tags"}: U.refuse(folder, f"symbol set property {sorted(props)}")
     if props.get("symbol-rendering-intent") not in INTENTS: U.refuse(folder, f"rendering intent {props['symbol-rendering-intent']!r}")
     plain = lambda e: all(a.get("appearance") == "luminosity" and a.get("value") in ("light", "dark") for a in e.get("appearances") or [])  # symbol sets have slots for idioms, light, dark and the language direction only; a scale says nothing
-    done = U.assign(car, folder, [{k: v for k, v in e.items() if k != "scale"} for e in U.filed(folder, c.get("symbols")) if plain(e)], "symbol set", frozenset({"language-direction"}))
+    done = U.assign(car, folder, [{k: v for k, v in e.items() if k != "scale"} for e in U.filed(folder, c.get("symbols"), ".symbolset") if plain(e)], "symbol set", frozenset({"language-direction"}))
     if not done: return
     ident = car.facet(name_, after=((U.TARGET, 5),))
     for k, e in done: one_file(car, folder, e["filename"], {**{a: v for a, v in k.items() if v}, U.TARGET: 5, U.IDENT: ident, U.ELEM: 85}, props)
@@ -204,7 +205,7 @@ def one_file(car, folder, fn, base, props):
         key = {**base, U.PART: U.GLYPH, U.SCALE: 1, U.GLYPH_W: w, U.GLYPH_S: z}; car.add(key, U.csi(1017, fn, 4, 0, 0, 100, b" GVS", tl, b"DWAR" + struct.pack("<II", int(small), len(body)) + body)); car.note(key)
     for z, g in use.items():
         if g.size == z: items, m = g.shapes(); box, k = g.box, 1.0
-        else: items, k, box = t.derive(z); m = (factor * k, 0, 0, factor * k, -box[0] * factor * k, -box[1] * factor * k); items = placed(items, m)
+        else: items, k, box = t.derive(z); m = (factor * k, 0, 0, factor * k, -box[0] * factor * k, -box[1] * factor * k); items = placed(items, m); car.inexact |= {path} if max(abs(v) for q in (1, REGULAR) for v in t.glyphs[q, 1].box) > DERIVED_MAX else set()
         if t.variable: items = joined(items)
         width, height = (box[2] - box[0]) * (factor * k), (box[3] - box[1]) * (factor * k); times = max(1, len({c for c in g.classes if re.fullmatch(r"monochrome-\d+(:.*)?", c)}))
         for s in plat.vector_scales:

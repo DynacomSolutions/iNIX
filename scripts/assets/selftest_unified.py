@@ -170,10 +170,15 @@ def iconset(name, entries, gone=(), alpha=False):
     f = {f"{name}.appiconset/Contents.json": js({"info": INFO, "images": [{"filename": n, "size": f"{pt}x{pt}", **({"scale": f"{s}x"} if s else {}), **more} for n, pt, s, more in entries]})}
     f.update({f"{name}.appiconset/{n}": bands(round(float(pt) * (s or 1)), i + 1, alpha) for i, (n, pt, s, _) in enumerate(entries) if n not in gone}); return f
 
+def look(v=None, platform="ios"): return {"idiom": "universal", "platform": platform, **({"appearances": [{"appearance": "luminosity", "value": v}]} if v else {})}
+
+def mixicon():
+    """One icon set for all platforms, as Xcode's template for a multiplatform app has it."""
+    return iconset("AppIcon", [("any.png", 1024, 0, look()), ("dark.png", 1024, 0, look("dark")), ("tinted.png", 1024, 0, look("tinted")), ("watch.png", 1024, 0, look(platform="watchos"))] + [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)])
+
 def phoneicon():
     """An icon with one image for all sizes and its dark and tinted variants, and an alternate icon, for the iPhone alone."""
-    look = lambda v: {"idiom": "universal", "platform": "ios", **({"appearances": [{"appearance": "luminosity", "value": v}]} if v else {})}
-    return {**iconset("AppIcon", [("any.png", 1024, 0, look(None)), ("dark.png", 1024, 0, look("dark")), ("tinted.png", 1024, 0, look("tinted"))]), **iconset("Alt", [("alt.png", 1024, 0, look(None))])}
+    return {**iconset("AppIcon", [("any.png", 1024, 0, look()), ("dark.png", 1024, 0, look("dark")), ("tinted.png", 1024, 0, look("tinted"))]), **iconset("Alt", [("alt.png", 1024, 0, look())])}
 
 def sizedicon():
     """An icon with an image for each size, sizes before iOS 7 among them; one file is missing."""
@@ -186,6 +191,26 @@ def watchicon():
     return iconset("AppIcon", [(f"{r}{pt}@{s}.png", pt, s, {"idiom": "watch", "role": r, **({"subtype": sub} if sub else {})}) for r, pt, s, sub in slots], gone=("appLauncher40@2.png",))
 
 def macicon(): return iconset("AppIcon", [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)], alpha=True)
+
+def complications():
+    """A complication set with every family: an image for each width of the watch and one without a width. One image has a wrong size, and four families have an image for a watch that does not show them."""
+    import unicar
+    f, families = {}, []
+    for i, (role, sizes) in enumerate(unicar.COMPLICATIONS.items()):
+        folder = role.title().replace("-", " ") + ".imageset"; families.append({"filename": folder, "idiom": "watch", "role": role}); widths = [(None, sizes[1]), ("<=145", sizes[0] or (20, 20)), (">161", sizes[1]), (">183", sizes[2] if i else (60, 60))]
+        f[f"Comp.complicationset/{folder}/Contents.json"] = js(imageset([image(f"{j}.png", "2x", "watch", **({"screen_width": w} if w else {})) for j, (w, _) in enumerate(widths)])); f.update({f"Comp.complicationset/{folder}/{j}.png": ramp(*size, i * 5 + j) for j, (_, size) in enumerate(widths)})
+    return {**f, "Comp.complicationset/Contents.json": js({"info": INFO, "assets": families})}
+
+def edge():
+    """The rules that the other catalogues do not reach: icons of less than 4096 bytes without a second one of their kind, one of them noise; Mac icons of the wrong size; a data file of an unknown type; an entry for CarPlay in a
+    data set; a value that actool does not know."""
+    grey, clear = (lambda n: png(n, n, lambda x, y: (x // 8 * 60,))), (lambda n: png(n, n, lambda x, y: (y // 5 * 20, 255 if x > 3 else 0), True)); noise = lambda n: png(n, n, lambda x, y: tuple(zlib.crc32(bytes((x, y, c))) % 256 for c in range(3)))
+    icons = [("mac", 16, 1, grey(16)), ("mac", 16, 2, clear(32)), ("mac", 32, 1, noise(32)), ("mac", 32, 2, bands(64, 1)), ("mac", 128, 1, bands(128, 2, True)), ("mac", 128, 2, bands(256, 3, True)), ("mac", 256, 1, bands(250, 4)), ("mac", 256, 2, bands(512, 5, True)),
+             ("mac", 512, 1, bands(500, 6)), ("mac", 512, 2, bands(1024, 7, True)), ("ipad", 20, 1, bands(20, 8)), ("ipad", 29, 1, grey(29)), ("ipad", 40, 1, bands(40, 9, True)), ("ipad", 29, 2, clear(58)), ("ipad", 76, 2, bands(152, 10)), ("iphone", 60, 2, bands(120, 11, True))]
+    f = {"AppIcon.appiconset/Contents.json": js({"info": INFO, "images": [{"filename": f"{d}{pt}@{s}.png", "idiom": d, "size": f"{pt}x{pt}", "scale": f"{s}x"} for d, pt, s, _ in icons]}), **{f"AppIcon.appiconset/{d}{pt}@{s}.png": b for d, pt, s, b in icons}}
+    entry = lambda fn, idiom, **more: {"filename": fn, "idiom": idiom, **more}; f["Unknown.dataset/Contents.json"] = js({"info": INFO, "data": [entry("a.inix", "universal")]}); f["Unknown.dataset/a.inix"] = b"inix\n"
+    f["Drive.dataset/Contents.json"] = js({"info": INFO, "data": [entry(f"{d}.json", d, **{"universal-type-identifier": "public.json"}) for d in ("universal", "car")]}); f.update({f"Drive.dataset/{d}.json": js(d) for d in ("universal", "car")})
+    return {**f, "Future.imageset/Contents.json": js(imageset([image("a.png", "2x"), image("b.png", "2x", graphics_feature_set="metal9v9")])), "Future.imageset/a.png": flat(9, 9, (1, 2, 3)), "Future.imageset/b.png": flat(9, 9, (3, 2, 1))}
 
 def launch():
     tv = lambda fn, sc, v: {"extent": "full-screen", "filename": fn, "idiom": "tv", "minimum-system-version": v, "orientation": "landscape", "scale": sc}
@@ -200,7 +225,7 @@ def stack(size=32, names=("Front", "Middle", "Back"), idiom="vision", scale="2x"
 
 ALL = tuple(PLATFORMS)
 CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)),
-              "tiny": (tiny, ALL), "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",))}
+              "tiny": (tiny, ALL), "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "edge": (edge, ALL)}
 
 def write(folder, files):
     for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
@@ -211,7 +236,7 @@ def write(folder, files):
 def arguments(kind, plat):
     """The options of actool for a case, besides the catalogue and the output files."""
     name, mdt, devices = PLATFORMS[plat]; devices = ("iphone",) if kind == "phoneicon" else devices; a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
-    return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind == "stack" or kind.endswith("icon") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else [])
+    return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind == "stack" or kind.endswith("icon") or kind == "edge" and plat in ("ios", "mac") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else []) + (["--complication", "Comp"] if (kind, plat) == ("complications", "watch") else [])
 
 # ---- what Apple's actool wrote ----
 EXPECTED = {
@@ -298,7 +323,19 @@ EXPECTED = {
     "phoneicon-ios": ("1807244f9af65ed0", "e403abcaa7f2b387", (0, 10, 1)),
     "sizedicon-ios": ("a472c1fd4d411e8d", "54d1773ba4367687", (0,)),
     "watchicon-watch": ("9ca9db4123271be5", "50ba3b0f4cab3a78", (0,)),
-    "macicon-mac": ("d968b8ae55358968", "9eeff196bb5f3e5a", None)}  # case: Assets.car, the rest, the order of the appearance values
+    "macicon-mac": ("d968b8ae55358968", "9eeff196bb5f3e5a", None),
+    "complications-ios": (None, 'b6724daa45612b32', None),
+    "complications-watch": ('495413885111b504', '10461c6ac0f440e6', (0,)),
+    "mixicon-ios": ('70228972fa9381fc', 'c9adfc74717b4327', (0, 10, 1)),
+    "mixicon-mac": ('b6dd98068ce65b5a', '3ea926fdfa430ed1', None),
+    "mixicon-watch": ('f8ecc88e85ac5f90', '6e892fed6c328262', (0,)),
+    "mixicon-catalyst": ('109d8380a433c203', '3ea926fdfa430ed1', (0,)),
+    "edge-ios": ('6c0aeaa0e0bf03e2', '60bd381a5d188c7e', (0,)),
+    "edge-mac": ('1a06d31f502db59a', '5d0df9eafa013513', None),
+    "edge-tv": ('b1419dea10cce1c6', '1840760695798e7e', (0,)),
+    "edge-watch": ('afc5d8888f887229', '1840760695798e7e', (0,)),
+    "edge-vision": ('19dca67ef11ec9c3', '1840760695798e7e', (0,)),
+    "edge-catalyst": ('c2098494fe28e172', '1840760695798e7e', (0,))}  # case: Assets.car, the rest, the order of the appearance values
 
 def one(fn, data): return lambda: {"One.imageset/Contents.json": js(imageset([image(fn)])), f"One.imageset/{fn}": data}
 def svg(body): return SVG.format(8, 8, "8 8", body).encode()
@@ -310,7 +347,8 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
            "png-broken": (one("a.png", b"\x89PNG\r\n\x1a\n"), "ios", "PNG"), "symbol-headless": (headless, "ios", "Regular weight Medium size"), "directions": (directions, "ios", "language direction"),
            "stickers": (lambda: {"Pack.stickerpack/Contents.json": js({"info": INFO})}, "ios", "stickerpack")}
 
-NOTED = {"curves": (curves, "ios", "can differ from actool's by one level"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension")}
+NOTED = {"curves": (curves, "ios", "can differ from actool's by one level"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension"),
+         "small-icon": (lambda: iconset("AppIcon", [("a.png", 16, 1, {"idiom": "mac"}), ("b.png", 32, 1, {"idiom": "mac"})]), "mac", "actool enlarges this icon")}
 
 # ---- the checks ----
 def normal(car):

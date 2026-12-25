@@ -165,7 +165,7 @@ def layer_image(stack, layer):
     if not os.path.isdir(folder): raise CarError(stack, f"layer '{layer}' not found ({layer}.solidimagestacklayer)")
     sets = sorted(n for n in os.listdir(folder) if n.endswith(".imageset"))
     if len(sets) != 1: raise CarError(folder, f"layer needs exactly one .imageset, found {len(sets)}")
-    sub = os.path.join(folder, sets[0]); imgs = [e for e in W.load(os.path.join(sub, "Contents.json")).get("images", []) if e.get("filename")]
+    sub = os.path.join(folder, sets[0]); imgs = [e for e in W.slotted(W.load(os.path.join(sub, "Contents.json")).get("images", [])) if e.get("filename")]
     if len(imgs) != 1 or imgs[0].get("idiom") != "vision" or imgs[0].get("scale") != "2x" or set(imgs[0]) - {"filename", "idiom", "scale"}:
         raise CarError(sub, "unsupported layer image: one entry with idiom vision at scale 2x was measured against actool")
     w, h, rgba = W.read_png(sub, imgs[0], sub)

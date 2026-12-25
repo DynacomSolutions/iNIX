@@ -19,7 +19,7 @@ import watchcar as W
 from watchcar import CarError
 
 APPEARANCES = (("NSAppearanceNameDarkAqua", 1), ("NSAppearanceNameSystem", 0))
-MAC_SLOTS = {(16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2), (512, 1), (512, 2)}
+MAC_SLOTS = W.MAC_SLOTS
 DARK = [{"appearance": "luminosity", "value": "dark"}]
 # the tuple of watchcar.Cat.finish: (appearance, localization, scale, idiom, subtype, dimension2, dimension1, identifier, element, part)
 POS = {7: 0, 13: 1, 12: 2, 15: 3, 16: 4, 9: 5, 8: 6, 17: 7, 1: 8, 2: 9}
@@ -122,18 +122,19 @@ def _png16(folder, e, want, slot):
 
 
 def _appicon(cat, folder, name):
-    imgs, rows = W.icon_entries(folder), {}
+    imgs, rows = W.icon_entries(folder, "mac"), {}
     for e in imgs:
         if set(e) - {"filename", "idiom", "scale", "size"} or e.get("idiom") != "mac": raise CarError(folder, f"unsupported app icon entry {e}: only the mac idiom per-size set was compared with the macOS actool")
         pt, k = int(W.pts(e.get("size", "0x0"))[0]), int(e.get("scale", "1x")[0])
         if (pt, k) not in MAC_SLOTS or (pt, k) in rows: raise CarError(folder, f"unsupported mac icon slot {e.get('size')} at {e.get('scale')}")
         if e.get("filename"): rows[(pt, k)] = e
-    for (pt, k), e in list(rows.items()):  # 4.INIX-669: a wrong-size image is left out of the car (actool warns and scales another into the icns)
-        if W.png_size(folder, e) != (pt * k, pt * k): del rows[(pt, k)]
-    if set(rows) != MAC_SLOTS:  # 4.INIX-669: the car holds the present images only, when the icns entries actool scales are reproduced (icnsmac.plan)
+    if not imgs and not getattr(cat, "deep", False): raise CarError(folder, "an app icon set without an entry for the Mac: only the mac idiom per-size set was compared with the macOS actool")
+    # 4.INIX-669: icon_entries() leaves out an image of the wrong size, as actool does, which warns and scales another one into the icns
+    if set(rows) != MAC_SLOTS and not getattr(cat, "deep", False):  # 4.INIX-669: the car holds the present images only, when the icns entries actool scales are reproduced (icnsmac.plan)
         import icnsmac
         try: icnsmac.plan(folder)
         except icnsmac.IcnsError as e: raise CarError(folder, f"unsupported mac app icon with {len(rows)} of the 10 sizes: {e.msg}")
+    if not rows and getattr(cat, "deep", False): return False  # nw-one, nw-all: only warnings
     if not rows: raise CarError(folder, "a mac app icon set with no image of the right size")
     sizes = sorted({pt for pt, _ in rows}); idx = {s: i + 1 for i, s in enumerate(sizes)}
     ident = cat.facet(name, 220, 6, 1, 1, (1 << (len(sizes) + 1)) - 1)

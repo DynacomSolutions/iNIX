@@ -21,9 +21,9 @@ class IcnsError(Exception):
     def __init__(self, path, msg): super().__init__(f"{path}: error: {msg}"); self.path, self.msg = path, msg
 
 
-def icon_entries(folder):
-    """The entries of an app icon set, without the files that are missing (watchcar.icon_entries)."""
-    try: return W.icon_entries(folder)
+def icon_entries(folder, plat=None):
+    """The entries of an app icon set, without the files that are missing; plat: see watchcar.icon_entries."""
+    try: return W.icon_entries(folder, plat)
     except W.CarError as e: raise IcnsError(folder, str(e).split(": error: ")[-1])
 
 
@@ -219,14 +219,14 @@ def flatten(w, h, rows):
     return out
 
 
-def render(slot_px, src):
-    """One entry: the RGBA rows of the template with the source scaled into the body square."""
+def render(slot_px, src, near=False):
+    """One entry: the RGBA rows of the template with the source scaled into the body square. near: a source that has to be scaled is taken too (scale())."""
     x0, size, A, F = template()[slot_px]
     w, h, rows = src; assert w == h, "square icons only"
     flat = flatten(w, h, rows)
     if all(px == flat[0][0] for r in flat for px in r): body = [[flat[0][0]] * size for _ in range(size)]  # one colour: nothing to scale
     elif w == size: body = flat
-    elif os.environ.get("INIX_ICNS_APPROXIMATE") == "1": body = scale(w, rows, size)
+    elif near or os.environ.get("INIX_ICNS_APPROXIMATE") == "1": body = scale(w, rows, size)
     else: raise IcnsError("icns", f"a {w} px source scaled to {size} px: Apple's resampler is not reproduced byte for byte (4.INIX-547, docs/research/inix-547-reflection-and-icns.md), so the entry is refused; INIX_ICNS_APPROXIMATE=1 writes the near-equal pixels instead")
     out = []
     for y in range(slot_px):
@@ -241,26 +241,31 @@ def render(slot_px, src):
 
 
 # ---- the catalogue ----
-def compile_catalogues(docs, app_icon):
-    """AppIcon.icns bytes for the .appiconset named app_icon, or None when the catalogue has no such set. Raises IcnsError."""
+def compile_catalogues(docs, app_icon, doubts=None):
+    """AppIcon.icns bytes for the .appiconset named app_icon, or None when the catalogue has no such set. Raises IcnsError. doubts: a list that takes (file, what can differ) for each picture that has to be scaled; without it
+    such a picture raises IcnsError."""
     for doc in docs:
         folder = os.path.join(doc, app_icon + ".appiconset")
         if not os.path.isdir(folder): continue
-        imgs = icon_entries(folder)
-        icons, market = [], None
+        imgs = icon_entries(folder, "ios")
+        icons, market, files = [], None, {}
         for e in imgs:
             fn = e.get("filename")
-            if not fn or e.get("idiom") not in ("ipad", "ios-marketing"): continue
+            if not fn or e.get("appearances") or e.get("idiom") not in ("ipad", "ios-marketing", "universal"): continue  # universal: one icon for all sizes, which the car holds as an iPad icon of 1024 pt (n4-cat-named)
             try: im = decode_png(open(os.path.join(folder, fn), "rb").read())
             except (OSError, ValueError) as ex: raise IcnsError(folder, f"image '{fn}': {ex}")
             if im[0] != im[1]: raise IcnsError(folder, f"image '{fn}' is not square: {im[0]}x{im[1]}")
+            files[id(im)] = os.path.join(folder, fn)
             if e["idiom"] == "ios-marketing": market = im
-            else: icons.append((W.pts(e["size"])[0], int(e["scale"][0]), im))
+            else: icons.append((W.pts(e["size"])[0], int(e.get("scale", "1x")[0]), im))
         out = []
         for kind, pts, sc, px in SLOTS:
             src = pick(icons, pts, sc, market)
             if src is None: raise IcnsError(folder, f"no icon for {kind} ({pts} pt at {sc}x), no marketing icon and no ipad icon of that scale: not compared with the Catalyst actool")
-            rows = render(px, src)
+            try: rows = render(px, src)
+            except IcnsError:
+                if doubts is None: raise
+                rows = render(px, src, True); doubts.append((files[id(src)], f"the icon of {px}x{px} pixels that is scaled from this file can differ from actool's by one level in single pixels"))
             out.append(entry(kind, argb16(rows) if kind == "ic04" else png_libpng(px, px, rows)))
         return icns_file(out)
     return None

@@ -364,6 +364,13 @@ def write(o):
     return np.concatenate([_unpremultiply(p, a8), a8], -1).astype(np.uint8)
 
 
+def enlarge(x, t):
+    """A square premultiplied linear image drawn at a larger size t: Lanczos-3 with repeated edges. NOT compared with Core Image; icnsmac.py names every icon that comes from here."""
+    n = x.shape[0]; c = (np.arange(t) + 0.5) * n / t - 0.5; q = np.floor(c)[:, None] + np.arange(-2, 4); k = np.sinc(c[:, None] - q) * np.sinc((c[:, None] - q) / 3); k /= k.sum(1, keepdims=True); q = np.clip(q, 0, n - 1).astype(int)
+    for _ in range(2): x = np.einsum("tk,tkyc->ytc", k, x[q])
+    a = np.clip(x[..., 3:], 0, 1); return np.concatenate([np.clip(x[..., :3], 0, a), a], -1)
+
+
 def source_slot(present, pt, sc):
     """The slot actool scales from for a missing (or wrong-size) slot, or None. present: set of (pt, sc). The next larger point size at the same scale; without one, a 2x slot takes what the 1x slot of its size has or
     takes, if there is any 1x icon. After that the largest smaller size at the same scale; a 1x slot without any 1x icon takes the 2x icon of its size or the next larger one (mo-u65lcr: 17 sets in selftest_scaler_718.py)."""

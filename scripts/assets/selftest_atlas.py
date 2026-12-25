@@ -203,9 +203,10 @@ class Payload(unittest.TestCase):
         def pix(w, h, alpha):
             rows = [b"".join(bytes((r.randrange(256), r.randrange(256), r.randrange(256), alpha)) for _ in range(w)) for _ in range(h)]; stride = (w * 4 + 31) // 32 * 32
             return b"".join(x + bytes(stride - len(x)) for x in rows), stride
-        for w, h, alpha, want in ((20, 20, 255, 2), (20, 20, 128, 0), (80, 80, 255, 3), (80, 80, 128, 1)):
+        # under 4096 bytes: row runs (1) or raw rows (0), whatever is smaller (mo-u65lcr); from there on LZFSE (4), in chunks from 4096 pixels on
+        for w, h, alpha, want in ((20, 20, 255, (2, 1)), (20, 20, 128, (0, 1)), (24, 24, 255, (2, 0)), (24, 24, 128, (0, 0)), (40, 40, 255, (2, 4)), (40, 40, 128, (0, 4)), (80, 80, 255, (3, 4)), (80, 80, 128, (1, 4))):
             p, stride = pix(w, h, alpha); d = watchcar.mlec(p, h, w, stride)
-            self.assertEqual(struct.unpack("<II", d[4:12]), (want, 4), (w, alpha))
+            self.assertEqual(struct.unpack("<II", d[4:12]), want, (w, alpha))
             self.assertEqual(watchcar.csi_pixels(watchcar.csi(12, "t", 0, w, h, 100, b"BGRA", b"", d))[2], [p[y * stride:y * stride + 4 * w] for y in range(h)])
         self.assertEqual(struct.unpack("<I", watchcar.mlec(*pix(30, 30, 255)[:1], 30)[4:8])[0], 2)  # no width: counted as opaque, as before
     def test_deepmap2_round_trip_and_limits(self):
@@ -214,7 +215,7 @@ class Payload(unittest.TestCase):
             r = rows(w, h, f); d = watchcar.deepmap2(r, w, h); self.assertIsNotNone(d)
             c = watchcar.csi(12, "t", 0, w, h, 100, b"BGRA", b"", d); self.assertEqual(watchcar.csi_pixels(c), (w, h, r))
         self.assertIsNone(watchcar.deepmap2(rows(20, 20, lambda x, y: x + 20 * y), 20, 20))  # 400 colours: no palette form
-        c = watchcar.csi(12, "t", 0, 20, 20, 100, b"BGRA", b"", watchcar.mlec(b"".join(r + bytes(96 - len(r)) for r in rows(20, 20, lambda x, y: x + 20 * y)), 20, 20, 96)); self.assertEqual(payload(c)[4:12], struct.pack("<II", 0, 4))  # LZFSE path; alpha 0, so no opaque bit
+        c = watchcar.csi(12, "t", 0, 40, 40, 100, b"BGRA", b"", watchcar.mlec(b"".join(rows(40, 40, lambda x, y: x + 40 * y)), 40, 40, 160)); self.assertEqual(payload(c)[4:12], struct.pack("<II", 0, 4))  # LZFSE path; alpha 0, so no opaque bit
         good = watchcar.deepmap2(rows(64, 64, lambda x, y: x // 32), 64, 64); c = watchcar.csi(12, "t", 0, 64, 64, 100, b"BGRA", b"", good)
         for bad in (good[:-9], good[:32] + b"dmp9" + good[36:], good[:44] + struct.pack("<H", 1) + good[46:]):  # truncated stream, wrong magic, wrong palette size
             with self.assertRaises((ValueError, struct.error)): watchcar.csi_pixels(watchcar.csi(12, "t", 0, 64, 64, 100, b"BGRA", b"", bad))

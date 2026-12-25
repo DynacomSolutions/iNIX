@@ -433,12 +433,12 @@ def check_png_validation():
         source = png(1, 1, lambda _x, _y: samples, ctype=ctype, extra=(palette, palette))
         expect_png_error(source, "duplicate PNG PLTE", f"duplicate palette, type {ctype}")
 
-    for ctype, depths in ((0, (1, 4)), (2, (4,)), (3, (4, 16)), (4, (4,)), (5, (8,)), (6, (24,))):
+    for ctype, depths in ((0, (1, 4)), (2, (4,)), (3, (4, 16)), (4, (4,)), (5, (8,)), (6, (24,))):  # 1 to 4 bits of grey: read since mo-u65lcr, but not with gAMA 1.0
         for depth in depths:
             header = chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, depth, ctype, 0, 0, 0))
             source = flat(1, 1, (0, 0, 0, 255))
             source = source[:8] + header + chunk(*GAMA[0]) + source[gamma_header:]
-            expect_png_error(source, f"bit depth {depth}, colour type {ctype}", "unsupported header")
+            expect_png_error(source, "missing PNG PLTE chunk" if (ctype, depth) == (3, 4) else f"bit depth {depth}, colour type {ctype}", "unsupported header")
 
     source = png(1, 1, lambda _x, _y: (1, 2, 3), ctype=2, depth=16, extra=GAMA)
     prefix = source[:gamma_end]

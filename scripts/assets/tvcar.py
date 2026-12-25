@@ -112,7 +112,8 @@ def one_idiom(folder, entries, what):
 def images(folder, idioms=("tv",)):
     """The entries of an imageset as {scale: filename}; idiom tv (or the given idioms) at 1x and 2x only."""
     c = load(os.path.join(folder, "Contents.json")); out = {}
-    for e in c.get("images", []):
+    for e in W.slotted(c.get("images", [])):
+        if (e.get("idiom"), e.get("scale")) == ("tv", "3x"): continue  # an unassigned child (mb-lay-tv)
         if set(e) - {"filename", "idiom", "scale"} or e.get("idiom") not in idioms or e.get("scale") not in ("1x", "2x"):
             raise CarError(folder, f"unsupported image set entry {e}: only idiom {' or '.join(idioms)} at scale 1x and 2x was measured against actool")
         if e.get("filename"):
