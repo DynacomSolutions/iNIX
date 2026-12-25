@@ -216,7 +216,7 @@ def left_out(o, docs, platform, one, more="", symbols=False):
 def deliver(o, docs, platform, one, files, partial, before="", copies=()):
     """Writes the compiled files ({name: bytes} and the (source, name) pairs of `copies`) into the --compile folder, the partial Info.plist and the dependency file, and lists them as actool does on every platform:
     sorted, with an empty line at the end (242 of 242 live runs of actool 25098; c552 i_macos and c569 m_*, n_* for Xcode 26.0). before: the document warnings and notices that precede the list."""
-    out = one("--compile")
+    out = one("--compile"); words = left_out(o, docs, platform, one, before)  # first: it can refuse a set that the platform has no use for
     partial = {**partial, **colour_keys(o, docs, platform, one)}; os.makedirs(out, exist_ok=True); at = lambda n: os.path.abspath(os.path.join(out, n)); res = [at(n) for n in files] + [at(n) for _, n in copies]
     for n, data in files.items():
         with open(at(n), "wb") as f: f.write(data)
@@ -230,7 +230,7 @@ def deliver(o, docs, platform, one, files, partial, before="", copies=()):
     if one("--export-dependency-info"):
         with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), docs, res))
     section = lambda k: f"/* com.apple.actool.{k} */\n{SAID[k]}" if SAID[k] else ""
-    sys.stdout.write(section("errors") + left_out(o, docs, platform, one, before) + section("notices") + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
+    sys.stdout.write(section("errors") + words + section("notices") + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
     return 1 if SAID["errors"] else 0
 
 
@@ -478,7 +478,8 @@ def unified_car(o, docs, platform, one):
     if strict and doubts: return None
     if got.unfit: SAID["errors"] += f'{got.unfit + ": " if len(docs) == 1 else ""}error: The stickers icon set, app icon set, or icon stack named "{icon}" did not have any applicable content.\n'
     if got.notes: said = WARNINGS + "".join(n + "\n" for n in got.notes) + said.removeprefix(WARNINGS)
-    return deliver(o, docs, platform, one, files, {**partial, **keys}, said, copies)
+    try: return deliver(o, docs, platform, one, files, {**partial, **keys}, said, copies)
+    except unicar.CarError as e: print(e, file=sys.stderr); return None
 
 
 def viraptor_car(o, docs, platform, one, g):
@@ -531,7 +532,7 @@ def symbol_run(o, docs, platform, one):
     The files do not depend on the car: every platform and every asset kind goes this way (mo-u65lcr: 25 live runs of actool 25098 on the five platforms and on Mac Catalyst)."""
     import unicar
     sw, objc, index = (one(k) for k in SYMBOL_OPTIONS); outputs = []; bad = lambda why: die(docs[0], f"unsupported asset symbol generation: {why}")
-    try: sets = unicar.symbol_sets(docs, *unified_platform(o, platform, one))
+    try: sets = unicar.symbol_sets(docs, *unified_platform(o, platform, one)); words = left_out(o, docs, platform, one, symbols=True)
     except unicar.CarError as e: bad(str(e).replace(os.linesep, " "))
     def write(path, data):
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True); outputs.append(os.path.abspath(path))
@@ -553,7 +554,7 @@ def symbol_run(o, docs, platform, one):
         if objc: write(objc, symbols.asset_symbols_objc([(k, n) for k, n, *_ in sets], one("--bundle-identifier")).encode())
         if index: write(index, symbols.asset_symbols_index([s[:4] for s in sets]))
     except symbols.Unsupported as e: bad(f"{e} (INIX-122)")
-    sys.stdout.write(left_out(o, docs, platform, one, symbols=True) + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in sorted(outputs)) + "\n"); return 0  # sorted, as actool lists them (c552 S runs)
+    sys.stdout.write(words + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in sorted(outputs)) + "\n"); return 0  # sorted, as actool lists them (c552 S runs)
 
 
 def main(argv):

@@ -409,6 +409,8 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
            "png-broken": (one("a.png", b"\x89PNG\r\n\x1a\n"), "ios", "PNG"), "symbol-headless": (headless, "ios", "Regular weight Medium size"),
            "symbol-guide": (lambda: {n: d.replace(b"Capline-L", b"Other-L") for n, d in symbols().items() if n.startswith("bars.symbolset")}, "mac", "missing a capline guide for Capline-L"),
            "json-type": (lambda: {"One.imageset/Contents.json": js(imageset([{**image("a.png"), "scale": None}])), "One.imageset/a.png": flat(4, 4, (1, 2, 3))}, "mac", "'scale' in 'images' has a value of the wrong type"),
+           "json-late": (lambda: {**one("a.png", flat(4, 4, (1, 2, 3)))(), "Comp.complicationset/Contents.json": js({"info": INFO, "assets": [{"idiom": "watch", "role": 5, "filename": "Circular.imageset"}]}),
+                                   "Comp.complicationset/Circular.imageset/Contents.json": js(imageset([image("b.png", "2x", "watch")])), "Comp.complicationset/Circular.imageset/b.png": flat(4, 4, (3, 2, 1))}, "ios", "'role' in 'assets' has a value of the wrong type"),  # a kind that iOS leaves out, read for the warnings alone
            "json-nan": (lambda: {"One.imageset/Contents.json": b'{"images": [], "info": {"version": NaN}}'}, "tv", "NaN is not valid JSON"),
            "stickers": (lambda: {"Pack.stickerpack/Contents.json": js({"info": INFO})}, "ios", "stickerpack")}
 
