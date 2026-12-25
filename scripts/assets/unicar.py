@@ -140,9 +140,12 @@ def csi(layout, name, flags, w, h, scale_pct, fmt, tlvs, data):
     out = W.csi(layout, name, flags, w, h, scale_pct, fmt, tlvs, data)
     space = {b"ATAD": 0, b" GVS": 0, b" FDP": 0, WIDE: 4}.get(fmt); return out if space is None else out[:28] + struct.pack("<I", space) + out[32:]
 
+TARGET_INDEX = ((27, 0, 13), (26, 0, 12), (18, 0, 11), (17, 4, 10), (17, 0, 9), (16, 0, 8), (15, 0, 7), (14, 0, 6), (13, 0, 5), (12, 0, 3))
+
 def thinning(mdt):
-    """The thinning string of a Mac Catalyst car: the macOS deployment target counts as its iOS release (15.0 is 7, 26.0 is 12)."""
-    n = int(float(mdt)); n -= 14 if n >= 26 else 8; five = lambda v: ",".join([str(v)] * 5)
+    """The thinning string of a Mac Catalyst car. actool writes the deployment target as an index: TARGET_INDEX has the first release (major, minor) of each, read from 18 cars with targets from 12.0 to 27.0."""
+    v = (tuple(map(int, str(mdt).split("."))) + (0,))[:2]; n = next((i for a, b, i in TARGET_INDEX if v >= (a, b)), None); five = lambda v: ",".join([str(v)] * 5)
+    if n is None: raise CarError(".", f"unsupported deployment target {mdt} for Mac Catalyst (compared with actool from 12.0)")
     return f"optimized <idiom 2,2,6,7,7> <subtype 32401,32401,32401,32401,0> <scale 2,1,1,1,2> <gamut {five(0)}> <graphics {five(-1)}> <graphicsfallback {five('()')}> <memory {five(16)}> <deployment {five(n)}> <hostedIdioms *>"
 
 def second_hash(name):
@@ -154,7 +157,7 @@ def second_hash(name):
 class Car:
     """The renditions, facets and tables of one car."""
     def __init__(s, plat, mdt, devices=None):
-        s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact = plat, str(mdt), [], [], {}, set(), False, [], [], set()
+        s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.launch, s.errors, s.stacks = plat, str(mdt), [], [], {}, set(), False, [], [], set(), [], [], {}
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else set(plat.idioms.values())
         s.targets = own & set(plat.idioms.values())
         if not s.targets: raise CarError(".", f"unsupported target devices {sorted(devices)} for this platform")
@@ -281,7 +284,7 @@ def png_pixels(data, path):
         elif t == b"tRNS": trns = body
     if not hdr or not idat: raise CarError(path, "PNG has no IHDR or IDAT")
     w, h, depth, ctype, _, _, inter = hdr
-    if depth == 8 and not inter and (trns is None or ctype == 3): return W.png_decode(data, path)
+    if depth in (8, 16) and not inter and (trns is None or ctype == 3): return W.png_decode(data, path)
     ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(ctype)
     if ch is None or depth not in (1, 2, 4, 8, 16) or ctype == 3 and not plte: raise CarError(path, f"damaged PNG header (bit depth {depth}, colour type {ctype})")
     try: raw = zlib.decompress(idat)
@@ -307,13 +310,16 @@ def png_pixels(data, path):
             elif depth == 8: vals = row
             else: vals = [row[i * depth // 8] >> 8 - depth - i * depth % 8 & (1 << depth) - 1 for i in range(pw * ch)]
             for x in range(pw): grid[(y0 + y * dy) * w + x0 + x * dx] = tuple(vals[x * ch:x * ch + ch])
-    top = (1 << depth) - 1; to8 = (lambda v: (v * 255 + 32895) >> 16) if depth == 16 else (lambda v: v * 255 // top); out = bytearray(); key = struct.unpack(f">{len(trns) // 2}H", trns) if trns and ctype != 3 else None
+    top = (1 << depth) - 1; to8 = (lambda v: v) if depth == 16 else (lambda v: v * 255 // top); out = bytearray(); key = struct.unpack(f">{len(trns) // 2}H", trns) if trns and ctype != 3 else None
+    small = iter(zip(*[iter(W.reduce16([x for v in grid for x in v], w, h, ch))] * ch)) if depth == 16 else None
     for v in grid:
+        if small: low = next(small)
+        else: low = v
         if ctype == 3:
             i, = v
             if 3 * i + 3 > len(plte): raise CarError(path, "palette index outside PLTE")
             out += plte[3 * i:3 * i + 3] + bytes((trns[i] if trns and i < len(trns) else 255,))
-        else: c = [to8(x) for x in (v if ch > 2 else v[:1] * 3)]; out += bytes(c[:3]) + bytes((to8(v[-1]) if ch in (2, 4) else 0 if key == v else 255,))
+        else: c = [to8(x) for x in (low if ch > 2 else low[:1] * 3)]; out += bytes(c[:3]) + bytes((to8(low[-1]) if ch in (2, 4) else 0 if key == v else 255,))
     px = W.Rgba(out); px.gray = ctype in (0, 4); px.alpha = ctype in (4, 6) or trns is not None; return w, h, px
 
 def read(folder, fn):
@@ -603,10 +609,11 @@ def launchimage(car, folder, name):
         seen.add(slot)
         if slot not in (("1x", "9.0"), ("2x", "11.0")): continue  # an unassigned child
         s = int(slot[0][0]); w, h, rows, fmt, opaque = pixels(car, folder, e["filename"])
-        if (w, h) != (1920 * s, 1080 * s): refuse(folder, f"launch image '{e['filename']}' of {w}x{h} pixels")
+        if (w, h) != (1920 * s, 1080 * s): continue  # actool leaves it out; unassigned() has the warning
         if fmt != b"BGRA": refuse(folder, f"grey launch image '{e['filename']}'")
         if ident is None: ident = car.facet(name)
         car.alone(Bmp({SCALE: s, IDIOM: 3, IDENT: ident, ELEM: 85, PART: IMAGE}, e["filename"], 0, w, h, rows, fmt, opaque))
+        car.launch.append({"UILaunchImageMinimumOSVersion": slot[1], "UILaunchImageName": name, "UILaunchImageOrientation": "Landscape", "UILaunchImageSize": "{1920, 1080}"})
 
 # ---- app icons and image stacks, collected by the older writers ----
 CAT_KEYS = (AP, LOC, SCALE, IDIOM, SUB, DIM2, IDENT, ELEM, PART, GAMUT)  # the key tuples of watchcar.Cat
@@ -648,10 +655,14 @@ def tv_stack(car, collect):
         dw, dh, px = getattr(rgba, "draw", None) or (w, h, rgba); bs.append((k, Bmp(None, name, 16, w, h, W.premul_rows(px, dw, dh), b"BGRA", rgba[3::4].count(255) == w * h, phantom=True)))
     adopt(car, TV_KEYS, {n: {ELEM: 85, PART: p, IDENT: i} for n, (p, i) in cat.facets.items()}, cat.rend, bs); return out
 
+def over_black(rgba):
+    """The front layer of a stack on black. actool puts this picture on the sheet of the opaque images, without a rendition that points to it (u-stack-vision, b-stk-*)."""
+    out = bytearray(W.premul_rows(rgba, len(rgba) // 4, 1)[0]); out[0::4], out[2::4] = out[2::4], out[0::4]; out[3::4] = b"\xff" * (len(out) // 4); out = W.Rgba(bytes(out)); out.gray = W.is_gray(out); return out
+
 def solid_stack(car, folder, name):
     """A visionOS app icon: the renditions of visioncar.py, whose layer images share sheets with the other images of the catalogue."""
     import visioncar as V
-    layers = V.load_stack(folder, name); w, h = layers[0][3:5]
+    layers = V.load_stack(folder, name); w, h = layers[0][3:5]; car.stacks[name] = (folder, name, layers[0][0], w)
     if len({l[3:5] for l in layers}) > 1: raise CarError(folder, "the layers of one stack differ in size: only equal layers were compared with actool")
     def key(scale, idiom, ident, part, element=V.ELEMENT_ICON, dim=0): return {a: v for a, v in ((SCALE, scale), (IDIOM, idiom), (DIM1, dim), (IDENT, ident), (ELEM, element), (PART, part)) if v}
     def add(k, d): car.add(k, d); car.note(k)
@@ -661,7 +672,7 @@ def solid_stack(car, folder, name):
         car.bitmaps.append(Bmp(k, fn, 16, w, h, stored_rows(rgba, w, h, grey), W.GA8 if grey else b"BGRA", full and not i, full=full))
         for dim, pix in V.layer_textures(rgba): add(key(2, V.IDIOM_VISION, ident, 0, V.ELEMENT_LAYER, dim), V.texture_meta_csi(f"{name}/{n}/{img}", ident, dim, full, w)); add(key(2, V.IDIOM_VISION, ident, IMAGE, V.ELEMENT_LAYER, dim), V.texture_csi(fn, dim, pix, w))
     flat = [(w, h, rgba) for *_, w, h, rgba in layers]; k = key(2, V.IDIOM_VISION, sid, V.PART_FLATTENED); add(k, V.flattened_csi(flat))
-    if w * h < W.ATLAS_AREA * 2: px = V.flattened_rgba(flat); car.bitmaps.append(Bmp(k, V.FLATTENED, 16, w, h, stored_rows(px, w, h, px.gray), W.GA8 if px.gray else b"BGRA", True, phantom=True))
+    if w * h < W.ATLAS_AREA * 2: px = over_black(layers[-1][5]); car.bitmaps.append(Bmp(k, V.FLATTENED, 16, w, h, stored_rows(px, w, h, px.gray), W.GA8 if px.gray else b"BGRA", True, phantom=True))
 
 def complicationset(car, folder, name):
     c = contents(folder); seen = set()
@@ -703,10 +714,15 @@ LABELS = {".imageset": ("image set", "images"), ".colorset": ("color set", "colo
 GFX_TEXT = {"metal1v2": "apple1", "metal2v2": "apple2", "metal3v1": "apple3v1", "metal3v2": "apple3", "metal4v1": "apple4", "metal5v1": "apple5"}
 IMAGE_FILES = (".png", ".jpg", ".jpeg", ".pdf", ".svg", ".heic")
 
-def unassigned(docs, platform, symbols=False):
+def png_size(path):
+    """(width, height) of a PNG file, None for another file."""
+    with open(path, "rb") as f: d = f.read(24)
+    return struct.unpack(">II", d[16:24]) if d[:8] == b"\x89PNG\r\n\x1a\n" and len(d) == 24 else None
+
+def unassigned(docs, platform, symbols=False, launch=None):
     """The lines actool prints for the entries of a set that it leaves out ("has an unassigned child") and for the files that are missing. It looks at the sets two times without a platform; between them a compile run looks
     at them for its platform, which has no slots for the entries of visionOS and CarPlay and does not see those of tvOS and watchOS. A line names the first of a set's entries. The order of the sets differs between runs
-    of actool; here it is that of the names. Read from 200 sets on five platforms (every idiom at every scale, plain and dark, two entries for one slot, files without an entry), symbol runs included."""
+    of actool; here it is that of the names. launch: the tvOS launch image set that the run names. Read from 200 sets on five platforms (every idiom at every scale, plain and dark, two entries for one slot, files without an entry), symbol runs included."""
     plat, own = PLATFORM[platform], {"universal", *PLATS[PLATFORM[platform]].idioms}; passes = [], []; ios = plat in ("ios", "catalyst")
     def look(e, ext, again):
         """(the text of the entry, does it fit no slot at all, its text and whether it fits no slot of this platform: None when the platform does not see it). again: an entry before it has the slot."""
@@ -735,6 +751,11 @@ def unassigned(docs, platform, symbols=False):
                 if key != "colors" and e["filename"] not in files: gone.append(got.pop())
             stray = [f"(null)[2d][{f}]" for f in sorted(files) if f not in {e.get("filename") for e in es} and (ext in (".imageset", ".appiconset") and os.path.splitext(f)[1].lower() in IMAGE_FILES or ext in (".dataset", ".symbolset") and f != "Contents.json")]
             here = ext == ".appiconset" or any(e.get("idiom") in own and not (e["idiom"] != "universal" and odd) for e, (_, odd, _, _) in zip(es, every))  # a set without an entry for the platform is passed over
+            if ext == ".launchimage" and plat == "tv" and name == launch:
+                passes[1].append(f"{at[:-1]}: warning: Launch images are deprecated in tvOS 13.0. Use a launch storyboard or XIB instead.")
+                for e, (t, odd, _, _) in zip(es, every):  # an image of the wrong size (t-lau4)
+                    size, want = None if odd or e["filename"] not in files else png_size(os.path.join(root, e["filename"])), (1920 * int(e["scale"][0]), 1080 * int(e["scale"][0])) if not odd else None
+                    if size and size != want: line = f"{at}{t[:t.rindex('[2d]')]}: warning: {name}.launchimage/{e['filename']} is {size[0]}x{size[1]} but should be {want[0]}x{want[1]}."; passes[0].append(line); passes[1].append(line)
             for lines, bad, lost in ((passes[0], [t for t, odd, _, _ in got if odd] + stray, [t for t, _, _, _ in gone]), (passes[1], [t for _, _, t, odd in got if odd] + stray if here else [], [t for _, _, t, odd in gone if odd is not None] if here else [])):
                 for t in lost: text, _, fn = t.rpartition("["); lines.append(f"{at}{text.removesuffix('[2d]')}: warning: The file \"{fn[:-1]}\" for the image set \"{name}\" does not exist.")
                 if bad: lines.append(f"{at}{min(bad)}: warning: The {label} \"{name}\" has {'an unassigned child' if len(bad) == 1 else f'{len(bad)} unassigned children'}.")
@@ -791,7 +812,11 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
                 import tvcar
                 got = tv_stack(car, lambda cat, notes: tvcar.brand(cat, p, os.path.dirname(p), notes))
                 if n == app_icon: partial.update(tvcar.brand_plist(got))
-            elif name == "vision": solid_stack(car, p, n); partial.update({"CFBundleIcons": {"CFBundlePrimaryIcon": n}} if n == app_icon else {})
+            elif name == "vision":
+                solid_stack(car, p, n); partial.update({"CFBundleIcons": {"CFBundlePrimaryIcon": n}} if n == app_icon else {}); _, _, bottom, side = car.stacks[n]
+                if side != 1024 and n == app_icon:  # u-stack-vision, b-stk-100
+                    at = f"{os.path.dirname(p)}:./{os.path.basename(p)}"; car.errors += [f"{at}: error: The last visionOS App Icon Layer with content, \u201c{bottom}\u201d, must exactly fill the image stack. Its current frame is {{{{0, 0}}, {{{side // 2}, {side // 2}}}}} while the visionOS App Icon's size is {{512, 512}}."] * 3
+                    car.notes.append(f"{at}: warning: The visionOS App Icon \"{n}\" can not be used because it does not have the required size {{512, 512}}. This will be an error in a future Xcode.")
             elif not p.endswith(".icon") and not any(e.get("filename") for e in contents(p).get("images", [])): continue  # an icon set without images: no icon, no keys
             else:
                 cat = appicon(car, p, n)
@@ -803,6 +828,7 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
         sets = icons.get(".complicationset", {})
         if comp and comp not in sets: raise CarError(docs[0], f"complication '{comp}' not found in the catalogue")
         if comp and name == "watch": complicationset(car, sets[comp], comp); partial["CLKComplicationDefaultImagesAssetName"] = comp
+        if car.launch: partial["UILaunchImages"] = car.launch
         return (car.write() if car.rend or car.bitmaps else None), partial, car
     finally: W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0] = old
 

@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Self-test of the actool stand-in on every asset kind of the five Apple platforms and Mac Catalyst (mo-u65lcr). Offline, Python 3 standard library only.
+
+  python3 -I scripts/assets/selftest_unified.py [KIND-PLATFORM...]     every case, or the named ones
+  python3 -I scripts/assets/selftest_unified.py --write DIR            the catalogues, to run Apple's actool on them
+
+The catalogues are made here, by CATALOGUES. EXPECTED has, for each of them and each platform, the SHA-256 of what Apple's actool 25098 (Xcode 27.1) wrote for it: Assets.car, and the exit code, the partial Info.plist and
+the listing on stdout. No output of Apple's tool is committed. A case passes with exactly those bytes. Two things in Apple's cars were made equal before hashing (normal()): the author string has the version of Xcode 27.0,
+as the stand-in writes it, and the renderer tag is that of a Mac with a GPU. actool writes the value blocks of the appearance table in a random order: EXPECTED names the order of each car.
+REFUSED are inputs that must give an error and no car. NOTED are drawings that are not byte-equal in each pixel: the stand-in must say so, and must refuse them when INIX_ACTOOL_STRICT=1. The self-tests of the modules that draw
+run first."""
+import concurrent.futures, contextlib, hashlib, importlib, io, json, os, plistlib, re, struct, sys, tempfile, zlib
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "swiftbuild", "standins")]
+sys.dont_write_bytecode = True; os.environ.update(INIX_ACTOOL_XCODE="27", INIX_VIRAPTOR_ACTOOL="")  # before the first import of watchcar.py, which reads it
+MODULES = ("vraster", "vstroke", "svgdraw", "pdfdraw", "vectorcar", "symbolcar", "syscolours")
+PLATFORMS = {"ios": ("iphoneos", "18.0", ("iphone", "ipad")), "mac": ("macosx", "14.0", ("mac",)), "tv": ("appletvos", "18.0", ("tv",)), "watch": ("watchos", "11.0", ("watch",)), "vision": ("xros", "2.0", ("vision",)), "catalyst": ("macosx", "18.0", ("ipad",))}
+INFO = {"author": "xcode", "version": 1}
+sha = lambda d: hashlib.sha256(d).hexdigest()
+
+# ---- the catalogues ----
+def png(w, h, pixel, grey=False):
+    """An 8 bit PNG file; pixel(x, y): (r, g, b, a), or (grey, a); or one pixel for the whole image."""
+    raw = (b"\0" + bytes(pixel) * w) * h if isinstance(pixel, tuple) else b"".join(b"\0" + b"".join(bytes(pixel(x, y)) for x in range(w)) for y in range(h)); chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 4 if grey else 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+def ramp(w, h, seed=0): return png(w, h, lambda x, y: ((x * 9 + seed) % 256, (y * 7 + seed * 3) % 256, (x * y + seed) % 256, 255))
+def disc(w, h, rgb): return png(w, h, lambda x, y: (*rgb, 255) if (2 * x + 1 - w) ** 2 * h * h + (2 * y + 1 - h) ** 2 * w * w < (w * h) ** 2 else (0, 0, 0, 0))
+def flat(w, h, rgb): return png(w, h, (*rgb, 255))
+def js(v): return json.dumps(v, indent=1).encode()
+def imageset(images, **props): return {"images": images, "info": INFO, **({"properties": {k.replace("_", "-"): v for k, v in props.items()}} if props else {})}
+def dark(e): return {**e, "appearances": [{"appearance": "luminosity", "value": "dark"}]}
+def image(fn, scale=None, idiom="universal", **more): return {"filename": fn, "idiom": idiom, **({"scale": scale} if scale else {}), **{k.replace("_", "-"): v for k, v in more.items()}}
+
+def images():
+    f = {"Scales.imageset/Contents.json": js(imageset([image(f"scales{s}.png", f"{s}x") for s in (1, 2, 3)])), "Grey.imageset/Contents.json": js(imageset([image("grey.png", "2x")], template_rendering_intent="template")),
+         "Dark.imageset/Contents.json": js(imageset([image("day.png", "2x"), dark(image("night.png", "2x"))])), "Sliced.imageset/Contents.json": js(imageset([{**image("sliced.png", "2x"), "resizing": {"mode": "9-part", "center": {"mode": "stretch", "width": 2, "height": 2}, "cap-insets": {"top": 5, "bottom": 5, "left": 7, "right": 7}}}])),
+         "Idioms.imageset/Contents.json": js(imageset([image(f"{n}.png", "2x", n) for n in ("iphone", "ipad", "mac", "tv", "watch", "vision", "car")])), "Lossless.imageset/Contents.json": js(imageset([image("lossless.png")], compression_type="lossless")),
+         "Watch.imageset/Contents.json": js(imageset([image("w0.png", "2x", "watch"), *(image(f"w{i}.png", "2x", "watch", screen_width=w) for i, w in enumerate(("<=145", ">145", ">161", ">183"), 1)), image("w5.png", "2x")])),
+         "Space.imageset/Contents.json": js(imageset([image("wide.png", "2x", display_gamut="display-P3"), image("small.png", "2x", display_gamut="sRGB")]))}
+    for s in (1, 2, 3): f[f"Scales.imageset/scales{s}.png"] = disc(11 * s, 9 * s, (200, 60 * s, 30))
+    f.update({"Grey.imageset/grey.png": png(18, 14, lambda x, y: (0, x * 14), True), "Dark.imageset/day.png": ramp(24, 20), "Dark.imageset/night.png": ramp(24, 20, 90), "Sliced.imageset/sliced.png": disc(32, 28, (10, 90, 220)), "Lossless.imageset/lossless.png": ramp(33, 17, 40),
+              "Space.imageset/wide.png": flat(12, 12, (250, 20, 40)), "Space.imageset/small.png": flat(12, 12, (230, 40, 50))})
+    for i, n in enumerate(("iphone", "ipad", "mac", "tv", "watch", "vision", "car")): f[f"Idioms.imageset/{n}.png"] = flat(10 + i, 10, (30 * i, 255 - 20 * i, 77))
+    for i in range(6): f[f"Watch.imageset/w{i}.png"] = disc(20 + 2 * i, 20, (40 * i, 80, 200))
+    return f
+
+SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{}" viewBox="0 0 {}">{}</svg>'
+def vector():
+    shapes = '<rect x="2" y="3" width="8" height="5" fill="#336699"/><g opacity="0.5"><rect x="5" y="5" width="10" height="9" fill="rgb(250,120,0)"/><rect x="8" y="2" width="4" height="14" fill="teal"/></g><path d="M14 12h4v4h-4z" fill="none" stroke="#c03" stroke-width="2"/>'
+    f = {"Plain.imageset/Contents.json": js(imageset([image("plain.svg")])), "Plain.imageset/plain.svg": SVG.format(20, 18, "20 18", shapes).encode(),
+         "Kept.imageset/Contents.json": js(imageset([image("kept.svg")], preserves_vector_representation=True, template_rendering_intent="template")), "Kept.imageset/kept.svg": SVG.format(12.5, 9.25, "0 0 25 18.5".replace("0 0 ", ""), '<rect x="1" y="1" width="23" height="16.5"/>').encode(),
+         "Night.imageset/Contents.json": js(imageset([image("light.svg"), dark(image("dark.svg"))])), "Night.imageset/light.svg": SVG.format(16, 16, "16 16", '<rect width="16" height="16" fill="#eee"/><rect x="4" y="4" width="8" height="8" fill="navy"/>').encode(),
+         "Night.imageset/dark.svg": SVG.format(16, 16, "16 16", '<rect width="16" height="16" fill="#111"/><rect x="4" y="4" width="8" height="8" fill="gold"/>').encode(),
+         "One.imageset/Contents.json": js(imageset([image("one.svg", "2x")])), "One.imageset/one.svg": SVG.format(9, 9, "9 9", '<path d="M0 0h9v3h-9zM0 6h9v3h-9z" fill="#808080"/>').encode()}
+    return f
+
+def curves():
+    """A circle and a slanted stroke. Of the 23,075 pixels of the iOS bitmaps of such a page, 7 differ from actool's, each by one level."""
+    return one("tick.svg", SVG.format(24, 24, "24 24", '<circle cx="12" cy="12" r="9" fill="#0a84ff"/><path d="M7 12 L11 16 L18 8" fill="none" stroke="white" stroke-width="2"/>').encode())()
+
+def pdf(body, w, h, res="", extra=()):
+    """A PDF 1.4 file of one page with plain streams."""
+    objs = ["<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R]/Count 1>>", f"<</Type/Page/Parent 2 0 R/MediaBox[0 0 {w} {h}]/Resources<<{res}>>/Contents 4 0 R>>", f"<</Length {len(body)}>>\nstream\n{body}\nendstream", *extra]; out, at = b"%PDF-1.4\n", []
+    for i, o in enumerate(objs, 1): at.append(len(out)); out += f"{i} 0 obj\n{o}\nendobj\n".encode()
+    return out + f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode() + b"".join(b"%010d 00000 n \n" % a for a in at) + f"trailer\n<</Size {len(objs) + 1}/Root 1 0 R>>\nstartxref\n{len(out)}\n%%EOF\n".encode()
+
+def pdfs():
+    form = "0.1 0.6 0.3 rg 0 0 6 6 re f"
+    return {"Page.imageset/Contents.json": js(imageset([image("page.pdf")])), "Page.imageset/page.pdf": pdf("q 0.2 0.4 0.8 rg 2 2 12 8 re f Q 1 0 0 RG 2 w 5 5 10 7 re S 0 0.5 0 rg 1 14 m 19 14 l 19 17 l 1 17 l h f", 20, 18),
+            "Kept.imageset/Contents.json": js(imageset([image("kept.pdf")], preserves_vector_representation=True)), "Kept.imageset/kept.pdf": pdf("q 1 0 0 1 3 2 cm /F Do Q q 4 4 9 9 re W n 0.9 0.2 0.1 rg 0 0 10 10 re f Q", 16, 16, "/XObject<</F 5 0 R>>", [f"<</Type/XObject/Subtype/Form/BBox[0 0 6 6]/Length {len(form)}>>\nstream\n{form}\nendstream"])}
+
+def template(glyphs):
+    """An SF Symbols template (version 3) with the glyphs {name: SVG elements}."""
+    base = {"S": 696, "M": 1126, "L": 1556}; g = "".join(f'<line id="{k}-{z}" x1="263" x2="3036" y1="{y}" y2="{y}"/>' for z, b in base.items() for k, y in (("Baseline", b), ("Capline", b - 70.459)))
+    m = "".join(f'<line id="left-margin-{n}" x1="{300 + 200 * i}" x2="{300 + 200 * i}" y1="0" y2="9"/><line id="right-margin-{n}" x1="{400 + 200 * i}" x2="{400 + 200 * i}" y1="0" y2="9"/>' for i, n in enumerate(glyphs))
+    s = "".join(f'<g id="{n}" transform="matrix(1 0 0 1 {305 + 200 * i} {base[n[-1]]})">{b}</g>' for i, (n, b) in enumerate(glyphs.items()))
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200"><g id="Notes"><text id="template-version">Template v.3.0</text></g><g id="Guides">{g}{m}</g><g id="Symbols">{s}</g></svg>'.encode()
+
+def symbols():
+    bar = lambda t: f'<path d="M0 0L90 0L90 -{t}L0 -{t}Z"/><path d="M0 -40L90 -40L90 -{40 + t}L0 -{40 + t}Z"/>'
+    return {"bars.symbolset/Contents.json": js({"info": INFO, "symbols": [{"filename": "bars.svg", "idiom": "universal"}]}), "bars.symbolset/bars.svg": template({"Regular-M": bar(12)}),
+            "bars.variable.symbolset/Contents.json": js({"info": INFO, "symbols": [{"filename": "bars.variable.svg", "idiom": "universal"}]}), "bars.variable.symbolset/bars.variable.svg": template({"Ultralight-S": bar(4), "Regular-S": bar(12), "Black-S": bar(24)})}
+
+def data():
+    text = js({"rows": [{"id": i, "name": f"row {i}"} for i in range(80)]})
+    return {"Rows.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "rows.json", "idiom": "universal", "universal-type-identifier": "public.json"}]}), "Rows.dataset/rows.json": text,
+            "Tiny.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "tiny.txt", "idiom": "universal", "universal-type-identifier": "public.plain-text"}]}), "Tiny.dataset/tiny.txt": b"hello\n",
+            "Bytes.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "bytes.bin", "idiom": "universal", "universal-type-identifier": "com.example.bytes"}]}), "Bytes.dataset/bytes.bin": bytes(i * i * 7 >> 3 & 255 for i in range(5000))}
+
+def colours():
+    c = lambda r, g, b, a="1.000", space="srgb": {"color-space": space, "components": {"red": r, "green": g, "blue": b, "alpha": a}}; u = lambda v, **k: {"idiom": "universal", "color": v, **k}; s = lambda *v: js({"info": INFO, "colors": list(v)}); hc = {"appearances": [{"appearance": "contrast", "value": "high"}]}
+    return {"Accent.colorset/Contents.json": s(u(c("0.100", "0x80", "255")), dark(u(c("0.300", "0.600", "0.900", "0.500")))), "Wide.colorset/Contents.json": s(u(c("1.000", "0.250", "0.125", space="display-p3"))),
+            "Grey.colorset/Contents.json": s(u({"color-space": "gray-gamma-22", "components": {"white": "0.700", "alpha": "1.000"}}), u({"color-space": "extended-gray", "components": {"white": "0.100", "alpha": "0.800"}}, **hc)),
+            "Linear.colorset/Contents.json": s(u(c("0.500", "0.250", "1.500", space="extended-linear-srgb"))), "Empty.colorset/Contents.json": s({"idiom": "universal"}),
+            "Devices.colorset/Contents.json": s(*({"idiom": n, "color": c(f"0.{i}00", "0.500", "0.500")} for i, n in enumerate(("iphone", "ipad", "mac", "tv", "watch", "vision"), 1)))}
+
+def atlas():
+    f = {"Hero.spriteatlas/Contents.json": js({"info": INFO})}
+    for i, (w, h) in enumerate(((20, 12), (9, 30), (16, 16))):
+        f[f"Hero.spriteatlas/pose{i}.imageset/Contents.json"] = js(imageset([image(f"pose{i}.png", "2x")])); f[f"Hero.spriteatlas/pose{i}.imageset/pose{i}.png"] = disc(w, h, (70 * i, 200, 90))
+    return f
+
+def launch():
+    tv = lambda fn, sc, v: {"extent": "full-screen", "filename": fn, "idiom": "tv", "minimum-system-version": v, "orientation": "landscape", "scale": sc}
+    return {"LaunchImage.launchimage/Contents.json": js({"info": INFO, "images": [tv("tv1.png", "1x", "9.0"), tv("tv2.png", "2x", "11.0")]}), "LaunchImage.launchimage/tv1.png": flat(1920, 1080, (20, 30, 60)), "LaunchImage.launchimage/tv2.png": flat(3840, 2160, (20, 30, 60))}
+
+def stack(size=32, names=("Front", "Middle", "Back"), idiom="vision", scale="2x"):
+    f = {"AppIcon.solidimagestack/Contents.json": js({"info": INFO, "layers": [{"filename": f"{n}.solidimagestacklayer"} for n in names]})}
+    for i, n in enumerate(names):
+        w = size[i] if isinstance(size, tuple) else size; r = (w * (12 + 6 * i) // 64) ** 2; d = f"AppIcon.solidimagestack/{n}.solidimagestacklayer/"; f[d + "Contents.json"] = js({"info": INFO}); f[d + "Content.imageset/Contents.json"] = js(imageset([image(f"{n}.png", scale, idiom)]))
+        f[d + f"Content.imageset/{n}.png"] = flat(w, w, (30, 60, 160)) if i == len(names) - 1 else png(w, w, lambda x, y, r=r, w=w, i=i: (255, 200 - 40 * i, 40, 255) if (2 * x + 1 - w) ** 2 + (2 * y + 1 - w) ** 2 < 4 * r else (0, 0, 0, 0))
+    return f
+
+ALL = tuple(PLATFORMS)
+CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "atlas": (atlas, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",))}
+
+def write(folder, files):
+    for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
+        p = os.path.join(folder, n); os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "wb") as f: f.write(d)
+    return folder
+
+def arguments(kind, plat):
+    """The options of actool for a case, besides the catalogue and the output files."""
+    name, mdt, devices = PLATFORMS[plat]; a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
+    return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind == "stack" else [])
+
+# ---- what Apple's actool wrote ----
+EXPECTED = {
+    "images-ios": ("472361c0cd5b0ed3", "44178618f3c63f3e", (1, 0)),
+    "images-mac": ("c8d93dbf346f803a", "1903805bd89a302e", (0, 1)),
+    "images-tv": ("4a9ba517144261c1", "1903805bd89a302e", (0, 1)),
+    "images-watch": ("05cadfdea79d2ed6", "1903805bd89a302e", (0,)),
+    "images-vision": ("2f1fa9e79962b67a", "743a89fe789bb31b", (1, 0)),
+    "images-catalyst": ("af1279f5aa307286", "1903805bd89a302e", (1, 0)),
+    "svg-ios": ("5443403086b2f871", "4a8ef31dc4c18d72", (0, 1)),
+    "svg-mac": ("08ffa0b94c6b8b15", "4a8ef31dc4c18d72", (1, 0)),
+    "svg-tv": ("8f09335879f83f86", "4a8ef31dc4c18d72", (1, 0)),
+    "svg-watch": ("dbe959e4d945ffff", "4a8ef31dc4c18d72", (0,)),
+    "svg-vision": ("5528348f74421bb2", "4a8ef31dc4c18d72", (1, 0)),
+    "svg-catalyst": ("5a6cd278792e4990", "4a8ef31dc4c18d72", (0, 1)),
+    "pdf-ios": ("d4cbde72a4ed89d7", "4a8ef31dc4c18d72", (0,)),
+    "pdf-mac": ("d46561a597a9c0db", "4a8ef31dc4c18d72", None),
+    "pdf-tv": ("fdab9d60348064e6", "4a8ef31dc4c18d72", (0,)),
+    "pdf-watch": ("93a0af6ef91c28a9", "4a8ef31dc4c18d72", (0,)),
+    "pdf-vision": ("a0bf77bd25a4c090", "4a8ef31dc4c18d72", (0,)),
+    "pdf-catalyst": ("3062e98ef399ead7", "4a8ef31dc4c18d72", (0,)),
+    "symbols-ios": ("25aa6de6cf5823c6", "4a8ef31dc4c18d72", (0,)),
+    "symbols-mac": ("3ae32259b948871f", "4a8ef31dc4c18d72", None),
+    "symbols-tv": ("01ce90399cd8adba", "4a8ef31dc4c18d72", (0,)),
+    "symbols-watch": ("6def70c0dec741a4", "4a8ef31dc4c18d72", (0,)),
+    "symbols-vision": ("073205f4420eeb4b", "4a8ef31dc4c18d72", (0,)),
+    "symbols-catalyst": ("aeb8303c96618999", "4a8ef31dc4c18d72", (0,)),
+    "data-ios": ("7114036744d6725e", "4a8ef31dc4c18d72", None),
+    "data-mac": ("0ea57197cfc50ea6", "4a8ef31dc4c18d72", None),
+    "data-tv": ("aa1f11051da0a0ff", "4a8ef31dc4c18d72", None),
+    "data-watch": ("0260791751ca3f24", "4a8ef31dc4c18d72", None),
+    "data-vision": ("a2ec37bf4adfcbfa", "4a8ef31dc4c18d72", None),
+    "data-catalyst": ("ad14ce776e58f4d9", "4a8ef31dc4c18d72", None),
+    "colours-ios": ("7c7a9f532c2a2cd5", "b807abd20f95e562", (1, 0, 2)),
+    "colours-mac": ("fc42d81f68041cab", "b807abd20f95e562", (1, 3, 0)),
+    "colours-tv": ("0e0d0487d43c852f", "b807abd20f95e562", (2, 0, 1)),
+    "colours-watch": ("3703bdbf18b73bf7", "b807abd20f95e562", (0,)),
+    "colours-vision": ("ed363823f86a5432", "4a8ef31dc4c18d72", (2, 1, 0)),
+    "colours-catalyst": ("405a661e91fe88bd", "b807abd20f95e562", (2, 0, 1)),
+    "atlas-ios": ("bffabccc86d2bc46", "4a8ef31dc4c18d72", (0,)),
+    "atlas-mac": ("80fd76ec913ede42", "4a8ef31dc4c18d72", None),
+    "atlas-tv": ("f6964eb0d0af5ba1", "4a8ef31dc4c18d72", (0,)),
+    "atlas-watch": ("b294a60ecd01a09c", "4a8ef31dc4c18d72", (0,)),
+    "atlas-vision": ("fb2a171d2ea66879", "4a8ef31dc4c18d72", (0,)),
+    "atlas-catalyst": ("b8137e7c8019f739", "4a8ef31dc4c18d72", (0,)),
+    "launch-tv": ("5a0bc96ec2168a59", "7b2ca910626021f0", None),
+    "stack-vision": ("d175b3312329e38f", "726c1bb704376188", (0,))}  # case: Assets.car, the rest, the order of the appearance values
+
+def one(fn, data): return lambda: {"One.imageset/Contents.json": js(imageset([image(fn)])), f"One.imageset/{fn}": data}
+def svg(body): return SVG.format(8, 8, "8 8", body).encode()
+def headless(): return {"bold.symbolset/Contents.json": js({"info": INFO, "symbols": [{"filename": "bold.svg", "idiom": "universal"}]}), "bold.symbolset/bold.svg": template({"Bold-M": '<path d="M0 0L9 0L9 -9Z"/>'})}
+def directions(): return {"Arrow.imageset/Contents.json": js(imageset([image("a.png", "2x"), image("b.png", "2x", language_direction="left-to-right")])), "Arrow.imageset/a.png": flat(4, 4, (1, 2, 3)), "Arrow.imageset/b.png": flat(4, 4, (3, 2, 1))}
+
+REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios", "text"), "pdf-cmyk": (one("a.pdf", pdf("1 0 0 0 k 0 0 5 5 re f", 9, 9)), "mac", "CMYK"), "pdf-image": (one("a.pdf", pdf("BI /W 1 /H 1 ID x EI", 9, 9)), "tv", "inline image"),
+           "svg-filter": (one("a.svg", svg('<rect width="4" height="4" filter="url(#f)"/>')), "ios", "filter"), "svg-text": (one("a.svg", svg("<text>a</text>")), "vision", "text"), "svg-broken": (one("a.svg", b"<svg"), "watch", "SVG"),
+           "png-broken": (one("a.png", b"\x89PNG\r\n\x1a\n"), "ios", "PNG"), "symbol-headless": (headless, "ios", "Regular weight Medium size"), "directions": (directions, "ios", "language direction"),
+           "stickers": (lambda: {"Pack.stickerpack/Contents.json": js({"info": INFO})}, "ios", "stickerpack")}
+
+NOTED = {"curves": (curves, "ios", "can differ from actool's by one level"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension")}
+
+# ---- the checks ----
+def normal(car):
+    """A car with the version of Xcode 27.0 in the author string and the renderer tag of a Mac with a GPU: Apple's cars were made with Xcode 27.1 on Linux."""
+    author = b"Xcode 27.0 (27A266a) via AssetCatalogAgent-AssetRuntime"; m = re.search(rb"Xcode 27\.\d \([0-9A-Za-z]+\) via AssetCatalogAgent-AssetRuntime", car)
+    if m: n = max(len(author), len(m[0])); car = car[:m.start()] + author.ljust(n, b"\0") + car[m.start() + n:]
+    return car.replace(b"[IR-120(sw)]", b"[IR-120(hw)]")
+
+def rest(code, partial, stdout, *folders):
+    """What the second digest covers: the exit code, the partial Info.plist and the listing without the folder names."""
+    for f in folders: stdout = stdout.replace(f, "@")
+    return repr((code, json.dumps(plistlib.loads(partial), sort_keys=True) if partial else None, stdout)).encode()
+
+def compile_case(kind, plat, strict=False):
+    """(first 16 hex digits of the SHA-256 of the car, the same of the rest, the notes) as the stand-in writes them; for REFUSED and NOTED (exit code, has it written no car, what it said)."""
+    os.environ["INIX_ACTOOL_STRICT"] = "1" if strict else "0"; out, err = io.StringIO(), io.StringIO()
+    import actool, unicar
+    want = EXPECTED.get(f"{kind}-{plat}"); unicar.APPEARANCE_ORDER[0] = want[2] if want and len(want) > 2 else None
+    with tempfile.TemporaryDirectory(prefix="unified-") as tmp:
+        tmp = os.path.realpath(tmp); cat = write(os.path.join(tmp, "in", kind + ".xcassets"), (CATALOGUES.get(kind) or REFUSED.get(kind) or NOTED[kind])[0]()); d = os.path.join(tmp, "out"); plist = os.path.join(tmp, "partial.plist")
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try: code = actool.main([cat, "--compile", d, *arguments(kind, plat), "--output-partial-info-plist", plist])
+            except SystemExit as e: code = e.code
+        car = os.path.join(d, "Assets.car"); car = open(car, "rb").read() if os.path.exists(car) else None
+        if kind not in CATALOGUES: return (code, car is None, err.getvalue())
+        return (sha(car)[:16] if car else None, sha(rest(code, open(plist, "rb").read() if os.path.exists(plist) else None, out.getvalue(), cat, os.path.join(d, ""), plist))[:16], err.getvalue().strip()[-300:])
+
+def module(name): importlib.import_module(name).self_test(); return "ok"
+
+def main(argv):
+    if argv[:1] == ["--write"]:
+        for k, (make, _) in CATALOGUES.items(): print(write(os.path.join(argv[1], k + ".xcassets"), make()))
+        return 0
+    cases = [(k, p) for k, (_, plats) in CATALOGUES.items() for p in plats if not argv or f"{k}-{p}" in argv]; fails = 0
+    with concurrent.futures.ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
+        mods = {n: ex.submit(module, n) for n in (MODULES if not argv else ())}; runs = {c: ex.submit(compile_case, *c) for c in cases}; no = {(k, s): ex.submit(compile_case, k, p, s) for t, ss in ((REFUSED, (False,)), (NOTED, (False, True))) for k, (_, p, _) in t.items() for s in ss} if not argv else {}
+        for n, f in mods.items():
+            try: r = f.result()
+            except Exception as e: r = f"FAIL {e!r}"; fails += 1
+            print(f"module {n}: {r}")
+        for (k, p), f in runs.items():
+            name = f"{k}-{p}"; want = EXPECTED.get(name)
+            try: car, other, err = f.result()
+            except Exception as e: car, other, err = None, None, repr(e)
+            bad = ["no digest of Apple's car"] if want is None else [t for t, a, b in (("Assets.car", car, want[0]), ("exit code, Info.plist or stdout", other, want[1])) if a != b]; fails += bool(bad); print(f"{name}: " + ("equal to actool" if not bad else f"FAIL {', '.join(bad)} differs from actool: {car} {other} {err}"))
+        for (k, strict), f in no.items():
+            code, none, err = f.result(); must = k in REFUSED or strict; ok = bool(code) == none == must and (REFUSED.get(k) or NOTED[k])[2] in err; fails += not ok
+            print(f"{'refused' if must else 'noted'} {k}{' (strict)' if strict else ''}: " + ("ok" if ok else f"FAIL exit {code}, no car {none}: {err[-300:]}"))
+    print(f"selftest_unified: {len(runs)} cars, {len(mods)} modules, {len(no)} refusals and notes, {fails} failed"); return 1 if fails else 0
+
+if __name__ == "__main__": sys.exit(main(sys.argv[1:]))

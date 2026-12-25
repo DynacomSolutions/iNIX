@@ -2,7 +2,7 @@
 """SVG documents as filled outlines, and their bitmaps as actool draws them (mo-u65lcr). Python 3 standard library only.
 
 document(data, where) reads the static, filled part of SVG that icon files use: svg, g, defs, use, symbol, path, rect, circle, ellipse, line, polyline, polygon, style rules by class, id and tag name, transforms,
-fill, fill-rule, opacity and stroke. What is not drawn here (gradients, masks, clip paths, text, images, filters, dashes) raises CarError; nothing is dropped in silence. render() returns premultiplied BGRA rows.
+fill, fill-rule, clip paths, opacity and stroke. What is not drawn here (gradients, masks, text, images, filters, dashes along a curve) raises CarError; nothing is dropped in silence. render() returns premultiplied BGRA rows.
 How exact the pixels are: vraster.py."""
 import math, os, re, sys
 import xml.etree.ElementTree as ET
@@ -22,10 +22,10 @@ mediumslateblue:7b68ee mediumspringgreen:00fa9a mediumturquoise:48d1cc mediumvio
 orange:ffa500 orangered:ff4500 orchid:da70d6 palegoldenrod:eee8aa palegreen:98fb98 paleturquoise:afeeee palevioletred:db7093 papayawhip:ffefd5 peachpuff:ffdab9 peru:cd853f pink:ffc0cb plum:dda0dd powderblue:b0e0e6 purple:800080
 rebeccapurple:663399 red:ff0000 rosybrown:bc8f8f royalblue:4169e1 saddlebrown:8b4513 salmon:fa8072 sandybrown:f4a460 seagreen:2e8b57 seashell:fff5ee sienna:a0522d silver:c0c0c0 skyblue:87ceeb slateblue:6a5acd slategray:708090 slategrey:708090
 snow:fffafa springgreen:00ff7f steelblue:4682b4 tan:d2b48c teal:008080 thistle:d8bfd8 tomato:ff6347 turquoise:40e0d0 violet:ee82ee wheat:f5deb3 white:ffffff whitesmoke:f5f5f5 yellow:ffff00 yellowgreen:9acd32""".split())}
-PROPS = ("fill", "fill-rule", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "display", "visibility", "opacity")
-INHERIT = tuple(p for p in PROPS if p not in ("display", "opacity"))
-UNDRAWN = ("clip-path", "mask", "filter", "mix-blend-mode", "marker", "marker-start", "marker-mid", "marker-end")
-DEFAULT = {"fill": "black", "fill-rule": "nonzero", "fill-opacity": "1", "stroke": "none", "stroke-width": "1", "stroke-opacity": "1", "stroke-linecap": "butt", "stroke-linejoin": "miter", "stroke-miterlimit": "4", "stroke-dasharray": "none", "stroke-dashoffset": "0", "color": "black", "visibility": "visible"}
+PROPS = ("fill", "fill-rule", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "display", "visibility", "opacity", "clip-path", "clip-rule")
+INHERIT = tuple(p for p in PROPS if p not in ("display", "opacity", "clip-path"))
+UNDRAWN = ("mask", "filter", "mix-blend-mode", "marker", "marker-start", "marker-mid", "marker-end")
+DEFAULT = {"fill": "black", "fill-rule": "nonzero", "fill-opacity": "1", "stroke": "none", "stroke-width": "1", "stroke-opacity": "1", "stroke-linecap": "butt", "stroke-linejoin": "miter", "stroke-miterlimit": "4", "stroke-dasharray": "none", "stroke-dashoffset": "0", "color": "black", "clip-rule": "nonzero", "visibility": "visible"}
 
 def bad(where, msg): raise CarError(where, f"unsupported SVG: {msg} (mo-u65lcr)")
 
@@ -194,9 +194,28 @@ def fit(where, vb, w, h, par):
     if not a or len(t) > 1 and t[1] != "meet": bad(where, f"preserveAspectRatio '{par}'")
     s = min(sx, sy); k = {"Min": 0, "Mid": .5, "Max": 1}; return s, 0, 0, s, (w - vb[2] * s) * k[a[1]] - vb[0] * s, (h - vb[3] * s) * k[a[2]] - vb[1] * s
 
+def clipped(where, value, m, out, start, ids, rules):
+    """Cuts what was added to `out` since `start` with the shapes of a clipPath element. One path is exact; the union of several is drawn as one path, which is right when they do not overlap."""
+    ref = re.fullmatch(r"url\(\s*['\"]?#([^'\")]+)['\"]?\s*\)", value); ref = ids.get(ref[1]) if ref else None
+    if ref is None or name(ref) != "clipPath": bad(where, f"clip-path '{value}'")
+    if ref.get("clipPathUnits", "userSpaceOnUse") != "userSpaceOnUse" or ref.get("clip-path") or ref.get("style") or ref.get("class"): bad(where, "clipPath with other units, a style or a clip path of its own")
+    if ref.get("transform"): m = mul(m, matrix(where, ref.get("transform")))
+    got = Group()
+    for c in ref:
+        if name(c) not in ("#", "title", "desc", "path", "rect", "circle", "ellipse", "polygon", "polyline", "use"): bad(where, f"element '{name(c)}' in a clipPath")
+        walk(where, c, m, {**DEFAULT, "fill-rule": "clip"}, got, ids, rules, 1)
+    if not got: del out[start:]; return  # an empty clip path leaves nothing
+    if any(isinstance(s, Group) or s.stroke or s.clip for s in got) or len({s.evenodd for s in got}) > 1 or len(got) > 1 and got[0].evenodd or len({s.m for s in got}) > 1: bad(where, "clipPath with several kinds of shapes")
+    cut = ([q for s in got for q in s.path], got[0].m, got[0].evenodd)
+    def go(items):
+        for it in items:
+            if isinstance(it, Group): go(it)
+            else: it.clip = (*it.clip, cut)
+    go(out[start:])
+
 def walk(where, e, m, style, out, ids, rules, depth, root=False):
     tag = name(e)
-    if tag in ("#", "defs", "title", "desc", "metadata", "style") or not tag or isinstance(e.tag, str) and e.tag.startswith("{") and not e.tag.startswith(SVG): return
+    if tag in ("#", "defs", "clipPath", "title", "desc", "metadata", "style") or not tag or isinstance(e.tag, str) and e.tag.startswith("{") and not e.tag.startswith(SVG): return
     if tag == "symbol" and not depth: return
     if depth > 40: bad(where, "use elements that refer to each other")
     own = {p: e.get(p) for p in PROPS + UNDRAWN if e.get(p) is not None}; cls = (e.get("class") or "").split()
@@ -208,6 +227,10 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False):
     st = dict(style); st.update({p: v for p, v in own.items() if p in INHERIT and v != "inherit"})
     if own.get("display") == "none": return
     if e.get("transform") and not root: m = mul(m, matrix(where, e.get("transform")))
+    if own.get("clip-path") not in (None, "none"):
+        start = len(out); plain = [d if "clip-path" not in d else {k: v for k, v in d.items() if k != "clip-path"} for _, _, d in rules]; f = ET.Element(e.tag, {k: v for k, v in e.attrib.items() if k not in ("transform", "clip-path")}); f[:] = list(e); f.text = e.text
+        if "style" in f.attrib: f.set("style", ";".join(f"{k}:{v}" for k, v in declarations(f.get("style")).items() if k != "clip-path"))
+        walk(where, f, m, style, out, ids, [(k, n, d) for (k, n, _), d in zip(rules, plain)], depth, root); return clipped(where, own["clip-path"], m, out, start, ids, rules)
     op = max(0.0, min(1.0, number(where, own.get("opacity", "1"), "opacity", 1.0)))
     if op == 0: return
     if op < 1: g = Group(); g.opacity = op; out.append(g); out = g
@@ -247,7 +270,7 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False):
     if not path or st["visibility"] != "visible": return
     alpha = lambda p: max(0.0, min(1.0, number(where, st[p], p, 1.0)))
     f = colour(where, st["fill"], st["color"])
-    if f and tag != "line": out.append(Shape(path, m, st["fill-rule"] == "evenodd", (*f[:3], f[3] * alpha("fill-opacity"))))
+    if f and tag != "line": out.append(Shape(path, m, (st["clip-rule"] if st["fill-rule"] == "clip" else st["fill-rule"]) == "evenodd", (*f[:3], f[3] * alpha("fill-opacity"))))
     k = colour(where, st["stroke"], st["color"]); width = number(where, st["stroke-width"], "stroke-width")
     if k and width > 0:
         dashes = [] if st["stroke-dasharray"] == "none" else [number(where, v, "stroke-dasharray") for v in re.split(r"[\s,]+", st["stroke-dasharray"].strip())]

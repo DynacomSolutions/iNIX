@@ -210,8 +210,21 @@ class Rgba(bytes):
 
 _MOD256 = bytes(range(256)) * 2  # (x + y) & 255 of two bytes by index
 
+_DITHER = []
+_BY257 = bytes(min(255, i // 257) for i in range(65536 + 256))
+
+def reduce16(vals, w, h, ch):
+    """16-bit samples (ch for each pixel, rows from the top) -> bytes, as actool reduces them: (v + n) // 257 with the 127 x 127 ordered-dither tile n of 11.INIX-668 (dither668.bin), the same n for each channel of a pixel.
+    Found on macOS app icons; mo-u65lcr: 64 of 64 constant 130 x 130 image sets of actool 25098 too."""
+    if not _DITHER: _DITHER.append(zlib.decompress(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dither668.bin"), "rb").read()))
+    out = bytearray(w * h * ch); rows = [(_DITHER[0][y * 127:y * 127 + 127] * (w // 127 + 1))[:w] for y in range(min(h, 127))]
+    for y in range(h):
+        a, b = y * w * ch, (y + 1) * w * ch
+        for c in range(ch): out[a + c:b:ch] = bytes(map(_BY257.__getitem__, map(operator.add, vals[a + c:b:ch], rows[y % 127])))
+    return out
+
 def png_decode(data, path="png"):
-    """8-bit grey, grey+alpha, RGB and RGBA, not interlaced -> (width, height, RGBA bytes)."""
+    """Grey, grey+alpha, RGB and RGBA of 8 or 16 bits and 8-bit palettes, not interlaced -> (width, height, RGBA bytes)."""
     if data[:8] != b"\x89PNG\r\n\x1a\n": raise CarError(path, "not a PNG file")
     p, idat, hdr, plte, trns = 8, b"", None, b"", b""
     while p + 8 <= len(data):
@@ -224,30 +237,31 @@ def png_decode(data, path="png"):
     if not hdr or not idat: raise CarError(path, "PNG has no IHDR or IDAT")
     w, h, depth, ctype, _, _, inter = hdr
     ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(ctype)
-    if depth != 8 or ch is None or inter: raise CarError(path, f"unsupported PNG (bit depth {depth}, colour type {ctype}, interlace {inter}); 8-bit grey, RGB, palette and RGBA only")
+    if depth not in (8, 16) or ch is None or inter or depth == 16 and ctype == 3: raise CarError(path, f"unsupported PNG (bit depth {depth}, colour type {ctype}, interlace {inter}); grey, RGB, RGBA of 8 or 16 bits and 8-bit palettes only")
     if ctype == 3 and not plte: raise CarError(path, "palette PNG without PLTE")
     try: raw = zlib.decompress(idat)
     except zlib.error as e: raise CarError(path, f"PNG data is damaged ({e})")
-    stride = w * ch
+    bpp = ch * depth // 8; stride = w * bpp
     if len(raw) != h * (stride + 1): raise CarError(path, "PNG data has the wrong length")
     out, prev = bytearray(), bytearray(stride)
     for y in range(h):  # 13.INIX-630: whole-row forms of the filters (the same bytes as the per byte loop: sums mod 256, Paeth from the bytes already unfiltered)
         f = raw[y * (stride + 1)]; row = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
         if f == 1:
-            for c in range(ch): row[c::ch] = bytes(map((255).__and__, accumulate(row[c::ch])))
+            for c in range(bpp): row[c::bpp] = bytes(map((255).__and__, accumulate(row[c::bpp])))
         elif f == 2: row = bytearray(map(_MOD256.__getitem__, map(operator.add, row, prev)))
         elif f == 3:
-            for i in range(stride): row[i] = (row[i] + ((row[i - ch] if i >= ch else 0) + prev[i]) // 2) & 255
+            for i in range(stride): row[i] = (row[i] + ((row[i - bpp] if i >= bpp else 0) + prev[i]) // 2) & 255
         elif f == 4:
             for i in range(stride):
                 b = prev[i]
-                if i >= ch: a, c = row[i - ch], prev[i - ch]
+                if i >= bpp: a, c = row[i - bpp], prev[i - bpp]
                 else: a = c = 0
                 pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
                 row[i] = (row[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
         elif f != 0: raise CarError(path, f"PNG filter {f}")
         out += row; prev = row
     if trns and ctype != 3: raise CarError(path, "tRNS in a PNG without a palette is not compared with actool")
+    if depth == 16: out = reduce16(struct.unpack(f">{w * h * ch}H", out), w, h, ch)
     rgba = bytearray()
     if ctype == 3:  # 4.INIX-608: palette PNGs, with tRNS alpha (NukeDemo's logo, examples/asset-fixtures-608 i05, i07)
         lut = [plte[k * 3:k * 3 + 3] + bytes((trns[k] if k < len(trns) else 255,)) for k in range(len(plte) // 3)]

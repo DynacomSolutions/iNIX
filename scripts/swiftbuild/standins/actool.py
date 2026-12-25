@@ -163,14 +163,14 @@ def unified_platform(o, platform, one):
     return ("catalyst", ["ipad"]) if platform == "macosx" and one("--ui-framework-family") == "uikit" else (platform, o.get("--target-device"))
 
 
-SAID = {"errors": "", "notices": ""}  # what check_names() has to say; deliver() prints it
+SAID = {"errors": "", "document.errors": "", "notices": ""}  # what check_names() has to say; deliver() prints it
 IOS_LIKE = ("iphoneos", "iphonesimulator") + WATCH_PLATFORMS
 
 
 def check_names(o, docs, platform, one):
     """Drops the options that name a set no catalogue holds and notes what actool says about them (mo-u65lcr: y-noicon-*, y-nolaunch-ios, y-nocomp-watch, y-noalt-ios, a4-acc-*): a missing app icon of iOS and watchOS and
     a missing iOS launch image are errors, although actool still writes the car; the others are warnings, or pass without a word."""
-    SAID.update(errors="", notices=""); have = {os.path.basename(d.rstrip("/")) for d in docs} | {n for d in docs for _, ds, _ in os.walk(d) for n in ds}
+    SAID.update(dict.fromkeys(SAID, "")); have = {os.path.basename(d.rstrip("/")) for d in docs} | {n for d in docs for _, ds, _ in os.walk(d) for n in ds}
     icons = (".brandassets",) if platform in TV_PLATFORMS else (".solidimagestack",) if platform in VISION_PLATFORMS else (".appiconset", ".icon")
     def missing(option, *exts): n = one(option); return n if n and not any(n + e in have for e in exts) else None
     def say(kind, text): SAID[kind] += f"{docs[0]}: {'error' if kind == 'errors' else 'warning'}: {text}\n"
@@ -200,7 +200,7 @@ WARNINGS = "/* com.apple.actool.document.warnings */\n"
 def left_out(o, docs, platform, one, more="", symbols=False):
     """The document warnings of a run: the entries of the sets that actool leaves out (scripts/assets/unicar.py), then `more`, which may begin with a heading of its own."""
     import unicar
-    lines = "".join(x + "\n" for x in unicar.unassigned([d for d in docs if not d.rstrip("/").endswith(".icon")], unified_platform(o, platform, one)[0], symbols)); return WARNINGS + lines + more.removeprefix(WARNINGS) if lines else more
+    lines = "".join(x + "\n" for x in unicar.unassigned([d for d in docs if not d.rstrip("/").endswith(".icon")], unified_platform(o, platform, one)[0], symbols, one("--launch-image"))); return WARNINGS + lines + more.removeprefix(WARNINGS) if lines else more
 
 
 def deliver(o, docs, platform, one, files, partial, before="", copies=()):
@@ -220,7 +220,7 @@ def deliver(o, docs, platform, one, files, partial, before="", copies=()):
     if one("--export-dependency-info"):
         with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), docs, res))
     section = lambda k: f"/* com.apple.actool.{k} */\n{SAID[k]}" if SAID[k] else ""
-    sys.stdout.write(section("errors") + left_out(o, docs, platform, one, before) + section("notices") + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
+    sys.stdout.write(section("errors") + section("document.errors") + left_out(o, docs, platform, one, before) + section("notices") + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
     return 1 if SAID["errors"] else 0
 
 
@@ -525,6 +525,7 @@ def unified_car(o, docs, platform, one):
     doubts += [(p, "note", "the drawing can differ from actool's by one level in single pixels") for p in sorted(got.inexact)] + [(p, "note", f"stored with the type {u}, inferred from the file extension") for p, u in got.inferred]
     for path, kind, text in doubts: print(f"{path}: {'error' if strict else kind}: {text}" + (" (refused: INIX_ACTOOL_STRICT=1)" if strict else ""), file=sys.stderr)
     if strict and doubts: return None
+    if got.errors: SAID["document.errors"] = "".join(e + "\n" for e in got.errors)  # actool still writes the car and exits with 0
     if got.notes: before = WARNINGS + "".join(n + "\n" for n in got.notes) + before.removeprefix(WARNINGS)
     return deliver(o, docs, platform, one, files, {**partial, **keys}, before, copies)
 
@@ -649,7 +650,7 @@ def main(argv):
     if one("--enable-on-demand-resources") == "YES" and tagged(docs): die(docs[0], "unsupported option --enable-on-demand-resources YES with on-demand-resource-tags (INIX-078 stand-in)")
     check_names(o, docs, platform, one)
     if has_textureset(docs): return texture_car(o, docs, platform, one)
-    # The writers that were compared first go first, each with the catalogues and options it was compared with. unicar.py writes what they refuse (mo-u65lcr).
+    # unicar.py goes first: on every run of Apple's actool that the older writers were compared with it writes the same car, or refuses it (mo-u65lcr). What it refuses goes to the writer that was made for that catalogue.
     g = Gate(platform, uikit); bundles = any(d.rstrip("/").endswith(".icon") for d in docs)
     if platform in PLATFORMS and not bundles:
         for d in docs: g.walk(d)
@@ -657,9 +658,11 @@ def main(argv):
     icon = one("--app-icon") if platform not in PLATFORMS or g.icons else None  # 3.INIX-537: Xcode 27 actool writes no icon keys for an icon set without images (oracle run 40882724845: partial plist {})
     first = (catalyst_car, o, docs, one, icon) if uikit else (own_car, o, docs, platform, one) if g.single or platform in WATCH_PLATFORMS else (mac_car, o, docs, one, icon) if g.mac else (mobile_car, o, docs, platform, one, icon)
     skip = bundles or set(o) - MOBILE_OPTIONS - {"--complication"} or g.errors and (uikit or g.single or g.mac)
-    for run in ([] if skip else [first]) + [(unified_car, o, docs, platform, one)]:
-        rc, said = attempt(*run)
-        if rc is not None: sys.stderr.write(said); return rc
+    rc, said = attempt(unified_car, o, docs, platform, one)
+    if rc is None and not skip:
+        rc, older = attempt(*first)
+        if rc is not None: said = older
+    if rc is not None: sys.stderr.write(said); return rc
     if platform in PLATFORMS and not (uikit or bundles or g.single or g.mac or g.errors) and os.environ.get("INIX_VIRAPTOR_ACTOOL") and os.environ.get("INIX_ACTOOL_STRICT") != "1":
         print(f"{docs[0]}: warning: {said.strip().splitlines()[-1]}; falling back to viraptor/actool, whose Assets.car is not byte-equal to actool's", file=sys.stderr); return viraptor_car(o, docs, platform, one, g)
     sys.stderr.write(said); return 1

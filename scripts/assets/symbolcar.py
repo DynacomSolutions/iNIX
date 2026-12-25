@@ -205,6 +205,7 @@ def one_file(car, folder, fn, base, props):
     for z, g in use.items():
         if g.size == z: items, m = g.shapes(); box, k = g.box, 1.0
         else: items, k, box = t.derive(z); m = (factor * k, 0, 0, factor * k, -box[0] * factor * k, -box[1] * factor * k); items = placed(items, m)
+        if t.variable: items = joined(items)
         width, height = (box[2] - box[0]) * (factor * k), (box[3] - box[1]) * (factor * k); times = max(1, len({c for c in g.classes if re.fullmatch(r"monochrome-\d+(:.*)?", c)}))
         for s in plat.vector_scales:
             for i, p in enumerate(points):
@@ -212,6 +213,12 @@ def one_file(car, folder, fn, base, props):
                 for _ in range(times): V.draw(items, page, (per, 0, 0, -per, 0, height * per), per)  # the whole glyph once for each monochrome layer
                 if not page.exact: car.inexact.add(path)
                 rows, fmt = V.stored(page); key = {**base, U.PART: U.IMAGE, U.SCALE: s, U.GLYPH_W: REGULAR, U.GLYPH_S: z, **({U.DIM2: i} if i else {})}; car.note(key); car.bitmaps.append(U.Bmp(key, fn, 4, w, h, rows, fmt, layout=0))
+
+def joined(items):
+    """The filled shapes of a variable template's glyph as one path, as actool fills them: two upright rectangles then follow the rule for areas and not the one for a single rectangle (u-symbols-*)."""
+    flat = [x for it in items for x in (joined(it) if isinstance(it, S.Group) and it.opacity == 1 and not it.layer else [it])]
+    if len(flat) < 2 or any(isinstance(x, S.Group) or x.stroke or x.clip or x.evenodd or x.colour != flat[0].colour for x in flat): return items
+    same = all(x.m == flat[0].m for x in flat); out = S.Group(); path = [q if same else [V.V.transform([q[0]], x.m)[0], q[1]] for x in flat for q in x.path]; out.append(S.Shape(path, flat[0].m if same else (1, 0, 0, 1, 0, 0), False, flat[0].colour)); return out
 
 def placed(items, m):
     """The shapes with one more matrix on top."""

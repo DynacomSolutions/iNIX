@@ -117,7 +117,7 @@ def bitmaps(car, folder, done, base, flags, keep):
             if e.get("resizing"):
                 lay, cut, slices = U.slicing(folder, e["resizing"], s); xs, ys, _, _ = cut(w, h); rows = [b"".join(rows[y][x * n:(x + m) * n] for x, m in xs) for y0, m0 in ys for y in range(y0, y0 + m0)]; w, h = sum(m for _, m in xs), sum(m for _, m in ys); box = slices(w, h)
             if e.get("alignment-insets"): rect = U.insets(folder, e["alignment-insets"], w, h, s)
-            key = {**at, **base, U.SCALE: s}; car.note(key); out.append(U.Bmp(key, fn, flags | 4, w, h, rows, fmt, False, box, rect, lay, place=place))
+            key = {**at, **base, U.SCALE: s}; car.note(key); out.append(U.Bmp(key, fn, flags | 4, w, h, rows, fmt, False, box, rect, lay, solid=all(r[n - 1::n].count(255) == w for r in rows), place=place))  # a drawing counts as opaque only where it is stored alone
     return out
 
 def self_test():
