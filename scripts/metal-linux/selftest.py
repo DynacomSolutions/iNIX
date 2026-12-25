@@ -2650,6 +2650,25 @@ entry:
 """
 
 
+class SharedModules(unittest.TestCase):   # mo-4zvmmv: CoreImage's libraries keep all functions in one module, which the translator refuses
+    def test_a_refused_module_is_read_once(self):
+        import metal
+        seen = []
+
+        def one(work, **_):
+            name, bitcode, _ = work
+            seen.append(bitcode)
+            if bitcode == b"good": return [f"function {name} kernel {name}.spv", "  local 1 1 1"]
+            return [f"function {name} unsupported -", "  reason " + bitcode.decode()]
+        functions = [{"name": n, "bitcode": c} for n, c in (("a", b"refused"), ("b", b"good"), ("c", b"good"), ("d", b"refused"), ("e", b"other"))]
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as out, patch.object(metal, "parse", return_value={"functions": functions}), \
+                patch.object(air2spv, "translate_one", one), patch.dict(os.environ, {"INIX_AIR_JOBS": "1"}):
+            lines = air2spv.translate_lib(b"", out)
+        self.assertEqual(sorted(seen), [b"good", b"good", b"other", b"refused"])    # each good function has a SPIR-V file of its own
+        self.assertEqual(lines, ["function a unsupported -", "  reason refused", "function b kernel b.spv", "  local 1 1 1", "function c kernel c.spv", "  local 1 1 1",
+                                 "function d unsupported -", "  reason refused", "function e unsupported -", "  reason other"])
+
+
 class StencilOutput(unittest.TestCase):   # mo-4zvmmv: the stencil value of a fragment function (RealityKit's portals)
     @unittest.skipUnless(TOOLS, "needs spirv-as and spirv-val")
     def test_execution_mode(self):

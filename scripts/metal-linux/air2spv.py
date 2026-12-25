@@ -6989,15 +6989,25 @@ def translate_lib(data, out, *, implicit_tile_imageblock=False):
     work = [(f["name"], f["bitcode"], out) for f in lib.get("functions", [lib])]
     translate_entry = partial(translate_one, implicit_tile_imageblock=implicit_tile_imageblock)
     jobs = int(os.environ.get("INIX_AIR_JOBS", "1") or 1)
-    if jobs > 1 and len(work) > 1:
-        import multiprocessing
-        order = sorted(range(len(work)), key=lambda i: len(work[i][1]), reverse=True)
-        with multiprocessing.get_context("fork").Pool(jobs) as pool:
-            done = pool.map(translate_entry, [work[i] for i in order], chunksize=1)
-        parts = [None] * len(work)
-        for i, part in zip(order, done):
-            parts[i] = part
-    else: parts = [translate_entry(w) for w in work]
+    parts = [None] * len(work)
+
+    def run(some):
+        order = sorted(some, key=lambda i: len(work[i][1]), reverse=True)
+        if jobs > 1 and len(order) > 1:
+            import multiprocessing
+            with multiprocessing.get_context("fork").Pool(jobs) as pool:
+                done = pool.map(translate_entry, [work[i] for i in order], chunksize=1)
+        else: done = [translate_entry(work[i]) for i in order]
+        for i, part in zip(order, done): parts[i] = part
+
+    # mo-4zvmmv: functions can share one module (CoreImage's ci_filters: 615 functions, one module of 0.6 MB). A refusal is about the module, so one of them speaks for all.
+    first = {}
+    for i, (_, bitcode, _) in enumerate(work): first.setdefault(bitcode, i)
+    run(first.values())
+    for i, (name, bitcode, _) in enumerate(work):
+        lead = first[bitcode]
+        if parts[i] is None and parts[lead][0] == f"function {work[lead][0]} unsupported -": parts[i] = [f"function {name} unsupported -"] + parts[lead][1:]
+    run([i for i, part in enumerate(parts) if part is None])
     lines = [x for p in parts for x in p]
     with open(os.path.join(out, "library.txt"), "w") as fh: fh.write("\n".join(lines) + "\n")
     return lines
