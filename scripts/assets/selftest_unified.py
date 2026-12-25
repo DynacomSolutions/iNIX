@@ -435,21 +435,24 @@ def compile_case(kind, plat, strict=False):
         if kind not in CATALOGUES: return (code, car is None, err.getvalue())
         return (sha(car)[:16] if car else None, sha(rest(code, open(plist, "rb").read() if os.path.exists(plist) else None, out.getvalue(), cat, os.path.join(d, ""), plist, loose=files))[:16], err.getvalue().strip()[-300:])
 
-BUNDLE = {"ios": {"Assets.car", "My Icon60x60@2x.png", "My Icon76x76@2x~ipad.png"}, "mac": {"Assets.car", "My Icon.icns"}, "catalyst": {"Assets.car", "My Icon.icns"}}  # the files that belong to an Icon Composer bundle
+GLASS = "the pictures of the icon do not have the glass"
+BUNDLE = {"ios": ({"Assets.car", "My Icon60x60@2x.png", "My Icon76x76@2x~ipad.png"}, GLASS), "mac": ({"Assets.car", "My Icon.icns"}, GLASS), "catalyst": ({"Assets.car", "My Icon.icns"}, GLASS),
+          "tv": (set(), "this Icon Composer icon is not in the car"), "vision": (set(), ""), "watch": (None, "Icon Composer icons are not supported for watchOS"), "watch+set": ({"Assets.car"}, "this Icon Composer icon is not in the car")}  # the files that belong to an Icon Composer bundle, None for an error, and what the stand-in says; +set: beside an app icon set of the same name
 
-def bundle_case(plat, strict):
-    """What is wrong with the run for an Icon Composer bundle; a picture of one colour takes the place of the slow one. Its pictures are not those of actool: the stand-in has to say so, and to refuse the bundle in strict mode."""
-    os.environ["INIX_ACTOOL_STRICT"] = "1" if strict else "0"; err = io.StringIO()
+def bundle_case(target, strict):
+    """What is wrong with the run for an Icon Composer bundle; a picture of one colour takes the place of the slow one. Where the result is not that of actool, the stand-in has to say so, and to refuse the bundle in strict mode."""
+    os.environ["INIX_ACTOOL_STRICT"] = "1" if strict else "0"; err = io.StringIO(); plat = target.removesuffix("+set")
     import actool, iconcar
     real, iconcar.render = iconcar.render, lambda *a, **k: bytes((51, 102, 153, 255)) * (1 << 20)
     try:
         with tempfile.TemporaryDirectory(prefix="unified-") as tmp:
             icon, d, plist = (os.path.join(tmp, n) for n in ("My Icon.icon", "out", "partial.plist")); os.makedirs(os.path.join(icon, "Assets")); open(os.path.join(icon, "icon.json"), "w").write('{"fill": {"solid": "srgb:0.2,0.4,0.6,1.0"}, "groups": []}')
-            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err): code = actool.main([icon, "--compile", d, "--app-icon", "My Icon", *arguments("bundle", plat), "--output-partial-info-plist", plist])
+            docs = [icon] if plat == target else [write(os.path.join(tmp, "in.xcassets"), iconset("My Icon", [("a.png", 1024, None, {"idiom": "universal", "platform": "watchos"})])), icon]
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err): code = actool.main([*docs, "--compile", d, "--app-icon", "My Icon", *arguments("bundle", plat), "--output-partial-info-plist", plist])
             files = {n: os.path.getsize(os.path.join(d, n)) for n in os.listdir(d)} if os.path.isdir(d) else {}; keys = str(plistlib.load(open(plist, "rb"))) if os.path.exists(plist) else ""
     finally: iconcar.render = real
-    want = (1, set(), False, "refused: INIX_ACTOOL_STRICT=1") if strict else (0, BUNDLE[plat], True, "note: the pictures of the icon do not have the glass")
-    return "" if (code, set(files), "'CFBundleIconName': 'My Icon'" in keys) == want[:3] and all(files.values()) and want[3] in err.getvalue() else f"exit {code}, {files}, {keys}: {err.getvalue()[-300:]}"
+    has, says = BUNDLE[target]; want = (1, set(), False) if has is None or strict and says else (0, has, bool(has))
+    return "" if (code, set(files), "'CFBundleIconName': 'My Icon'" in keys) == want and all(files.values()) and says in err.getvalue() else f"exit {code}, {files}, {keys}: {err.getvalue()[-300:]}"
 
 def module(name):
     import jpegfile, pdfdraw, svgdraw, symbolcar, syscolours, vectorcar, vraster, vstroke  # by name: scripts/runner/run.py reads the imports to find the files that this cell needs

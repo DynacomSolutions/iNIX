@@ -161,7 +161,7 @@ class Car:
     """The renditions, facets and tables of one car."""
     def __init__(s, plat, mdt, devices=None):
         s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], set(), set()
-        s.unfit, s.mac_icon, s.stacks, s.lossy, s.redone, s.recoded = None, False, {}, set(), {}, set()  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression; {PDF file: why its copy in the car can differ}; texture sets with ASTC pictures
+        s.unfit, s.mac_icon, s.stacks, s.lossy, s.redone, s.recoded, s.skipped = None, False, {}, set(), {}, set(), []  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression; {PDF file: why its copy in the car can differ}; texture sets with ASTC pictures; Icon Composer bundles that the car is without
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else set(plat.idioms.values())
         s.targets = own & set(plat.idioms.values())
         if not s.targets: raise CarError(".", f"unsupported target devices {sorted(devices)} for this platform")
@@ -170,7 +170,8 @@ class Car:
         """[(file, how the car can differ from actool's because of it)]."""
         return [(p, "actool compresses the pictures of this set with loss; this car has them without loss") for p in sorted(s.lossy)] + [(p, "the ASTC pictures of this texture come from another encoder: they are close to actool's, but not the same") for p in sorted(s.recoded)] + [(p, "the pictures of the icon do not have the glass, light and shadow effects that actool gives to its layers" if p.endswith(".icon") else "the picture can differ from actool's in single pixels") for p in sorted(s.inexact)] + [(p, "the copy of this PDF file in the car can differ from actool's: " + "; ".join(t)) for p, t in sorted(s.redone.items())] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [
             (p, "actool also stores this 16-bit grey layer with all its bits; this car has the 8-bit form only") for p in sorted(s.twins)] + [
-            (p, "actool takes one of the entries that differ only in having a language direction or a scale, another one from run to run; this car has the one without a direction, or else the first") for p in sorted(s.chances)] + [(p, f"stored with the type {u}, inferred from the file extension") for p, u in s.inferred]
+            (p, "actool takes one of the entries that differ only in having a language direction or a scale, another one from run to run; this car has the one without a direction, or else the first") for p in sorted(s.chances)] + [(p, f"stored with the type {u}, inferred from the file extension") for p, u in s.inferred] + [
+            (p, f"this Icon Composer icon is not in the car: what actool makes of one for {'tvOS' if s.plat.name == 'tv' else 'watchOS'} was not measured") for p in s.skipped]
 
     def facet(s, name, part=IMAGE, elem=85, after=()):
         ident = W.name_hash(name); taken = {f[IDENT] for f in s.facets.values()}
@@ -950,7 +951,11 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
             stem, ext = os.path.splitext(os.path.basename(d.rstrip("/")))
             if ext == ".icon": icons.setdefault(ext, {}).setdefault(stem, d)
             else: walk(car, d, "", icons, launch)
-        sets = {n: p for ext, on in ICON_KINDS.items() if name in on for n, p in icons.get(ext, {}).items()}
+        sets = {n: p for ext, on in ICON_KINDS.items() if name in on for n, p in icons.get(ext, {}).items()}; bundles = icons.get(".icon", {})
+        if name in ("tv", "watch"):  # actool also draws the bundles for these two, with a renderer that needs a Mac (icb-tv, ica-watch*); it leaves them alone for visionOS (icb-vision)
+            car.skipped = sorted(bundles.values())
+            for n in sorted(set(bundles) - set(sets)) if name == "watch" else ():
+                if n == app_icon or alternates is True or n in alternates: raise CarError(bundles[n], "Icon Composer icons are not supported for watchOS")
         spare = {n for n, size in car.stacks.items() if size == "400x240"} if name == "tv" else set(sets) - {app_icon}  # the alternate icons of tvOS are image stacks of this size, which are in the car anyway (al-*-tv, n2-inc-tv)
         for n in [app_icon] * bool(app_icon) + (list(alternates) if alternates is not True else []):
             if n not in sets and n not in spare: raise CarError(docs[0], f"app icon '{n}' not found in the catalogue")
