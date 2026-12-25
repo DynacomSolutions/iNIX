@@ -106,6 +106,12 @@ def colours():
             "Linear.colorset/Contents.json": s(u(c("0.500", "0.250", "1.500", space="extended-linear-srgb"))), "Empty.colorset/Contents.json": s({"idiom": "universal"}),
             "Devices.colorset/Contents.json": s(*({"idiom": n, "color": c(f"0.{i}00", "0.500", "0.500")} for i, n in enumerate(("iphone", "ipad", "mac", "tv", "watch", "vision"), 1)))}
 
+def numbers():
+    """Colour components as JSON numbers, which are the values themselves, beside the same as texts, where "1" is 1 of 255."""
+    c = lambda space="srgb", **v: js({"info": INFO, "colors": [{"idiom": "universal", "color": {"color-space": space, "components": v}}]})
+    return {"Red.colorset/Contents.json": c(red=1, green=0, blue=0, alpha=1), "Mixed.colorset/Contents.json": c(red=0.1, green="1", blue=1.0, alpha=0.75), "Grey.colorset/Contents.json": c("gray-gamma-22", white=0.3, alpha=1),
+            "Loud.colorset/Contents.json": c("extended-srgb", red=-0.25, green=2, blue="0x80", alpha=1)}
+
 def syscolours():
     """References to system colours: of this platform, of another one, without a platform, and names that a platform does not know."""
     r = lambda word, name, **k: {"idiom": "universal", "color": {"platform": word, "reference": name}, **k}; s = lambda *v: js({"info": INFO, "colors": list(v)}); high = {"appearances": [{"appearance": "luminosity", "value": "dark"}, {"appearance": "contrast", "value": "high"}]}
@@ -273,7 +279,7 @@ def texslots():
     put("Files", ("a", any_, [("c.png", "base"), ("a.png", "base"), ("b.png", "base")])); put("Odd", ("a", any_, [base, ("one.png", "1"), ("zero.png", "mipmap-level-0")])); put("Text", ("a", any_, [base, ("half.txt", half[1])])); put("Upper", ("a", any_, [("BASE.PNG", "base")])); put("Lost", ("a", any_, [base, lost]), ("b", mac, [base, half, ("gone.png", "mipmap-level-2")]))
     put("Extra", ("a", any_, [base, half]), extra="other.png"); return f
 
-CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)), "tvicon": (tvicon, ("tv",)),
+CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "numbers": (numbers, ("ios",)), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)), "tvicon": (tvicon, ("tv",)),
               "tiny": (tiny, ALL), "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
 
 def write(folder, files):
@@ -325,6 +331,7 @@ EXPECTED = {
     "colours-watch": ("3703bdbf18b73bf7", "3f3092b33293df95", (0,)),
     "colours-vision": ("ed363823f86a5432", "b2b61c266f3cd838", (2, 1, 0)),
     "colours-catalyst": ("405a661e91fe88bd", "3f3092b33293df95", (2, 0, 1)),
+    "numbers-ios": ('37178277aa3e5c5a', 'b2b61c266f3cd838', (0,)),
     "syscolours-ios": ("6a17266ef87e169c", "7d1ee2ed8cf05aa2", (3, 1, 0)),
     "syscolours-mac": ("27bb7aaedb6c881b", "a83a56ea75614ec9", (6, 1, 0)),
     "syscolours-tv": ("81e6e6f99a4b2875", "ae8ecd614f59500e", (3, 1, 0)),

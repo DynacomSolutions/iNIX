@@ -574,10 +574,10 @@ def imageset(car, folder, name, atlas=None):
 SPACES = {"srgb": 1, "gray-gamma-22": 2, "display-p3": 3, "extended-srgb": 4, "extended-linear-srgb": 5, "extended-gray": 6}
 
 def component(folder, v):
-    """0x hex bytes and integers are the exact quotient by 255 (`1` is 1/255, y-noicon-tv), decimals are rounded to float32."""
+    """In a text, 0x hex bytes and integers are the exact quotient by 255 ("1" is 1/255, y-noicon-tv) and decimals are rounded to float32; a JSON number is the value itself (1 is 1.0, fy-int-parts), rounded in the same way."""
     try:
         if isinstance(v, str) and v.lower().startswith("0x"): return int(v, 16) / 255.0
-        if "." not in str(v): return int(v) / 255.0
+        if isinstance(v, str) and "." not in v: return int(v) / 255.0
         return struct.unpack("<f", struct.pack("<f", float(v)))[0]
     except (TypeError, ValueError, OverflowError): raise CarError(folder, f"unsupported colour component {v!r}")
 
