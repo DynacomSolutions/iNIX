@@ -23,7 +23,7 @@ DYLD = re.compile(r"^dyld\[(\d+)\]: (.+)")
 JOB_REPLY = re.compile(r"lshost: jobreply t=\S+ routine (0x3e8|0x3f1) job UIKitApplication:([^\s\[]+)\S* result \S+ pid (\d+) done ([01])")
 WAIT = re.compile(r"lshost: no further program starts until (\S+) has removed (\S+)")
 WAIT_END = re.compile(r"lshost: (?:removed|the service ended) after \d+ ms: ")
-STOPPING = re.compile(r"lshost: pid \d+ still up after SIGTERM")
+STOPPING = re.compile(r"lshost: ending \d+ spawned process|lshost: pid \d+ still up after SIGTERM")
 CASE = re.compile(r"Test Case '-\[(?:\S+) (\w+)\]' (started|passed|failed)")
 ERROR = re.compile(r"error: -\[\S+ \w+\] : (.+)")
 
@@ -36,7 +36,7 @@ def read_device(lines):
     for line in lines:
         line = line.rstrip("\r\n")
         if STOPPING.search(line):
-            break  # the lane ends the device: exits from here on are no faults
+            break  # the lane ends the device: exits and crashes from here on are no faults
         m = SPAWNED.search(line)
         if m:
             names[m[2]] = os.path.basename(m[1])
@@ -140,6 +140,11 @@ def self_test():
     # a green run: the app ended before its job was removed, and the lane then ends the device
     got = report(boot + [reply % ("0x3e8", 3542, 0), reply % ("0x3f1", 3542, 1), "lshost: pid 3170 still up after SIGTERM: SIGKILL", "lshost: service pid 3170 exited status 0x9"], passed)
     assert got == ["no fault on the device", "tests: all passed", "app starts: 1, apps removed while they ran: 0"], got
+
+    # a service that crashes when the lane ends the device is no fault, one that crashed before is
+    ending, sound = "lshost: ending 18 spawned process(es)", crash % (5, root + "/AudioToolbox.framework/systemsoundserver")
+    assert read_device(boot + [ending, sound]) == ([], 0, 0)
+    assert read_device(boot + [sound, ending]) == (["systemsoundserver crashed with signal 5"], 0, 0)
 
     # the boot waits until containermanagerd has emptied its Staging folder: no fault when the wait ended, the only fault when it did not
     wait = "lshost: no further program starts until com.apple.containermanagerd has removed /d/data/Containers/Staging/inix-boot"
