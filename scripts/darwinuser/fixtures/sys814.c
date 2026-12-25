@@ -532,6 +532,63 @@ static int pair_names(void)
     return bad;
 }
 
+/* mo-4zvmmv: the receive limit of a call that sends a request and waits for its answer. It is exact without a setting. With DXRUN_RPC_MIN_MS=3000 (the run "long")
+ * a shorter limit becomes 3 s: backboardd allows a virtual touchscreen 32 ms for each question, and one that answers later is no touchscreen, so a UI test loses
+ * its tap. A limit of 0 (is it there?), a longer limit and a receive without a request stay exact. mach_msg uses the new trap, mach_msg_trap is the old one. */
+typedef mach_msg_return_t rpc_call(mach_msg_header_t *, mach_msg_option_t, mach_msg_size_t, mach_msg_size_t, mach_port_name_t, mach_msg_timeout_t, mach_port_name_t);
+extern rpc_call mach_msg_trap;
+struct rpc_msg { mach_msg_header_t h; int n; char trailer[64]; };
+enum { RPC_AFTER_CALLER = 1000, RPC_SIZE = sizeof(mach_msg_header_t) + sizeof(int) };   /* message ID: the time to the answer in ms, or RPC_AFTER_CALLER: after the caller stopped */
+static struct { mach_port_t port; dispatch_semaphore_t over; } rpc;
+static void *rpc_server(void *arg)
+{
+    for (;;) {
+        struct rpc_msg m; memset(&m, 0, sizeof m);
+        if (mach_msg(&m.h, MACH_RCV_MSG, 0, sizeof m, rpc.port, 0, 0)) return arg;
+        if (m.h.msgh_id == RPC_AFTER_CALLER) dispatch_semaphore_wait(rpc.over, DISPATCH_TIME_FOREVER);
+        else usleep((useconds_t)m.h.msgh_id * 1000);
+        m.h.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(m.h.msgh_bits), 0); m.h.msgh_local_port = 0; m.n++;
+        mach_msg(&m.h, MACH_SEND_MSG, RPC_SIZE, 0, 0, 0, 0);   /* fails when the caller's port is gone */
+    }
+}
+static kern_return_t rpc_ask(rpc_call *call, int answer, mach_msg_timeout_t limit, double *took)
+{
+    struct rpc_msg m; memset(&m, 0, sizeof m); mach_port_t r = 0;
+    mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &r);
+    m.h.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, MACH_MSG_TYPE_MAKE_SEND_ONCE); m.h.msgh_size = RPC_SIZE;
+    m.h.msgh_remote_port = rpc.port; m.h.msgh_local_port = r; m.h.msgh_id = answer; m.n = 41;
+    uint64_t t = clock_gettime_nsec_np(CLOCK_MONOTONIC);
+    kern_return_t kr = answer < 0 ? call(&m.h, MACH_RCV_MSG | MACH_RCV_TIMEOUT, 0, sizeof m, r, limit, 0)   /* no request */
+                                  : call(&m.h, MACH_SEND_MSG | MACH_RCV_MSG | MACH_RCV_TIMEOUT, RPC_SIZE, sizeof m, r, limit, 0);
+    *took = (double)(clock_gettime_nsec_np(CLOCK_MONOTONIC) - t) / 1e9;
+    if (answer == RPC_AFTER_CALLER) dispatch_semaphore_signal(rpc.over);
+    if (!kr && m.n != 42) kr = -1;
+    mach_port_mod_refs(mach_task_self(), r, MACH_PORT_RIGHT_RECEIVE, -1);
+    return kr;
+}
+static int rpc_limit_case(int longer)
+{
+    static const struct { const char *what; int answer, limit, plain, with; } t[] = {
+        { "a limit of 32 ms and an answer after the caller stopped", RPC_AFTER_CALLER, 32, MACH_RCV_TIMED_OUT, -1 },
+        { "a limit of 32 ms and an answer after 300 ms", 300, 32, -1, KERN_SUCCESS },
+        { "a limit of 0", RPC_AFTER_CALLER, 0, MACH_RCV_TIMED_OUT, MACH_RCV_TIMED_OUT },
+        { "a receive without a request", -1, 32, MACH_RCV_TIMED_OUT, MACH_RCV_TIMED_OUT },
+        { "a longer limit than the setting", 3500, 30000, -1, KERN_SUCCESS },
+    };
+    pthread_t th; int bad = 0;
+    rpc.over = dispatch_semaphore_create(0);
+    mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &rpc.port);
+    mach_port_insert_right(mach_task_self(), rpc.port, rpc.port, MACH_MSG_TYPE_MAKE_SEND);
+    pthread_create(&th, NULL, rpc_server, NULL);
+    for (int old = 0; old < 2; old++) for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++) {
+        int want = longer ? t[i].with : t[i].plain; double took = 0;
+        if (want == -1) continue;   /* not a case of this run */
+        kern_return_t kr = rpc_ask(old ? mach_msg_trap : mach_msg, t[i].answer, (mach_msg_timeout_t)t[i].limit, &took);
+        if (kr != want || (want && took > (longer ? 2.9 : 1.5))) { printf("sys814: rpc-limit FAIL %s%s: 0x%x after %.1f s, expected 0x%x\n", t[i].what, old ? " (old trap)" : "", kr, took, want); bad = 1; }
+    }
+    return bad;
+}
+
 int main(int argc, char **argv)
 {
     const char *m = argc > 1 ? argv[1] : "";
@@ -547,6 +604,7 @@ int main(int argc, char **argv)
     else if (!strcmp(m, "vm-anywhere")) bad = vm_anywhere();
     else if (!strcmp(m, "vm-read")) bad = vm_read_copy();
     else if (!strcmp(m, "vm-remap")) bad = vm_remap_case();
+    else if (!strcmp(m, "rpc-limit")) bad = rpc_limit_case(argc > 2);
     else if (!strcmp(m, "ulock-shared")) bad = ulock_shared();
     else if (!strcmp(m, "coop-pool")) bad = coop_pool();
     else if (!strcmp(m, "timebase")) bad = timebase();

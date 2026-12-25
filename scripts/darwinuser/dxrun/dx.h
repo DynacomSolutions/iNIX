@@ -297,6 +297,7 @@ struct dx_config {
     int taskports;         /* 10.INIX-705: DXRUN_TASKPORTS=1: another process's task port (task_for_pid, dbg.c): a POSIX_SPAWN_START_SUSPENDED child runs
                             * under qemu's gdb stub, and its task, thread and vm calls, ptrace and exceptions are served through it */
     int memshare;          /* 14.INIX-936: DXRUN_MEMSHARE=1: memory entries share the maker's memfd (MAP_SHARED), MAP_MEM_NAMED_CREATE entries get a sparse memfd; off elsewhere */
+    u32 rpc_min_ms;        /* mo-4zvmmv: DXRUN_RPC_MIN_MS=N: a call that sends a request and waits for its answer waits at least N ms (mach.c rpc_limit); off (0) elsewhere */
     int tasktokens;        /* 10.INIX-708: DXRUN_TASKTOKENS=1: task identity tokens (task_create_identity_token, task_identity_token_get_task_port),
                             * and this task's own task port and tokens travel through machbroker: another process's requests on them are served
                             * here (a server thread), including mach_vm_map/remap into this task of memory shared from the sender's task */

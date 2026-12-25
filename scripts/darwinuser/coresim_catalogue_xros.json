@@ -8,7 +8,7 @@
  "simTarget": "arm64-apple-xros1.0-simulator",
  "jobSets": {
   "surfboard": {
-   "_comment": "mo-4zvmmv: the visionOS counterpart of jobSets.springboard (sim-launch --springboard with this catalogue): the LaunchServices daemons plus wakeboardd (the owner of the headset's display: it is the process that uses SimFramebuffer, and SurfBoard stops without it), vhmdd, backboardd, systemstatusd and SurfBoard, the headset's system shell, which serves FrontBoard's system app services. jobEnv: CoreAnimation can draw a layer with one large shader for all cases until the driver has compiled the layer's own one. Lavapipe needs minutes for the large one, so backboardd does without it. shellPreferences: SurfBoard ends an app in the background that does not answer a scene update within 10 seconds of real time, which an emulated app often needs. The simulator already has no such limit in the foreground, and BKNoWatchdogs is the system's own switch for both. shownNotification: SurfBoard keeps its layout locked, and opens every app in the background, until RealityKit has drawn its first frames.",
+   "_comment": "mo-4zvmmv: the visionOS counterpart of jobSets.springboard (sim-launch --springboard with this catalogue): the LaunchServices daemons plus wakeboardd (the owner of the headset's display: it is the process that uses SimFramebuffer, and SurfBoard stops without it), vhmdd, backboardd, systemstatusd and SurfBoard, the headset's system shell, which serves FrontBoard's system app services. jobEnv: CoreAnimation can draw a layer with one large shader for all cases until the driver has compiled the layer's own one. Lavapipe needs minutes for the large one, so backboardd does without it. backboardd also allows a UI test's touchscreen 32 ms for the answer to each question, and drops the touches of one that answers later. An emulated process is often later, so the loader makes that limit 2 seconds. shellPreferences: SurfBoard ends an app in the background that does not answer a scene update within 10 seconds of real time, which an emulated app often needs. The simulator already has no such limit in the foreground, and BKNoWatchdogs is the system's own switch for both. shownNotification: SurfBoard keeps its layout locked, and opens every app in the background, until RealityKit has drawn its first frames.",
    "launchDaemons": [
     "com.apple.containermanagerd.system",
     "com.apple.containermanagerd",
@@ -45,7 +45,8 @@
    ],
    "jobEnv": {
     "com.apple.backboardd": {
-     "CA_DISABLE_GENERIC_SHADERS": "1"
+     "CA_DISABLE_GENERIC_SHADERS": "1",
+     "DXRUN_RPC_MIN_MS": "2000"
     }
    },
    "shellPreferences": {

@@ -150,6 +150,7 @@ __attribute__((noreturn)) void dx_main(u64 *sp)
     if ((v = getenv_l(envp, "DXRUN_TASKPORTS"))) dx.taskports = (int)dx_atol(v);
     if ((v = getenv_l(envp, "DXRUN_TASKTOKENS"))) dx.tasktokens = (int)dx_atol(v); /* 10.INIX-708 */
     if ((v = getenv_l(envp, "DXRUN_MEMSHARE"))) dx.memshare = (int)dx_atol(v); /* 14.INIX-936: shared memfd for memory entries (simulator input lane only) */
+    if ((v = getenv_l(envp, "DXRUN_RPC_MIN_MS"))) dx.rpc_min_ms = (u32)dx_strtoul(v, 10); /* mo-4zvmmv */
     if ((v = getenv_l(envp, "DXRUN_PIDSUSPEND"))) dx.nopidsuspend = v[0] == '0' && !v[1]; /* 14.INIX-914: off only for exactly "0" */
     if ((v = getenv_l(envp, "DXRUN_FAST_BRK"))) dx.no_fast_brk = v[0] == '0' && !v[1]; /* 14.806: off only for exactly "0" */
     if ((v = getenv_l(envp, "DXRUN_NO_DYLD_FAST")) && *v && *v != '0') dx.no_dyld_fast = 1; /* 14.806: wave 6b dyld_sim altInstallName opt-out */

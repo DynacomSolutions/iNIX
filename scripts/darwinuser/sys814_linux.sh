@@ -12,6 +12,8 @@
 #   vm-read     mach_vm_read gives a copy out of line (mo-4zvmmv); dxrun answered MIG_BAD_ID, and the simulated devices then dropped the touches of a UI test
 #   vm-remap    vm_remap without copy shows the same pages at both addresses (mo-4zvmmv); dxrun made a copy, so SwiftUI lost values when its table of nodes grew,
 #               and visionOS's home app aborted at random
+#   rpc-limit   a request's time limit for its answer is exact, and at least DXRUN_RPC_MIN_MS long with that setting (mo-4zvmmv): backboardd allows 32 ms for each
+#               question to a UI test's touchscreen; a later answer lost the tap. Run twice: without the setting, and with it
 #   ulock-shared os_sync_wait_on_address with its shared flag wakes a waiter in another process (mo-4zvmmv); dxrun looked in its own process only
 #   coop-pool   the cooperative pool (Swift concurrency) has no more threads than CPUs, and one for a QoS that has none (mo-4zvmmv); dxrun started one for each
 #               job, so watchOS's clock face ran 186 at once and opened no app for minutes
@@ -76,6 +78,9 @@ for m in "$@"; do
   sh "$RUN" 60 "$OUT/sys814" "$m" > "$OUT/$m.txt" 2>&1; echo "== rc $?" >> "$OUT/$m.txt"
   if [ "$m" = posix-sem ] && grep -q '^sys814: posix-sem ok$' "$OUT/$m.txt"; then
     env -u TMPDIR -u DXRUN_TMP sh "$RUN" 60 "$OUT/sys814" "$m" > "$OUT/$m.txt" 2>&1; echo "== rc $? (no run folder)" >> "$OUT/$m.txt"
+  fi
+  if [ "$m" = rpc-limit ] && grep -q '^sys814: rpc-limit ok$' "$OUT/$m.txt"; then
+    DXRUN_RPC_MIN_MS=3000 sh "$RUN" 60 "$OUT/sys814" "$m" long > "$OUT/$m.txt" 2>&1; echo "== rc $? (with the setting)" >> "$OUT/$m.txt"
   fi
   grep -E '^sys814:' "$OUT/$m.txt"
   grep -q "^sys814: $m ok\$" "$OUT/$m.txt" || { echo "sys814: $m FAILED (rc/log in $OUT/$m.txt)"; tail -n 5 "$OUT/$m.txt"; rc=1; }

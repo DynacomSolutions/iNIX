@@ -12,7 +12,7 @@
  "simTarget": "arm64-apple-watchos10.0-simulator",
  "jobSets": {
   "carousel": {
-   "_comment": "mo-4zvmmv: the watchOS counterpart of jobSets.springboard (sim-launch --springboard with this catalogue): the LaunchServices daemons plus backboardd and Carousel, the watch's system shell, which serves FrontBoard's system app services. The runtime has no containermanagerd.system job (containermanagerd serves that name too) and no gamecontrollerd. nanoregistryd, systemstatusd and sleepd: Carousel blocks, recurses or retries without end when they are missing; nanotimekitd, relevanced and gizmoappd: the watch face loads, and until it has, Carousel keeps the start-up logo on the screen. Carousel's main thread waits for the face when it opens an app, so the face keeps its normal priority and its log lines, which cost it most of its start-up time, are off.",
+   "_comment": "mo-4zvmmv: the watchOS counterpart of jobSets.springboard (sim-launch --springboard with this catalogue): the LaunchServices daemons plus backboardd and Carousel, the watch's system shell, which serves FrontBoard's system app services. The runtime has no containermanagerd.system job (containermanagerd serves that name too) and no gamecontrollerd. nanoregistryd, systemstatusd and sleepd: Carousel blocks, recurses or retries without end when they are missing; nanotimekitd, relevanced and gizmoappd: the watch face loads, and until it has, Carousel keeps the start-up logo on the screen. Carousel's main thread waits for the face when it opens an app, so the face keeps its normal priority and its log lines, which cost it most of its start-up time, are off. jobEnv: backboardd allows a UI test's touchscreen 32 ms for the answer to each question, and drops the touches of one that answers later. An emulated process is often later, so the loader makes that limit 2 seconds.",
    "launchDaemons": [
     "com.apple.containermanagerd",
     "com.apple.mobile.installd",
@@ -33,6 +33,11 @@
    "xpcServices": [
     "/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc"
    ],
+   "jobEnv": {
+    "com.apple.backboardd": {
+     "DXRUN_RPC_MIN_MS": "2000"
+    }
+   },
    "lshostEnv": {
     "LSHOST_SINK": "com.apple.diagnosticd",
     "LSHOST_NOROUTINE": "com.apple.PowerManagement.control",

@@ -1202,6 +1202,11 @@ static u32 trailer_size(u64 opt)
     return el < 8 ? sz[el] : 68;
 }
 
+/* mo-4zvmmv: the receive limit in ms of a message call. A limit that suits a program at full speed is too short for one that an emulator runs beside a hundred others:
+ * backboardd gives a virtual touchscreen 32 ms for each question about it, and one late answer makes it a device of no kind, whose touches are dropped. With
+ * DXRUN_RPC_MIN_MS=N a call that sends a request and receives its answer waits N ms or longer. A limit of 0 (look, do not wait) and a receive alone (a timer) stay. */
+static u32 rpc_limit(u64 opt, u32 ms) { return (opt & 3) == 3 && ms && ms < dx.rpc_min_ms ? dx.rpc_min_ms : ms; }
+
 /* receive into buf (capacity cap); aux, if given, receives an empty aux header */
 static int msg_recv(u32 name, u8 *buf, u32 cap, u64 opt, u32 timeout, u8 *aux, u32 auxcap)
 {
@@ -2989,7 +2994,7 @@ long dx_mach(int n, u64 *x, struct dx_regs *r)
         if (opt & 1) kr = msg_send(msg, (u8 *)msg, (u32)x[2], opt, (u32)x[5]);
         if (kr == KERN_SUCCESS && (opt & 2)) {
             u8 *rb = n == 32 && x[7] ? (u8 *)x[7] : (u8 *)msg;
-            kr = msg_recv((u32)x[4], rb, (u32)x[3], opt, (u32)x[5], NULL, 0);
+            kr = msg_recv((u32)x[4], rb, (u32)x[3], opt, rpc_limit(opt, (u32)x[5]), NULL, 0);
         }
         return kr;
     }
@@ -3006,7 +3011,7 @@ long dx_mach(int n, u64 *x, struct dx_regs *r)
         }
         int kr = KERN_SUCCESS;
         if (opt & 1) kr = msg_send(hdr, sbuf, ssize, opt, (u32)x[7]);
-        if (kr == KERN_SUCCESS && (opt & 2)) kr = msg_recv((u32)(x[5] >> 32), rbuf, rsize, opt, (u32)x[7], aux, auxcap);
+        if (kr == KERN_SUCCESS && (opt & 2)) kr = msg_recv((u32)(x[5] >> 32), rbuf, rsize, opt, rpc_limit(opt, (u32)x[7]), aux, auxcap);
         return kr;
     }
     case 33: return sema_signal((u32)x[0], 0);

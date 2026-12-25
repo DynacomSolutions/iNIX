@@ -32,6 +32,7 @@ Each platform is a catalogue: `coresim_catalogue_watchos.json` and `coresim_cata
 
 - The watch opens the UI test runner through Carousel (`runnerLaunch: shell`). WatchKit stops an app that the shell did not open.
 - `testmanagerd` needs the folder `data/var/db/com.apple.dt.automationmode`. Without it the app refuses the automation session, and XCTest reports "Lost connection to the application".
+- `backboardd` runs with `DXRUN_RPC_MIN_MS=2000` (the job set's `jobEnv`). A request with a shorter limit for its answer then waits up to 2 seconds. All other limits stay exact.
 - Touches need `SimulatorHID.framework` of the same platform. `simrt-inputs.sh` packs it from CoreSimulator's platform folder.
 - The clock face does not stream its log (`LSHOST_NOLOG_JOBS`). Each streamed line looks up the caller's image, and the face loads over 800 images.
 
@@ -46,6 +47,7 @@ Each has a fixture that fails on the old build and passes on the new one.
 | A full free-range cache made `vm_allocate` fail | dyld stopped `backboardd` at random | `sys814.c vm-anywhere` |
 | `mach_vm_read` had no answer | The virtual touchscreen had no usage page, so every touch was dropped | `sys814.c vm-read` |
 | A `vm_remap` without copy inside one process made a copy | SwiftUI's AttributeGraph grows its table this way and lost a value it had just set. visionOS's home app aborted at random, and with it the tap or the next launch of a UI test | `sys814.c vm-remap` |
+| `backboardd` allows a virtual touchscreen 32 ms for the answer to each question, which an emulated process under load does not always keep | One late answer made it a device of no kind, and `backboardd` ignored the tap of a UI test. The setting `DXRUN_RPC_MIN_MS` makes the limit longer | `sys814.c rpc-limit` |
 | Shared `__ulock` waits stayed in one process | A Metal event could not wake another process | `sys814.c ulock-shared` |
 | Every requested workqueue thread started at once | The clock face had over 180 threads on one lock, and app launches took over 60 s | `sys814.c coop-pool` |
 | The user-mode counter ran at 62.5 MHz | Swift assumes Apple's 24 MHz, so `Task.sleep` returned at once and the daemons spun | `sys814.c timebase` |

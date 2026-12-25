@@ -256,6 +256,8 @@ def ws_test():
             assert frame_writer(js) == ("com.apple.wakeboardd" if jobset == "surfboard" else "com.apple.backboardd"), (name, frame_writer(js))
             assert frame_writer(js) in js["launchDaemons"], (name, frame_writer(js))
             assert set(js.get("jobEnv", {})) <= set(js["launchDaemons"]), (name, js.get("jobEnv"))
+            # a UI test's touchscreen may answer backboardd later than the 32 ms that Apple allows
+            if jobset in ("carousel", "surfboard"): assert "DXRUN_RPC_MIN_MS=2000" in jobset_env(js, "com.apple.backboardd", []), (name, js.get("jobEnv"))
         some = {"jobEnv": {"a.b": {"ONE": "1", "TWO": "2"}}}
         assert jobset_env(some, "a.b", []) == ["ONE=1", "TWO=2"] and jobset_env(some, "a.b", ["ONE=x"]) == ["TWO=2"], jobset_env(some, "a.b", ["ONE=x"])
         assert jobset_env(some, "a.c", []) == [] and jobset_env({}, "a.b", []) == []
