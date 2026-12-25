@@ -90,6 +90,7 @@ SIM_EXTRA_ENV="$inserts INIX_SOFTMTL_GPU=$work/gpu" sh scripts/darwinuser/simrun
 cat "$evidence/passes.log"
 grep -Fxq 'PASS stencil8 and depth32Float textures in one render pass, and face culling' "$evidence/passes.log"
 grep -Fxq 'PASS memory of the runs that wait in one queue' "$evidence/passes.log"
+grep -Fxq 'PASS argument buffer from descriptors' "$evidence/passes.log"
 
 # XPC file descriptors need task tokens in dxrun. sim-launch also enables them.
 export DXRUN_BROKER="$work/broker.sock"

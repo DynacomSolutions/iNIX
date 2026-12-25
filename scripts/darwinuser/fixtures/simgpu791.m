@@ -542,9 +542,46 @@ static void check_memory(const char *path) {
     puts("PASS memory of the runs that wait in one queue");
 }
 
+static MTLArgumentDescriptor *argument(MTLDataType type, NSUInteger index, NSUInteger length, NSUInteger alignment) {
+    MTLArgumentDescriptor *a = [MTLArgumentDescriptor argumentDescriptor];
+    a.dataType = type;
+    a.index = index;
+    a.arrayLength = length;
+    a.constantBlockAlignment = alignment;
+    return a;
+}
+
+/* mo-4zvmmv: an argument buffer that descriptors describe has the layout of the Metal struct
+ *   { float a; float3 b; texture2d<float> c; device float *d[3]; uchar e; float3x3 f; half2 g; alignas(64) int h; } */
+static void check_arguments(void) {
+    enum { START = 256, LENGTH = 256 };
+    id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+    id<MTLArgumentEncoder> e = [device newArgumentEncoderWithArguments:@[
+        argument(MTLDataTypeHalf2, 8, 0, 0), argument(MTLDataTypeFloat, 0, 0, 0), argument(MTLDataTypeFloat3, 1, 0, 0), argument(MTLDataTypeTexture, 2, 0, 0),
+        argument(MTLDataTypePointer, 3, 3, 0), argument(MTLDataTypeUChar, 6, 0, 0), argument(MTLDataTypeFloat3x3, 7, 0, 0), argument(MTLDataTypeInt, 9, 0, 64)]];
+    CHECK(e && e.encodedLength == LENGTH && e.alignment >= 64);
+    id<MTLBuffer> table = [device newBufferWithLength:START + LENGTH options:MTLResourceStorageModeShared];
+    id<MTLBuffer> data = [device newBufferWithLength:64 options:MTLResourceStorageModeShared];
+    id<MTLTexture> texture = [device newTextureWithDescriptor:[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:4 height:4 mipmapped:NO]];
+    CHECK(table && data && texture);
+    [e setArgumentBuffer:table offset:START];
+    char *start = (char *)table.contents + START;
+    static const struct { NSUInteger index, offset; } members[] = {{0, 0}, {1, 16}, {2, 32}, {3, 40}, {4, 48}, {5, 56}, {6, 64}, {7, 80}, {8, 128}, {9, 192}};
+    for (size_t i = 0; i < sizeof members / sizeof *members; i++) CHECK((char *)[e constantDataAtIndex:members[i].index] == start + members[i].offset);
+    CHECK(![e constantDataAtIndex:10]);
+    [e setTexture:texture atIndex:2];
+    [e setBuffer:data offset:16 atIndex:4];
+    uint64_t handle, address[3];
+    memcpy(&handle, start + 32, sizeof handle);
+    memcpy(address, start + 40, sizeof address);
+    CHECK(handle == texture.gpuResourceID._impl && address[1] == data.gpuAddress + 16 && !address[0] && !address[2]);
+    CHECK(![device newArgumentEncoderWithArguments:@[argument(MTLDataTypeStruct, 0, 0, 0)]]);
+    puts("PASS argument buffer from descriptors");
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc == 3 && !strcmp(argv[1], "--passes")) { check_passes(argv[2]); check_memory(argv[2]); }
+        if (argc == 3 && !strcmp(argv[1], "--passes")) { check_passes(argv[2]); check_memory(argv[2]); check_arguments(); }
         else if (argc > 1) child();
         else parent(argv[0]);
     }

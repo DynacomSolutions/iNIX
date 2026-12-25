@@ -968,18 +968,59 @@ static void fc_wrap_class(Class k)
 }
 
 /* 10.INIX-710: an argument encoder from the layout mtlhost read in the function's AIR (4.INIX-598: a buffer member is a device address, a
- * texture or sampler member a bindless index, each 8 bytes). */
-@interface INXArgEnc : INXObj <MTLArgumentEncoder> { @public struct mw_argbuf_v2 _ab; id<MTLBuffer> _buf; NSUInteger _off; }
+ * texture or sampler member a bindless index, each 8 bytes). mo-4zvmmv: or from argument descriptors, then with a range for each of them. */
+struct arg_range { NSUInteger first, count, offset, stride; };
+@interface INXArgEnc : INXObj <MTLArgumentEncoder> { @public struct mw_argbuf_v2 _ab; NSData *_ranges; NSUInteger _align; id<MTLBuffer> _buf; NSUInteger _off; }
+- (instancetype)initWithArguments:(NSArray<MTLArgumentDescriptor *> *)arguments;
 @end
+
+/* The size and alignment of a member of type T in a Metal struct (Metal Shading Language, 2.1 to 2.3): a vector of three takes the room of four, a matrix is its columns, and
+ * everything that is no number is an 8-byte handle or address. A struct or an array has no layout of its own here: NO. */
+static BOOL member_layout(MTLDataType t, NSUInteger *size, NSUInteger *align)
+{
+    static const struct { MTLDataType scalar; uint8_t bytes; } vectors[] = {   /* T, T2, T3 and T4 have consecutive numbers */
+        { MTLDataTypeFloat, 4 }, { MTLDataTypeHalf, 2 }, { MTLDataTypeBFloat, 2 }, { MTLDataTypeInt, 4 }, { MTLDataTypeUInt, 4 }, { MTLDataTypeShort, 2 }, { MTLDataTypeUShort, 2 },
+        { MTLDataTypeChar, 1 }, { MTLDataTypeUChar, 1 }, { MTLDataTypeBool, 1 }, { MTLDataTypeLong, 8 }, { MTLDataTypeULong, 8 } };
+    static const struct { MTLDataType first; uint8_t bytes; } matrices[] = { { MTLDataTypeFloat2x2, 4 }, { MTLDataTypeHalf2x2, 2 } };   /* 2x2, 2x3, 2x4, 3x2 ... 4x4, columns first */
+    if (t == MTLDataTypeNone || t == MTLDataTypeStruct || t == MTLDataTypeArray) return NO;
+    for (size_t i = 0; i < sizeof vectors / sizeof *vectors; i++) if (t >= vectors[i].scalar && t < vectors[i].scalar + 4) {
+        NSUInteger n = t - vectors[i].scalar + 1; *size = *align = (n == 3 ? 4 : n) * vectors[i].bytes; return YES;
+    }
+    for (size_t i = 0; i < sizeof matrices / sizeof *matrices; i++) if (t >= matrices[i].first && t < matrices[i].first + 9) {
+        NSUInteger k = t - matrices[i].first, columns = k / 3 + 2, rows = k % 3 + 2; *align = (rows == 3 ? 4 : rows) * matrices[i].bytes; *size = columns * *align; return YES;
+    }
+    *size = *align = 8; return YES;
+}
+
 @implementation INXArgEnc
 + (Protocol *)proto { return @protocol(MTLArgumentEncoder); }
+/* mo-4zvmmv: the struct that has the described members in the order of their indices; an array takes one index for each element */
+- (instancetype)initWithArguments:(NSArray<MTLArgumentDescriptor *> *)arguments
+{
+    if (!(self = [super init])) return nil;
+    NSMutableData *ranges = [NSMutableData data]; NSUInteger end = 0, widest = 1, next = 0;
+    for (MTLArgumentDescriptor *a in [arguments sortedArrayUsingComparator:^NSComparisonResult(MTLArgumentDescriptor *x, MTLArgumentDescriptor *y) { return x.index < y.index ? NSOrderedAscending : x.index > y.index; }]) {
+        NSUInteger size, align, count = a.arrayLength ?: 1;
+        if (!member_layout(a.dataType, &size, &align) || a.index < next) {
+            fprintf(stderr, "softmtl: no argument encoder: argument %lu of type %lu\n", (unsigned long)a.index, (unsigned long)a.dataType); return nil;
+        }
+        if (a.constantBlockAlignment > align) align = a.constantBlockAlignment;
+        struct arg_range r = { a.index, count, (end + align - 1) / align * align, size };
+        [ranges appendBytes:&r length:sizeof r]; end = r.offset + count * size; next = a.index + count;
+        if (align > widest) widest = align;
+    }
+    _ranges = ranges; _align = widest; _ab.length = (int32_t)((end + widest - 1) / widest * widest);
+    return self;
+}
 - (NSUInteger)encodedLength { return (NSUInteger)_ab.length; }
-- (NSUInteger)alignment { return 16; }
+- (NSUInteger)alignment { return MAX(_align, 16); }
 - (void)setArgumentBuffer:(id<MTLBuffer>)b offset:(NSUInteger)o { _buf = b; _off = o; }
 - (void)setArgumentBuffer:(id<MTLBuffer>)b startOffset:(NSUInteger)o arrayElement:(NSUInteger)e { _buf = b; _off = o + e * (NSUInteger)_ab.length; }
 - (void *)slot:(NSUInteger)i
 {
     for (int k = 0; k < _ab.nid; k++) if ((NSUInteger)_ab.ids[k] == i && _buf) return (char *)_buf.contents + _off + _ab.offs[k];
+    const struct arg_range *r = _ranges.bytes, *end = r ? r + _ranges.length / sizeof *r : r;
+    for (; r < end; r++) if (i >= r->first && i - r->first < r->count && _buf) return (char *)_buf.contents + _off + r->offset + (i - r->first) * r->stride;
     return NULL;
 }
 - (void)put:(NSUInteger)i value:(uint64_t)v { uint64_t *p = [self slot:i]; if (p) memcpy(p, &v, 8); else TRACE("gpu: argument encoder has no member %lu", (unsigned long)i); }
@@ -3080,6 +3121,8 @@ static void gpu_rpipe(INXState *s, MTLRenderPipelineDescriptor *d)
 }
 - (id<MTLHeap>)newHeapWithDescriptor:(MTLHeapDescriptor *)d { INXHeap *h = [INXHeap new]; h->_device = self; h->_d = [d copy]; return h; }
 - (id<MTLFence>)newFence { INXEvent *e = [INXEvent new]; e->_device = self; return e; }
+/* mo-4zvmmv: RealityKit describes the argument buffer of its draws this way */
+- (id<MTLArgumentEncoder>)newArgumentEncoderWithArguments:(NSArray<MTLArgumentDescriptor *> *)a { INXArgEnc *e = [[INXArgEnc alloc] initWithArguments:a]; if (e) e->_device = self; return e; }
 
 - (id<MTLLibrary>)libraryFromData:(NSData *)data error:(NSError **)err what:(NSString *)what
 {
