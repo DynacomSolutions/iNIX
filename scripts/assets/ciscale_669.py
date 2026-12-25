@@ -365,11 +365,15 @@ def write(o):
 
 
 def source_slot(present, pt, sc):
-    """The slot actool scales from for a missing (or wrong-size) slot: the next larger point
-    size at the same scale that is present, else 512@2x. present: set of (pt, sc)."""
-    for p in (16, 32, 128, 256, 512):
-        if p > pt and (p, sc) in present: return p, sc
-    return (512, 2) if (512, 2) in present else None
+    """The slot actool scales from for a missing (or wrong-size) slot, or None. present: set of (pt, sc). The next larger point size at the same scale; without one, a 2x slot takes what the 1x slot of its size has or
+    takes, if there is any 1x icon. After that the largest smaller size at the same scale; a 1x slot without any 1x icon takes the 2x icon of its size or the next larger one (mo-u65lcr: 17 sets in selftest_scaler_718.py)."""
+    at = lambda s: sorted(p for p, q in present if q == s)
+    for p in at(sc):
+        if p > pt: return p, sc
+    if sc == 2 and at(1): return (pt, 1) if (pt, 1) in present else source_slot(present, pt, 1)
+    small = [p for p in at(sc) if p < pt]
+    if small: return small[-1], sc
+    return (next((p for p in at(2) if p >= pt), at(2)[-1]), 2) if sc == 1 and at(2) else None
 
 
 if __name__ == "__main__":

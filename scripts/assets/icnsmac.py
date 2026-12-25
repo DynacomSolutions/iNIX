@@ -293,8 +293,8 @@ def _source(folder, fn):
 def plan(folder):
     """4.INIX-669: ({(points, scale): (file, file to scale from or None)} for the four icns slots, [(points, scale, file, width, height)] of the wrong-size images) of a mac
     app icon set with sizes missing or wrong, or IcnsError for what was not compared with actool (Xcode 26.0 and 27.0, c569 m_no16 and m_wrong).
-    A missing or wrong-size slot takes the next larger point size at its scale that is present (ciscale_669.source_slot); actool scales it with Core Image's Lanczos
-    (ciscale_669), reproduced byte for byte for 2x stages (chained, 10.INIX-672) from a source of at most SCALE_MAX pixels only, so every other case is refused."""
+    A missing or wrong-size slot takes the icon of another slot (ciscale_669.source_slot); actool scales it with Core Image's Lanczos (ciscale_669), reproduced byte for byte for 2x stages (chained, 10.INIX-672) from a
+    source of at most SCALE_MAX pixels only, so every other case is refused. actool also enlarges a small icon when the set has no larger one for the slot: that was not compared with a Mac, so it is refused too."""
     import ciscale_669
     imgs = icnscat.icon_entries(folder)
     present, wrong, files = set(), [], {}
@@ -317,7 +317,8 @@ def plan(folder):
         if not src: raise IcnsError(folder, f"no mac icon to scale into {kind} ({pts} pt at {sc}x)")
         fn, (w, h, depth, linear, ctype, trns) = files[src]
         form = SCALE_FORMS.get((ctype, trns, depth, linear))
-        if not form or w != h or w <= px or w % px or (w // px) & (w // px - 1) or w > form[1]:
+        if w == h < px: raise IcnsError(folder, f"unsupported mac app icon: actool enlarges '{fn}' ({w}x{h}) for {kind} ({pts} pt at {sc}x), which was not compared with a Mac: add an icon of {px}x{px} pixels (mo-u65lcr)")
+        if not form or w != h or w % px or (w // px) & (w // px - 1) or w > form[1]:
             raise IcnsError(folder, f"unsupported mac app icon: {kind} ({pts} pt at {sc}x) would be scaled from '{fn}' ({w}x{h}, {depth}-bit, colour type {ctype}"
                                     f"{', tRNS' if trns else ''}{', gAMA 1.0' if linear else ''}); actool's Core Image scaling is reproduced only by 2x steps from a square "
                                     f"source of a verified form ({f'at most {form[1]} pixels for this one' if form else 'no verified actool scaling rule for this form'}; "
@@ -344,12 +345,15 @@ def _scaled(folder, fn, px):
     try: src, d0 = _source(folder, fn)
     except (OSError, ValueError, zlib.error, icnscat.W.CarError) as ex: raise IcnsError(folder, f"image '{fn}': {ex}")
     h, w = src.shape[:2]
-    if w != h or w <= px or w % px or (w // px) & (w // px - 1): raise IcnsError(folder, f"image '{fn}' is {w}x{h} pixels, only 2x steps to {px}x{px} are modelled (INIX-669, INIX-672)")
+    if w != h or w < px or w % px or (w // px) & (w // px - 1): raise IcnsError(folder, f"image '{fn}' is {w}x{h} pixels, only 2x steps to {px}x{px} are modelled (INIX-669, INIX-672)")
     o, bounds = ciscale_669.scale_bounded(src, px, d0)
     if not ciscale_669.certain(*bounds).all():
         raise IcnsError(folder, f"cannot reproduce Core Image's rounding for '{fn}' scaled to {px}x{px} with certainty (INIX-669)")
-    out = ciscale_669.write(o)
-    return [r.tobytes() for r in out]  # already through the 8-bit premultiply and unpremultiply
+    out = [r.tobytes() for r in ciscale_669.write(o)]  # already through the 8-bit premultiply and unpremultiply
+    if w == px:  # nothing to scale: the pixels must be the same with and without Core Image, because it is not known whether actool calls it (they are for every opaque pixel)
+        with open(os.path.join(folder, fn), "rb") as file: plain = [through_premultiply(r) for r in decode_mac_png(file.read())[2]]
+        if any(bytes(a) != bytes(b) for a, b in zip(out, plain)): raise IcnsError(folder, f"cannot tell how actool rounds the translucent pixels of '{fn}' in an entry of the same size (mo-u65lcr)")
+    return out
 
 
 def compile_catalogues(docs, app_icon):
