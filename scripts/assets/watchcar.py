@@ -432,27 +432,47 @@ def raw_dm2(rows, w, h, opaque):
     body = b"dmp2" + bytes((3, 1, 10, 4)) + b"".join(parts)
     return b"MLEC" + struct.pack("<III", 2 if opaque else 0, 11, 16 + len(body)) + struct.pack("<IIII", 1, 4, len(body), 0) + body
 
+def plain_dm2(raw, w, h, opaque, ch=4):
+    """deepmap2 `1 1 10 ch` (mo-u65lcr): the pixels as they are, without a stream."""
+    return _dm2_mlec(b"dmp2" + bytes((1, 1, 10, ch)) + struct.pack("<HH", w, h) + raw, opaque, ch)
+
+def fits_dm2(m, room):
+    """Whether actool can write the deepmap2 payload m into the room (in bytes) that the plain form takes. It gives up a form whose LZVN stream does not fit with the reserve of the public LZFSE source (lzvn_encode_base.c:
+    8 bytes for the end of the stream, 10 more for a run of literals and 8 for a match), even if the finished form is smaller. Read from 235 images of 1 to 16 pixels (mo-u65lcr); no other room gives all of them."""
+    body = m[32:]; at = 20 + 4 * struct.unpack("<H", body[12:14])[0] if body[4] == 4 else 16; size, = struct.unpack("<I", body[at - 4:at]); z = body[at:]
+    if len(body) > room or size != len(z) or z[:3] == b"bvx": return len(body) <= room  # LZFSE, or more than one band: only its size counts
+    p, end = 0, room - at - 8
+    if len(z) <= end: return True  # the reserve of every step lies inside the stream
+    while (op := z[p]) != 6:
+        if op >> 4 == 14: n = op & 15 or z[p + 1] + 16; need, step = n + 10, n + (1 if op & 15 else 2)
+        elif op >> 4 == 15: need = step = 1 if op & 15 else 2
+        else: need, step = 8, 3 + (op >> 3 & 3) if op >> 5 == 5 else {7: 3, 6: 1}.get(op & 7, 2) + (op >> 6)
+        if p + need >= end: return False
+        p += step
+    return True
+
 def smallest_dm2(pix, rows, w, h, stride, opaque):
-    """7.INIX-440/445: actool builds up to four deepmap2 forms of an image and keeps the smallest: the two palette forms `4 1 10 4` up to 256 colours, raw BGRA pixels `3 1 10 4`, lossy colour form `2 1 10 4` (colourdm2.py). It is
-    the one that is stored in 583 of 583 distinct bitmaps (mo-u65lcr). A tie goes to the later form in that order (lz-u10x9, lz-step; no tie of the split palette form was seen). The colour form takes 5 s per megapixel in Python; an image without any change has 4790 to 5150 bytes per megapixel in it, so it is only built when the others are larger than that."""
-    cands = [c for c in (deepmap2_split(rows, w, h, opaque), deepmap2(rows, w, h, opaque), raw_dm2(rows, w, h, opaque)) if c]
+    """7.INIX-440/445: actool builds up to five deepmap2 forms of an image and keeps the smallest that it can write (fits_dm2): the plain pixels `1 1 10 4`, the two palette forms `4 1 10 4` up to 256 colours, the raw BGRA
+    pixels `3 1 10 4` and the lossy colour form `2 1 10 4` (colourdm2.py). A tie goes to the later form in that order (lz-u10x9, lz-step; no tie of the split palette form was seen). The colour form takes 5 s per megapixel in
+    Python; an image without any change has 4790 to 5150 bytes per megapixel in it, so it is only built when the others are larger than that."""
+    cands = [c for c in (plain_dm2(b"".join(rows), w, h, opaque), deepmap2_split(rows, w, h, opaque), deepmap2(rows, w, h, opaque), raw_dm2(rows, w, h, opaque)) if c]; room = 12 + 4 * w * h
     if w * h <= 200000 or min(map(len, cands)) > w * h * DM2_COLOUR_LEAST:
         c = colourdm2.mlec_colour(pix, h, w, stride, opaque)
         if c: cands.append(c)
-    return min(reversed(cands), key=len)
+    return min((c for c in reversed(cands) if c is cands[0] or fits_dm2(c, room)), key=len)
 
 def mlec(pix, h, w=0, stride=0, opaque=None, palette=False, ways=None, chunk_px=None):
     """The pixel data of a bitmap rendition. With palette set (actool does that for image set and vector content, flags other than 0; app icons stay LZFSE) and the width and row stride
-    it is deepmap2 when the image has at most 256 colours. Below 257 bytes of pixels it stays raw.
+    it is one of the deepmap2 forms, whatever its size (mo-u65lcr: images from 1 x 1 pixel). Other content of less than 257 bytes of pixels stays raw.
     The MLEC version word: bit 1 (value 2) marks opaque pixels, bit 0 (value 1) the chunked LZFSE form; actool's cars hold 2 and 3 for opaque icons and 0 and 2 for deepmap2, and CoreUI
     (macOS runner, 4.INIX-234) drops the alpha channel of a bitmap whose word has bit 1 set, so a translucent bitmap gets 0 or 1. opaque: None works it out from the rows; without a width every pixel counts as opaque."""
     if opaque is None: opaque = not w or all(pix[y * stride + 3:y * stride + 4 * w:4].count(255) == w for y in range(h))
-    if len(pix) <= 256: return b"MLEC" + struct.pack("<III", 0, 0, len(pix)) + pix
     if palette and w:
         rows = [pix[y * stride:y * stride + 4 * w] for y in range(h)]
         # an image of more than CHUNK_PIXELS pixels: every chunk has the form that is the smallest for it (mo-u65lcr: 18 of 18 chunked images; a sheet of 1526 x 1536 pixels has chunks of two forms)
         if runs := chunk_runs(w, h): return mlec_chunks([(n, smallest_dm2(pix[y * stride:(y + n) * stride], rows[y:y + n], w, n, stride, opaque)) for y, n in runs], opaque)
         return smallest_dm2(pix, rows, w, h, stride, opaque)
+    if len(pix) <= 256: return b"MLEC" + struct.pack("<III", 0, 0, len(pix)) + pix
     # a bitmap is cut from 4096 pixels on, whatever its format is (mo-u65lcr: 327 sizes of icons and icon sheets in all captures); without a width, and in the old watchOS writer, the limit is in bytes
     if (w * h < 4096 if chunk_px or w and SMALL_CHUNK else len(pix) < (16384 if SMALL_CHUNK else 16385)): z = lzfse_pack(pix); return b"MLEC" + struct.pack("<III", 2 * opaque, 4, len(z)) + z
     ways = ways or (2 if SMALL_CHUNK and len(pix) < 20000 else CHUNK_WAYS)  # shortcut (5.INIX-560, iOS and macOS only): a 64 px sheet (16384 bytes) is cut in halves in the Xcode 27 oracle, a 102 x 68 sheet (27744 bytes) in thirds; the limit between is a guess
@@ -610,8 +630,9 @@ def ga8_image(raw, w, h, opaque):
     """The GA8 pixel data of an image set bitmap or stack layer (7.INIX-473): actool builds the raw and the grey deepmap2 form and keeps the smaller, a tie going to the grey one (7 of 7 ties, mo-u65lcr); an image of over CHUNK_PIXELS pixels is cut
     into chunks (mlec_chunks), the Top Shelf image of 1920 x 720 pixels into 2."""
     mk = lambda body: _dm2_mlec(body, opaque, 2)
-    if not (runs := chunk_runs(w, h)): return min((mk(b) for _, b in sorted(_ga8_body(raw, w, h).items())), key=len)  # a tie goes to form 2
-    return mlec_chunks([(n, min((mk(b) for _, b in sorted(_ga8_body(raw[y * w * 2:(y + n) * w * 2], w, n).items())), key=len)) for y, n in runs], opaque)
+    def least(raw, h): return min([m for _, b in sorted(_ga8_body(raw, w, h).items()) if fits_dm2(m := mk(b), 12 + 2 * w * h)] + [plain_dm2(raw, w, h, opaque, 2)], key=len)  # a tie goes to form 2
+    if not (runs := chunk_runs(w, h)): return least(raw, h)
+    return mlec_chunks([(n, least(raw[y * w * 2:(y + n) * w * 2], n)) for y, n in runs], opaque)
 
 def _ga8_unbody(body, w, h):
     """The GA8 bytes of a `dmp2` body of the grey forms (3 1 10 2 raw, 2 1 10 2 in bands) for h rows."""

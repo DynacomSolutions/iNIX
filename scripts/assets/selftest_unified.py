@@ -134,6 +134,15 @@ def deep():
         f[f"{n}-wide.imageset/Contents.json"] = js(imageset([image("one.png", "2x", display_gamut="sRGB"), image("two.png", "2x", display_gamut="display-P3")])); f[f"{n}-wide.imageset/one.png"] = png(21 + i, 13, pixel, depth=depth); f[f"{n}-wide.imageset/two.png"] = png(21 + i, 12, pixel, depth=depth)
     return f
 
+def tiny():
+    """Pictures of 1 to 1320 pixels, flat and with noise, grey and in colour, opaque and not. Each has a variant of its own, so that none of them goes to a sheet."""
+    f = {}; sizes = ((1, 1), (2, 1), (1, 3), (3, 3), (5, 4), (7, 7), (12, 12), (40, 33)); keys = [(m, g) for g in (None, "metal1v2", "metal2v2", "metal3v1", "metal3v2") for m in (None, "1GB", "2GB", "3GB", "4GB", "6GB", "8GB")]
+    for i, (memory, gpu) in enumerate(keys[:32]):
+        (w, h), alpha, noise = sizes[i % 8], i // 8 % 2, i // 16; key = {k: v for k, v in (("memory", memory), ("graphics_feature_set", gpu)) if v}
+        for name, n in ((f"Grey {i}", 1 + alpha), (f"Colour {i}", 3 + alpha)):
+            f[f"{name}.imageset/Contents.json"] = js(imageset([image("a.png", "2x", **key)])); f[f"{name}.imageset/a.png"] = png(w, h, lambda x, y: tuple(zlib.crc32(bytes((i, x * noise, y * noise, c))) % 256 for c in range(n)))
+    return f
+
 def names():
     """Names that are not ASCII, composed and decomposed; and one set with an extension in capitals, a file that is missing and a file without an entry."""
     f = {}
@@ -185,7 +194,7 @@ def stack(size=32, names=("Front", "Middle", "Back"), idiom="vision", scale="2x"
 
 ALL = tuple(PLATFORMS)
 CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)),
-              "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",))}
+              "tiny": (tiny, ALL), "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",))}
 
 def write(folder, files):
     for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
@@ -268,6 +277,12 @@ EXPECTED = {
     "photos-watch": ("863eaa10d352d89f", "b2b61c266f3cd838", (0,)),
     "photos-vision": ("3f2b75acc590f72a", "b2b61c266f3cd838", (1, 0)),
     "photos-catalyst": ("e5c94374aa86a4fe", "b2b61c266f3cd838", (0, 1)),
+    "tiny-ios": ("cfb94040c8f1a462", "b2b61c266f3cd838", (0,)),
+    "tiny-mac": ("061182511d4b2e62", "b2b61c266f3cd838", None),
+    "tiny-tv": ("b18ae19b54bebb64", "b2b61c266f3cd838", (0,)),
+    "tiny-watch": ("6e0ef9f476b1ff13", "b2b61c266f3cd838", (0,)),
+    "tiny-vision": ("270cfc85c6a6dbc7", "b2b61c266f3cd838", (0,)),
+    "tiny-catalyst": ("87a225ca8b6b0fcf", "b2b61c266f3cd838", (0,)),
     "phoneicon-ios": ("1807244f9af65ed0", "e403abcaa7f2b387", (0, 10, 1)),
     "sizedicon-ios": ("a472c1fd4d411e8d", "54d1773ba4367687", (0,)),
     "watchicon-watch": ("9ca9db4123271be5", "50ba3b0f4cab3a78", (0,)),
