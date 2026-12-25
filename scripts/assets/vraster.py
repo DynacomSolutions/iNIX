@@ -6,7 +6,7 @@ Every rule was fitted to the alpha channels of bitmaps that Apple's actool 25098
   * a pixel row is split at every vertex and at every crossing of two edges; in such a part the edges are sorted, and only those where the path's inside begins or ends count;
   * coverage is the area in 1/256, cut, at most 255; a path that is one axis-aligned rectangle, its sides moved outwards to 1/256 px (1/8192 px of tolerance), multiplies its two overlaps instead;
   * curves are cubic Beziers cut by adaptive forward differencing in power-of-two steps, limit 0.4 px on the difference terms.
-coverage() reports whether only rectangles were drawn: those are exact, a slanted or curved edge can differ from actool by one level in single pixels (docs/research/inix-u65lcr-actool-full-parity.md has the counts)."""
+coverage() reports whether only rectangles were drawn: those are exact, a slanted or curved edge can differ from actool by one level in single pixels (56 of 109510 edge pixels of the probes)."""
 import bisect, math
 F = 12; ONE = 1 << F; KAPPA = 0.5522847498307936; LIMIT = 0.4; EPS = 1e-6
 

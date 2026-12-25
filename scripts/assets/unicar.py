@@ -5,7 +5,7 @@
 
 watchcar.py, maccar.py, tvcar.py and visioncar.py each write the forms they were measured on. This module writes one car from one rendition model for every platform: image sets (PNG, JPEG, PDF, SVG;
 idioms, scales, appearances, size classes, memory and graphics classes, direction, gamut, slicing, insets), colour sets (system colours too), data sets, symbol sets, sprite atlases and tvOS launch images.
-Every rule here was read from cars that Apple's actool 25098 (Xcode 27.1) wrote for probe catalogues; docs/research/inix-u65lcr-actool-full-parity.md lists them. A form that was not
+Every rule here was read from cars that Apple's actool 25098 (Xcode 27.1) wrote for probe catalogues; selftest_unified.py has the digests of 50 of them. A form that was not
 measured raises CarError, and nothing is written.
 
 actool chooses one thing at random: the order of the value blocks behind APPEARANCEKEYS differs between runs of one command on one catalogue. This writer uses the order of the values; APPEARANCE_ORDER lets a test
@@ -45,7 +45,7 @@ DEVICE_IDIOMS = {"iphone": {1, 4}, "ipad": {2}, "mac": {0}, "tv": {3}, "watch": 
 
 APPEARANCES = {False: {(): 0, ("dark",): 1, ("high",): 2, ("dark", "high"): 3, ("light",): 4}, True: {(): 0, ("dark",): 1, ("high",): 3, ("dark", "high"): 6, ("light",): 8}}
 APPEARANCE_NAMES = {False: {0: "UIAppearanceAny", 1: "UIAppearanceDark", 2: "UIAppearanceHighContrastAny", 3: "UIAppearanceHighContrastDark", 4: "UIAppearanceLight", 10: "ISAppearanceTintable"},
-                    True: {0: "NSAppearanceNameSystem", 1: "NSAppearanceNameDarkAqua", 3: "NSAppearanceNameAccessibilitySystem", 6: "NSAppearanceNameAccessibilityDarkAqua", 8: "NSAppearanceNameAqua"}}
+                    True: {0: "NSAppearanceNameSystem", 1: "NSAppearanceNameDarkAqua", 3: "NSAppearanceNameAccessibilitySystem", 6: "NSAppearanceNameAccessibilityDarkAqua", 8: "NSAppearanceNameAqua", 10: "ISAppearanceTintable"}}
 VARIANTS = {"memory": (MEM, {"1GB": 1, "2GB": 2, "3GB": 4, "4GB": 3, "6GB": 6, "8GB": 8}), "graphics-feature-set": (GFX, {"metal1v2": 1, "metal2v2": 2, "metal3v1": 3, "metal3v2": 4, "metal4v1": 5, "metal5v1": 6}),
             "width-class": (WCLASS, {"compact": 1, "regular": 2}), "height-class": (HCLASS, {"compact": 1, "regular": 2}), "language-direction": (DIR, {"left-to-right": 5, "right-to-left": 4}),
             "display-gamut": (GAMUT, {"sRGB": 0, "display-P3": 1}), "subtype": (SUB, {"retina4": 568}), "screen-width": (SUB, {"<=145": 320, ">145": 384, ">161": 340, ">183": 390})}
@@ -371,6 +371,7 @@ def pixels(car, folder, fn):
 
 # ---- catalogue entries ----
 def contents(folder): return W.load(os.path.join(folder, "Contents.json"))
+def filed(folder, entries): return [e for e in entries or [] if isinstance(e, dict) and e.get("filename") and os.path.exists(os.path.join(folder, str(e["filename"])))]  # actool warns about a missing file and goes on: unassigned() has the line
 
 def appearance(car, folder, e):
     """The appearance value of an entry, None for one this platform drops."""
@@ -388,18 +389,18 @@ def attributes(car, folder, e, allowed, kind):
     """The key attributes of an entry (idiom, scale, appearance and variants) or None when actool leaves the entry out on this platform (an unassigned child or another idiom)."""
     odd = set(e) - allowed - NEUTRAL
     if odd: refuse(folder, f"attribute {sorted(odd)[0]!r} in an entry of {os.path.basename(folder)}")
-    if e.get("unassigned"): return None
-    idiom = e.get("idiom", "universal"); known = {"universal", "iphone", "ipad", "mac", "tv", "watch", "car", "vision", "watch-marketing", "ios-marketing"}
+    if e.get("unassigned") or e.get("idiom") is None: return None  # an entry without an idiom has no slot
+    idiom = e["idiom"]; known = {"universal", "iphone", "ipad", "mac", "tv", "watch", "car", "vision", "watch-marketing", "ios-marketing"}
     if idiom not in known: refuse(folder, f"idiom {idiom!r}")
     if idiom != "universal" and car.plat.idioms.get(idiom) not in car.targets: return None
     k = {IDIOM: car.plat.idioms.get(idiom, 0)}; ap = appearance(car, folder, e); own = idiom != "universal"
     if ap is None: return None
-    if ap and own and car.plat.name == "vision" and kind == "image set": return None
+    if ap and own and car.plat.name == "vision": return None
     if ap: k[AP] = ap
     sc = e.get("scale")
     if sc is not None:
         if sc not in ("1x", "2x", "3x"): refuse(folder, f"scale {sc!r}")
-        if int(sc[0]) not in car.plat.scales or sc != "2x" and own and car.plat.name in ("watch", "vision") or sc == "1x" and idiom == "car": return None  # the idioms of watchOS and visionOS have 2x slots only, CarPlay has 2x and 3x
+        if int(sc[0]) not in car.plat.scales or sc != "2x" and own and car.plat.name in ("watch", "vision") or (idiom, sc) in (("car", "1x"), ("ipad", "3x")): return None  # the idioms of watchOS and visionOS have 2x slots only, CarPlay has 2x and 3x, the iPad 1x and 2x
         k[SCALE] = int(sc[0])
     for n in sorted(allowed & set(e)):
         a, table = VARIANTS[n]
@@ -418,7 +419,7 @@ def assign(car, folder, entries, kind, allowed=frozenset(VARIANTS)):
         k = attributes(car, folder, e, allowed, kind)
         if k is None: continue
         own = e.get("idiom", "universal") != "universal"; slot = tuple(sorted((a, v) for a, v in {SCALE: 1, **k}.items() if a != IDIOM and v))
-        if (slot, own, k[IDIOM]) in seen: refuse(folder, f"{kind} {os.path.basename(folder)}: two entries for one slot")
+        if (slot, own, k[IDIOM]) in seen: continue  # the first entry keeps the slot
         seen[slot, own, k[IDIOM]] = e; out.append((k, e, own, slot))
     done = []
     for k, e, own, slot in out:
@@ -492,7 +493,7 @@ def imageset(car, folder, name, atlas=None):
     """One image set: its bitmaps, returned when `atlas` is set (a sprite atlas packs them itself)."""
     c = contents(folder)
     if set(c) - {"images", "info", "properties"}: refuse(folder, f"key {sorted(set(c) - {'images', 'info', 'properties'})[0]!r} in an image set")
-    done = assign(car, folder, [e for e in c.get("images", []) if isinstance(e, dict) and e.get("filename")], "image set")
+    done = assign(car, folder, filed(folder, c.get("images")), "image set")
     if not done: return []
     props = c.get("properties") or {}; flags = image_flags(car, folder, props, done); ident = car.facet(name); base = {IDENT: ident, ELEM: 85, PART: IMAGE}
     if any(e["filename"].lower().endswith((".svg", ".pdf")) for _, e in done):
@@ -550,7 +551,7 @@ def dataset(car, folder, name):
     c = contents(folder); props = c.get("properties") or {}
     if set(c) - {"data", "info", "properties"} or set(props) - {"localizable", "on-demand-resource-tags"}: refuse(folder, f"data set property {sorted(props)}")
     if any(isinstance(e, dict) and str(e.get("filename")).lower().endswith(".heic") for e in c.get("data", [])): refuse(folder, "HEIC data file (actool adds a second rendition for one deployment target)")
-    es = [e for e in c.get("data", []) if isinstance(e, dict) and e.get("filename") and not e.get("appearances")]; ident = None  # a data set has no appearance slots: such an entry is an unassigned child
+    es = [{"idiom": "universal", **{k: v for k, v in e.items() if k != "appearances"}} for e in filed(folder, c.get("data"))]; ident = None  # a data set has no appearance slots: a dark entry takes the slot of the plain one when it comes first
     for k, e in assign(car, folder, es, "data set", frozenset({"memory", "graphics-feature-set"})):
         data = read(folder, e["filename"]); uti = e.get("universal-type-identifier") or inferred_uti(car, folder, e["filename"])
         if ident is None: ident = car.facet(name)
@@ -627,11 +628,13 @@ def icon_bitmap(k, name, flags, w, h, pct, rgba):
 def appicon(car, folder, name):
     """An app icon set (or an Icon Composer bundle) of iOS, watchOS or macOS. Returns the watchcar.Cat, which knows the loose files."""
     cat = W.Cat(car.plat.name == "ios"); cat.plat = "ios" if cat.ios else None; cat.pending = []
-    if car.plat.mac:
+    if folder.endswith(".icon"):
+        import iconcar
+        iconcar.compile_icon(cat, folder, name, form="mac" if car.plat.mac else "catalyst" if car.plat.thin else "ios")
+    elif car.plat.mac:
         import maccar
-        if folder.endswith(".icon"): refuse(folder, "Icon Composer bundle for macOS")
         maccar._appicon(cat, folder, name)
-    else: (W.icon_composer if folder.endswith(".icon") else W.appicon)(cat, folder, name)
+    else: W.appicon(cat, folder, name)
     if folder.endswith(".icon"): car.inexact.add(folder)  # the flattened icons: IconServices draws glass, light and shadow, which iconcar.py only comes near to
     adopt(car, CAT_KEYS, {n: {ELEM: e, PART: p, IDENT: i} for n, (e, p, i) in cat.facets.items()}, cat.rend, [icon_bitmap(*b) for b in cat.bitmaps]); return cat
 
@@ -696,6 +699,47 @@ def walk(car, root, prefix, icons, launch):
         elif not any(f != "Contents.json" for _, _, fs in os.walk(p) for f in fs) and ext in (*IGNORED, ".imagestack"): pass  # Xcode's empty templates
         else: refuse(p, f"asset type '{ext}'")
 
+LABELS = {".imageset": ("image set", "images"), ".colorset": ("color set", "colors"), ".dataset": ("data set", "data"), ".launchimage": ("launch image set", "images"), ".appiconset": ("app icon set", "images")}
+GFX_TEXT = {"metal1v2": "apple1", "metal2v2": "apple2", "metal3v1": "apple3v1", "metal3v2": "apple3", "metal4v1": "apple4", "metal5v1": "apple5"}
+IMAGE_FILES = (".png", ".jpg", ".jpeg", ".pdf", ".svg", ".heic")
+
+def unassigned(docs, platform, symbols=False):
+    """The lines actool prints for the entries of a set that it leaves out ("has an unassigned child") and for the files that are missing. It looks at the sets two times without a platform; between them a compile run looks
+    at them for its platform, which has no slots for the entries of visionOS and CarPlay and does not see those of tvOS and watchOS. A line names the first of a set's entries. The order of the sets differs between runs
+    of actool; here it is that of the names. Read from 200 sets on five platforms (every idiom at every scale, plain and dark, two entries for one slot, files without an entry), symbol runs included."""
+    plat, own = PLATFORM[platform], {"universal", *PLATS[PLATFORM[platform]].idioms}; passes = [], []; ios = plat in ("ios", "catalyst")
+    def look(e, ext, again):
+        """(the text of the entry, does it fit no slot at all, its text and whether it fits no slot of this platform: None when the platform does not see it). again: an entry before it has the slot."""
+        idiom, sc, lum = e.get("idiom"), e.get("scale"), {a.get("appearance"): a.get("value") for a in e.get("appearances") or [] if isinstance(a, dict)}; dark = "dark" in lum.values(); gfx, width = (e.get(n) for n in ("graphics-feature-set", "screen-width"))
+        odd = not idiom or "tinted" in lum.values() or idiom in ("ios-marketing", "watch-marketing") or bool(gfx and gfx not in GFX_TEXT or width and width not in VARIANTS["screen-width"][1]); fields = lambda i: [i]
+        if ext == ".imageset":
+            odd |= idiom in ("watch", "vision") and (dark or sc in ("1x", "3x")) or (idiom, sc) in (("car", "1x"), ("ipad", "3x"), ("mac", "3x"), ("tv", "3x"))
+            fields = lambda i: [i, e.get("subtype"), width if width in VARIANTS["screen-width"][1] else None, sc, *(e.get(n) for n in ("width-class", "height-class", "memory")), GFX_TEXT.get(gfx), *(e.get(n) for n in ("display-gamut", "language-direction")), lum.get("luminosity"), lum.get("contrast"), None, None]
+        elif ext == ".colorset": odd |= idiom in ("watch", "vision") and dark; fields = lambda i: [i, None, None, lum.get("luminosity"), None, None, None]
+        elif ext == ".dataset": odd |= idiom == "car"; fields = lambda i: [i, None, None, None, None]
+        else: odd = idiom == "tv" and (sc, e.get("minimum-system-version")) not in (("1x", "9.0"), ("2x", "11.0")); fields = lambda i: [i, e.get("subtype"), sc, *(e.get(n) for n in ("orientation", "extent", "minimum-system-version"))]
+        tag = "2d" if not (again or e.get("unassigned")) else "1d" if idiom else "3d"; odd |= tag != "2d"
+        text = lambda i: "".join(f"[{v or ''}]" for v in [*fields(i), tag, "(null)" if ext == ".colorset" else e.get("filename")]); seen = not (idiom == "tv" != plat or idiom == "watch" != plat and not ios); blank = idiom == "vision" != plat or idiom == "watch-marketing" and plat != "watch" and not ios
+        return text(idiom), odd, text("" if blank else idiom), (odd or blank or idiom == "car" and plat != "ios") if seen else None
+    for doc in docs:
+        for root, dirs, files in os.walk(doc):
+            dirs.sort(); ext = os.path.splitext(root)[1]; label, key = LABELS.get(ext, (None, None)); name = os.path.splitext(os.path.basename(root))[0]; at = f"{doc}:./{os.path.relpath(root, doc).replace(os.sep, '/')}/"
+            if not label or "Contents.json" not in files or ".brandassets" in root: continue
+            try: es = [e for e in contents(root).get(key) or [] if isinstance(e, dict) and (e.get("color") if key == "colors" else e.get("filename"))]
+            except CarError: continue
+            if ext == ".dataset": es = [{"idiom": "universal", **e} for e in es]
+            got, slots, gone, every = [], set(), [], []
+            for e in es if ext != ".appiconset" else []:
+                slot = repr(sorted((k, repr(v)) for k, v in e.items() if k not in ("filename", "color", "universal-type-identifier", "resizing", "alignment-insets") and not (k == "appearances" and ext == ".dataset")))
+                got.append(look(e, ext, slot in slots)); slots.add(slot); every.append(got[-1])
+                if key != "colors" and e["filename"] not in files: gone.append(got.pop())
+            stray = [f"(null)[2d][{f}]" for f in sorted(files) if f not in {e.get("filename") for e in es} and (ext in (".imageset", ".appiconset") and os.path.splitext(f)[1].lower() in IMAGE_FILES or ext in (".dataset", ".symbolset") and f != "Contents.json")]
+            here = ext == ".appiconset" or any(e.get("idiom") in own and not (e["idiom"] != "universal" and odd) for e, (_, odd, _, _) in zip(es, every))  # a set without an entry for the platform is passed over
+            for lines, bad, lost in ((passes[0], [t for t, odd, _, _ in got if odd] + stray, [t for t, _, _, _ in gone]), (passes[1], [t for _, _, t, odd in got if odd] + stray if here else [], [t for _, _, t, odd in gone if odd is not None] if here else [])):
+                for t in lost: text, _, fn = t.rpartition("["); lines.append(f"{at}{text.removesuffix('[2d]')}: warning: The file \"{fn[:-1]}\" for the image set \"{name}\" does not exist.")
+                if bad: lines.append(f"{at}{min(bad)}: warning: The {label} \"{name}\" has {'an unassigned child' if len(bad) == 1 else f'{len(bad)} unassigned children'}.")
+    return passes[0] + ([] if symbols else passes[1]) + passes[0]
+
 def symbol_sets(docs, platform, devices=None):
     """[(kind, name, catalogue, relative path, thinnable)] of the sets that get a symbol in the files of --generate-swift-asset-symbols and its companions; kind: "image", "color" or "symbol" (a symbol set). A set
     counts when this platform keeps one of its entries. It is thinnable when it has no universal entry and one of the target devices has none of its own. Icons, brand assets, complication sets, launch images and
@@ -739,6 +783,8 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
         for n in [app_icon] * bool(app_icon) + (list(alternates) if alternates is not True else []):
             if n not in sets: raise CarError(docs[0], f"app icon '{n}' not found in the catalogue")
         others = [n for n in sorted(sets) if n != app_icon and (alternates is True or n in alternates)]
+        if name == "vision":  # every stack is compiled, named as an icon or not (y-odd-vision)
+            for n in sorted(set(sets) - {app_icon, *others}): solid_stack(car, sets[n], n)
         for n in [app_icon] * bool(app_icon) + others:
             p = sets[n]
             if name == "tv":

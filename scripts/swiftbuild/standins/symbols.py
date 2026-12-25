@@ -141,6 +141,9 @@ def _ext_members(root, kind, cls, word, conflicts, thin=frozenset()):
         s = ""
         for typ_, v in node["kids"]:
             if typ_ == "warn": continue
+            if typ_ == "nswarn":  # a clash of two namespaces is told again in every extension (namespaces-ext, Xcode 26.0 and 27.0)
+                if cls != "ShapeStyle": s += f'{ind}#warning("{v}")\n\n'
+                continue
             if typ_ == "ns":
                 if cls == "ShapeStyle": continue
                 inner = render(v, ind + "    ", chain + "." + v["sym"])
@@ -301,9 +304,11 @@ DISALLOWED = {"all"}  # of the 1293 candidate names (scripts/assets/symbol_candi
 
 
 def _tree(items, kind):
-    """Resources sorted by leaf name; a namespace enum sits where its first resource sorts (names.xcassets, probe2/namespaces)."""
-    root = {"kids": [], "syms": set()}
+    """Resources sorted by leaf name; a namespace enum sits where its first resource sorts (names.xcassets, probe2/namespaces). A resource that shares its whole name with a namespace that holds others of its kind has no
+    symbol, but its place counts for the enum (Icons2.imageset beside the folder Icons2, Xcode 26.0 and 27.0, mo-u65lcr)."""
+    root = {"kids": [], "syms": set()}; spaces = {full[:i] for _, full in items for i, c in enumerate(full) if c == "/"}
     for _, full in items:
+        if full in spaces: full += "/"
         parts = full.split("/")
         node, dead = root, False
         for i, seg in enumerate(parts[:-1]):
@@ -312,7 +317,7 @@ def _tree(items, kind):
                 sym = namespace_symbol(seg)
                 if sym in node["syms"]:
                     if i: raise Unsupported(f"duplicate nested namespace {full!r}")
-                    node["kids"].append(("warn", f'The \\"{seg}\\" namespace resolves to the symbol \\"{sym}\\" which already exists. Try renaming the namespace.'))
+                    node["kids"].append(("nswarn", f'The \\"{seg}\\" namespace resolves to the symbol \\"{sym}\\" which already exists. Try renaming the namespace.'))
                     node.setdefault("ns", {})[seg] = nxt = {"dead": True}
                 else:
                     node["syms"].add(sym)
@@ -320,7 +325,7 @@ def _tree(items, kind):
                     node.setdefault("ns", {})[seg] = nxt; node["kids"].append(("ns", nxt))
             if nxt.get("dead"): dead = True; break
             node = nxt
-        if dead: continue
+        if dead or not parts[-1]: continue
         leaf = parts[-1]; sym = asset_symbol(leaf)
         if sym in DISALLOWED:  # 4.INIX-569, c569 y_colours / y_images (Xcode 26.0 and 27.0): a warning in the resource block, no member in the extensions
             node["kids"].append(("warn", f'The \\"{full}\\" {kind} asset name resolves to a disallowed symbol \\"{sym}\\". Try renaming the asset.')); continue
@@ -338,7 +343,7 @@ def _body(items, kind, ctype, thin=frozenset()):
             if typ == "leaf" and (kind, v[0]) in thin:  # 4.INIX-569, c569 y_thin: a set that thinning can drop for one of the target devices
                 s += f'{ind}/// The "{v[0]}" asset catalog {kind} resource.\n{ind}@available(watchOS, unavailable)\n{ind}static let {v[1]} = {ctype}(thinnableName: "{v[0]}", bundle: resourceBundle)\n\n'
             elif typ == "leaf": s += f'{ind}/// The "{v[0]}" asset catalog {kind} resource.\n{ind}static let {v[1]} = {ctype}(name: "{v[0]}", bundle: resourceBundle)\n\n'
-            elif typ == "warn": s += f'{ind}#warning("{v}")\n\n'
+            elif typ in ("warn", "nswarn"): s += f'{ind}#warning("{v}")\n\n'
             else: s += f'{ind}/// The "{v["path"]}" asset catalog resource namespace.\n{ind}enum {v["sym"]} {{\n\n{render(v, ind + "    ")}{ind}}}\n\n'
         return s
     return render(_tree(items, kind), "    ")

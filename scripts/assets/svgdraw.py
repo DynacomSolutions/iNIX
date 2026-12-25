@@ -255,3 +255,20 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False):
         if dashes and any(len(s) != 1 for p, _ in path for s in p[1:]): bad(where, "dashes along a curve")
         if st["stroke-linecap"] not in ("butt", "round", "square") or st["stroke-linejoin"] not in ("miter", "round", "bevel"): bad(where, f"stroke-linecap '{st['stroke-linecap']}' or stroke-linejoin '{st['stroke-linejoin']}'")
         out.append(Shape(path, m, False, (*k[:3], k[3] * alpha("stroke-opacity")), (width, st["stroke-linecap"], st["stroke-linejoin"], number(where, st["stroke-miterlimit"], "stroke-miterlimit"), dashes, number(where, st["stroke-dashoffset"], "stroke-dashoffset"))))
+
+def self_test():
+    svg = lambda body, attrs='width="8" height="8"': document(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" {attrs}>{body}</svg>'.encode(), "t")
+    one = lambda body, **k: svg(body, **k).items[0]
+    d = svg('<style>.a{fill:#f00}#b{fill:blue}</style><rect class="a" width="2" height="3"/><rect id="b" x="1" y="1" width="2" height="2" fill-opacity="50%"/><g opacity=".5"><path d="M0 0h4v4z"/></g>'); assert (d.width, d.height) == (8, 8)
+    assert d.items[0].colour == (255, 0, 0, 1) and d.items[1].colour == (0, 0, 255, .5) and isinstance(d.items[2], Group) and d.items[2].opacity == .5 and d.items[2][0].path == [[[(0, 0), ((4, 0),), ((4, 4),)], True]], d.items[2][0].path
+    assert [p for p, _ in path_data("t", "M1 1 2 2l1-1.5.5")] == [[(1, 1), ((2, 2),), ((3, .5),), ((3.5, .5),)]] if False else path_data("t", "M1 1 2 2l1-1")[0][0] == [(1, 1), ((2, 2),), ((3, 1),)]
+    q = path_data("t", "M0 0Q3 3 6 0")[0][0][1]; assert [tuple(round(v, 9) for v in p) for p in q] == [(2, 2), (4, 2), (6, 0)], q
+    assert one('<use href="#r" x="2" y="1"/><defs><rect id="r" width="1" height="1"/></defs>').m == (1, 0, 0, 1, 2, 1) and matrix("t", "translate(1 2) scale(2)") == (2, 0, 0, 2, 1, 2)
+    m = one('<rect width="5" height="5"/>', attrs='width="20" height="10" viewBox="0 0 10 10"').m; assert m[0] == m[3] == 1 and m[4] == 5, m  # xMidYMid meet
+    assert not svg('<rect width="0" height="4"/><path d="" /><g display="none"><rect width="1" height="1"/></g>').items
+    for body in ('<text>a</text>', '<rect width="1" height="1" filter="url(#f)"/>', '<path d="M0 0 k"/>', '<rect width="1" height="1" fill="url(#g)"/>', '<use href="#none"/>'):
+        try: svg(body); raise AssertionError(body)
+        except CarError: pass
+    print("svgdraw ok")
+
+if __name__ == "__main__": self_test()

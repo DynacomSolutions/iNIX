@@ -194,6 +194,15 @@ def colour_keys(o, docs, platform, one):
     return {k: v for k, v in keys if v in have}
 
 
+WARNINGS = "/* com.apple.actool.document.warnings */\n"
+
+
+def left_out(o, docs, platform, one, more="", symbols=False):
+    """The document warnings of a run: the entries of the sets that actool leaves out (scripts/assets/unicar.py), then `more`, which may begin with a heading of its own."""
+    import unicar
+    lines = "".join(x + "\n" for x in unicar.unassigned([d for d in docs if not d.rstrip("/").endswith(".icon")], unified_platform(o, platform, one)[0], symbols)); return WARNINGS + lines + more.removeprefix(WARNINGS) if lines else more
+
+
 def deliver(o, docs, platform, one, files, partial, before="", copies=()):
     """Writes the compiled files ({name: bytes} and the (source, name) pairs of `copies`) into the --compile folder, the partial Info.plist and the dependency file, and lists them as actool does on every platform:
     sorted, with an empty line at the end (242 of 242 live runs of actool 25098; c552 i_macos and c569 m_*, n_* for Xcode 26.0). before: the document warnings and notices that precede the list."""
@@ -211,7 +220,7 @@ def deliver(o, docs, platform, one, files, partial, before="", copies=()):
     if one("--export-dependency-info"):
         with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), docs, res))
     section = lambda k: f"/* com.apple.actool.{k} */\n{SAID[k]}" if SAID[k] else ""
-    sys.stdout.write(section("errors") + before + section("notices") + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
+    sys.stdout.write(section("errors") + left_out(o, docs, platform, one, before) + section("notices") + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
     return 1 if SAID["errors"] else 0
 
 
@@ -482,7 +491,7 @@ def mac_icon(docs, icon):
     """({icon file name: bytes}, the document warnings) of a macOS app icon set. The file is named after the set, as CFBundleIconFile (4.INIX-569 c569 m_named: Mac Icon.icns)."""
     import icnsmac
     icns = icnsmac.compile_catalogues(docs, icon); warn = "".join(icnsmac.warnings(d, os.path.join(d, icon + ".appiconset")) for d in docs if os.path.isdir(os.path.join(d, icon + ".appiconset")))
-    return {icon + ".icns": icns} if icns else {}, "/* com.apple.actool.document.warnings */\n" + warn if warn else ""
+    return {icon + ".icns": icns} if icns else {}, WARNINGS + warn if warn else ""
 
 
 def mac_car(o, docs, one, icon):
@@ -516,7 +525,7 @@ def unified_car(o, docs, platform, one):
     doubts += [(p, "note", "the drawing can differ from actool's by one level in single pixels") for p in sorted(got.inexact)] + [(p, "note", f"stored with the type {u}, inferred from the file extension") for p, u in got.inferred]
     for path, kind, text in doubts: print(f"{path}: {'error' if strict else kind}: {text}" + (" (refused: INIX_ACTOOL_STRICT=1)" if strict else ""), file=sys.stderr)
     if strict and doubts: return None
-    if got.notes: head = "/* com.apple.actool.document.warnings */\n"; before = head + "".join(n + "\n" for n in got.notes) + before.removeprefix(head)
+    if got.notes: before = WARNINGS + "".join(n + "\n" for n in got.notes) + before.removeprefix(WARNINGS)
     return deliver(o, docs, platform, one, files, {**partial, **keys}, before, copies)
 
 
@@ -604,7 +613,7 @@ def symbol_run(o, docs, platform, one):
         if objc: write(objc, symbols.asset_symbols_objc([(k, n) for k, n, *_ in sets], one("--bundle-identifier")).encode())
         if index: write(index, symbols.asset_symbols_index([s[:4] for s in sets]))
     except symbols.Unsupported as e: bad(f"{e} (INIX-122)")
-    sys.stdout.write("/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in sorted(outputs)) + "\n"); return 0  # sorted, as actool lists them (c552 S runs)
+    sys.stdout.write(left_out(o, docs, platform, one, symbols=True) + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in sorted(outputs)) + "\n"); return 0  # sorted, as actool lists them (c552 S runs)
 
 
 def main(argv):

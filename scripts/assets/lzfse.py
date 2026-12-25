@@ -384,8 +384,8 @@ def encode_uncached(d, stream=False):
     40 bytes or more go out at once). The bytes equal actool's payloads (7.INIX-445: 73 of 75 streams of 4096 bytes and more in the committed cars, among them 44 of 44 bands of the 1024 px colour layers) and liblzfse's lzfse_encode_buffer.
     Block cut (7.INIX-465): the last 945 literals of a run (a literal-only L above 3 * 315 is split into pieces of 315) go into one block as a whole, so a block ends early when they do not fit. The plain piece by piece check explained none of the 14 early ends in two 1 MiB noise planes, this explains 14 of 14, and all three planes of the car noise-low are byte for byte equal. Why 945 is not known (934 cuts, 949 does not).
     Match length cap (7.INIX-483, selector 7.INIX-488): `stream=True` is libcompression's stream encoder (compression_stream_process with FINALIZE over the whole buffer): its input buffer holds 786432 bytes, a pass
-    encodes up to held - 400 and the buffer then slides by 523888, so passes end at 786432 + k * 523888 and the public encoder's `maxLength = src_end - pos - 8` cuts a match of 300 bytes or more there (the last pass
-    ends at n - 8 as usual). `stream=False` is compression_encode_buffer: one pass over all of d. CoreUI uses the stream for the plain LZFSE bitmap forms (MLEC type 4: lzfse_pack, `compression type 4` of its stream
+    encodes up to held - 400 and the buffer then slides by 523888, so passes end at 786432 + k * 523888 and the public encoder's `maxLength = src_end - pos - 8` cuts a match there that starts before the last 400 bytes of the pass (the last pass
+    ends at n - 8 as usual; mo-u65lcr: a match that starts in those 400 bytes is found by the next pass and is not cut, as in the flattened Icon Composer pictures of three live cars). `stream=False` is compression_encode_buffer: one pass over all of d. CoreUI uses the stream for the plain LZFSE bitmap forms (MLEC type 4: lzfse_pack, `compression type 4` of its stream
     writer) and the buffer call for the deepmap2 bands (MLEC type 11, `dmp2`). In the oracle cars the 180 type 4 streams over 786432 bytes that the cap changes (1310720, 1396736, 1489600 and 2097152 bytes) equal actool's only with it, and the 289 type 11 bands that it changes (864080 to 2096640 bytes) only without it. Decided by the caller, not by the size.
     A match that straddles the end of a block is split here (actool's cars show this), liblzfse 1.0 moves it to the next block."""
     d = bytes(d); n = len(d); src = d + bytes(32); out = bytearray(); ends = list(range(786432, n, 523888)) if stream else []; ends.append(n); cur = ends.pop(0); ls, ms, ds, lits = [], [], [], bytearray(); lit_pos = 0
@@ -418,7 +418,7 @@ def encode_uncached(d, stream=False):
         if pos >= end: break
         if pos < lit_pos:  # 13.INIX-630: the positions inside a match that has gone out need no work (cur is only read below and only grows)
             pos = min(lit_pos, end) - 1; continue
-        while pos >= cur - 8 and ends: cur = ends.pop(0)
+        while pos >= cur - 400 and ends: cur = ends.pop(0)  # mo-u65lcr: the last 400 bytes of a pass belong to the next one
         x = xs[pos]; c = prev[pos]
         ilen = iref = 0; ipos = pos; cap = None
         for _ in WAYS_RANGE:
@@ -427,7 +427,7 @@ def encode_uncached(d, stream=False):
             if p + MAX_D < pos or xs[p] != x: continue
             if cap is None: maxl = n - pos - 8; cap = 4 if maxl <= 4 else 4 + 8 * -(-(maxl - 4) // 8)  # the C loop adds 8 while length < maxl: it ends at the first such length at or above maxl
             length = 4 if cap > 4 and src[pos + 4] != src[p + 4] else common(src, pos, p, cap, 4)  # 13.INIX-630: what common returns when the fifth bytes differ, without the call
-            if cur < n and length >= 300: length = min(length, 4 if cur - pos - 8 <= 4 else 4 + 8 * -(-(cur - pos - 12) // 8))
+            if cur < n and length > 392: length = min(length, 4 + 8 * -(-(cur - pos - 12) // 8))  # only a match of over 392 bytes reaches the end of its pass
             if length > ilen: ilen, iref = length, p
         if ilen == 0:
             if pos - lit_pos > 8 * MAX_L:

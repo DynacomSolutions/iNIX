@@ -72,6 +72,11 @@ def macfs(src, dst):
         else: shutil.copy(s, d)
 
 
+def blocks(path):
+    """The paragraphs of a symbol file without their order."""
+    return sorted(p.strip("\n") for p in open(path, encoding="utf-8").read().split("\n\n"))
+
+
 def main(argv):
     xcode, verbose, only = "27", False, []
     while argv:
@@ -98,6 +103,7 @@ def main(argv):
                 last = (r.stderr.strip().splitlines() or ["?"])[-1]
                 res[name] = ("refused" if ": error: unsupported" in last and not os.path.exists(got) else "WRONG", last)
             elif open(got, "rb").read() == open(want, "rb").read(): res[name] = ("equal", "")
+            elif xcode == "26" and blocks(got) == blocks(want): res[name] = ("equal-order", "the same symbols; Xcode 26.0 leaves the order of equal leaf names in different folders to chance (mo-u65lcr)")
             else:
                 a, b = open(got, encoding="utf-8").read().splitlines(), open(want, encoding="utf-8").read().splitlines()
                 i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
@@ -106,7 +112,7 @@ def main(argv):
         shutil.rmtree(work, ignore_errors=True)
     for n, (st, why) in sorted(res.items()):
         if verbose or st != "equal": print(f"{n:34} {st:8} {why[:220]}")
-    counts = {k: sum(1 for v in res.values() if v[0] == k) for k in ("equal", "refused", "WRONG")}
+    counts = {k: sum(1 for v in res.values() if v[0] == k) for k in ("equal", "equal-order", "refused", "WRONG")}
     print(f"compare_symbols_569 xcode {xcode}:", ", ".join(f"{v} {k}" for k, v in counts.items()))
     return 1 if counts["WRONG"] else 0
 

@@ -24,6 +24,7 @@ from operator import add, mul, sub
 FLT_MAX = 3.4028234663852886e38
 W2 = struct.unpack("<f", struct.pack("<f", math.sqrt(2.0)))[0]  # float32 sqrt 2, 1.41421354
 KSCALE = 0.039788735772973836  # 1 / (8 pi) as a double
+_ZERO = b"\1" + bytes(255)  # bytes.translate: 1 for a zero byte
 EPS = 5e-4  # share of a level within which the double precision blur is re-summed
 
 def f32(x): return struct.unpack("<f", struct.pack("<f", x))[0]
@@ -31,59 +32,37 @@ def f32(x): return struct.unpack("<f", struct.pack("<f", x))[0]
 def distance_field(alpha, n=1024):
     """alpha: n*n bytes. Returns array('f') of n*n float32."""
     if len(alpha) != n * n: raise ValueError(f"alpha plane needs {n * n} bytes, got {len(alpha)}")
-    N = n; size = N * N; BIG = 1e29
+    INF = math.inf; f32s = lambda it: array.array("f", it).tolist(); kinds = lambda r: r.translate(_ZERO); clear = b"\1" * (n + 2)
     edge_value = [f32(0.5 - f32(1.0 - f32(a / 255.0))) for a in range(256)]  # float32 chain of the C reference
-    zero = [a == 0 for a in alpha]
-    cls = bytearray(size)  # 0 outside, 1 edge, 2 inside
-    f = array.array("f", [0.0]) * size
-    for y in range(N):
-        r0 = y * N
-        up = zero[r0 - N:r0] if y else [True] * N
-        mid = zero[r0:r0 + N]
-        dn = zero[r0 + N:r0 + 2 * N] if y < N - 1 else [True] * N
-        for x in range(N):
-            i = r0 + x; a = alpha[i]
-            if a == 0: f[i] = -FLT_MAX; continue
-            lo = x - 1 if x else 0; hi = x + 2 if x < N - 1 else N
-            if (not x or x == N - 1 or True in up[lo:hi] or True in mid[lo:hi] or True in dn[lo:hi]): cls[i] = 1; f[i] = edge_value[a]
-            else: cls[i] = 2; f[i] = FLT_MAX
-    t = array.array("f", [0.0])
-    def inside(i, q, w):  # f[i] = min(f[i], f[q] + w) for an inside pixel i; edge pixels count, outside pixels do not
-        if cls[q] == 0: return
-        v = f[q]
-        if v > BIG: return
-        t[0] = v + w; c = t[0]
-        if c < f[i]: f[i] = c
-    def outside(i, q, w):  # f[i] = max(f[i], f[q] - w) for an outside pixel i
-        if cls[q] == 2: return
-        v = f[q]
-        if v < -BIG: return
-        t[0] = v - w; c = t[0]
-        if c > f[i]: f[i] = c
-    # forward: rows 1..N-1, columns 1..N-2 from W, NW, N, NE; then columns N-2..0 from E
-    for y in range(1, N):
-        r0 = y * N
-        for x in range(1, N - 1):
-            i = r0 + x; k = cls[i]
-            if k == 1: continue
-            op = inside if k == 2 else outside
-            op(i, i - 1, 1.0); op(i, i - N - 1, W2); op(i, i - N, 1.0); op(i, i - N + 1, W2)
-        for x in range(N - 2, -1, -1):
-            i = r0 + x; k = cls[i]
-            if k == 1: continue
-            (inside if k == 2 else outside)(i, i + 1, 1.0)
-    # backward: rows N-2..0, columns N-2..0 from E, SE, S, SW (flat indexes, so SW of column 0 is column N-1 of the same row); then columns 1..N-1 from W
-    for y in range(N - 2, -1, -1):
-        r0 = y * N
-        for x in range(N - 2, -1, -1):
-            i = r0 + x; k = cls[i]
-            if k == 1: continue
-            op = inside if k == 2 else outside
-            op(i, i + 1, 1.0); op(i, i + N + 1, W2); op(i, i + N, 1.0); op(i, i + N - 1, W2)
-        for x in range(1, N):
-            i = r0 + x; k = cls[i]
-            if k == 1: continue
-            (inside if k == 2 else outside)(i, i - 1, 1.0)
+    # mo-u65lcr: each row has two lists instead of one row of the field: near (inside and edge pixels, infinity elsewhere) and far (the same for outside pixels, with the sign changed), so that both sweeps are minima
+    pad = [clear] + [b"\1" + kinds(alpha[y * n:(y + 1) * n]) + b"\1" for y in range(n)] + [clear]; cls, near, far = [], [], []
+    for y in range(n):
+        r = alpha[y * n:(y + 1) * n]; z = [int.from_bytes(q, "little") for q in pad[y:y + 3]]; o = z[0] | z[1] | z[2]; hit = (o | o >> 8 | o >> 16).to_bytes(n + 2, "little")[:n]  # a zero (or off-image) pixel among the nine
+        k = bytes(0 if not a else 1 if h else 2 for a, h in zip(r, hit)); cls.append(k)
+        near.append([edge_value[a] if c == 1 else INF for a, c in zip(r, k)]); far.append([-edge_value[a] if c == 1 else INF for a, c in zip(r, k)])
+    def sweep(rows, kind, y, step):
+        """Row y of a pass (step 1: downwards, -1: upwards): from the three neighbours in the row before it, then along the row and back."""
+        r, q, mine = rows[y], rows[y - step], [c == kind for c in cls[y]]
+        if True not in mine: return
+        def walk(xs, d):
+            for x in xs:
+                if mine[x]:
+                    v = r[x + d] + 1.0
+                    if v < r[x]:
+                        v = f32(v)
+                        if v < r[x]: r[x] = v
+        c = f32s(map(min, [min(a, b) + W2 for a, b in zip([INF] + q[:-1], q[1:] + [INF])], [v + 1.0 for v in q]))
+        for x in range(step > 0, n - 1):
+            if mine[x] and c[x] < r[x]: r[x] = c[x]
+        if step > 0: walk(range(1, n - 1), -1); walk(range(n - 2, -1, -1), 1); return
+        walk(range(n - 2, -1, -1), 1)
+        if mine[0] and r[n - 1] < INF: r[0] = min(r[0], f32(r[n - 1] + W2))  # flat indexes: the south-west neighbour of column 0 is the last pixel of its own row
+        walk(range(1, n), -1)
+    # forward: rows 1..n-1, columns 1..n-2 from W, NW, N, NE; then columns n-2..0 from E. backward: rows n-2..0, columns n-2..0 from E, SE, S, SW; then columns 1..n-1 from W
+    for ys, step in ((range(1, n), 1), (range(n - 2, -1, -1), -1)):
+        for y in ys: sweep(near, 2, y, step); sweep(far, 0, y, step)
+    f = array.array("f")
+    for k, p, q in zip(cls, near, far): f.extend([(a if a < INF else FLT_MAX) if c else (-b if b < INF else -FLT_MAX) for c, a, b in zip(k, p, q)])
     return f
 
 def _rsqrte(x):

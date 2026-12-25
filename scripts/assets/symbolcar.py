@@ -3,7 +3,7 @@
 
 A template holds one drawing for each weight and size ("Regular-M") with guide lines around it. actool writes every drawing as an SVG document of its own (layout 1017, tlv 1018 with its metrics, tlv 1019 with its rendering
 modes) and draws the regular weight for old systems: the M glyph at three point sizes, on macOS the L glyph too. A template with only the S glyphs of Ultralight, Regular and Black is a variable one: its M and L glyphs are
-interpolated from them. The rules were read from the cars that Apple's actool 25098 wrote for 90 probe templates; docs/research/inix-u65lcr-actool-full-parity.md lists them."""
+interpolated from them. The rules were read from the cars that Apple's actool 25098 wrote for 90 probe templates;"""
 import argparse, math, os, re, struct, sys
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
@@ -186,11 +186,15 @@ def symbolset(car, folder, name_):
     c = U.contents(folder); props = c.get("properties") or {}; plat = car.plat
     if set(c) - {"symbols", "info", "properties"} or set(props) - {"symbol-rendering-intent", "localizable", "on-demand-resource-tags"}: U.refuse(folder, f"symbol set property {sorted(props)}")
     if props.get("symbol-rendering-intent") not in INTENTS: U.refuse(folder, f"rendering intent {props['symbol-rendering-intent']!r}")
-    done = U.assign(car, folder, [e for e in c.get("symbols", []) if isinstance(e, dict) and e.get("filename")], "symbol set", frozenset())
+    plain = lambda e: all(a.get("appearance") == "luminosity" and a.get("value") in ("light", "dark") for a in e.get("appearances") or [])  # symbol sets have slots for idioms, light, dark and the language direction only; a scale says nothing
+    done = U.assign(car, folder, [{k: v for k, v in e.items() if k != "scale"} for e in U.filed(folder, c.get("symbols")) if plain(e)], "symbol set", frozenset({"language-direction"}))
     if not done: return
-    if len(done) > 1 or any(k.get(a) for a in (U.AP, U.SCALE, U.IDIOM) for k, _ in done): U.refuse(folder, "symbol set with more than one file or a variant")
-    fn = done[0][1]["filename"]; path = os.path.join(folder, fn); unit, factor, points, sizes = DRAWN[plat.name]; t = Template(U.read(folder, fn), path, factor)
-    ident = car.facet(name_, after=((U.TARGET, 5),)); base = {U.TARGET: 5, U.IDENT: ident, U.ELEM: 85}; use = {}  # bitmap size -> the glyph it is drawn from
+    ident = car.facet(name_, after=((U.TARGET, 5),))
+    for k, e in done: one_file(car, folder, e["filename"], {**{a: v for a, v in k.items() if v}, U.TARGET: 5, U.IDENT: ident, U.ELEM: 85}, props)
+
+def one_file(car, folder, fn, base, props):
+    """The glyphs of one template. base: the key attributes they share."""
+    plat = car.plat; path = os.path.join(folder, fn); unit, factor, points, sizes = DRAWN[plat.name]; t = Template(U.read(folder, fn), path, factor); use = {}  # bitmap size -> the glyph it is drawn from
     for z in sizes:
         if (REGULAR, z) in t.glyphs: use[z] = t.glyphs[REGULAR, z]
         elif t.variable: use[z] = t.glyphs[REGULAR, 1]
