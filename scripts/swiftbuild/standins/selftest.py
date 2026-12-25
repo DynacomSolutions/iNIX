@@ -1,7 +1,7 @@
 #!/usr/bin/env python3 -I
 """Offline self-test of the 3.INIX-078 stand-ins on committed files. Stdlib only. Tests that need the viraptor/actool binary run only when
 INIX_VIRAPTOR_ACTOOL points to it (CI does not build it); everything else, including every rejection path, runs without it."""
-import json, os, plistlib, shutil, subprocess, sys, tempfile, unittest, warnings
+import json, os, plistlib, re, shutil, subprocess, sys, tempfile, unittest, warnings
 warnings.simplefilter("ignore", ResourceWarning)
 HERE = os.path.dirname(os.path.realpath(__file__))
 REPO = os.path.realpath(os.path.join(HERE, "../../.."))
@@ -64,16 +64,28 @@ class T(unittest.TestCase):
             if old is None: os.environ.pop("INIX_ACTOOL_XCODE", None)
             else: os.environ["INIX_ACTOOL_XCODE"] = old
 
-    def test_actool_rejects_unsupported(self):
-        cases = {"Data-JSON.dataset": ".dataset", "Symbol-Custom.symbolset": ".symbolset", "Vector-PDF.imageset": "PDF and SVG", "Vector-SVG.imageset": "PDF and SVG",
-                 "Colour-System.colorset": "system colours", "Colour-HighContrast.colorset": "appearance", "Image-Appearances.imageset": "attribute ['appearances']",
-                 "Variant-SizeClass.imageset": "attribute"}  # 4.INIX-608: AppIcon-DarkTinted now goes to watchcar.py (selftest_608.py)
-        for asset, why in cases.items():
+    def test_actool_compiles_every_asset_kind(self):
+        """mo-u65lcr: the kinds that the stand-in refused before are compiled without the viraptor binary. The cell assets-unified-selftest compares the bytes."""
+        sys.path.insert(0, os.path.join(REPO, "scripts/assets")); import car
+        for asset in ("Data-JSON.dataset", "Symbol-Custom.symbolset", "Vector-PDF.imageset", "Vector-SVG.imageset", "Colour-System.colorset", "Colour-HighContrast.colorset", "Image-Appearances.imageset", "Variant-SizeClass.imageset"):
             with self.subTest(asset):
-                out = os.path.join(self.t, "o-" + asset)
-                rc, _, err = run("actool", self.cat(asset), "--compile", out, "--platform", "iphoneos", "--app-icon", "X", env={"INIX_VIRAPTOR_ACTOOL": "/nonexistent"})
-                self.assertEqual(rc, 1, err); self.assertIn("error: unsupported", err); self.assertIn(why, err); self.assertFalse(os.path.exists(os.path.join(out, "Assets.car")))
-                shutil.rmtree(os.path.join(self.t, "A.xcassets"))
+                out = os.path.join(self.t, "o-" + asset); c = self.cat(asset)
+                rc, so, err = run("actool", c, "--compile", out, "--platform", "iphoneos", env={"INIX_VIRAPTOR_ACTOOL": "/nonexistent", "INIX_ACTOOL_STRICT": ""})
+                self.assertEqual(rc, 0, err); self.assertIn(os.path.join(out, "Assets.car"), so.decode())
+                self.assertEqual(sorted(car.parse(open(os.path.join(out, "Assets.car"), "rb").read())["facets"]), [asset.partition(".")[0]])
+                shutil.rmtree(c)
+
+    def test_actool_strict_mode_refuses_a_doubtful_drawing(self):
+        """The curves of this symbol can differ from actool's drawing by one level: a note, or a refusal with INIX_ACTOOL_STRICT=1."""
+        c = self.cat("Symbol-Custom.symbolset")
+        for strict, code, kind in (("", 0, "note"), ("1", 1, "error")):
+            out = os.path.join(self.t, "s" + strict); rc, _, err = run("actool", c, "--compile", out, "--platform", "iphoneos", env={"INIX_VIRAPTOR_ACTOOL": "/nonexistent", "INIX_ACTOOL_STRICT": strict})
+            self.assertEqual(rc, code, err); self.assertIn(kind + ": the drawing can differ", err); self.assertEqual(os.path.exists(os.path.join(out, "Assets.car")), not strict)
+
+    def test_actool_missing_app_icon(self):
+        """actool reports a missing app icon of iOS as an error and still writes the car (mo-u65lcr: live run y-noicon-ios)."""
+        out = os.path.join(self.t, "o"); rc, so, err = run("actool", self.cat("Colour-SRGB.colorset"), "--compile", out, "--platform", "iphoneos", "--app-icon", "X", env={"INIX_VIRAPTOR_ACTOOL": "/nonexistent"})
+        self.assertEqual(rc, 1, err); self.assertIn('error: None of the input catalogs contained a matching stickers icon set, app icon set, or icon stack named  "X".', so.decode()); self.assertTrue(os.path.exists(os.path.join(out, "Assets.car")))
 
     def test_actool_ios_single_size_icon(self):
         """3.INIX-351, 4.INIX-635: the compile of a selected single-size iOS icon writes the car, the two scaled PNGs (iconscale.py, byte-equal on c569 n_* and the 608 fixtures) and
@@ -94,7 +106,7 @@ class T(unittest.TestCase):
         self.assertEqual(rc, 0, err); self.assertIn("extension UIKit.UIImage", open(sw).read())
 
     def test_actool_texture_sets(self):
-        """7.INIX-460: a catalogue of texture sets is compiled by scripts/assets/texturecar.py on every platform (no viraptor binary); image sets and colour sets may join them (7.INIX-467, 7.INIX-471), and with symbol generation that is refused."""
+        """7.INIX-460: a catalogue of texture sets is compiled by scripts/assets/texturecar.py on every platform (no viraptor binary); image sets and colour sets may join them (7.INIX-467, 7.INIX-471). A texture set gets no symbol (mo-u65lcr: live runs g6-tex-*)."""
         if os.environ.get("INIX_PYDEPS"): sys.path.insert(0, os.environ["INIX_PYDEPS"])
         try: import numpy  # noqa: F401
         except ImportError:
@@ -112,8 +124,9 @@ class T(unittest.TestCase):
             rc, _, err = run("actool", os.path.join(self.t, "mixed.xcassets"), "--compile", out, "--platform", plat, env=env)
             self.assertEqual(rc, 0, err); c = carmod.parse(open(os.path.join(out, "Assets.car"), "rb").read())
             self.assertEqual(sorted(c["facets"]), ["Pic", "Tint", "Wall"])
-        rc, _, err = run("actool", os.path.join(self.t, "sizes.xcassets"), "--compile", out, "--platform", "iphoneos", "--generate-swift-asset-symbols", os.path.join(self.t, "S.swift"), env=env)
-        self.assertEqual(rc, 1); self.assertIn("error: unsupported asset symbol generation with texture sets", err if isinstance(err, str) else err.decode())
+        for cat, names in (("sizes", []), ("mixed", ["Pic", "Tint"])):
+            sw = os.path.join(self.t, cat + ".swift"); rc, _, err = run("actool", os.path.join(self.t, cat + ".xcassets"), "--compile", out, "--platform", "iphoneos", "--minimum-deployment-target", "18.0", "--generate-swift-asset-symbols", sw, env=env)
+            self.assertEqual(rc, 0, err); self.assertEqual(sorted(re.findall(r'Resource\(name: "(\w+)"', open(sw).read())), names)
 
     # ---- actool, watchOS (INIX-141): no viraptor binary needed
     def watch(self, cat, *args, plat="watchos"):
@@ -131,12 +144,13 @@ class T(unittest.TestCase):
             self.assertEqual(plistlib.load(open(out + ".plist", "rb")), {"CFBundleIcons": {"CFBundlePrimaryIcon": {"CFBundleIconName": "AppIcon"}}, "CLKComplicationDefaultImagesAssetName": "Complication"})
             self.assertIn((0x40, os.path.join(out, "Assets.car")), parse_depinfo(open(out + ".d", "rb").read()))
 
-    def test_actool_watchos_rejections(self):
-        rc, _, err, out = self.watch("watchos-icons.xcassets", "--app-icon", "AppIcon-Legacy-NoMarketing")
-        self.assertEqual(rc, 1); self.assertIn("required 1024x1024 watch-marketing icon", err); self.assertFalse(os.path.exists(os.path.join(out, "Assets.car")))
-        rc, _, err, _ = self.watch("watchos.xcassets", "--app-icon", "AppIcon", "--generate-swift-asset-symbols", os.path.join(self.t, "s.swift")); self.assertEqual(rc, 1); self.assertIn("unsupported asset symbol generation", err)
+    def test_actool_watchos_names_and_options(self):
+        warning = "warning: A 1024x1024 App Store icon is required for watchOS apps"  # mo-u65lcr: live run zu-legnomk-watch
+        rc, so, err, out = self.watch("watchos-icons.xcassets", "--app-icon", "AppIcon-Legacy-NoMarketing"); self.assertEqual(rc, 0, err); self.assertIn(warning, so); self.assertTrue(os.path.exists(os.path.join(out, "Assets.car")))
+        sw = os.path.join(self.t, "s.swift"); rc, _, err, _ = self.watch("watchos.xcassets", "--app-icon", "AppIcon", "--generate-swift-asset-symbols", sw); self.assertEqual(rc, 0, err); self.assertIn('Resource(name: "Image-Watch"', open(sw).read())
         rc, _, err = run("actool", AF.replace("ios.xcassets", "macos.xcassets"), "--compile", self.t + "/m", "--platform", "macosx", "--complication", "C"); self.assertEqual(rc, 1); self.assertIn("--complication outside watchOS", err)
-        rc, _, err, _ = self.watch("watchos.xcassets", "--complication", "Missing"); self.assertEqual(rc, 1); self.assertIn("complication 'Missing' not found", err)
+        rc, so, err, out = self.watch("watchos.xcassets", "--complication", "Missing"); self.assertEqual(rc, 0, err); self.assertIn('warning: The asset catalog does not contain a complication named "Missing".', so)  # y-nocomp-watch
+        self.assertEqual(plistlib.load(open(out + ".plist", "rb")), {})
 
     # ---- actool, visionOS (7.INIX-289): image sets and colour sets with and without the solid image stack icon; no viraptor binary needed
     def test_actool_visionos(self):
@@ -155,35 +169,38 @@ class T(unittest.TestCase):
                 self.assertEqual(plistlib.load(open(out + ".plist", "rb")), {"CFBundleIcons": {"CFBundlePrimaryIcon": "AppIcon"}} if icon else {})
                 self.assertIn((0x40, os.path.join(out, "Assets.car")), parse_depinfo(open(out + ".d", "rb").read()))
 
-    def test_actool_visionos_rejections(self):
-        v = os.path.join(REPO, "examples/asset-fixtures/visionos.xcassets")
-        for args, why in ((["--generate-swift-asset-symbols", os.path.join(self.t, "s.swift")], "unsupported asset symbol generation"), (["--include-all-app-icons"], "--include-all-app-icons"),
-                          (["--complication", "C"], "--complication outside watchOS"), (["--app-icon", "Missing"], "app icon 'Missing' not found")):
-            rc, _, err = run("actool", v, "--compile", self.t + "/vo", "--platform", "xros", *args); self.assertEqual(rc, 1); self.assertIn(why, err)
-        rc, _, err = run("actool", self.cat("Colour-SRGB.colorset"), "--compile", self.t + "/vo", "--platform", "xros"); self.assertEqual(rc, 1); self.assertIn("unsupported", err)
-        self.assertFalse(os.path.exists(os.path.join(self.t, "vo", "Assets.car")))
+    def test_actool_visionos_names_and_options(self):
+        v = os.path.join(REPO, "examples/asset-fixtures/visionos.xcassets"); sw = os.path.join(self.t, "s.swift"); xros = ("--compile", self.t + "/vo", "--platform", "xros", "--minimum-deployment-target", "2.0")
+        rc, _, err = run("actool", v, *xros, "--complication", "C"); self.assertEqual(rc, 1); self.assertIn("--complication outside watchOS", err); self.assertFalse(os.path.exists(os.path.join(self.t, "vo", "Assets.car")))
+        rc, _, err = run("actool", v, *xros, "--generate-swift-asset-symbols", sw); self.assertEqual(rc, 0, err); self.assertIn('Resource(name: "Colour-Vision"', open(sw).read())
+        for args in (["--include-all-app-icons"], ["--app-icon", "Missing"]):  # actool says nothing about a missing icon here (mo-u65lcr: y-noicon-vision)
+            pp = os.path.join(self.t, "v.plist"); rc, _, err = run("actool", v, *xros, "--output-partial-info-plist", pp, *args); self.assertEqual(rc, 0, err); self.assertEqual(plistlib.load(open(pp, "rb")), {})
+        rc, _, err = run("actool", self.cat("Colour-SRGB.colorset"), *xros); self.assertEqual(rc, 0, err)
 
     def test_actool_rejects_inputs_and_options(self):
         c = self.cat("Colour-SRGB.colorset"); env = {"INIX_VIRAPTOR_ACTOOL": "/nonexistent"}
-        for args, why in ((["--launch-image", "L"], "--launch-image"), (["--enable-on-demand-resources", "YES"], "on-demand"), (["--platform", "appletvos"], "unsupported platform"),
-                          (["--frobnicate"], "unsupported option --frobnicate")):
+        tagged = os.path.join(self.t, "Tagged.xcassets"); shutil.copytree(c, tagged); p = os.path.join(tagged, "Colour-SRGB.colorset", "Contents.json"); d = json.load(open(p)); d["properties"] = {"on-demand-resource-tags": ["level1"]}; json.dump(d, open(p, "w"))
+        rc, _, err = run("actool", tagged, "--compile", self.t + "/o", "--platform", "iphoneos", "--enable-on-demand-resources", "YES", env=env); self.assertEqual(rc, 1); self.assertIn("on-demand-resource-tags", err)
+        rc, _, err = run("actool", c, "--compile", self.t + "/tv", "--platform", "appletvos", "--enable-on-demand-resources", "YES", env=env); self.assertEqual(rc, 0, err)  # no tag: the option changes nothing (mo-u65lcr)
+        for args, why in ((["--launch-image", "L"], "--launch-image"), (["--platform", "driverkit"], "unsupported platform"), (["--frobnicate"], "unsupported option --frobnicate")):
             rc, _, err = run("actool", c, "--compile", self.t + "/o", *args, env=env)
             self.assertEqual(rc, 1); self.assertIn(why, err)
         rc, _, err = run("actool", os.path.join(self.t, "S.xcstickers"), "--compile", self.t + "/o"); self.assertEqual(rc, 1)
         os.mkdir(os.path.join(self.t, "S.xcstickers"))
         rc, _, err = run("actool", os.path.join(self.t, "S.xcstickers"), "--compile", self.t + "/o"); self.assertIn("unsupported input", err)
 
-    def test_actool_gate_accepts_variant_platforms_on_ios(self):  # 3.INIX-122: equal keys and layout in the 4.INIX-018 matrix; passes the gate, so only the missing compiler stops it
-        c = self.cat("Variant-Platforms.imageset")
-        rc, _, err = run("actool", c, "--compile", self.t + "/o", "--platform", "iphoneos", env={"INIX_VIRAPTOR_ACTOOL": ""}); self.assertEqual(rc, 1); self.assertIn("INIX_VIRAPTOR_ACTOOL", err); self.assertNotIn("unsupported", err)
-        rc, _, err = run("actool", c, "--compile", self.t + "/o", "--platform", "macosx", env={"INIX_VIRAPTOR_ACTOOL": ""}); self.assertEqual(rc, 1); self.assertIn("idiom 'tv' for platform macosx", err)
+    def test_actool_leaves_out_the_images_of_other_platforms(self):  # 3.INIX-122, mo-u65lcr: one of the images is for the platform, actool warns about the others
+        sys.path.insert(0, os.path.join(REPO, "scripts/assets")); import car; c = self.cat("Variant-Platforms.imageset")
+        for plat in ("iphoneos", "macosx"):
+            out = os.path.join(self.t, "o-" + plat); rc, so, err = run("actool", c, "--compile", out, "--platform", plat, env={"INIX_VIRAPTOR_ACTOOL": ""}); self.assertEqual(rc, 0, err); self.assertIn("unassigned children", so.decode())
+            self.assertEqual(sum(r["layout"] != 1004 for r in car.parse(open(os.path.join(out, "Assets.car"), "rb").read())["renditions"]), 1)
 
-    def test_actool_needs_the_compiler_and_never_trusts_an_empty_car(self):
-        c = self.cat("Colour-SRGB.colorset")
-        rc, _, err = run("actool", c, "--compile", self.t + "/o", "--platform", "iphoneos", env={"INIX_VIRAPTOR_ACTOOL": ""}); self.assertEqual(rc, 1); self.assertIn("INIX_VIRAPTOR_ACTOOL", err)
+    def test_actool_fallback_never_trusts_an_empty_car(self):
+        """What the car writers refuse goes to viraptor/actool when there is one, outside strict mode, with a warning."""
+        c = self.cat("Image-Scales.imageset"); p = os.path.join(c, "Image-Scales.imageset", "Contents.json"); d = json.load(open(p)); d["properties"] = {"compression-type": "gpu-optimized-best"}; json.dump(d, open(p, "w")); why = "unsupported compression type 'gpu-optimized-best'"
         fake = os.path.join(self.t, "fake"); open(fake, "w").write("#!/bin/sh\nexit 0\n"); os.chmod(fake, 0o755)  # exits 0, writes nothing
-        rc, _, err = run("actool", c, "--compile", self.t + "/o", "--platform", "iphoneos", env={"INIX_VIRAPTOR_ACTOOL": fake})
-        self.assertEqual(rc, 1); self.assertIn("no usable Assets.car", err)
+        for tool, strict, words in (("", "", why), (fake, "1", why), (fake, "", "falling back to viraptor/actool"), (fake, "", "no usable Assets.car")):
+            rc, _, err = run("actool", c, "--compile", self.t + "/o", "--platform", "iphoneos", env={"INIX_VIRAPTOR_ACTOOL": tool, "INIX_ACTOOL_STRICT": strict}); self.assertEqual(rc, 1); self.assertIn(words, err); self.assertEqual("falling back" in err, bool(tool) and not strict)
 
     def test_actool_swift_symbols_without_the_compiler(self):
         c = os.path.join(self.t, "B.xcassets"); shutil.copytree(os.path.join(FIX, "Assets.xcassets"), c)
@@ -222,10 +239,10 @@ class T(unittest.TestCase):
             rc, out, err = run("actool", os.path.join(ext, "Preview Assets.xcassets"), os.path.join(ext, "Assets.xcassets"), "--compile", o, "--platform", plat,
                                "--complication", "Complication", "--minimum-deployment-target", "6.0", "--target-device", "watch", "--output-partial-info-plist", pl)
             self.assertEqual(rc, 0, err); self.assertEqual(os.listdir(o), []); self.assertEqual(plistlib.load(open(pl, "rb")), {})
-        # a selected complication set that holds an image file is not image-free: it goes to watchcar.py, which refuses the missing image
+        # an image file that no entry names adds nothing to the car: actool warns about it (mo-u65lcr)
         open(os.path.join(ext, "Assets.xcassets", "Complication.complicationset", "Modular.imageset", "x.png"), "wb").write(b"")
-        rc, _, err = run("actool", os.path.join(ext, "Assets.xcassets"), "--compile", self.t + "/o4", "--platform", "watchsimulator", "--complication", "Complication", "--minimum-deployment-target", "6.0")
-        self.assertEqual(rc, 1); self.assertIn("image set holds no image", err)
+        rc, out, err = run("actool", os.path.join(ext, "Assets.xcassets"), "--compile", self.t + "/o4", "--platform", "watchsimulator", "--complication", "Complication", "--minimum-deployment-target", "6.0")
+        self.assertEqual(rc, 0, err); self.assertIn('warning: The image set "Modular" has an unassigned child.', out.decode()); self.assertFalse(os.path.exists(self.t + "/o4/Assets.car"))
 
     def test_dependency_info_format(self):
         recs = parse_depinfo(dependency_info("actool-1", ["/a.xcassets"], ["/o/Assets.car"]))

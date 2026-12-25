@@ -105,9 +105,11 @@ class WatchCar(unittest.TestCase):
         d = self.fixture_copy(cat, edit)
         with self.assertRaises(watchcar.CarError) as e: watchcar.compile_catalogues([d], **kw)
         self.assertIn(want, str(e.exception)); self.assertIn(": error: ", str(e.exception))
-    def test_missing_marketing_icon_is_rejected(self): self.fails("watchos-icons.xcassets", lambda d: None, "required 1024x1024 watch-marketing icon", app_icon="AppIcon-Legacy-NoMarketing")
+    def test_missing_marketing_icon_is_left_out(self):  # mo-u65lcr: actool writes the car and warns about the App Store icon
+        data, partial = compile_watch("watchos-icons.xcassets", app_icon="AppIcon-Legacy-NoMarketing"); self.assertEqual(partial, {"CFBundleIcons": {"CFBundlePrimaryIcon": {"CFBundleIconName": "AppIcon-Legacy-NoMarketing"}}})
+        b = car.Bom(data); sizes = {struct.unpack("<II", b.block(v)[12:20]) for _, v in b.tree("RENDITIONS")}; self.assertIn((172, 172), sizes); self.assertNotIn((1024, 1024), sizes)
     def test_missing_single_size_image_is_rejected(self):
-        self.fails("watchos.xcassets", lambda d: os.remove(f"{d}/AppIcon.appiconset/i.png"), "image 'i.png' is missing", app_icon="AppIcon")
+        self.fails("watchos.xcassets", lambda d: os.remove(f"{d}/AppIcon.appiconset/i.png"), "the required 1024x1024 icon has no image", app_icon="AppIcon")
     def test_wrong_pixel_size_is_rejected(self):
         self.fails("watchos.xcassets", lambda d: open(f"{d}/AppIcon.appiconset/i.png", "wb").write(make_fixtures.png(512, 512, (1, 2, 3, 255))), "is 512x512 pixels, the entry needs 1024x1024", app_icon="AppIcon")
         self.fails("watchos-icons.xcassets", lambda d: open(f"{d}/AppIcon-Legacy-Full.appiconset/quickLook-38mm-172.png", "wb").write(make_fixtures.png(100, 100, (1, 2, 3, 255))), "the entry needs 172x172", app_icon="AppIcon-Legacy-Full")
