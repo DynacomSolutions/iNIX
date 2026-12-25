@@ -147,9 +147,9 @@ class Glyph:
         body = "".join(f' {k}="{escape(out[k])}"' for k in ordered(out)); inner = "".join(t for t, _ in parts) if tag == "g" else ""
         return f"<{tag}{body}>{inner}</{tag}>" if inner else f"<{tag}{body}/>", union(boxes)
 
-    def points_size(s):
+    def points_size(s, box=None):
         """Width and height in points; the box is measured in the coordinates of the template, which decides the last printed digit."""
-        (x, y), (x0, y0, x1, y1) = s.origin, s.box; return ((x + x1) - (x + x0)) * s.factor, ((y + y1) - (y + y0)) * s.factor
+        (x, y), (x0, y0, x1, y1) = s.origin, box or s.box; return ((x + x1) - (x + x0)) * s.factor, ((y + y1) - (y + y0)) * s.factor
 
     def bearings(s):
         """The distances in points from the margin guides of the glyph to its box."""
@@ -275,17 +275,17 @@ class Template:
         return struct.pack("<II7fI", 7 if s.variable else 3, unit, (y + g.box[3] - s.base[g.size]) * f, (s.base[g.size] - s.cap[g.size]) * f, s.version, left, default, right, default, len(sizes)) + b"".join(struct.pack("<II", i, p) for i, p in enumerate(sizes))
 
     def derive(s, z):
-        """([Outline], their matrix to points, box in points) of the glyph of size z that a variable template does not have: every point lies at the same place between the one of Ultralight-S and the one of Regular-S. Points and stroke
-        widths of the shapes get the scale of the size, but not the matrices inside the glyph and the stroke widths of its groups (gs20-ios). The group of the glyph has the matrix of that of Regular-S. The box is that of the new points and not a mix of two boxes (s049 of pubsym-ios); it is worked
-        out in points, which decides about the last pixel row (tie in gl-nox1-ios)."""
-        k, t = DERIVED[z]; k *= s.factor; mix = lambda p, q: p + (q - p) * t; out, boxes = [], []; (low, _), (reg, _) = (s.glyphs[w, 1].outlines() for w in (1, REGULAR)); form = lambda path: [([len(v) for v in sub[1:]], closed) for sub, closed in path]
+        """([Outline], their matrix to points, (width, height) in points) of the glyph of size z that a variable template does not have: every point lies at the same place between the one of Ultralight-S and the one of Regular-S. Points and stroke
+        widths of the shapes get the scale of the size, but not the matrices inside the glyph and the stroke widths of its groups (gs20-ios). The group of the glyph has the matrix of that of Regular-S. The box is that of the new points and not a mix of two boxes (s049 of pubsym-ios). It
+        is worked out in units of the template at the place of the glyph, which decides about the last pixel row when a side comes to whole pixels (gl-nox1-ios, gl-caps-ios, gl-pt12-ios)."""
+        k, t = DERIVED[z]; f = s.factor; mix = lambda p, q: p + (q - p) * t; out, boxes = [], []; (low, _), (reg, _) = (s.glyphs[w, 1].outlines() for w in (1, REGULAR)); form = lambda path: [([len(v) for v in sub[1:]], closed) for sub, closed in path]
         def between(p, q, u=1): return [([tuple(mix(a * u, b * u) for a, b in zip(m[0], n[0]))] + [tuple(tuple(mix(a * u, b * u) for a, b in zip(x, y)) for x, y in zip(v, w)) for v, w in zip(m[1:], n[1:])], closed) for (m, closed), (n, _) in zip(p, q)]
         if len(low) != len(reg) or any(form(p.path) != form(q.path) or form(p.hull) != form(q.hull) for p, q in zip(low, reg)): raise CarError(s.where, "the Ultralight-S and Regular-S glyphs do not have the same points")
         for p, q in zip(low, reg):
-            m = tuple(mix(a, b) * (k if i < 4 else s.factor) for i, (a, b) in enumerate(zip(p.m, q.m))); half = mix(p.stroke, q.stroke) / 2 * (k if q.own else s.factor)
+            m = tuple(mix(a, b) * (k * f if i < 4 else f) for i, (a, b) in enumerate(zip(p.m, q.m))); half = mix(p.stroke, q.stroke) / 2 * (k if q.own else 1)
             pts = [v for sub, _ in between(p.hull, q.hull, k) for seg in [(sub[0],)] + sub[1:] for v in seg]; low0 = [0.0] if q.tag in ("polygon", "polyline") else []; out.append(q._replace(path=between(p.path, q.path), m=m))
-            if pts: boxes.append(turned((min(v[0] for v in pts) - half, min(v[1] for v in pts) - half, max([v[0] for v in pts] + low0) + half, max([v[1] for v in pts] + low0) + half), (*(mix(a, b) for a, b in zip(p.m[:4], q.m)), *m[4:])))
-        turn = (*s.glyphs[REGULAR, 1].m[:4], 0, 0); box = turned(union(boxes), turn); return out, (*turn[:4], -box[0], -box[1]), box
+            if pts: boxes.append(turned((min(v[0] for v in pts) - half, min(v[1] for v in pts) - half, max([v[0] for v in pts] + low0) + half, max([v[1] for v in pts] + low0) + half), tuple(mix(a, b) for a, b in zip(p.m, q.m))))
+        g = s.glyphs[REGULAR, 1]; x0, y0, x1, y1 = box = turned(union(boxes), (*g.m[:4], 0, 0)); return out, (*g.m[:4], -x0 * f, -y0 * f), g.points_size(box)
 
     def coats(s, g, shapes):
         """The layers in which the shapes of a glyph are filled with black, the back one first: [(does it clear what is behind it?, opacity, [(does this part erase?, [(shape, subpath), ...]), ...]), ...]. None: actool draws the document.
@@ -351,13 +351,13 @@ def one_file(car, folder, fn, base, props):
     for z, g in use.items():
         made, coats, shapes, place = g.size != z, None, [], None
         if t.variable or t.tree is not None:
-            if made: shapes, place, box = t.derive(z)
+            if made: shapes, place, size = t.derive(z)
             else: shapes, place = g.outlines()
             coats = t.coats(g, shapes)
         if made and coats is None: S.bad(path, "layer tree without numbers in a variable template that has no glyph for Regular weight Medium size")
         if made and any(h.round for h in shapes): car.inexact.add(path)  # its height can differ by a pixel (vs of gs22-ios)
         if made and max(abs(v) for q in (1, REGULAR) for v in t.glyphs[q, 1].box) * 100 / t.size > DERIVED_MAX: car.inexact.add(path)
-        width, height = (box[2] - box[0], box[3] - box[1]) if made else ((g.box[2] - g.box[0]) * t.factor, (g.box[3] - g.box[1]) * t.factor); times = max(1, len({n for c in g.worn for n in monochrome(c)}))
+        width, height = size if made else g.points_size(); times = max(1, len({n for c in g.worn for n in monochrome(c)}))
         if not width or not height: S.bad(path, f"glyph {'without width' if height else 'without height'}")
         if min(width, height) < 100 / t.size: coats = []  # a glyph that is under one point wide or high in a template of 100 points has empty bitmaps (m1000 of gl-caps-ios)
         for s in plat.vector_scales:
@@ -383,7 +383,9 @@ def self_test():
     shape = lambda b: Template(template({"Regular-M": b}), "t", 17).glyphs[4, 2]; two = '<path d="M10-40L40-20L10-20Z"/><path d="M50-10L60-12L58-30Z"/>'
     for b, want in ((f'<g transform="translate(9 -7) rotate(20)"><g/>{two}</g>', b'"0 0 8.56882 7.6996"><g id="s" transform="matrix(0.17 0 0 0.17 -4.29035 6.99848)">'), (f'<g transform="rotate(20)"><g transform="rotate(10)">{two}</g></g>', b'"0 0 10.3661 9.07059"'), ('<path d="M5 0L40 0L40-60L5-60Z"/><g/>', b'"0 0 6.8 10.2"')): assert want in shape(b).document(), shape(b).document()
     assert b'<path clip-rule="evenodd" d="M5 0L9 9" stroke-linecap="round" opacity="1" stroke="none" color="red" visibility="visible"/>' in shape('<path visibility="visible" stroke="none" stroke-linecap="round" opacity="1" d="M5 0L9 9" color="red" clip-rule="evenodd"/>').document()
-    box = lambda x: f'<path d="M0 0L{x} 0L{x}-100L0-100Z"/>'; v = Template(template({"Ultralight-S": box(100), "Regular-S": box(200), "Black-S": box(300)}), "t", 17); _, _, b = v.derive(2); assert v.variable and abs(b[2] / (.17 * 1.276) - 181.7905486) < 1e-7
+    box = lambda x: f'<path d="M0 0L{x} 0L{x}-100L0-100Z"/>'; v = Template(template({"Ultralight-S": box(100), "Regular-S": box(200), "Black-S": box(300)}), "t", 17); _, _, b = v.derive(2); assert v.variable and abs(b[0] / (.17 * 1.276) - 181.7905486) < 1e-7
+    tie = template({n: f'<path d="M8 {-60 - i}h{70 + i}v50h{-70 - i}z"/>' for i, n in enumerate(("Ultralight-S", "Regular-S", "Black-S"))})  # its M glyph has a height of whole pixels, and the place of the glyph decides about one more (gl-caps-ios, gl-nox1-ios, gl-pt12-ios)
+    for cap, y, per, want in ((1056, 696, 3, 30), (1056, 146, 3, 29), (1117.5449, 696, 4, 320)): got = math.ceil(Template(tie.replace(b"1055.541", str(cap).encode()).replace(b" 696)", f" {y})".encode()), "t", 15).derive(2)[2][1] * per); assert got == want, (cap, y, got)
     assert not DRAW_DATA.fullmatch("0" + " 100" * 40 + " x") and DRAW_DATA.fullmatch("0 100 1 2.5 -3")
     assert b".a{font-family:'A &amp; B';}" in Template(template({"Regular-M": '<path class="a" d="M5 0L9 9"/>'}, ".a{font-family:'A &amp; B'}"), "t", 17).glyphs[4, 2].document()
     e = ET.fromstring('<line x1="0" x2="9" y1="7" y2="7" stroke-width="0"/>'); assert level("t", e, (1, 0, 0, 1, 0, 0)) == 7
