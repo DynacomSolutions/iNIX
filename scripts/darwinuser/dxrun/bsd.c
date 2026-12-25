@@ -1828,6 +1828,22 @@ static long do_csops(u64 *a)
     return -2;
 }
 
+/* mo-4zvmmv: proc_info_extended_id(callnum, pid, flavor, flags, ext_id, arg, buffer, size): proc_info of a process that must still be the one the caller means
+ * (xnu bsd/kern/proc_info.c, proc_pidinfo: ESRCH when its version or unique ID differs; both flags together are EINVAL; only PROC_INFO_CALL_PIDINFO compares).
+ * libproc's proc_pidpath_audittoken is this call. BaseBoard finds the bundle of a client with it: without it visionOS's SurfBoard made every scene for a
+ * process without a name, and the renderer refused them all. A process's version and unique ID are its pid here (dx_pidversion, flavor 17). */
+static long do_proc_info_extended_id(u64 *a, u64 *ret)
+{
+    u32 flags = (u32)a[3] & 3 /* PIF_COMPARE_IDVERSION 1, PIF_COMPARE_UNIQUEID 2 */;
+    if (flags == 3) return -22;
+    if ((int)a[0] == 2 && flags) {
+        int pid = (int)a[1] ? (int)a[1] : (int)dx.host_pid;
+        if (!proc_path_of(pid) || a[4] != (u64)(u32)pid) return -3;
+    }
+    u64 p[6] = { a[0], a[1], a[2], a[5], a[6], a[7] };
+    return do_proc_info(p, ret);
+}
+
 static long do_rlimit(u64 *a, int set)
 {
     static const int map[] = { 0, 1, 2, 3, 4, 5, 6 /* RSS->... */ };
@@ -2346,6 +2362,7 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r)
     }
     case DS_csops: case DS_csops_audittoken: return do_csops(a);
     case DS_proc_info: return do_proc_info(a, ret1);
+    case DS_proc_info_extended_id: return do_proc_info_extended_id(a, ret1);
     case DS___mac_syscall: return dx_mac_syscall(a);
     case DS_shared_region_check_np: return -22;
     case DS_shared_region_map_and_slide_2_np: return -22;

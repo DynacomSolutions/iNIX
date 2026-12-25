@@ -22,6 +22,7 @@
 #include <mach/mach.h>
 #include <mach/mach_time.h>
 #include <mach/mach_vm.h>
+#include <libproc.h>
 #include <mach-o/dyld.h>
 #include <spawn.h>
 #include <time.h>
@@ -409,6 +410,32 @@ static int boot_time(const char *parent)
     return bad;
 }
 
+/* mo-4zvmmv: proc_pidpath_audittoken (proc_info_extended_id): the program of the process a token names, and nothing for a token of another version or an ended process */
+static int token_path(void)
+{
+    char self[PROC_PIDPATHINFO_MAXSIZE], got[PROC_PIDPATHINFO_MAXSIZE]; int bad = 0, st, n = proc_pidpath(getpid(), self, sizeof self);
+    audit_token_t t; mach_msg_type_number_t c = TASK_AUDIT_TOKEN_COUNT;
+    if (n <= 0 || task_info(mach_task_self(), TASK_AUDIT_TOKEN, (task_info_t)&t, &c)) { printf("sys814: token-path FAIL no path or token of this process\n"); return 1; }
+    memset(got, 0, sizeof got); errno = 0;
+    if (proc_pidpath_audittoken(&t, got, sizeof got) != n || strcmp(got, self)) { printf("sys814: token-path FAIL own token: \"%s\" errno %d\n", got, errno); bad = 1; }
+    int up[2]; char x;
+    if (pipe(up)) return 1;
+    pid_t p = fork();
+    if (!p) { close(up[1]); read(up[0], &x, 1); _exit(0); }
+    close(up[0]);
+    /* a process's version is its pid under dxrun and a number of its own on a Mac: the kernel says it in struct proc_uniqidentifierinfo (56 bytes) */
+    uint32_t u[14] = { 0 };
+    if (proc_pidinfo(p, 17 /* PROC_PIDUNIQIDENTIFIERINFO */, 0, u, sizeof u) != (int)sizeof u) { printf("sys814: token-path FAIL no version of the child, errno %d\n", errno); bad = 1; }
+    audit_token_t k = t; k.val[5] = (unsigned)p; k.val[7] = u[8] ? u[8] : (unsigned)p;
+    memset(got, 0, sizeof got); errno = 0;
+    if (proc_pidpath_audittoken(&k, got, sizeof got) != n || strcmp(got, self)) { printf("sys814: token-path FAIL token of a child: \"%s\" errno %d\n", got, errno); bad = 1; }
+    k.val[7]++; errno = 0;
+    if (proc_pidpath_audittoken(&k, got, sizeof got) || errno != ESRCH) { printf("sys814: token-path FAIL another version of the child: errno %d\n", errno); bad = 1; }
+    k.val[7]--; close(up[1]); waitpid(p, &st, 0); errno = 0;
+    if (proc_pidpath_audittoken(&k, got, sizeof got) || errno != ESRCH) { printf("sys814: token-path FAIL an ended child: errno %d\n", errno); bad = 1; }
+    return bad;
+}
+
 int main(int argc, char **argv)
 {
     const char *m = argc > 1 ? argv[1] : "";
@@ -426,6 +453,7 @@ int main(int argc, char **argv)
     else if (!strcmp(m, "ulock-shared")) bad = ulock_shared();
     else if (!strcmp(m, "coop-pool")) bad = coop_pool();
     else if (!strcmp(m, "timebase")) bad = timebase();
+    else if (!strcmp(m, "token-path")) bad = token_path();
     else if (!strcmp(m, "boot-time")) { bad = boot_time(argc > 2 ? argv[2] : NULL); if (argc > 2) return bad; }
     else { printf("sys814: FAIL unknown mode '%s'\n", m); return 2; }
     if (!bad) printf("sys814: %s ok\n", m);
