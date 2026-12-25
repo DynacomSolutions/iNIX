@@ -291,8 +291,21 @@ def texslots():
     put("Files", ("a", any_, [("c.png", "base"), ("a.png", "base"), ("b.png", "base")])); put("Odd", ("a", any_, [base, ("one.png", "1"), ("zero.png", "mipmap-level-0")])); put("Text", ("a", any_, [base, ("half.txt", half[1])])); put("Upper", ("a", any_, [("BASE.PNG", "base")])); put("Lost", ("a", any_, [base, lost]), ("b", mac, [base, half, ("gone.png", "mipmap-level-2")]))
     put("Extra", ("a", any_, [base, half]), extra="other.png"); return f
 
+def macidiom():
+    """Entries for the Mac beside those for the iPad and for every device, for Mac Catalyst with both target devices (Optimize for Mac)."""
+    bar = symbols()["bars.symbolset/bars.svg"]; f = {"Cast.spriteatlas/Contents.json": js({"info": INFO})}
+    for i, (n, idioms) in enumerate({"Each": ("universal", "ipad", "mac"), "AnyPad": ("universal", "ipad"), "AnyMac": ("universal", "mac"), "Two": ("ipad", "mac"), "Desk": ("mac",), "Pad": ("ipad",), "PhoneDesk": ("iphone", "mac"), "Phone": ("iphone",)}.items()):
+        f[f"{n}.imageset/Contents.json"] = js(imageset([e for d in idioms for e in (*(image(f"{d}{s}.png", f"{s}x", d) for s in (1, 2, 3)), dark(image(f"{d}4.png", "2x", d)))])); f[f"{n} art.imageset/Contents.json"] = js(imageset([image(f"{d}.svg", None, d) for d in idioms]))
+        f[f"{n} tone.colorset/Contents.json"] = js({"info": INFO, "colors": [{"idiom": d, "color": {"color-space": "srgb", "components": {"red": f"0.{j + 1}", "green": "0.500", "blue": "0.250", "alpha": "1.000"}}} for j, d in enumerate(idioms)]})
+        f[f"{n} data.dataset/Contents.json"] = js({"info": INFO, "data": [{"idiom": d, "filename": f"{d}.txt", "universal-type-identifier": "public.plain-text"} for d in idioms]}); f[f"{n}.sign.symbolset/Contents.json"] = js({"info": INFO, "symbols": [{"idiom": d, "filename": f"{d}.svg"} for d in idioms]})
+        f[f"Cast.spriteatlas/{n} unit.imageset/Contents.json"] = js(imageset([image(f"{d}.png", "2x", d) for d in idioms]))
+        for j, d in enumerate(idioms):
+            f[f"{n} data.dataset/{d}.txt"] = f"{n} {d}\n".encode(); f[f"{n}.sign.symbolset/{d}.svg"] = bar; f[f"{n} art.imageset/{d}.svg"] = SVG.format(9 + i, 7 + j, f"{9 + i} {7 + j}", f'<rect x="1" y="1" width="{3 + j}" height="4" fill="#3366{40 + 30 * j:02x}"/>').encode()
+            f[f"Cast.spriteatlas/{n} unit.imageset/{d}.png"] = flat(8 + i, 9 + j, (90 * j, 25 * i, 10)); f.update({f"{n}.imageset/{d}{s}.png": flat(7 * s + i, 5 * s + j, (25 * i, 60 * s, 60 * j)) for s in (1, 2, 3, 4)})
+    return f
+
 CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "numbers": (numbers, ("ios",)), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)), "tvicon": (tvicon, ("tv",)),
-              "tiny": (tiny, ALL), "names": (names, ALL), "assetnames": (assetnames, ALL), "resources": (assetnames, ("ios",)), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
+              "tiny": (tiny, ALL), "names": (names, ALL), "assetnames": (assetnames, ALL), "resources": (assetnames, ("ios",)), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "macidiom": (macidiom, ("catalyst",)), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
 
 def write(folder, files):
     for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
@@ -308,7 +321,7 @@ def symbolfiles(kind, folder):
 
 def arguments(kind, plat):
     """The options of actool for a case, besides the catalogue and the output files."""
-    name, mdt, devices = PLATFORMS[plat]; devices = {"phoneicon": ("iphone",), "resources": ()}.get(kind, devices); a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
+    name, mdt, devices = PLATFORMS[plat]; devices = {"phoneicon": ("iphone",), "macidiom": ("ipad", "mac"), "resources": ()}.get(kind, devices); a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
     return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind in ("stack", "stacks") or kind.endswith("icon") or kind == "edge" and plat in ("ios", "mac") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else []) + ([x for n in ("Night", "Small", "Other") for x in ("--alternate-app-icon", n)] if kind == "tvicon" else []) + (["--complication", "Comp"] if (kind, plat) == ("complications", "watch") else [])
 
 # ---- what Apple's actool wrote ----
@@ -409,6 +422,7 @@ EXPECTED = {
     "macicon-mac": ("d968b8ae55358968", "9eeff196bb5f3e5a", None),
     "complications-ios": (None, 'b6724daa45612b32', None),
     "complications-watch": ('495413885111b504', '10461c6ac0f440e6', (0,)),
+    "macidiom-catalyst": ('02f17b73240ab75a', '362e927ea7e735fc', (0, 1)),
     "mixicon-ios": ('70228972fa9381fc', 'c9adfc74717b4327', (0, 10, 1)),
     "mixicon-mac": ('b6dd98068ce65b5a', '3ea926fdfa430ed1', None),
     "mixicon-watch": ('f8ecc88e85ac5f90', '6e892fed6c328262', (0,)),

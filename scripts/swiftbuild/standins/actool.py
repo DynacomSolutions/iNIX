@@ -158,7 +158,7 @@ def cgbi_icons(paths, platform, o, doc):
 
 def unified_platform(o, platform, one):
     """(platform, target devices) for scripts/assets/unicar.py."""
-    return ("catalyst", ["ipad"]) if platform == "macosx" and one("--ui-framework-family") == "uikit" else (platform, o.get("--target-device"))
+    return ("catalyst" if platform == "macosx" and one("--ui-framework-family") == "uikit" else platform), o.get("--target-device")
 
 
 SAID = {"errors": "", "notices": ""}  # what check_names() and unified_car() have to say; deliver() prints it

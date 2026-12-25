@@ -30,18 +30,19 @@ IMAGE, SHEET, COLOUR, VECTOR, GLYPH, ATLAS = 181, 181, 217, 42, 59, 127  # part 
 class Plat:
     """What differs between the platforms: the idioms with their key values, the scales, the variant attributes that are kept, and the names in the metadata."""
     def __init__(s, name, meta, words, idioms, scales, vector_scales, keeps, mac=False, dark=True, thin=False):
-        """thin: Mac Catalyst, whose car is the iOS car thinned for the iPad (Car.thin), with a string that says how it was thinned."""
+        """thin: Mac Catalyst, whose car is the iOS car thinned for the iPad and, when it is a target device, for the Mac (Car.thin), with a string that says how it was thinned."""
         s.name, s.meta, s.words, s.idioms, s.scales, s.vector_scales, s.keeps, s.mac, s.dark, s.thin = name, meta, words, idioms, scales, vector_scales, keeps, mac, dark, thin
 
 PLATS = {"ios": Plat("ios", "ios", (2, 1, 2), {"iphone": 1, "ipad": 2, "car": 4}, (1, 2, 3), (1, 2, 3), {SUB, GAMUT, DIR, WCLASS, HCLASS, MEM, GFX}),
-         "catalyst": Plat("ios", "macosx-ios", (2, 1, 2), {"ipad": 2}, (1, 2, 3), (1, 2), {SUB, GAMUT, DIR, WCLASS, HCLASS, MEM, GFX}, thin=True),
+         "catalyst": Plat("ios", "macosx-ios", (2, 1, 2), {"ipad": 2, "mac": 7}, (1, 2, 3), (1, 2), {SUB, GAMUT, DIR, WCLASS, HCLASS, MEM, GFX}, thin=True),
          "mac": Plat("mac", "macosx", (2, 1, 1), {"mac": 0}, (1, 2), (1, 2), {GAMUT, DIR}, mac=True),
          "tv": Plat("tv", "atv", (2, 1, 2), {"tv": 3}, (1, 2), (1, 2), {GAMUT, DIR, MEM, GFX}),
          "watch": Plat("watch", "watch", (2, 1, 2), {"watch": 5}, (1, 2), (2,), {SUB, GAMUT, DIR, MEM, GFX}, dark=False),
          "vision": Plat("vision", "vision", (1, 1, 4), {"vision": 8}, (1, 2), (2,), {GAMUT, DIR, WCLASS, HCLASS, MEM, GFX})}
 PLATFORM = {"catalyst": "catalyst", "iphoneos": "ios", "iphonesimulator": "ios", "macosx": "mac", "appletvos": "tv", "appletvsimulator": "tv", "watchos": "watch", "watchsimulator": "watch", "xros": "vision", "xrsimulator": "vision"}
 ICON_FORMS = {"ios": ("ios",), "catalyst": ("ios", "mac"), "mac": ("mac",), "watch": ("watch",), "tv": (), "vision": ()}  # whose entries of an app icon set each platform can use
-DEVICE_IDIOMS = {"iphone": {1, 4}, "ipad": {2}, "mac": {0}, "tv": {3}, "watch": {5}, "vision": {8}}  # --target-device -> the idiom values it asks for
+DEVICE_IDIOMS = {"iphone": {1, 4}, "ipad": {2}, "mac": {0, 7}, "tv": {3}, "watch": {5}, "vision": {8}}  # --target-device -> the idiom values it asks for; the Mac is 0 in a car for macOS and 7 in one for Mac Catalyst (cm-*, co-*)
+TAKES = {7: (7, 2)}  # a target idiom takes the entry of its own idiom, else the universal one; the Mac idiom of Mac Catalyst takes that of the iPad between the two (u-macidiom-catalyst, cm-macidiom)
 
 APPEARANCES = {False: {(): 0, ("dark",): 1, ("high",): 2, ("dark", "high"): 3, ("light",): 4}, True: {(): 0, ("dark",): 1, ("high",): 3, ("dark", "high"): 6, ("light",): 8}}
 APPEARANCE_NAMES = {False: {0: "UIAppearanceAny", 1: "UIAppearanceDark", 2: "UIAppearanceHighContrastAny", 3: "UIAppearanceHighContrastDark", 4: "UIAppearanceLight", 10: "ISAppearanceTintable"},
@@ -162,9 +163,10 @@ class Car:
     def __init__(s, plat, mdt, devices=None):
         s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], set(), set()
         s.unfit, s.mac_icon, s.stacks, s.lossy, s.redone, s.recoded, s.skipped = None, False, {}, set(), {}, set(), []  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression; {PDF file: why its copy in the car can differ}; texture sets with ASTC pictures; Icon Composer bundles that the car is without
-        own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else set(plat.idioms.values())
+        own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else {2} if plat.thin else set(plat.idioms.values())
         s.targets = own & set(plat.idioms.values())
         if not s.targets: raise CarError(".", f"unsupported target devices {sorted(devices)} for this platform")
+        s.reach = {i for t in s.targets for i in TAKES.get(t, (t,))}
 
     def doubts(s):
         """[(file, how the car can differ from actool's because of it)]."""
@@ -446,7 +448,7 @@ def attributes(car, folder, e, allowed, kind):
     if e.get("unassigned") or e.get("idiom") is None: return None  # an entry without an idiom has no slot
     idiom = e["idiom"]; known = {"universal", "iphone", "ipad", "mac", "tv", "watch", "car", "vision", "watch-marketing", "ios-marketing"}
     if idiom not in known: refuse(folder, f"idiom {idiom!r}")
-    if idiom != "universal" and car.plat.idioms.get(idiom) not in car.targets or idiom == "car" and kind in ("data set", "texture set"): return None  # these have no CarPlay slot (ut-ios, zy-tdev-ios)
+    if idiom != "universal" and car.plat.idioms.get(idiom) not in car.reach or idiom == "car" and kind in ("data set", "texture set") or idiom == "mac" and kind in ("symbol set", "texture set") and car.plat.thin: return None  # these have no slot for CarPlay (ut-ios, zy-tdev-ios) or for the Mac idiom of Mac Catalyst (cm-macidiom, cm-texslots)
     k = {IDIOM: car.plat.idioms.get(idiom, 0)}; ap = appearance(car, folder, e); own = idiom != "universal"
     if ap is None: return None
     if ap and own and car.plat.name == "vision": return None
@@ -454,7 +456,7 @@ def attributes(car, folder, e, allowed, kind):
     sc = e.get("scale")
     if sc is not None:
         if sc not in ("1x", "2x", "3x"): refuse(folder, f"scale {sc!r}")
-        if int(sc[0]) not in car.plat.scales or sc != "2x" and own and car.plat.name in ("watch", "vision") or (idiom, sc) in (("car", "1x"), ("ipad", "3x")): return None  # the idioms of watchOS and visionOS have 2x slots only, CarPlay has 2x and 3x, the iPad 1x and 2x
+        if int(sc[0]) not in car.plat.scales or sc != "2x" and own and car.plat.name in ("watch", "vision") or (idiom, sc) in (("car", "1x"), ("ipad", "3x"), ("mac", "3x")): return None  # the idioms of watchOS and visionOS have 2x slots only, CarPlay has 2x and 3x, the iPad and the Mac 1x and 2x
         k[SCALE] = int(sc[0])
     for n in sorted(allowed & set(e)):
         a, table = VARIANTS[n]
@@ -466,7 +468,7 @@ def attributes(car, folder, e, allowed, kind):
     return k
 
 def assign(car, folder, entries, kind, allowed=frozenset(VARIANTS)):
-    """[(key attributes, entry, own idiom?)] of the entries actool compiles: the slots of the other platforms are left out, and a universal entry only counts when some target idiom has no entry of its own in the same slot."""
+    """[(key attributes, entry, own idiom?)] of the entries actool compiles: the slots of the other platforms are left out, and an entry only counts when some target idiom takes it: its own entry in the slot, else the one that TAKES names, else the universal one."""
     out, seen = [], {}
     for e in entries:
         if not isinstance(e, dict): refuse(folder, f"entry {e!r}")
@@ -478,7 +480,7 @@ def assign(car, folder, entries, kind, allowed=frozenset(VARIANTS)):
     done = []
     for k, e, own, slot in out:
         have = {i for s, o, i in seen if s == slot and o}
-        if own or not car.targets <= have: done.append((k, e))
+        if (k[IDIOM] if own else None) in {next((i for i in TAKES.get(t, (t,)) if i in have), None) for t in car.targets}: done.append((k, e))
     if car.plat.name == "tv" and kind == "image set": done = [(k, e) for k, e in done if e.get("display-gamut") is None or (k.get(SCALE), e["display-gamut"]) in ((1, "sRGB"), (2, "display-P3"), (None, "sRGB"), (None, "display-P3"))]  # the 1x Apple TV shows sRGB, the 2x one P3: the other slots are unassigned children
     dirs = {k.get(DIR, 0) for k, _ in done}
     if 0 in dirs and len(dirs) > 1:
@@ -703,7 +705,7 @@ def icon_bitmap(k, name, flags, w, h, pct, rgba):
 
 def appicon(car, folder, name):
     """An app icon set (or an Icon Composer bundle) of iOS, watchOS or macOS. Returns the watchcar.Cat, which knows the loose files, or None for a macOS set without an image of the right size (nw-one, nw-all)."""
-    cat = W.Cat(car.plat.name == "ios"); cat.plat = "ios" if cat.ios else None; cat.pending = []; cat.only, cat.thin = tuple(sorted(car.targets & {1, 2})) if cat.ios and car.targets != set(car.plat.idioms.values()) or car.plat.thin else None, car.plat.thin
+    cat = W.Cat(car.plat.name == "ios"); cat.plat = "ios" if cat.ios else None; cat.pending = []; cat.only, cat.thin = (2,) if car.plat.thin else tuple(sorted(car.targets & {1, 2})) if cat.ios and car.targets != set(car.plat.idioms.values()) else None, car.plat.thin  # the icon of Mac Catalyst does not depend on the devices (cm-mixicon)
     if folder.endswith(".icon"):
         import iconcar
         iconcar.compile_icon(cat, folder, name, form="mac" if car.plat.mac else "catalyst" if car.plat.thin else "ios")
@@ -918,7 +920,7 @@ def symbol_sets(docs, platform, devices=None):
     car, out = Car(PLATS[PLATFORM[platform]], "0", devices), []; asked = car.targets - {4} if devices else set()
     TYPES = {"image": IMAGE_TYPES, "symbol": (".svg",)}
     def one(doc, p, name, kind, key, holds, allowed):
-        es = contents(p).get(key, []); got = set()
+        es = contents(p).get(key, []); got, also = set(), set()
         for e in es:
             if not isinstance(e, dict): refuse(p, f"entry {e!r}")
         has = winners(es, os.path.splitext(p)[1])
@@ -926,7 +928,8 @@ def symbol_sets(docs, platform, devices=None):
             if i not in has or not (on_disk(p, e, TYPES[kind]) if holds == "filename" else e.get(holds)): continue
             k = attributes(car, p, e, allowed, kind + " set")
             if k is not None: got.add(k[IDIOM] if e.get("idiom", "universal") != "universal" else None)
-        if got: out.append((kind, name, doc, "./" + os.path.relpath(p, doc).replace(os.sep, "/"), None not in got and not asked <= got))
+            elif kind == "symbol" and e.get("idiom") == "mac": also.add(7)  # it has no slot in the car of Mac Catalyst and counts here (nd-mboth)
+        if got: out.append((kind, name, doc, "./" + os.path.relpath(p, doc).replace(os.sep, "/"), None not in got and not asked <= got | also))
     def go(doc, root, prefix):
         for n in sorted(os.listdir(root)):
             p = os.path.join(root, n); stem, ext = os.path.splitext(n)
