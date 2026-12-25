@@ -42,7 +42,7 @@ iosurface=${INIX_IOSURFACE:-"$work/libinix_iosurface.dylib"}
         INIX_SIM_TARGET="$target" sh scripts/darwinuser/iosurf/build.sh "$iosurface"
     fi
     "$INIX_CLANG" --target="$target" -isysroot "$INIX_SDK_IPHONESIMULATOR" -fuse-ld=lld \
-        -fobjc-arc -Wall -Wextra -Werror -framework Foundation -framework Metal -framework IOSurface \
+        -fobjc-arc -Wall -Wextra -Werror -framework Foundation -framework Metal -framework IOSurface -framework PHASE \
         scripts/darwinuser/fixtures/simgpu791.m -o "$work/simgpu791"
     "$INIX_SWIFT_BIN/swiftc" -swift-version 5 -O -target "$target" -sdk "$sdk" -resource-dir "$resources" \
         -module-cache-path "$work/modules" -tools-directory "$INIX_LLVM_BIN" -use-ld=lld \
@@ -92,6 +92,7 @@ grep -Fxq 'PASS stencil8 and depth32Float textures in one render pass, and face 
 grep -Fxq 'PASS memory of the runs that wait in one queue' "$evidence/passes.log"
 grep -Fxq 'PASS argument buffer from descriptors' "$evidence/passes.log"
 grep -Fxq 'PASS mipmaps' "$evidence/passes.log"
+grep -Fxq 'PASS a PHASE engine that could not start is not tried again' "$evidence/passes.log"
 
 # XPC file descriptors need task tokens in dxrun. sim-launch also enables them.
 export DXRUN_BROKER="$work/broker.sock"

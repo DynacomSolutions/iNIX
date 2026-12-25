@@ -3445,6 +3445,35 @@ __attribute__((constructor)) static void softmtl_handles(void)
     if (e) class_addMethod(object_getClass(e), @selector(allocWithZone:), (IMP)event_handle_alloc, "@@:^{_NSZone=}");
 }
 
+/* mo-4zvmmv: RealityKit's renderer asks for its audio engine (PHASEEngine) between two frames, and again after each failure. There is no audio device here, and PHASE finds that
+ * out only when it has made its filters, which takes seconds: visionOS drew one frame in that time. The first failure therefore counts for the process: later requests get
+ * the same nil at once. An engine that starts is not touched. All initialisers have at most three arguments, each in an integer register. */
+typedef void *(*phase_init_t)(void *self, SEL s, void *a, void *b, void *c);
+static struct { SEL s; phase_init_t f; } phase_inits[16];
+static int phase_ninits;
+static _Atomic int phase_failed;
+static void *phase_init(void *self, SEL s, void *a, void *b, void *c)
+{
+    void *r = NULL;
+    for (int i = 0; i < phase_ninits; i++) if (phase_inits[i].s == s) { r = phase_inits[i].f(self, s, a, b, c); break; }
+    if (!r && !phase_failed) { phase_failed = 1; fprintf(stderr, "softmtl: no PHASE engine in this process: it could not start, and it is not tried again\n"); }
+    return r;
+}
+static id phase_alloc(Class c, SEL s, struct _NSZone *z) NS_RETURNS_RETAINED { (void)s; (void)z; return phase_failed ? nil : class_createInstance(c, 0); }
+__attribute__((constructor)) static void phase_once(void)
+{
+    Class c = passthrough() ? Nil : objc_getClass("PHASEEngine");
+    unsigned n = 0; Method *m = c ? class_copyMethodList(c, &n) : NULL;
+    for (unsigned i = 0; i < n && phase_ninits < 16; i++) {
+        SEL s = method_getName(m[i]); const char *type = method_getTypeEncoding(m[i]);
+        if (strncmp(sel_getName(s), "initWith", 8) || !type || type[0] != '@' || method_getNumberOfArguments(m[i]) > 5) continue;
+        phase_inits[phase_ninits].s = s; phase_inits[phase_ninits].f = (phase_init_t)method_getImplementation(m[i]); phase_ninits++;
+        method_setImplementation(m[i], (IMP)phase_init);
+    }
+    free(m);
+    if (phase_ninits) class_addMethod(object_getClass(c), @selector(allocWithZone:), (IMP)phase_alloc, "@@:^{_NSZone=}");
+}
+
 /* INIX_SOFTMTL_SYM=ADDR,ADDR,...: print dladdr's image and nearest exported symbol for each address at load (as a crash report's
  * symbolication would), to name the frames of a dxrun backtrace (DXRUN_BT). */
 __attribute__((constructor)) static void softmtl_sym(void)

@@ -2,6 +2,7 @@
 #import <Foundation/Foundation.h>
 #import <IOSurface/IOSurfaceRef.h>
 #import <Metal/Metal.h>
+#import <PHASE/PHASE.h>
 #include <dlfcn.h>
 #include <math.h>
 #include <mach/mach.h>
@@ -637,9 +638,18 @@ static void check_mipmaps(void) {
     puts("PASS mipmaps");
 }
 
+/* mo-4zvmmv: there is no audio device, so PHASE makes no engine. It finds that out after seconds of work, and RealityKit asks after every frame: only the first request may try */
+static void check_audio_engine(void) {
+    if ([[PHASEEngine alloc] initWithUpdateMode:PHASEUpdateModeManual]) { puts("SKIP PHASE engine: it started, so this system has an audio device"); return; }
+    PHASEEngine *again = [PHASEEngine alloc];
+    CHECK(!again);
+    CHECK(![again initWithUpdateMode:PHASEUpdateModeManual]);
+    puts("PASS a PHASE engine that could not start is not tried again");
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc == 3 && !strcmp(argv[1], "--passes")) { check_passes(argv[2]); check_memory(argv[2]); check_arguments(); check_mipmaps(); }
+        if (argc == 3 && !strcmp(argv[1], "--passes")) { check_passes(argv[2]); check_memory(argv[2]); check_arguments(); check_mipmaps(); check_audio_engine(); }
         else if (argc > 1) child();
         else parent(argv[0]);
     }
