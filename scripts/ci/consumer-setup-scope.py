@@ -375,6 +375,7 @@ NARROW_RULES = (
         (
             "scripts/darwinuser/simfb/**",
             "scripts/darwinuser/iosurf/**",
+            "scripts/darwinuser/fixtures/simfw.sh",
         ),
         {"sample": ("simrun", "simlaunch", "springboard", "siminput", "appshot", "iosnap")},
     ),
@@ -527,6 +528,17 @@ NARROW_RULES = (
         ("scripts/darwinuser/vo_share789_linux.sh",),
         {"vo789": True},
     ),
+    # mo-4zvmmv: watchOS and visionOS simulator devices: run and UI tests of examples/sim-probe (job watchvision)
+    (
+        (
+            "scripts/darwinuser/simdevice.sh",
+            "scripts/darwinuser/watchvision*",
+            "scripts/darwinuser/coresim_catalogue_watchos.json",
+            "scripts/darwinuser/coresim_catalogue_xros.json",
+            "examples/sim-probe/**",
+        ),
+        {"watchvision": True},
+    ),
     # 14.787: live iOS and tvOS XCUITest acceptance lanes under dxrun (xcuitest787-ios, xcuitest787-tvos)
     (
         (
@@ -562,10 +574,39 @@ XCUITEST787_PATHS = [
 ]
 
 
+# mo-4zvmmv: inputs of job watchvision (watchOS and visionOS simulator devices): the lane and its probe, the launcher, every device stand-in, the loader and the runtime recipe.
+WATCHVISION_PATHS = [
+    ".github/workflows/consumer-setup.yml",
+    "examples/sim-probe/**",
+    "examples/api-canaries/src/compiler_rt_shim.c",
+    "scripts/bundle/**",
+    "scripts/ci/simrt-inputs.sh",
+    "scripts/ci/simroot-layout.sh",
+    "scripts/darwinuser/coresim_catalogue_watchos.json",
+    "scripts/darwinuser/coresim_catalogue_xros.json",
+    "scripts/darwinuser/dxrun/**",
+    "scripts/darwinuser/fixtures/lshost.c",
+    "scripts/darwinuser/fixtures/notifyhost.c",
+    "scripts/darwinuser/fixtures/simfw.sh",
+    "scripts/darwinuser/fixtures/xcconfig.m",
+    "scripts/darwinuser/iosurf/**",
+    "scripts/darwinuser/simbridge/**",
+    "scripts/darwinuser/simdevice.sh",
+    "scripts/darwinuser/simfb/**",
+    "scripts/darwinuser/simlaunch.py",
+    "scripts/darwinuser/softmtl/**",
+    "scripts/darwinuser/watchvision*",
+    "scripts/darwinuser/xcuitest_run.py",
+    "scripts/metal-linux/**",
+    "scripts/xctest/uitest_layout.py",
+]
+
+
 # 14.793 Pass 6: inputs of job simgpu793 (live Lavapipe backboardd GPU blur + QuartzCore tile-blur self-test).
 SIMGPU793_PATHS = [
     ".github/workflows/consumer-setup.yml",
     "scripts/darwinuser/softmtl/**",
+    "scripts/darwinuser/fixtures/simfw.sh",
     "scripts/darwinuser/simfb/**",
     "scripts/metal-linux/**",
     "scripts/darwinuser/run_liveblur793.sh",
@@ -671,6 +712,7 @@ def full_plan():
         "simgpu793": True,
         "vo789": True,
         "xcuitest787": True,
+        "watchvision": True,
         "sbseed": True,
         "sample_lanes": matrix(SAMPLE_LANES, ALL_SAMPLE, SAMPLE_SHARDS, seed_only=False),
         "seed_sample_lanes": matrix(SAMPLE_LANES, ALL_SAMPLE, SAMPLE_SHARDS, seed_only=True),
@@ -702,6 +744,7 @@ def empty_plan():
         "simgpu793": False,
         "vo789": False,
         "xcuitest787": False,
+        "watchvision": False,
         "sbseed": False,
         "sample_lanes": [],
         "seed_sample_lanes": [],
@@ -719,7 +762,7 @@ def plan_for(files, paths, force_all=False):
         return empty_plan()
 
     sample_set, tauri_set = set(), set()
-    dxinputs_selftest = dxroot = metal_toolchain = darwin_run = simroot = simrt = vmrtsim_sel = simgpu793_sel = vo789_sel = xcuitest787_sel = sbseed = darwin_only = timing = False
+    dxinputs_selftest = dxroot = metal_toolchain = darwin_run = simroot = simrt = vmrtsim_sel = simgpu793_sel = vo789_sel = xcuitest787_sel = watchvision_sel = sbseed = darwin_only = timing = False
     dxspctl = bool(spctl_inputs(files))
 
     for f in files:
@@ -735,6 +778,8 @@ def plan_for(files, paths, force_all=False):
             vo789_sel = True
         if any(glob_match(f, p) for p in XCUITEST787_PATHS):
             xcuitest787_sel = True
+        if any(glob_match(f, p) for p in WATCHVISION_PATHS):
+            watchvision_sel = True
         matched = False
         for pats, sel in NARROW_RULES:
             if any(glob_match(f, p) for p in pats):
@@ -751,6 +796,7 @@ def plan_for(files, paths, force_all=False):
                 simgpu793_sel = simgpu793_sel or sel.get("simgpu793", False)
                 vo789_sel = vo789_sel or sel.get("vo789", False)
                 xcuitest787_sel = xcuitest787_sel or sel.get("xcuitest787", False)
+                watchvision_sel = watchvision_sel or sel.get("watchvision", False)
                 sbseed = sbseed or sel.get("sbseed", False)
                 darwin_only = darwin_only or sel.get("darwin_only", False)
                 timing = timing or sel.get("timing", False)
@@ -769,16 +815,16 @@ def plan_for(files, paths, force_all=False):
     # Derive required input and seed jobs from selected lanes.
     if seed_sample_lanes or simgpu793_sel or vo789_sel or xcuitest787_sel:
         sbseed = True
-    if vmrtsim_sel or xcuitest787_sel:
+    if vmrtsim_sel or xcuitest787_sel or watchvision_sel:
         simrt = True
     dxinputs_toolchain = bool(
         all_sample_names or all_tauri_names or darwin_only or timing or sbseed
-        or vmrtsim_sel or simgpu793_sel or vo789_sel or xcuitest787_sel or darwin_run
+        or vmrtsim_sel or simgpu793_sel or vo789_sel or xcuitest787_sel or watchvision_sel or darwin_run
     )
     dxinputs_qemu = bool(
         (all_sample_names - {"sdks", "xcarchive"})
         or (all_tauri_names & {"tauritar", "tauridmg", "tauripolicy", "tauriupdate"})
-        or darwin_only or timing or sbseed or vmrtsim_sel or simgpu793_sel or vo789_sel or xcuitest787_sel
+        or darwin_only or timing or sbseed or vmrtsim_sel or simgpu793_sel or vo789_sel or xcuitest787_sel or watchvision_sel
     )
     dxinputs_xcodeproj = bool(
         (all_sample_names & {"xctest", "xcarchive", "projgenrun", "pingshot", "cargodarwin", "cargoios"})
@@ -802,7 +848,7 @@ def plan_for(files, paths, force_all=False):
     )
     dxinputs_cocoapods = "pods" in all_tauri_names
     dxinputs_protobuf = bool(all_sample_names & {"projgenrun", "pingshot"})
-    if sample_lanes or "tauri2run" in tauri_set or darwin_only or timing or sbseed or vmrtsim_sel or simgpu793_sel or vo789_sel or xcuitest787_sel:
+    if sample_lanes or "tauri2run" in tauri_set or darwin_only or timing or sbseed or vmrtsim_sel or simgpu793_sel or vo789_sel or xcuitest787_sel or watchvision_sel:
         dxroot = True
     if any(x["simulator"] == "true" for x in sample_lanes) or timing or sbseed or simgpu793_sel or vo789_sel or xcuitest787_sel:
         simroot = True
@@ -811,7 +857,7 @@ def plan_for(files, paths, force_all=False):
         dxinputs_selftest or dxinputs_toolchain or dxinputs_qemu or dxinputs_xcodeproj
         or dxinputs_rust or dxinputs_tauri or dxinputs_xcodegen or dxinputs_cocoapods or dxinputs_protobuf
         or dxroot or dxspctl or metal_toolchain or darwin_run or simroot or simrt or vmrtsim_sel or simgpu793_sel or vo789_sel
-        or xcuitest787_sel or sbseed or sample_lanes or tauri_lanes or darwin_only or timing
+        or xcuitest787_sel or watchvision_sel or sbseed or sample_lanes or tauri_lanes or darwin_only or timing
     )
     return {
         "setup": any_work,
@@ -834,6 +880,7 @@ def plan_for(files, paths, force_all=False):
         "simgpu793": simgpu793_sel,
         "vo789": vo789_sel,
         "xcuitest787": xcuitest787_sel,
+        "watchvision": watchvision_sel,
         "sbseed": sbseed,
         "sample_lanes": sample_lanes,
         "seed_sample_lanes": seed_sample_lanes,
@@ -869,6 +916,7 @@ def gate_verdict(plan, results):
         ("vo789", "vo789"),
         ("xcuitest787-ios", "xcuitest787"),
         ("xcuitest787-tvos", "xcuitest787"),
+        ("watchvision", "watchvision"),
         ("sample", "sample_lanes"),
         ("sample-seed", "seed_sample_lanes"),
         ("tauri", "tauri_lanes"),
@@ -1145,6 +1193,17 @@ def self_test(workflow):
     if xcui_unlisted:
         bad.append(("xcuitest787_unlisted", xcui_unlisted))
 
+    for wv_file in ("scripts/darwinuser/simdevice.sh", "scripts/darwinuser/watchvision_linux.sh", "scripts/darwinuser/coresim_catalogue_xros.json", "examples/sim-probe/SimProbe.swift"):
+        p_wv = plan_for([wv_file], paths)
+        if {k for k, v in p_wv.items() if v} != {"setup", "dxinputs_toolchain", "dxinputs_qemu", "dxroot", "simrt", "watchvision"}:
+            bad.append((f"watchvision_only_{wv_file}", p_wv))
+    for wv_shared in ("scripts/darwinuser/simlaunch.py", "scripts/darwinuser/fixtures/lshost.c", "scripts/darwinuser/dxrun/mach.c", "scripts/darwinuser/softmtl/softmtl.m", "scripts/ci/simrt-inputs.sh"):
+        if not plan_for([wv_shared], paths)["watchvision"]:
+            bad.append((f"watchvision_shared_{wv_shared}", wv_shared))
+    wv_unlisted = [p for p in WATCHVISION_PATHS if not any(glob_match(_probe_for_pattern(p), q) for q in paths)]
+    if wv_unlisted:
+        bad.append(("watchvision_unlisted", wv_unlisted))
+
     p_sb = plan_for(["scripts/darwinuser/sb865_linux.sh"], paths)
     if p_sb["sample_lanes"] or [x["lane"] for x in p_sb["seed_sample_lanes"]] != ["pingshot", "springboard", "siminput", "iosnap", "simaccept466-share", "simaccept466-safari"] or not p_sb["sbseed"] or p_sb["simrt"] or p_sb["vmrtsim"] or p_sb["tauri_lanes"] or p_sb["timing"]:
         bad.append(("sb865_seed_lanes", p_sb))
@@ -1221,7 +1280,7 @@ def self_test(workflow):
 
     # Gate checks
     full_results = {job: "success" for job in (
-        "scope", *(j for j, _ in DXINPUTS_JOBS), "dxroot", "metal-toolchain", "darwin-run", "simroot", "simrt", "vmrtsim", "simgpu793", "vo789", "xcuitest787-ios", "xcuitest787-tvos", "sample", "sample-seed", "tauri", "darwin-only", "timing"
+        "scope", *(j for j, _ in DXINPUTS_JOBS), "dxroot", "metal-toolchain", "darwin-run", "simroot", "simrt", "vmrtsim", "simgpu793", "vo789", "xcuitest787-ios", "xcuitest787-tvos", "watchvision", "sample", "sample-seed", "tauri", "darwin-only", "timing"
     )}
     empty_results = dict.fromkeys(full_results, "skipped") | {"scope": "success"}
     pods_results = empty_results | {
@@ -1237,7 +1296,11 @@ def self_test(workflow):
     vo789_plan = plan_for(["scripts/darwinuser/vo_share789_linux.sh"], paths)
     vo789_results = empty_results | {"dxinputs-toolchain": "success", "dxinputs-qemu": "success", "dxroot": "success", "simroot": "success", "vo789": "success"}
     xcui_results = empty_results | {"dxinputs-toolchain": "success", "dxinputs-qemu": "success", "dxroot": "success", "simroot": "success", "simrt": "success", "sample": "success", "xcuitest787-ios": "success", "xcuitest787-tvos": "success"}
+    wv_results = empty_results | {"dxinputs-toolchain": "success", "dxinputs-qemu": "success", "dxroot": "success", "simrt": "success", "watchvision": "success"}
     gate_cases = (
+        (p_wv, wv_results, True),
+        (p_wv, wv_results | {"watchvision": "failure"}, False),
+        (p_wv, wv_results | {"watchvision": "skipped"}, False),
         (full_plan(), full_results, True),
         (empty_plan(), empty_results, True),
         (p_pods, pods_results, True),
@@ -1292,7 +1355,7 @@ def cmd_gate(argv):
             print(f"unexpected argument: {k}", file=sys.stderr)
             return 2
     plan = {}
-    for k in (*(key for _, key in DXINPUTS_JOBS), "dxroot", "metal_toolchain", "darwin_run", "simroot", "simrt", "vmrtsim", "simgpu793", "vo789", "xcuitest787", "darwin_only", "timing"):
+    for k in (*(key for _, key in DXINPUTS_JOBS), "dxroot", "metal_toolchain", "darwin_run", "simroot", "simrt", "vmrtsim", "simgpu793", "vo789", "xcuitest787", "watchvision", "darwin_only", "timing"):
         v = opts.get(k, "")
         if v in ("true", "false"):
             plan[k] = v == "true"
