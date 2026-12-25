@@ -1431,6 +1431,17 @@ class Tx:
                     if slot != "-" and (idx in self.fc_args or pn not in self.used_locals()): self.refl.append(f"optbuffer {slot}")
                     if slot != "-" and ("air.read_write" in tags or "air.write" in tags): self.refl.append(f"bufwrite {slot}")   # 10.INIX-721: the runtime refuses an unbound argument that may be written
                     if slot != "-" and "air.struct_type_info" in d: self.refl.extend(struct_members(self.m, slot, d["air.struct_type_info"]))
+            elif tag in ("air.texture", "air.sampler") and t == ("ptr", 0) and d.get("air.arg_type_name", ("str", ""))[1].startswith("array<"):
+                # mo-4zvmmv: array<texture, N> or array<sampler, N>: a pointer to N handles passed by value, which are the N table entries from the first slot
+                if d["air.location_index"][0] != "int": raise Unsupported("array argument at an index given by a function constant")
+                slot = d["air.location_index"][1]
+                if not hasattr(self, "_table") or self._table is None: self._table = self.pc_load(PC_TABLE[self.stage], SU64)
+                v = self.op(SU64, "OpIAdd", self._table, self.u64(8 * (slot + (SLOT_TEX if tag == "air.texture" else SLOT_SMP))))
+                name = d.get("air.arg_name", ("str", "-"))[1]
+                if tag == "air.texture":
+                    acc = "write" if "air.write" in tags else "read_write" if "air.read_write" in tags else "sample" if "air.sample" in tags else "read"
+                    self.refl.append(f"texture {slot} {acc} {d['air.arg_type_name'][1].replace(' ', '')} {name}")
+                else: self.refl.append(f"sampler {slot} {name}")
             elif tag in ("air.texture", "air.buffer") and t == ("ptr", 0) and d.get("air.arg_type_name", ("str", ""))[1].startswith("array_ref<"):
                 # array_ref<texture> or array_ref<device void *>: a pointer to consecutive table entries from the first slot (the count comes from a function constant)
                 if d["air.location_index"][0] != "int": raise Unsupported("array_ref argument at an index given by a function constant")

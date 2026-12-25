@@ -2612,6 +2612,47 @@ class StencilOutput(unittest.TestCase):   # mo-4zvmmv: the stencil value of a fr
         self.assertNotIn("StencilRefReplacingEXT", text)
 
 
+# mo-4zvmmv: array<texture2d, 2> [[texture(3)]] and array<sampler, 2> [[sampler(1)]]: each argument is a pointer to its handles
+HANDLE_ARRAYS = """
+define <4 x float> @f(ptr %t, ptr %s) {
+entry:
+  %tp = getelementptr inbounds [2 x ptr addrspace(1)], ptr %t, i64 0, i64 1
+  %tex = load ptr addrspace(1), ptr %tp, align 8
+  %sp = getelementptr inbounds [2 x ptr addrspace(2)], ptr %s, i64 0, i64 1
+  %smp = load ptr addrspace(2), ptr %sp, align 8
+  %r = tail call { <4 x float>, i8 } @air.sample_texture_2d.v4f32(ptr addrspace(1) %tex, ptr addrspace(2) %smp, <2 x float> zeroinitializer, i1 true, <2 x i32> zeroinitializer, i1 false, float 0.0, float 0.0, i32 0)
+  %c = extractvalue { <4 x float>, i8 } %r, 0
+  ret <4 x float> %c
+}
+declare { <4 x float>, i8 } @air.sample_texture_2d.v4f32(ptr addrspace(1), ptr addrspace(2), <2 x float>, i1, <2 x i32>, i1, float, float, i32)
+!air.fragment = !{!0}
+!0 = !{ptr @f, !1, !2}
+!1 = !{!3}
+!2 = !{!4, !5}
+!3 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"float4"}
+!4 = !{i32 0, !"air.texture", !"air.location_index", i32 3, i32 2, !"air.sample", !"air.arg_type_name", !"array<texture2d<float, sample>, 2>", !"air.arg_name", !"layers"}
+!5 = !{i32 1, !"air.sampler", !"air.location_index", i32 1, i32 2, !"air.arg_type_name", !"array<sampler, 2>", !"air.arg_name", !"filters"}
+"""
+
+
+class HandleArrays(unittest.TestCase):
+    @unittest.skipUnless(TOOLS, "needs spirv-as and spirv-val")
+    def test_arrays_of_textures_and_samplers(self):
+        with patch.object(air2spv, "disasm", return_value=HANDLE_ARRAYS):
+            text, reflection, *_ = air2spv.translate(b"")
+        self.assertIn("texture 3 sample array<texture2d<float,sample>,2> layers", reflection)
+        self.assertIn("sampler 1 filters", reflection)
+        constants = {name: int(value) for name, value in re.findall(r"^(%\w+) = OpConstant %\w+ (\d+)$", text, re.M)}
+        sums = re.findall(r"^(%\w+) = OpIAdd %\w+ (%\w+) (%\w+)$", text, re.M)
+        for first in (3 + air2spv.SLOT_TEX, 1 + air2spv.SLOT_SMP):
+            array = [name for name, _, offset in sums if constants.get(offset) == 8 * first]
+            self.assertEqual(len(array), 1)
+            # element 1 is 8 bytes after the address of the table entry, not after the handle that the entry holds
+            self.assertEqual([constants.get(offset) for _, base, offset in sums if base == array[0]], [8])
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as temp:
+            air2spv.assemble(text, os.path.join(temp, "arrays.spv"))
+
+
 @unittest.skipUnless(TOOLS and shutil.which("llvm-as") and shutil.which("llvm-link"), "needs LLVM and SPIR-V tools")
 class VisibleFunctionTables(unittest.TestCase):
     @staticmethod
