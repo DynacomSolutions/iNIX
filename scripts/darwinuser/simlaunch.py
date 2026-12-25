@@ -183,6 +183,10 @@ def ws_test():
         assert run("lshost: a\n", name=None)[0] == ("timeout", None), "no launchAfter must never restart"
         assert run("lshost: a\n" + ck)[0] == ("timeout", None), "checked in, spawn pending: keep waiting"
         assert run("lshost: a\n", dead=lambda: True)[0] == ("timeout", None), "device already gone"
+        gone = "lshost: ended before client ran: service com.apple.lsd pid 17220 exited status 0x86\n"
+        for text, want in (("lshost: a\n" + gone, ("com.apple.lsd", "0x86")), ("lshost: a\n", None), (gone + "lshost: a\n" * 60, None), ("x " + gone, None)):
+            open(lg, "w").write(text); assert ended_daemon(lg) == want, (text[:60], ended_daemon(lg))
+        assert ended_daemon(lg + ".none") is None
         assert run("lshost: a\n", end=100)[0] == ("timeout", None), "limit before the bound"
         r, t = run("lshost: a\n", bound=0.75)
         assert r == ("restart", None) and t == 0.75, (r, t)
@@ -2072,6 +2076,17 @@ def restart_msg(service, waited):
     return "sim-launch: restart after no %s in %d s\n" % (service.replace("com.apple.backboard.", ""), waited)
 
 
+def ended_daemon(log):
+    """mo-4zvmmv: the daemon whose end stopped the device before the app started (lshost's last line), or None. launchd starts such a daemon again; lshost
+    ends. lsd did so in 1 of about 30 starts: containermanagerd could not move its container into place while the device's data folder was new."""
+    try: ls = open(log, "rb").read().splitlines()[-40:]
+    except OSError: return None
+    for l in reversed(ls):
+        m = re.match(rb"lshost: ended before client ran: service (\S+) pid \d+ exited status (0x[0-9a-f]+)$", l)
+        if m: return m[1].decode(errors="replace"), m[2].decode()
+    return None
+
+
 DS_BOUND = 240  # seconds; passing launches check in display.services within 60 s at the slowest (10.INIX-877), so 4 times that
 
 
@@ -2967,13 +2982,14 @@ def main(argv):
     first, ta = True, t0
     while True:
         res, pid = wait_spawn(log, mark, after, ds_bound, first, ta, t0 + limit, lambda: pr.poll() is not None)
-        if res != "restart": break
-        # 10.INIX-877: backboardd never checked in display.services (cause open). One restart, within what is left of --timeout.
+        gone = ended_daemon(log) if first and pid is None and pr.poll() is not None else None
+        if res != "restart" and not gone: break
+        # 10.INIX-877: backboardd never checked in display.services (cause open), or mo-4zvmmv: a daemon ended. One restart, within what is left of --timeout.
         waited = int(time.monotonic() - ta)
         halt(True, "-attempt1")
         try: os.replace(log, log + ".attempt1")
         except OSError: pass
-        sys.stderr.write(restart_msg(after, waited)); sys.stderr.flush()
+        sys.stderr.write("sim-launch: restart after %s ended with status %s in %d s\n" % (gone + (waited,)) if gone else restart_msg(after, waited)); sys.stderr.flush()
         first, ta = False, time.monotonic()
         start(max(1, int(limit - (ta - t0))))
     if pid is None: stop(1, "%s did not start (exit %s after %d s)" % (bid, pr.poll(), time.monotonic() - t0))
