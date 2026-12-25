@@ -5,7 +5,8 @@ fontmetrics626.txt.gz (scripts/ib/fontmetrics626.swift on the Xcode 26 and Xcode
   python3 scripts/ib/make_metrics_626.py [--check]
 
 Per runtime font (`fontName@pointSize` as AppKit resolves it): the advance of each character of the measured repertoire, every pair whose width differs from the sum
-of its advances (kern), and the intrinsic height of a label. For the 13 pt system font also the CJK advances and the CJK pair rule (see cjk_rule). `specs` maps a
+of its advances (kern), and the intrinsic height of a label. For the 13 pt system font also the CJK advances and the CJK pair rule (see cjk_rule). `titles` holds
+the whole titles whose measured width the advances and pairs cannot give (shaped text, emoji, kana). `specs` maps a
 document's <font> element (its attributes, sorted, without key) to the runtime font. --check rebuilds and compares with the committed table."""
 import collections, gzip, json, os, re, sys
 import xml.etree.ElementTree as ET
@@ -112,12 +113,26 @@ def build(lane):
         if pr in xs: (bad_class if ca and cb else bad_char)[k] += 1
     safe_char = sorted(f"{c}|{side}|{ch}" for (c, ch, side), n in per_char.items() if n >= PER_CHAR_MIN and not bad_char[(c, ch, side)])
     safe_class = sorted(f"{a}|{b}" for (a, b), n in per_class.items() if n >= CLASS_MIN and not bad_class[(a, b)])
-    return {"source": {"xcode26_run": open(os.path.join(ART, "oracle/run-id.txt")).read().strip(),
+    table = {"source": {"xcode26_run": open(os.path.join(ART, "oracle/run-id.txt")).read().strip(),
                        "xcode27_run": open(os.path.join(ART, "oracle-xcode27/run-id.txt")).read().strip()},
             "specs": dict(sorted(specs.items())), "fonts": fonts,
             "cjk": {"font": CJK_KEY, "characters": "".join(cjk_order), "advance": [cjk[c] for c in cjk_order],
                     "pairs": {k: xs[k] for k in sorted(xs)}, "sampled_stride": [31, 3, 7919],
-                    "safe_char": safe_char, "safe_class": safe_class}}
+                    "safe_char": safe_char, "safe_class": safe_class}, "titles": {}}
+    return {**table, "titles": whole_titles(table, cs)}
+
+
+def whole_titles(table, cs):
+    """{font key: {title: width}} of the measured titles that macnib.text_width refuses with the table so far."""
+    import copy, macnib
+    macnib._METRICS = macnib.index_metrics(copy.deepcopy(table)); out = {}
+    for p in cs:
+        key, title = f"{p[4]}@{p[5]}", bytes.fromhex(p[3]).decode()
+        try: macnib.text_width(title, key)
+        except ValueError:
+            if title: assert out.setdefault(key, {}).setdefault(title, float(p[8])) == float(p[8]), (key, title)
+    macnib._METRICS = None
+    return {k: dict(sorted(out[k].items())) for k in sorted(out)}
 
 
 def main():
