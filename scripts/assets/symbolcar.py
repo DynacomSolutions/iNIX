@@ -197,7 +197,7 @@ def symbolset(car, folder, name_):
     if props.get("symbol-rendering-intent") not in INTENTS: U.refuse(folder, f"rendering intent {props['symbol-rendering-intent']!r}")
     plain = lambda e: all(a.get("appearance") == "luminosity" and a.get("value") in ("light", "dark") for a in e.get("appearances") or [])  # symbol sets have slots for idioms, light, dark and the language direction only; a scale says nothing
     done = U.assign(car, folder, [{k: v for k, v in e.items() if k != "scale"} for e in U.filed(folder, c.get("symbols"), ".symbolset") if plain(e)], "symbol set", frozenset({"language-direction"}))
-    if not done: return
+    if not done or car.again(".symbolset", name_): return
     ident = car.facet(name_, after=((U.TARGET, 5),))
     for k, e in done: one_file(car, folder, e["filename"], {**{a: v for a, v in k.items() if v}, U.TARGET: 5, U.IDENT: ident, U.ELEM: 85}, props)
 

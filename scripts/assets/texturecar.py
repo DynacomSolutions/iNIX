@@ -376,14 +376,14 @@ def mipmap_sets(car, folder):
     return [(k, *e["filename"]) for k, e in U.assign(car, folder, found, "texture set", frozenset())], sorted(spare)
 
 def remarks(car, folder, at):
-    """What actool says about a texture set (at: its path in the lines): when it looks at all sets, and when it looks at those of the platform, which are the mipmap sets that the car gets."""
-    taken, spare = mipmap_sets(car, folder); taken = {e["filename"] for _, e, _ in taken}; name = os.path.basename(folder)[:-len(".textureset")]; every, own = [f'{at}: warning: The texture set "{name}" has an unassigned item "{n.removesuffix(".mipmapset")}".' for n in spare], []
+    """What actool says about a texture set (at: its path in the lines): when it looks at all sets, when it looks at those of the platform, which are the mipmap sets that the car gets, and about unknown values."""
+    taken, spare = mipmap_sets(car, folder); taken = {e["filename"] for _, e, _ in taken}; name = os.path.basename(folder)[:-len(".textureset")]; every, own = [f'{at}: warning: The texture set "{name}" has an unassigned item "{n.removesuffix(".mipmapset")}".' for n in spare], []; unknown = []
     for n in sorted(os.listdir(folder)):
         p = os.path.join(folder, n)
         if not n.endswith(".mipmapset") or not os.path.isfile(os.path.join(p, "Contents.json")): continue
         lines = [f"{at}/{n}/{t}" for t in mip_files(p)[1]]; every += lines; own += lines if n in taken else []
-        own += [f':.: warning: Unknown mipmap-level value "{v}"' for v in (e.get("mipmap-level") for e in U.contents(p).get("levels") or [] if isinstance(e, dict)) if v and not LEVEL.fullmatch(str(v))]
-    return every, own
+        unknown += [f':.: warning: Unknown mipmap-level value "{v}"' for v in (e.get("mipmap-level") for e in U.contents(p).get("levels") or [] if isinstance(e, dict)) if v and not LEVEL.fullmatch(str(v))]
+    return every, own, unknown
 
 def picture(path):
     """A level: (width, height, RGBA, gAMA linear, file name, grey source, 8 bit RGBA source, 16 bit samples)."""

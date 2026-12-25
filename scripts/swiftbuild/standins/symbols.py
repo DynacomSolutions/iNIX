@@ -105,8 +105,8 @@ AVAIL_BD = {"color": "@available(iOS 11.0, macOS 10.13, tvOS 11.0, *)", "image":
 MODERN_FROM = {"iphoneos": 17, "iphonesimulator": 17, "appletvos": 17, "appletvsimulator": 17, "macosx": 14, "watchos": 10, "watchsimulator": 10, "xros": 0, "xrsimulator": 0}
 
 
-def asset_symbols_swift(resources, platform, mdt, thin=frozenset()):
-    """resources: [(kind 'image'|'color', 'ns/leaf name')]. platform and mdt as passed to actool. Symbol extensions NO."""
+def asset_symbols_swift(resources, platform, mdt, thin=frozenset(), hide=True):
+    """resources: [(kind 'image'|'color', 'ns/leaf name')]. platform and mdt as passed to actool. Symbol extensions NO. hide: the thinnable sets have no member then, only the enums of their namespaces stay (sa-tvapp-ext)."""
     if platform not in MODERN_FROM: raise Unsupported(f"platform {platform}")
     try: major = int(mdt.split(".")[0])
     except (AttributeError, ValueError): raise Unsupported("--minimum-deployment-target is required")
@@ -115,7 +115,7 @@ def asset_symbols_swift(resources, platform, mdt, thin=frozenset()):
     for kind, title, cls in (("color", "Color", "ColorResource"), ("image", "Image", "ImageResource")):
         ctype = ("DeveloperToolsSupport." if modern else "") + cls
         out += f"// MARK: - {title} Symbols -\n\n{AVAIL_MODERN if modern else AVAIL_BD[kind]}\nextension {ctype} {{\n\n"
-        out += _body(_sorted(resources, kind), kind, ctype, thin)
+        out += _body(_sorted(resources, kind), kind, ctype, thin, hide)
         out += "}\n\n"
     return out + ("" if modern else BD_TAIL)
 
@@ -232,7 +232,7 @@ def asset_symbols_ext(resources, form, thin=frozenset()):
 
 def asset_symbols_swift_ext(resources, platform, mdt, thin=frozenset()):
     """`--generate-swift-asset-symbol-extensions YES`. resources as for asset_symbols_swift."""
-    no = asset_symbols_swift(resources, platform, mdt, thin)
+    no = asset_symbols_swift(resources, platform, mdt, thin, hide=False)
     if no.endswith(BD_TAIL): return no[:-len(BD_TAIL)] + asset_symbols_ext(resources, "bd", thin) + BD_TAIL
     assert no.startswith("import Foundation\n")
     return "import Foundation\n" + IMPORTS + no[len("import Foundation\n"):] + asset_symbols_ext(resources, "modern", thin)
@@ -334,12 +334,12 @@ def _tree(items, kind):
     return root
 
 
-def _body(items, kind, ctype, thin=frozenset()):
+def _body(items, kind, ctype, thin=frozenset(), hide=False):
     def render(node, ind):
         s = ""
         for typ, v in node["kids"]:
             if typ == "leaf" and (kind, v[0]) in thin:  # 4.INIX-569, c569 y_thin: a set that thinning can drop for one of the target devices
-                s += f'{ind}/// The "{_quoted(v[0])}" asset catalog {kind} resource.\n{ind}@available(watchOS, unavailable)\n{ind}static let {v[1]} = {ctype}(thinnableName: "{_quoted(v[0])}", bundle: resourceBundle)\n\n'
+                if not hide: s += f'{ind}/// The "{_quoted(v[0])}" asset catalog {kind} resource.\n{ind}@available(watchOS, unavailable)\n{ind}static let {v[1]} = {ctype}(thinnableName: "{_quoted(v[0])}", bundle: resourceBundle)\n\n'
             elif typ == "leaf": s += f'{ind}/// The "{_quoted(v[0])}" asset catalog {kind} resource.\n{ind}static let {v[1]} = {ctype}(name: "{_quoted(v[0])}", bundle: resourceBundle)\n\n'
             elif typ in ("warn", "nswarn"): s += f'{ind}#warning("{v}")\n\n'
             else: s += f'{ind}/// The "{_quoted(v["path"])}" asset catalog resource namespace.\n{ind}enum {v["sym"]} {{\n\n{render(v, ind + "    ")}{ind}}}\n\n'
