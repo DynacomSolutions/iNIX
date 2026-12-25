@@ -72,3 +72,12 @@ These files hold numbers that iNIX measured from the output of Apple's tools for
 | `scripts/assets/icon_tables_509.bin` | Colour levels that `actool` gives to flattened test icons of one plain fill | `scripts/assets/make_icon_tables_509.py` (`docs/research/inix-509-icon-render.md`) |
 | `scripts/assets/icon_levels_527.bin` | The same for 256 grey fills | `scripts/assets/make_icon_tables_527.py` (`docs/research/inix-527-icon-host-render.md`) |
 | `scripts/ib/font_metrics_626.json.gz` | Text widths and line heights of system fonts | `scripts/ib/make_metrics_626.py` (`docs/research/inix-626-font-metrics.md`) |
+| `scripts/ib/uikit_record.json.gz` | SHA-256 digests of what `ibtool` wrote for the documents of `examples/ib-fixtures/uikit27` | `scripts/ib/make_uikit_record.py` (`docs/research/inix-847-ibtool-parity.md`) |
+| `scripts/ib/archive_record.json` | The same for the archives of `examples/ib-fixtures/archive27` | `ibtool` runs on those archives (`docs/research/inix-847-ibtool-parity.md`) |
+| `scripts/ib/mac_record.json` | The same for the macOS XIBs of `examples/ib-fixtures/mac-hmukin` | `scripts/ib/make_mac_record.py` (`docs/research/inix-847-ibtool-parity.md`) |
+| `scripts/ib/mac_story_record.json` | The same for the macOS storyboards of `examples/ib-fixtures/mac-story-hmukin` | `scripts/ib/make_mac_story_record.py` (`docs/research/inix-847-ibtool-parity.md`) |
+| `scripts/ib/mac_layout_record.json` | The same for the layout documents of `examples/ib-fixtures/mac-layout-hmukin` | `scripts/ib/make_mac_layout_record.py` (`docs/research/inix-847-ibtool-parity.md`) |
+| `scripts/ib/watch_record.json` | The same for the WatchKit storyboards of `examples/ib-fixtures/watch-hmukin` | `scripts/ib/make_watch_record.py` (`docs/research/inix-847-ibtool-parity.md`) |
+| `scripts/ib/oracle_record.json.gz` | The same for the older documents of `examples/ib-fixtures`, for Xcode 26.0 and 27.0 | `scripts/ib/make_oracle_record.py` (`docs/research/inix-847-ibtool-parity.md`) |
+| `scripts/ib/mac_color_record.json` | Colour components that `ibtool` writes for custom colours in our probe documents | `ibtool` runs on those documents (`docs/research/inix-847-ibtool-parity.md`) |
+| `examples/ib-fixtures/mac-tile-hmukin/record.json` | Frames and column widths that `ibtool` writes for the scroll views of that folder | `ibtool` runs on those documents (`docs/research/inix-847-ibtool-parity.md`) |

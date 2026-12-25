@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
 """Print the IB capability matrix as Markdown with counts: python3 -I scripts/ib/matrix.py
-parsed = the feature's ibtool output is in the committed reference and the Linux reader decodes its marker class.
+parsed = a nib that equals ibtool's file holds the feature's marker class, and the Linux reader decodes it.
 compiled = the Linux compiler produced every case of the feature without rejecting it.
-equal = every case's object graph (or Info.plist) equals ibtool's (scripts/ib/ibcompare.py runs the comparison, nothing is claimed by hand).
-unsupported = not compiled. A feature with a documented residual (RESIDUAL in ibcompare.py) is compiled but not equal."""
-import glob, os, sys
+equal = every case equals the digest of ibtool's file (scripts/ib/ibcompare.py runs the comparison, nothing is claimed by hand).
+unsupported = not compiled."""
+import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import nibarchive as nib, ibcompare as ic
 
-CLASSES = {}
-for base in (ic.ORA, ic.ORA2):
-    for p in glob.glob(f"{base}/*/compiled/**/*.nib", recursive=True):
-        plat = os.path.relpath(p, base).split(os.sep)[0]
-        CLASSES.setdefault(plat, set()).update(o["class"] for o in nib.parse(ic.rd(p))["objects"])
 M = "ios/Main.storyboardc/"
 L = "ios/LaunchScreen.storyboardc/"
 NAV, LST, DET = M + "UINavigationController-NAV-01-ab.nib", M + "LST-01-ab-view-LST-01-tv.nib", M + "DET-01-ab-view-DET-01-vw.nib"
@@ -59,17 +54,25 @@ ROWS = [
     ("Menu bar: File and Edit menus, key equivalents with modifiers, recent documents menu", "macos", "NSMenuItem", ["macos/MenuBar.nib"]),
     ("Xcode-solved frames (idempotent: ibtool keeps frames that already satisfy the constraints)", "macos", "NSTextField", sb("macos/Solved")),
     ("Window controller with identifier, check box, pop-up button, image view, secure text field", "macos", "NSPopUpButton", sb("macos/Controls")),
-    ("Scroll view with table view and one column (three samples, geometry not modelled)", "macos", "NSTableView", None),
+    ("Scroll view with a table view of one to four columns, laid out as ibtool does (4.INIX-476, 4.INIX-519)", "macos", "NSTableView", [c for c in ALL if c.startswith("macos/TableView")]),
     ("tvOS storyboard: button, top and bottom layout guides, no safe area", "tvos", "_UILayoutGuide", sb("tvos/Main")),
 ]
 yn = lambda b: "yes" if b else "no"
 
 
-def rows():
-    res = ic.compare(ic.compile_all())
+def marks(data):
+    """The classes of a nib, with those of the archives inside it (a prototype cell's nib)."""
+    a = nib.parse(data)
+    return set(a["classes"]).union(*(marks(v) for o in a["objects"] for _, t, v in o["values"] if t == "data" and bytes(v).startswith(nib.MAGIC)))
+
+
+def rows(compiled=None):
+    compiled = compiled or ic.compile_all(); res = ic.compare(compiled); classes = {}
+    for c, data in compiled.items():
+        if c.endswith(".nib") and not res[c]: classes.setdefault(c.split("/")[0], set()).update(marks(data))
     out = []
     for name, plat, marker, cases in ROWS:
-        parsed = marker in CLASSES.get(plat, ()) if marker else False
+        parsed = marker in classes.get(plat, ())
         comp = bool(cases) and all(c in res for c in cases)
         eq = comp and all(not res[c] for c in cases)
         out.append((name, plat, parsed, comp, eq, not comp))

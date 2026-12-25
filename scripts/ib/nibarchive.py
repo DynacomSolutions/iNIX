@@ -84,13 +84,12 @@ def parse(b):
     return {"objects": objs, "classes": classes, "class_extras": extras, "keys": keys, "tail": tail}
 
 
-# Key table order (4.INIX-462). ibtool inserts keys into a growing open-addressing hash table (CFString hash, linear probing, the old
-# table re-inserted in slot order on each growth), then copies it once more into a table sized for the count. Keys are inserted in
-# depth-first order of the encoder (a key, then the object it numbers next). The growth thresholds are fitted: 33 of 36 distinct reference key tables
-# are reproduced exactly; the other 3 differ by two adjacent keys (insertion order of a few keys is not modelled).
+# Key table order (4.INIX-462, exact since mo-hmukin). ibtool enters the keys into a growing open-addressing hash table (CFString hash, linear probing) in the
+# depth-first order of the encoder (a key, then the object it numbers next) and writes the table in slot order. The table grows when it holds one key more than its
+# capacity: the key that outgrows it still takes a free slot, then all keys move to the next size in slot order (cfplist.py has the same step). All 1,852 distinct
+# key tables of 13,380 nibs come out exactly: UIKit and AppKit, nested nibs, 4 to 192 keys.
 _SIZES = [3, 7, 13, 23, 41, 71, 127, 191, 251, 383, 631, 1087, 1723, 2803, 4523, 7307, 11819, 19121, 30941, 50063]
 _CAPS = [3, 6, 11, 19, 32, 52, 85, 118, 155, 237, 390, 672, 1064, 1735, 2801, 4529, 7327, 11856, 19182, 31038]
-_GROW = dict(zip(_SIZES, [3, 7, 13] + [c + 2 for c in _CAPS[3:]]))  # grow when the count reaches this
 
 
 _PARENT = {"UIColor": "NSColor", "UIFont": "NSFont", "_UILayoutGuide": "UIView", "_UILayoutSupportConstraint": "NSLayoutConstraint", "UITableViewCellContentView": "UIView"}
@@ -129,34 +128,6 @@ def _insert(t, k):
     t[i] = k
 
 
-# shortcut: the one key set the model misses (4.INIX-519). A macOS controller nib has 28 keys; ibtool lists NSOidsKeys and NS.intval last and
-# NSAccessibilityConnectors/NSAccessibilityOidsKeys second and third, where the growth model puts the first two at the start. Five reference nibs
-# (Window, Solved, KeyTable01..03) share this table, so the order is taken from them as written. Upgrade to a model when a second 28 key set
-# with a different order shows up (the growth thresholds for 23 to 41 slots are then wrong, not this table).
-_KEYS28 = ['NSObjectsKeys', 'NSAccessibilityConnectors', 'NSAccessibilityOidsKeys', 'uniqueIdentifierForStoryboardCompilation', 'NSExternalObjectsTableForViewLoading', 'IB.systemFontUpdateVersion', 'NSConnections', 'NSDestination', 'NS.bytes', 'NSExternalObjectPlaceholderIdentifier', 'NSObjectsValues', 'NSVisibleWindows', 'UINibEncoderEmptyKey', 'NSChildControllerCreationSelectorName', 'NSOriginalClassName', 'NSAccessibilityOidsValues', 'showSeguePresentationStyle', 'connectionsRequireClassSwapperForStoryboardCompilation', 'NSLabel', 'NSInlinedValue', 'NSRoot', 'IB.objectdata', 'NSClassName', 'NSNibName', 'NSOidsValues', 'NSSource', 'NSOidsKeys', 'NS.intval']
-_KEYS28_SET = frozenset(_KEYS28)
-
-
-# 3.INIX-570: the same kind of shortcut for the 20 key iOS controller nibs of a controller with a storyboard identifier (the SbId570 probes:
-# 11 nibs on Xcode 26.0, 11 on Xcode 27.0, one order per key set). The model puts UINibName in slot 22 too late: NS.bytes and
-# IBUINibLNEVersionKey (or UINibAccessibilityConfigurationsKey and UINibKeyValuePairsKey) are reinserted after it, not before.
-_MEASURED = {frozenset(k): k for k in (
-    # 4.INIX-618: the AppKit view nibs of a view controller and the nibs of a plain NSViewController that a show segue opens (macos618 and CollectionMenu,
-    # Xcode 26.0 and 27.0, one order per key set): NS.intval and NSAccessibilityConnectors share a bucket and ibtool keeps the second first.
-    # 29 keys: AppBare.storyboardc/vc00-aa-001-view-vw00-aa-001.nib (18 nibs)
-    ['NSObjectsKeys', 'NSFrameSize', 'NSAccessibilityConnectors', 'NSvFlags', 'IBNSLayoutMarginsGuide', 'IBNSSafeAreaLayoutGuide', 'NSNextResponder', 'IB.systemFontUpdateVersion', 'NSConnections', 'NSDestination', 'NSViewWantsBestResolutionOpenGLSurface', 'NS.bytes', 'UINibEncoderEmptyKey', 'NSVisibleWindows', 'NSObjectsValues', 'NSChildControllerCreationSelectorName', 'NSAccessibilityOidsValues', 'NSNibTouchBar', 'NSLabel', 'NSOidsValues', 'IBNSClipsToBounds', 'NSRoot', 'NSInlinedValue', 'NSClassName', 'IB.objectdata', 'NSAccessibilityOidsKeys', 'NSSource', 'NSOidsKeys', 'NS.intval'],
-    # 27 keys: CollectionMenu.storyboardc/NSViewController-287-2D-210.nib (4 nibs)
-    ['NSObjectsKeys', 'NSAccessibilityConnectors', 'uniqueIdentifierForStoryboardCompilation', 'NSExternalObjectsTableForViewLoading', 'IB.systemFontUpdateVersion', 'NSConnections', 'NSDestination', 'NS.bytes', 'NSExternalObjectPlaceholderIdentifier', 'NSObjectsValues', 'NSVisibleWindows', 'UINibEncoderEmptyKey', 'NSChildControllerCreationSelectorName', 'NSOriginalClassName', 'NSAccessibilityOidsValues', 'showSeguePresentationStyle', 'NSLabel', 'NSOidsValues', 'NSInlinedValue', 'NSRoot', 'IB.objectdata', 'NSClassName', 'NSNibName', 'NSAccessibilityOidsKeys', 'NSOidsKeys', 'NSSource', 'NS.intval'],
-    # 26 keys: AppShow.storyboardc/NSViewController-vc01-aa-001.nib (8 nibs)
-    ['NSObjectsKeys', 'NSAccessibilityConnectors', 'uniqueIdentifierForStoryboardCompilation', 'NSExternalObjectsTableForViewLoading', 'IB.systemFontUpdateVersion', 'NSConnections', 'NSDestination', 'NS.bytes', 'NSExternalObjectPlaceholderIdentifier', 'UINibEncoderEmptyKey', 'NSVisibleWindows', 'NSObjectsValues', 'NSChildControllerCreationSelectorName', 'NSAccessibilityOidsValues', 'showSeguePresentationStyle', 'NSOidsValues', 'NSLabel', 'NSInlinedValue', 'NSRoot', 'IB.objectdata', 'NSClassName', 'NSNibName', 'NSAccessibilityOidsKeys', 'NSOidsKeys', 'NSSource', 'NS.intval'],
-    ['UIClassName', 'UISource', 'UILabel', 'IBUINibLNEVersionKey', 'UIDestination', 'UINibTopLevelObjectsKey', 'UINibVisibleWindowsKey', 'NSInlinedValue',
-     'UIStoryboardIdentifier', 'UIExternalObjectsTableForViewLoading', 'UINibEncoderEmptyKey', 'UIOriginalClassName', 'UINibAccessibilityConfigurationsKey',
-     'UINibConnectionsKey', 'NS.bytes', 'UINibKeyValuePairsKey', 'UINibTraitStorageListsKey', 'UINibObjectsKey', 'UIProxiedObjectIdentifier', 'UINibName'],
-    ['UIClassName', 'UISource', 'UILabel', 'UINibKeyValuePairsKey', 'UIDestination', 'UINibTopLevelObjectsKey', 'UINibVisibleWindowsKey', 'NSInlinedValue',
-     'UIStoryboardIdentifier', 'UIExternalObjectsTableForViewLoading', 'UIRestorationIdentifier', 'UINibEncoderEmptyKey', 'UIOriginalClassName',
-     'UINibConnectionsKey', 'NS.bytes', 'UINibAccessibilityConfigurationsKey', 'UINibTraitStorageListsKey', 'UINibObjectsKey', 'UIProxiedObjectIdentifier', 'UINibName'])}
-
-
 def key_order(objs):
     """Key table order ibtool writes for these objects (see above)."""
     order, seen, nxt = [], set(), [1]
@@ -172,19 +143,16 @@ def key_order(objs):
     for i in range(len(objs)):
         if i not in seen:
             nxt[0] = max(nxt[0], i + 1); visit(i)  # object 0 first; the rest only if unreachable
-    if len(order) == 28 and set(order) == _KEYS28_SET:
-        return list(_KEYS28)
-    if frozenset(order) in _MEASURED:
-        return list(_MEASURED[frozenset(order)])
-    si, t, cnt = 0, [None] * 3, 0
-    for k in order:
-        while cnt >= _GROW[_SIZES[si]]:
-            old = [x for x in t if x is not None]; si += 1; t = [None] * _SIZES[si]
+    size, t = 0, [None] * _SIZES[0]
+    for n, k in enumerate(order, 1):
+        late = n > min(_CAPS[size] + 1, _SIZES[size])
+        if late:
+            fits = None in t
+            if fits: _insert(t, k)
+            old = [x for x in t if x is not None]; size += 1; t = [None] * _SIZES[size]
             for x in old: _insert(t, x)
-        _insert(t, k); cnt += 1
-    fin = [None] * next(s for s, c in zip(_SIZES, _CAPS) if c + 1 >= len(order) and s >= len(order))  # 10.INIX-903: and room for every key (4 keys fitted 3 slots and _insert never ended)
-    for x in (x for x in t if x is not None): _insert(fin, x)
-    return [x for x in fin if x is not None]
+        if not late or not fits: _insert(t, k)
+    return [x for x in t if x is not None]
 
 
 def write(objs, classes=None, class_extras=None, keys=None, tail=b""):

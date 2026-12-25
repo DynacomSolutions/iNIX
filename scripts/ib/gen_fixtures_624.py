@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """4.INIX-624: WatchKit fixtures for ib-oracle.yml variant watch624. Run once by hand; the output is committed.
 - examples/ib-fixtures/watch624/*.storyboard: notification controllers, and dictionaries over 20 controllers whose identifiers have no shared home bucket.
-- examples/ib-fixtures/watch624-link/<name>/Interface.storyboardc/Interface.plist: compiled files written here in a chosen key order, for `ibtool --link`
-  alone. They show the order in which the link step inserts keys, with collisions and wrap-around, at sizes 3 to 40, without ibtool's compile order.
+- examples/ib-fixtures/watch624-link/<name>/Interface.storyboardc/Interface.plist (not committed, selftest.py makes them in memory): compiled files written here in a
+  chosen key order, for `ibtool --link` alone. They show the order in which the link step inserts keys, with collisions and wrap-around, at sizes 3 to 40, without ibtool's compile order.
 The variant also compiles the watch618 documents whose identifiers share a bucket several times over, to see whether ibtool's order is repeatable."""
 import os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -77,12 +77,10 @@ def link_probes():
         for r in range(2):
             k = keys[:]; rnd.shuffle(k); out[f"L{n:02d}r{r}"] = k
     # Id32 in the two compile orders measured in 4.INIX-618 (the link dictionary the model did not explain)
-    import glob
-    base = os.path.join(HERE, "../../docs/research/artifacts/inix-618")
-    for tag, o in (("26", "oracle"), ("27", "oracle-xcode27")):
-        dct = cfplist.read(open(os.path.join(base, o, "watch618/compiled/Id32/Interface.storyboardc/Interface.plist"), "rb").read())
-        ctr = [v for k, v in dct.items if k.text == "controllers"][0]
-        out[f"Id32x{tag}"] = [k.text for k, _ in ctr.items]
+    import ibcompare as ic, watchsb
+    for x in ("26", "27"):
+        run = ic.record(x)["watch"]["watch618/Id32"]
+        out[f"Id32x{x}"] = run.get("order") or watchsb.controller_order(watchsb.compile_interface(watchsb.fixture("watch618/Id32"), "WatchExt"))
     return out
 
 

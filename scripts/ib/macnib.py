@@ -10,7 +10,7 @@ Xcode saves solved frames, so a document written by Xcode would not show the dif
 import os, struct, sys, uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xml.etree.ElementTree as ET
-import nibarchive as nib
+import cfplist, nibarchive as nib
 from xib2nib import Builder, Ctx, O, f, need, only, fixed, rect, proxy, ATTR
 import ib_blobs
 
@@ -800,13 +800,17 @@ def metrics():
     global _METRICS
     if _METRICS is None:
         import gzip, json
-        with gzip.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "font_metrics_626.json.gz"), "rb") as fh: m = json.loads(fh.read().decode("utf-8"))
-        for v in m["fonts"].values(): v["adv"] = dict(zip(v["repertoire"], v["advance"]))
-        c = m["cjk"]; c["adv"] = dict(zip(c["characters"], c["advance"])); c["index"] = {ch: i for i, ch in enumerate(c["characters"])}
-        c["safe_char"] = set(c["safe_char"]); c["safe_class"] = set(c["safe_class"])
-        rep = m["fonts"][c["font"]]["repertoire"]; c["rep_index"] = {ch: i for i, ch in enumerate(rep)}; c["both"] = rep + c["characters"]
-        _METRICS = m
+        with gzip.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "font_metrics_626.json.gz"), "rb") as fh: _METRICS = index_metrics(json.loads(fh.read().decode("utf-8")))
     return _METRICS
+
+
+def index_metrics(m):
+    """The loaded table with its lookup maps (make_metrics_626.py uses it too, to find the titles that the pair model cannot give)."""
+    for v in m["fonts"].values(): v["adv"] = dict(zip(v["repertoire"], v["advance"]))
+    c = m["cjk"]; c["adv"] = dict(zip(c["characters"], c["advance"])); c["index"] = {ch: i for i, ch in enumerate(c["characters"])}
+    c["safe_char"] = set(c["safe_char"]); c["safe_class"] = set(c["safe_class"])
+    rep = m["fonts"][c["font"]]["repertoire"]; c["rep_index"] = {ch: i for i, ch in enumerate(rep)}; c["both"] = rep + c["characters"]
+    return m
 
 
 def _cjk_class(ch):
@@ -831,10 +835,12 @@ def _cjk_pair(c, a, b_):
 
 def text_width(title, key=".AppleSystemUIFont@13.0"):
     """The typographic width of a single-line title in the runtime font `key` (fontName@pointSize): the sum of the advances plus each pair's difference
-    (font_metrics_626.json.gz). Characters outside the measured repertoire are refused; CJK only in the 13 pt system font and only where the pairs are known."""
+    (font_metrics_626.json.gz). Characters outside the measured repertoire are refused; CJK only in the 13 pt system font and only where the pairs are known.
+    A title that the oracle measured as a whole (`titles`: emoji, kana, combining marks, right-to-left and other shaped text) has that width."""
     m = metrics(); fm = m["fonts"].get(key)
     need(fm is not None, f"the font {key} was not measured")
     need(title, "an empty title was not measured")
+    if title in m["titles"].get(key, ()): return m["titles"][key][title]
     adv, kern, c = fm["adv"], fm["kern"], m["cjk"]
     cjk_ok = key == c["font"]
     for ch in title:
@@ -855,17 +861,23 @@ def runtime_font(cell):
     return spec["font"]
 
 
-def solve_frames(v, stale_ok=False, late=False):
+ACROSS = ("leading", "trailing", "centerX", "left", "right", "width")
+DOWN = ("top", "bottom", "centerY", "baseline", "firstBaseline", "lastBaseline", "height")
+
+
+def solve_frames(v, late=False):
     """Writes the solved frames into the <rect> of each constrained direct subview of the view `v`. Returns False when the view has no constrained push button."""
     import math
     cons = v.findall("constraints/constraint"); kids = v.findall("subviews/*"); vid = v.get("id")
     button = lambda k: k.tag == "button" and k.find("buttonCell[@key='cell']") is not None and k.find("buttonCell[@key='cell']").get("type") == "push"
+    pins = lambda k, axis: sorted(c.get(a) for c in cons for i, a in (("firstItem", "firstAttribute"), ("secondItem", "secondAttribute")) if c.get(i) == k.get("id") and c.get(a) in axis)
+    stretched = lambda k: pins(k, ACROSS) == ["leading", "trailing"]
     label = lambda k: (k.tag == "textField" and k.find("textFieldCell[@key='cell']") is not None and (k.get("horizontalHuggingPriority"), k.get("verticalHuggingPriority")) == ("251", "750")
                        and k.find("textFieldCell[@key='cell']").get("title") and font_spec(k.find("textFieldCell[@key='cell']")) in metrics()["specs"]
                        and "label_height" in metrics()["fonts"][runtime_font(k.find("textFieldCell[@key='cell']"))]
-                       and all(sum(1 for c in cons for i, a in (("firstItem", "firstAttribute"), ("secondItem", "secondAttribute")) if c.get(i) == k.get("id") and c.get(a) in axis) <= 1
-                               for axis in (("leading", "trailing", "centerX", "left", "right", "width"), ("top", "bottom", "centerY", "baseline", "firstBaseline", "lastBaseline", "height"))))
-    # a label is only measured at its intrinsic size: one constraint per axis at most (macos626/T*); a stretched label stays a control without metrics
+                       and (len(pins(k, ACROSS)) <= 1 or stretched(k)) and len(pins(k, DOWN)) <= 1)
+    # A label is measured at its intrinsic size with one constraint per axis at most (macos626/T*), and pinned once to each side (macos/Window): the pins
+    # then give its width and its font still gives its height. Any other label stays a control without metrics.
     used = {c.get(x) for c in cons for x in ("firstItem", "secondItem") if c.get(x)}
     moved = [k for k in kids if (button(k) or label(k)) and k.get("id") in used and k.get("translatesAutoresizingMaskIntoConstraints") == "NO"]
     if not moved: return False
@@ -874,7 +886,7 @@ def solve_frames(v, stale_ok=False, late=False):
             if not button(k): continue
             cell = k.find("buttonCell[@key='cell']")
             if cell.get("bezelStyle") == "rounded" and cell.get("title") and font_spec(cell) in metrics()["specs"]:
-                need(stale_ok or float(k.find("rect[@key='frame']").get("width")) == math.ceil(text_width(cell.get("title"), runtime_font(cell))) + 24.0, "ibtool re-solves this view's frames: the document's button width is stale and the view has controls without metrics")
+                need(float(k.find("rect[@key='frame']").get("width")) == math.ceil(text_width(cell.get("title"), runtime_font(cell))) + 24.0, "ibtool re-solves this view's frames: the document's button width is stale and the view has controls without metrics")
         return False
     need(all(c.get("multiplier") is None and c.get("priority") is None for c in cons), "ibtool re-solves this view's frames: a constraint with a multiplier or a priority was not modelled")
     _, _, W, H = rect(v)
@@ -886,7 +898,7 @@ def solve_frames(v, stale_ok=False, late=False):
             size_of[k.get("id")] = (math.ceil(text_width(cell.get("title"), runtime_font(cell))) + 24.0, 24.0)  # every measured font: ceil(width) + 24 by 24 (macos626)
         elif label(k):  # macos626/T*: a label's alignment rect is ceil(width) by the font's label height; its frame is 2 points wider on each side
             cell = k.find("textFieldCell[@key='cell']"); key = runtime_font(cell)
-            size_of[k.get("id")] = (float(math.ceil(text_width(cell.get("title"), key))), metrics()["fonts"][key]["label_height"])
+            size_of[k.get("id")] = (None if stretched(k) else float(math.ceil(text_width(cell.get("title"), key))), metrics()["fonts"][key]["label_height"])
             inset[k.get("id")] = 2.0
     # value of (item, attribute) in a top-left coordinate space; the view itself is known
     val = {(vid, "leading"): 0.0, (vid, "trailing"): W, (vid, "top"): 0.0, (vid, "bottom"): H, (vid, "centerX"): W / 2, (vid, "centerY"): H / 2}
@@ -895,9 +907,10 @@ def solve_frames(v, stale_ok=False, late=False):
         if i in size_of:
             w, h = size_of[i]
             for (a, b_, d) in (("leading", "trailing", w), ("top", "bottom", h)):
+                if d is None: continue  # a stretched label: both edges come from the constraints
                 if (i, a) in val: val.setdefault((i, b_), val[(i, a)] + d)
                 if (i, b_) in val: val.setdefault((i, a), val[(i, b_)] - d)
-            if (i, "centerX") in val: val.setdefault((i, "leading"), val[(i, "centerX")] - w / 2); val.setdefault((i, "trailing"), val[(i, "centerX")] + w / 2)
+            if w is not None and (i, "centerX") in val: val.setdefault((i, "leading"), val[(i, "centerX")] - w / 2); val.setdefault((i, "trailing"), val[(i, "centerX")] + w / 2)
             if (i, "centerY") in val: val.setdefault((i, "top"), val[(i, "centerY")] - h / 2); val.setdefault((i, "bottom"), val[(i, "centerY")] + h / 2)
     eq = []
     for c in cons:
@@ -1020,74 +1033,21 @@ def app_nib(story, scene):
     return finish(b, rootobj, [], conns, keys, parents)
 
 
-# ---- Info.plist bytes (10.INIX-746) ------------------------------------------------------------------------------------------
-# Record: docs/research/artifacts/inix-746/storyboard-record.txt and every committed macOS storyboard reference (1800 Info.plist files): ibtool writes the binary property list
-# in its own layout. Objects are numbered depth first: a dictionary, then all its keys, then its values (a value that is a dictionary is entered at once). A string is one
-# object only where ibtool uses one string object twice: the "MainMenu" of NSStoryboardMainMenu, the nib-name key "MainMenu" and an entry point of "MainMenu"; and a
-# storyboard identifier, in its nib-name key, as the entry point and as its UUID key (never as the nib-name value). Generated names (NSWindowController-<id>) are new objects each time.
-TOP_ORDER = {5: ("NSStoryboardMainMenu", "NSViewControllerIdentifiersToNibNames", "NSStoryboardDesignatedEntryPointIdentifier", "NSViewControllerIdentifiersToUUIDs", "NSStoryboardVersion"),
-             4: ("NSStoryboardMainMenu", "NSViewControllerIdentifiersToNibNames", "NSStoryboardVersion", "NSStoryboardDesignatedEntryPointIdentifier")}  # without UUIDs (macos618/AppOnly)
-# The order of the identifiers inside the two inner dictionaries is a hash order of Foundation's dictionary. The rule is not known (a CFString hash with the usual
-# bucket sizes does not explain the 11 orders in the references), so only an observed key set has ibtool's order; any other set is written sorted (a valid file, other bytes).
-ID_ORDER = {frozenset(("NSWindowController-B8D-0N-5wS", "MainMenu")): ("NSWindowController-B8D-0N-5wS", "MainMenu")}  # 10.INIX-746 record
-
-
-def plist_bytes(info, shared=()):
-    """The binary property list of a storyboard's Info.plist in ibtool's layout; the dictionaries are written in their own order (see InfoPlist)."""
-    def vint(n):
-        sz = next(z for z in (1, 2, 4, 8) if n < 1 << 8 * z)
-        return bytes([{1: 0x10, 2: 0x11, 4: 0x12, 8: 0x13}[sz]]) + n.to_bytes(sz, "big")
-
-    def head(t, n):
-        return bytes([t | n]) if n < 15 else bytes([t | 15]) + vint(n)
-    objs, same = [], {}
-
-    def visit(x, path, role):
-        tok = None
-        if isinstance(x, str):
-            if role == "v" and path == ("NSStoryboardMainMenu",): tok = "MainMenu"
-            elif role == "k" and path == ("NSViewControllerIdentifiersToNibNames",) or role == "v" and path == ("NSStoryboardDesignatedEntryPointIdentifier",) or role == "k" and path == ("NSViewControllerIdentifiersToUUIDs",):
-                tok = "MainMenu" if x == "MainMenu" else x if x in shared else None
-        if tok is not None and tok in same: return same[tok]
-        i = len(objs); objs.append(None)
-        if tok is not None: same[tok] = i
-        if isinstance(x, dict):
-            ks = [visit(k, path, "k") for k in x]
-            vs = [visit(v, path + (k,), "v") for k, v in x.items()]
-            objs[i] = head(0xD0, len(ks)) + b"".join(r.to_bytes(rs[0], "big") for r in ks + vs)
-        elif isinstance(x, str):
-            raw = x.encode("ascii"); objs[i] = head(0x50, len(raw)) + raw
-        else:
-            assert isinstance(x, int) and not isinstance(x, bool) and x >= 0
-            objs[i] = vint(x)
-        return i
-    # the reference size is known only after counting the objects: count them first with references wide enough for any count, then write again with the final size
-    rs = [8]
-    visit(info, (), "v")
-    rs[0] = next(z for z in (1, 2, 4, 8) if len(objs) < 1 << 8 * z)
-    if rs[0] != 8:
-        objs.clear(); same.clear(); visit(info, (), "v")
-    body = bytearray(b"bplist00"); offs = []
-    for o in objs:
-        offs.append(len(body)); body += o
-    osz = next(z for z in (1, 2, 4, 8) if len(body) < 1 << 8 * z)
-    tail = b"".join(x.to_bytes(osz, "big") for x in offs)
-    return bytes(body) + tail + bytes(6) + bytes([osz, rs[0]]) + len(objs).to_bytes(8, "big") + (0).to_bytes(8, "big") + len(body).to_bytes(8, "big")
-
-
+# ---- Info.plist bytes (10.INIX-746, mo-hmukin) ---------------------------------------------------------------------------------
 class InfoPlist(dict):
-    """The Info.plist of a compiled macOS storyboard: equal to a plain dict, and xib2nib.write_storyboardc writes it with binary()."""
+    """The Info.plist of a compiled macOS storyboard: equal to a plain dict, and xib2nib.write_storyboardc writes it with binary(), ibtool's own bytes."""
     shared = frozenset()  # storyboard identifiers, each one string object in ibtool's file
+    # An order that gives both layouts ibtool writes, with and without NSViewControllerIdentifiersToUUIDs (macos618/AppOnly); every order that does gives the same bytes.
+    TOP = ("NSStoryboardMainMenu", "NSViewControllerIdentifiersToUUIDs", "NSStoryboardDesignatedEntryPointIdentifier", "NSStoryboardVersion", "NSViewControllerIdentifiersToNibNames")
 
     def binary(self):
-        ordered = {k: self[k] for k in TOP_ORDER[len(self)]} if len(self) in TOP_ORDER and set(self) == set(TOP_ORDER[len(self)]) else dict(self)
-        for k, v in ordered.items():
-            if isinstance(v, dict):
-                ordered[k] = {i: v[i] for i in ID_ORDER.get(frozenset(v), sorted(v))}
-        try: return plist_bytes(ordered, self.shared)
-        except UnicodeEncodeError:  # an identifier with other than ASCII letters is a UTF-16 string in the file: not measured, written by the library
-            import plistlib
-            return plistlib.dumps(dict(self), fmt=plistlib.FMT_BINARY)
+        """Core Foundation's layout (cfplist.py). A string is one object only where ibtool uses one string object twice: the "MainMenu" of NSStoryboardMainMenu, the
+        nib-name key "MainMenu" and an entry point of "MainMenu"; and a storyboard identifier as nib-name key, entry point and UUID key (never as the nib-name value).
+        Generated names (NSWindowController-<id>) are new objects each time. The controllers are in the order of cfplist.walk, "MainMenu" after them."""
+        one = {i: cfplist.Own(i) for i in {*self.shared, "MainMenu"}}
+        key = lambda s: one.get(s) or cfplist.Own(s)
+        val = lambda k, v: cfplist.Dict([(key(i), cfplist.Own(x)) for i, x in v.items()], True) if isinstance(v, dict) else key(v) if isinstance(v, str) else v
+        return cfplist.write(cfplist.Dict([(k, val(k, self[k])) for k in sorted(self, key=lambda k: self.TOP.index(k) if k in self.TOP else len(self.TOP))], True))
 
 
 # the element kinds of the converter's Main.storyboard (10.INIX-746): the only ones whose strings were seen in a Base.lproj record
@@ -1097,7 +1057,7 @@ LOCALIZABLE_TAGS = {"document", "dependencies", "plugIn", "capability", "scenes"
 
 
 class Storyboard:
-    view_order, perform_order, menu_order, stale_ok, late = {}, {}, None, False, False
+    view_order, perform_order, menu_order, late = {}, {}, None, False
     target, localizable = None, False
 
     def __init__(self, xml_text):
@@ -1253,7 +1213,7 @@ class Storyboard:
 
     def view_nib(self, c):
         v = c.find("*[@key='view']")
-        solved = solve_frames(v, self.stale_ok, self.late)
+        solved = solve_frames(v, self.late)
         if v.find("subviews/scrollView") is not None and not solved:
             return table_nib(self, c)
         b = Builder()
@@ -1330,7 +1290,6 @@ class Storyboard:
         self.menu_order = uuids.get("menu_order")
         self.view_order = uuids.get("view_order", {})
         self.perform_order = uuids.get("perform_order", {})
-        self.stale_ok = bool(uuids.get("stale_frames"))  # the hand-written Window fixture: its two NSFrame strings are the known difference (ibcompare.UNEQUAL_BYTES)
         self.table_cold = bool(uuids.get("table_cold"))  # ibtool's first table view in a process is laid out differently (tiling.py); the caller says which
         out, plist_names, plist_uuids = {}, {}, {}
         made = lambda name: str(uuid.uuid4()).upper()  # random per run, as ibtool's
@@ -1339,7 +1298,12 @@ class Storyboard:
                 need(uuids.get("module"), "customModuleProvider without --module has no module for the class")
                 e.set("customModule", uuids.get("module"))
         chosen = self.reachable()
-        for c in chosen: plist_uuids[self.nib_name(c)] = uuids.get(c.get("id")) or uuids.get(self.nib_name(c)) or made(self.nib_name(c))
+        entry = self.root.get("initialViewController"); by_id = {c.get("id"): c for c in chosen}
+        order = cfplist.walk([i for i in [entry, *(i for i, c in self.ctrls.items() if c.get("storyboardIdentifier"))] if i in self.ctrls],
+                             lambda i: [s.get("destination") for s in self.ctrls[i].iter("segue") if s.get("destination") in self.ctrls])
+        assert set(order) >= set(by_id), "a written controller that the walk from the entry point does not reach"
+        for c in (by_id[i] for i in order if i in by_id):  # the insertion order of the two identifier dictionaries in Info.plist
+            plist_uuids[self.nib_name(c)] = uuids.get(c.get("id")) or uuids.get(self.nib_name(c)) or made(self.nib_name(c)); plist_names[self.nib_name(c)] = self.nib_name(c)
         for c in chosen:
             uid = plist_uuids[self.nib_name(c)]
             if c.tag == "windowController":
@@ -1349,8 +1313,6 @@ class Storyboard:
             else:
                 out[self.nib_name(c) + ".nib"] = self.controller_nib(c, uid, plist_uuids)[0]
                 out[self.view_nib_name(c) + ".nib"] = self.view_nib(c)[0]
-            plist_names[self.nib_name(c)] = self.nib_name(c)
-        entry = self.root.get("initialViewController")
         if self.app_scene is not None:
             out["MainMenu.nib"] = app_nib(self, self.app_scene)[0]
             plist_names["MainMenu"] = "MainMenu"

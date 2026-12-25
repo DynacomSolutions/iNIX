@@ -1,20 +1,26 @@
 #!/usr/bin/env python3 -I
-"""Linux `ibtool` stand-in for Swift Build (3.INIX-078), backed by scripts/ib/xib2nib.py (4.INIX-019 prototype).
+"""Linux `ibtool` stand-in for Swift Build (3.INIX-078), backed by the compilers in scripts/ib. It writes what ibtool 27.0 writes, the version that --version reports.
 
 Invocation Swift Build 6.4.1 makes for a XIB (IBCompiler.xcspec):
   ibtool [--errors] [--warnings] [--notices] [--module M] [--auto-activate-custom-fonts] [--target-device D]... [--minimum-deployment-target V]
          [--platform P] --output-partial-info-plist PLIST --output-format human-readable-text --compile OUT.nib IN.xib
-Supported: the iOS XIB shapes xib2nib.py reproduces (custom-class view, image view, label, constraints, outlets; 4.INIX-608: a top-level table or collection
-view cell, a reusable view, a view with one tap recogniser); anything else is rejected by the
-compiler with `IN.xib: error: ...`. Direct `--compile OUT.storyboardc IN.storyboard` (3.INIX-134, scripts/capacitor/build.py) and Swift Build's two steps (`--compilation-directory DIR IN.storyboard`,
-then `--link DEST DIR/IN.storyboardc`, 3.INIX-537) compile a UIKit storyboard through xib2nib.compile_storyboard (4.INIX-019 prototype). 4.INIX-618: macOS storyboards and XIBs go through
-macnib.py (`--platform macosx`, or the document's own type, since Swift Build may pass none), WatchKit storyboards through watchsb.py; --flatten NO is rejected explicitly. Nothing is ever written for an
-input that is not supported, so a missing .nib cannot hide behind a successful exit status.
+Documents and their compilers:
+  iOS, tvOS and visionOS storyboards and XIBs: xib2nib.py. visionOS has no document type of its own: ibtool compiles iOS documents for it, to the same nibs (mo-hmukin).
+  macOS storyboards and XIBs: aksb.py and appkit.py (`--platform macosx`, or the document's own type, since Swift Build may pass none; 4.INIX-618, mo-hmukin). The layout of the
+    windows is solved again, as ibtool does. ibtool draws random UUIDs for controllers without an identifier and a random order for some connections, and so does this.
+  WatchKit storyboards: watchsb.py.
+A storyboard compiles directly (`--compile OUT.storyboardc IN.storyboard`, 3.INIX-134, scripts/capacitor/build.py) or in Swift Build's two steps (`--compilation-directory DIR IN.storyboard`,
+then `--link DEST DIR/IN.storyboardc`, 3.INIX-537). A compiler rejects what was not measured against ibtool with `IN: error: ...`, and nothing is ever written for such an input, so a missing
+.nib cannot hide behind a successful exit status. --flatten NO is rejected explicitly.
 """
 import os, plistlib, sys
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "../../ib")]
 from common import die, parse_args, VERSION_XML
+os.environ.setdefault("INIX_IB_XCODE", "27")  # before the compilers are imported: they know Xcode 26.0 and 27.0
+
+UIKIT = ("iphoneos", "iphonesimulator", "appletvos", "appletvsimulator", "xros", "xrsimulator")
+VISION_WARNING = "Compiling Interface Builder products for visionOS will not be supported in a future version of Xcode."
 
 VALUED = {"--compile", "--link", "--output-format", "--output-partial-info-plist", "--module", "--target-device", "--minimum-deployment-target", "--platform",
           "--plugin", "--plugin-dir", "--companion-strings-file", "--cocoatouch-compiler-mode", "--compilation-directory", "--flatten"}
@@ -53,6 +59,43 @@ def link_watch(sc, dest):
             open(os.path.join(d, name), "wb").write(watchsb.link(open(os.path.join(sc, name), "rb").read()))
 
 
+def compile_uikit(make, src, one):
+    """The files of an iOS, tvOS or visionOS document. visionOS counts its versions anew, so its target says nothing about the systems before iOS 14."""
+    target = None if vision(one) else one("--minimum-deployment-target")
+    return make(open(src, encoding="utf-8").read(), target, one("--module"), vision(one), in_base(src))
+
+
+def in_base(src):
+    """Whether a document holds the texts of the development language: ibtool writes them as localisable strings then."""
+    return os.path.basename(os.path.dirname(os.path.abspath(src))) == "Base.lproj"
+
+
+def compile_mac(src, one):
+    """The files of a macOS document. A document that the general compilers refuse stays refused: the measured
+    shapes of macnib.py know nothing of the attributes that they were not measured with."""
+    import aksb, appkit, xib2nib
+    with open(src, encoding="utf-8") as fh: text = fh.read()
+    opts = {"module": one("--module"), "target": one("--minimum-deployment-target"), "base": in_base(src)}
+    return aksb.compile_storyboard(text, **opts) if src.endswith(".storyboard") else {"": appkit.compile_xib(xib2nib.parsed(text), **opts)}
+
+
+def mac_warnings():
+    import aksb
+    return aksb.compile_storyboard.warnings
+
+
+def vision(one): return one("--platform") in ("xros", "xrsimulator")
+
+
+def report(src, out, one, warnings=()):
+    """The partial Info.plist, which ibtool leaves empty, and the messages of a successful run. warnings: "ELEMENT: warning: TEXT [NUMBER]"."""
+    if one("--output-partial-info-plist"):
+        with open(one("--output-partial-info-plist"), "wb") as fh: plistlib.dump({}, fh)
+    warnings = [f"global: warning: {VISION_WARNING} [9]"] if vision(one) else list(warnings)
+    if warnings: print("/* com.apple.ibtool.document.warnings */"); [print(f"{os.path.abspath(src)}:{w}") for w in warnings]
+    print("/* com.apple.ibtool.document.compilation-results */\n" + os.path.abspath(out)); return 0
+
+
 def main(argv):
     o, pos = parse_args(argv, VALUED, FLAGS, "ibtool")
     one = lambda k: (o.get(k) or [None])[-1]
@@ -79,45 +122,25 @@ def main(argv):
     if direct_sb and kind.endswith("WatchKit.Storyboard"):
         if one("--flatten") == "NO": die(src, "--flatten NO is not supported by the Linux stand-in")
         return compile_watch(src, out, one)
-    if direct_sb and not mac and one("--platform") not in (None, "iphoneos", "iphonesimulator", "appletvos", "appletvsimulator"):
-        die(src, f"unsupported platform '{one('--platform')}': only UIKit and AppKit storyboards are compiled")
+    if src and not mac and one("--platform") not in (None, *UIKIT): die(src, f"unsupported platform '{one('--platform')}' for a UIKit document")
     if not out or not src: die("ibtool", "expected --compile OUT.nib and exactly one input document")
     if one("--flatten") == "NO": die(src, "--flatten NO is not supported by the Linux stand-in")
     if direct_sb:
         import xib2nib
         try:
-            if mac:
-                import macnib
-                # 10.INIX-746: a storyboard in Base.lproj keeps its menu and window titles localisable in the nibs, as ibtool writes them (macnib.py, one sample at 26.5).
-                # Only the sample's shape takes that path: any other document in Base.lproj (another target, another element, another attribute) compiles as it does elsewhere.
-                opts = {"minimum_target": one("--minimum-deployment-target"), "module": one("--module")}
-                try:
-                    files = macnib.compile_storyboard(open(src, encoding="utf-8").read(), {**opts, "localizable": os.path.basename(os.path.dirname(os.path.abspath(src))) == "Base.lproj"})
-                except ValueError:
-                    if not os.path.basename(os.path.dirname(os.path.abspath(src))) == "Base.lproj": raise
-                    files = macnib.compile_storyboard(open(src, encoding="utf-8").read(), opts)
-            else: files = xib2nib.compile_storyboard(open(src, encoding="utf-8").read())
-        except (ValueError, KeyError, SyntaxError, AttributeError, OSError) as e:
-            die(src, f"cannot compile this storyboard with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): {type(e).__name__}: {e}")
-        xib2nib.write_storyboardc(files, out)
-        if one("--output-partial-info-plist"): plistlib.dump({}, open(one("--output-partial-info-plist"), "wb"))
-        print("/* com.apple.ibtool.document.compilation-results */\n" + os.path.abspath(out)); return 0
+            files = compile_mac(src, one) if mac else compile_uikit(xib2nib.compile_storyboard, src, one)
+            xib2nib.write_storyboardc(files, out)
+        except (ValueError, KeyError, SyntaxError, AttributeError, OSError, RecursionError, OverflowError, ZeroDivisionError) as e:
+            die(src, f"cannot compile this storyboard with the Linux ibtool stand-in: {type(e).__name__}: {e}")
+        return report(src, out, one, mac_warnings() if mac else ())
     if os.path.splitext(src)[1] != ".xib": die(src, f"unsupported document '{os.path.basename(src)}': only .xib and .storyboard files are compiled (INIX-078)")
-    if not mac and one("--platform") not in (None, "iphoneos", "iphonesimulator"): die(src, f"unsupported platform '{one('--platform')}': only iOS and macOS XIB documents are compiled")
     import xib2nib
     try:
-        if mac:
-            import macnib
-            data, _ = macnib.compile_xib(open(src, encoding="utf-8").read())
-        else: data, _ = xib2nib.compile_xib(open(src, encoding="utf-8").read())
-    except (ValueError, KeyError, SyntaxError, AttributeError, OSError) as e:
-        die(src, f"cannot compile this document with the Linux ibtool stand-in (supported subset: 4.INIX-019 prototype): {type(e).__name__}: {e}")
-    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    open(out, "wb").write(data)
-    if one("--output-partial-info-plist"):
-        plistlib.dump({}, open(one("--output-partial-info-plist"), "wb"))
-    print("/* com.apple.ibtool.document.compilation-results */\n" + os.path.abspath(out))
-    return 0
+        files = compile_mac(src, one) if mac else compile_uikit(xib2nib.xib_files, src, one)
+        xib2nib.write_storyboardc(files, out)  # one nib, or a folder of two for a target below iOS 14
+    except (ValueError, KeyError, SyntaxError, AttributeError, OSError, RecursionError, OverflowError, ZeroDivisionError) as e:
+        die(src, f"cannot compile this document with the Linux ibtool stand-in: {type(e).__name__}: {e}")
+    return report(src, out, one)
 
 
 if __name__ == "__main__":

@@ -52,6 +52,12 @@ class Str:
     def ident(self): return ("s", self.text) if self.shared else ("o", id(self))
 
 
+class Own(Str):
+    """A string that is its own object at every use, however short (the names in a storyboard's Info.plist: ibtool's are never tagged pointers)."""
+    def __init__(self, text):
+        self.text, self.shared = text, False
+
+
 class Dict:
     """keys: Str or str (str: a literal key), in insertion order; grown: built one key at a time from empty, else created at its final size."""
     def __init__(self, items, grown):
@@ -79,6 +85,18 @@ class Dict:
                 if late: continue
             place(t, kv)
         return [x for x in t if x]
+
+
+def walk(roots, segues):
+    """Controllers in the order ibtool enters them into a storyboard's identifier dictionaries: depth first from each root, each controller before the ones its
+    segues lead to, in document order. segues: a function from a controller to its destinations (mo-hmukin: all 620 dictionaries of two or more keys in the
+    UIKit and AppKit references of 4.INIX-119 to 4.INIX-626, up to 20 controllers)."""
+    seen, todo = {}, list(roots)[::-1]
+    while todo:
+        c = todo.pop()
+        if c in seen: continue
+        seen[c] = True; todo += list(segues(c))[::-1]
+    return list(seen)
 
 
 class Laid(Dict):

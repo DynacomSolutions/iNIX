@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="14490.70" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" initialViewController="t1">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="14490.70"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+<scenes><scene sceneID="t1-sc"><objects><tabViewController id="t1" sceneMemberID="viewController"><tabViewItems><tabViewItem id="c1-t"/></tabViewItems><tabView key="tabView" type="noTabsNoBorder" id="t1-tv"><rect key="frame" x="0.0" y="0.0" width="450" height="300"/><autoresizingMask key="autoresizingMask"/><font key="font" metaFont="message"/><tabViewItems/></tabView><connections><segue destination="c1" kind="relationship" relationship="tabItems" id="t1-s0"/></connections></tabViewController><customObject id="t1-fr" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/></objects></scene>
+<scene sceneID="c1-sc"><objects><viewController id="c1" sceneMemberID="viewController"><view key="view"  id="c1-v"><rect key="frame" x="0.0" y="0.0" width="450" height="300"/><autoresizingMask key="autoresizingMask"/></view></viewController><customObject id="c1-fr" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/></objects></scene></scenes>
+</document>
