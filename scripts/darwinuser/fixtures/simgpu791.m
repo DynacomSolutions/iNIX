@@ -378,9 +378,126 @@ static void parent(const char *self) {
     puts("PASS shared Metal event across simulator processes");
 }
 
+/* mo-4zvmmv: render passes with a stencil8 texture beside a depth32Float one, and face culling, through the shader executor (INIX_SOFTMTL_GPU). The library is the one of
+ * metal-linux/runtime717.py: "v" is a triangle over half of the target, counter-clockwise on the screen, and "v_resolve" covers all of it. */
+struct pass {
+    id<MTLRenderPipelineState> pipeline;
+    id<MTLTexture> depth, stencil;
+    id<MTLDepthStencilState> state;
+    MTLLoadAction load;
+    uint32_t front, back;
+    MTLCullMode cull;
+    MTLWinding winding;
+};
+
+static NSData *draw(id<MTLCommandQueue> queue, struct pass p) {
+    MTLTextureDescriptor *t = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:8 height:8 mipmapped:NO];
+    t.usage = MTLTextureUsageRenderTarget;
+    t.storageMode = MTLStorageModeShared;
+    id<MTLTexture> colour = [queue.device newTextureWithDescriptor:t];
+    MTLRenderPassDescriptor *d = [MTLRenderPassDescriptor renderPassDescriptor];
+    d.colorAttachments[0].texture = colour;
+    d.colorAttachments[0].loadAction = MTLLoadActionClear;
+    d.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 0);
+    d.colorAttachments[0].storeAction = MTLStoreActionStore;
+    d.depthAttachment.texture = p.depth;
+    d.depthAttachment.loadAction = MTLLoadActionClear;
+    d.depthAttachment.clearDepth = 1;
+    d.depthAttachment.storeAction = MTLStoreActionDontCare;
+    d.stencilAttachment.texture = p.stencil;
+    d.stencilAttachment.loadAction = p.load;
+    d.stencilAttachment.clearStencil = 0x10;
+    d.stencilAttachment.storeAction = MTLStoreActionStore;
+    id<MTLCommandBuffer> buffer = [queue commandBuffer];
+    id<MTLRenderCommandEncoder> e = [buffer renderCommandEncoderWithDescriptor:d];
+    CHECK(e);
+    [e setRenderPipelineState:p.pipeline];
+    [e setDepthStencilState:p.state];
+    [e setStencilFrontReferenceValue:p.front backReferenceValue:p.back];
+    [e setCullMode:p.cull];
+    [e setFrontFacingWinding:p.winding];
+    [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    [e endEncoding];
+    [buffer commit];
+    [buffer waitUntilCompleted];
+    CHECK(buffer.status == MTLCommandBufferStatusCompleted);
+    NSMutableData *pixels = [NSMutableData dataWithLength:8 * 8 * 4];
+    [colour getBytes:pixels.mutableBytes bytesPerRow:8 * 4 fromRegion:MTLRegionMake2D(0, 0, 8, 8) mipmapLevel:0];
+    return pixels;
+}
+
+static id<MTLDepthStencilState> stencil_state(id<MTLDevice> device, MTLCompareFunction front, MTLCompareFunction back, MTLStencilOperation pass) {
+    MTLDepthStencilDescriptor *d = [MTLDepthStencilDescriptor new];
+    MTLStencilDescriptor *face[2] = {[MTLStencilDescriptor new], [MTLStencilDescriptor new]};
+    for (int i = 0; i < 2; i++) {
+        face[i].stencilCompareFunction = i ? back : front;
+        face[i].depthStencilPassOperation = pass;
+    }
+    d.frontFaceStencil = face[0];
+    d.backFaceStencil = face[1];
+    return [device newDepthStencilStateWithDescriptor:d];
+}
+
+static id<MTLRenderPipelineState> pipeline(id<MTLLibrary> library, NSString *vertex) {
+    MTLRenderPipelineDescriptor *d = [MTLRenderPipelineDescriptor new];
+    d.vertexFunction = [library newFunctionWithName:vertex];
+    d.fragmentFunction = [library newFunctionWithName:@"f_resolve"];
+    d.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA8Unorm;
+    d.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float;
+    d.stencilAttachmentPixelFormat = MTLPixelFormatStencil8;
+    NSError *error = nil;
+    id<MTLRenderPipelineState> state = [library.device newRenderPipelineStateWithDescriptor:d error:&error];
+    if (!state) fprintf(stderr, "simgpu791: %s\n", error.localizedDescription.UTF8String);
+    CHECK(state);
+    return state;
+}
+
+static void check_passes(const char *path) {
+    id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+    CHECK(device);
+    NSError *error = nil;
+    id<MTLLibrary> library = [device newLibraryWithURL:[NSURL fileURLWithPath:@(path)] error:&error];
+    CHECK(library);
+    id<MTLCommandQueue> queue = [device newCommandQueue];
+    id<MTLRenderPipelineState> half = pipeline(library, @"v"), all = pipeline(library, @"v_resolve");
+    MTLTextureDescriptor *t = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float width:8 height:8 mipmapped:NO];
+    t.usage = MTLTextureUsageRenderTarget;
+    t.storageMode = MTLStorageModePrivate;
+    id<MTLTexture> depth[2] = {[device newTextureWithDescriptor:t], [device newTextureWithDescriptor:t]};
+    t.pixelFormat = MTLPixelFormatStencil8;
+    id<MTLTexture> stencil = [device newTextureWithDescriptor:t];
+    CHECK(depth[0] && depth[1] && stencil);
+    id<MTLDepthStencilState> keep = [device newDepthStencilStateWithDescriptor:[MTLDepthStencilDescriptor new]];
+    id<MTLDepthStencilState> write = stencil_state(device, MTLCompareFunctionAlways, MTLCompareFunctionAlways, MTLStencilOperationReplace);
+    id<MTLDepthStencilState> front = stencil_state(device, MTLCompareFunctionAlways, MTLCompareFunctionNever, MTLStencilOperationReplace);
+    id<MTLDepthStencilState> equal = stencil_state(device, MTLCompareFunctionEqual, MTLCompareFunctionEqual, MTLStencilOperationKeep);
+
+    NSData *none = [NSMutableData dataWithLength:8 * 8 * 4];
+    NSData *whole = draw(queue, (struct pass){all, depth[0], stencil, keep, MTLLoadActionClear, 0, 0, MTLCullModeNone, MTLWindingClockwise});
+    NSData *triangle = draw(queue, (struct pass){half, depth[0], stencil, write, MTLLoadActionClear, 0x5A, 0x5A, MTLCullModeNone, MTLWindingClockwise});
+    int covered = 0;
+    for (int i = 0; i < 64; i++) covered += ((const uint8_t *)triangle.bytes)[i * 4 + 2] != 0;
+    CHECK(covered > 20 && covered < 45 && ![whole isEqual:triangle]);
+    /* the values stay in the stencil texture: the next pass has another depth texture */
+    CHECK([draw(queue, (struct pass){all, depth[1], stencil, equal, MTLLoadActionLoad, 0x5A, 0x5A, MTLCullModeNone, MTLWindingClockwise}) isEqual:triangle]);
+    CHECK([draw(queue, (struct pass){all, depth[1], stencil, equal, MTLLoadActionLoad, 0x5B, 0x5B, MTLCullModeNone, MTLWindingClockwise}) isEqual:none]);
+    CHECK([draw(queue, (struct pass){all, depth[1], stencil, equal, MTLLoadActionClear, 0x10, 0x10, MTLCullModeNone, MTLWindingClockwise}) isEqual:whole]);
+    for (int ccw = 0; ccw < 2; ccw++) {   /* the triangle shows its front with the counter-clockwise winding, its back with the clockwise one */
+        MTLWinding w = ccw ? MTLWindingCounterClockwise : MTLWindingClockwise;
+        CHECK([draw(queue, (struct pass){half, depth[0], stencil, front, MTLLoadActionClear, 1, 2, MTLCullModeNone, w}) isEqual:ccw ? triangle : none]);
+        CHECK([draw(queue, (struct pass){half, depth[0], stencil, write, MTLLoadActionClear, 1, 2, MTLCullModeNone, w}) isEqual:triangle]);
+        uint32_t written = ccw ? 1 : 2;
+        CHECK([draw(queue, (struct pass){all, depth[1], stencil, equal, MTLLoadActionLoad, written, written, MTLCullModeNone, w}) isEqual:triangle]);
+        CHECK([draw(queue, (struct pass){half, depth[0], stencil, keep, MTLLoadActionClear, 0, 0, MTLCullModeFront, w}) isEqual:ccw ? none : triangle]);
+        CHECK([draw(queue, (struct pass){half, depth[0], stencil, keep, MTLLoadActionClear, 0, 0, MTLCullModeBack, w}) isEqual:ccw ? triangle : none]);
+    }
+    puts("PASS stencil8 and depth32Float textures in one render pass, and face culling");
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc > 1) child();
+        if (argc == 3 && !strcmp(argv[1], "--passes")) check_passes(argv[2]);
+        else if (argc > 1) child();
         else parent(argv[0]);
     }
     return 0;

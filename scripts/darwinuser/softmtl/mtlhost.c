@@ -60,7 +60,7 @@ static int fail(const char *fmt, ...)
 
 static int fmt_bpp(int f)
 {
-    switch (f) { case 1: case 10: case 13: case 14: return 1; case 20: case 23: case 25: case 30: case 250: return 2; case 53: case 54: case 55: case 65: case 70: case 71: case 73: case 74: case 80: case 81: case 252: return 4;
+    switch (f) { case 1: case 10: case 13: case 14: case 253: return 1; case 20: case 23: case 25: case 30: case 250: return 2; case 53: case 54: case 55: case 65: case 70: case 71: case 73: case 74: case 80: case 81: case 252: return 4;
     case 105: case 110: case 113: case 114: case 115: case 260: return 8; case 123: case 124: case 125: return 16; default: return 0; }
 }
 
@@ -647,6 +647,28 @@ static int op_run(const char *p, size_t n)
         case MR_DEPTH:
             if (r.len < 8) { snprintf(why, sizeof why, "short MR_DEPTH"); ok = 0; break; }
             im_cmd_set_depth_state(c, i0, i1); break;
+        case MR_STENCIL_ATT: {   /* mo-4zvmmv */
+            struct mr_stencil_att k; if (r.len != sizeof k) { snprintf(why, sizeof why, "invalid MR_STENCIL_ATT length"); ok = 0; break; }
+            memcpy(&k, d, sizeof k); Tex *x = tget(&texs, k.tex);
+            if (!x) { snprintf(why, sizeof why, "render pass: stencil texture %u is not on the host", k.tex); ok = 0; break; }
+            im_cmd_render_set_stencil(c, x->t, k.load, k.store, k.clear); break;
+        }
+        case MR_STENCIL: {
+            struct mr_stencil k; if (r.len != sizeof k) { snprintf(why, sizeof why, "invalid MR_STENCIL length"); ok = 0; break; }
+            memcpy(&k, d, sizeof k); IMStencil face[2];
+            for (int i = 0; i < 2; i++) {
+                if ((k.face[i].compare | k.face[i].fail | k.face[i].depth_fail | k.face[i].pass) & ~7) { snprintf(why, sizeof why, "invalid MR_STENCIL state"); ok = 0; break; }
+                face[i] = (IMStencil){ k.face[i].compare, k.face[i].fail, k.face[i].depth_fail, k.face[i].pass, k.face[i].read_mask, k.face[i].write_mask };
+            }
+            if (ok) im_cmd_set_stencil_state(c, k.on ? &face[0] : NULL, k.on ? &face[1] : NULL);
+            break;
+        }
+        case MR_STENCIL_REF:
+            if (r.len != 8) { snprintf(why, sizeof why, "invalid MR_STENCIL_REF length"); ok = 0; break; }
+            im_cmd_set_stencil_reference(c, (uint32_t)i0, (uint32_t)i1); break;
+        case MR_CULL:
+            if (r.len != 8) { snprintf(why, sizeof why, "invalid MR_CULL length"); ok = 0; break; }
+            im_cmd_set_cull(c, i0, i1); break;
         case MR_VIEWPORT: {
             struct mr_viewport viewport;
             if (r.len != sizeof viewport) {
@@ -799,7 +821,7 @@ static int serve(void)
             break;
         }
         case MW_COMPOSITOR_CAPS: {
-            uint32_t caps = 0;
+            uint32_t caps = MW_COMPOSITOR_CAP_STENCIL;
             if (im_device_has_tile_shaders(dev)) caps |= MW_COMPOSITOR_CAP_TILE;
             if (im_device_has_simdgroup(dev)) caps |= MW_COMPOSITOR_CAP_SIMDGROUP;
             if (im_device_has_simd_shuffle(dev)) caps |= MW_COMPOSITOR_CAP_SHUFFLE;

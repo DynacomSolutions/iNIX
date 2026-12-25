@@ -222,6 +222,91 @@ static int check_rgba16f_resolve(IMDevice *d, IMLibrary *l, int samples) {
     return 0;
 }
 
+/* mo-4zvmmv: a stencil8 texture beside a depth32Float one, as RealityKit has them, and face culling. "v" is a triangle over half of the target that is counter-clockwise on the
+ * screen, "v_resolve" covers all of it. */
+typedef struct { IMTexture *t, *res, *z, *zres, *s; int s_load; const IMStencil *front, *back; uint32_t ref[2]; int cull, winding; } StencilPass;
+static int stencil_pass(IMDevice *d, IMRender *r, StencilPass p, unsigned char *out) {
+    const double black[4] = {0, 0, 0, 0};
+    IMCmd *c = im_cmd_create(d);
+    if (p.res) im_cmd_render_set_resolve(c, 0, p.res);
+    if (p.zres) CK(!im_cmd_render_set_depth_resolve(c, p.zres, 0));
+    if (p.s) im_cmd_render_set_stencil(c, p.s, p.s_load, 1, 0x10);
+    int rc = im_cmd_render_begin_depth(c, p.t, 2, p.res ? 3 : 1, black, p.z, 2, 1, 1.0);
+    if (!rc) {
+        im_cmd_set_render(c, r);
+        if (p.z) im_cmd_set_depth_state(c, 7, 1);
+        im_cmd_set_stencil_state(c, p.front, p.back); im_cmd_set_stencil_reference(c, p.ref[0], p.ref[1]); im_cmd_set_cull(c, p.cull, p.winding);
+        rc = im_cmd_draw(c, 3, 0, 3, 1, 0);
+        im_cmd_render_end(c);
+    }
+    if (rc || im_cmd_commit(c)) { snprintf(err, sizeof err, "%s", im_cmd_error(c) ? im_cmd_error(c) : "?"); im_cmd_release(c); return -1; }
+    im_cmd_release(c);
+    return im_texture_get(p.res ? p.res : p.t, 0, 0, 8, 8, out, 32);
+}
+static int check_stencil(IMDevice *d, IMLibrary *l, int samples) {
+    IMFunction *v = im_function_create(l, "v", NULL, 0, err, sizeof err), *w = im_function_create(l, "v_resolve", NULL, 0, err, sizeof err);
+    IMFunction *f = im_function_create(l, "f_resolve", NULL, 0, err, sizeof err); CK(v && w && f);
+    IMRender *half = im_render_create(d, v, f, NULL, NULL, 70, 1, err, sizeof err), *all = im_render_create(d, w, f, NULL, NULL, 70, 1, err, sizeof err);
+    IMRender *nodepth = im_render_create(d, w, f, NULL, NULL, 70, 1, err, sizeof err); CK(half && all && nodepth);
+    CK(!im_render_set_depth_format(half, 252) && !im_render_set_depth_format(all, 252));
+    int type = samples > 1 ? 4 : 2;
+    IMTexture *res = samples > 1 ? im_texture_create(d, 70, 8, 8, 5, err, sizeof err) : NULL, *zres = samples > 1 ? im_texture_create(d, 252, 8, 8, 5, err, sizeof err) : NULL;
+    IMTexture *t = im_texture_create_mip(d, 70, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err), *s = im_texture_create_mip(d, 253, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err);
+    IMTexture *z = im_texture_create_mip(d, 252, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err), *z2 = im_texture_create_mip(d, 252, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err);
+    CK(t && s && z && z2 && (samples == 1 || (res && zres)));
+    const IMStencil write = {7, 0, 0, 2, 0xFF, 0xFF}, low = {7, 0, 0, 2, 0xFF, 0x0F}, equal = {2, 0, 0, 0, 0xFF, 0xFF}, differs = {5, 0, 0, 0, 0xFF, 0xFF}, high = {2, 0, 0, 0, 0xF0, 0xFF}, never = {0};
+    unsigned char tri[256], all_px[256], got[256], none[256] = {0};
+    StencilPass p = {t, res, z, zres, s, 2, &write, &write, {0x5A, 0x5A}, 0, 0};
+    CK(!stencil_pass(d, half, p, tri));                                   /* clears the stencil to 0x10 and writes 0x5A in the triangle */
+    CK(!stencil_pass(d, all, (StencilPass){.t = t, .res = res, .z = z}, all_px));
+    int drawn = 0;
+    for (int i = 0; i < 64; i++) drawn += tri[i * 4 + 2] != 0;
+    CK(drawn > 20 && drawn < 45);
+    if (zres) {
+        float depth[64];
+        CK(!im_texture_get(zres, 0, 0, 8, 8, depth, 32));
+        int near = 0;
+        for (int i = 0; i < 64; i++) { CK(depth[i] == 0.0f || depth[i] == 1.0f); near += depth[i] == 0.0f; }
+        CK(near > 20 && near < 45);
+    }
+    p = (StencilPass){t, res, z2, zres, s, 1, &equal, &equal, {0x5A, 0x5A}, 0, 0};
+    CK(!stencil_pass(d, all, p, got)); CK(!memcmp(got, tri, 256));        /* another depth texture: the stencil came from its own texture */
+    p.z = p.zres = NULL; p.front = p.back = &differs;
+    CK(!stencil_pass(d, nodepth, p, got));                                /* no depth texture; the rest of the target */
+    for (int i = 0; i < 256; i++) { int sum = got[i] + tri[i]; CK(sum >= all_px[i] - 1 && sum <= all_px[i] + 1); }
+    unsigned char rest[256]; memcpy(rest, got, 256);
+    p.front = p.back = &high; p.ref[0] = p.ref[1] = 0x1F;
+    CK(!stencil_pass(d, nodepth, p, got)); CK(!memcmp(got, rest, 256));   /* read mask: 0x10 equals 0x1F in the high four bits */
+    p.front = p.back = &low; p.ref[0] = p.ref[1] = 0xFF;
+    CK(!stencil_pass(d, nodepth, p, got)); CK(!memcmp(got, all_px, 256)); /* write mask: now 0x5F and 0x1F */
+    p.front = p.back = &equal; p.ref[0] = p.ref[1] = 0x5F;
+    CK(!stencil_pass(d, nodepth, p, got)); CK(!memcmp(got, tri, 256));
+    for (int ccw = 0; ccw < 2; ccw++) {                                   /* the triangle's front is its counter-clockwise side only with that winding */
+        p = (StencilPass){t, res, z, NULL, s, 2, &write, &never, {1, 2}, 0, ccw};
+        CK(!stencil_pass(d, half, p, got)); CK(!memcmp(got, ccw ? tri : none, 256));
+        p.front = p.back = &write;
+        CK(!stencil_pass(d, half, p, got));
+        StencilPass q = {t, res, NULL, NULL, s, 1, &equal, &equal, {ccw ? 1 : 2, ccw ? 1 : 2}, 0, 0};
+        CK(!stencil_pass(d, nodepth, q, got)); CK(!memcmp(got, tri, 256)); /* each face has its reference value */
+        for (int cull = 1; cull < 3; cull++) {
+            CK(!stencil_pass(d, half, (StencilPass){.t = t, .res = res, .z = z, .cull = cull, .winding = ccw}, got));
+            CK(!memcmp(got, (cull == 1) == (ccw == 1) ? none : tri, 256));
+        }
+    }
+    IMTexture *z16 = im_texture_create_mip(d, 250, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err); CK(z16);
+    p = (StencilPass){.t = t, .res = res, .z = z16, .s = s, .s_load = 1};
+    CK(stencil_pass(d, all, p, got) == -1); CK(strstr(err, "stencil attachment"));   /* two images of two formats: refused, not drawn without the stencil */
+    p.z = z; p.s = t;
+    CK(stencil_pass(d, all, p, got) == -1); CK(strstr(err, "stencil attachment in pixel format 70"));
+    err[0] = 0;
+    im_texture_release(z16); im_texture_release(z2); im_texture_release(z); im_texture_release(s); im_texture_release(t);
+    if (res) im_texture_release(res);
+    if (zres) im_texture_release(zres);
+    im_render_release(nodepth); im_render_release(all); im_render_release(half); im_function_release(f); im_function_release(w); im_function_release(v);
+    printf("%d sample%s: a stencil8 texture keeps its values for passes with another depth texture and with none; masks, faces and culling as Metal's\n", samples, samples > 1 ? "s" : "");
+    return 0;
+}
+
 int main(int argc, char **argv) {
     CK(argc == 2 || (argc == 3 && !strcmp(argv[2], "--resolve-only")));
     IMDevice *d = im_device_create(err, sizeof err); CK(d);
@@ -232,6 +317,8 @@ int main(int argc, char **argv) {
     CK(!check_rgba16f_resolve(d, l, 4));
     CK(!check_rgba16f_resolve(d, l, 8));
     if (argc == 3) return 0;
+    CK(!check_stencil(d, l, 1));
+    CK(!check_stencil(d, l, 4));
     IMFunction *v = im_function_create(l, "v", NULL, 0, err, sizeof err), *f = im_function_create(l, "f", NULL, 0, err, sizeof err), *k = im_function_create(l, "k", NULL, 0, err, sizeof err); CK(v && f && k);
     CK(!check_mrt(d, v, l));
     IMRender *r = im_render_create(d, v, f, NULL, NULL, 70, 1, err, sizeof err);

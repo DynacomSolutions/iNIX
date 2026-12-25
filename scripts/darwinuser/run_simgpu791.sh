@@ -83,6 +83,13 @@ grep -Eq '^DEVICE .*softmtl.*llvmpipe' "$evidence/simulator-metalrun598.log" || 
 grep -Fxq 'gate598: 53 same, 0 within the documented ULP bound, 0 different or missing, 53 Mac cases' \
     "$evidence/gate598.txt" || cmp_rc=1
 
+# mo-4zvmmv: a separate stencil texture and face culling, from the simulator's encoder to the shader executor
+python3 -I scripts/metal-linux/runtime717.py "$work/passes.metallib"
+SIM_EXTRA_ENV="$inserts INIX_SOFTMTL_GPU=$work/gpu" sh scripts/darwinuser/simrun.sh 60 \
+    "$work/simgpu791" --passes "$work/passes.metallib" >"$evidence/passes.log" 2>&1 || { cat "$evidence/passes.log"; exit 1; }
+cat "$evidence/passes.log"
+grep -Fxq 'PASS stencil8 and depth32Float textures in one render pass, and face culling' "$evidence/passes.log"
+
 # XPC file descriptors need task tokens in dxrun. sim-launch also enables them.
 export DXRUN_BROKER="$work/broker.sock"
 timeout -k 5 75 "$INIX_MACHBROKER" -socket "$DXRUN_BROKER" >"$evidence/machbroker.log" 2>&1 &

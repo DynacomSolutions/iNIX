@@ -138,6 +138,7 @@ struct IMTexture { IMDevice *d; VkImage img; VkDeviceMemory mem; VkImageView vie
                    /* 10.INIX-714: mip levels, slices (layers, times 6 for cubes), samples; rtview: level 0 of slice 0 for render passes; parent: the texture a view shares (NULL for one that owns its image);
                       base_level and base_slice: where a view starts in its parent */
                    int levels, slices, samples; VkImageView rtview; struct IMTexture *parent; int base_level, base_slice;
+                   VkImageView dsview; /* mo-4zvmmv: all slices with the depth and the stencil aspect, for layered passes (combined formats only) */
                    VkImageView aview; /* Swizzled sampled view of an alpha-only texture. */
                    VkImageView sview; /* 10.INIX-715: the storage view of an sRGB texture, in the unorm format of the same size (else VK_NULL_HANDLE: the storage view is view) */
                    VkImageView uview; /* 11.INIX-722: RGBA16Uint sampled view of an RGBA16Float texture (2D_ARRAY for cubes) at descriptor index + MAX_TEX */
@@ -198,7 +199,7 @@ struct IMFunction { IMLibrary *lib; LibFn *fn; unsigned refs; int owns_library, 
 typedef struct { uint32_t tx, ty, tz, ib_width, ib_height; uint32_t tg[8]; VkPipeline p; } CompVariant;
 struct IMCompute { IMDevice *d; IMFunction *f; VkShaderModule mod; int tile_matches_size, nvar; VkFormat tile_format; uint32_t tile_samples; CompVariant var[32]; };
 
-typedef struct { int key[21]; VkPipeline p; } RendVariant;
+typedef struct { int key[22]; VkPipeline p; } RendVariant;
 struct IMRender {
     IMDevice *d; IMFunction *vf, *ff, *of, *mf; VkShaderModule vmod, fmod, omod, mmod; VkFormat color, depth; int rasterize, color_a8; IMBlend blend[8];
     int rtread;                                               /* bit 0: the fragment function reads colour attachment 0; bit 1: others (10.INIX-719, SPEC_RTREADALL) */
@@ -277,6 +278,10 @@ struct IMCmd {
     IMTexture *mrt[8]; int mrt_load[8], mrt_store[8]; double mrt_clear[8][4];      /* 10.INIX-714: colour attachments 1-7 of the next or current pass */
     IMTexture *resolve[8];                                                           /* 10.INIX-717: resolve textures of multisample colour attachments 0-7 */
     IMTexture *dresolve; int dresolve_mode;                                          /* 10.INIX-719: the depth resolve texture of the next pass and its VkResolveModeFlagBits */
+    IMTexture *stencil; int stencil_load, stencil_store; uint32_t stencil_clear;     /* mo-4zvmmv: the stencil attachment of the next or current pass */
+    IMTexture *stencil_home;                                                         /* the pass's depth attachment, whose image holds the stencil during the pass */
+    int stencil_test; IMStencil stencil_face[2]; uint32_t stencil_ref[2];            /* front, back */
+    int cull, winding;                                                               /* MTLCullMode, MTLWinding */
     uint64_t tf_addr; uint32_t tf_stride;                                           /* setTessellationFactorBuffer */                                       /* setVertexBuffer, for functions with a vertex descriptor */
 };
 
@@ -687,8 +692,11 @@ static VkFormat vkfmt(int mtl, int *bpp) {
     case 65: *bpp = 4; return VK_FORMAT_R16G16_SFLOAT;
     case 70: *bpp = 4; return VK_FORMAT_R8G8B8A8_UNORM;
     case 250: *bpp = 2; return VK_FORMAT_D16_UNORM;
-    case 252: *bpp = 4; return VK_FORMAT_D32_SFLOAT;
-    case 260: *bpp = 8; return VK_FORMAT_D32_SFLOAT_S8_UINT;   /* 10.INIX-715: depth only (stencil is not carried); 8 bytes a texel as Metal's, depth in the first 4 */
+    /* mo-4zvmmv: Vulkan has one image for the depth and the stencil attachment of a pass, Metal can have a depth32Float (252) and a stencil8 (253) texture. Both are
+     * images of the combined format here, each with one aspect in use, so that a pass can keep the stencil of the 253 texture in the depth texture's image (copy_stencil) */
+    case 252: *bpp = 4; return VK_FORMAT_D32_SFLOAT_S8_UINT;
+    case 253: *bpp = 1; return VK_FORMAT_D32_SFLOAT_S8_UINT;
+    case 260: *bpp = 8; return VK_FORMAT_D32_SFLOAT_S8_UINT;   /* 10.INIX-715: 8 bytes a texel as Metal's, depth in the first 4; the stencil stays in the image and is not read back */
     case 73: *bpp = 4; return VK_FORMAT_R8G8B8A8_UINT;
     case 74: *bpp = 4; return VK_FORMAT_R8G8B8A8_SINT;
     case 71: *bpp = 4; return VK_FORMAT_R8G8B8A8_SRGB;
@@ -705,7 +713,10 @@ static VkFormat vkfmt(int mtl, int *bpp) {
     default: *bpp = 0; return VK_FORMAT_UNDEFINED;
     }
 }
-static int depth_fmt(int mtl) { return mtl == 250 || mtl == 252 || mtl == 260; }   /* the depth formats of vkfmt */
+static int depth_fmt(int mtl) { return mtl == 250 || mtl == 252 || mtl == 253 || mtl == 260; }   /* the depth and stencil formats of vkfmt */
+/* the aspect that shaders and copies use, and all aspects of the image */
+static VkImageAspectFlags fmt_aspect(int mtl) { return mtl == 253 ? VK_IMAGE_ASPECT_STENCIL_BIT : depth_fmt(mtl) ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT; }
+static VkImageAspectFlags image_aspects(int mtl) { return depth_fmt(mtl) && mtl != 250 ? VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT : fmt_aspect(mtl); }
 
 IMTexture *im_texture_create(IMDevice *d, int format, int width, int height, int usage, char *err, size_t errlen) {
     return im_texture_create_ex(d, format, 2, width, height, 1, 1, usage, err, errlen);
@@ -835,6 +846,14 @@ static VkImageView srgb_storage_view(IMDevice *d, VkImage img, VkImageViewType v
 }
 
 /* type: MTLTextureType raw (0 1D, 1 1D array, 2 2D, 3 2D array, 4 2D multisample, 5 cube, 6 cube array, 7 3D, 8 2D multisample array); layers: the array length (cubes: of cubes) */
+static void attachment_slices(IMTexture *t) {
+    VkImageViewCreateInfo vi = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, NULL, 0, t->img, VK_IMAGE_VIEW_TYPE_2D_ARRAY, t->fmt, {0},
+                                {image_aspects(t->mtl_fmt), (uint32_t)t->base_level, 1, (uint32_t)t->base_slice, (uint32_t)t->slices}};
+    if (vkCreateImageView(t->d->dev, &vi, NULL, &t->dsview) != VK_SUCCESS) t->dsview = VK_NULL_HANDLE;
+}
+/* the view of T that a pass over LAYERS layers draws into */
+static VkImageView attachment_view(const IMTexture *t, uint32_t layers) { return layers > 1 ? (t->dsview ? t->dsview : t->view) : t->rtview ? t->rtview : t->view; }
+
 IMTexture *im_texture_create_mip(IMDevice *d, int format, int type, int width, int height, int depth, int layers, int levels, int samples, int usage, char *err, size_t errlen) {
     if (type < 0 || type > 8) { seterr(err, errlen, "texture type %d is not supported", type); return NULL; }
     if (type != 7) depth = 1;
@@ -845,7 +864,7 @@ IMTexture *im_texture_create_mip(IMDevice *d, int format, int type, int width, i
     if (samples < 1 || (type != 4 && type != 8)) samples = 1;
     if ((type == 5 || type == 6) && width != height) { seterr(err, errlen, "cube texture of %dx%d", width, height); return NULL; }
     int slices = type_slices(type, layers);
-    VkImageAspectFlags aspect = depth_fmt(format) ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT;
+    VkImageAspectFlags aspect = fmt_aspect(format), every = image_aspects(format);
     IMTexture *t = calloc(1, sizeof *t); t->d = d; t->mtl_fmt = format; t->aspect = aspect; t->w = width; t->h = height; t->usage = usage; t->type = type; t->depth = depth; t->layers = slices;
     t->levels = levels; t->slices = slices; t->samples = samples;
     t->fmt = vkfmt(format, &t->bpp);
@@ -917,14 +936,15 @@ IMTexture *im_texture_create_mip(IMDevice *d, int format, int type, int width, i
         return NULL;
     }
     t->rtview = t->view;
-    if (levels > 1 || slices > 1 || type == 0 || type == 1) {   /* render passes draw into level 0 of slice 0 */
+    if (levels > 1 || slices > 1 || type == 0 || type == 1 || every != aspect) {   /* render passes draw into level 0 of slice 0 */
         VkImageViewCreateInfo rv = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, srgbw ? &nu : NULL, 0, t->img, (type == 0 || type == 1) ? VK_IMAGE_VIEW_TYPE_1D : type == 7 ? VK_IMAGE_VIEW_TYPE_3D : VK_IMAGE_VIEW_TYPE_2D,
-                                    t->fmt, {0}, {aspect, 0, 1, 0, 1}};
+                                    t->fmt, {0}, {every, 0, 1, 0, 1}};
         VkImageView rtview = VK_NULL_HANDLE;
         if (vkCreateImageView(d->dev, &rv, NULL, &rtview) == VK_SUCCESS) t->rtview = rtview;
+        if (every != aspect && slices > 1) attachment_slices(t);
     }
     VkCommandBuffer cb = once_begin(d);
-    VkImageSubresourceRange rng = {aspect, 0, (uint32_t)levels, 0, (uint32_t)slices};
+    VkImageSubresourceRange rng = {every, 0, (uint32_t)levels, 0, (uint32_t)slices};
     VkImageMemoryBarrier ib = {VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER, NULL, 0, VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL,
                                VK_QUEUE_FAMILY_IGNORED, VK_QUEUE_FAMILY_IGNORED, t->img, rng};
     vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, NULL, 0, NULL, 1, &ib);
@@ -946,7 +966,7 @@ IMTexture *im_texture_view(IMTexture *base, int format, int type, int level0, in
         seterr(err, errlen, "view of levels %d+%d and slices %d+%d outside the texture (%d levels, %d slices)", level0, nlevels, slice0, nslices, base->levels, base->slices); return NULL;
     }
     IMTexture *t = calloc(1, sizeof *t); *t = *base; t->parent = base; t->mtl_fmt = format; t->type = type; t->levels = nlevels; t->slices = nslices; t->layers = nslices;
-    t->base_level = level0; t->base_slice = slice0; t->shadow = NULL; t->mem = VK_NULL_HANDLE; t->rtview = VK_NULL_HANDLE; t->aview = VK_NULL_HANDLE; t->sview = VK_NULL_HANDLE; t->uview = VK_NULL_HANDLE; memset(t->lv, 0, sizeof t->lv);
+    t->base_level = level0; t->base_slice = slice0; t->shadow = NULL; t->mem = VK_NULL_HANDLE; t->rtview = VK_NULL_HANDLE; t->dsview = VK_NULL_HANDLE; t->aview = VK_NULL_HANDLE; t->sview = VK_NULL_HANDLE; t->uview = VK_NULL_HANDLE; memset(t->lv, 0, sizeof t->lv);
     t->w = base->w >> level0 ? base->w >> level0 : 1; t->h = base->h >> level0 ? base->h >> level0 : 1; t->depth = base->depth >> level0 ? base->depth >> level0 : 1;
     int bpp; t->fmt = vkfmt(format, &bpp);
     if (t->fmt == VK_FORMAT_UNDEFINED || bpp != base->bpp) { seterr(err, errlen, "view in pixel format %d of a texture in format %d", format, base->mtl_fmt); free(t); return NULL; }
@@ -969,8 +989,9 @@ IMTexture *im_texture_view(IMTexture *base, int format, int type, int level0, in
         t->storage = 1;
     }
     VkImageViewCreateInfo rv = vi; rv.viewType = (type == 0 || type == 1) ? VK_IMAGE_VIEW_TYPE_1D : type == 7 ? VK_IMAGE_VIEW_TYPE_3D : VK_IMAGE_VIEW_TYPE_2D;
-    rv.subresourceRange.levelCount = 1; rv.subresourceRange.layerCount = 1;
+    rv.subresourceRange.levelCount = 1; rv.subresourceRange.layerCount = 1; rv.subresourceRange.aspectMask = image_aspects(base->mtl_fmt);
     if (vkCreateImageView(d->dev, &rv, NULL, &t->rtview) != VK_SUCCESS) t->rtview = t->view;
+    if (nslices > 1 && image_aspects(base->mtl_fmt) != base->aspect) attachment_slices(t);
     if (tex_publish(d, t, err, errlen)) { t->index = MAX_TEX; im_texture_release(t); return NULL; }
     return t;
 }
@@ -1025,6 +1046,7 @@ void im_texture_release(IMTexture *t) {
     IMDevice *d = t->d; vkDeviceWaitIdle(d->dev);
     if (t->index < MAX_TEX) { d->tex_used[t->index] = 0; d->tex_f16u[t->index] = 0; }
     if (t->rtview && t->rtview != t->view) vkDestroyImageView(d->dev, t->rtview, NULL);
+    if (t->dsview) vkDestroyImageView(d->dev, t->dsview, NULL);
     for (int l = 1; l < MAX_LEVEL_VIEWS; l++) if (t->lv[l]) vkDestroyImageView(d->dev, t->lv[l], NULL);
     if (t->uview) vkDestroyImageView(d->dev, t->uview, NULL);
     if (t->aview) vkDestroyImageView(d->dev, t->aview, NULL);
@@ -2242,7 +2264,7 @@ static VkPrimitiveTopology topo(int prim) {
 static int shader_blends(IMCmd *cmd, IMRender *r) {
     return r->d->interlock && r->shblend && r->blend[0].enabled && !r->depth_out && cmd->target && cmd->target->storage && cmd->target->fmt == r->color
         && (r->color == VK_FORMAT_R8G8B8A8_UNORM || r->color == VK_FORMAT_B8G8R8A8_UNORM)
-        && (r->depth == VK_FORMAT_UNDEFINED || (cmd->depth_cmp == 7 && !cmd->depth_write));
+        && (r->depth == VK_FORMAT_UNDEFINED || (cmd->depth_cmp == 7 && !cmd->depth_write)) && !(cmd->stencil && cmd->stencil_test);
 }
 
 static uint32_t blend_word(const IMBlend *b) {
@@ -2261,12 +2283,12 @@ static VkPipeline render_variant(IMCmd *cmd, IMRender *r, int prim, uint32_t ox,
         snprintf(cmd->err, sizeof cmd->err, "conditional fragment depth with a multisample depth attachment");
         return VK_NULL_HANDLE;
     }
-    int key[21] = {prim, (int)ox, (int)oy, (int)oz, (int)mx, (int)my, (int)mz, cmd->depth_cmp, cmd->depth_write, sb, ncol};
+    int key[22] = {prim, (int)ox, (int)oy, (int)oz, (int)mx, (int)my, (int)mz, cmd->depth_cmp, cmd->depth_write, sb, ncol};
     for (int i = 1; i < 8; i++) key[10 + i] = (int)cols[i];
     uint32_t alpha_targets = cols[0] != VK_FORMAT_UNDEFINED && r->color_a8;
     for (int i = 1; i < ncol; i++)
         if (cmd->mrt[i] && cmd->mrt[i]->mtl_fmt == 1) alpha_targets |= 1u << i;
-    key[18] = (int)cols[0]; key[19] = samples; key[20] = (int)alpha_targets;
+    key[18] = (int)cols[0]; key[19] = samples; key[20] = (int)alpha_targets; key[21] = cmd->stencil ? (int)cmd->stencil->fmt : 0;
     for (int i = 0; i < r->nvar; i++) if (!memcmp(r->var[i].key, key, sizeof key)) return r->var[i].p;
     VkPipelineShaderStageCreateInfo st[5]; int ns = 0;
     Spec sv = {0}, sf = {0}, so = {0}, sm = {0}, sc = {0};
@@ -2350,15 +2372,18 @@ static VkPipeline render_variant(IMCmd *cmd, IMRender *r, int prim, uint32_t ox,
         }
     }
     VkPipelineColorBlendStateCreateInfo cb = {VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO}; cb.attachmentCount = (uint32_t)ncol; cb.pAttachments = bas;
-    VkDynamicState dyn[3] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR, VK_DYNAMIC_STATE_BLEND_CONSTANTS};
-    VkPipelineDynamicStateCreateInfo ds = {VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO, NULL, 0, 3, dyn};
+    VkDynamicState dyn[10] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR, VK_DYNAMIC_STATE_BLEND_CONSTANTS, VK_DYNAMIC_STATE_CULL_MODE, VK_DYNAMIC_STATE_FRONT_FACE,
+                              VK_DYNAMIC_STATE_STENCIL_TEST_ENABLE, VK_DYNAMIC_STATE_STENCIL_OP, VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK, VK_DYNAMIC_STATE_STENCIL_WRITE_MASK,
+                              VK_DYNAMIC_STATE_STENCIL_REFERENCE};   /* bind_render sets those from the cull mode on */
+    VkPipelineDynamicStateCreateInfo ds = {VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO, NULL, 0, cmd->stencil ? 10 : 5, dyn};
     VkPipelineRenderingCreateInfo ri = {VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO}; ri.colorAttachmentCount = (uint32_t)ncol; ri.pColorAttachmentFormats = cols; ri.depthAttachmentFormat = r->depth;
+    if (cmd->stencil) ri.stencilAttachmentFormat = cmd->stencil->fmt;
     VkGraphicsPipelineCreateInfo gi = {VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO, &ri};
     gi.stageCount = (uint32_t)ns; gi.pStages = st;
     if (r->vf) { gi.pVertexInputState = &vi; gi.pInputAssemblyState = &ia; }
     if (r->tess) gi.pTessellationState = &ts;
     gi.pViewportState = &vp; gi.pRasterizationState = &rs; gi.pMultisampleState = &ms; gi.pColorBlendState = &cb; gi.pDynamicState = &ds; gi.layout = r->d->layout;
-    if (r->depth != VK_FORMAT_UNDEFINED) gi.pDepthStencilState = &dz;
+    if (r->depth != VK_FORMAT_UNDEFINED || cmd->stencil) gi.pDepthStencilState = &dz;
     VkPipeline p = VK_NULL_HANDLE;
     VkResult res = vkCreateGraphicsPipelines(r->d->dev, VK_NULL_HANDLE, 1, &gi, NULL, &p);
     spec_free(&sv); spec_free(&sf); spec_free(&so); spec_free(&sm); spec_free(&sc);
@@ -2690,6 +2715,41 @@ int im_cmd_render_set_depth_resolve(IMCmd *c, IMTexture *t, int filter) {
     int mode = filter == 1 ? VK_RESOLVE_MODE_MIN_BIT : filter == 2 ? VK_RESOLVE_MODE_MAX_BIT : VK_RESOLVE_MODE_SAMPLE_ZERO_BIT;
     if (t && !(c->d->depth_resolve & mode)) { snprintf(c->err, sizeof c->err, "depth resolve filter %d is not supported by this Vulkan device", filter); return -1; }
     c->dresolve = t; c->dresolve_mode = mode; return 0;
+}
+
+/* mo-4zvmmv: the stencil attachment of the next pass, and the stencil half of the depth-stencil state. Metal's compare functions and stencil operations have Vulkan's numbers. */
+void im_cmd_render_set_stencil(IMCmd *c, IMTexture *t, int load_action, int store_action, uint32_t clear) {
+    c->stencil = t; c->stencil_load = load_action; c->stencil_store = store_action; c->stencil_clear = clear;
+}
+void im_cmd_set_stencil_state(IMCmd *c, const IMStencil *front, const IMStencil *back) {
+    c->stencil_test = front && back;
+    if (c->stencil_test) { c->stencil_face[0] = *front; c->stencil_face[1] = *back; }
+}
+void im_cmd_set_stencil_reference(IMCmd *c, uint32_t front, uint32_t back) { c->stencil_ref[0] = front; c->stencil_ref[1] = back; }
+/* Metal's cull modes have Vulkan's numbers: 0 none, 1 front, 2 back */
+void im_cmd_set_cull(IMCmd *c, int mode, int winding) { c->cull = mode & 3; c->winding = winding; }
+
+/* the stencil of FROM into TO, which has the same format, size and sample count */
+static void copy_stencil(IMCmd *c, const IMTexture *from, const IMTexture *to) {
+    uint32_t layers = c->rate_count > 1 ? c->rate_count : c->pass_layers > 1 ? c->pass_layers : 1;
+    VkImageCopy r = {{VK_IMAGE_ASPECT_STENCIL_BIT, (uint32_t)from->base_level, (uint32_t)from->base_slice, layers}, {0, 0, 0},
+                     {VK_IMAGE_ASPECT_STENCIL_BIT, (uint32_t)to->base_level, (uint32_t)to->base_slice, layers}, {0, 0, 0}, {(uint32_t)from->w, (uint32_t)from->h, 1}};
+    full_barrier(c->cb);
+    vkCmdCopyImage(c->cb, from->img, VK_IMAGE_LAYOUT_GENERAL, to->img, VK_IMAGE_LAYOUT_GENERAL, 1, &r);
+    full_barrier(c->cb);
+}
+/* whether the pass keeps the stencil of its stencil texture in the image of its depth texture */
+static int separate_stencil(const IMCmd *c, const IMTexture *depth) { return c->stencil && depth && c->stencil->img != depth->img; }
+static int stencil_attachment(IMCmd *c, const IMTexture *depth) {
+    const IMTexture *s = c->stencil;
+    if (!s) return 0;
+    if (image_aspects(s->mtl_fmt) == s->aspect) { snprintf(c->err, sizeof c->err, "stencil attachment in pixel format %d", s->mtl_fmt); return -1; }
+    if (separate_stencil(c, depth) && (depth->fmt != s->fmt || depth->w != s->w || depth->h != s->h || depth->samples != s->samples)) {
+        snprintf(c->err, sizeof c->err, "stencil attachment of %dx%d with %d samples and depth attachment of %dx%d with %d samples in pixel format %d", s->w, s->h, s->samples,
+                 depth->w, depth->h, depth->samples, depth->mtl_fmt);
+        return -1;
+    }
+    return 0;
 }
 
 static int int_format(VkFormat f) {
@@ -3080,7 +3140,7 @@ static int begin_rendering(IMCmd *c, IMTexture *target, int load_action, int sto
         VkRenderingAttachmentInfo ca = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
         if (t) {
             if (i) ncol = i + 1;
-            ca.imageView = (layers > 1 || !t->rtview) ? t->view : t->rtview; ca.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+            ca.imageView = attachment_view(t, layers); ca.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
             ca.loadOp = ld == 2 ? VK_ATTACHMENT_LOAD_OP_CLEAR : ld == 1 ? VK_ATTACHMENT_LOAD_OP_LOAD : VK_ATTACHMENT_LOAD_OP_DONT_CARE;
             ca.storeOp = stv == 0 && !c->tile_width && c->rate_count <= 1 ? VK_ATTACHMENT_STORE_OP_DONT_CARE : VK_ATTACHMENT_STORE_OP_STORE;
             const double *colour = i ? c->mrt_clear[i] : clear;
@@ -3096,7 +3156,7 @@ static int begin_rendering(IMCmd *c, IMTexture *target, int load_action, int sto
             if (dst) {
                 if (!shader_resolve_pipeline(c, t, dst)) {
                     ca.resolveMode = int_format(t->fmt) ? VK_RESOLVE_MODE_SAMPLE_ZERO_BIT : VK_RESOLVE_MODE_AVERAGE_BIT;
-                    ca.resolveImageView = (layers > 1 || !dst->rtview) ? dst->view : dst->rtview;
+                    ca.resolveImageView = attachment_view(dst, layers);
                     ca.resolveImageLayout = VK_IMAGE_LAYOUT_GENERAL;
                 }
                 ca.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
@@ -3109,14 +3169,21 @@ static int begin_rendering(IMCmd *c, IMTexture *target, int load_action, int sto
     ri.colorAttachmentCount = (uint32_t)ncol; ri.pColorAttachments = cas;
     VkRenderingAttachmentInfo da = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
     if (depth) {
-        da.imageView = (layers > 1 || !depth->rtview) ? depth->view : depth->rtview; da.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+        da.imageView = attachment_view(depth, layers); da.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
         da.loadOp = depth_load == 2 ? VK_ATTACHMENT_LOAD_OP_CLEAR : depth_load == 1 ? VK_ATTACHMENT_LOAD_OP_LOAD : VK_ATTACHMENT_LOAD_OP_DONT_CARE;
         da.storeOp = depth_store == 0 && !c->tile_width && c->rate_count <= 1 ? VK_ATTACHMENT_STORE_OP_DONT_CARE : VK_ATTACHMENT_STORE_OP_STORE;
         da.clearValue.depthStencil.depth = (float)clear_depth; ri.pDepthAttachment = &da;
-        if (c->dresolve && depth->samples > 1) {   /* 10.INIX-719 */
-            da.resolveMode = (VkResolveModeFlagBits)c->dresolve_mode; da.resolveImageView = (layers > 1 || !c->dresolve->rtview) ? c->dresolve->view : c->dresolve->rtview;
+        if (c->dresolve && depth->samples > 1 && !c->stencil) {   /* 10.INIX-719; with a stencil attachment: resolve_depth */
+            da.resolveMode = (VkResolveModeFlagBits)c->dresolve_mode; da.resolveImageView = attachment_view(c->dresolve, layers);
             da.resolveImageLayout = VK_IMAGE_LAYOUT_GENERAL; da.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
         }
+    }
+    VkRenderingAttachmentInfo sa = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
+    if (c->stencil) {   /* the depth attachment's own view when there is one: Vulkan wants the same view for both */
+        sa.imageView = depth ? da.imageView : attachment_view(c->stencil, layers); sa.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+        sa.loadOp = c->stencil_load == 2 ? VK_ATTACHMENT_LOAD_OP_CLEAR : c->stencil_load == 1 ? VK_ATTACHMENT_LOAD_OP_LOAD : VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+        sa.storeOp = VK_ATTACHMENT_STORE_OP_STORE; sa.clearValue.depthStencil.stencil = c->stencil_clear; ri.pStencilAttachment = &sa;
+        c->stencil_load = 1;   /* a resumed pass loads it */
     }
     vkCmdBeginRendering(c->cb, &ri);
     const float zero[4] = {0, 0, 0, 0}; vkCmdSetBlendConstants(c->cb, zero);
@@ -3147,6 +3214,9 @@ int im_cmd_render_begin_depth(IMCmd *c, IMTexture *target, int load_action, int 
     for (int i = 1; i < 8 && !ext; i++) ext = c->mrt[i];
     if (c->tile_width && tile_attachments(c, target, depth)) return -1;
     if (!ext) { im_cmd_fail(c, "render pass without a colour attachment"); return -1; }
+    if (stencil_attachment(c, depth)) return -1;
+    if (separate_stencil(c, depth) && c->stencil_load == 1) copy_stencil(c, c->stencil, depth);
+    c->stencil_home = depth;
     if (c->rate_count) {
         if (c->pass_layers > 1 && c->pass_layers != c->rate_count) {
             im_cmd_fail(c, "render-pass layer count differs from rate-map layer count");
@@ -3208,11 +3278,11 @@ int im_cmd_render_begin_depth(IMCmd *c, IMTexture *target, int load_action, int 
     }
 
     /* Apply the Metal load actions once in each layer's physical render area. */
-    int loads[8];
+    int loads[8], stencil_load = c->stencil_load;
     memcpy(loads, c->mrt_load, sizeof loads);
     for (uint32_t layer = 0; layer < c->rate_count; layer++) {
         select_rate_layer(c, layer);
-        memcpy(c->mrt_load, loads, sizeof loads);
+        memcpy(c->mrt_load, loads, sizeof loads); c->stencil_load = stencil_load;
         if (begin_rendering(c, c->target, load_action, store_action, clear, c->pass_depth, depth_load, depth_store, clear_depth)) return -1;
         if (layer + 1 < c->rate_count) end_rendering(c);
     }
@@ -3819,8 +3889,21 @@ int im_cmd_dispatch_tile(IMCmd *c, uint32_t tx, uint32_t ty, uint32_t tz) {
 
 void im_cmd_set_render(IMCmd *c, IMRender *r) { c->rend = r; c->tile = NULL; }
 
+/* the dynamic states of the pipelines that render_variant makes for a pass with a stencil attachment */
+static void set_stencil_state(IMCmd *c) {
+    vkCmdSetStencilTestEnable(c->cb, c->stencil_test ? VK_TRUE : VK_FALSE);
+    for (int i = 0; i < 2; i++) {
+        const IMStencil *s = &c->stencil_face[i]; VkStencilFaceFlags face = i ? VK_STENCIL_FACE_BACK_BIT : VK_STENCIL_FACE_FRONT_BIT;
+        vkCmdSetStencilOp(c->cb, face, (VkStencilOp)s->fail, (VkStencilOp)s->pass, (VkStencilOp)s->depth_fail, (VkCompareOp)s->compare);
+        vkCmdSetStencilCompareMask(c->cb, face, s->read_mask); vkCmdSetStencilWriteMask(c->cb, face, s->write_mask); vkCmdSetStencilReference(c->cb, face, c->stencil_ref[i]);
+    }
+}
+
 static int bind_render(IMCmd *c, VkPipeline p) {
     if (!p) return -1;
+    vkCmdSetCullMode(c->cb, (VkCullModeFlags)c->cull);
+    vkCmdSetFrontFace(c->cb, c->winding ? VK_FRONT_FACE_COUNTER_CLOCKWISE : VK_FRONT_FACE_CLOCKWISE);
+    if (c->stencil) set_stencil_state(c);
     uint64_t t0 = upload_stage_table(c, c->rend->of ? IM_STAGE_OBJECT : IM_STAGE_VERTEX, c->rend->of ? c->rend->of : c->rend->vf);
     uint64_t t1 = upload_stage_table(c, IM_STAGE_FRAGMENT, c->rend->ff);
     uint64_t t2 = upload(c, c->table[IM_STAGE_MESH], sizeof c->table[0]);
@@ -4116,14 +4199,29 @@ int im_cmd_copy_texture(IMCmd *c, IMTexture *s, int ss, int sx, int sy, int sz, 
     full_barrier(c->cb); vkCmdCopyImage(c->cb, s->img, VK_IMAGE_LAYOUT_GENERAL, t->img, VK_IMAGE_LAYOUT_GENERAL, 1, &r); full_barrier(c->cb); return 0;
 }
 
+/* mo-4zvmmv: the depth resolve of a pass with a stencil attachment, in a pass of its own: a device can require the same resolve mode for depth and stencil, and Metal
+ * resolves them on their own */
+static void resolve_depth(IMCmd *c) {
+    uint32_t layers = c->rate_count > 1 ? 1 : pass_layer_count(c);
+    VkRenderingAttachmentInfo da = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
+    da.imageView = attachment_view(c->pass_depth, layers); da.imageLayout = VK_IMAGE_LAYOUT_GENERAL; da.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD; da.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    da.resolveMode = (VkResolveModeFlagBits)c->dresolve_mode; da.resolveImageView = attachment_view(c->dresolve, layers); da.resolveImageLayout = VK_IMAGE_LAYOUT_GENERAL;
+    VkRenderingInfo ri = {VK_STRUCTURE_TYPE_RENDERING_INFO}; ri.renderArea.extent = c->render_extent; ri.layerCount = layers; ri.pDepthAttachment = &da;
+    vkCmdBeginRendering(c->cb, &ri);
+    vkCmdEndRendering(c->cb);
+    full_barrier(c->cb);
+}
+
 void im_cmd_render_end(IMCmd *c) {
     if (!c->in_pass) return;
     end_rendering(c);
+    if (separate_stencil(c, c->stencil_home) && (c->stencil_store == 1 || c->stencil_store == 3)) copy_stencil(c, c->stencil_home, c->stencil);
     for (uint32_t layer = 0; layer < (c->rate_count > 1 ? c->rate_count : 1) && !c->err[0]; layer++) {
         if (c->rate_count > 1) {
             select_rate_layer(c, layer);
             c->render_extent = rate_layer_extent(c, layer);
         }
+        if (c->stencil && c->dresolve && c->pass_depth && c->pass_depth->samples > 1) resolve_depth(c);
         for (int i = 0; i < 8 && !c->err[0]; i++) {
             IMTexture *src = i ? c->mrt[i] : c->target;
             IMTexture *dst = c->resolve[i];
@@ -4141,6 +4239,7 @@ void im_cmd_render_end(IMCmd *c) {
     c->pass_layers = 0;
     c->tile = NULL;
     memset(c->mrt, 0, sizeof c->mrt); memset(c->resolve, 0, sizeof c->resolve); c->dresolve = NULL;
+    c->stencil = NULL; c->stencil_home = NULL; c->stencil_test = 0; c->stencil_ref[0] = c->stencil_ref[1] = 0; c->cull = c->winding = 0;
 }
 
 static void release_rate_views(IMCmd *c) {

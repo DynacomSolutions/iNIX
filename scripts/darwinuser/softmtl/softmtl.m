@@ -1669,6 +1669,7 @@ static void gpu_summary(void)
     uint64_t _visibleRevisions[3][31];
     NSUInteger _tileWidth, _tileHeight, _tileRenderWidth, _tileRenderHeight, _renderBegin;
     BOOL _tileConfigured;
+    int32_t _cull[2];   /* MTLCullMode, MTLWinding */
 }
 @end
 
@@ -2094,6 +2095,19 @@ static void res_use(INXSeg *g, MTLRenderPassAttachmentDescriptor *a, int index, 
     if (!_seg) return;
     MTLDepthStencilDescriptor *x = d ? ((INXState *)d)->_desc : nil;
     int32_t w[2] = { x ? (int32_t)x.depthCompareFunction : (int32_t)MTLCompareFunctionAlways, x ? x.depthWriteEnabled : 0 }; seg_rec(_seg, MR_DEPTH, w, 8, NULL, 0);
+    /* mo-4zvmmv: a face that always passes and keeps its values is no stencil test */
+    MTLStencilDescriptor *f[2] = { x.frontFaceStencil, x.backFaceStencil };
+    struct mr_stencil k = { 0 };
+    for (int i = 0; i < 2; i++) {
+        MTLStencilDescriptor *q = f[i];
+        k.face[i].compare = q ? (int32_t)q.stencilCompareFunction : (int32_t)MTLCompareFunctionAlways;
+        if (!q) continue;
+        k.face[i].fail = (int32_t)q.stencilFailureOperation; k.face[i].depth_fail = (int32_t)q.depthFailureOperation; k.face[i].pass = (int32_t)q.depthStencilPassOperation;
+        k.face[i].read_mask = q.readMask; k.face[i].write_mask = q.writeMask;
+        if (k.face[i].compare != MTLCompareFunctionAlways || k.face[i].fail || k.face[i].depth_fail || k.face[i].pass) k.on = 1;
+    }
+    if (compositor_caps() & MW_COMPOSITOR_CAP_STENCIL) seg_rec(_seg, MR_STENCIL, &k, sizeof k, NULL, 0);
+    else if (k.on) [self note:"stencil test"];
 }
 - (void)setBlendColorRed:(float)r green:(float)g blue:(float)b alpha:(float)a { if (!_seg) return; float k[4] = { r, g, b, a }; seg_rec(_seg, MR_BLENDC, k, 16, NULL, 0); }
 - (void)setScissorRect:(MTLScissorRect)r
@@ -2127,12 +2141,27 @@ static void res_use(INXSeg *g, MTLRenderPassAttachmentDescriptor *a, int index, 
     if (c > 1) { [self note:"setViewports"]; return; }
     [self setViewport:v[0]];
 }
-- (void)setCullMode:(MTLCullMode)m { if (m != MTLCullModeNone) [self note:"setCullMode"]; }
-- (void)setFrontFacingWinding:(MTLWinding)w { }
+- (void)setCullMode:(MTLCullMode)m
+{
+    _cull[0] = (int32_t)m;
+    if (_seg && compositor_caps() & MW_COMPOSITOR_CAP_STENCIL) seg_rec(_seg, MR_CULL, _cull, sizeof _cull, NULL, 0);
+    else if (m != MTLCullModeNone) [self note:"setCullMode"];
+}
+- (void)setFrontFacingWinding:(MTLWinding)w
+{
+    _cull[1] = (int32_t)w;
+    if (_seg && compositor_caps() & MW_COMPOSITOR_CAP_STENCIL) seg_rec(_seg, MR_CULL, _cull, sizeof _cull, NULL, 0);
+}
 - (void)setTriangleFillMode:(MTLTriangleFillMode)m { if (m != MTLTriangleFillModeFill) [self note:"setTriangleFillMode"]; }
 - (void)setDepthBias:(float)b slopeScale:(float)s clamp:(float)c { if (b || s) [self note:"setDepthBias"]; }
 - (void)setDepthClipMode:(MTLDepthClipMode)m { if (m != MTLDepthClipModeClip) [self note:"setDepthClipMode"]; }
-- (void)setStencilReferenceValue:(uint32_t)v { [self note:"setStencilReferenceValue"]; }
+- (void)setStencilReferenceValue:(uint32_t)v { [self setStencilFrontReferenceValue:v backReferenceValue:v]; }
+- (void)setStencilFrontReferenceValue:(uint32_t)f backReferenceValue:(uint32_t)b
+{
+    uint32_t w[2] = { f, b };
+    if (_seg && compositor_caps() & MW_COMPOSITOR_CAP_STENCIL) seg_rec(_seg, MR_STENCIL_REF, w, sizeof w, NULL, 0);
+    else if (f || b) [self note:"setStencilReferenceValue"];
+}
 - (void)drawPrimitives:(MTLPrimitiveType)t vertexStart:(NSUInteger)s vertexCount:(NSUInteger)n instanceCount:(NSUInteger)ic baseInstance:(NSUInteger)bi
 {
     if (!_seg) { _cb->_draws++; return; }
@@ -2404,7 +2433,15 @@ static BOOL gpu_run(INXSeg *g)
     if (!c.texture && !any) { seg_refuse(g, @"render pass without a colour target"); return e; }
     if (c.texture) res_use(g, c, 0, layers);
     if (d.depthAttachment.texture) res_use(g, d.depthAttachment, -1, layers);
-    if (d.stencilAttachment.texture && d.stencilAttachment.texture != d.depthAttachment.texture) seg_refuse(g, @"render pass with a separate stencil target");
+    MTLRenderPassStencilAttachmentDescriptor *s = d.stencilAttachment;
+    if (s.texture) {
+        if (compositor_caps() & MW_COMPOSITOR_CAP_STENCIL) {
+            /* the stencil of a multisample attachment is not resolved: nothing here reads the result, and Metal's filter for it is not in the bridge */
+            if (s.resolveTexture && (s.storeAction == MTLStoreActionMultisampleResolve || s.storeAction == MTLStoreActionStoreAndMultisampleResolve)) [e note:"stencil resolve"];
+            struct mr_stencil_att k = { att_use(g, s, layers), (int32_t)s.loadAction, (int32_t)s.storeAction, s.clearStencil };
+            seg_rec(g, MR_STENCIL_ATT, &k, sizeof k, NULL, 0);
+        } else if (s.texture != d.depthAttachment.texture) seg_refuse(g, @"render pass with a separate stencil target");
+    }
     MTLRenderPassDepthAttachmentDescriptor *z = d.depthAttachment;
     MTLClearColor k = c.clearColor;
     struct mr_rbegin b = { c.texture ? att_use(g, c, layers) : 0, (int32_t)c.loadAction, (int32_t)c.storeAction, 0, { k.red, k.green, k.blue, k.alpha },
