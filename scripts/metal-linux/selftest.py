@@ -2906,6 +2906,20 @@ entry:
         self.assertIn("visible_table 1", reflection)
         self.assertFalse(any(line.startswith("visible_table_fc") for line in reflection))
 
+    def test_table_predicate_through_a_program_scope_constant(self):
+        # mo-4zvmmv: `constant bool flag = is_function_constant_defined(c) ? c : default;` that the predicate reads, as in CoreRE's lit vertex stage
+        stage = "@table_flag = internal addrspace(2) global i8 0\n" + fs666_table_default(1)
+        use = "  %table_on = call i8 @air.normalize_function_constant_predicate.i8(i8 %table_selected)"
+        self.assertEqual(stage.count(use), 1)
+        keep = "  store i8 %table_selected, ptr addrspace(2) @table_flag\n"
+        read = "  %table_kept = load i8, ptr addrspace(2) @table_flag\n"
+        # a load before the store has the initial value, and with two stores the tracer does not know which one counts: the table stays required
+        for order, known in ((keep + read, True), (read + keep, False), (keep + keep + read, False)):
+            with self.subTest(order=order):
+                _, reflection, *_ = self.translate(stage.replace(use, order + use.replace("%table_selected", "%table_kept")), ("times_three",))
+                self.assertIn("visible_table 1", reflection)
+                self.assertEqual([line for line in reflection if line.startswith("visible_table_fc")], ["visible_table_fc_default 1 6 2 32768 1"] if known else [])
+
     def test_boolean_table_predicate_with_function_constant_default(self):
         for default, test in itertools.product(("false", "true"), ("trunc i8 %table_byte to i1", "icmp ne i8 %table_byte, 0")):   # mo-4zvmmv: CoreRE compares
             with self.subTest(default=default, test=test):

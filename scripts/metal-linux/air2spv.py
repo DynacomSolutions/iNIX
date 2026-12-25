@@ -1546,6 +1546,13 @@ class Tx:
             i = defs[value[1]]
             if i.op == "load" and i.args[0][0] == "global" and not i.extra.get("ptr_cast"):
                 g = i.args[0][1]
+                if g in self.global_off:
+                    # mo-4zvmmv: a program-scope constant that this constructor set before the load, and nothing else sets
+                    kept, body = self.fc_selector_store(g), blocks[0][1]
+                    if kept is None or not any(s.op == "store" and s.args[1] == i.args[0] and s.ty == i.ty for s in body[:body.index(i)]):
+                        return
+                    value = kept[1]
+                    continue
                 if g not in self.fc or (guard is not None and guard != g):
                     return
                 ix, _, ty = self.fc[g]
