@@ -8,7 +8,7 @@
  "simTarget": "arm64-apple-xros1.0-simulator",
  "jobSets": {
   "surfboard": {
-   "_comment": "mo-4zvmmv: the visionOS counterpart of jobSets.springboard (sim-launch --springboard with this catalogue): the LaunchServices daemons plus wakeboardd (the owner of the headset's display: it is the process that uses SimFramebuffer, and SurfBoard stops without it), vhmdd, backboardd, systemstatusd and SurfBoard, the headset's system shell, which serves FrontBoard's system app services.",
+   "_comment": "mo-4zvmmv: the visionOS counterpart of jobSets.springboard (sim-launch --springboard with this catalogue): the LaunchServices daemons plus wakeboardd (the owner of the headset's display: it is the process that uses SimFramebuffer, and SurfBoard stops without it), vhmdd, backboardd, systemstatusd and SurfBoard, the headset's system shell, which serves FrontBoard's system app services. jobEnv: CoreAnimation can draw a layer with one large shader for all cases until the driver has compiled the layer's own one. Lavapipe needs minutes for the large one, so backboardd does without it.",
    "launchDaemons": [
     "com.apple.containermanagerd.system",
     "com.apple.containermanagerd",
@@ -43,6 +43,11 @@
     "/System/Library/Frameworks/CoreImage.framework/ci_filters_stitchable.metallib",
     "/System/Library/Frameworks/CoreImage.framework/ci_raw_stitchable.metallib"
    ],
+   "jobEnv": {
+    "com.apple.backboardd": {
+     "CA_DISABLE_GENERIC_SHADERS": "1"
+    }
+   },
    "backboardService": "com.apple.backboard.hid-services.xpc",
    "frameWriter": "com.apple.wakeboardd",
    "xpcServices": [

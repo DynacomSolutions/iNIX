@@ -255,6 +255,10 @@ def ws_test():
             # the job whose frames are the screen is one of the set's own daemons
             assert frame_writer(js) == ("com.apple.wakeboardd" if jobset == "surfboard" else "com.apple.backboardd"), (name, frame_writer(js))
             assert frame_writer(js) in js["launchDaemons"], (name, frame_writer(js))
+            assert set(js.get("jobEnv", {})) <= set(js["launchDaemons"]), (name, js.get("jobEnv"))
+        some = {"jobEnv": {"a.b": {"ONE": "1", "TWO": "2"}}}
+        assert jobset_env(some, "a.b", []) == ["ONE=1", "TWO=2"] and jobset_env(some, "a.b", ["ONE=x"]) == ["TWO=2"], jobset_env(some, "a.b", ["ONE=x"])
+        assert jobset_env(some, "a.c", []) == [] and jobset_env({}, "a.b", []) == []
     finally:
         shutil.rmtree(base, ignore_errors=True)
 
@@ -2374,6 +2378,12 @@ def springboard_daemon_env_defaults(label, existing_words, springboard, voiceove
     return out
 
 
+def jobset_env(cat, label, existing_words):
+    """mo-4zvmmv: the NAME=VALUE words that the job set gives LABEL (jobEnv: {LABEL: {NAME: VALUE}}), without the names that EXISTING_WORDS set."""
+    present = {w.partition("=")[0] for w in existing_words}
+    return ["%s=%s" % (k, v) for k, v in cat.get("jobEnv", {}).get(label, {}).items() if k not in present]
+
+
 def springboard_bridge_env_defaults(existing_words, environ=None):
     """simbridge stays at nice 0 on --springboard; no default DXRUN_NICE is injected."""
     return []
@@ -2722,6 +2732,7 @@ def main(argv):
                     break
         more = [w[22:] for w in extra if w.startswith("DYLD_INSERT_LIBRARIES=")]
         job_env_words = [w for w in extra if not w.startswith("DYLD_INSERT_LIBRARIES=")]
+        job_env_words += jobset_env(cat, job_label, job_env_words)
         job_env_words += springboard_daemon_env_defaults(job_label, job_env_words, springboard, voiceover_groups=voiceover_groups)
         if label != job_label:
             job_env_words += springboard_daemon_env_defaults(label, job_env_words, springboard, voiceover_groups=voiceover_groups)
