@@ -386,8 +386,7 @@ def encode_uncached(d, stream=False):
     Match length cap (7.INIX-483, selector 7.INIX-488): `stream=True` is libcompression's stream encoder (compression_stream_process with FINALIZE over the whole buffer): its input buffer holds 786432 bytes, a pass
     encodes up to held - 400 and the buffer then slides by 523888, so passes end at 786432 + k * 523888 and the public encoder's `maxLength = src_end - pos - 8` cuts a match there that starts before the last 400 bytes of the pass (the last pass
     ends at n - 8 as usual; mo-u65lcr: a match that starts in those 400 bytes is found by the next pass and is not cut, as in the flattened Icon Composer pictures of three live cars). `stream=False` is compression_encode_buffer: one pass over all of d. CoreUI uses the stream for the plain LZFSE bitmap forms (MLEC type 4: lzfse_pack, `compression type 4` of its stream
-    writer) and the buffer call for the deepmap2 bands (MLEC type 11, `dmp2`). In the oracle cars the 180 type 4 streams over 786432 bytes that the cap changes (1310720, 1396736, 1489600 and 2097152 bytes) equal actool's only with it, and the 289 type 11 bands that it changes (864080 to 2096640 bytes) only without it. Decided by the caller, not by the size.
-    A match that straddles the end of a block is split here (actool's cars show this), liblzfse 1.0 moves it to the next block."""
+    writer) and the buffer call for the deepmap2 bands (MLEC type 11, `dmp2`). In the oracle cars the 180 type 4 streams over 786432 bytes that the cap changes (1310720, 1396736, 1489600 and 2097152 bytes) equal actool's only with it, and the 289 type 11 bands that it changes (864080 to 2096640 bytes) only without it. Decided by the caller, not by the size."""
     d = bytes(d); n = len(d); src = d + bytes(32); out = bytearray(); ends = list(range(786432, n, 523888)) if stream else []; ends.append(n); cur = ends.pop(0); ls, ms, ds, lits = [], [], [], bytearray(); lit_pos = 0
     def push_lmd(L, M, D):
         nonlocal lit_pos
@@ -396,12 +395,13 @@ def encode_uncached(d, stream=False):
     def flush():
         nonlocal ls, ms, ds, lits
         if ls or lits: out.extend(_emit(lits, ls, ms, ds)); ls, ms, ds, lits = [], [], [], bytearray()
-    def piece(L, M, D):  # a full block is written first and the match goes on in the next one: actool's cars show this, the C code of lzfse 1.0 reverts the whole match instead
+    def piece(L, M, D):  # a full block is written first
         if not push_lmd(L, M, D): flush(); assert push_lmd(L, M, D)
     def backend_match(pos, length, dist):
         L, M = pos - lit_pos, length
         while L > 3 * MAX_L: piece(MAX_L, 0, 1); L -= MAX_L
-        if ls and len(lits) + L + 16 > LITERALS_PER_BLOCK: flush()  # 7.INIX-465: the last 945 literals of a run go into one block as a whole (14 of 14 early block ends in two noise planes; 945 lies between 934 and 949)
+        pieces = max(-(-L // MAX_L), 1) + max(-(-M // MAX_M), 1) - 1  # mo-u65lcr: a match whose pieces do not all fit goes into the next block as a whole, as in the C code (887 of 887 blocks at the limit of matches)
+        if ls and (len(ls) + pieces + 8 > MATCHES_PER_BLOCK or len(lits) + L + 16 > LITERALS_PER_BLOCK): flush()  # 7.INIX-465: the last 945 literals of a run go into one block as a whole (14 of 14 early block ends in two noise planes; 945 lies between 934 and 949)
         while L > MAX_L: piece(MAX_L, 0, 1); L -= MAX_L
         while M > MAX_M: piece(L, MAX_M, dist); L = 0; M -= MAX_M
         if L > 0 or M > 0: piece(L, M, dist)
@@ -461,6 +461,8 @@ def _self_test():
     assert encode(m) == encode_uncached(m) and encode(m, True) == encode_uncached(m, True) and (hashlib.sha256(m).digest(), True) in _MEMO and encode(bytearray(m)) is encode(m)
     assert len(encode(flat)) < 260 and len(encode(bytes(700000))) < 700 and len(encode(mixed)) < len(mixed) // 4  # flat data costs the frequency tables (about 200 bytes) and a few tokens
     z = bytes(1310720); assert decode(encode(z, True)) == z and encode(z, True) != encode(z) and encode(z[:700000], True) == encode(z[:700000])  # 7.INIX-488: the stream pass cap cuts a long match at 786432 and 1310320, a buffer under 786432 bytes is one pass
+    q = random.Random(5); head = b"".join(b"ABCDEFGH" + bytes((q.randrange(256), q.randrange(256))) for _ in range(9990)); z = encode(head + bytes(20000))
+    assert decode(z) == head + bytes(20000) and struct.unpack("<I", z[4:8])[0] < len(head)  # mo-u65lcr: the first block has no room for all pieces of the match that follows the text, so the match starts the second block
     try: decode(b"bvx2" + bytes(28) + b"bvx$")
     except LzfseError: pass
     else: raise AssertionError("damaged header accepted")
