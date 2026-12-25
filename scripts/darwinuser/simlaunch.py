@@ -1573,6 +1573,9 @@ def xcuitest_test():
         if set(data_folders(True)) - set(data_folders(False)) != {"var/db/com.apple.dt.automationmode"}: bad.append("data_folders: %r" % (data_folders(True),))
         if [bridge_mode(True, True), bridge_mode(True, False), bridge_mode(False, False)] != [["INIX_BRIDGE_WAIT_AX=1"], ["INIX_BRIDGE_INSTALL_ONLY=1"], []]:
             bad.append("bridge_mode")
+        for name, jobset in (("coresim_catalogue.json", "springboard"), ("coresim_catalogue_watchos.json", "carousel"), ("coresim_catalogue_xros.json", "surfboard")):
+            with open(os.path.join(HERE, name)) as fh: got = bridge_shown(json.load(fh)["jobSets"][jobset])
+            if got != (["INIX_BRIDGE_SHOWN=com.apple.RealitySimulation.DisplayRevealFirstBoot"] if jobset == "surfboard" else []): bad.append("bridge_shown(%s): %r" % (name, got))
         # 14.787: tvOS com.apple.PineBoard.plist lives in System/Library/LaunchAngels; resolve_daemon_plist falls back cleanly
         sla = os.path.join(sr, "System", "Library", "LaunchAngels"); os.makedirs(sla)
         pb_plist = os.path.join(sla, "com.apple.PineBoard.plist")
@@ -2085,6 +2088,12 @@ def bridge_mode(xcuitest, by_shell):
     """The bridge's words for a UI test run: install and wait for accessibility, then end (lshost starts the runner), or then open the runner."""
     if by_shell: return ["INIX_BRIDGE_WAIT_AX=1"]
     return ["INIX_BRIDGE_INSTALL_ONLY=1"] if xcuitest else []
+
+
+def bridge_shown(cat):
+    """The bridge's word for the notification that the display shows the shell (mo-4zvmmv). visionOS's SurfBoard keeps its layout locked until RealityKit has drawn
+    its first frames, which takes minutes on a busy host, and an app that opens before that starts in the background."""
+    return ["INIX_BRIDGE_SHOWN=" + cat["shownNotification"]] if cat.get("shownNotification") else []
 
 
 def data_folders(xcuitest):
@@ -2800,7 +2809,7 @@ def main(argv):
             ["INIX_BRIDGE_CTL=" + ctl] if io_shots or ax_after is not None else []) + (
             ["INIX_BRIDGE_AX_AFTER=%g" % ax_after] if ax_after is not None else []) + (
             ["INIX_BRIDGE_INSTALL_EXTRA=" + ":".join(install_apps)] if install_apps else []) + (
-            bridge_mode(xcuitest, by_shell)) + (
+            bridge_mode(xcuitest, by_shell)) + bridge_shown(cat) + (
             ["INIX_BRIDGE_WARM_VOICEOVER=1"] if (xcuitest and voiceover_groups) else []) + (
             [bridge, bid, str(limit)] + bridge_install)
         names += sorted(job.get("MachServices", {}))

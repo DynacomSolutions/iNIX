@@ -88,5 +88,8 @@ SurfBoard ends an app in the background that does not answer a scene update with
 The simulator already has no such limit for an app in the foreground. The catalogue sets the system's own switch for both, `BKNoWatchdogs`, in SurfBoard's preferences (`shellPreferences`).
 SurfBoard then logs "override default is set" where it sent the kill before.
 
+SurfBoard keeps its layout locked until RealityKit has drawn its first frames, and an app that opens before that starts in the background ("Device is locked. Forcing sessions to background").
+`backboardd` posts `com.apple.RealitySimulation.DisplayRevealFirstBoot` when it shows the shell for the first time. The catalogue names it (`shownNotification`), and `simbridge` waits for it before the first open.
+
 The app's window follows its launch after some time: SurfBoard places the scene, the app joins the shared scene of the render server, and Lavapipe compiles the pipelines of the first frames.
 On four busy cores this took about five minutes. The lane therefore looks at the screen every 10 s and ends the run when the app's colour is there.
