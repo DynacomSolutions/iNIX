@@ -377,6 +377,7 @@ long dx_va_map(u64 hint, u64 size, u64 align, int prot, int lflags, int fd, u64 
 void dx_va_mapped(u64 a, u64 size);
 void dx_va_unmapped(u64 a, u64 size);
 void dx_share_unmapped(u64 a, u64 size); /* 10.INIX-860: mach.c */
+int dx_share_fault(void); int dx_share_atfork(int take); void dx_share_forked(void); /* mo-4zvmmv: mach.c */
 int dx_va_file(u64 a);
 int dx_cs_entitled(const char *key);
 long dx_work_interval_ctl(u64 *a);
@@ -390,6 +391,7 @@ void dx_dir_free(struct dx_dir *d);
 long dx_dir_get(int fd, long *pos, struct dx_dir *d); /* 10.INIX-753: cached while a listing reads on; dx_dir_put after */
 void dx_dir_put(struct dx_dir *d, int eof);
 int dx_va_prot(u64 a);
+int dx_va_region(u64 a, u64 *end, int *prot, int *shared);
 extern volatile int dx_leader_gone; /* 10.INIX-708: the process's main thread has left */
 extern u64 dx_hwcap, dx_hwcap2;
 long dx_mac_syscall(u64 *a);
@@ -442,6 +444,7 @@ struct dx_thread {
     volatile int last_call;          /* x16 at the entry of its last Darwin system call (the suspend diagnostic) */
     volatile u64 retry_pc;           /* where the stop signal last found it in dxrun's own code */
     u64 wi_id;             /* 10.INIX-842: the work interval this thread is in (work_interval_ctl), 0 for none */
+    u32 share_seen;        /* mo-4zvmmv: mach.c's share_gen at this thread's last dx_share_fault */
 };
 struct dx_thread *dx_thread_for_port(u32 port);
 int dx_thread_suspend(struct dx_thread *t);

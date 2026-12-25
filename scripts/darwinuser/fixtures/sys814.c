@@ -283,6 +283,81 @@ static int vm_read_copy(void)
     return 0;
 }
 
+/* mo-4zvmmv: a remap without copy shows the source's own pages at the second address, as on xnu: a write through one address is there at the other. dxrun made a copy inside
+ * one task. AttributeGraph grows the table with all of SwiftUI's nodes this way and goes on with pointers into the old place, so a value it had just set was missing: "attribute
+ * failed to set an initial value", and visionOS's home app aborted. An audio ring buffer maps its memory twice in a row with it. */
+static struct { volatile unsigned *w; int stop, lost; } rmw;
+static void *remap_writer(void *arg)
+{
+    for (unsigned v = 1; !__atomic_load_n(&rmw.stop, __ATOMIC_ACQUIRE); v++)
+        for (int k = 0; k < 8; k++) { volatile unsigned *q = rmw.w + k * 0x1000; *q = v; if (*q != v) rmw.lost++; }
+    return arg;
+}
+static int vm_remap_case(void)
+{
+    enum { PG = 0x4000, A = 4 * PG, B = 4 * A, C = 4 * B };
+    mach_port_t me = mach_task_self(); vm_prot_t cur, max; vm_address_t r[3] = { 0, 0, 0 }; static const vm_size_t size[3] = { A, B, C };
+    /* two growths in a row, each into a larger region that exists already */
+    for (int g = 0; g < 3; g++) {
+        if (vm_allocate(me, &r[g], size[g], VM_FLAGS_ANYWHERE)) { printf("sys814: vm-remap FAIL no memory\n"); return 1; }
+        if (g) {
+            vm_address_t at = r[g]; cur = max = 0;
+            kern_return_t kr = vm_remap(me, &at, size[g - 1], 0, VM_FLAGS_FIXED | VM_FLAGS_OVERWRITE, me, r[g - 1], FALSE, &cur, &max, VM_INHERIT_NONE);
+            if (kr || at != r[g] || (cur & 3) != 3) { printf("sys814: vm-remap FAIL growth %d gave %d, protection %d\n", g, kr, cur); return 1; }
+        }
+        for (vm_size_t i = g ? size[g - 1] : 0; i < size[g]; i += 512) if (*(unsigned *)(r[g] + i)) { printf("sys814: vm-remap FAIL growth %d: new memory is not zero\n", g); return 1; }
+        for (vm_size_t i = 0; i < size[g]; i += 512) *(unsigned *)(r[g] + i) = (unsigned)(i + (vm_size_t)g + 1);
+        for (int o = 0; o < g; o++) for (vm_size_t i = 0; i < size[o]; i += 512) {
+            unsigned *was = (unsigned *)(r[o] + i), *is = (unsigned *)(r[g] + i);
+            if (*was != *is) { printf("sys814: vm-remap FAIL growth %d: a write at the new address is not at address %d (offset %lu)\n", g, o, (unsigned long)i); return 1; }
+            *was = ~*was;
+            if (*was != *is) { printf("sys814: vm-remap FAIL growth %d: a write at address %d is not at the new one (offset %lu)\n", g, o, (unsigned long)i); return 1; }
+        }
+    }
+    /* the old places can go: the pages stay at the last one, and new memory at a freed address is new */
+    unsigned keep = *(unsigned *)r[2]; vm_address_t again = r[0];
+    vm_deallocate(me, r[0], A); vm_deallocate(me, r[1], B);
+    if (*(unsigned *)r[2] != keep) { printf("sys814: vm-remap FAIL the pages went with their first address\n"); return 1; }
+    if (vm_allocate(me, &again, A, VM_FLAGS_FIXED)) { printf("sys814: vm-remap FAIL the freed address is not free\n"); return 1; }
+    *(unsigned *)again = 7; r[1] = 0;
+    kern_return_t kr = vm_remap(me, &r[1], A, 0, VM_FLAGS_ANYWHERE, me, again, FALSE, &cur, &max, VM_INHERIT_DEFAULT);
+    if (kr || *(unsigned *)r[1] != 7) { printf("sys814: vm-remap FAIL a freed and new range gave %d, %u\n", kr, kr ? 0 : *(unsigned *)r[1]); return 1; }
+    /* a ring buffer: the second half is the first half again */
+    vm_address_t ring = 0, half;
+    vm_allocate(me, &ring, 2 * A, VM_FLAGS_ANYWHERE); half = ring + A; vm_deallocate(me, half, A);
+    kr = vm_remap(me, &half, A, 0, VM_FLAGS_FIXED, me, ring, FALSE, &cur, &max, VM_INHERIT_DEFAULT);
+    if (kr || half != ring + A) { printf("sys814: vm-remap FAIL ring buffer gave %d\n", kr); return 1; }
+    memcpy((void *)(half - 6), "across the end", 15);
+    if (strcmp((char *)(half - 6), "across the end") || strcmp((char *)ring, " the end")) { printf("sys814: vm-remap FAIL ring buffer: \"%.10s\" at its start\n", (char *)ring); return 1; }
+    /* a copy stays one, also of pages that are shared by now */
+    vm_address_t snap = 0;
+    kr = vm_remap(me, &snap, A, 0, VM_FLAGS_ANYWHERE, me, ring, TRUE, &cur, &max, VM_INHERIT_DEFAULT);
+    if (kr || memcmp((void *)snap, (void *)ring, A)) { printf("sys814: vm-remap FAIL copy gave %d\n", kr); return 1; }
+    *(char *)ring = 'x'; ((char *)snap)[1] = 'y';
+    if (*(char *)snap != ' ' || ((char *)ring)[1] != 't') { printf("sys814: vm-remap FAIL the copy is shared\n"); return 1; }
+    /* a child has its own copy of both addresses */
+    pid_t pid = fork(); int st = 0;
+    if (!pid) { int same = *(char *)ring == 'x' && !strcmp((char *)(half - 6), "acrossxthe end"); *(char *)ring = 'c'; ((char *)half)[1] = 'c'; _exit(same ? 0 : 9); }
+    if (pid < 0 || waitpid(pid, &st, 0) != pid || st || *(char *)ring != 'x' || ((char *)ring)[1] != 't') { printf("sys814: vm-remap FAIL fork: child status 0x%x, the parent has \"%.8s\"\n", st, (char *)ring); return 1; }
+    /* a page of code, as libffi maps its trampolines: the same bytes and the same protection */
+    vm_address_t text = 0, from = (vm_address_t)(void *)vm_remap_case & ~(vm_address_t)(PG - 1);
+    kr = vm_remap(me, &text, PG, 0, VM_FLAGS_ANYWHERE, me, from, FALSE, &cur, &max, VM_INHERIT_SHARE);
+    if (kr || (cur & 7) != 5 || memcmp((void *)text, (void *)from, PG)) { printf("sys814: vm-remap FAIL a page of code gave %d, protection %d\n", kr, cur); return 1; }
+    /* another thread writes to the source all the time: each value it stores stays */
+    for (int round = 0; round < 60; round++) {
+        vm_address_t src = 0, dst = 0; pthread_t t;
+        vm_allocate(me, &src, A * 2, VM_FLAGS_ANYWHERE); rmw.w = (volatile unsigned *)src; rmw.stop = 0;
+        pthread_create(&t, NULL, remap_writer, NULL);
+        while (!rmw.w[7 * 0x1000]) sched_yield();
+        kr = vm_remap(me, &dst, A * 2, 0, VM_FLAGS_ANYWHERE, me, src, FALSE, &cur, &max, VM_INHERIT_DEFAULT);
+        for (unsigned v = rmw.w[0]; rmw.w[0] == v; ) sched_yield();
+        __atomic_store_n(&rmw.stop, 1, __ATOMIC_RELEASE); pthread_join(t, NULL);
+        if (kr || rmw.lost || memcmp((void *)src, (void *)dst, A * 2)) { printf("sys814: vm-remap FAIL round %d with a second thread: %d, %d writes lost\n", round, kr, rmw.lost); return 1; }
+        vm_deallocate(me, src, A * 2); vm_deallocate(me, dst, A * 2);
+    }
+    return 0;
+}
+
 /* mo-4zvmmv: __ulock_wait and __ulock_wake with the shared operations (os_sync_wait_on_address with its SHARED flag) reach another process that maps the
  * same page, as on xnu. dxrun woke only the waiters of the caller's own process, so a Metal shared event had no way to end a wait elsewhere. */
 extern int __ulock_wait2(uint32_t operation, void *addr, uint64_t value, uint64_t timeout, uint64_t value2);
@@ -471,6 +546,7 @@ int main(int argc, char **argv)
     else if (!strcmp(m, "posix-sem")) bad = posix_sem();
     else if (!strcmp(m, "vm-anywhere")) bad = vm_anywhere();
     else if (!strcmp(m, "vm-read")) bad = vm_read_copy();
+    else if (!strcmp(m, "vm-remap")) bad = vm_remap_case();
     else if (!strcmp(m, "ulock-shared")) bad = ulock_shared();
     else if (!strcmp(m, "coop-pool")) bad = coop_pool();
     else if (!strcmp(m, "timebase")) bad = timebase();

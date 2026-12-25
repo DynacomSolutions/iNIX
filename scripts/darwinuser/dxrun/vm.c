@@ -219,6 +219,7 @@ void dx_va_mapped(u64 a, u64 size)
     dx_lock(&valock);
     va_free_consume(a, a + size);
     dx_unlock(&valock);
+    dx_share_unmapped(a, size); /* mo-4zvmmv: what was mapped here before is gone */
 }
 
 /* a range was unmapped: let the cursor come back down when it was the last allocation, else cache the gap */
@@ -231,9 +232,9 @@ void dx_va_unmapped(u64 a, u64 size)
     dx_dyld_altname_unmapped(a, size);
 }
 
-/* the /proc/self/maps line of the mapping that holds a, from its first space on (" rwxp offset dev inode path"), in line[sz]; 0 when no
- * mapping holds a */
-static int maps_line(u64 a, char *line, int sz)
+/* the /proc/self/maps line of the mapping that holds a, from its first space on (" rwxp offset dev inode path"), in line[sz], and the
+ * mapping's end in *end (end may be NULL); 0 when no mapping holds a */
+static int maps_line(u64 a, char *line, int sz, u64 *end)
 {
     int fd = (int)lsys4(L_openat, L_AT_FDCWD, maps_path(), L_O_CLOEXEC, 0), found = 0;
     if (fd < 0) return -1;
@@ -248,7 +249,7 @@ static int maps_line(u64 a, char *line, int sz)
             for (; *p && *p != '-'; p++) lo = lo * 16 + (u64)(*p <= '9' ? *p - '0' : *p - 'a' + 10);
             if (*p) p++;
             for (; *p && *p != ' '; p++) hi = hi * 16 + (u64)(*p <= '9' ? *p - '0' : *p - 'a' + 10);
-            if (a >= lo && a < hi && *p) { dx_strlcpy(line, p, (u64)sz); found = 1; break; }
+            if (a >= lo && a < hi && *p) { dx_strlcpy(line, p, (u64)sz); if (end) *end = hi; found = 1; break; }
             l = e + 1;
         }
         have -= l - b; memmove(b, l, (size_t)have);
@@ -258,12 +259,22 @@ static int maps_line(u64 a, char *line, int sz)
     return found;
 }
 
+/* mo-4zvmmv: the mapping that holds a: its end, its protection, and whether it is MAP_SHARED. 0 when nothing is mapped at a. Without a maps file: ordinary memory */
+int dx_va_region(u64 a, u64 *end, int *prot, int *shared)
+{
+    char p[256];
+    int r = maps_line(a, p, sizeof p, end);
+    if (r < 0) { *end = ~0ul; *prot = PROT_READ | PROT_WRITE; *shared = 0; return 1; }
+    if (!r) return 0;
+    *prot = (p[1] == 'r' ? PROT_READ : 0) | (p[2] == 'w' ? PROT_WRITE : 0) | (p[3] == 'x' ? PROT_EXEC : 0); *shared = p[4] == 's';
+    return 1;
+}
+
 /* the protection of the mapping that holds a, from /proc/self/maps; PROT_READ | PROT_WRITE when it is not found */
 int dx_va_prot(u64 a)
 {
-    char p[256];
-    if (maps_line(a, p, sizeof p) <= 0) return PROT_READ | PROT_WRITE;
-    return (p[1] == 'r' ? PROT_READ : 0) | (p[2] == 'w' ? PROT_WRITE : 0) | (p[3] == 'x' ? PROT_EXEC : 0);
+    u64 end; int prot, shared;
+    return dx_va_region(a, &end, &prot, &shared) ? prot : PROT_READ | PROT_WRITE;
 }
 
 /* 14.INIX-841: 1 when the mapping that holds a maps a file (an inode in /proc/self/maps), 0 for anonymous memory and for no mapping,
@@ -271,7 +282,7 @@ int dx_va_prot(u64 a)
 int dx_va_file(u64 a)
 {
     char p[256];
-    int r = maps_line(a, p, sizeof p);
+    int r = maps_line(a, p, sizeof p, NULL);
     if (r <= 0) return r;
     const char *q = p;
     for (int f = 0; f < 3; f++) { while (*q == ' ') q++; while (*q && *q != ' ') q++; } /* perms, offset, dev; then the inode */

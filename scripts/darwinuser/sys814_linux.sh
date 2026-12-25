@@ -10,6 +10,8 @@
 #               wakeboardd stopped. Run twice: with dxrun's run folder, and without one (no TMPDIR: the names are in /dev/shm)
 #   vm-anywhere vm_allocate finds room after freed ranges came into use again (mo-4zvmmv); dxrun answered KERN_NO_SPACE, and dyld then stopped watchOS's backboardd
 #   vm-read     mach_vm_read gives a copy out of line (mo-4zvmmv); dxrun answered MIG_BAD_ID, and the simulated devices then dropped the touches of a UI test
+#   vm-remap    vm_remap without copy shows the same pages at both addresses (mo-4zvmmv); dxrun made a copy, so SwiftUI lost values when its table of nodes grew,
+#               and visionOS's home app aborted at random
 #   ulock-shared os_sync_wait_on_address with its shared flag wakes a waiter in another process (mo-4zvmmv); dxrun looked in its own process only
 #   coop-pool   the cooperative pool (Swift concurrency) has no more threads than CPUs, and one for a QoS that has none (mo-4zvmmv); dxrun started one for each
 #               job, so watchOS's clock face ran 186 at once and opened no app for minutes

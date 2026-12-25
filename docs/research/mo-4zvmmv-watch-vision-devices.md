@@ -45,6 +45,7 @@ Each has a fixture that fails on the old build and passes on the new one.
 | The kernel's send-once right of a pending notification request counted as the program's own | Two ports that watch each other got a false notification | `brokerfeat.c` |
 | A full free-range cache made `vm_allocate` fail | dyld stopped `backboardd` at random | `sys814.c vm-anywhere` |
 | `mach_vm_read` had no answer | The virtual touchscreen had no usage page, so every touch was dropped | `sys814.c vm-read` |
+| A `vm_remap` without copy inside one process made a copy | SwiftUI's AttributeGraph grows its table this way and lost a value it had just set. visionOS's home app aborted at random, and with it the tap or the next launch of a UI test | `sys814.c vm-remap` |
 | Shared `__ulock` waits stayed in one process | A Metal event could not wake another process | `sys814.c ulock-shared` |
 | Every requested workqueue thread started at once | The clock face had over 180 threads on one lock, and app launches took over 60 s | `sys814.c coop-pool` |
 | The user-mode counter ran at 62.5 MHz | Swift assumes Apple's 24 MHz, so `Task.sleep` returned at once and the daemons spun | `sys814.c timebase` |

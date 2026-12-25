@@ -337,6 +337,7 @@ void dx_genuine_trap(struct l_siginfo *si, struct l_ucontext *uc)
     int l = si->si_signo, d = dx_sig_from_linux(l);
     u64 *x = uc->uc_mcontext.regs, esr = frame_esr(uc);
     if (tlv_fixup(si, uc)) return;
+    if (l == 11 && si->si_code == 2 /* SEGV_ACCERR */ && dx_share_fault()) return; /* mo-4zvmmv */
     struct l_siginfo ldra_si;
     /* 15.814: a CPU without PAuth raises SIGILL. On stock QEMU with older PAuth, authentication
      * can corrupt the load address and cause a translation fault. QEMU can report that address as 0.

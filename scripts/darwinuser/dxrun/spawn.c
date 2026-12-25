@@ -198,11 +198,11 @@ long dx_execve(const char *path, u64 argv, u64 envp)
  * (the address-space cursor) and uses kevent (the kevent tables), the posix_spawn file actions open files (the inode table, the allocator). The child then waits on the lock and keeps every inherited descriptor open
  * (other threads' pipe ends, close-on-exec only at exec), so their readers never see EOF either (consumer secure-fs: parallel tests whose
  * pre_exec makes Rust fork). As pthread_atfork does for a C library: take these locks before the clone, in the order the code nests them
- * (kevent tables, IPC table, inode table, allocator, address-space cursor; dx.h), and release them in the parent and in the child. */
+ * (kevent tables, IPC table, shared ranges, inode table, allocator, address-space cursor; dx.h), and release them in the parent and in the child. */
 static void fork_locks(int take)
 {
-    if (take) { dx_kq_atfork(1); dx_ipc_atfork(1); dx_ino_atfork(1); dx_alloc_atfork(1); dx_va_atfork(1); dx_path_atfork(1); dx_fs_atfork(1); }
-    else { dx_fs_atfork(0); dx_path_atfork(0); dx_va_atfork(0); dx_alloc_atfork(0); dx_ino_atfork(0); dx_ipc_atfork(0); dx_kq_atfork(0); }
+    if (take) { dx_kq_atfork(1); dx_ipc_atfork(1); dx_share_atfork(1); dx_ino_atfork(1); dx_alloc_atfork(1); dx_va_atfork(1); dx_path_atfork(1); dx_fs_atfork(1); }
+    else { dx_fs_atfork(0); dx_path_atfork(0); dx_va_atfork(0); dx_alloc_atfork(0); dx_ino_atfork(0); dx_share_atfork(0); dx_ipc_atfork(0); dx_kq_atfork(0); }
 }
 /* after the clone: both sides release the set; the child then resets any other lock a vanished thread held (dx_fork_reset_locks) */
 static void fork_unlocks(long pid)
@@ -215,9 +215,18 @@ long dx_fork(u64 *ret1)
 {
     dx_lock(&dx_spawn_lock); /* 10.INIX-907: prep is this fork's until the clone */
     if (dx.broker) dx_ports_prepare(NULL); /* 10.INIX-659: the child is a new task that inherits the special and registered ports */
+    int copied[2], wait = dx_share_atfork(1) && lsys2(L_pipe2, copied, L_O_CLOEXEC) == 0; /* mo-4zvmmv: closes when the child has its copy of the shared ranges */
+    dx_share_atfork(0);
     fork_locks(1);
     long pid = lsys5(L_clone, SIGCHLD_L, 0, 0, 0, 0);
     fork_unlocks(pid);
+    if (pid == 0) dx_share_forked();
+    if (wait) {
+        char c; long n = -4;
+        lsys1(L_close, copied[1]);
+        while (pid > 0 && n == -4 /* EINTR */) n = lsys3(L_read, copied[0], &c, 1);
+        lsys1(L_close, copied[0]);
+    }
     if (pid < 0) { if (dx.broker) dx_ports_reclaim(); dx_unlock(&dx_spawn_lock); return -dx_errno(pid); }
     if (pid == 0) { /* the child has a copy of the lock, held: release it */
         dx.host_pid = (u32)lsys0(L_getpid);

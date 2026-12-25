@@ -156,6 +156,7 @@ static void ksrv_start(void);
 static int xtask_remote(u32 name);
 static int xtask_call(u32 task, u32 id, const u32 *args, u32 words, u32 *out, u32 outwords);
 static int xtask_share(u64 addr, u64 size, u32 *out);
+static int remap_own(u64 src, u64 size, u64 *addrp, u64 mask, int fl, u32 *protp);
 static int mementry_memfd(struct dx_port *p, u32 name, u64 base, int copy);
 static int xtask_map_shared(u32 src_task, u64 *addrp, u64 size, u64 mask, int fl, u64 src, int copy, u32 *protp);
 static int xtask_map_entry(u32 entry, u64 *addrp, u64 size, u64 mask, int fl, u64 off, int copy, u32 *protp, u32 want);
@@ -2542,7 +2543,12 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
             out[2] = (u32)kr; *(u64 *)(out + 3) = kr ? 0 : addr; out[5] = vp; out[6] = 7;
             reply_simple(reply, id, out, 7); return 0;
         }
-        /* a copy: a shared remap would need the source to be a shared mapping, which nothing has needed so far */
+        if (!(int)m[9]) { /* mo-4zvmmv: no copy: both addresses show the same pages */
+            u32 vp = 0; int kr = remap_own(src, sz, &addr, mask, fl, &vp);
+            DX_TRACE(1, "dxrun: mach_vm_remap 0x%lx size 0x%lx flags 0x%x -> 0x%x at 0x%lx protection %u\n", src, sz, fl, kr, addr, vp);
+            out[2] = (u32)kr; *(u64 *)(out + 3) = kr ? 0 : addr; out[5] = vp; out[6] = 7;
+            reply_simple(reply, id, out, 7); return 0;
+        }
         int prot = dx_va_prot(src), kr = vm_map_anon(&addr, sz, mask, fl, PROT_READ | PROT_WRITE);
         if (!kr) {
             memcpy((void *)addr, (void *)src, sz);
@@ -4192,34 +4198,146 @@ static int xtask_call(u32 task, u32 id, const u32 *args, u32 words, u32 *out, u3
     return kr;
 }
 
-/* DXK_SHARE, in the source task: the pages of [addr, addr+size) become a MAP_SHARED mapping of a memfd that holds what they held.
- * out: pid, fd, the offset of addr in the fd (u64), the protection (VM_PROT_*) */
-static struct share { u64 lo, hi; int fd; } *shares; /* grows: wakeboardd shares six ranges for each client that connects (mo-4zvmmv) */
-static int nshares, capshares;
+/* The ranges of this task that are MAP_SHARED mappings of a memfd: made for another task (xtask_share), or by a remap inside this one (remap_own), whose second address is
+ * an entry too. off: the place of lo in the memfd. Each entry has its own descriptor. shlock guards the table */
+static struct share { u64 lo, hi, off; int fd; } *shares; /* grows: wakeboardd shares six ranges for each client that connects (mo-4zvmmv) */
+static int nshares, capshares, share_owner; /* the thread that is in share_make */
+static volatile u32 share_gen; /* counts the calls of share_make */
 DX_LOCK(shlock);
-static int xtask_share(u64 addr, u64 size, u32 *out)
+static int share_dup(int fd) /* out of the program's way when there is room there */
 {
-    u64 lo = addr & ~0x3ffful, hi = (addr + size + 0x3fff) & ~0x3ffful;
-    if (!size || hi <= lo) return KERN_INVALID_ARGUMENT;
-    int prot = dx_va_prot(lo), fd = -1;
-    u64 base = lo;
+    int n = (int)lsys3(L_fcntl, fd, 1030 /* F_DUPFD_CLOEXEC */, 900);
+    return n >= 0 ? n : (int)lsys3(L_fcntl, fd, 1030, 3);
+}
+static void share_add(u64 lo, u64 hi, u64 off, int fd)
+{
+    if (nshares == capshares) { capshares = capshares ? capshares * 2 : 64; shares = dx_realloc(shares, (size_t)capshares * sizeof *shares); }
+    shares[nshares++] = (struct share){ lo, hi, off, fd };
+}
+/* [a, end) has other pages now. The rest of an entry that held some of it stays */
+static void share_drop(u64 a, u64 end)
+{
+    for (int i = 0; i < nshares; ) {
+        struct share s = shares[i];
+        if (s.hi <= a || end <= s.lo) { i++; continue; }
+        if (s.lo < a && end < s.hi) { int fd = share_dup(s.fd); if (fd >= 0) share_add(end, s.hi, s.off + (end - s.lo), fd); }
+        if (s.lo < a) shares[i++].hi = a;
+        else if (end < s.hi) { shares[i].lo = end; shares[i++].off += end - s.lo; }
+        else { lsys1(L_close, s.fd); shares[i] = shares[--nshares]; }
+    }
+}
+/* The pages of [lo, hi), one mapping with protection prot, move into a memfd that takes their place, as the last entry of the table. Another thread may write there
+ * meanwhile: the range is read-only until the new mapping stands, and dx_share_fault lets that write start again. Zero pages stay holes of the memfd */
+static int share_make(u64 lo, u64 hi, int prot)
+{
+    int low = (int)lsys2(L_memfd_create, "dxrun-shared", 1 /* MFD_CLOEXEC */), fd = low < 0 ? low : share_dup(low);
+    if (low >= 0) lsys1(L_close, low);
+    if (fd < 0) return KERN_RESOURCE_SHORTAGE;
+    long r = lsys2(L_ftruncate, fd, hi - lo);
+    __atomic_store_n(&share_owner, (int)lsys0(L_gettid), __ATOMIC_SEQ_CST); __atomic_add_fetch(&share_gen, 1, __ATOMIC_SEQ_CST);
+    if (r >= 0 && (prot & PROT_WRITE)) r = lsys3(L_mprotect, lo, hi - lo, prot & ~PROT_WRITE);
+    for (u64 p = lo, run = lo; r >= 0 && p <= hi; p += 4096) { /* [run, p): pages that hold something */
+        if (p < hi) { const u64 *w = (const u64 *)p; int i = 0; while (i < 512 && !w[i]) i++; if (i < 512) continue; }
+        while (run < p) { r = lsys4(L_pwrite64, fd, run, p - run, run - lo); if (r <= 0) { r = -14; break; } run += (u64)r; }
+        run = p + 4096;
+    }
+    if (r >= 0) r = lsys6(L_mmap, lo, hi - lo, prot, L_MAP_SHARED | L_MAP_FIXED, fd, 0);
+    if (r != (long)lo) lsys3(L_mprotect, lo, hi - lo, prot);
+    __atomic_store_n(&share_owner, 0, __ATOMIC_SEQ_CST);
+    if (r != (long)lo) { lsys1(L_close, fd); DX_TRACE(1, "dxrun: cannot share 0x%lx-0x%lx: %ld\n", lo, hi, r); return KERN_INVALID_ADDRESS; }
+    share_drop(lo, hi); share_add(lo, hi, 0, fd);
+    DX_TRACE(1, "dxrun: 0x%lx-0x%lx is shared (memfd %d)\n", lo, hi, fd);
+    return KERN_SUCCESS;
+}
+/* a thread met a page it may not write (signal.c). When a range was made shared since the last time, that can be the reason: wait for the end of it and answer 1, the
+ * instruction starts again. A page that the program itself made read-only faults again at once and gets 0 */
+int dx_share_fault(void)
+{
+    struct dx_thread *t = dx_self();
+    if (!t || t->share_seen == share_gen || share_owner == t->tid) return 0;
+    dx_lock(&shlock); t->share_seen = share_gen; dx_unlock(&shlock);
+    return 1;
+}
+
+/* mach_vm_remap inside this task without copy (mo-4zvmmv): the target shows the source's own pages, as xnu's does. *addrp: the target's address, in and out. *protp: the
+ * protection (VM_PROT_*) that all of it has. The part of the source that the program cannot write is copied, since it stays as it is: libffi maps a page of its code so.
+ * A writable mapping that is shared already but not in the table (a file the program mapped MAP_SHARED) is copied too */
+static int remap_own(u64 src, u64 size, u64 *addrp, u64 mask, int fl, u32 *protp)
+{
+    u64 doff = src & 0x3fff, lo = src - doff, len = ((fl & VM_FLAGS_RETURN_DATA_ADDR ? doff : 0) + size + 0x3fff) & ~0x3ffful, hi = lo + len, dst = *addrp;
+    if (!size || len < size || hi <= lo) return KERN_INVALID_ARGUMENT;
+    if (lsys3(L_msync, src & ~0xffful, ((src & 0xfff) + size + 0xfff) & ~0xffful, 0)) return KERN_INVALID_ADDRESS; /* not all of the source is mapped */
+    int kr = vm_map_anon(&dst, len, mask, fl, PROT_READ | PROT_WRITE), all = PROT_READ | PROT_WRITE | PROT_EXEC;
+    if (kr) return kr;
     dx_lock(&shlock);
-    for (int i = 0; i < nshares; i++) if (lo >= shares[i].lo && hi <= shares[i].hi) { fd = shares[i].fd; base = shares[i].lo; break; }
-    if (fd < 0) {
-        if (!(prot & PROT_READ)) { dx_unlock(&shlock); return KERN_INVALID_ADDRESS; }
-        if (nshares == capshares) { capshares = capshares ? capshares * 2 : 64; shares = dx_realloc(shares, (size_t)capshares * sizeof *shares); }
-        fd = (int)lsys2(L_memfd_create, "dxrun-shared", 0);
-        if (fd < 0) { dx_unlock(&shlock); return KERN_RESOURCE_SHORTAGE; }
-        u64 len = hi - lo, done = 0;
-        if (lsys2(L_ftruncate, fd, len) < 0) { lsys1(L_close, fd); dx_unlock(&shlock); return KERN_RESOURCE_SHORTAGE; }
-        while (done < len) { long w = lsys4(L_pwrite64, fd, lo + done, len - done, done); if (w <= 0) break; done += (u64)w; }
-        long r = done == len ? lsys6(L_mmap, lo, len, prot, L_MAP_SHARED | L_MAP_FIXED, fd, 0) : -14;
-        if (r != (long)lo) { lsys1(L_close, fd); dx_unlock(&shlock); DX_TRACE(1, "dxrun: cannot share 0x%lx-0x%lx: %ld\n", lo, hi, r); return KERN_INVALID_ADDRESS; }
-        shares[nshares].lo = lo; shares[nshares].hi = hi; shares[nshares].fd = fd; nshares++;
-        DX_TRACE(1, "dxrun: 0x%lx-0x%lx is shared (memfd %d)\n", lo, hi, fd);
+    for (u64 p = lo, e; p < hi; p = e) {
+        u64 at = dst + (p - lo); int prot, shared, i;
+        if (!dx_va_region(p, &e, &prot, &shared)) { if (p < src + size) kr = KERN_INVALID_ADDRESS; break; } /* a file can end inside Darwin's last page */
+        if (e > hi) e = hi;
+        for (i = 0; i < nshares && !(shared && p >= shares[i].lo && p < shares[i].hi); i++) ;
+        if ((prot & 3) == 3 && !shared && !share_make(p, e, prot)) i = nshares - 1;
+        if (i < nshares) {
+            if (e > shares[i].hi) e = shares[i].hi;
+            u64 off = shares[i].off + (p - shares[i].lo);
+            if (lsys6(L_mmap, at, e - p, prot, L_MAP_SHARED | L_MAP_FIXED, shares[i].fd, off) != (long)at) { kr = KERN_NO_SPACE; break; }
+            int fd = share_dup(shares[i].fd); if (fd >= 0) share_add(at, at + (e - p), off, fd);
+        } else {
+            if (prot & PROT_READ) memcpy((void *)at, (void *)p, e - p);
+            lsys3(L_mprotect, at, e - p, prot);
+            if (prot & PROT_EXEC) __clear_cache((void *)at, (void *)(at + (e - p)));
+        }
+        all &= prot;
     }
     dx_unlock(&shlock);
-    u64 off = addr - base;
+    if (kr) { if (lsys2(L_munmap, dst, len) == 0) dx_va_unmapped(dst, len); return kr; }
+    *addrp = dst + ((fl & VM_FLAGS_RETURN_DATA_ADDR) ? doff : 0);
+    *protp = (all & PROT_READ ? 1 : 0) | (all & PROT_WRITE ? 2 : 0) | (all & PROT_EXEC ? 4 : 0);
+    return KERN_SUCCESS;
+}
+
+/* fork (spawn.c). shlock is held across the clone, so no range is half made in the child. The child then takes a copy of each shared range, as xnu's fork gives it, while
+ * the thread that called fork waits. dx_share_atfork answers whether there is one */
+int dx_share_atfork(int take) { if (take) dx_lock(&shlock); else dx_unlock(&shlock); return nshares; }
+void dx_share_forked(void)
+{
+    for (int i = 0; i < nshares; i++) {
+        struct share *s = &shares[i];
+        for (u64 p = s->lo, e; p < s->hi; p = e) {
+            int prot, shared;
+            if (!dx_va_region(p, &e, &prot, &shared)) break;
+            if (e > s->hi) e = s->hi;
+            if (lsys6(L_mmap, p, e - p, PROT_READ | PROT_WRITE, L_MAP_PRIVATE | L_MAP_ANON | L_MAP_NORESERVE | L_MAP_FIXED, -1, 0) != (long)p) dx_fatal("fork: no memory for a shared range");
+            for (u64 o = s->off + (p - s->lo), end = o + (e - p), at; o < end; ) { /* the memfd's data, not its holes */
+                long r = lsys3(L_lseek, s->fd, o, 3 /* SEEK_DATA */); if (r < 0 || (u64)r >= end) break;
+                at = p + ((u64)r - (s->off + (p - s->lo)));
+                r = lsys4(L_pread64, s->fd, at, e - at, r); if (r <= 0) break;
+                o = s->off + (at - s->lo) + (u64)r;
+            }
+            lsys3(L_mprotect, p, e - p, prot);
+        }
+        lsys1(L_close, s->fd);
+    }
+    nshares = 0;
+}
+
+/* DXK_SHARE, in the source task: the pages of [addr, addr+size) become a MAP_SHARED mapping of a memfd that holds what they held.
+ * out: pid, fd, the offset of addr in the fd (u64), the protection (VM_PROT_*) */
+static int xtask_share(u64 addr, u64 size, u32 *out)
+{
+    u64 lo = addr & ~0x3ffful, hi = (addr + size + 0x3fff) & ~0x3ffful, off = 0;
+    if (!size || hi <= lo) return KERN_INVALID_ARGUMENT;
+    int kr = KERN_SUCCESS, fd = -1, i, prot = 0;
+    dx_lock(&shlock);
+    for (u64 p = lo, e; p < hi && !kr; p = e) { /* all of it is there and readable */
+        int one = 0, shared;
+        if (!dx_va_region(p, &e, &one, &shared) || !(one & PROT_READ)) kr = KERN_INVALID_ADDRESS;
+        if (p == lo) prot = one;
+    }
+    for (i = 0; i < nshares && !(lo >= shares[i].lo && hi <= shares[i].hi); i++) ;
+    if (!kr && i == nshares) { kr = share_make(lo, hi, prot); i = nshares - 1; }
+    if (!kr) { fd = shares[i].fd; off = shares[i].off + (addr - shares[i].lo); }
+    dx_unlock(&shlock);
+    if (kr) return kr;
     out[0] = dx.host_pid; out[1] = (u32)fd; out[2] = (u32)off; out[3] = (u32)(off >> 32);
     out[4] = (prot & PROT_READ ? 1 : 0) | (prot & PROT_WRITE ? 2 : 0) | (prot & PROT_EXEC ? 4 : 0);
     return KERN_SUCCESS;
@@ -4261,11 +4379,8 @@ static int mementry_memfd(struct dx_port *p, u32 name, u64 base, int copy)
  * find it (an entry made, the range freed, a new range at that address, a new entry). Entries keep their own duplicates of the descriptor */
 void dx_share_unmapped(u64 a, u64 size)
 {
-    dx_lock(&shlock);
-    for (int i = 0; i < nshares; )
-        if (shares[i].lo < a + size && a < shares[i].hi) { lsys1(L_close, shares[i].fd); shares[i] = shares[--nshares]; }
-        else i++;
-    dx_unlock(&shlock);
+    if (!nshares) return;
+    dx_lock(&shlock); share_drop(a, a + size); dx_unlock(&shlock);
 }
 
 /* mach_vm_remap into this task from the task port src_task of another process: the source's pages, shared (copy FALSE) or copy-on-write
