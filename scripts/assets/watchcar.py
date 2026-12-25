@@ -933,19 +933,20 @@ ICON_IDIOMS = {"ios": {"iphone", "ipad", "ios-marketing", "car"}, "mac": {"mac"}
 
 def icon_fits(e, plat):
     """Is this entry of an app icon set for the platform ("ios", "mac" or "watch")? An unknown one is: the writers refuse it."""
-    if e.get("idiom") == "universal": return e.get("platform", ICON_PLATFORMS[plat]) == ICON_PLATFORMS[plat]
+    if e.get("idiom") == "universal": return e.get("platform") == ICON_PLATFORMS[plat]
     return not any(e.get("idiom") in v for k, v in ICON_IDIOMS.items() if k != plat)
 
 MAC_SLOTS = {(pt, k) for pt in (16, 32, 128, 256, 512) for k in (1, 2)}
 def icon_slotted(e):
-    """Is there a slot for this entry of an app icon set? An entry of another size, scale, role or subtype is an unassigned child on every platform (mc-odd-ios, mc-odd-mac, mc-odd-watch, 4.INIX-185). True for a single-size
-    entry and for an unknown idiom: the writers look at those."""
+    """Is there a slot for this entry of an app icon set? An entry of another size, scale, role or subtype is an unassigned child on every platform (mc-odd-ios, mc-odd-mac, mc-odd-watch, 4.INIX-185). An entry for
+    every device needs the platform ios or watchos; watchOS has no slot for 3x. Only an entry for every iOS device has one for an appearance (ic-noplat, id-odd-*, id-look-watch, sl-look). True for an unknown idiom: the writers look at it."""
     idiom, size, scale, what = e.get("idiom"), e.get("size"), e.get("scale"), (e.get("role"), e.get("subtype"))
+    if idiom == "universal": return e.get("platform") == "ios" or e.get("platform") == "watchos" and scale != "3x" and not e.get("appearances")
     if idiom == "watch": slot = LEGACY_SLOTS.get(what); return bool(slot) and size == slot[1] and scale in ((f"{slot[2]}x",) if slot[2] else ("2x", "3x"))
     if idiom not in ("watch-marketing", "mac", *IOS_LEGACY_IDIOM): return bool(idiom)
     try: pt, k = float(size.partition("x")[0]), int(scale.removesuffix("x"))
     except (AttributeError, ValueError): return False
-    return size == f"{pt:g}x{pt:g}" and what == (None, None) and ((pt, k) == (1024, 1) if idiom == "watch-marketing" else (pt, k) in MAC_SLOTS if idiom == "mac" else k in IOS_LEGACY.get((idiom, pt), ()))
+    return size == f"{pt:g}x{pt:g}" and what == (None, None) and not e.get("appearances") and ((pt, k) == (1024, 1) if idiom == "watch-marketing" else (pt, k) in MAC_SLOTS if idiom == "mac" else k in IOS_LEGACY.get((idiom, pt), ()))
 
 def wrong_size(folder, e):
     """((width, height), the (width, height) that the entry asks for) of an app icon PNG that has another size, else None."""
@@ -961,7 +962,9 @@ def slot_winners(entries, slot, name=lambda e: e.get("filename")):
     for i, e in enumerate(entries): fn = str(name(e) or ""); rank = bool(fn), unicodedata.normalize("NFD", fn), i; k = slot(e); best[k] = min(best.get(k, rank), rank)
     return {i for *_, i in best.values()}
 
-def icon_slot(e): return repr(sorted((k, repr(v)) for k, v in e.items() if k != "filename"))  # what tells the slot of an app icon entry from the others
+def icon_slot(e):
+    """What tells the slot of an app icon entry from the others."""
+    return repr(sorted((k, repr(v)) for k, v in ({"scale": "1x", **e} if e.get("idiom") == "universal" else e).items() if k != "filename"))
 def slotted(entries):
     """The entries of an app icon set or of a layer that have a slot of their own."""
     es = [e for e in entries if isinstance(e, dict)]; has = slot_winners(es, icon_slot); return [e for i, e in enumerate(es) if i in has and e.get("idiom") and not e.get("unassigned")]
@@ -999,6 +1002,7 @@ def pts(size):
 
 class Cat:
     """The renditions, facets and descriptors for one car."""
+    every_file = False  # --standalone-icon-behavior all
     only, thin = None, False  # the iOS idioms of the run's target devices (None: all), a Mac Catalyst car
     def __init__(self, ios=False, mac=False): self.rend, self.bitmaps, self.facets, self.bmk, self.dim2, self.dim1, self.ios, self.appearances, self.gamut, self.loose = [], [], {}, {}, False, False, ios, False, False, {}; self.catalyst = self.thinning = None; self.dark = False; self.mac = mac; self.app_values, self.kinds = set(), set(); self.plat = "ios" if ios else None  # appearances: the table of an Icon Composer car (4.INIX-503)
 
@@ -1257,29 +1261,55 @@ def ios_colorset_608(cat, folder, name):
     for n, ap, space, comps in cat.pending: cat.add((ap, 0, 1, 0, 0, 0, cat.facets[n][2], 85, 217), catalystcar._colour_csi(n, space, comps))
     cat.pending.clear()
 
-def ios_appicon_608(cat, folder, name, e):
-    imgs, per = icon_entries(folder, "ios"), {}
-    for x in imgs:  # 4.INIX-608: the any icon with optional luminosity dark and tinted variants (NetNewsWire-iOS; examples/asset-fixtures-608 i01 to i04)
-        ap = x.get("appearances"); v = ap[0].get("value") if isinstance(ap, list) and len(ap) == 1 and ap[0].get("appearance") == "luminosity" else None if not ap else "?"
-        if x.get("idiom") != "universal" or x.get("platform") != "ios" or x.get("size") != "1024x1024" or set(x) - {"filename", "idiom", "platform", "size", "appearances"} or v not in ICON_APPEARANCES or v in per:
-            raise CarError(folder, "unsupported iOS app icon: one universal 1024x1024 entry with platform ios, with optional luminosity dark and tinted variants, is supported")
-        per[v] = x
-    if not per.get(None, {}).get("filename"): raise CarError(folder, "the required 1024x1024 icon has no image")
-    idioms = cat.only or (IDIOM_PHONE, IDIOM_PAD); ident = cat.facet(name, 220, 2, sum(1 << i for i in idioms), 1, 3)
-    for v, x in sorted(per.items(), key=lambda t: ICON_APPEARANCES[t[0]]):
-        if not x.get("filename"): continue  # an empty variant slot adds nothing (shortcut: assumed like an empty image set slot, not measured)
-        w, h, rgba = read_png(folder, x, folder, (1024, 1024)); ap = ICON_APPEARANCES[v]
-        if ap: rgba = Rgba(rgba); rgba.gray = is_gray(rgba); cat.dark = cat.dark or ap == 1; cat.tint = getattr(cat, "tint", False) or ap == 10  # actool stores a grey-valued variant as GA8 (the tinted icon of ios-whole-darktinted)
-        for idiom in idioms:  # the oracle holds one multi-size and one icon image rendition per idiom (and per appearance)
-            if not ap: cat.add((0, 0, 1, idiom, 0, 0, ident, 85, 218), multisize_csi(name, [(1024, 1024, 1)]))
-            cat.bitmap((ap, 0, 1, idiom, 0, 1, ident, 85, 220), x["filename"], 0, w, h, 100, rgba)
+def sized(e, scales):
+    """(points, scale) of a square icon entry that has one of the scales, else None. An entry for every device without a scale is one at 1x."""
+    try: pt = float(e["size"].partition("x")[0]); k = int(e.get("scale", "1x").removesuffix("x"))
+    except (AttributeError, KeyError, ValueError): return None
+    return (pt, k) if e["size"] == f"{pt:g}x{pt:g}" and k in (scales(pt) if callable(scales) else scales) else None
+def store_icon(e): return e.get("idiom") == "universal" and e.get("size") == "1024x1024" and "scale" not in e and not e.get("appearances")  # the one icon of a set that needs no other; with the scale 1x it is not (ic-scale1)
+
+def sized_appicon(cat, folder, name, imgs):
+    """An icon set of iOS or watchOS with entries for every device: the icon of 1024 pt alone (4.INIX-608), with dark and tinted variants, or images of any size, as "All Sizes" of Xcode 14 and later gives them (ic-*, iw-*, id-*), also beside entries for iPhone and iPad. dimension2
+    numbers the point sizes in ascending order. An iPhone gets the 60 pt icon at 3x a second time, as in ios_legacy_appicon()."""
+    plat = "ios" if cat.ios else "watchos"; every = (cat.only or (IDIOM_PHONE, IDIOM_PAD)) if cat.ios else (IDIOM_WATCH,); slots, pics = {}, {}
+    for e in imgs:
+        ap, idiom = e.get("appearances") or [], e.get("idiom"); look = ICON_APPEARANCES.get(ap[0].get("value") if ap else None) if len(ap) < 2 and all(a.get("appearance") == "luminosity" for a in ap) else None
+        got = sized(e, (1, 2, 3) if cat.ios else (1, 2)) if idiom == "universal" and e.get("platform") == plat else sized(e, lambda pt: IOS_LEGACY.get((idiom, pt), ())) if cat.ios and not ap and "scale" in e else None
+        if look is None or not got or set(e) - {"filename", "idiom", "platform", "scale", "size", "appearances"}: raise CarError(folder, f"unsupported {'iOS' if cat.ios else 'watchOS'} app icon entry {e}")
+        if not e.get("filename"): continue
+        for i in every if idiom == "universal" else (IOS_LEGACY_IDIOM[idiom],):
+            for key in [(look, i, 0, *got)] + [(look, i, 1792, 90.0, 2)] * ((i, *got) == (IDIOM_PHONE, 60, 3)):
+                if key in slots: raise CarError(folder, f"unsupported app icon: two images for {e['size']} (not compared with actool, mo-u65lcr)")
+                slots[key] = e
+    if not any(not look for look, *_ in slots): raise CarError(folder, "the required 1024x1024 icon has no image")
+    rank = {pt: i + 1 for i, pt in enumerate(sorted({k[3] for k in slots}))}; multi = {}
+    ident = cat.facet(name, 220, sum(1 << s for s in {1} | {k[4] for k in slots}), sum(1 << i for i in {k[1] for k in slots}), 1 | (1 << 16 if any(k[2] for k in slots) else 0), (1 << len(rank) + 1) - 1)
+    for look, idiom, sub, pt, _ in slots:
+        if not look: multi.setdefault((idiom, sub), set()).add(pt)
+    for (idiom, sub), sizes in multi.items(): cat.add((0, 0, 1, idiom, sub, 0, ident, 85, 218), multisize_csi(name, [(int(pt), int(pt), rank[pt]) for pt in sorted(sizes)]))
+    for (look, idiom, sub, pt, k), e in slots.items():
+        px = 180 if sub else round(pt * k); w, h, rgba = pics[id(e)] = pics.get(id(e)) or read_png(folder, e, folder, (px, px))
+        if look: rgba.gray = is_gray(rgba); cat.dark = cat.dark or look == 1; cat.tint = getattr(cat, "tint", False) or look == 10  # actool stores a grey-valued variant as GA8 (the tinted icon of ios-whole-darktinted)
+        cat.bitmap((look, 0, k, idiom, sub, rank[pt], ident, 85, 220), e["filename"], 0, w, h, k * 100, rgba)
     cat.dim2 = True
-    # 4.INIX-635: actool writes AppIcon60x60@2x.png and AppIcon76x76@2x~ipad.png, scaled from the light 1024 image, beside the car and lists them in CFBundleIconFiles (iconscale.py)
+    if not cat.ios: return loose_icons(cat, folder, name, slots.values())
+    # 4.INIX-635: actool writes AppIcon60x60@2x.png and AppIcon76x76@2x~ipad.png beside the car and lists them in CFBundleIconFiles: the images for iPhone and iPad when the set has them, else the image of 1024 pt, scaled (iconscale.py)
     import iconscale
-    try:
-        with open(os.path.join(folder, per[None]["filename"]), "rb") as f: cat.loose.update(iconscale.loose_files(name, f.read(), os.path.join(folder, per[None]["filename"])))
-    except iconscale.ScaleError as x: raise CarError(folder, f"{x} (4.INIX-635)")
-    cat.icon_files = True
+    for e in filter(store_icon, slots.values()):
+        try:
+            with open(os.path.join(folder, e["filename"]), "rb") as f: cat.loose.update(iconscale.loose_files(name, f.read(), f.name))
+        except iconscale.ScaleError as x: raise CarError(folder, f"{x} (4.INIX-635)")
+        break
+    loose_icons(cat, folder, name, [e for _, e in sorted(slots.items(), key=lambda t: t[0][0])])
+def loose_icons(cat, folder, name, entries):
+    """The images that actool copies next to the car and lists in the partial Info.plist: that for the iPhone at 60 pt and that for the iPad at 76 pt, both at 2x. With --standalone-icon-behavior all these are all images but the
+    ones for the App Store; a dark variant has the name of the other and takes its place (sl-*)."""
+    for e in entries:
+        key = e["idiom"], e["size"], e.get("scale", "1x")
+        if key in (("iphone", "60x60", "2x"), ("ipad", "76x76", "2x")) or cat.every_file and key[0] in ("iphone", "ipad", "universal", "watch") and not store_icon(e):
+            with open(os.path.join(folder, e["filename"]), "rb") as f: cat.loose[f"{name}{key[1]}{'' if key[2] == '1x' else '@' + key[2]}{'~ipad' * (key[0] == 'ipad')}.png"] = f.read()
+    cat.icon_files = bool(cat.loose)
+def ios_appicon_608(cat, folder, name, e): return sized_appicon(cat, folder, name, icon_entries(folder, "ios"))
 
 FORM = ["608"]  # which iOS/macOS writer the plain names below use: "608" (4.INIX-608, its fixtures and examples/asset-fixtures-608; the default) or "560"
 # (5.INIX-560, the per-asset oracle runs of bytes549.py, which sets it). The two were written apart and differ in what they accept; bytes549.py checks that maccar.py and the 560 writer give the same macOS car on every
@@ -1340,10 +1370,7 @@ def ios_legacy_appicon(cat, folder, name, imgs):
     for idiom, sub, pt, k, sc, e in slots:
         px = round((60 if sub else pt) * sc); w, h, rgba = read_png(folder, e, folder, (px, px)); cat.bitmap((0, 0, k, idiom, sub, rank[pt], ident, 85, 220), e["filename"], 0, w, h, k * 100, rgba)
     cat.dim2 = True; note_appearances(cat, (0,), "icon")
-    for key, fn in ((("iphone", 60, 2), f"{name}60x60@2x.png"), (("ipad", 76, 2), f"{name}76x76@2x~ipad.png")):  # actool copies these two next to the car and lists them in the partial Info.plist
-        if key in seen:
-            with open(os.path.join(folder, seen[key]["filename"]), "rb") as f: cat.loose[fn] = f.read()
-    cat.icon_files = bool(cat.loose)
+    loose_icons(cat, folder, name, seen.values())
 
 MAC_ICON_SIZES = (16, 32, 128, 256, 512)
 
@@ -1371,15 +1398,7 @@ def appicon(cat, folder, name):
     single = [e for e in imgs if e.get("idiom") == "universal"]
     if single and cat.ios: return ios_appicon(cat, folder, name, single[0])
     if cat.ios: return ios_legacy_appicon(cat, folder, name, imgs)
-    if single:
-        e = single[0]
-        if len(imgs) != 1 or e.get("platform") != "watchos" or e.get("size") != "1024x1024" or set(e) - {"filename", "idiom", "platform", "size", "appearances"} or e.get("appearances"):
-            raise CarError(folder, "unsupported single-size watch icon: one universal 1024x1024 entry with platform watchos and no appearance is supported")
-        if not e.get("filename"): raise CarError(folder, "the required 1024x1024 icon has no image")
-        w, h, rgba = read_png(folder, e, folder, (1024, 1024)); ident = cat.facet(name, 220, 2, 1 << IDIOM_WATCH, 1, 3)
-        cat.add((0, 0, 1, IDIOM_WATCH, 0, 0, ident, 85, 218), multisize_csi(name, [(1024, 1024, 1)]))
-        cat.bitmap((0, 0, 1, IDIOM_WATCH, 0, 1, ident, 85, 220), e["filename"], 0, w, h, 100, rgba); cat.dim2 = True
-        return
+    if single: return sized_appicon(cat, folder, name, imgs)
     groups, rows, marketing = {}, [], None  # group (role, subtype) -> dimension2 index, in the order of Contents.json
     for e in imgs:
         idiom = e.get("idiom")
@@ -1407,7 +1426,7 @@ def appicon(cat, folder, name):
         cat.bitmap((0, 0, k, IDIOM_WATCH, sub, idx, ident, 85, 220), e["filename"], 0, w, h, k * 100, rgba)
         sizes.setdefault(sub, {})[idx] = (int(pts(e["size"])[0]), int(pts(e["size"])[1]), idx)
     for sub, d in sizes.items(): cat.add((0, 0, 1, IDIOM_WATCH, sub, 0, ident, 85, 218), multisize_csi(name, sorted(d.values(), key=lambda t: t[2])))
-    cat.dim2 = True
+    cat.dim2 = True; loose_icons(cat, folder, name, rows)
     if marketing is None: return  # actool warns that the App Store needs it, and goes on (mo-u65lcr, zu-legnomk-watch)
     w, h, rgba = read_png(folder, marketing, folder, (1024, 1024)); idx = groups[("marketing", None)]
     cat.bitmap((0, 0, 1, IDIOM_MARKETING, 0, idx, ident, 85, 220), marketing["filename"], 0, w, h, 100, rgba)
@@ -1470,9 +1489,9 @@ def icon_plist(cat, app_icon):
     partial = {"CFBundleIcons": {"CFBundlePrimaryIcon": {"CFBundleIconName": app_icon}}}
     if cat.ios: partial["CFBundleIcons~ipad"] = {"CFBundlePrimaryIcon": {"CFBundleIconName": app_icon}}
     if getattr(cat, "icon_files", False) or cat.appearances:  # appearances: Icon Composer, where actool lists the flattened PNGs it writes next to the car
-        phone, pad = (not cat.loose or f"{app_icon}{n}.png" in cat.loose for n in ("60x60@2x", "76x76@2x~ipad"))  # a legacy set can lack either image (mo-u65lcr)
-        if phone: partial["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = [app_icon + "60x60"]
-        if pad: partial["CFBundleIcons~ipad"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = [app_icon + "60x60"] * phone + [app_icon + "76x76"]
+        files = [(float(m[1].partition("x")[0]), m[1], bool(m[2])) for fn in cat.loose or (f"{app_icon}60x60@2x.png", f"{app_icon}76x76@2x~ipad.png") if (m := re.fullmatch(re.escape(app_icon) + r"([\d.]+x[\d.]+)(?:@\dx)?(~ipad)?\.png", fn))]
+        for key, kinds in (("CFBundleIcons", (False,)), ("CFBundleIcons~ipad", (False, True))):  # a set with an image for each size can lack either (mo-u65lcr)
+            if key in partial and (names := [app_icon + n for _, n in sorted({(pt, n) for pt, n, pad in files if pad in kinds})]): partial[key]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = names
     for idiom, k in ((IDIOM_PHONE, "CFBundleIcons"), (IDIOM_PAD, "CFBundleIcons~ipad")) if cat.ios and cat.only else ():
         if idiom not in cat.only and not any(r[0][3] == idiom for r in cat.rend):  # a device that is no target of the run and has no image gets no name (mo-u65lcr: zu-one-iphone, zu-one-ipad, zu-ipad-ios, zv-gone3-ios)
             icon = partial[k]["CFBundlePrimaryIcon"]; del icon["CFBundleIconName"]

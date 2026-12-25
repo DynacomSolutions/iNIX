@@ -735,6 +735,8 @@ def icon_bitmap(k, name, flags, w, h, pct, rgba):
 def appicon(car, folder, name):
     """An app icon set (or an Icon Composer bundle) of iOS, watchOS or macOS. Returns the watchcar.Cat, which knows the loose files, or None for a macOS set without an image of the right size (nw-one, nw-all)."""
     cat = W.Cat(car.plat.name == "ios"); cat.plat = "ios" if cat.ios else None; cat.pending = []; cat.only, cat.thin = (2,) if car.plat.thin else tuple(sorted(car.targets & {1, 2})) if cat.ios and car.targets != set(car.plat.idioms.values()) else None, car.plat.thin  # the icon of Mac Catalyst does not depend on the devices (cm-mixicon)
+    cat.every_file = car.every_file
+    if car.every_file and (car.plat.mac or car.plat.thin or folder.endswith(".icon")): raise CarError(folder, "unsupported option --standalone-icon-behavior all for an icon of the Mac or of Icon Composer: actool puts ten sizes in the icns file, not four")
     if folder.endswith(".icon"):
         import iconcar
         iconcar.compile_icon(cat, folder, name, form="mac" if car.plat.mac else "catalyst" if car.plat.thin else "ios")
@@ -979,10 +981,10 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
             taken = [e for e, (_, odd, _, _) in zip(es, every) if icons and not odd and usable(e)]
             if icons and name == icon and plat == "ios" and here:
                 have = {(e.get("idiom"), e.get("size"), e.get("scale")) for e in taken}; needs = [(d, n, f"{n}@2x app icon is required for {k} apps targeting iOS {v} and later") for d, k, n, v in (("iphone", "iPhone", "60x60", "7.0"), ("ipad", "iPad", "76x76", "7.0"), ("ipad", "iPad", "83.5x83.5", "9.0")) if d in (devices or ("iphone", "ipad"))]
-                if not any(i == "universal" for i, _, _ in have):  # a set with an image for each size
+                if not any(map(W.store_icon, taken)):  # a set with an image for each size and none for the App Store
                     passes[1].extend(f"{at[:-1]}: warning: A {what}" for what in [t for d, n, t in needs if (d, n, "2x") not in have] + ["1024x1024 app store icon is required for iOS apps"] * (("ios-marketing", "1024x1024", "1x") not in have))
                     notices += [f"{at}{icon_text(e)[:icon_text(e).rindex('[2d]')]}: notice: {OLD_ICONS[k]}" for e in taken if (k := (e.get("idiom"), e.get("size"), e.get("scale"))) in OLD_ICONS]
-            if icons and name == icon and plat == "watch" and here and not {"universal", "watch-marketing"} & {e.get("idiom") for e in taken}: passes[1].append(f"{at[:-1]}: warning: A 1024x1024 App Store icon is required for watchOS apps")
+            if icons and name == icon and plat == "watch" and here and not any(W.store_icon(e) or e.get("idiom") == "watch-marketing" for e in taken): passes[1].append(f"{at[:-1]}: warning: A 1024x1024 App Store icon is required for watchOS apps")
             for e, (t, odd, _, _) in zip(es, every) if icons else ():  # every platform looks at the sizes of all entries, the platform pass at those of the app icon (wz-*, nw-*)
                 if got := None if odd else W.wrong_size(root, e): line = f"{at}{t[:t.rindex('[2d]')]}: warning: {name}.appiconset/{e['filename']} is {got[0][0]}x{got[0][1]} but should be {got[1][0]}x{got[1][1]}."; passes[0].append(line); passes[1].extend([line] * (here and (name == icon or alternates is True or name in alternates)))
             if icons and name == icon and here and (plat == "mac" or plat == "catalyst" and any(W.icon_fits(e, "mac") for e in taken)):  # the entry for watchOS has no slot in an icon for the Mac (u-mixicon-mac, u-mixicon-catalyst, mc-emp-mac)
@@ -1055,11 +1057,11 @@ def symbol_sets(docs, platform, devices=None, icon=None, comp=None):
         if not d.rstrip("/").endswith(".icon"): go(os.path.abspath(d), os.path.abspath(d), "")
     return out
 
-def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=None, comp=None, alternates=(), standalone=True):
+def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=None, comp=None, alternates=(), standalone="default"):
     """(Assets.car bytes or None when nothing is compiled, partial Info.plist dict, Car: its notes, doubts() and loose files). docs may hold Icon Composer bundles. alternates: names of further app icons, True for
-    all of them; standalone: False leaves out the icon files next to the car (--standalone-icon-behavior none)."""
+    all of them; standalone: which icon files go next to the car (--standalone-icon-behavior none, default or all)."""
     if platform not in PLATFORM: raise CarError(docs[0] if docs else ".", f"unsupported platform '{platform}'")
-    old = W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0]; car = Car(PLATS[PLATFORM[platform]], mdt, devices); name = car.plat.name; icons, partial = {}, {}; car.loose = {}
+    old = W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0]; car = Car(PLATS[PLATFORM[platform]], mdt, devices); name = car.plat.name; icons, partial = {}, {}; car.loose = {}; car.every_file = standalone == "all"
     if name == "ios" and not car.plat.thin and "mac" in car.abroad: raise CarError(docs[0], "unsupported target device 'mac' in a car for iOS (not compared with actool, mo-u65lcr)")
     try:
         W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0] = "608", 2 if W.XCODE == 26 and name == "watch" else 3, True, name in ("ios", "mac"), name == "mac", png_pixels
@@ -1096,7 +1098,7 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
                 cat = appicon(car, p, full)
                 if cat is None: continue
                 cat.loose = {os.path.basename(f): d for f, d in cat.loose.items()}  # the files have the bare name (ns-mac)
-                if not standalone: cat.loose, cat.icon_files, cat.appearances = {}, False, ()
+                if standalone == "none": cat.loose, cat.icon_files, cat.appearances = {}, False, ()
                 if n == app_icon: car.loose = {} if car.plat.thin and not p.endswith(".icon") else cat.loose; partial.update({"CFBundleIconFile": n, "CFBundleIconName": n} if name == "mac" or car.plat.thin else W.icon_plist(cat, n))
         if name != "mac" and not car.plat.thin:
             for k in ("CFBundleIcons", "CFBundleIcons~ipad"):

@@ -469,7 +469,7 @@ def unified_car(o, docs, platform, one):
     try:
         if platform == "macosx" and plat != "catalyst" and aged(docs, platform, mdt or "14.0"): raise unicar.CarError(docs[0], LOW_MAC.format(mdt))
         car, partial, got = unicar.compile_catalogues(docs, mdt or {"watch": "10.0", "vision": "1.0"}.get(unicar.PLATFORM[plat], "15.0"), plat, devices, launch if platform in TV_PLATFORMS else None, icon, one("--complication"),
-                                                      "--include-all-app-icons" in o or o.get("--alternate-app-icon", []), one("--standalone-icon-behavior") != "none")
+                                                      "--include-all-app-icons" in o or o.get("--alternate-app-icon", []), one("--standalone-icon-behavior") or "default")
         files = {**({"Assets.car": car} if car else {}), **got.loose}
         if "CFBundleIconName" in partial and platform == "macosx":  # the file has the name of the icon (n4-cat-named, 4.INIX-569 m_named: Mac Icon.icns); an Icon Composer bundle is no set and brought its own file (ic-cat)
             scaled = []; icns = (icnscat if plat == "catalyst" and not got.mac_icon else icnsmac).compile_catalogues(docs, icon, scaled); doubts += [(p, "note", t) for p, t in scaled]
