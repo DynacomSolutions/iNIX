@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """4.INIX-598 self-test: python3 -I scripts/metal-linux/selftest.py
 The parser, data layout and structuriser run everywhere. The corpus translation needs llvm-dis, spirv-as and spirv-val and is skipped without them."""
-import glob, io, json, os, re, shutil, struct, subprocess, sys, tempfile, unittest
+import glob, io, itertools, json, os, re, shutil, struct, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -2907,13 +2907,13 @@ entry:
         self.assertFalse(any(line.startswith("visible_table_fc") for line in reflection))
 
     def test_boolean_table_predicate_with_function_constant_default(self):
-        for default in ("false", "true"):
-            with self.subTest(default=default):
+        for default, test in itertools.product(("false", "true"), ("trunc i8 %table_byte to i1", "icmp ne i8 %table_byte, 0")):   # mo-4zvmmv: CoreRE compares
+            with self.subTest(default=default, test=test):
                 stage = fs666_table_default(0)
                 stage = stage.replace("constant <4 x i32> undef", "constant i8 undef")
                 stage = stage.replace('@table_enabled, !"uint4"', '@table_enabled, !"bool"')
-                stage = re.sub(r"  %table_words = .*?  %table_defined", """  %table_byte = load i8, ptr addrspace(2) @table_enabled
-  %table_bit = trunc i8 %table_byte to i1
+                stage = re.sub(r"  %table_words = .*?  %table_defined", f"""  %table_byte = load i8, ptr addrspace(2) @table_enabled
+  %table_bit = {test}
   %table_defined""", stage, flags=re.S)
                 stage = stage.replace(
                     "  %table_selected = select i1 %table_defined, i8 %table_bit, i8 0",
@@ -2922,6 +2922,11 @@ entry:
                 )
                 _, reflection, *_ = self.translate(stage, ("times_three",))
                 self.assertIn(f"visible_table_fc_default 1 6 0 4294967295 {int(default == 'true')}", reflection)
+
+        # a comparison with another value says nothing the runtime can use, so the table stays required
+        _, reflection, *_ = self.translate(stage.replace("icmp ne i8 %table_byte, 0", "icmp ne i8 %table_byte, 1"), ("times_three",))
+        self.assertIn("visible_table 1", reflection)
+        self.assertFalse(any(line.startswith("visible_table_fc") for line in reflection))
 
     def test_refuse_unlinked_or_incompatible_call(self):
         with self.assertRaisesRegex(air2spv.Unsupported, "requires a linked stage"):

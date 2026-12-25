@@ -1582,6 +1582,8 @@ class Tx:
             elif (i.op == "call" and i.extra["callee"].startswith("air.normalize_function_constant_predicate.")
                     and i.extra["argty"] == [i.ty] and i.ty[0] == "int"):
                 mask = (1 << i.ty[1]) - 1 if mask & 1 else 0
+            elif i.op == "icmp" and i.extra["pred"] == "ne" and i.extra["src"][0] == "int" and i.args[1] == ("const", i.extra["src"], "int", 0):
+                mask = (1 << i.extra["src"][1]) - 1 if mask & 1 else 0
             elif i.op in ("and", "lshr") and i.args[1][:3] == ("const", i.ty, "int"):
                 literal = i.args[1][3]
                 if i.op == "and":
