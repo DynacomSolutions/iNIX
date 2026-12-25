@@ -93,6 +93,13 @@ def noticed(runs):
     for what, change in (("frame", lambda r: r.find(".//subviews/*/rect").set("x", "21.5")), ("constraint", lambda r: r.find(".//constraint").set("constant", "77")),
                          ("priority", lambda r: r.find(".//constraint").set("priority", "321")), ("content mode", lambda r: r.find(".//subviews/*").set("contentMode", "bottomRight"))):
         root = ET.fromstring(text); change(root); check(compare(compiled(name, ET.tostring(root, encoding="unicode"), run), run).startswith("WRONG"), f"a changed {what} was not noticed")
+    for bad in ("../../other/Victim", "/tmp/Victim", "..", "a\\b"):
+        root = ET.fromstring(text); root.find(".//viewController").set("storyboardIdentifier", bad)
+        try: compiled(name, ET.tostring(root, encoding="unicode"), run); check(False, f"unsafe storyboardIdentifier {bad!r} was not refused")
+        except ValueError: pass
+    for bad in ("../../Victim.nib", "/tmp/Victim.nib", "a/../../Victim.nib"):
+        try: xib2nib.write_storyboardc({bad: b"x"}, "/tmp/inix-unused-out"); check(False, f"unsafe output path {bad!r} was not refused")
+        except ValueError: pass
 
 
 def main(jobs):

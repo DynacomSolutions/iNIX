@@ -3946,7 +3946,7 @@ class Storyboard:
                 and (v is None or not any(e.tag == "segue" for e in v.iter())))
 
     def nib_name(self, c):
-        return c.get("storyboardIdentifier") or f"{CTRL[c.tag]}-{c.get('id')}"
+        return _safe_nib_name(c.get("storyboardIdentifier") or f"{CTRL[c.tag]}-{c.get('id')}")
 
     def own_nib(self, cid):
         """whether controller cid gets a nib of its own: not nested in a container, or reached by a segue, or named by a storyboard identifier"""
@@ -3957,7 +3957,7 @@ class Storyboard:
 
     def view_nib_name(self, c):
         v = self.view_el(c)
-        return f"{c.get('id')}-view-{v.get('id')}" if v is not None else None
+        return _safe_nib_name(f"{c.get('id')}-view-{v.get('id')}") if v is not None else None
 
     def needs_vc(self, c):
         v = self.view_el(c)
@@ -4560,7 +4560,7 @@ class Rec:
 class Story27:
     view_el, view_nib_name = Storyboard.view_el, Storyboard.view_nib_name
 
-    def nib_name(self, c): return c.get("storyboardIdentifier") or f"{CTRL27.get(c.tag, 'UIViewController')}-{c.get('id')}"
+    def nib_name(self, c): return _safe_nib_name(c.get("storyboardIdentifier") or f"{CTRL27.get(c.tag, 'UIViewController')}-{c.get('id')}")
 
     def __init__(self, xml_text):
         ARCHIVE[0] = False; XIB[0] = False  # before the device
@@ -5318,6 +5318,21 @@ def storyboard_info(xml_text):
     return (Story27 if XCODE27 else Storyboard)(xml_text).info()
 
 
+def _safe_nib_name(name):
+    need(isinstance(name, str) and bool(name) and name not in (".", "..") and "/" not in name and "\\" not in name and "\x00" not in name, f"unsafe nib name: {name!r}")
+    return name
+
+
+def _safe_out_path(outdir, name):
+    need(isinstance(name, str) and bool(name) and not os.path.isabs(name) and "\\" not in name and "\x00" not in name, f"unsafe output path: {name!r}")
+    parts = name.split("/")
+    need(all(p and p not in (".", "..") for p in parts), f"unsafe output path: {name!r}")
+    base = os.path.realpath(outdir)
+    dst = os.path.realpath(os.path.join(base, *parts))
+    need(os.path.commonpath([base, dst]) == base and dst != base, f"output path escapes directory: {name!r}")
+    return dst
+
+
 def write_file(path, data):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "wb") as fh:
@@ -5326,7 +5341,7 @@ def write_file(path, data):
 
 def write_storyboardc(files, outdir):
     """Assemble a .storyboardc directory: binary-plist Info.plist plus one nib per entry. Also a XIB's files: '' is OUTDIR itself."""
-    for name, data in files.items(): write_file(os.path.join(outdir, name) if name else outdir, data)
+    for name, data in files.items(): write_file(_safe_out_path(outdir, name) if name else outdir, data)
 
 
 def compile_file(src, dst):

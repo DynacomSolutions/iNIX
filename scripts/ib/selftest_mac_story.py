@@ -118,6 +118,10 @@ class Refusals(unittest.TestCase):
     def test_unknown_entry_point(self):
         self.refused(source("a01").replace('initialViewController="v1"', 'initialViewController="zz"'), "zz")
 
+    def test_unsafe_storyboard_identifier(self):
+        for bad in ("../../other/Victim", "/tmp/Victim", "..", "a\\b"):
+            self.refused(source("a02").replace('storyboardIdentifier="A"', f'storyboardIdentifier="{bad}"'), "unsafe nib name")
+
     def test_cli(self):
         with tempfile.TemporaryDirectory() as t:
             out = os.path.join(t, "Doc.storyboardc"); r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "aksb.py"), os.path.join(FIX, "a01.storyboard"), out], capture_output=True, text=True)

@@ -83,11 +83,11 @@ class Story:
                 for i in pm[0]: conn.append(segs[i]); box.append(its[i])
 
     # ---- names --------------------------------------------------------------------------------------------------------------------------
-    def nib_name(self, c): return c.get("storyboardIdentifier") or f"{CONTROLLERS[c.tag][1]}-{c.get('id')}"
+    def nib_name(self, c): return _safe_nib_name(c.get("storyboardIdentifier") or f"{CONTROLLERS[c.tag][1]}-{c.get('id')}")
 
     def view_el(self, c): return c.find("*[@key='view']")
 
-    def view_nib_name(self, c): return f"{c.get('id')}-view-{self.view_el(c).get('id')}"
+    def view_nib_name(self, c): return _safe_nib_name(f"{c.get('id')}-view-{self.view_el(c).get('id')}")
 
     def content_vc(self, wc):
         sg = wc.find("connections/segue[@relationship='window.shadowedContentViewController']")
@@ -743,12 +743,21 @@ def normalise(files):
     return {n: UUID.sub(lambda m: b"%036d" % seen.setdefault(m.group(0), len(seen)), files[n]) for n in sorted(files)}
 
 
+def _safe_nib_name(name):
+    need(isinstance(name, str) and bool(name) and name not in (".", "..") and "/" not in name and "\\" not in name and "\x00" not in name, f"unsafe nib name: {name!r}")
+    return name
+
+
 def main(argv):
     need(len(argv) == 2, "usage: aksb.py IN.storyboard OUT.storyboardc")
     with open(argv[0], "rb") as fh: files = compile_storyboard(fh.read().decode("utf-8"))
     os.makedirs(argv[1], exist_ok=True)
+    base = os.path.realpath(argv[1])
     for name, data in files.items():
-        with open(os.path.join(argv[1], name), "wb") as fh: fh.write(data)
+        need(isinstance(name, str) and bool(name) and not os.path.isabs(name) and "/" not in name and "\\" not in name and "\x00" not in name and name not in (".", ".."), f"unsafe output path: {name!r}")
+        dst = os.path.realpath(os.path.join(base, name))
+        need(os.path.commonpath([base, dst]) == base and dst != base, f"output path escapes directory: {name!r}")
+        with open(dst, "wb") as fh: fh.write(data)
     for w in compile_storyboard.warnings: print(w, file=sys.stderr)
 
 

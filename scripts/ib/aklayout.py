@@ -19,6 +19,29 @@ AXIS = {**dict.fromkeys(("leading", "left", "trailing", "right", "centerX", "wid
 Z = Expr({None: 0})
 
 
+def _frac(text):
+    s = text.strip()
+    need(bool(s) and len(s) <= 64, f"invalid constraint multiplier: {text!r}")
+    parts = s.lower().split("e")
+    need(len(parts) <= 2, f"invalid constraint multiplier: {text!r}")
+    if len(parts) == 2:
+        exp = int(parts[1])
+        need(-12 <= exp <= 12, f"constraint multiplier exponent out of range: {text!r}")
+    val = float(s)
+    need(math.isfinite(val) and (val == 0.0 or 1e-9 <= abs(val) <= 1e9), f"constraint multiplier out of range: {text!r}")
+    return Fraction(s)
+
+
+def _multiplier(text):
+    m = text.replace(":", "/")
+    if "/" not in m: return _frac(m)
+    parts = m.split("/")
+    need(len(parts) == 2, f"invalid constraint multiplier: {text!r}")
+    den = _frac(parts[1])
+    need(den != 0, f"zero constraint multiplier denominator: {text!r}")
+    return _frac(parts[0]) / den
+
+
 def rect_of(e): return e.find("rect[@key='frame']")
 
 
@@ -139,7 +162,7 @@ class Layout:
         a1, a2 = c.get("firstAttribute"), c.get("secondAttribute"); need(a1 in AXIS and (a2 is None or a2 in AXIS), f"unsupported constraint attribute {a1 if a1 not in AXIS else a2}")
         i1, i2 = c.get("firstItem"), c.get("secondItem"); one = self.by.get(i1) if i1 else owner; two = (self.by.get(i2) if i2 else owner) if a2 else None
         if one is None or a2 and two is None: self.later.append((c, owner)); return
-        m = c.get("multiplier", "1").replace(":", "/"); m = Fraction(m.split("/")[0]) / Fraction(m.split("/")[1]) if "/" in m else Fraction(m); k = exact(num(c, "constant"))
+        m = _multiplier(c.get("multiplier", "1")); cv = num(c, "constant"); need(math.isfinite(cv), f"non-finite constraint constant: {c.get('constant')!r}"); k = exact(cv)
         if c.get("symbolic") == "YES":
             if c.get("constant") is None: k = 8 if one is not owner and two is not owner else 20
             elif a1 == "top" and a2 == "bottom" and push(one.e) and push(two.e, "popUpButton"): k = 8

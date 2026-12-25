@@ -45,5 +45,10 @@ class Layout(unittest.TestCase):
         def change(root): next(c for c in root.iter("constraint") if c.get("constant")).set("constant", "31")
         self.assertNotEqual(compiled("Form.xib", "14", change), self.runs["Form-14"]["files"])
 
+    def test_extreme_or_zero_multiplier_is_refused(self):
+        for bad in ("1e99999999", "1:0", "1e-99999999"):
+            def change(root, v=bad): next(c for c in root.iter("constraint")).set("multiplier", v)
+            self.assertIsNone(compiled("Attributes.xib", "14", change), bad)
+
 
 if __name__ == "__main__": unittest.main()

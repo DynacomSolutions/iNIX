@@ -127,17 +127,19 @@ def main(argv):
     if one("--flatten") == "NO": die(src, "--flatten NO is not supported by the Linux stand-in")
     if direct_sb:
         import xib2nib
-        try: files = compile_mac(src, one) if mac else compile_uikit(xib2nib.compile_storyboard, src, one)
-        except (ValueError, KeyError, SyntaxError, AttributeError, OSError) as e:
+        try:
+            files = compile_mac(src, one) if mac else compile_uikit(xib2nib.compile_storyboard, src, one)
+            xib2nib.write_storyboardc(files, out)
+        except (ValueError, KeyError, SyntaxError, AttributeError, OSError, RecursionError, OverflowError, ZeroDivisionError) as e:
             die(src, f"cannot compile this storyboard with the Linux ibtool stand-in: {type(e).__name__}: {e}")
-        xib2nib.write_storyboardc(files, out)
         return report(src, out, one, mac_warnings() if mac else ())
     if os.path.splitext(src)[1] != ".xib": die(src, f"unsupported document '{os.path.basename(src)}': only .xib and .storyboard files are compiled (INIX-078)")
     import xib2nib
-    try: files = compile_mac(src, one) if mac else compile_uikit(xib2nib.xib_files, src, one)
-    except (ValueError, KeyError, SyntaxError, AttributeError, OSError) as e:
+    try:
+        files = compile_mac(src, one) if mac else compile_uikit(xib2nib.xib_files, src, one)
+        xib2nib.write_storyboardc(files, out)  # one nib, or a folder of two for a target below iOS 14
+    except (ValueError, KeyError, SyntaxError, AttributeError, OSError, RecursionError, OverflowError, ZeroDivisionError) as e:
         die(src, f"cannot compile this document with the Linux ibtool stand-in: {type(e).__name__}: {e}")
-    xib2nib.write_storyboardc(files, out)  # one nib, or a folder of two for a target below iOS 14
     return report(src, out, one)
 
 
