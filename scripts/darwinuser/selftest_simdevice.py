@@ -42,7 +42,7 @@ def main():
         checks += 1
         if not ok: fails.append(what + (": " + more.strip()[-300:] if more else ""))
     with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
-        me = t + "/scripts/darwinuser"
+        me = os.path.join(t, "s", os.path.basename(HERE))  # the name of the real folder here would make each file in it an input of this test (scripts/runner/run.py)
         for part in PARTS:
             a, b = os.path.join(HERE, part), os.path.normpath(os.path.join(me, part)); os.makedirs(os.path.dirname(b), exist_ok=True)
             shutil.copytree(a, b) if os.path.isdir(a) else shutil.copy2(a, b)

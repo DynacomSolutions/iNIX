@@ -74,7 +74,7 @@ for v in DXROOT DXRUN INIX_MACHBROKER INIX_SIM_RUNTIME; do [ -n "${!v:-}" ] || d
 rt=${INIX_SIM_RUNTIME%/}
 if [ -d "$rt/Contents/Resources/RuntimeRoot" ]; then SIMROOT=$(cd "$rt/Contents/Resources/RuntimeRoot" && pwd -P)
 elif [ -d "$rt/RuntimeRoot" ]; then SIMROOT=$(sh "$HERE/../ci/simroot-layout.sh" "$rt") || die "$rt is not a runtime folder"   # dyld_sim needs the path of a .simruntime
-else die "INIX_SIM_RUNTIME $rt has no RuntimeRoot (the runtime folder of scripts/ci/simrt-inputs.sh, or a .simruntime bundle)"; fi
+else die "INIX_SIM_RUNTIME $rt has no RuntimeRoot (it must be the runtime folder that $0 --help describes, or a .simruntime bundle)"; fi
 have=$(python3 -I -c 'import plistlib, sys; print(plistlib.load(open(sys.argv[1], "rb"))["ProductName"])' "$SIMROOT/System/Library/CoreServices/SystemVersion.plist") || die "$SIMROOT has no SystemVersion.plist"
 case "$platform:$have" in
 watchos:Watch\ OS | watchos:watchOS | visionos:xrOS | visionos:visionOS) ;;
