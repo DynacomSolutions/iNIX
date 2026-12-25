@@ -83,5 +83,9 @@ the screen stayed empty for that time. The catalogue therefore gives `backboardd
 
 SurfBoard refuses to open an app while the renderer waits for a shader library, so `simdevice.sh` translates the libraries that the catalogue names in `gpuLibraries` before the boot. The first run takes some minutes for it. Later runs use the cache.
 
+SurfBoard ends an app in the background that does not answer a scene update within 10 s of real time. An emulated app often needs longer, so SurfBoard killed the app of a UI test in the middle of the test.
+The simulator already has no such limit for an app in the foreground. The catalogue sets the system's own switch for both, `BKNoWatchdogs`, in SurfBoard's preferences (`shellPreferences`).
+SurfBoard then logs "override default is set" where it sent the kill before.
+
 The app's window follows its launch after some time: SurfBoard places the scene, the app joins the shared scene of the render server, and Lavapipe compiles the pipelines of the first frames.
 On four busy cores this took about five minutes. The lane therefore looks at the screen every 10 s and ends the run when the app's colour is there.

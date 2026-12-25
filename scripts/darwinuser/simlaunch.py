@@ -841,10 +841,27 @@ def merge_lshost_extensions(env, prefixes):
 
 
 def springboard_prefs_test():
-    p = plistlib.loads(plistlib.dumps(SPRINGBOARD_PREFS, fmt=plistlib.FMT_BINARY))
-    ok = p == {"SBSuppressDynamicIslandCompletely": True}
-    print("simlaunch self-test: %s (SpringBoard's default preferences)" % ("ok" if ok else "FAIL"))
-    if not ok: sys.exit(1)
+    bad = []; t = tempfile.mkdtemp(prefix="simlaunch-prefs."); island = {"SBSuppressDynamicIslandCompletely": True}
+    try:
+        folder = os.path.join(t, "Library/Preferences"); os.makedirs(folder)
+        some = {"shellPreferences": {"One": True}, "shellBundleId": "a.shell"}
+        for cat, springboard, no_island, want in (({}, True, True, {"com.apple.springboard.plist": island}), ({}, True, False, {}), ({}, False, False, {}),
+                                                  (some, True, False, {"a.shell.plist": {"One": True}}), (some, True, True, {"a.shell.plist": dict(island, One=True)}),
+                                                  (some, False, False, {})):
+            write_shell_preferences(t, cat, springboard, no_island); got = {}
+            for name in os.listdir(folder):
+                with open(os.path.join(folder, name), "rb") as f: got[name] = plistlib.load(f)
+                os.unlink(os.path.join(folder, name))
+            if got != want: bad.append("%r instead of %r" % (got, want))
+        for name, jobset in (("coresim_catalogue.json", "springboard"), ("coresim_catalogue_tvos.json", "pineboard"),
+                             ("coresim_catalogue_watchos.json", "carousel"), ("coresim_catalogue_xros.json", "surfboard")):
+            with open(os.path.join(HERE, name)) as f: got = json.load(f)["jobSets"][jobset].get("shellPreferences")
+            if got != ({"BKNoWatchdogs": True} if jobset == "surfboard" else None): bad.append("%s: %r" % (name, got))
+    finally:
+        shutil.rmtree(t, ignore_errors=True)
+    for b in bad: print("simlaunch self-test: FAIL shell preferences " + b)
+    print("simlaunch self-test: %s (the preferences that the system shell starts with)" % ("FAIL" if bad else "ok"))
+    if bad: sys.exit(1)
 
 
 def voiceover_prefs_test():
@@ -2378,6 +2395,14 @@ def springboard_daemon_env_defaults(label, existing_words, springboard, voiceove
     return out
 
 
+def write_shell_preferences(data, cat, springboard, no_island):
+    """The preferences that the device's system shell starts with: the job set's shellPreferences (mo-4zvmmv) and, with NO_ISLAND, SPRINGBOARD_PREFS."""
+    values = dict(cat.get("shellPreferences") or {}, **(SPRINGBOARD_PREFS if no_island else {})) if springboard else {}
+    if values:
+        with open(os.path.join(data, "Library/Preferences", shell_bundle_id(cat) + ".plist"), "wb") as f:
+            plistlib.dump(values, f, fmt=plistlib.FMT_BINARY)
+
+
 def jobset_env(cat, label, existing_words):
     """mo-4zvmmv: the NAME=VALUE words that the job set gives LABEL (jobEnv: {LABEL: {NAME: VALUE}}), without the names that EXISTING_WORDS set."""
     present = {w.partition("=")[0] for w in existing_words}
@@ -2604,11 +2629,9 @@ def main(argv):
     os.makedirs(logs)
     open(os.path.join(data, "var/run/memory_warning_simulation"), "wb").close()  # libdispatch needs it (10.INIX-690)
     seed_audio_plists(data)
-    if springboard and not io_shots and rplat == "iOS":
-        # 14.INIX-865: SpringBoard draws no Dynamic Island, as in the Mac's screenshot: CoreSimulatorBridge sets this preference for each
-        # `simctl io screenshot` on the Mac (14.INIX-862); a device that starts with it gives the same frames
-        with open(os.path.join(data, "Library/Preferences/com.apple.springboard.plist"), "wb") as f:
-            plistlib.dump(SPRINGBOARD_PREFS, f, fmt=plistlib.FMT_BINARY)
+    # 14.INIX-865: SpringBoard draws no Dynamic Island, as in the Mac's screenshot: CoreSimulatorBridge sets this preference for each
+    # `simctl io screenshot` on the Mac (14.INIX-862); a device that starts with it gives the same frames
+    write_shell_preferences(data, cat, springboard, springboard and not io_shots and rplat == "iOS")
     if voiceover_groups:
         # 14.INIX-815 / 2.INIX-506: seed AXSVoiceOverNavigationStyle = 1 (Groups) before cfprefsd and VoiceOver start
         write_voiceover_groups_prefs(data)
