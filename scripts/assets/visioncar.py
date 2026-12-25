@@ -441,6 +441,7 @@ def self_test():
         open(os.path.join(stack, "Back.solidimagestacklayer", "Content.imageset", "layer.png"), "wb").write(png(16, 16, bytes(16 * 16 * 4)))
         refuse(os.path.join(t, "two.xcassets"), "layer image is 16x16 px: this writer has only square layers of 32, 1024 px")
         c = json.load(open(os.path.join(stack, "Contents.json"))); c["layers"] = [{"filename": f"L{i}.solidimagestacklayer"} for i in range(4)]; json.dump(c, open(os.path.join(stack, "Contents.json"), "w"))
+        for i in range(4): shutil.copytree(os.path.join(stack, "Front.solidimagestacklayer"), os.path.join(stack, f"L{i}.solidimagestacklayer"))
         refuse(os.path.join(t, "two.xcassets"), "only two or three were measured")
     # 3b. image sets and colour sets (7.INIX-289) against the visionOS whole-catalogue oracle: the colour rendition, facets and rendition keys equal; the image rendition equals
     # except the layout (actool packs it into an atlas, layout 1003; the writer stores layout 12)
