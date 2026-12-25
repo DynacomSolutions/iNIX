@@ -142,10 +142,10 @@ def csi(layout, name, flags, w, h, scale_pct, fmt, tlvs, data):
     out = W.csi(layout, name, flags, w, h, scale_pct, fmt, tlvs, data)
     space = {b"ATAD": 0, b" GVS": 0, b" FDP": 0, WIDE: 4, GA16: 6}.get(fmt); return out if space is None else out[:28] + struct.pack("<I", space) + out[32:]
 
-TARGET_INDEX = ((27, 0, 13), (26, 0, 12), (18, 0, 11), (17, 4, 10), (17, 0, 9), (16, 0, 8), (15, 0, 7), (14, 0, 6), (13, 0, 5), (12, 0, 3))
+TARGET_INDEX = ((27, 0, 13), (26, 0, 12), (18, 0, 11), (17, 4, 10), (17, 0, 9), (16, 0, 8), (15, 0, 7), (14, 0, 6), (13, 0, 5), (12, 2, 4), (12, 0, 3))
 
 def thinning(mdt):
-    """The thinning string of a Mac Catalyst car. actool writes the deployment target as an index: TARGET_INDEX has the first release (major, minor) of each, read from 18 cars with targets from 12.0 to 27.0."""
+    """The thinning string of a Mac Catalyst car. actool writes the deployment target as an index: TARGET_INDEX has the first release (major, minor) of each, read from 23 cars with targets from 12.0 to 27.0."""
     v = (tuple(map(int, str(mdt).split("."))) + (0,))[:2]; n = next((i for a, b, i in TARGET_INDEX if v >= (a, b)), None); five = lambda v: ",".join([str(v)] * 5)
     if n is None: raise CarError(".", f"unsupported deployment target {mdt} for Mac Catalyst (compared with actool from 12.0)")
     return f"optimized <idiom 2,2,6,7,7> <subtype 32401,32401,32401,32401,0> <scale 2,1,1,1,2> <gamut {five(0)}> <graphics {five(-1)}> <graphicsfallback {five('()')}> <memory {five(16)}> <deployment {five(n)}> <hostedIdioms *>"
@@ -166,7 +166,7 @@ class Car:
 
     def doubts(s):
         """[(file, how the car can differ from actool's because of it)]."""
-        return [(p, "the drawing can differ from actool's by one level in single pixels") for p in sorted(s.inexact)] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [(p, f"stored with the type {u}, inferred from the file extension") for p, u in s.inferred]
+        return [(p, "the pictures of the icon do not have the glass, light and shadow effects that actool gives to its layers" if p.endswith(".icon") else "the drawing can differ from actool's by one level in single pixels") for p in sorted(s.inexact)] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [(p, f"stored with the type {u}, inferred from the file extension") for p, u in s.inferred]
 
     def facet(s, name, part=IMAGE, elem=85, after=()):
         ident = W.name_hash(name); taken = {f[IDENT] for f in s.facets.values()}
@@ -883,7 +883,7 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
             else:
                 cat = appicon(car, p, n)
                 if not standalone: cat.loose, cat.icon_files, cat.appearances = {}, False, ()
-                if n == app_icon: car.loose = {} if car.plat.thin else cat.loose; partial.update({"CFBundleIconFile": n, "CFBundleIconName": n} if name == "mac" or car.plat.thin else W.icon_plist(cat, n))
+                if n == app_icon: car.loose = {} if car.plat.thin and not p.endswith(".icon") else cat.loose; partial.update({"CFBundleIconFile": n, "CFBundleIconName": n} if name == "mac" or car.plat.thin else W.icon_plist(cat, n))
         if name != "mac" and not car.plat.thin:
             for k in ("CFBundleIcons", "CFBundleIcons~ipad"):
                 if others and "CFBundleIconName" in partial.get(k, {}).get("CFBundlePrimaryIcon", {}): partial[k]["CFBundleAlternateIcons"] = {n: {"CFBundleIconName": n} for n in others}

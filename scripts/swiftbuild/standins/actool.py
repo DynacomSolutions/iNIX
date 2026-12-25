@@ -445,7 +445,7 @@ def catalyst_car(o, docs, one, icon):
         car, partial = catalystcar.compile_catalogues(docs, one("--minimum-deployment-target") or "26.0", icon)
         icns = icnscat.compile_catalogues(docs, icon) if icon and "CFBundleIconName" in partial else None
     except (catalystcar.CarError, icnscat.IcnsError) as e: print(e, file=sys.stderr); return None
-    return deliver(o, docs, "macosx", one, {**({"AppIcon.icns": icns} if icns else {}), **({"Assets.car": car} if car else {})}, partial)
+    return deliver(o, docs, "macosx", one, {**({icon + ".icns": icns} if icns else {}), **({"Assets.car": car} if car else {})}, partial)
 
 
 # The options that do not change the car: the last six were compared with and without (mo-u65lcr, o2-* and p3-*)
@@ -515,7 +515,7 @@ def mac_car(o, docs, one, icon):
 
 
 def unified_car(o, docs, platform, one):
-    """mo-u65lcr: Assets.car from scripts/assets/unicar.py, which writes every asset kind on all five platforms and on Mac Catalyst. A drawing that can differ from actool's by a level and a type that was inferred give a
+    """mo-u65lcr: Assets.car from scripts/assets/unicar.py, which writes every asset kind on all five platforms and on Mac Catalyst. A drawing that can differ from actool's and a type that was inferred give a
     note, an option that was not compared gives a warning; INIX_ACTOOL_STRICT=1 refuses all three."""
     import unicar, icnsmac, icnscat
     plat, devices = unified_platform(o, platform, one); icon, launch, mdt, strict = one("--app-icon"), one("--launch-image"), one("--minimum-deployment-target"), os.environ.get("INIX_ACTOOL_STRICT") == "1"
@@ -527,7 +527,8 @@ def unified_car(o, docs, platform, one):
         car, partial, got = unicar.compile_catalogues(docs, mdt or {"watch": "10.0", "vision": "1.0"}.get(unicar.PLATFORM[plat], "15.0"), plat, devices, launch if platform in TV_PLATFORMS else None, icon, one("--complication"),
                                                       "--include-all-app-icons" in o or o.get("--alternate-app-icon", []), one("--standalone-icon-behavior") != "none")
         files = {**({"Assets.car": car} if car else {}), **got.loose}
-        if "CFBundleIconName" in partial and plat == "catalyst": files["AppIcon.icns"] = icnscat.compile_catalogues(docs, icon)
+        if "CFBundleIconName" in partial and plat == "catalyst":  # the file has the name of the icon (n4-cat-named: My Icon.icns); an Icon Composer bundle is no set and brought its own file (ic-cat)
+            if icns := icnscat.compile_catalogues(docs, icon): files[icon + ".icns"] = icns
         elif "CFBundleIconName" in partial: icns, said = mac_icon(docs, icon); files.update(icns)
     except (unicar.CarError, icnsmac.IcnsError, icnscat.IcnsError) as e: print(e, file=sys.stderr); return None
     doubts += [(p, "note", t) for p, t in got.doubts()]

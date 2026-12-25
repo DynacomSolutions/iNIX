@@ -253,15 +253,20 @@ def svg_picture(p, path):
         for i in range(0, 4 * w, 4): a = r[i + 3]; out += bytes((min(255, (r[i + 2] * 255 + a // 2) // a), min(255, (r[i + 1] * 255 + a // 2) // a), min(255, (r[i] * 255 + a // 2) // a), a)) if a else b"\0\0\0\0"
     return w, h, W.Rgba(bytes(out))
 
-def shrink(np, n, m):
-    """The m x n matrix that averages n samples to m."""
-    lo = np.arange(m)[:, None] * n / m; return np.clip(np.minimum(np.arange(n)[None] + 1, lo + n / m) - np.maximum(np.arange(n)[None], lo), 0, 1).astype(np.float32) * (m / n)
+def shrink(np, v, m):
+    """v with the n samples of its first axis averaged to m."""
+    n = len(v); lo = np.arange(m)[:, None] * n / m; at = np.arange(n)[None]; weights = np.clip(np.minimum(at + 1, lo + n / m) - np.maximum(at, lo), 0, 1).astype(np.float32) * (m / n)
+    first = (weights > 0).argmax(1); out = np.zeros((m, *v.shape[1:]), np.float32)
+    for k in range((weights > 0).sum(1).max()):  # only the samples that have a weight
+        i = first + k; w = np.where(i < n, weights[np.arange(m), np.minimum(i, n - 1)], 0).astype(np.float32); out += w.reshape(-1, *(1,) * (v.ndim - 1)) * v[np.minimum(i, n - 1)]
+    return out
 
 def mac_picture(j, folder, sizes):
     """{pixels: RGBA} of the picture that macOS and Mac Catalyst cars hold (mo-u65lcr): the light picture on a rounded square with a margin and a shadow; the pictures up to 256 px have their own whole-pixel margins.
     Measured from two live bundles: the shape and the shadow come within a level on average at 1024 px; what render() leaves out (glass, specular light) is missing here too."""
-    try: import numpy as np
-    except ImportError: raise CarError(folder, "numpy is missing: the pictures of an Icon Composer icon for macOS need it")
+    import icnscat
+    try: np = icnscat._np()
+    except icnscat.IcnsError: raise CarError(folder, "the pictures of an Icon Composer icon for macOS need numpy (INIX_PYDEPS, scripts/ci/numpy-requirements.txt)")
     full = np.frombuffer(render(j, folder, "light", inset=True), np.uint8).reshape(1024, 1024, 4)[..., :3].astype(np.float32); out = {}
     curve = (((1.52866483, 0), (1.08849296, 0), (.86840694, 0), (.63149379, .07491139)), ((.63149379, .07491139), (.37282383, .16905956), (.16905956, .37282383), (.07491139, .63149379)), ((.07491139, .63149379), (0, .86840694), (0, 1.08849296), (0, 1.52866483)))  # the public continuous corner, in radii
     k = np.linspace(0, 1, 200)[:, None]; pts = np.concatenate([(1 - k) ** 3 * a + 3 * k * (1 - k) ** 2 * b + 3 * k * k * (1 - k) * c + k ** 3 * d for a, b, c, d in (map(np.array, q) for q in curve)])
@@ -269,14 +274,14 @@ def mac_picture(j, folder, sizes):
         m, r, sigma, dy, o = MAC_SHAPE[px]; w = px - 2 * m; ys = (np.arange(8 * w) + .5) / 8; left = np.interp(np.minimum(ys, w - ys), pts[:, 1] * r * w, pts[:, 0] * r * w, right=0); x = np.arange(px)[None]; rows = np.clip(np.minimum(x + 1, px - m - left[:, None]) - np.maximum(x, m + left[:, None]), 0, 1)
         shape = np.zeros((px, px), np.float32); shape[m:px - m] = rows.reshape(w, 8, px).mean(1); n = int(4 * sigma) + 2; g = np.exp(-.5 * (np.arange(-n, n + 1) / sigma) ** 2); g /= g.sum()
         soft = lambda v: np.stack([np.convolve(q, g, "same") for q in v]); s = soft(soft(np.pad(shape, n)).T).T; at = np.arange(px) + n - dy; i = np.floor(at).astype(int); f = (at - i)[:, None]; s = (s[i] * (1 - f) + s[i + 1] * f)[:, n:-n] * o
-        A = shape + s * (1 - shape); M = shrink(np, 1024, w); pic = np.zeros((px, px, 3), np.float32); inner = np.einsum("yj,jxc->yxc", M, np.einsum("xi,jic->jxc", M, full)); pic[m:px - m, m:px - m] = inner
+        A = shape + s * (1 - shape); pic = np.zeros((px, px, 3), np.float32); pic[m:px - m, m:px - m] = shrink(np, shrink(np, full.swapaxes(0, 1), w).swapaxes(0, 1), w)
         c = np.where(A[..., None] > 0, pic * shape[..., None] / np.maximum(A[..., None], 1e-6), 0); out[px] = np.floor(np.concatenate([c, A[..., None] * 255], 2) + .5).clip(0, 255).astype(np.uint8).tobytes()
     return out
 
 def mac_icns(rgba):
     """The .icns file beside the car: the 1024 px picture at 256, 32, 16 and 128 px. shortcut: averaged; actool's scaler is another one."""
-    import numpy as np, icnscat
-    q = np.frombuffer(rgba, np.uint8).reshape(1024, 1024, 4).astype(np.float32); q = np.concatenate([q[..., :3] * q[..., 3:] / 255, q[..., 3:]], 2); out = []
+    import icnscat
+    np = icnscat._np(); q = np.frombuffer(rgba, np.uint8).reshape(1024, 1024, 4).astype(np.float32); q = np.concatenate([q[..., :3] * q[..., 3:] / 255, q[..., 3:]], 2); out = []
     for kind, _, _, px in icnscat.SLOTS:
         v = q.reshape(px, 1024 // px, px, 1024 // px, 4).mean((1, 3)); v = np.concatenate([np.where(v[..., 3:] > 0, v[..., :3] * 255 / np.maximum(v[..., 3:], 1e-6), 0), v[..., 3:]], 2); rows = [r.tobytes() for r in np.floor(v + .5).clip(0, 255).astype(np.uint8)]
         out.append(icnscat.entry(kind, icnscat.argb16(rows)[:4 + 1024] if kind == "ic04" else icnscat.png_libpng(px, px, rows)))
