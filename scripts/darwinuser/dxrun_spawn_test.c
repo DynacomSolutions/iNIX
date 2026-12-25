@@ -1,4 +1,5 @@
-/* mo-jd0wzg: host unit test for dxrun/spawn.c: a process that posix_spawn has returned can be looked up at once.
+/* mo-jd0wzg: host unit test for dxrun/spawn.c: a process that posix_spawn has returned can be looked up at once. And for that look-up in
+ * dxrun/bsd.c: threads that ask for different processes at the same time each get their own answer.
  *
  * The real dx_posix_spawn starts this program again as a stand-in dxrun, and the real cs_path_of of bsd.c then asks for it, as runningboardd
  * does for an app it has just started. The look-up reads /proc/PID/cmdline. In the middle of an execve Linux has already closed the
@@ -62,6 +63,8 @@ static u64 dx_strtoul(const char *s, int base) { return strtoull(s, NULL, base);
 static size_t dx_strlcpy(char *d, const char *s, size_t n) { size_t l = strlen(s), c = l < n ? l : n - 1; memcpy(d, s, c); d[c] = 0; return l; }
 static void dx_lock(dx_lock_t *l) { l->v++; }
 static void dx_unlock(dx_lock_t *l) { l->v--; }
+static void *dx_alloc(size_t n) { return malloc(n); }
+static void dx_free(void *p) { free(p); }
 static int dx_errno(long e) { return (int)-e; }
 static int dx_hostpath(const char *p, char *out, size_t n) { dx_strlcpy(out, p, n); return 0; }
 static int dx_hostpath_follow(const char *p, char *out, size_t n) { return dx_hostpath(p, out, n); }
@@ -99,6 +102,8 @@ static int interrupt;          /* so many reads of the exec pipe end with EINTR;
 static int go[2] = { -1, -1 }; /* the byte that child waits for: sent when posix_spawn reads the pipe again */
 static long close_delay;       /* the parent closes its end of the exec pipe so many microseconds late */
 static int exec_pipe[2] = { -1, -1 }, cmdline_fd = -1;
+static int meanwhile;          /* this process is looked up in the middle of the next look-up, as by another thread */
+static const char *cs_path_of(int pid);
 
 static double now_us(void)
 {
@@ -124,7 +129,10 @@ static long lsys(long n, long a, long b, long c, long d, long e)
     long r = syscall(n, a, b, c, d, e);
     if (r < 0) return -errno;
     if (in_parent && n == L_pipe2 && exec_pipe[0] < 0) memcpy(exec_pipe, (int *)a, sizeof exec_pipe);
-    if (in_parent && n == L_close && (int)a == cmdline_fd) cmdline_fd = -1;
+    if (in_parent && n == L_close && (int)a == cmdline_fd) {
+        cmdline_fd = -1;
+        if (meanwhile) { int other = meanwhile; meanwhile = 0; cs_path_of(other); }
+    }
     if (in_parent && n == L_openat) {
         const char *p = (const char *)b, *t = strrchr(p, '/');
         if (!strncmp(p, "/proc/", 6) && t && !strcmp(t, "/cmdline")) cmdline_fd = (int)r;
@@ -161,7 +169,7 @@ static int stand_in(const char *mode)
 }
 
 /* ---- the tests ---- */
-static char program[4096];
+static char programs[2][4096], *program = programs[0];
 static int failures;
 static const char *running = "";
 
@@ -266,6 +274,44 @@ static void test_kernel_window(void)
     check(lost == 0, what);
 }
 
+/* backboardd does this while SpringBoard and other clients connect: each of its threads asks for the entitlements of another client */
+struct asker { int pid; const char *path; long wrong; };
+static void *ask(void *arg)
+{
+    struct asker *k = arg;
+    for (int i = 0; i < 3000; i++) {
+        const char *p = cs_path_of(k->pid);
+        if (!p || strcmp(p, k->path)) k->wrong++;
+    }
+    return NULL;
+}
+static void test_two_processes(void)
+{
+    int pid[2];
+    for (int i = 1; i >= 0; i--) {
+        program = programs[i];
+        if (spawn("two processes", "stay", &pid[i])) pid[i] = 0;
+    }
+    pthread_t t[4];
+    struct asker k[4];
+    long wrong = 0;
+    for (int i = 0; i < 4; i++) {
+        k[i] = (struct asker){ pid[i & 1], programs[i & 1], 0 };
+        if (pthread_create(&t[i], NULL, ask, &k[i])) { perror("pthread_create"); exit(2); }
+    }
+    for (int i = 0; i < 4; i++) { pthread_join(t[i], NULL); wrong += k[i].wrong; }
+    char what[120];
+    snprintf(what, sizeof what, "four threads ask for two processes: %ld of 12000 answers wrong", wrong);
+    check(wrong == 0, what);
+    const char *first = cs_path_of(pid[0]), *second = cs_path_of(pid[1]);
+    check(first && second && !strcmp(first, programs[0]) && !strcmp(second, programs[1]), "a later look-up does not change an earlier answer");
+    meanwhile = pid[1];
+    first = cs_path_of(pid[0]);
+    check(!meanwhile && first && !strcmp(first, programs[0]), "a look-up in the middle of another one does not change its answer");
+    end(pid[0]);
+    end(pid[1]);
+}
+
 int main(int argc, char **argv)
 {
     if (argc == 6 && !strcmp(argv[1], "-r") && !strcmp(argv[3], "--")) return stand_in(argv[5]);
@@ -279,11 +325,13 @@ int main(int argc, char **argv)
     dx.rootlen = strlen(argv[1]);
     dx.host_pid = (u32)parent;
     signal(SIGALRM, too_long);
-    /* a file that spawn.c takes for a Darwin program */
-    snprintf(program, sizeof program, "%s/UIProbe", argv[1]);
-    u32 magic = 0xfeedfacf;
-    int fd = open(program, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0755);
-    if (fd < 0 || write(fd, &magic, 4) != 4 || close(fd)) { perror(program); return 2; }
+    /* two files that spawn.c takes for Darwin programs */
+    for (int i = 0; i < 2; i++) {
+        snprintf(programs[i], sizeof programs[i], "%s/%s", argv[1], i ? "SpringBoard" : "UIProbe");
+        u32 magic = 0xfeedfacf;
+        int fd = open(programs[i], O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0755);
+        if (fd < 0 || write(fd, &magic, 4) != 4 || close(fd)) { perror(programs[i]); return 2; }
+    }
 
     test_late_command_line();
     test_interrupted();
@@ -291,6 +339,7 @@ int main(int argc, char **argv)
     test_leader_left();
     test_exec_failure();
     test_kernel_window();
+    test_two_processes();
     check(dx_spawn_lock.v == 0, "the spawn lock is released");
     if (failures) { fprintf(stderr, "dxrun_spawn_test: %d check(s) FAILED\n", failures); return 1; }
     printf("dxrun_spawn_test: all checks passed\n");

@@ -1280,7 +1280,6 @@ static u32 be32(const u8 *p) { return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p
 
 /* 10.INIX-663: the blob of code-signature slot SLOT (magic MAGIC) of the main executable, read from its embedded signature
  * (LC_CODE_SIGNATURE, a CS_SuperBlob of big-endian CS_BlobIndex entries; cs_blobs.h). Returns its length and an allocated copy, 0 if none. */
-static char cs_peer[4096];
 /* 12.INIX-677: the Darwin program another dxrun process runs, from its Linux command line ([qemu-aarch64 -cpu C] DXRUN [-r ROOT]
  * [--] PROGRAM ...), so that csops_audittoken answers for the peer an XPC listener checks (trustdFileHelper checks trustd's
  * entitlements) instead of for itself. Returns 0 when PID is not a dxrun process. */
@@ -1336,16 +1335,31 @@ static int dx_cmdline_prog(int pid, const char **av, int ac, const char **argv0)
     return i < ac ? i : -1;
 }
 
+/* mo-jd0wzg: the threads of a daemon look up different peers at the same time, and they use the answer for a while. So each program's path is
+ * kept once and never changes. With one buffer for all of them, a thread could get the program, and the entitlements, of another peer. */
 static const char *cs_path_of(int pid)
 {
-    static char cl[8192]; long n = proc_cmdline(pid, cl, sizeof cl);
-    if (n <= 0) return 0;
-    const char *av[64]; int ac = 0;
-    for (long i = 0; i < n && ac < 64; ) { av[ac++] = cl + i; i += strlen(cl + i) + 1; }
-    const char *a0; int i = dx_cmdline_prog(pid, av, ac, &a0);
-    if (i < 0) return 0;
-    dx_strlcpy(cs_peer, av[i], sizeof cs_peer);
-    return cs_peer;
+    static struct prog { struct prog *next; size_t size; char path[]; } *progs;
+    const long cap = 8192;
+    char *cl = dx_alloc((size_t)cap); /* not on the stack: a Darwin thread's stack may be small */
+    const char *av[64], *a0, *path = 0; int ac = 0;
+    long n = proc_cmdline(pid, cl, cap);
+    for (long i = 0; i < n && ac < 64; ) { av[ac++] = cl + i; i += (long)strlen(cl + i) + 1; }
+    int i = ac ? dx_cmdline_prog(pid, av, ac, &a0) : -1;
+    if (i >= 0) {
+        size_t size = strlen(av[i]) + 1;
+        struct prog *first = __atomic_load_n(&progs, __ATOMIC_ACQUIRE), *p = first;
+        while (p && (p->size != size || memcmp(p->path, av[i], size))) p = p->next;
+        if (!p) {
+            p = dx_alloc(sizeof *p + size);
+            p->size = size;
+            memcpy(p->path, av[i], size);
+            do p->next = first; while (!__atomic_compare_exchange_n(&progs, &first, p, 0, __ATOMIC_RELEASE, __ATOMIC_ACQUIRE));
+        }
+        path = p->path;
+    }
+    dx_free(cl);
+    return path;
 }
 
 /* 10.INIX-730: the same for mach.c (a name port's audit token, root or not) */
