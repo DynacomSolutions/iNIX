@@ -33,9 +33,14 @@ static void va_free_retract_cursor(void)
     }
 }
 
+/* mo-jd0wzg: only a range below the cursor is a gap: dxrun handed it out. Linux places other memory itself (out-of-line data of a Mach
+ * message, a thread's stack), top-down near 128 TiB, which is below VA_HIGH in about 3 of 4 processes. When the program freed such a range,
+ * the cache kept it and later allocations went there, between qemu's own mappings. qemu hides those from /proc/self/maps, so first_gap
+ * offered occupied addresses until dx_va_map gave up: vm_allocate failed, and dyld aborted backboardd ("(kr == KERN_SUCCESS)",
+ * Diagnostics.cpp:147) in the vo789 and xcuitest787-tvos lanes */
 static void va_free_add(u64 a, u64 size)
 {
-    if (!size || a < VA_LOW || a + size < a || a + size > VA_HIGH) return;
+    if (!size || a < VA_LOW || a + size < a || a + size > cursor) return;
     u64 end = a + size;
     if (end == cursor) {
         cursor = a;
