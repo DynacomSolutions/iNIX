@@ -620,6 +620,15 @@ def module(name):
     import jpegfile, pdfdraw, svgdraw, symbolcar, syscolours, vectorcar, vraster, vstroke  # by name: scripts/runner/run.py reads the imports to find the files that this cell needs
     locals()[name].self_test(); return "ok"
 
+def namesakes():
+    """What is wrong with the symbol files for an image set and a symbol set of one name: actool writes one member into the Swift file and does not warn there, but the header has both and a warning (dm-every-s)."""
+    import actool
+    with tempfile.TemporaryDirectory(prefix="unified-") as tmp:
+        cat = write(os.path.join(tmp, "in.xcassets"), {**one("a.png", flat(4, 4, (1, 2, 3)))(), **symbolset("One", template({"Regular-M": slab()}))}); err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err): code = actool.main([cat, "--compile", tmp, *arguments("assetnames", "ios"), *symbolfiles("assetnames", tmp)])
+        got = [open(os.path.join(tmp, f)).read().count(s) if os.path.exists(os.path.join(tmp, f)) else None for f, s in (("a.swift", '(name: "One"'), ("a.swift", "#warning"), ("a.h", "#warning"))]
+    return "" if (code, got) == (0, [1, 0, 1]) else f"exit {code}, members and warnings {got}: {err.getvalue()[-300:]}"
+
 def installed():
     """The files that the installed stand-in needs and that STANDIN_FILES of make_developer_dir.py leaves out (selftest_vendor_action.py keeps the list for consumers equal to it). A needed file is a module that a needed file
     imports outside its self-tests, or a data file whose name stands in it."""
@@ -657,6 +666,7 @@ def main(argv):
             except Exception as e: car, other, err = None, None, repr(e)
             bad = ["no digest of Apple's car"] if want is None else [t for t, a, b in (("Assets.car", car, want[0]), ("exit code, Info.plist or stdout", other, want[1])) if a != b]; fails += bool(bad); print(f"{name}: " + ("equal to actool" if not bad else f"FAIL {', '.join(bad)} differs from actool: {car} {other} {err}"))
         lacks = installed() if not argv else []; fails += len(lacks); print("\n".join("installed stand-in: FAIL STANDIN_FILES lacks " + l for l in lacks) or "installed stand-in: every file is on the list")
+        if not argv: bad = ex.submit(namesakes).result(); fails += bool(bad); print("one name for an image set and a symbol set: " + (f"FAIL {bad}" if bad else "ok"))
         for (k, strict), f in no.items():
             code, none, err = f.result(); must = k in REFUSED or strict; ok = bool(code) == none == must and (REFUSED.get(k) or NOTED[k])[2] in err; fails += not ok
             print(f"{'refused' if must else 'noted'} {k}{' (strict)' if strict else ''}: " + ("ok" if ok else f"FAIL exit {code}, no car {none}: {err[-300:]}"))
