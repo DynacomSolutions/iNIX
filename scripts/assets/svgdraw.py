@@ -25,7 +25,11 @@ snow:fffafa springgreen:00ff7f steelblue:4682b4 tan:d2b48c teal:008080 thistle:d
 PROPS = ("fill", "fill-rule", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "display", "visibility", "opacity", "clip-path", "clip-rule")
 INHERIT = tuple(p for p in PROPS if p not in ("display", "opacity", "clip-path"))
 UNDRAWN = ("mask", "filter", "mix-blend-mode", "marker", "marker-start", "marker-mid", "marker-end")
-DEFAULT = {"fill": "black", "fill-rule": "nonzero", "fill-opacity": "1", "stroke": "none", "stroke-width": "1", "stroke-opacity": "1", "stroke-linecap": "butt", "stroke-linejoin": "miter", "stroke-miterlimit": "4", "stroke-dasharray": "none", "stroke-dashoffset": "0", "color": "black", "clip-rule": "nonzero", "visibility": "visible"}
+PAINTS = ("fill", "stroke")
+OPACITIES = ("fill-opacity", "stroke-opacity")
+SHAPES = ("path", "rect", "circle", "ellipse", "line", "polygon", "polyline")
+DRAWN = ("image", "text")  # what actool draws and this module does not; it passes over every element that is not named here, with all that is in it: a, switch, foreignObject, mask, marker, tspan, ... (fo8-ios, fo10-ios)
+DEFAULT = {"@fill": (0, 0, 0, 1.0), "@stroke": None, "%fill": 1.0, "%stroke": 1.0, "%opacity": 1.0, "fill": "black", "fill-rule": "nonzero", "fill-opacity": "1", "stroke": "none", "stroke-width": "1", "stroke-opacity": "1", "stroke-linecap": "butt", "stroke-linejoin": "miter", "stroke-miterlimit": "4", "stroke-dasharray": "none", "stroke-dashoffset": "0", "color": "black", "clip-rule": "nonzero", "visibility": "visible"}
 
 def bad(where, msg): raise CarError(where, f"unsupported SVG: {msg} (mo-u65lcr)")
 
@@ -56,15 +60,16 @@ def matrix(where, text):
     if (text or "")[at:].strip(): bad(where, f"transform '{text}'")
     return m
 
+UNKNOWN = "unknown"
 def colour(where, v, current):
-    """(r, g, b, alpha) or None for no paint."""
+    """(r, g, b, alpha), None for no paint, UNKNOWN for a paint that CoreSVG does not know."""
     t = v.strip(); l = t.lower()
     if l == "none": return None
     if l == "currentcolor": return colour(where, current, "black")
-    if l == "transparent": return 0, 0, 0, 0.0
+    if re.fullmatch(r"[\w-]*|#.*", l) and l not in NAMES and not re.fullmatch(r"#([0-9a-f]{3}){1,2}", l): return UNKNOWN  # words and hexadecimal numbers that CoreSVG does not know, such as transparent, inherit, #rgba and #rrggbbaa (fo1-ios, fo2-ios)
     if l in NAMES: return (*NAMES[l], 1.0)
-    if re.fullmatch(r"#[0-9a-f]{3,4}", l): l = "#" + "".join(c * 2 for c in l[1:])
-    if re.fullmatch(r"#[0-9a-f]{6}([0-9a-f]{2})?", l): return (*(int(l[i:i + 2], 16) for i in (1, 3, 5)), int(l[7:9], 16) / 255 if len(l) == 9 else 1.0)
+    if len(l) == 4 and l[0] == "#": l = "#" + "".join(c * 2 for c in l[1:])
+    if l[0] == "#": return (*(int(l[i:i + 2], 16) for i in (1, 3, 5)), 1.0)
     m = re.fullmatch(r"rgba?\(([^)]*)\)", l)
     if m:
         p = [x for x in re.split(r"[\s,/]+", m[1].strip()) if x]
@@ -154,8 +159,13 @@ class Shape:
         width, cap, join, limit, dashes, offset = s.stroke; path = s.path; a, b, c, d = s.m[:4]; even = abs(a * a + b * b - c * c - d * d) < 1e-9 and abs(a * c + b * d) < 1e-9
         if dashes: path = vstroke.dashed(path, dashes, offset)
         size = scale * math.hypot(a, b) if even else 0; part = min(1, width * size) if size else 1; width = max(width, 1 / size) if size and part else width
-        thin = vstroke.thin(path, width, size) if even else None
-        return V.transform(thin if thin is not None else vstroke.outline(path, width, cap, join, limit), s.m), False, part
+        return V.transform(vstroke.bar(path, width, cap) or vstroke.outline(path, width, cap, join, limit), s.m), False, part
+    def hairs(s, scale):
+        """([(start, end, (is the start an end of the path?, is the end?))] in points, width, what a cap adds to an end, both in pixels) for a stroke of straight lines that is at most one pixel wide, else None."""
+        if not s.stroke: return None
+        width, cap, _, _, dashes, offset = s.stroke; a, b, c, d = s.m[:4]; size = scale * math.hypot(a, b) * width
+        if not 0 < size <= 1 + 1e-9 or abs(a * a + b * b - c * c - d * d) > 1e-9 or abs(a * c + b * d) > 1e-9: return None
+        found = vstroke.lines(vstroke.dashed(s.path, dashes, offset) if dashes else s.path); return found and ([(V.point(p, s.m), V.point(q, s.m), ends) for p, q, ends in found], min(1, size), 0 if cap == "butt" else size / 2)
 
 class Document:
     """width, height in points; items: Group of Shape and Group; pdf: a page, whose size is rounded and not raised to whole pixels."""
@@ -197,16 +207,16 @@ def fit(where, vb, w, h, par):
     s = min(sx, sy); k = {"Min": 0, "Mid": .5, "Max": 1}; return s, 0, 0, s, (w - vb[2] * s) * k[a[1]] - vb[0] * s, (h - vb[3] * s) * k[a[2]] - vb[1] * s
 
 def clipped(where, value, m, out, start, ids, rules):
-    """Cuts what was added to `out` since `start` with the shapes of a clipPath element. One path is exact; the union of several is drawn as one path, which is right when they do not overlap."""
+    """Cuts what was added to `out` since `start` with the shapes of a clipPath element. One path is exact; the union of several is drawn as one path, which is right when they do not overlap. m: the space around the clipped element,
+    whose own transform does not move the clip path (fo9-ios). actool passes over a transform of the clipPath, over clip paths on it and on its shapes, and over groups in it; without a shape it cuts nothing (fo9-ios, fo10-ios)."""
     ref = re.fullmatch(r"url\(\s*['\"]?#([^'\")]+)['\"]?\s*\)", value); ref = ids.get(ref[1]) if ref else None
     if ref is None or name(ref) != "clipPath": bad(where, f"clip-path '{value}'")
-    if ref.get("clipPathUnits", "userSpaceOnUse") != "userSpaceOnUse" or ref.get("clip-path") or ref.get("style") or ref.get("class"): bad(where, "clipPath with other units, a style or a clip path of its own")
-    if ref.get("transform"): m = mul(m, matrix(where, ref.get("transform")))
-    got = Group()
-    for c in ref:
-        if name(c) not in ("#", "title", "desc", "path", "rect", "circle", "ellipse", "polygon", "polyline", "use"): bad(where, f"element '{name(c)}' in a clipPath")
-        walk(where, c, m, {**DEFAULT, "fill-rule": "clip"}, got, ids, rules, 1)
-    if not got: del out[start:]; return  # an empty clip path leaves nothing
+    if ref.get("clipPathUnits", "userSpaceOnUse") != "userSpaceOnUse" or ref.get("style") or ref.get("class"): bad(where, "clipPath with other units or a style")
+    def target(c): return target(ids.get((c.get("href") or c.get(XLINK + "href") or "").lstrip("#"), c)) if name(c) == "use" and ids.get((c.get("href") or c.get(XLINK + "href") or "").lstrip("#")) not in (None, c) else c
+    got = Group(); shapes = [c for c in ref if name(target(c)) in SHAPES + DRAWN + ("svg",)]
+    for c in shapes: walk(where, c, m, {**DEFAULT, "fill-rule": "clip"}, got, ids, [(k, n, {p: v for p, v in d.items() if p != "clip-path"}) for k, n, d in rules], 1, False, {"clip-path": "none"})
+    if not shapes: return
+    if not got: bad(where, "clipPath whose shapes are empty")
     if any(isinstance(s, Group) or s.stroke or s.clip for s in got) or len({s.evenodd for s in got}) > 1 or len(got) > 1 and got[0].evenodd or len({s.m for s in got}) > 1: bad(where, "clipPath with several kinds of shapes")
     cut = ([q for s in got for q in s.path], got[0].m, got[0].evenodd)
     def go(items):
@@ -215,40 +225,53 @@ def clipped(where, value, m, out, start, ids, rules):
             else: it.clip = (*it.clip, cut)
     go(out[start:])
 
-def walk(where, e, m, style, out, ids, rules, depth, root=False):
+def paint(where, name_, own, st, ids):
+    """The paint of an element: actool takes the opacity into a paint where the paint is stated. An element that states only the opacity keeps the paint of its parent as it is, and so does one whose paint is unknown (fo1-ios, fo2-ios).
+    The opacity is the product of the element's own and those of the elements around it (fo3-ios)."""
+    if name_ not in own: return st["@" + name_]
+    ref = re.match(r"\s*url\(\s*['\"]?#([^'\")]+)['\"]?\s*\)", own[name_]); got = UNKNOWN if ref and ref[1] not in ids else colour(where, own[name_], st["color"])
+    return st["@" + name_] if got == UNKNOWN else got and (*got[:3], got[3] * st["%" + name_])
+
+def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}):
+    """Adds what an element draws to out. actool draws hidden elements too (display, visibility), and a symbol outside defs like a group (fo7-ios).
+    stated: what the use element of this target states: every property and the transform take the place of what the target states, and the clip path lies in the space around it (fo4-ios to fo6-ios)."""
     tag = name(e)
-    if tag in ("#", "defs", "clipPath", "title", "desc", "metadata", "style") or not tag or isinstance(e.tag, str) and e.tag.startswith("{") and not e.tag.startswith(SVG): return
-    if tag == "symbol" and not depth: return
+    if tag in DRAWN: bad(where, f"element '{tag}'")
+    if tag not in SHAPES + ("svg", "g", "symbol", "use"): return
     if depth > 40: bad(where, "use elements that refer to each other")
     own = {p: e.get(p) for p in PROPS + UNDRAWN if e.get(p) is not None}; cls = (e.get("class") or "").split()
     for k, n, d in rules:
         if k == "" and n == tag or k == "." and n in cls or k == "#" and n == e.get("id"): own.update(d)
-    own.update(declarations(e.get("style")))
+    own.update(declarations(e.get("style"))); own = {**{p: v for p, v in own.items() if not (p in OPACITIES and v.strip().endswith("%"))}, **stated}  # a percentage says nothing (fpv of fo2-ios)
     for p in UNDRAWN:
         if own.get(p) not in (None, "none", "normal"): bad(where, f"{p} '{own[p]}'")
-    st = dict(style); st.update({p: v for p, v in own.items() if p in INHERIT and v != "inherit"})
-    if own.get("display") == "none": return
-    if e.get("transform") and not root: m = mul(m, matrix(where, e.get("transform")))
-    if own.get("clip-path") not in (None, "none"):
-        start = len(out); plain = [d if "clip-path" not in d else {k: v for k, v in d.items() if k != "clip-path"} for _, _, d in rules]; f = ET.Element(e.tag, {k: v for k, v in e.attrib.items() if k not in ("transform", "clip-path")}); f[:] = list(e); f.text = e.text
-        if "style" in f.attrib: f.set("style", ";".join(f"{k}:{v}" for k, v in declarations(f.get("style")).items() if k != "clip-path"))
-        walk(where, f, m, style, out, ids, [(k, n, d) for (k, n, _), d in zip(rules, plain)], depth, root); return clipped(where, own["clip-path"], m, out, start, ids, rules)
-    op = max(0.0, min(1.0, number(where, own.get("opacity", "1"), "opacity", 1.0)))
-    if op == 0: return
-    if op < 1: g = Group(); g.opacity = op; out.append(g); out = g
-    if tag in ("svg", "g", "a", "switch", "symbol"):
-        if tag == "svg" and not root: bad(where, "nested svg element")
-        for c in e: walk(where, c, m, st, out, ids, rules, depth, False)
-        return
+    turn = stated["transform"] if "transform" in stated else matrix(where, e.get("transform")) if e.get("transform") and not root else None
     if tag == "use":
         ref = ids.get((e.get("href") or e.get(XLINK + "href") or "").lstrip("#"))
         if ref is None: bad(where, "use element without a target in the document")
-        m = mul(m, (1, 0, 0, 1, number(where, e.get("x", "0"), "x"), number(where, e.get("y", "0"), "y")))
-        if name(ref) == "symbol" and ref.get("viewBox"):
-            vb = [float(v) for v in re.findall(NUM, ref.get("viewBox"))]
-            if len(vb) != 4 or not e.get("width") or not e.get("height"): bad(where, "symbol element whose size is not given by its use element")
-            m = mul(m, fit(where, vb, number(where, e.get("width"), "width"), number(where, e.get("height"), "height"), ref.get("preserveAspectRatio")))
-        return walk(where, ref, m, st, out, ids, rules, depth + 1)
+        size = [number(where, e.get(k) or "0", k) for k in ("width", "height")]; box = name(ref) == "symbol" and ref.get("viewBox")
+        if e.get("x") is not None or e.get("y") is not None: turn = (1, 0, 0, 1, number(where, e.get("x") or "0", "x"), number(where, e.get("y") or "0", "y"))  # a place takes the place of every transform, also "0"
+        if name(ref) != "symbol" and any(size): bad(where, "use element with a size whose target is no symbol")  # actool scales the target (rect of fo5-ios)
+        if box:
+            vb = [float(v) for v in re.findall(NUM, box)]
+            if len(vb) != 4 or not all(size): bad(where, "symbol element whose size is not given by its use element")
+            if turn is None and ref.get("transform"): bad(where, "symbol element with a viewBox and a transform")
+            turn = mul(turn or (1, 0, 0, 1, 0, 0), fit(where, vb, *size, ref.get("preserveAspectRatio")))
+        return walk(where, ref, m, style, out, ids, rules, depth + 1, False, {**{k: v for k, v in own.items() if k != "transform"}, **({"transform": turn} if turn else {})})
+    around, m = m, mul(m, turn) if turn else m
+    st = dict(style); st.update({p: v for p, v in own.items() if p in INHERIT and v != "inherit"}); st.update({"%" + p: st["%" + p] * max(0.0, min(1.0, number(where, own[p + "-opacity"], p + "-opacity"))) for p in PAINTS if own.get(p + "-opacity", "inherit") != "inherit"}); st.update({"@" + p: paint(where, p, own, st, ids) for p in PAINTS})
+    if own.get("clip-path") not in (None, "none"):
+        start = len(out); plain = [d if "clip-path" not in d else {k: v for k, v in d.items() if k != "clip-path"} for _, _, d in rules]; f = ET.Element(e.tag, {k: v for k, v in e.attrib.items() if k not in ("transform", "clip-path")}); f[:] = list(e); f.text = e.text
+        if "style" in f.attrib: f.set("style", ";".join(f"{k}:{v}" for k, v in declarations(f.get("style")).items() if k != "clip-path"))
+        walk(where, f, m, style, out, ids, [(k, n, d) for (k, n, _), d in zip(rules, plain)], depth, root, {k: v for k, v in stated.items() if k not in ("clip-path", "transform")}); return clipped(where, own["clip-path"], around, out, start, ids, rules)
+    op = max(0.0, min(1.0, number(where, own.get("opacity", "1"), "opacity", 1.0))); st["%opacity"] *= op
+    if op < 1: op = st["%opacity"]  # an element that states an opacity is drawn with those of the elements around it once more, besides their own effect (fo8-ios, fo10-ios)
+    if op == 0: return
+    if op < 1: g = Group(); g.opacity = op; out.append(g); out = g
+    if tag in ("svg", "g", "symbol"):
+        if tag == "svg" and not root: bad(where, "nested svg element")
+        for c in e: walk(where, c, m, st, out, ids, rules, depth, False)
+        return
     num = lambda k, d="0": number(where, e.get(k, d), k); path = None
     if tag == "path": path = path_data(where, e.get("d") or "")
     elif tag == "rect":
@@ -268,30 +291,31 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False):
         v = [float(x) for x in re.findall(NUM, e.get("points") or "")]; p = list(zip(v[::2], v[1::2]))
         if len(p) < 2: return
         path = [[[p[0]] + [(q,) for q in p[1:]], tag == "polygon"]]
-    else: bad(where, f"element '{tag}'")
-    if not path or st["visibility"] != "visible": return
-    alpha = lambda p: max(0.0, min(1.0, number(where, st[p], p, 1.0)))
-    f = colour(where, st["fill"], st["color"])
-    if f and tag != "line": out.append(Shape(path, m, (st["clip-rule"] if st["fill-rule"] == "clip" else st["fill-rule"]) == "evenodd", (*f[:3], f[3] * alpha("fill-opacity"))))
-    k = colour(where, st["stroke"], st["color"]); width = number(where, st["stroke-width"], "stroke-width")
+    if not path: return
+    f, k = st["@fill"], st["@stroke"]
+    if f and tag != "line": out.append(Shape(path, m, (st["clip-rule"] if st["fill-rule"] == "clip" else st["fill-rule"]) == "evenodd", f))
+    width = number(where, st["stroke-width"], "stroke-width")
     if k and width > 0:
         dashes = [] if st["stroke-dasharray"] == "none" else [number(where, v, "stroke-dasharray") for v in re.split(r"[\s,]+", st["stroke-dasharray"].strip())]
         if dashes and (min(dashes) < 0 or not sum(dashes)): dashes = []
         if dashes and any(len(s) != 1 for p, _ in path for s in p[1:]): bad(where, "dashes along a curve")
         if st["stroke-linecap"] not in ("butt", "round", "square") or st["stroke-linejoin"] not in ("miter", "round", "bevel"): bad(where, f"stroke-linecap '{st['stroke-linecap']}' or stroke-linejoin '{st['stroke-linejoin']}'")
-        out.append(Shape(path, m, False, (*k[:3], k[3] * alpha("stroke-opacity")), (width, st["stroke-linecap"], st["stroke-linejoin"], number(where, st["stroke-miterlimit"], "stroke-miterlimit"), dashes, number(where, st["stroke-dashoffset"], "stroke-dashoffset"))))
+        out.append(Shape(path, m, False, k, (width, st["stroke-linecap"], st["stroke-linejoin"], number(where, st["stroke-miterlimit"], "stroke-miterlimit"), dashes, number(where, st["stroke-dashoffset"], "stroke-dashoffset"))))
 
 def self_test():
     svg = lambda body, attrs='width="8" height="8"': document(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" {attrs}>{body}</svg>'.encode(), "t")
     one = lambda body, **k: svg(body, **k).items[0]
-    d = svg('<style>.a{fill:#f00}#b{fill:blue}</style><rect class="a" width="2" height="3"/><rect id="b" x="1" y="1" width="2" height="2" fill-opacity="50%"/><g opacity=".5"><path d="M0 0h4v4z"/></g>'); assert (d.width, d.height) == (8, 8)
+    d = svg('<style>.a{fill:#f00}#b{fill:blue}</style><rect class="a" width="2" height="3"/><rect id="b" x="1" y="1" width="2" height="2" fill-opacity=".5"/><g opacity=".5"><path d="M0 0h4v4z"/></g>'); assert (d.width, d.height) == (8, 8)
     assert d.items[0].colour == (255, 0, 0, 1) and d.items[1].colour == (0, 0, 255, .5) and isinstance(d.items[2], Group) and d.items[2].opacity == .5 and d.items[2][0].path == [[[(0, 0), ((4, 0),), ((4, 4),)], True]], d.items[2][0].path
     assert [p for p, _ in path_data("t", "M1 1 2 2l1-1.5.5")] == [[(1, 1), ((2, 2),), ((3, .5),), ((3.5, .5),)]] if False else path_data("t", "M1 1 2 2l1-1")[0][0] == [(1, 1), ((2, 2),), ((3, 1),)]
     q = path_data("t", "M0 0Q3 3 6 0")[0][0][1]; assert [tuple(round(v, 9) for v in p) for p in q] == [(2, 2), (4, 2), (6, 0)], q
     assert one('<use href="#r" x="2" y="1"/><defs><rect id="r" width="1" height="1"/></defs>').m == (1, 0, 0, 1, 2, 1) and matrix("t", "translate(1 2) scale(2)") == (2, 0, 0, 2, 1, 2)
     m = one('<rect width="5" height="5"/>', attrs='width="20" height="10" viewBox="0 0 10 10"').m; assert m[0] == m[3] == 1 and m[4] == 5, m  # xMidYMid meet
-    assert not svg('<rect width="0" height="4"/><path d="" /><g display="none"><rect width="1" height="1"/></g>').items
-    for body in ('<text>a</text>', '<rect width="1" height="1" filter="url(#f)"/>', '<path d="M0 0 k"/>', '<rect width="1" height="1" fill="url(#g)"/>', '<use href="#none"/>'):
+    rect = '<rect width="1" height="1" %s/>'; paint_ = lambda a, around="%s": one(around % (rect % a)).colour; assert paint_('fill-opacity=".5"') == paint_('fill="transparent"') == paint_('fill="#00f8"') == (0, 0, 0, 1) and paint_('fill="blue" fill-opacity=".5"') == (0, 0, 255, .5)
+    group = lambda a, inner: svg(f'<g {a}>{rect % inner}</g>').items[0].colour; assert group('fill="red"', 'fill-opacity=".5"') == group('fill="red" color="red"', 'fill="inherit"') == (255, 0, 0, 1) and group('fill-opacity=".5"', 'fill="red"') == group('fill="red" fill-opacity=".5"', 'fill-opacity="1"') == (255, 0, 0, .5)
+    assert group('color="red" fill="currentColor"', 'color="blue"') == (255, 0, 0, 1) and one('<defs><path id="u" d="M0 0h1v1z" fill-opacity=".5"/></defs><use href="#u" fill="red"/>').colour == (255, 0, 0, .5)
+    assert not svg('<rect width="0" height="4"/><path d="" /><a><rect width="1" height="1"/></a><foreignObject><rect width="1" height="1"/></foreignObject>').items and len(svg('<g display="none"><rect width="1" height="1"/></g><symbol id="s"><rect width="1" height="1"/></symbol>').items) == 2
+    for body in ('<text>a</text>', '<rect width="1" height="1" filter="url(#f)"/>', '<path d="M0 0 k"/>', '<defs><linearGradient id="g"/></defs><rect width="1" height="1" fill="url(#g)"/>', '<use href="#none"/>'):
         try: svg(body); raise AssertionError(body)
         except CarError: pass
     print("svgdraw ok")

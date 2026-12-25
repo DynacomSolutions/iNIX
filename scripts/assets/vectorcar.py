@@ -33,8 +33,12 @@ class Page:
         return s.masks[clip]
     def fill(s, subs, evenodd, colour, clip=(), part=1):
         """Source over of a colour (r, g, b, alpha) through the coverage of an outline in pixels, y up."""
-        cov, exact = V.coverage(subs, s.w, s.h, evenodd, frame=s.frame); s.exact &= exact; r, g, b, a = colour; src = (up(b * a), up(g * a), up(r * a), up(255 * a)); sol = {}
+        cov, exact = V.coverage(subs, s.w, s.h, evenodd, frame=s.frame); s.exact &= exact
         if part < 1: thin = bytes(v * math.floor(256 * part) >> 8 for v in range(256)); cov = {y: line.translate(thin) for y, line in cov.items()}
+        s.paint(cov, colour, clip)
+    def paint(s, cov, colour, clip):
+        """Source over of a colour through {row: coverages}."""
+        r, g, b, a = colour; src = (up(b * a), up(g * a), up(r * a), up(255 * a)); sol = {}
         if clip: m = s.mask(clip); cov = {y: product(cov[y], m[y]) for y in cov.keys() & m.keys()}
         for y, line in cov.items():
             row = s.rows[y]
@@ -66,8 +70,11 @@ def draw(items, page, m, scale):
             if len(it) == 1 and not isinstance(it[0], svgdraw.Group) and not it.layer: draw([it[0].faded(it.opacity)], page, m, scale)
             else: p = Page(page.w, page.h, page.frame); draw(it, p, m, scale); page.lay(p, it.opacity)
         else:
-            subs, evenodd, part = it.outline(scale)
-            if subs: page.fill(V.transform(subs, m), evenodd, it.colour, tuple((tuple(map(tuple, V.transform([s for s, _ in path], S.mul(m, n)))), eo) for path, n, eo in it.clip), part)
+            clip = tuple((tuple(map(tuple, V.transform([s for s, _ in path], S.mul(m, n)))), eo) for path, n, eo in it.clip); hairs = it.hairs(scale)
+            if hairs: cov, exact = vstroke.hairs([(V.point(p, m), V.point(q, m), ends) for p, q, ends in hairs[0]], *hairs[1:], page.w, page.h, page.frame); page.exact &= exact; page.paint(cov, it.colour, clip)
+            else:
+                subs, evenodd, part = it.outline(scale)
+                if subs: page.fill(V.transform(subs, m), evenodd, it.colour, clip, part)
             if it.inexact: page.exact = False
 
 def render(doc, scale, w, h):

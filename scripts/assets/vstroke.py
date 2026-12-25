@@ -80,21 +80,55 @@ def outline(path, width, cap_kind="butt", join_kind="miter", limit=4.0):
         else: g, b = run(back, False); cap(a, segs[-1][0][3], segs[-1][3], r, cap_kind); cap(b, back[-1][0][3], back[-1][3], r, cap_kind); res.append([f] + a + b)
     return res
 
-def thin(path, width, scale):
-    """The outline of a path of straight lines that is at most one pixel wide on the bitmap (`scale` pixels to the unit): each line is a parallelogram whose ends are cut along its minor axis, without joins or caps.
-    None when the path has curves or is wider. Horizontal and vertical lines are exact, slanted ones are within two levels."""
-    if width * scale > 1 + 1e-9 or any(len(s) != 1 for sub, _ in path for s in sub[1:]): return None
+def lines(path):
+    """[(start, end, (is the start an end of the path?, is the end?))] of a path of straight lines, without those that have no length; None when it has curves, or a part that is one point."""
+    if any(len(s) != 1 for sub, _ in path for s in sub[1:]): return None
     out = []
     for sub, closed in path:
-        p = [sub[0]] + [s[0] for s in sub[1:]] + ([sub[0]] if closed else [])
-        for a, b in zip(p, p[1:]):
-            dx, dy = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dy)
-            if not l: continue
-            if abs(dx) >= abs(dy): t = width / 2 * l / abs(dx); u, v = (0, t * THIN[0]), (0, -t * THIN[1])
-            else: t = width / 2 * l / abs(dy); u, v = (-t * THIN[0], 0), (t * THIN[1], 0)
-            q = [(a[0] + u[0], a[1] + u[1]), ((b[0] + u[0], b[1] + u[1]),), ((b[0] + v[0], b[1] + v[1]),), ((a[0] + v[0], a[1] + v[1]),)]
-            out.append(q if (dx * (v[1] - u[1]) - dy * (v[0] - u[0])) > 0 else [q[0], q[3], q[2], q[1]])
+        p = [sub[0]] + [s[0] for s in sub[1:]] + [sub[0]] * closed; q = [(a, b) for a, b in zip(p, p[1:]) if a != b]
+        if not q: return None
+        out += [(a, b, (not closed and i == 0, not closed and i == len(q) - 1)) for i, (a, b) in enumerate(q)]
     return out
+
+def bar(path, width, cap):
+    """The outline of an open path that runs along one line parallel to an axis in one direction: a rectangle, also with square caps or with points on its way (square and fwd2 of th1-ios). None for any other path."""
+    found = lines(path); r = width / 2
+    if not found or len(path) > 1 or cap == "round" or path[0][1]: return None
+    i = int(found[0][0][0] == found[0][1][0]); at = found[0][0][1 - i]; way = [b[i] > a[i] for a, b, _ in found]  # i: 0 for a line along x, 1 for one along y
+    if any(p[1 - i] != at for a, b, _ in found for p in (a, b)) or len(set(way)) > 1: return None
+    lo, hi = sorted((found[0][0][i], found[-1][1][i])); k = r if cap == "square" else 0; p = [(lo - k, at - r), (hi + k, at - r), (hi + k, at + r), (lo - k, at + r)]; p = [q[::-1] for q in p] if i else p; return [[p[0], *((q,) for q in p[1:])]]
+
+def hairs(found, width, longer, w, h, frame=None):
+    """({row: coverages}, is it exact?), as from vraster.coverage(), for a path of straight lines that is at most one pixel wide. found: lines() in pixels, y up; longer: what a cap adds to an end of the path; frame: the clip box.
+    One line parallel to an axis is a rectangle (th0-ios). In a longer path each line is one pixel wide about its place and counts for its width; the lines add up, and nothing lies outside the whole pixels of the true stroke
+    (th1-ios, th2-ios). Slanted lines are within two levels, and the pixels at the inner side of a corner can differ by more."""
+    import vraster as V
+    flat = [abs(a[1] - b[1]) < 1e-6 for a, b, _ in found]; upright = [abs(a[0] - b[0]) < 1e-6 for a, b, _ in found]; r = width / 2; rows, box = {}, [w, h, 0, 0]
+    ends = [[(c[0] + k * e * longer * (b[0] - a[0]) / l, c[1] + k * e * longer * (b[1] - a[1]) / l) for c, k, e in ((a, -1, ea and s), (b, 1, eb and s))] for (a, b, (ea, eb)), s in zip(found, map(max, flat, upright)) for l in [math.dist(a, b)]]  # a slanted line gets no caps
+    if len(found) == 1 and (flat[0] or upright[0]):
+        (x0, x1), (y0, y1) = (sorted(v) for v in zip(*ends[0])); u, v = (0, r) if flat[0] else (r, 0)
+        return V.coverage([[(x0 - u, y0 - v), ((x1 + u, y0 - v),), ((x1 + u, y1 + v),), ((x0 - u, y1 + v),)]], w, h, frame=frame)
+    share = lambda v: math.floor(255 * math.ceil(256 * v - 1 / 32) / 256 + 1e-9); shared = []
+    def add(x, y, v):
+        if v and 0 <= y < h and 0 <= x < w: q = rows.setdefault(y, bytearray(w)); shared.extend([1] * (q[x] > 0 and not shared)); q[x] = min(255, q[x] + v)
+    for (p, q), along_x, along_y in zip(ends, flat, upright):
+        dx, dy = q[0] - p[0], q[1] - p[1]; l = math.hypot(dx, dy); n, m = r * abs(dy) / l, r * abs(dx) / l
+        for x, y in (p, q): box = [min(box[0], x - n), min(box[1], y - m), max(box[2], x + n), max(box[3], y + m)]
+        if along_x or along_y:
+            i = int(along_y); at = p[1 - i] - .5; k = math.floor(at + 1 / 512); low = share(k + 1 - at) if at - k > 1 / 512 else 255; lo, hi = sorted((p[i], q[i]))  # i: 0 for a line along x, 1 for one along y
+            for side, v in ((k, low), (k + 1, 256 - low if low < 255 else 0)):
+                v = math.floor(v * width + 1e-9)
+                for c in range(max(0, math.floor(lo)), min((w, h)[i], math.ceil(hi))): part = math.floor(v * (min(hi, c + 1) - max(lo, c)) + 1e-6); add(*((c, side) if not i else (side, c)), part)
+        else:
+            t = l / max(abs(dx), abs(dy)) / 2; (a, b), (c, d) = ((0, -t * THIN[0]), (0, t * THIN[1])) if abs(dx) >= abs(dy) else ((-t * THIN[0], 0), (t * THIN[1], 0))
+            for y, line in V.coverage([[(p[0] + a, p[1] + b), ((q[0] + a, q[1] + b),), ((q[0] + c, q[1] + d),), ((p[0] + c, p[1] + d),)]], w, h)[0].items():
+                for x in range(max(0, math.floor(min(p[0], q[0])) - 1), min(w, math.ceil(max(p[0], q[0])) + 1)): add(x, h - 1 - y, math.floor(line[x] * width + 1e-9))
+    x0, y0, x1, y1 = math.floor(box[0] + 1e-6), math.floor(box[1] + 1e-6), math.ceil(box[2] - 1e-6), math.ceil(box[3] - 1e-6); out = {}; fx, fy = V.framed(w, h, frame) if frame else (None, None)
+    for y, q in rows.items():
+        line = bytearray(max(0, x0)) + q[max(0, x0):x1]; line += bytes(w - len(line))
+        if fx: line = V.boxed(line, fx, fy[y])
+        if y0 <= y < y1 and any(line): out[h - 1 - y] = line
+    return out, all(map(max, flat, upright)) and (not shared or all(abs(v % 1 - .5) < 1e-6 for a, b, _ in found for v in (*a, *b)))  # lines that share pixels are exact when they lie on whole pixels
 
 def dashed(path, dashes, offset):
     """The path cut into dashes; lines only (a dashed curve returns None)."""
@@ -124,7 +158,10 @@ def self_test():
     box = outline([([(4, 4), ((12, 4),), ((12, 12),), ((4, 12),)], True)], 2); assert row(box, 8) == [0, 0, 0, 255, 255] + [0] * 6 + [255, 255, 0, 0, 0] and row(box, 3) == [0] * 3 + [255] * 10 + [0] * 3
     ring = outline([(V.ellipse(8, 8, 5, 5)[0], True)], 2); assert row(ring, 8)[2] > 230 and row(ring, 8)[8] == 0 and abs(sum(sum(r) for r in V.coverage(ring, 16, 16)[0].values()) / 255 - 20 * math.pi) < .6
     dot = outline([([(8, 8), ((8, 8),)], False)], 6, "round"); assert abs(sum(sum(r) for r in V.coverage(dot, 16, 16)[0].values()) / 255 - 9 * math.pi) < .2
-    th = thin([([(4, 8), ((12, 8),)], False)], 1, 1); assert row([[(x, 16 - y) for x, y in [q[0]] + [s[0] for s in q[1:]]] and [(q[0][0], 16 - q[0][1])] + [((s[0][0], 16 - s[0][1]),) for s in q[1:]] for q in th] + [[(20, 20), ((21, 20),), ((21, 21),)]], 7)[4:12] == [129] * 8
+    hair = lambda more, width=1.0, longer=0: {y: list(r[4:14]) for y, r in hairs(more, width, longer, 16, 16)[0].items()}; line = lambda a, b, ends=(1, 1): (a, b, ends)
+    assert hair([line((4, 8), (12, 8))], .5) == {7: [63] * 8 + [0, 0], 8: [63] * 8 + [0, 0]} and hair([line((5, 8.5), (11, 8.5))], 1, .5)[7] == [127, *[255] * 6, 127, 0, 0], "one line is a rectangle"
+    ell = lambda f: [line((4 + f, 20 - f), (20 + f, 20 - f), (1, 0)), line((20 + f, 20 - f), (20 + f, 6 - f), (0, 1))]; rows, exact = hairs(ell(.25), 1, 0, 24, 24); assert list(rows[4][4:22]) == [143, *[191] * 14, 238, 191, 0] and not exact, "lines add up"
+    rows, exact = hairs(ell(.5), 1, 0, 24, 24); assert exact and sorted(rows) == list(range(4, 19)) and list(rows[4][3:22]) == [0, 127, *[255] * 15, 254, 0] and list(rows[9][18:23]) == [0, 0, 255, 0, 0], "lines on whole pixels"
     assert [(s[0], s[1][0]) for s, _ in dashed([([(0, 0), ((10, 0),)], False)], [4, 2], 0)] == [((0, 0), (4, 0)), ((6, 0), (10, 0))]
     print("vstroke ok")
 

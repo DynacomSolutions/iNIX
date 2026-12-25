@@ -75,29 +75,44 @@ def framed(w, h, size):
     def part(n, v): e = math.floor(v * 256 + .5) / 256; k = max(0, min(n, math.floor(e))); return b"\xff" * k + bytes((math.floor(255 * (e - k) + 1e-9),) if 0 <= k < n and e > k else ()) + bytes(max(0, n - k - (1 if e > k else 0)))
     return part(w, size[0]), part(h, size[1])
 
-def coverage(subs, w, h, evenodd=False, add=False, frame=None):
+def boxed(line, fx, f):
+    """A row of coverages through a clip box; f: the share of the box in this row."""
+    j = len(fx) - len(fx.lstrip(b"\xff")); return (line[:j] if f == 255 else line[:j].translate(FRACS[f])) + bytearray(v * (k * f // 255) // 255 for v, k in zip(line[j:], fx[j:]))  # the columns before j have no part of its right side
+
+PARTS = 1 << 20  # more than any winding number
+def inside(wn, erases):
+    """Is a place inside a path that is put together from parts? wn: the sum of the winding numbers in all parts, each times a power of PARTS; erases: for each part, does it take away from the parts before it?"""
+    got = False
+    for e in erases:
+        n = (wn + PARTS // 2) % PARTS - PARTS // 2; wn = (wn - n) // PARTS
+        if n: got = not e
+    return got
+
+def coverage(subs, w, h, evenodd=False, add=False, frame=None, parts=None):
     """{row from the top: bytearray of w coverages} for the rows that are not empty, and whether the rule is exact. subs in pixels, y up; add: overlapping parts add up (the lines of a stroke of at most one pixel);
-    frame: (width, height) of a clip box in pixels: a rectangle is cut to it side by side, another shape pixel by pixel."""
-    r = rectangle(subs); out = {}; fx, fy = framed(w, h, frame) if frame else (None, None)
+    frame: (width, height) of a clip box in pixels: a rectangle is cut to it side by side, another shape pixel by pixel; parts: instead of subs, the parts [(does it erase?, subs), ...] of one path in their order."""
+    if parts and len(parts) == 1 and not parts[0][0]: subs, parts = parts[0][1], None
+    r = None if parts else rectangle(subs); out = {}; fx, fy = framed(w, h, frame) if frame else (None, None)
     if r:
-        lo, hi = lambda v: math.floor(v * 256 + 1 / 32) / 256, lambda v: math.ceil(v * 256 - 1 / 32) / 256; x0, y0, x1, y1 = lo(r[0]), lo(r[1]), hi(r[2]), hi(r[3]); part = lambda a, b, c: math.floor(255 * (min(b, c + 1) - max(a, c)) + 1e-9); xs = bytearray(w)
+        if not frame: fx, fy = b"\xff" * w, b"\xff" * h
+        lo, hi = lambda v: math.floor(v * 256 + 1 / 32) / 256, lambda v: math.ceil(v * 256 - 1 / 32) / 256; x0, y0, x1, y1 = lo(r[0]), lo(r[1]), hi(r[2]), hi(r[3]); xs = bytearray(w)
+        part = lambda a, b, c, clip: max(0, math.floor(255 * (c + 1 - max(a, c)) + 1e-9) + math.floor(255 * (min(b, c + 1) - c) + 1e-9) * clip[c] // 255 - 255)  # the clip box takes its share of the higher side only (fr2-ios)
         a, b = max(0, math.floor(x0)), min(w, math.ceil(x1)); m, n = max(a, math.ceil(x0)), min(b, math.floor(x1))  # the columns from m to n are covered in full
-        if m < n: xs[m:n] = b"\xff" * (n - m)
+        if m < n: xs[m:n] = fx[m:n]
         for c in range(a, b):
             if m <= c < n: continue
-            xs[c] = part(x0, x1, c)
-        if fx: xs = bytearray(map(FRAC, xs, fx))
+            xs[c] = part(x0, x1, c, fx)
         for c in range(max(0, math.floor(y0)), min(h, math.ceil(y1))):
-            f = part(y0, y1, c) if not fy else part(y0, y1, c) * fy[c] // 255
+            f = part(y0, y1, c, fy)
             if f: out[h - 1 - c] = bytearray(xs) if f == 255 else xs.translate(FRACS[f])
         return out, True
-    E, ev = [], set()  # an edge: (low y, high y, x at the low end, dx, dx/dy, dy/|dx|, direction)
-    for p in polygons(subs, w, h):
+    E, ev, erases = [], set(), [e for e, _ in parts or ()]  # an edge: (low y, high y, x at the low end, dx, dx/dy, dy/|dx|, direction)
+    for unit, p in ((PARTS ** i, p) for i, (_, q) in enumerate(parts or [(False, subs)]) for p in polygons(q, w, h)):
         for (x0, y0), (x1, y1) in zip(p, p[1:] + p[:1]):
             ev.add(y0)
             if y0 == y1: continue
-            sg = 1
-            if y0 > y1: x0, y0, x1, y1, sg = x1, y1, x0, y0, -1
+            sg = unit
+            if y0 > y1: x0, y0, x1, y1, sg = x1, y1, x0, y0, -unit
             dx, dy = x1 - x0, y1 - y0; E.append((y0, y1, x0, dx, tdiv(dx << F, dy), tdiv(dy << F, abs(dx)) if dx else 0, sg))
     if not E: return out, False
     E.sort(); ev = sorted(ev); act, k = [], 0
@@ -121,6 +136,9 @@ def coverage(subs, w, h, evenodd=False, add=False, frame=None):
                 old = wn; wn += e[6]
                 if add: sg = e[6]
                 elif evenodd: sg = 1 if wn & 1 else -1
+                elif parts:
+                    sg = inside(wn, erases) - inside(old, erases)
+                    if not sg: continue
                 elif (old != 0) == (wn != 0): continue
                 else: sg = 1 if wn else -1
                 piece(row, a, b, xa, xb, e, sg)
@@ -133,9 +151,7 @@ def coverage(subs, w, h, evenodd=False, add=False, frame=None):
             cover += cv
         v = min(255, abs(cover) >> 4)
         if v and at < w: line[at:w] = bytes((v,)) * (w - at)
-        if fx:
-            j = len(fx) - len(fx.lstrip(b"\xff"))  # the columns before j have no part of the clip's right side
-            line = (line[:j] if fy[cy] == 255 else line[:j].translate(FRACS[fy[cy]])) + bytearray(v * (k * fy[cy] // 255) // 255 for v, k in zip(line[j:], fx[j:]))
+        if fx: line = boxed(line, fx, fy[cy])
         if any(line): out[h - 1 - cy] = line
     return out, False
 
@@ -157,6 +173,7 @@ def ellipse(cx, cy, rx, ry):
     a, b = KAPPA * rx, KAPPA * ry
     return [[(cx + rx, cy), ((cx + rx, cy + b), (cx + a, cy + ry), (cx, cy + ry)), ((cx - a, cy + ry), (cx - rx, cy + b), (cx - rx, cy)), ((cx - rx, cy - b), (cx - a, cy - ry), (cx, cy - ry)), ((cx + a, cy - ry), (cx + rx, cy - b), (cx + rx, cy))]]
 
+def point(p, m): a, b, c, d, e, f = m; return a * p[0] + c * p[1] + e, b * p[0] + d * p[1] + f
 def transform(subs, m):
     a, b, c, d, e, f = m; t = lambda p: (a * p[0] + c * p[1] + e, b * p[0] + d * p[1] + f); return [[t(s[0])] + [tuple(t(p) for p in q) for q in s[1:]] for s in subs]
 
@@ -168,6 +185,7 @@ def self_test():
     assert full([box(0, 0, 8, 8), box(2, 2, 4, 4)], True)[4] == b"\xff\xff\0\0\xff\xff\xff\xff" and full([box(0, 0, 8, 8), box(2, 2, 4, 4)])[4] == b"\xff" * 8
     assert full([[(1, 1), ((5, 1),), ((1, 5),)]])[3] == b"\0\x80\0\0\0\0\0\0" and full([box(-4, -4, 20, 1)]) == {7: b"\xff" * 8}
     assert full([[(1, 1), ((7, 7),), ((7, 1),), ((1, 7),)]])[3][3:5] == b"\x80\x80", "a path that crosses itself fills both sides of the crossing"
+    assert coverage(None, 8, 8, parts=[(False, [box(0, 0, 8, 1.5)]), (True, [box(2, 0, 4, 1.5)]), (False, [box(3, 0, 4, 1.5)])])[0][6] == b"\x80\x80\0\x80\x80\x80\x80\x80", "a part that erases leaves no edge behind"
     c = coverage(ellipse(4, 4, 3, 3), 8, 8)[0]; assert sum(sum(r) for r in c.values()) in range(7150, 7260) and c[4] == c[3], "a circle of radius 3"
     print("vraster ok")
 

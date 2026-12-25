@@ -443,7 +443,7 @@ class Page:
             if g.clip.rect and (g.clip.rect[0][0] > s.box[0] or g.clip.rect[0][1] > s.box[1] or g.clip.rect[0][0] + g.clip.rect[1][0] < s.box[2] or g.clip.rect[0][1] + g.clip.rect[1][1] < s.box[3]): clip.append((subpaths([("re", *g.clip.rect)]), s.flip, False))
         for k, (space, comps, _), alpha in (("f", g.fill, g.ca), ("s", g.stroke, g.CA)):
             if how[0] not in ("fB", "SB")[k == "s"]: continue
-            s.notes |= set() if space.exact else {"it has colours of a profile other than sRGB: its pictures can differ too"}; colour = (*(255 * v for v in space.rgb(comps)), alpha); stroke = None
+            s.notes |= set() if space.exact else {"it has colours of a profile other than sRGB: its pictures can differ too, and actool adds pictures in Display P3 when the profile has more colours than sRGB"}; colour = (*(255 * v for v in space.rgb(comps)), alpha); stroke = None
             if k == "s":
                 if g.dash[0] and any(o[0] == "c" for o in ops): bad(s.where, "dashes along a curve")
                 stroke = (g.width, ("butt", "round", "square")[g.cap], ("miter", "round", "bevel")[g.join], g.miter, list(g.dash[0]) if sum(g.dash[0]) else [], g.dash[1])
