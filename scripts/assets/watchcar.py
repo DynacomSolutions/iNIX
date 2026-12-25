@@ -885,10 +885,18 @@ def mistyped(c):
                 if n == "appearances" and not all(isinstance(a, dict) and all(isinstance(v, str) for v in a.values()) for a in x): return f"'appearances' in '{k}' has an entry of the wrong type"
                 if n == "filename" and "\0" in x: return f"a file name in '{k}' has a NUL character"
 
-def load(path):
+LAST_COMMA = re.compile(r"""("(?:[^"\\]|\\.)*")|,(?=\s*[}\]])""")
+def parsed(data):
+    """A JSON file as actool reads it: in UTF-8 or UTF-16, with or without a byte order mark, also with a comma behind the last entry (js-*, jt-*)."""
     def constant(v): raise ValueError(f"{v} is not valid JSON")
+    try: return json.loads(data, parse_constant=constant)
+    except json.JSONDecodeError as e:
+        try: return json.loads(LAST_COMMA.sub(lambda m: m[1] or "", data.decode(json.detect_encoding(data))), parse_constant=constant)
+        except json.JSONDecodeError: raise e from None
+
+def load(path):
     try:
-        with open(path, encoding="utf-8") as f: c = json.load(f, parse_constant=constant)
+        with open(path, "rb") as f: c = parsed(f.read())
     except (OSError, ValueError) as e: raise CarError(os.path.dirname(path), f"cannot read {os.path.basename(path)}: {e}")
     odd = mistyped(c)
     if odd: raise CarError(os.path.dirname(path), f"{os.path.basename(path)}: {odd}")

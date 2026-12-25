@@ -193,7 +193,7 @@ class Template:
 def symbolset(car, folder, name_):
     """One symbol set: the vector glyphs go to the car, the bitmaps to car.bitmaps."""
     c = U.contents(folder); props = c.get("properties") or {}; plat = car.plat
-    if set(c) - {"symbols", "info", "properties"} or set(props) - {"symbol-rendering-intent", "localizable", "on-demand-resource-tags"}: U.refuse(folder, f"symbol set property {sorted(props)}")
+    if set(props) - {"symbol-rendering-intent", "localizable", "on-demand-resource-tags"}: U.refuse(folder, f"symbol set property {sorted(props)}")
     if props.get("symbol-rendering-intent") not in INTENTS: U.refuse(folder, f"rendering intent {props['symbol-rendering-intent']!r}")
     plain = lambda e: all(a.get("appearance") == "luminosity" and a.get("value") in ("light", "dark") for a in e.get("appearances") or [])  # symbol sets have slots for idioms, light, dark and the language direction only; a scale says nothing
     done = U.assign(car, folder, [{k: v for k, v in e.items() if k != "scale"} for e in U.filed(folder, c.get("symbols"), ".symbolset") if plain(e)], "symbol set", frozenset({"language-direction"}))

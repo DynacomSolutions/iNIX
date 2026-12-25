@@ -423,22 +423,27 @@ def pixels(car, folder, fn):
     return got
 
 # ---- catalogue entries ----
-def contents(folder): return W.load(os.path.join(folder, "Contents.json"))
+def contents(folder): return W.load(os.path.join(folder, "Contents.json"))  # actool does not look at a key that it does not know (js-extra)
+TYPES = {".appiconset", ".arobject", ".arreferenceimage", ".arresourcegroup", ".brandassets", ".colorset", ".complicationset", ".cubetextureset", ".dataset", ".gcdashboardimage", ".gcleaderboard", ".gcleaderboardset", ".icon", ".iconset",
+         ".imageset", ".imagestack", ".imagestacklayer", ".launchimage", ".mipmapset", ".solidimagestack", ".solidimagestacklayer", ".spriteatlas", ".sticker", ".stickerpack", ".stickersequence", ".stickersiconset", ".symbolset", ".textureset"}
+def split(folder):
+    """(name, type) of a folder in a catalogue. The letter case of the type does not count (js-caps); another ending belongs to the name of a plain folder (js-dot)."""
+    n = os.path.basename(folder.rstrip("/")); stem, ext = os.path.splitext(n); return (stem, ext.lower()) if ext.lower() in TYPES else (n, "")
 def below(folder, prefix):
     """The prefix for the names of the sets in a folder: longer by its own name when it provides a namespace."""
-    own = os.path.isfile(os.path.join(folder, "Contents.json")) and (contents(folder).get("properties") or {}).get("provides-namespace"); return f"{prefix}{os.path.splitext(os.path.basename(folder))[0]}/" if own else prefix
+    own = os.path.isfile(os.path.join(folder, "Contents.json")) and (contents(folder).get("properties") or {}).get("provides-namespace"); return f"{prefix}{split(folder)[0]}/" if own else prefix
 def full_name(doc, folder):
     """The name of a set with the prefix of the folders above it."""
     at, prefix = doc, ""
     for part in os.path.relpath(folder, doc).split(os.sep)[:-1]: at = os.path.join(at, part); prefix = below(at, prefix)
-    return prefix + os.path.splitext(os.path.basename(folder))[0]
+    return prefix + split(folder)[0]
 def set_names(docs):
     """{kind: names} that an option of the run can give the sets of these catalogues. An app icon set, a brand asset and a launch image set go by the bare name in every folder, the others by the full one (ns-*, np-*, sb-prefix, sc-nest, nc-*)."""
     out = {}
     for d in docs:
         for root, dirs, _ in os.walk(d):
             for n in dirs:
-                stem, ext = os.path.splitext(n)
+                stem, ext = split(n)
                 if ext: out.setdefault(ext, set()).add(stem if ext in BARE else full_name(d, os.path.join(root, n)))
         if d.rstrip("/").endswith(".icon"): out.setdefault(".icon", set()).add(os.path.basename(d.rstrip("/"))[:-5])
     return out
@@ -585,7 +590,6 @@ def image_bitmaps(car, folder, done, base, flags, colour=False):
 def imageset(car, folder, name, atlas=None):
     """One image set: its bitmaps, returned when `atlas` is set (a sprite atlas packs them itself)."""
     c = contents(folder)
-    if set(c) - {"images", "info", "properties"}: refuse(folder, f"key {sorted(set(c) - {'images', 'info', 'properties'})[0]!r} in an image set")
     done = assign(car, folder, filed(folder, c.get("images"), ".imageset", IMAGE_TYPES), "image set")
     if not done or car.again(".imageset", name): return []
     props = c.get("properties") or {}; flags = image_flags(car, folder, props, done); ident = car.facet(name); base = {IDENT: ident, ELEM: 85, PART: IMAGE}
@@ -611,7 +615,7 @@ def component(folder, v):
 
 def colorset(car, folder, name):
     c = contents(folder); props = c.get("properties") or {}
-    if set(c) - {"colors", "info", "properties"} or set(props) - {"localizable", "on-demand-resource-tags"}: refuse(folder, "colour set property")
+    if set(props) - {"localizable", "on-demand-resource-tags"}: refuse(folder, "colour set property")
     ident = None; es = [e for e in c.get("colors", []) if isinstance(e, dict)]; has = winners(es, ".colorset")
     for k, e in assign(car, folder, [e for i, e in enumerate(es) if i in has and e.get("color")], "colour set", frozenset({"display-gamut"})):
         col = e["color"]
@@ -650,7 +654,7 @@ def inferred_uti(car, folder, fn):
 
 def dataset(car, folder, name):
     c = contents(folder); props = c.get("properties") or {}
-    if set(c) - {"data", "info", "properties"} or set(props) - {"localizable", "on-demand-resource-tags"}: refuse(folder, f"data set property {sorted(props)}")
+    if set(props) - {"localizable", "on-demand-resource-tags"}: refuse(folder, f"data set property {sorted(props)}")
     if any(isinstance(e, dict) and str(e.get("filename")).lower().endswith(".heic") for e in c.get("data", [])): refuse(folder, "HEIC data file (actool adds a second rendition for one deployment target)")
     es = [{k: v for k, v in e.items() if k != "appearances"} for e in filed(folder, [{"idiom": "universal", **e} for e in c.get("data", []) if isinstance(e, dict)], ".dataset")]; ident = None  # a data set has no slot for an appearance
     for k, e in assign(car, folder, es, "data set", frozenset({"memory", "graphics-feature-set"})):
@@ -864,8 +868,8 @@ SYMBOLLESS = {*ICON_KINDS, *IGNORED, ".solidimagestack", ".imagestack", ".compli
 def walk(car, root, prefix, icons, launch, skip=()):
     """Adds the assets of a folder, but for those in skip; icons: {kind: {name: (folder, name with its prefix)}} of the sets that an option has to name."""
     for n in sorted(os.listdir(root)):
-        p = os.path.join(root, n); stem, ext = os.path.splitext(n)
-        if n in skip or not os.path.isdir(p): continue
+        p = os.path.join(root, n); stem, ext = split(n)
+        if n in skip or not os.path.isdir(p) or ext in LABELS and not os.path.isfile(os.path.join(p, "Contents.json")): continue  # it passes over a set without a description (js-none, js-nocol)
         if ext == ".imageset": imageset(car, p, prefix + stem)
         elif ext == ".colorset": colorset(car, p, prefix + stem)
         elif ext == ".dataset": dataset(car, p, prefix + stem)
@@ -887,7 +891,9 @@ def walk(car, root, prefix, icons, launch, skip=()):
             import tvcar
             for layer, at in tvcar.layer_folders(p):
                 if at: imageset(car, at, f"{prefix}{stem}/{layer}/Content")
-        elif ext == "": walk(car, p, below(p, prefix), icons, launch)
+        elif ext == "":
+            if "." in n and os.path.isfile(os.path.join(p, "Contents.json")) and any(isinstance(v, list) and v for v in contents(p).values()): refuse(p, f"asset type of '{n}'")  # a type that this module does not know
+            walk(car, p, below(p, prefix), icons, launch)
         elif not any(f != "Contents.json" for _, _, fs in os.walk(p) for f in fs) and ext in IGNORED: pass  # Xcode's empty templates
         else: refuse(p, f"asset type '{ext}'")
 
@@ -939,7 +945,7 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
         return text(idiom), odd, text("" if blank else idiom), (odd or blank or idiom == "car" and plat != "ios" and ext != ".symbolset") if seen else None
     for doc in docs:
         for root, dirs, files in os.walk(doc):
-            dirs.sort(); ext = os.path.splitext(root)[1]; label, key = LABELS.get(ext, (None, None)); name = os.path.splitext(os.path.basename(root))[0]; at = f"{doc}:./{os.path.relpath(root, doc).replace(os.sep, '/')}/"
+            dirs.sort(); name, ext = split(root); label, key = LABELS.get(ext, (None, None)); at = f"{doc}:./{os.path.relpath(root, doc).replace(os.sep, '/')}/"
             group = next((q for q in ancestors(doc, root) if q.endswith((".brandassets", ".complicationset"))), None)  # the brand asset or the complication set that this set belongs to
             built = group is None or (plat == "tv" and bool(car.targets) and os.path.basename(group) == f"{icon}.brandassets" if group.endswith(".brandassets") else plat == "watch" and comp is not None and full_name(doc, group) == comp)  # does the run compile it?
             if ext in (".brandassets", ".complicationset") and "Contents.json" in files:
@@ -964,8 +970,8 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
                 try: said = texturecar.remarks(car, root, at[:-1])
                 except CarError: continue
                 for lines, more in zip((*passes, unknown), said): lines += more
-            if not label or "Contents.json" not in files: continue
-            try: es = [e for e in contents(root).get(key) or [] if isinstance(e, dict)]
+            if not label: continue
+            try: es = [e for e in contents(root).get(key) or [] if isinstance(e, dict)] if "Contents.json" in files else []
             except CarError: continue
             if ext == ".dataset": es = [{"idiom": "universal", **e} for e in es]
             icons = ext == ".appiconset"; has = W.slot_winners(es, W.icon_slot) if icons else winners(es, ext); every, types = [], FILE_TYPES.get(ext, IMAGE_TYPES); suffix = lambda fn: os.path.splitext(str(fn))[1]
@@ -1030,18 +1036,18 @@ def symbol_sets(docs, platform, devices=None, icon=None, comp=None):
         es = contents(p).get(key, []); got, also = set(), set()
         for e in es:
             if not isinstance(e, dict): refuse(p, f"entry {e!r}")
-        has = winners(es, os.path.splitext(p)[1])
+        has = winners(es, split(p)[1])
         for i, e in enumerate(es):
             if i not in has or not (on_disk(p, e, TYPES[kind]) if holds == "filename" else e.get(holds)): continue
             k = attributes(car, p, e, allowed, kind + " set")
             if k is not None: got.add({6: 3}.get(k[IDIOM], k[IDIOM]) if e.get("idiom", "universal") != "universal" else None)  # an image for the App Store counts as one for the TV (pf-mkt-s)
             elif e.get("idiom") in car.abroad: (got if e["idiom"] in kin and (kind, e["idiom"]) != ("symbol", "mac") else also).add(e["idiom"])  # a symbol set has no slot for the Mac (u-families-ios)
             elif kind == "symbol" and e.get("idiom") == "mac": also.add(7)  # it has no slot in the car of Mac Catalyst and counts here (nd-mboth)
-        if got and not car.again(os.path.splitext(p)[1], name): out.append((kind, name, doc, "./" + os.path.relpath(p, doc).replace(os.sep, "/"), store or None not in got and not asked <= got | also))
+        if got and not car.again(split(p)[1], name): out.append((kind, name, doc, "./" + os.path.relpath(p, doc).replace(os.sep, "/"), store or None not in got and not asked <= got | also))
     def go(doc, root, prefix, store=False, skip=()):
         for n in sorted(os.listdir(root)):
-            p = os.path.join(root, n); stem, ext = os.path.splitext(n)
-            if n in skip or not os.path.isdir(p): continue
+            p = os.path.join(root, n); stem, ext = split(n)
+            if n in skip or not os.path.isdir(p) or ext in LABELS and not os.path.isfile(os.path.join(p, "Contents.json")): continue
             if ext == ".imageset": one(doc, p, prefix + stem, "image", "images", "filename", frozenset(VARIANTS), store)
             elif ext == ".symbolset": one(doc, p, prefix + stem, "symbol", "symbols", "filename", frozenset(VARIANTS))
             elif ext == ".colorset": one(doc, p, prefix + stem, "color", "colors", "color", frozenset({"display-gamut"}))
