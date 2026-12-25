@@ -7,8 +7,8 @@
 DEVICE_LOG is the launch-*.log of sim-launch, TEST_OUTPUT the output of xcuitest_run.py.
 
 A lane fails far away from the fault. When backboardd dies, the test runner waits for it until the time limit, and all the lane can say is "no
-tests executed". This names the first fault in the device log: a boot service that ended, a process that crashed, or an app that was started
-twice. It then says how far the tests came. The last line counts the starts of apps, so that a green run shows them too.
+tests executed". This names the first fault in the device log: a boot service that ended, a process that crashed, an app that was started twice,
+or a boot that waits for a service. It then says how far the tests came. The last line counts the starts of apps, so that a green run shows them too.
 It reports only: the exit code is 0 when it could read the logs. xcuitest_run.py decides if the lane passes.
 """
 import os
@@ -21,6 +21,8 @@ CRASH = re.compile(r"dxrun: crash record: signal (\d+) .* path (.+)$")
 DYLD = re.compile(r"^dyld\[(\d+)\]: (.+)")
 # launchd's replies to RunningBoard: 0x3e8 is a start, 0x3f1 the first step of a removal. "done 0" means that the process still runs
 JOB_REPLY = re.compile(r"lshost: jobreply t=\S+ routine (0x3e8|0x3f1) job UIKitApplication:([^\s\[]+)\S* result \S+ pid (\d+) done ([01])")
+WAIT = re.compile(r"lshost: no further program starts until (\S+) has removed (\S+)")
+WAIT_END = re.compile(r"lshost: (?:removed|the service ended) after \d+ ms: ")
 STOPPING = re.compile(r"lshost: pid \d+ still up after SIGTERM")
 CASE = re.compile(r"Test Case '-\[(?:\S+) (\w+)\]' (started|passed|failed)")
 ERROR = re.compile(r"error: -\[\S+ \w+\] : (.+)")
@@ -30,7 +32,7 @@ def read_device(lines):
     """Return (faults in the order of the log, number of app starts, number of apps removed while they ran)."""
     names, said, faults = {}, {}, []
     starts = removed = 0
-    crashes = {}
+    crashes, wait = {}, None
     for line in lines:
         line = line.rstrip("\r\n")
         if STOPPING.search(line):
@@ -38,6 +40,10 @@ def read_device(lines):
         m = SPAWNED.search(line)
         if m:
             names[m[2]] = os.path.basename(m[1])
+            continue
+        m = WAIT.search(line)
+        if m or WAIT_END.search(line):
+            wait = m
             continue
         m = DYLD.search(line)
         if m:
@@ -61,6 +67,8 @@ def read_device(lines):
         elif m and m[4] == "0":
             removed += 1
             faults.append("RunningBoard removed %s (pid %s) while it ran, so it is started a second time" % (m[2], m[3]))
+    if wait:
+        faults.append("the boot still waits for %s to remove %s" % (wait[1], os.path.basename(wait[2])))
     return faults, starts, removed
 
 
@@ -132,6 +140,12 @@ def self_test():
     # a green run: the app ended before its job was removed, and the lane then ends the device
     got = report(boot + [reply % ("0x3e8", 3542, 0), reply % ("0x3f1", 3542, 1), "lshost: pid 3170 still up after SIGTERM: SIGKILL", "lshost: service pid 3170 exited status 0x9"], passed)
     assert got == ["no fault on the device", "tests: all passed", "app starts: 1, apps removed while they ran: 0"], got
+
+    # the boot waits until containermanagerd has emptied its Staging folder: no fault when the wait ended, the only fault when it did not
+    wait = "lshost: no further program starts until com.apple.containermanagerd has removed /d/data/Containers/Staging/inix-boot"
+    for end in ("lshost: removed after 812 ms: /d/data/Containers/Staging/inix-boot", "lshost: the service ended after 812 ms: /d/data/Containers/Staging/inix-boot"):
+        assert read_device([wait, end] + boot) == ([], 0, 0), end
+    assert read_device(boot + [wait]) == (["the boot still waits for com.apple.containermanagerd to remove inix-boot"], 0, 0)
 
     assert read_tests(started) == "testA did not end"
     assert read_tests("Failed to initiate daemon session: Code=1000 \"Timed out while initiating daemon session.\"\n") == "testmanagerd did not answer the test runner in time"
