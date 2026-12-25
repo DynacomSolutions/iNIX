@@ -198,12 +198,15 @@ XCCONFIG=${INIX_XCCONFIG:-}
     -module-name UITests -wmo -c \
     "$work/build/UITests.swift" \
     -o "$work/build/UITests.o"
+  # XCTest gives up after 60 s, and a slow device needs longer: half of the time that the test has, like speechLimit.
+  "$INIX_CLANG" --target="$TARGET" -isysroot "$INIX_SDK_IPHONESIMULATOR" -O1 "-DXCUITEST787_LIMIT=$((TEST_TIMEOUT / 2))" \
+    -c "$HERE/xcuitest787_limits.m" -o "$work/build/limits.o"
 
   "$INIX_CLANG" --target="$TARGET" -isysroot "$INIX_SDK_IPHONESIMULATOR" -fuse-ld=lld -mlinker-version=1000 -bundle \
-    "$work/build/UITests.o" "$work/build/shim.o" \
+    "$work/build/UITests.o" "$work/build/limits.o" "$work/build/shim.o" \
     "-L$INIX_SDK_IPHONESIMULATOR/usr/lib/swift" \
     "-F$INIX_SIM_DEVELOPER/Library/Frameworks" "-L$INIX_SIM_DEVELOPER/usr/lib" \
-    -framework Foundation -framework XCTest -framework XCUIAutomation \
+    -framework Foundation -lobjc -framework XCTest -framework XCUIAutomation \
     -Wl,-rpath,@loader_path/Frameworks -Wl,-rpath,@executable_path/Frameworks \
     -o "$work/build/UITests.bin"
 

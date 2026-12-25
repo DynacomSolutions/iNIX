@@ -144,7 +144,9 @@ compile_shim() {
 build_launch_xctest() {
   local triple=$1 sdk=$2 dev=$3 akey=$4 dep=$5 out_dir=$6
   local obj="$work/LaunchUITests.o" bin="$work/LaunchUITests.bin"
-  local shim="$work/shim.o"
+  local shim="$work/shim.o" limits="$work/limits.o"
+  # mo-jd0wzg: XCTest gives up after 60 s, and a slow device needs longer. A third of the run's time leaves enough for the boot and the test.
+  "$INIX_CLANG" -target "$triple" -isysroot "$sdk" -O1 "-DXCUITEST787_LIMIT=$((TIMEOUT / 3))" -c "$HERE/xcuitest787_limits.m" -o "$limits" || return 1
   if [ -d "$dev/usr/lib/XCTest.swiftmodule" ]; then
     compile_shim "$triple" "$sdk" "$shim" || return 1
     "$INIX_SWIFT_BIN/swiftc" \
@@ -157,9 +159,9 @@ build_launch_xctest() {
       "$REPO/examples/xctest-probe/Tests/LaunchUITests.swift" -o "$obj" || return 1
     "$INIX_CLANG" \
       -target "$triple" -isysroot "$sdk" "--ld-path=$LD_BIN" -mlinker-version=1000 -bundle \
-      "$obj" "$shim" \
+      "$obj" "$limits" "$shim" \
       "-L$sdk/usr/lib/swift" "-F$dev/Library/Frameworks" "-L$dev/usr/lib" \
-      -framework Foundation -framework XCTest -framework XCUIAutomation \
+      -framework Foundation -lobjc -framework XCTest -framework XCUIAutomation \
       -Wl,-rpath,@loader_path/Frameworks -Wl,-rpath,@executable_path/Frameworks \
       -o "$bin" || return 1
   else
@@ -187,7 +189,7 @@ OBJC
       "-F$dev/Library/Frameworks" "-L$dev/usr/lib" \
       -framework Foundation -framework XCTest -framework XCUIAutomation \
       -Wl,-rpath,@loader_path/Frameworks -Wl,-rpath,@executable_path/Frameworks \
-      -o "$bin" "$work/LaunchUITests.m" || return 1
+      -o "$bin" "$work/LaunchUITests.m" "$limits" || return 1
   fi
   python3 -I - "$akey" "$dep" "$sdk/SDKSettings.json" "$bin" "$out_dir" "$REPO/scripts/bundle" <<'PY' || return 1
 import os, sys
