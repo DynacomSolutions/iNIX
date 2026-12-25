@@ -7,13 +7,12 @@ The record docs/research/artifacts/inix-746/storyboard-record.txt is the log of 
 converter-record.txt. This test rebuilds the six variants with the script's own edits (checked against the sha256 in the record's INPUT section),
 unpacks every compiled and linked .storyboardc and the XCODE section's app copy with scripts/ib/extract_oracle.py, then compiles each variant on Linux
 and compares the bytes of every file. Each ibtool run draws its own random UUIDs and connection order, so the compiler is given the reference run's
-(the same step as ibcompare.mac_uuids takes for the older records); everything else must equal byte for byte.
+(ibcompare.run_uuids and run_choices); everything else must equal byte for byte.
 """
 import hashlib, os, re, shutil, sys, tempfile, unittest
-from unittest import mock
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import plistlib
-import extract_oracle, ibcompare as ic, macnib, nibarchive as nib, xib2nib
+import cfplist, extract_oracle, ibcompare as ic, macnib, nibarchive as nib, xib2nib
 ROOT = os.path.join(HERE, "..", "..")
 ART = os.path.join(ROOT, "docs/research/artifacts/inix-746")
 NAME = "Acorn Browser Connector"
@@ -68,9 +67,8 @@ class Record(unittest.TestCase):
     def compiled(self, variant, ref):
         """macnib's output for a variant with the UUIDs and orders of the reference run, as bytes per file."""
         xml = self.docs[variant]
-        refdir = os.path.join(self.tmp, "746ib", ref)
-        with mock.patch.object(ic, "ref_path", lambda case: os.path.join(refdir, case.split("/", 2)[2])):
-            uuids = ic.mac_uuids("Main", xml)
+        read = lambda name: ic.rd(os.path.join(self.tmp, "746ib", ref, name))
+        uuids = {**ic.run_uuids(xml, read), **ic.run_choices(xml, read)}
         try: files = macnib.compile_storyboard(xml, {**uuids, "minimum_target": TARGET, "module": MODULE, "localizable": True})
         except ValueError as e: self.fail(f"{variant} against {ref}: macnib refuses the document: {e}")  # the stand-in's own refusal
         out = os.path.join(self.tmp, "out", ref)  # the bytes that the ibtool stand-in writes
@@ -78,7 +76,7 @@ class Record(unittest.TestCase):
         return {fn: open(os.path.join(out, fn), "rb").read() for fn in sorted(os.listdir(out))}
 
     def compare(self, variant, ref):
-        """Every file byte for byte, Info.plist included (ibtool's own binary layout, see macnib.plist_bytes)."""
+        """Every file byte for byte, Info.plist included (ibtool's own binary layout, see macnib.InfoPlist)."""
         want = self.files(ref)
         got = self.compiled(variant, ref)
         self.assertEqual(sorted(got), sorted(want), f"{variant} against {ref}: files")
@@ -97,16 +95,17 @@ class Record(unittest.TestCase):
         for v in VARIANTS:
             self.assertEqual(self.files(f"{v}/linked"), self.files(f"{v}/compiled"), v)
 
-    def test_plist_layout_of_every_committed_macos_reference(self):  # the binary layout rule of macnib.plist_bytes, given each file's own dictionary order
-        import glob, re
+    def test_plist_layout_of_every_record(self):  # the layout rule of macnib.InfoPlist from the content alone: "MainMenu" goes in after the controllers (mo-hmukin)
+        import glob
         n = 0
-        for p in glob.glob(os.path.join(ART, "..", "**", "Info.plist"), recursive=True) + glob.glob(os.path.join(self.tmp, "746ib", "*", "*", "Info.plist")):
-            b = open(p, "rb").read()
-            if not b.startswith(b"bplist00") or b"NSViewControllerIdentifiersToNibNames" not in b: continue
-            d = plistlib.loads(b)  # plistlib keeps the order of the file
-            names = {k for k in d["NSViewControllerIdentifiersToNibNames"] if not re.match(r"NS(Window|View)Controller-", k)}  # a storyboard identifier is not a generated name
-            self.assertEqual(macnib.plist_bytes(d, names), b, p); n += 1
-        self.assertGreaterEqual(n, 1)
+        for p in glob.glob(os.path.join(self.tmp, "746ib", "*", "*", "Info.plist")):
+            b = open(p, "rb").read(); d = plistlib.loads(b)  # plistlib keeps the order of the file
+            for v in [d] + [x for x in d.values() if isinstance(x, dict)]:
+                self.assertTrue(cfplist.is_table_order(list(v)), (p, list(v)))
+            names = "NSViewControllerIdentifiersToNibNames"
+            ip = macnib.InfoPlist({**d, names: {k: d[names][k] for k in sorted(d[names], key=lambda k: k == "MainMenu")}})
+            self.assertEqual(ip.binary(), b, p); n += 1
+        self.assertEqual(n, 2 * len(VARIANTS) + 1)  # compiled and linked, and the app's copy
 
     def test_variants_byte_equal_to_ibtool(self):  # nearest to the old compiler first
         for v in VARIANTS:

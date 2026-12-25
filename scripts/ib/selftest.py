@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """Offline self-test for the NIB reader and the XIB/storyboard compilers: python3 -I scripts/ib/selftest.py
-Uses only committed files: real ibtool output (docs/research/artifacts/inix-019/oracle) and examples/ib-fixtures."""
-import glob, hashlib, os, plistlib, re, subprocess, sys, tempfile, unittest
+Uses only committed files: examples/ib-fixtures and the digests of what real ibtool wrote for them (oracle_record.json.gz, see ibcompare.py)."""
+import glob, os, plistlib, re, subprocess, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import nibarchive as nib, xib2nib, macnib, ibcompare as ic, matrix
 ROOT = os.path.join(HERE, "..", "..")
-ORA = os.path.join(ROOT, "docs/research/artifacts/inix-019/oracle")
-FX = os.path.join(ROOT, "examples/ib-fixtures")
-NIBS = sorted(glob.glob(f"{ORA}/*/compiled/**/*.nib", recursive=True))
+FX = ic.FX
 
 
 def rd(p):
@@ -20,26 +18,40 @@ def rt(p):
         return f.read()
 
 
+_ALL = {}
+
+
+def everything():
+    """Every recorded document compiled once: (cases, refusals, comparison with the record). A case that equals ibtool's digest is ibtool's file."""
+    if not _ALL:
+        out = ic.compile_all(); _ALL.update(out=out, refused=dict(ic.REFUSED), res=ic.compare(out))
+    return _ALL["out"], _ALL["refused"], _ALL["res"]
+
+
+def nibs():
+    """Every compiled nib that equals ibtool's file, by case id."""
+    out, _, res = everything()
+    return {c: d for c, d in out.items() if c.endswith(".nib") and not res[c]}
+
 
 class Reader(unittest.TestCase):
-    def test_reference_files_present(self):
-        self.assertGreaterEqual(len(NIBS), 10)
+    def test_record_is_present(self):
+        for x, docs, files in (("26", 1050, 3598), ("27", 1051, 3601)):
+            r = ic.record(x)
+            self.assertEqual((len(r["documents"]), sum(map(len, r["documents"].values())), len(r["watch"])), (docs, files, 374), x)
 
-    def test_every_reference_nib_roundtrips_byte_exact(self):
-        for p in NIBS:
-            b = rd(p); a = nib.parse(b)
-            self.assertEqual(nib.write(a["objects"], a["classes"], a["class_extras"], a["keys"], a["tail"]), b, p)
+    def test_every_nib_roundtrips_byte_exact(self):
+        for c, b in nibs().items():
+            a = nib.parse(b)
+            self.assertEqual(nib.write(a["objects"], a["classes"], a["class_extras"], a["keys"], a["tail"]), b, c)
 
-    def test_key_table_order_and_compiled_bytes(self):  # 4.INIX-462/476: ibtool's hash order; every reference key table but one, 546 of 548 compiled nibs (4.INIX-551: 126 corpus-shaped and probe nibs; 3.INIX-570: CollectionMain's 39, CollectionCell, the 47 SbId570 and ProtoOrder570 nibs)
-        import ibcompare
-        ps = [p for b in (ic.ORA2, ic.ORA3, ic.ORA4) for p in glob.glob(f"{b}/*/compiled/**/*.nib", recursive=True)] + NIBS
-        n = sum(nib.key_order(a["objects"]) == a["keys"] for a in (nib.parse(rd(p)) for p in ps))
-        self.assertGreaterEqual(n, 0.95 * len(ps), n)
-        out = ibcompare.compile_all()
-        eq = sorted(k for k, d in out.items() if not k.endswith("Info.plist") and d == ibcompare.rd(ibcompare.ref_path(k)))
-        total = [k for k in out if not k.endswith("Info.plist")]
-        self.assertEqual((len(eq), len(total)), (2588, 2590))  # the two left: SizeClasses (NSSet order), Window view (two solved frames); 4.INIX-608: +8 ios608; 4.INIX-618: + CollectionMenu and macos618; 4.INIX-623: + macos618d and macos623 at 11 targets; 4.INIX-625: + Pos* (48) and macos625 at 12.0 and 27.0 (106); 4.INIX-626: + 148 macos626
-        self.assertEqual(sorted(set(total) - set(eq)), sorted(ic.UNEQUAL_BYTES))
+    def test_every_file_equals_ibtools(self):  # every recorded file, Info.plist included; the bytes of all but one (an NSSet's order, 4.INIX-476)
+        out, refused, res = everything()
+        self.assertEqual((refused, [c for c, d in res.items() if d]), ({}, []))
+        self.assertEqual(sorted(out), ic.reference_names())  # nothing skipped, nothing extra
+        self.assertEqual(sorted(c for c, d in ic.compare(out, sets=True).items() if d), sorted(ic.UNEQUAL_BYTES))
+        rest = ic.not_covered()  # every other fixture is an error of ibtool too, and the compiler refuses it
+        self.assertEqual((tuple(rest), all(rest.values())), (ic.NO_OUTPUT, True), rest)
 
     def test_key_order_small_key_counts_terminate(self):  # 10.INIX-903: 4 keys fitted a final table of 3 slots, so _insert looped for ever
         import signal
@@ -53,23 +65,14 @@ class Reader(unittest.TestCase):
         finally:
             signal.alarm(0)
 
-    def test_xcode27_mode_byte_equal_and_refusal(self):  # 4.INIX-519: INIX_IB_XCODE=27 against docs/research/artifacts/inix-519/oracle-xcode27 (ib-oracle run on Xcode 27.0)
-        import subprocess
-        code = ("import sys; sys.path.insert(0, %r); import ibcompare as c, xib2nib;" % HERE +
-                " o = c.compile_all(); t = [k for k in o if not k.endswith('Info.plist')]; "
-                "ne = sorted(k for k in t if o[k] != c.rd(c.ref_path(k))); print(len(t) - len(ne), len(t), [k.split('/')[-1] for k in ne]); "
-                "x = open(c.FX + '/ios/TabBar.storyboard').read().replace('width=\"393\" height=\"83\"', 'width=\"393\" height=\"90\"', 1)\n"
-                "try: xib2nib.compile_storyboard(x)\nexcept ValueError as e: print('refused', e)")
-        r = subprocess.run([sys.executable, "-I", "-c", code], cwd=HERE, env={**os.environ, "INIX_IB_XCODE": "27"}, capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stderr[-500:])
-        self.assertIn("2588 2590 ['WCL-ab-view-WCL-vw.nib', 'WIN-01-vc-view-WIN-01-vw.nib']", r.stdout)  # 4.INIX-608: the 8 ios608 nibs byte-equal on Xcode 27.0 too; NSSet order and the Window view's solved frames, as on Xcode 26.0
-        self.assertIn("refused", r.stdout)
+    def test_xcode27_mode(self):  # 4.INIX-519: INIX_IB_XCODE=27 against the Xcode 27.0 runs
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "ibcompare.py")], env={**os.environ, "INIX_IB_XCODE": "27"}, capture_output=True, text=True)
+        lines = r.stdout.splitlines(); rest = [l for l in lines if not l.startswith("equal ")]
+        self.assertEqual((r.returncode, len(lines), len(rest)), (0, 3602, 1), r.stderr[-500:] or rest)
+        self.assertTrue(rest[0].startswith("refused, as ibtool does macos626/FUserFixed.storyboard"), rest)
 
     def test_corpus551_refusals(self):  # 4.INIX-551: the corpus-shaped fixtures the compiler refuses (byte-equal or refused), with the reason
-        ic.compile_all()
-        # 3.INIX-570: CollectionMain and CollectionCell are byte-equal. 4.INIX-618: CollectionMenu (application scene, show segues, solved button frames, the
-        # constraint group order of round 3) too. 4.INIX-623: deployment targets 14.0 to 27.0 byte-equal. 4.INIX-625: every window position mask (PosPartial, PosRight, macos625)
-        self.assertEqual(sorted(ic.REFUSED551), ["macos626/FUserFixed", "macos626/G03", "macos626/G04"])  # 4.INIX-626: see test_font_metrics_626
+        # 4.INIX-623: deployment targets 14.0 to 27.0 byte-equal. 4.INIX-625: every window position mask (PosPartial, PosRight, macos625)
         for bad in ('leftStrut="NO"', 'leftStrut="YES" widthSizable="YES"'):
             x = rt(f"{FX}/macos625/SbL.storyboard").replace('leftStrut="YES"', bad)
             with self.assertRaisesRegex(ValueError, "four struts only"):
@@ -92,12 +95,15 @@ class Reader(unittest.TestCase):
                     try: w = macnib.text_width(bytes.fromhex(p[3]).decode(), f"{p[4]}@{p[5]}")
                     except ValueError: got["refused"] += 1; continue
                     got["equal" if math.ceil(w) == want else "WRONG"] += 1
-            self.assertEqual(got, {"equal": 1038, "refused": 24, "WRONG": 0}, lane)
+            self.assertEqual(got, {"equal": 1062, "refused": 0, "WRONG": 0}, lane)  # mo-hmukin: 24 titles by their whole measured width
         self.assertEqual(len(macnib.metrics()["specs"]), 56)
         self.assertEqual(macnib.text_width("OK 中"), macnib.text_width("OK ") + macnib.text_width("中"))  # Han after a space: sampled kind, additive
-        for title, why in (("😀", "outside the measured repertoire"), ("e\u0301", "outside the measured repertoire"), ("ひらがな", "was not measured"), ("Tab\tX", "outside")):
+        self.assertEqual({k: len(v) for k, v in macnib.metrics()["titles"].items()}, {".AppleSystemUIFont@13.0": 24})
+        # a measured title says nothing about its parts or about another font
+        for title, why in (("😀😀", "outside the measured repertoire"), ("e\u0301a", "outside the measured repertoire"), ("ひら", "was not measured"), ("Tab\tY", "outside")):
             with self.assertRaisesRegex(ValueError, why): macnib.text_width(title)
         with self.assertRaisesRegex(ValueError, "was not measured"): macnib.text_width("Привет", ".AppleSystemUIFont@16.0")
+        with self.assertRaisesRegex(ValueError, "outside the measured repertoire"): macnib.text_width("😀", next(k for k in macnib.metrics()["fonts"] if k != ".AppleSystemUIFont@13.0"))
         x = rt(f"{FX}/macos626/FHelvetica.storyboard")
         with self.assertRaisesRegex(ValueError, "Papyrus"):
             macnib.compile_storyboard(x.replace('name="Helvetica"', 'name="Papyrus"'), {"minimum_target": "12.0"})
@@ -105,7 +111,7 @@ class Reader(unittest.TestCase):
             macnib.Storyboard(rt(f"{FX}/macos626/FUserFixed.storyboard"))
 
     def test_watchkit_storyboards(self):  # 4.INIX-618, 4.INIX-624: watch618 and watch624 against Xcode 26.0 and 27.0, compile and link: equal or refused, never wrong
-        import watchsb, cfplist
+        import cfplist, gen_fixtures_624, watchsb
         res = watchsb.compare()
         self.assertFalse([k for k, v in res.items() if v.startswith("WRONG")], res)
         # keys that share a hash bucket: equal once written in the reference's order, which ibtool does not repeat (eight fresh and eight daemon runs each)
@@ -116,8 +122,14 @@ class Reader(unittest.TestCase):
         runs = watchsb.compare_runs()
         self.assertFalse([k for k, v in runs.items() if v.startswith("WRONG")])
         self.assertEqual(len(runs), 648)
+        self.assertEqual(len(gen_fixtures_624.link_probes()), 58)
+        # a changed document or a changed order is WRONG: the check is not vacuous
+        run = ic.record("26")["watch"]["watch618/Id32"]; good = watchsb.fixture("watch618/Id32")
+        self.assertEqual(watchsb.check(good, run), "equal-order")
+        self.assertEqual(watchsb.check(good, {k: v for k, v in run.items() if k != "order"}), "WRONG: compile")
+        self.assertEqual(watchsb.check(good, {**run, "linked": run["compiled"]}), "WRONG: link")
         # a reference order that no linear-probed table can hold is refused, not written
-        t = watchsb.rd(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../examples/ib-fixtures/watch618/Id32.storyboard"), True)
+        t = watchsb.fixture("watch618/Id32")
         keys = watchsb.controller_order(watchsb.compile_interface(t, "WatchExt"))
         bad = keys[::-1]
         self.assertFalse(cfplist.is_table_order(bad))
@@ -125,12 +137,11 @@ class Reader(unittest.TestCase):
             watchsb.compile_interface(t, "WatchExt", bad)
 
     def test_top_level_cells_608(self):  # 4.INIX-608: top-level cell, reusable view and tap recogniser XIBs; byte-equal (counted above) or refused with the reason
-        ic.compile_all()
-        self.assertEqual(sorted(ic.REFUSED608), ["ios608/CellCheck608"])  # selectionStyle none + checkmark: a background configuration, one sample
-        self.assertIn("disclosure indicator", ic.REFUSED608["ios608/CellCheck608"])
-        x = rt(f"{FX}/ios608/CellCheck608.xib").replace(' accessoryType="checkmark"', "")
-        with self.assertRaisesRegex(ValueError, "selection style"):
-            xib2nib.compile_xib(x)
+        ck = rt(f"{FX}/ios608/CellCheck608.xib")  # selection style none and a checkmark were measured together only, so each one alone stays refused
+        for old, new, why in ((' accessoryType="checkmark"', "", "selection style"), ('selectionStyle="none"', 'selectionStyle="default"', "disclosure indicator"),
+                              ('accessoryType="checkmark"', 'accessoryType="detailButton"', "disclosure indicator")):
+            self.assertIn(old, ck, old)
+            with self.assertRaisesRegex(ValueError, why, msg=new): xib2nib.compile_xib(ck.replace(old, new))
         pk = rt(f"{FX}/ios608/CellPicker608.xib")
         for old, new, why in (('constant="8" symbolic="YES"', 'constant="8" symbolic="YES" priority="999"', "symbolic"),
                               ('constant="20" symbolic="YES"', 'constant="16" symbolic="YES"', "symbolic"),
@@ -164,31 +175,26 @@ class Reader(unittest.TestCase):
             self.assertEqual((t["columns"], t["table_width"], t["scroller_shown"], t["percent"]), (cols, tw, shown, pct), (w, xml))
 
     def test_object_refs_in_range(self):
-        for p in NIBS:
-            a = nib.parse(rd(p)); n = len(a["objects"])
+        for c, b in nibs().items():
+            a = nib.parse(b); n = len(a["objects"])
             for o in a["objects"]:
                 for k, t, v in o["values"]:
-                    if t == "object": self.assertLess(v, n, p)
+                    if t == "object": self.assertLess(v, n, c)
 
     def test_known_content(self):
-        a = nib.parse(rd(f"{ORA}/ios/compiled/BadgeView.nib"))
+        a = nib.parse(nibs()["ios/BadgeView.nib"])
         self.assertEqual(len(a["objects"]), 42)
         self.assertEqual(a["objects"][0]["class"], "NSObject")
         self.assertIn("UIRuntimeOutletConnection", a["classes"])
 
-    def test_linked_equals_compiled(self):  # ibtool --link of one compiled input is a copy
-        for line in rt(f"{ORA}/linked.sha256").splitlines():
-            h, path = line.split()
-            self.assertEqual(hashlib.sha256(rd(f"{ORA}/{path.replace('/linked/', '/compiled/', 1)}")).hexdigest(), h)
-
     def test_negative(self):
-        good = rd(f"{ORA}/ios/compiled/BadgeView.nib")
+        good = nibs()["ios/BadgeView.nib"]
         for bad in (b"", b"NIBArchiv", b"XIBArchive" + good[10:], good[:10] + b"\x02\0\0\0" + good[14:], good[:200]):
             with self.assertRaises((ValueError, IndexError, Exception), msg=bad[:12]):
                 nib.parse(bad)
 
 
-MATRIX_COUNTS = (34, 33, 33, 31, 1)  # rows, parsed, compiled, equal, unsupported
+MATRIX_COUNTS = (34, 34, 34, 34, 0)  # rows, parsed, compiled, equal, unsupported (mo-hmukin: the two Window rows and the table view row)
 
 
 class Compiler(unittest.TestCase):
@@ -196,36 +202,21 @@ class Compiler(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.compiled = ic.compile_all()
-        cls.base = ic.compare(cls.compiled)
+        cls.compiled, _, cls.base = everything()
 
-    def test_compiled_names_equal_reference_names(self):  # .storyboardc assembly: Info.plist + per-scene nibs under the linked names
-        refused = tuple(f"{k}." for k in list(ic.REFUSED551) + list(ic.REFUSED608))  # 4.INIX-551: a refused corpus-shaped fixture has no output to compare
-        self.assertEqual(sorted(self.compiled), [n for n in ic.reference_names() if not n.startswith(ic.NOT_COMPILED + refused)])
-
-    def test_graph_equals_ibtool(self):  # class names, key sets, value types and values, object order: all in nib.graph
-        for case, diff in self.base.items():
-            if case not in ic.RESIDUAL:
-                self.assertEqual(diff, [], case)
-
-    def test_residual_is_exactly_the_two_solved_frames(self):
-        case = ic.WIN_VIEW
-        ours = nib.graph(nib.parse(self.compiled[case])); ref = nib.graph(nib.parse(rd(ic.ref_path(case))))
-        bad = {a["i"]: bytes.fromhex(b["values"][0][2]).decode() for a, b in zip(ours, ref) if a != b}
-        self.assertEqual(bad, ic.RESIDUAL[case])  # reference values of the two frames
-        for g, r in zip(ours, ref):  # everything else is identical object for object
-            if g["i"] not in bad:
-                self.assertEqual(g, r)
-        self.assertEqual(len(ours), len(ref))
+    def test_the_window_frames_are_solved(self):  # mo-hmukin: the hand-written Window fixture holds stale frames, ibtool solves both
+        g = nib.graph(nib.parse(self.compiled[ic.WIN_VIEW]))
+        frames = [bytes.fromhex(g[v]["values"][0][2]).decode() for o in g for k, _, v in o["values"] if k == "NSFrame"]
+        self.assertEqual(frames, ["{{18, 234}, {444, 16}}", "{{216, 20}, {48, 24}}"])  # the label pinned to both sides, the centred button
 
     def test_matrix_counts_are_computed_not_claimed(self):
-        rs = matrix.rows()
+        rs = matrix.rows(self.compiled)
         self.assertEqual((len(rs), sum(r[2] for r in rs), sum(r[3] for r in rs), sum(r[4] for r in rs), sum(r[5] for r in rs)),
                          MATRIX_COUNTS)
 
     def test_macos_uuid_is_random_but_consistent_between_plist_and_nib(self):
-        a = macnib.compile_storyboard(rt(f"{FX}/macos/Window.storyboard"), {"stale_frames": True})
-        b = macnib.compile_storyboard(rt(f"{FX}/macos/Window.storyboard"), {"stale_frames": True})
+        a = macnib.compile_storyboard(rt(f"{FX}/macos/Window.storyboard"))
+        b = macnib.compile_storyboard(rt(f"{FX}/macos/Window.storyboard"))
         ua = a["Info.plist"]["NSViewControllerIdentifiersToUUIDs"]["NSViewController-WIN-01-vc"]
         ub = b["Info.plist"]["NSViewControllerIdentifiersToUUIDs"]["NSViewController-WIN-01-vc"]
         self.assertNotEqual(ua, ub)
@@ -237,26 +228,20 @@ class Compiler(unittest.TestCase):
     def test_assembled_storyboardc_directory(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
             # 4.INIX-618: the hand-written Window fixture is refused on this path: ibtool re-solves its frames (a stale button width next to a text field without metrics)
-            for sb, sub, ora in (("ios/Main", "ios/Main.storyboardc", ic.ORA), ("ios/LaunchScreen", "ios/LaunchScreen.storyboardc", ic.ORA), ("macos618/AppShow", "macos618/AppShow.storyboardc", ic.ORA10)):
-                out = os.path.join(td, os.path.basename(sub))
-                p = subprocess.run([sys.executable, "-I", f"{HERE}/xib2nib.py", f"{FX}/{sb}.storyboard", out], capture_output=True, text=True)
+            for doc in ("ios/Main.storyboardc", "ios/LaunchScreen.storyboardc", "macos618/AppShow.storyboardc", "macos/Window.storyboardc"):
+                out = os.path.join(td, doc.replace("/", "-"))
+                p = subprocess.run([sys.executable, "-I", f"{HERE}/xib2nib.py", ic.source(doc), out], capture_output=True, text=True)
                 self.assertEqual(p.returncode, 0, p.stderr)
-                ref = os.path.join(ora, sub.split("/")[0], "compiled", os.path.basename(sub))
-                self.assertEqual(sorted(os.listdir(out)), sorted(os.listdir(ref)))
-                for fn in os.listdir(out):
-                    if fn == "Info.plist":
-                        got, want = plistlib.loads(rd(f"{out}/{fn}")), plistlib.loads(rd(f"{ref}/{fn}"))
-                        if "NSViewControllerIdentifiersToUUIDs" in want:  # random per run
-                            got.pop("NSViewControllerIdentifiersToUUIDs"); want.pop("NSViewControllerIdentifiersToUUIDs")
-                        self.assertEqual(got, want, sub)
-                    else:
-                        nib.parse(rd(f"{out}/{fn}"))  # a valid archive
+                files = {fn: rd(f"{out}/{fn}") for fn in os.listdir(out)}
+                self.assertEqual(sorted(files), sorted(ic.record()["documents"][doc]))
+                if doc.startswith("ios/"): self.assertEqual(ic.digests(files), ic.record()["documents"][doc], doc)
+                else: self.assertEqual(ic.digests({"Info.plist": files["Info.plist"]})["Info.plist"], ic.record()["documents"][doc]["Info.plist"], doc)  # the nibs' connections have the run's order
             p = subprocess.run([sys.executable, "-I", f"{HERE}/xib2nib.py", f"{FX}/macos/MainMenu.xib", f"{td}/MainMenu.nib"], capture_output=True, text=True)
             self.assertEqual(p.returncode, 0, p.stderr)
-            self.assertEqual(nib.diff(nib.graph(nib.parse(rd(f"{td}/MainMenu.nib"))), nib.graph(nib.parse(rd(f"{ic.ORA}/macos/compiled/MainMenu.nib")))), [])
+            self.assertEqual(ic.digests({"": rd(f"{td}/MainMenu.nib")}), ic.record()["documents"]["macos/MainMenu.nib"])
 
     def test_compare_is_order_and_value_sensitive(self):  # the comparison is not vacuous
-        ref = nib.graph(nib.parse(rd(ic.ref_path("ios/Main.storyboardc/DET-01-ab-view-DET-01-vw.nib"))))
+        data = nibs()["ios/Main.storyboardc/DET-01-ab-view-DET-01-vw.nib"]; ref = nib.graph(nib.parse(data))
         swapped = [dict(g) for g in ref]
         swapped[40], swapped[52] = dict(ref[52], i=40), dict(ref[40], i=52)
         self.assertNotEqual(nib.diff(swapped, ref), [])
@@ -264,6 +249,14 @@ class Compiler(unittest.TestCase):
         tweaked[9] = dict(ref[9], values=ref[9]["values"][:-1])
         self.assertNotEqual(nib.diff(tweaked, ref), [])
         self.assertNotEqual(nib.diff(ref[:-1], ref), [])
+        # the digests: one changed byte, a UUID used twice where ibtool used two, and a missing file each show
+        case = "ios/Main.storyboardc/DET-01-ab-view-DET-01-vw.nib"; sb = {c: d for c, d in self.compiled.items() if c.startswith("ios/Main.storyboardc/")}
+        self.assertEqual([c for c, d in ic.compare(sb).items() if d], [])
+        self.assertEqual([c for c, d in ic.compare({**sb, case: data[:-1] + bytes([data[-1] ^ 1])}).items() if d], [case])
+        self.assertEqual([c for c, d in ic.compare({c: d for c, d in sb.items() if c != case}).items() if d], [case])
+        u, v = b"01234567-89AB-CDEF-0123-456789ABCDEF", b"11234567-89AB-CDEF-0123-456789ABCDEF"
+        self.assertEqual(ic.digests({"a": u + v}), ic.digests({"a": v + u}))
+        self.assertNotEqual(ic.digests({"a": u + v}), ic.digests({"a": u + u}))
 
     # (fixture, old, new, cases whose graph must change); every other case must keep its baseline result
     MN, MD = "ios/Main.storyboardc/", "macos/Window.storyboardc/"
@@ -360,8 +353,8 @@ class Compiler(unittest.TestCase):
         for fixture, old, new in self.REJECT:
             text = rt(f"{FX}/{fixture}")
             self.assertIn(old, text, (fixture, old))
-            with self.assertRaises(ValueError, msg=(fixture, old)):
-                ic.compile_all(text=lambda p: text.replace(old, new) if os.path.normpath(p) == os.path.normpath(f"{FX}/{fixture}") else rt(p))
+            doc = os.path.splitext(fixture)[0] + (".storyboardc" if fixture.endswith("storyboard") else ".nib")
+            with self.assertRaises(ValueError, msg=(fixture, old)): ic.compile_one(doc, text.replace(old, new))
         for fn, src in ((xib2nib.compile_xib, "macos/MainMenu.xib"),
                         (macnib.compile_xib, "ios/BadgeView.xib"), (macnib.compile_storyboard, "ios/Main.storyboard")):
             with self.assertRaises(ValueError, msg=src):
@@ -370,7 +363,7 @@ class Compiler(unittest.TestCase):
     def test_storyboard_info_plist(self):
         for n in ("Main", "LaunchScreen"):
             got = xib2nib.storyboard_info(rt(f"{FX}/ios/{n}.storyboard"))
-            self.assertEqual(got, plistlib.loads(rd(f"{ORA}/ios/compiled/{n}.storyboardc/Info.plist")), n)
+            self.assertEqual(ic.digests({"": got.binary()})[""], ic.record()["documents"][f"ios/{n}.storyboardc"]["Info.plist"], n)
 
     def test_unreachable_macos_controller_is_skipped_with_a_warning(self):  # the reference: no nib for the window controller
         sb = macnib.Storyboard(rt(f"{FX}/macos/Window.storyboard"))
@@ -379,7 +372,9 @@ class Compiler(unittest.TestCase):
 
     def test_fixtures_are_well_formed(self):
         import xml.etree.ElementTree as ET
-        for p in glob.glob(f"{FX}/*/*.storyboard") + glob.glob(f"{FX}/*/*.xib"): ET.parse(p)
+        broken = {"accessibility-order-lguNone.storyboard"}  # an attribute given twice, on purpose: ibtool refuses it (selftest_uikit.py)
+        for p in glob.glob(f"{FX}/*/*.storyboard") + glob.glob(f"{FX}/*/*.xib"):
+            if os.path.basename(p) not in broken: ET.parse(p)
 
 
 SLICE = None  # (K, N): the mutation test runs mutations K, K+N, K+2N, ... only (--mutations K/N)
