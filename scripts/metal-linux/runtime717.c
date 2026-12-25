@@ -382,6 +382,55 @@ static int check_short_varyings(IMDevice *d, IMLibrary *l) {
     return 0;
 }
 
+/* mo-4zvmmv: visibility results. "v" covers half of the target at depth 0, "v_resolve" all of it. */
+static int check_visibility(IMDevice *d, IMLibrary *l, int samples) {
+    const double black[4] = {0, 0, 0, 0};
+    IMFunction *v = im_function_create(l, "v", NULL, 0, err, sizeof err), *w = im_function_create(l, "v_resolve", NULL, 0, err, sizeof err);
+    IMFunction *f = im_function_create(l, "f_resolve", NULL, 0, err, sizeof err); CK(v && w && f);
+    IMRender *half = im_render_create(d, v, f, NULL, NULL, 70, 1, err, sizeof err), *all = im_render_create(d, w, NULL, NULL, NULL, 70, 1, err, sizeof err); CK(half && all);
+    CK(!im_render_set_depth_format(half, 252) && !im_render_set_depth_format(all, 252));
+    int type = samples > 1 ? 4 : 2;
+    IMTexture *t = im_texture_create_mip(d, 70, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err), *z = im_texture_create_mip(d, 252, type, 8, 8, 1, 1, 1, samples, 5, err, sizeof err); CK(t && z);
+    enum { SLOTS = 80 };   /* more than one pool of the runtime */
+    uint64_t start[SLOTS + 1]; for (int i = 0; i <= SLOTS; i++) start[i] = 7;
+    IMBuffer *b = im_buffer_create(d, sizeof start, start), *copy = im_buffer_create(d, sizeof start, NULL); CK(b && copy);
+    uint64_t *got = im_buffer_contents(b), *seen = im_buffer_contents(copy), tri = 0;
+    for (int pass = 0; pass < 2; pass++) {
+        IMCmd *c = im_cmd_create(d);
+        im_cmd_render_set_visibility(c, b);
+        CK(!im_cmd_render_begin_depth(c, t, 2, 1, black, z, 2, 1, 1.0));
+        im_cmd_set_render(c, half); im_cmd_set_depth_state(c, 1, 1);             /* less: the first triangle is in front of the clear depth */
+        im_cmd_set_visibility(c, 2, 0); CK(!im_cmd_draw(c, 3, 0, 3, 1, 0));
+        im_cmd_set_visibility(c, 2, 8); CK(!im_cmd_draw(c, 3, 0, 3, 1, 0));      /* the same triangle again is not less */
+        im_cmd_set_render(c, all);
+        im_cmd_set_visibility(c, 1, 16); CK(!im_cmd_draw(c, 3, 0, 3, 1, 0));     /* a pipeline without a fragment stage, visible beside the triangle */
+        im_cmd_set_visibility(c, 1, 24); CK(!im_cmd_draw(c, 3, 0, 3, 1, 0));     /* now hidden everywhere */
+        im_cmd_set_depth_state(c, 7, 0);                                         /* always */
+        im_cmd_set_visibility(c, 0, 0); CK(!im_cmd_draw(c, 3, 0, 3, 1, 0));      /* not counted */
+        for (int i = 4; i < SLOTS; i++) { im_cmd_set_visibility(c, i & 1 ? 1 : 2, (uint64_t)i * 8); if (i % 3) CK(!im_cmd_draw(c, 3, 0, 3, i % 3, 0)); }
+        im_cmd_render_end(c);
+        CK(!im_cmd_copy_buffer(c, b, 0, copy, 0, sizeof start));                 /* work after the pass reads the results */
+        CK(!im_cmd_commit(c)); im_cmd_release(c);
+        tri = got[0];
+        CK(tri > (uint64_t)20 * samples && tri < (uint64_t)45 * samples); CK(got[1] == 0 && got[2] == 1 && got[3] == 0);
+        for (int i = 4; i < SLOTS; i++) CK(got[i] == (uint64_t)(i & 1 ? i % 3 != 0 : 64 * samples * (i % 3)));
+        CK(got[SLOTS] == 7);                                                     /* an offset that no draw used keeps its value */
+        CK(!memcmp(got, seen, sizeof start));
+    }
+    for (int bad = 0; bad < 3; bad++) {                                          /* no buffer, an offset past its end, an offset between two results */
+        IMCmd *c = im_cmd_create(d);
+        im_cmd_render_set_visibility(c, bad ? b : NULL);
+        CK(!im_cmd_render_begin_depth(c, t, 2, 1, black, z, 2, 1, 1.0));
+        im_cmd_set_visibility(c, 1, bad == 1 ? sizeof start : bad == 2 ? 4 : 0);
+        CK(im_cmd_error(c) && strstr(im_cmd_error(c), "visibility result"));
+        im_cmd_render_end(c); CK(im_cmd_commit(c) == -1); im_cmd_release(c);
+    }
+    im_buffer_release(copy); im_buffer_release(b); im_texture_release(z); im_texture_release(t); im_render_release(all); im_render_release(half);
+    im_function_release(f); im_function_release(w); im_function_release(v);
+    printf("%d sample%s: visibility results count the samples that pass the depth test (%llu for the triangle)\n", samples, samples > 1 ? "s" : "", (unsigned long long)tri);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     CK(argc == 2 || (argc == 3 && !strcmp(argv[2], "--resolve-only")));
     IMDevice *d = im_device_create(err, sizeof err); CK(d);
@@ -396,6 +445,8 @@ int main(int argc, char **argv) {
     CK(!check_stencil(d, l, 4));
     CK(!check_options(d, l));
     CK(!check_short_varyings(d, l));
+    CK(!check_visibility(d, l, 1));
+    CK(!check_visibility(d, l, 4));
     IMFunction *v = im_function_create(l, "v", NULL, 0, err, sizeof err), *f = im_function_create(l, "f", NULL, 0, err, sizeof err), *k = im_function_create(l, "k", NULL, 0, err, sizeof err); CK(v && f && k);
     CK(!check_mrt(d, v, l));
     IMRender *r = im_render_create(d, v, f, NULL, NULL, 70, 1, err, sizeof err);

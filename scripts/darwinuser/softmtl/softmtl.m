@@ -2318,6 +2318,13 @@ static void res_use(INXSeg *g, MTLRenderPassAttachmentDescriptor *a, int index, 
     if (_seg && compositor_caps() & MW_COMPOSITOR_CAP_STENCIL) seg_rec(_seg, MR_STENCIL_REF, w, sizeof w, NULL, 0);
     else if (f || b) [self note:"setStencilReferenceValue"];
 }
+/* mo-4zvmmv: RealityKit asks with these which of its objects are behind others, and draws nothing for a result of 0 */
+- (void)setVisibilityResultMode:(MTLVisibilityResultMode)m offset:(NSUInteger)o
+{
+    struct mr_visibility k = { (uint32_t)m, 0, o };
+    if (_seg && compositor_caps() & MW_COMPOSITOR_CAP_VISIBILITY) seg_rec(_seg, MR_VISIBILITY, &k, sizeof k, NULL, 0);
+    else if (m != MTLVisibilityResultModeDisabled) [self note:"setVisibilityResultMode"];
+}
 - (void)drawPrimitives:(MTLPrimitiveType)t vertexStart:(NSUInteger)s vertexCount:(NSUInteger)n instanceCount:(NSUInteger)ic baseInstance:(NSUInteger)bi
 {
     if (!_seg) { _cb->_draws++; return; }
@@ -2610,6 +2617,10 @@ static BOOL gpu_run(INXSeg *g)
             struct mr_stencil_att k = { att_use(g, s, layers), (int32_t)s.loadAction, (int32_t)s.storeAction, s.clearStencil };
             seg_rec(g, MR_STENCIL_ATT, &k, sizeof k, NULL, 0);
         } else if (s.texture != d.depthAttachment.texture) seg_refuse(g, @"render pass with a separate stencil target");
+    }
+    if (d.visibilityResultBuffer && compositor_caps() & MW_COMPOSITOR_CAP_VISIBILITY) {
+        uint32_t results = seg_use(g, d.visibilityResultBuffer);
+        seg_rec(g, MR_VISIBILITY_BUF, &results, sizeof results, NULL, 0);
     }
     MTLRenderPassDepthAttachmentDescriptor *z = d.depthAttachment;
     MTLClearColor k = c.clearColor;

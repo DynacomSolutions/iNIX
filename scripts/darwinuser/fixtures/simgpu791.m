@@ -497,6 +497,67 @@ static void check_passes(const char *path) {
     puts("PASS stencil8 and depth32Float textures in one render pass, and face culling");
 }
 
+/* mo-4zvmmv: a renderer reads from these results which objects are behind others. A blit after the pass must see them too. */
+static void check_visibility(const char *path) {
+    id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+    NSError *error = nil;
+    id<MTLLibrary> library = [device newLibraryWithURL:[NSURL fileURLWithPath:@(path)] error:&error];
+    id<MTLCommandQueue> queue = [device newCommandQueue];
+    CHECK(library && queue);
+    id<MTLRenderPipelineState> half = pipeline(library, @"v"), all = pipeline(library, @"v_resolve");
+    MTLTextureDescriptor *t = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float width:8 height:8 mipmapped:NO];
+    t.usage = MTLTextureUsageRenderTarget;
+    t.storageMode = MTLStorageModePrivate;
+    id<MTLTexture> depth = [device newTextureWithDescriptor:t];
+    t.pixelFormat = MTLPixelFormatStencil8;
+    id<MTLTexture> stencil = [device newTextureWithDescriptor:t];
+    t.pixelFormat = MTLPixelFormatRGBA8Unorm;
+    id<MTLTexture> colour = [device newTextureWithDescriptor:t];
+    uint64_t start[4] = {7, 7, 7, 7};
+    id<MTLBuffer> results = [device newBufferWithBytes:start length:sizeof start options:MTLResourceStorageModeShared];
+    id<MTLBuffer> copy = [device newBufferWithLength:sizeof start options:MTLResourceStorageModeShared];
+    MTLDepthStencilDescriptor *less = [MTLDepthStencilDescriptor new];
+    less.depthCompareFunction = MTLCompareFunctionLess;
+    less.depthWriteEnabled = YES;
+    MTLRenderPassDescriptor *d = [MTLRenderPassDescriptor renderPassDescriptor];
+    d.colorAttachments[0].texture = colour;
+    d.colorAttachments[0].loadAction = MTLLoadActionClear;
+    d.colorAttachments[0].storeAction = MTLStoreActionStore;
+    d.depthAttachment.texture = depth;
+    d.depthAttachment.loadAction = MTLLoadActionClear;
+    d.depthAttachment.clearDepth = 1;
+    d.stencilAttachment.texture = stencil;
+    d.stencilAttachment.loadAction = MTLLoadActionClear;
+    d.visibilityResultBuffer = results;
+    id<MTLCommandBuffer> buffer = [queue commandBuffer];
+    id<MTLRenderCommandEncoder> e = [buffer renderCommandEncoderWithDescriptor:d];
+    CHECK(e);
+    [e setDepthStencilState:[device newDepthStencilStateWithDescriptor:less]];
+    [e setRenderPipelineState:all];
+    [e setVisibilityResultMode:MTLVisibilityResultModeCounting offset:0];
+    [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    [e setRenderPipelineState:half];   /* at the same depth as the first one: not less */
+    [e setVisibilityResultMode:MTLVisibilityResultModeBoolean offset:8];
+    [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    [e setVisibilityResultMode:MTLVisibilityResultModeDisabled offset:0];
+    [e setDepthStencilState:[device newDepthStencilStateWithDescriptor:[MTLDepthStencilDescriptor new]]];
+    [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    [e setVisibilityResultMode:MTLVisibilityResultModeBoolean offset:16];
+    [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    [e endEncoding];
+    id<MTLBlitCommandEncoder> blit = [buffer blitCommandEncoder];
+    [blit copyFromBuffer:results sourceOffset:0 toBuffer:copy destinationOffset:0 size:sizeof start];
+    [blit endEncoding];
+    [buffer commit];
+    [buffer waitUntilCompleted];
+    CHECK(buffer.status == MTLCommandBufferStatusCompleted);
+    const uint64_t want[4] = {64, 0, 1, 7};
+    const uint64_t *got = results.contents;
+    printf("visibility results %llu %llu %llu %llu\n", got[0], got[1], got[2], got[3]);
+    CHECK(!memcmp(got, want, sizeof want) && !memcmp(copy.contents, want, sizeof want));
+    puts("PASS visibility results of a render pass");
+}
+
 /* mo-4zvmmv: command buffers that wait in one queue, as a renderer's do, must not keep the memory of the runs before them */
 static size_t in_use(void) {
     malloc_statistics_t s;
@@ -649,7 +710,7 @@ static void check_audio_engine(void) {
 
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc == 3 && !strcmp(argv[1], "--passes")) { check_passes(argv[2]); check_memory(argv[2]); check_arguments(); check_mipmaps(); check_audio_engine(); }
+        if (argc == 3 && !strcmp(argv[1], "--passes")) { check_passes(argv[2]); check_visibility(argv[2]); check_memory(argv[2]); check_arguments(); check_mipmaps(); check_audio_engine(); }
         else if (argc > 1) child();
         else parent(argv[0]);
     }

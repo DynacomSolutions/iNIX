@@ -224,6 +224,11 @@ void im_cmd_set_stencil_state(IMCmd *c, const IMStencil *front, const IMStencil 
 void im_cmd_set_stencil_reference(IMCmd *c, uint32_t front, uint32_t back);
 /* an MTLCullMode and an MTLWinding for the draws that follow in the pass; a pass starts with no culling and clockwise front faces */
 void im_cmd_set_cull(IMCmd *c, int mode, int winding);
+/* the visibilityResultBuffer of the next pass; NULL for none */
+void im_cmd_render_set_visibility(IMCmd *c, IMBuffer *b);
+/* setVisibilityResultMode:offset: with an MTLVisibilityResultMode (0 off, 1 boolean, 2 counting). The 64-bit result is in the buffer for all work after the pass; draws that use
+ * the same offset in one pass count together. */
+void im_cmd_set_visibility(IMCmd *c, int mode, uint64_t offset);
 /* Bind a map to the next single-layer render pass. NULL clears it.
  * The data entry point takes the parameter buffer format, copied before return. */
 int im_cmd_render_set_rate_map(IMCmd *c, const IMRateMap *map, uint32_t layer);

@@ -101,6 +101,7 @@ struct IMDevice {
     int depth_resolve;                          /* 10.INIX-719: supportedDepthResolveModes (VkResolveModeFlagBits) */
     int independent_blend;
     int sample_rate_shading;
+    int visibility, visibility_count;           /* mo-4zvmmv: occlusion queries, and those that count samples */
     int shader_resolve;
     VkPipeline rgba8_resolve_pipeline, rgba16f_resolve_pipeline;
     VkPipeline tile_msaa_extract_pipeline;
@@ -250,6 +251,7 @@ typedef struct {
     IMTexture *color[8], *resolve[8], *depth, *depth_resolve;
 } RateLayer;
 
+enum { VIS_POOL = 64 };
 struct IMCmd {
     IMDevice *d; VkCommandBuffer cb; char err[600];
     Chunk *chunks; int nchunks;
@@ -285,6 +287,9 @@ struct IMCmd {
     IMTexture *stencil_home;                                                         /* the pass's depth attachment, whose image holds the stencil during the pass */
     int stencil_test; IMStencil stencil_face[2]; uint32_t stencil_ref[2];            /* front, back */
     int cull, winding;                                                               /* MTLCullMode, MTLWinding */
+    IMBuffer *vis; int vis_mode, vis_open; uint64_t vis_offset;                      /* mo-4zvmmv: the visibility result buffer of the next or current pass, MTLVisibilityResultMode */
+    struct VisQuery { uint64_t offset; int mode; } *vis_query; uint32_t nvis;        /* query I is query I % VIS_POOL of pool I / VIS_POOL */
+    VkQueryPool *vis_pool; uint32_t nvis_pool;
     uint64_t tf_addr; uint32_t tf_stride;                                           /* setTessellationFactorBuffer */                                       /* setVertexBuffer, for functions with a vertex descriptor */
 };
 
@@ -513,7 +518,7 @@ IMDevice *im_device_create(char *err, size_t errlen) {
     d->shader_resolve = q12.shaderSampledImageArrayNonUniformIndexing && q12.shaderStorageImageArrayNonUniformIndexing;
     f12.shaderSampledImageArrayNonUniformIndexing = q12.shaderSampledImageArrayNonUniformIndexing; f12.shaderStorageImageArrayNonUniformIndexing = q12.shaderStorageImageArrayNonUniformIndexing;
     d->shader_int8 = f12.shaderInt8 = q12.shaderInt8; f12.storageBuffer8BitAccess = q12.storageBuffer8BitAccess; f12.shaderFloat16 = q12.shaderFloat16;
-    f12.shaderSubgroupExtendedTypes = q12.shaderSubgroupExtendedTypes;
+    f12.shaderSubgroupExtendedTypes = q12.shaderSubgroupExtendedTypes; d->visibility = f12.hostQueryReset = q12.hostQueryReset;
     d->subgroup_float16_shuffle = f12.shaderSubgroupExtendedTypes && f12.shaderFloat16;
     if (d->coopmat) { f12.vulkanMemoryModel = VK_TRUE; f12.vulkanMemoryModelDeviceScope = VK_TRUE; }
     VkPhysicalDeviceVulkan11Features f11 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES, &f12};
@@ -530,6 +535,7 @@ IMDevice *im_device_create(char *err, size_t errlen) {
     f2.features.shaderStorageImageExtendedFormats = qf2.features.shaderStorageImageExtendedFormats;
     f2.features.shaderStorageImageReadWithoutFormat = qf2.features.shaderStorageImageReadWithoutFormat; f2.features.shaderStorageImageWriteWithoutFormat = qf2.features.shaderStorageImageWriteWithoutFormat;
     d->sample_rate_shading = f2.features.sampleRateShading = qf2.features.sampleRateShading;
+    d->visibility_count = f2.features.occlusionQueryPrecise = qf2.features.occlusionQueryPrecise;
     f2.features.multiViewport = qf2.features.multiViewport; f2.features.geometryShader = qf2.features.geometryShader;   /* ViewportIndex and Layer as fragment inputs */
     f2.features.shaderClipDistance = qf2.features.shaderClipDistance;
     f2.features.imageCubeArray = qf2.features.imageCubeArray; f2.features.shaderImageGatherExtended = qf2.features.shaderImageGatherExtended;
@@ -2793,6 +2799,21 @@ void im_cmd_set_stencil_reference(IMCmd *c, uint32_t front, uint32_t back) { c->
 /* Metal's cull modes have Vulkan's numbers: 0 none, 1 front, 2 back */
 void im_cmd_set_cull(IMCmd *c, int mode, int winding) { c->cull = mode & 3; c->winding = winding; }
 
+/* mo-4zvmmv: the visibility result buffer of the next pass, and the mode and offset of the draws that follow in it */
+void im_cmd_render_set_visibility(IMCmd *c, IMBuffer *b) { c->vis = b; }
+static void visibility_begin(IMCmd *c);
+static void visibility_end(IMCmd *c);
+void im_cmd_set_visibility(IMCmd *c, int mode, uint64_t offset) {
+    if (c->err[0] || !c->in_pass) return;
+    visibility_end(c);
+    c->vis_mode = 0;
+    if (!mode) return;
+    if (!c->d->visibility || (mode == 2 && !c->d->visibility_count)) { im_cmd_fail(c, "this Vulkan device has no occlusion queries of the kind that visibility results need"); return; }
+    if (!c->vis || offset & 7 || c->vis->len < 8 || offset > c->vis->len - 8) { im_cmd_fail(c, "visibility result outside the pass's visibility result buffer"); return; }
+    c->vis_mode = mode; c->vis_offset = offset;
+    visibility_begin(c);
+}
+
 /* the stencil of FROM into TO, which has the same format, size and sample count */
 static void copy_stencil(IMCmd *c, const IMTexture *from, const IMTexture *to) {
     uint32_t layers = c->rate_count > 1 ? c->rate_count : c->pass_layers > 1 ? c->pass_layers : 1;
@@ -3155,6 +3176,36 @@ static int layered_attachment(IMCmd *c, const IMTexture *t, uint32_t layers, con
     return 0;
 }
 
+/* mo-4zvmmv: a pass's visibility results are Vulkan occlusion queries. A query lives inside one rendering, so a pass that the runtime splits has several for one offset. */
+static void visibility_begin(IMCmd *c) {
+    if (!c->vis_mode || c->err[0]) return;
+    uint32_t i = c->nvis, at = i % VIS_POOL;
+    if (i / VIS_POOL == c->nvis_pool) {
+        VkQueryPoolCreateInfo qi = {VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO, NULL, 0, VK_QUERY_TYPE_OCCLUSION, VIS_POOL, 0};
+        VkQueryPool pool, *pools = realloc(c->vis_pool, (c->nvis_pool + 1) * sizeof *pools);
+        if (pools) c->vis_pool = pools;
+        if (!pools || vkCreateQueryPool(c->d->dev, &qi, NULL, &pool) != VK_SUCCESS) { im_cmd_fail(c, "out of memory for visibility results"); return; }
+        vkResetQueryPool(c->d->dev, pool, 0, VIS_POOL);
+        c->vis_pool[c->nvis_pool++] = pool;
+    }
+    if (!at) {
+        struct VisQuery *q = realloc(c->vis_query, (i + VIS_POOL) * sizeof *q);
+        if (!q) { im_cmd_fail(c, "out of memory for visibility results"); return; }
+        c->vis_query = q;
+    }
+    c->vis_query[c->nvis++] = (struct VisQuery){c->vis_offset, c->vis_mode};
+    vkCmdBeginQuery(c->cb, c->vis_pool[i / VIS_POOL], at, c->vis_mode == 2 ? VK_QUERY_CONTROL_PRECISE_BIT : 0);
+    c->vis_open = 1;
+}
+static void visibility_end(IMCmd *c) {
+    if (c->vis_open) vkCmdEndQuery(c->cb, c->vis_pool[(c->nvis - 1) / VIS_POOL], (c->nvis - 1) % VIS_POOL);
+    c->vis_open = 0;
+}
+static void visibility_release(IMCmd *c) {
+    for (uint32_t i = 0; i < c->nvis_pool && c->d->status != IM_DEVICE_TIMED_OUT; i++) vkDestroyQueryPool(c->d->dev, c->vis_pool[i], NULL);
+    free(c->vis_pool); free(c->vis_query); c->vis_pool = NULL; c->vis_query = NULL; c->nvis = c->nvis_pool = 0;
+}
+
 static int begin_rendering(IMCmd *c, IMTexture *target, int load_action, int store_action, const double clear[4], IMTexture *depth, int depth_load, int depth_store, double clear_depth) {
     IMTexture *ext = target;
     for (int i = 1; i < 8 && !ext; i++) ext = c->mrt[i];
@@ -3263,10 +3314,12 @@ static int begin_rendering(IMCmd *c, IMTexture *target, int load_action, int sto
         vkCmdSetViewport(c->cb, 0, 1, &c->viewport);
         vkCmdSetScissor(c->cb, 0, 1, &c->scissor);
     }
+    visibility_begin(c);
     return 0;
 }
 
 static void end_rendering(IMCmd *c) {
+    visibility_end(c);
     vkCmdEndRendering(c->cb);
     c->in_pass = 0;
     full_barrier(c->cb);
@@ -4276,6 +4329,29 @@ static void resolve_depth(IMCmd *c) {
     full_barrier(c->cb);
 }
 
+static int submit(IMCmd *c) {
+    int rc = once_end(c->d, c->cb);
+    c->cb = VK_NULL_HANDLE;
+    if (rc) snprintf(c->err, sizeof c->err, "queue submit or wait failed%s", c->d->status == IM_DEVICE_TIMED_OUT ? " (timed out)" : c->d->status == IM_DEVICE_LOST ? " (device lost)" : "");
+    return rc ? -1 : 0;
+}
+/* mo-4zvmmv: the visibility results of the pass that ended, in its buffer before any work after the pass: the commands so far run now, and the rest gets a new command buffer.
+ * As in Metal, an offset that the pass used starts from 0. */
+static void visibility_results(IMCmd *c) {
+    if (!c->nvis || c->err[0]) return;
+    int rc = submit(c);
+    c->cb = once_begin(c->d);   /* also after an error: the caller can record on until it asks for it */
+    if (rc) return;
+    for (int add = 0; add < 2; add++) for (uint32_t i = 0; i < c->nvis; i++) {
+        uint64_t n = 0, *to = (uint64_t *)((char *)c->vis->map + c->vis_query[i].offset);
+        if (!add) { *to = 0; continue; }
+        if (vkGetQueryPoolResults(c->d->dev, c->vis_pool[i / VIS_POOL], i % VIS_POOL, 1, sizeof n, &n, sizeof n, VK_QUERY_RESULT_64_BIT | VK_QUERY_RESULT_WAIT_BIT) != VK_SUCCESS) {
+            im_cmd_fail(c, "no visibility result"); return;
+        }
+        *to = c->vis_query[i].mode == 2 ? *to + n : *to | (n != 0);
+    }
+}
+
 void im_cmd_render_end(IMCmd *c) {
     if (!c->in_pass) return;
     end_rendering(c);
@@ -4293,6 +4369,7 @@ void im_cmd_render_end(IMCmd *c) {
             if (pipeline) dispatch_shader_resolve(c, src, dst, *pipeline);
         }
     }
+    visibility_results(c); visibility_release(c); c->vis = NULL; c->vis_mode = 0;
     c->scissor_set = c->viewport_set = 0;
     clear_rate_map(c);
     c->tile_width = c->tile_height = c->tile_render_width = c->tile_render_height = 0;
@@ -4318,16 +4395,12 @@ static void release_rate_views(IMCmd *c) {
 int im_cmd_commit(IMCmd *c) {
     if (c->in_pass) im_cmd_render_end(c);
     if (c->err[0]) {
-        vkFreeCommandBuffers(c->d->dev, c->d->pool, 1, &c->cb);
+        if (c->cb) vkFreeCommandBuffers(c->d->dev, c->d->pool, 1, &c->cb);
         c->cb = VK_NULL_HANDLE;
         release_rate_views(c);
         return -1;
     }
-    if (once_end(c->d, c->cb)) {
-        snprintf(c->err, sizeof c->err, "queue submit or wait failed%s", c->d->status == IM_DEVICE_TIMED_OUT ? " (timed out)" : c->d->status == IM_DEVICE_LOST ? " (device lost)" : "");
-        c->cb = VK_NULL_HANDLE; return -1;
-    }
-    c->cb = VK_NULL_HANDLE;
+    if (submit(c)) return -1;
     release_rate_views(c);
     if (c->visible_error && *(const uint32_t *)c->visible_error->map) {
         im_cmd_fail(c, "shader called an unbound visible function");
@@ -4347,6 +4420,7 @@ void im_cmd_release(IMCmd *c) {
     clear_rate_map(c);
     for (int i = 0; i < c->nchunks; i++) im_buffer_release(c->chunks[i].b);
     free(c->chunks);
+    visibility_release(c);
     if (c->cb) vkFreeCommandBuffers(c->d->dev, c->d->pool, 1, &c->cb);
     release_rate_views(c);
     im_buffer_release(c->inactive_visible_table);

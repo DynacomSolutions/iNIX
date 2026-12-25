@@ -669,6 +669,17 @@ static int op_run(const char *p, size_t n)
         case MR_CULL:
             if (r.len != 8) { snprintf(why, sizeof why, "invalid MR_CULL length"); ok = 0; break; }
             im_cmd_set_cull(c, i0, i1); break;
+        case MR_VISIBILITY_BUF: {   /* mo-4zvmmv */
+            IMBuffer *b = r.len == 4 ? tget(&bufs, (uint32_t)i0) : NULL;
+            if (!b) { snprintf(why, sizeof why, "render pass: the visibility result buffer is not on the host"); ok = 0; break; }
+            im_cmd_render_set_visibility(c, b); break;
+        }
+        case MR_VISIBILITY: {
+            struct mr_visibility k; if (r.len != sizeof k) { snprintf(why, sizeof why, "invalid MR_VISIBILITY length"); ok = 0; break; }
+            memcpy(&k, d, sizeof k);
+            if (k.mode > 2) { snprintf(why, sizeof why, "invalid MR_VISIBILITY mode"); ok = 0; break; }
+            im_cmd_set_visibility(c, (int)k.mode, k.offset); break;
+        }
         case MR_VIEWPORT: {
             struct mr_viewport viewport;
             if (r.len != sizeof viewport) {
@@ -821,7 +832,7 @@ static int serve(void)
             break;
         }
         case MW_COMPOSITOR_CAPS: {
-            uint32_t caps = MW_COMPOSITOR_CAP_STENCIL;
+            uint32_t caps = MW_COMPOSITOR_CAP_STENCIL | MW_COMPOSITOR_CAP_VISIBILITY;
             if (im_device_has_tile_shaders(dev)) caps |= MW_COMPOSITOR_CAP_TILE;
             if (im_device_has_simdgroup(dev)) caps |= MW_COMPOSITOR_CAP_SIMDGROUP;
             if (im_device_has_simd_shuffle(dev)) caps |= MW_COMPOSITOR_CAP_SHUFFLE;
