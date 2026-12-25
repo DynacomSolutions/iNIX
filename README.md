@@ -73,6 +73,7 @@ The full action reads prebuilt inputs from a private registry of Dynacom Solutio
 | --- | --- |
 | XCUITest and VoiceOver | iOS and tvOS (PineBoard) XCUITest via `scripts/darwinuser/xcuitest_run.py` and `sim-launch --xcuitest` (`xcuitest787-ios`, `xcuitest787-tvos`), plus VoiceOver XCUITest (`vo789`). |
 | Interactive simulator lanes | Live touch input (`siminput`), ShareSheet (`simaccept466-share`), and Mobile Safari (`simaccept466-safari`). |
+| watchOS and visionOS devices | `inix sim run` and `inix sim test` install an app on a watchOS or visionOS 27.0 simulator device, open it through Carousel or SurfBoard, keep the screen, and run XCUITest (`watchvision`). |
 | Extended simulator runtimes | tvOS, watchOS, and visionOS 27.0 simulator runtimes (`simrt`, `vmrtsim`). |
 | Metal on Linux | AIR-to-SPIR-V shader translation and Vulkan/Lavapipe execution (`metal-linux.yml`), plus QuartzCore `default.metallib` and Lavapipe GPU blur in `backboardd` (`simgpu793`). |
 

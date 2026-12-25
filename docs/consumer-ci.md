@@ -455,6 +455,8 @@ The workflow runs `scripts/distribute/dist.py batch` with one step per line. Eve
 - `release-macos`: signs a macOS `.app` with a Developer ID Application certificate, creates a zip and pure HFS+ `.dmg` (with optional `/Applications` link and Finder layout), notarises both, staples the tickets, and runs offline Gatekeeper (`spctl`) and bundle verification.
 - `notarise`, `verify`, and `secrets`: submit an archive or `.dmg` to Apple's notary service (`notarise`), run offline `codesign`, `spctl`, and stapler checks (`verify`), or check secret shapes offline (`secrets`).
 - `export`: signs an unsigned `.xcarchive` with an Apple Distribution `.p12` and provisioning profiles via `scripts/bundle/export_archive.py` to produce a signed `.ipa`.
+- `watch-container` and `watch-check`: put a standalone watchOS app in the iPhone container that App Store Connect requires, and check the known App Store rules offline. `export` makes the container itself for a watch-only archive.
+  The app needs no iPhone companion: the container holds only a stub, and iOS does not launch it. See [the record](research/mo-4zvmmv-watch-container.md).
 - `upload`: uploads a signed build to App Store Connect / TestFlight. Uploads stop at App Store Connect processing. Full App Review submission is not run yet.
 - Tauri iOS one-step export: `cargo tauri ios build --ci --target aarch64 --export-method app-store-connect` runs `scripts/bundle/export_archive.py` automatically when `IOS_CERTIFICATE`, `IOS_CERTIFICATE_PASSWORD`, and `IOS_MOBILE_PROVISION` are set.
 
@@ -465,6 +467,8 @@ These lanes are verified in iNIX CI and are not yet wrapped by `inix-xcodebuild 
 
 - `scripts/darwinuser/xcuitest_run.py`: assembles `<Name>-Runner.app`, writes the `.xctestconfiguration`, and launches it under `sim-launch --xcuitest` with Apple's `testmanagerd` and `XCTRunner`.
 - `xcuitest787-ios` and `xcuitest787-tvos`: run iOS (SpringBoard) and tvOS (PineBoard) XCUITest suites end to end.
+- `watchvision`: builds `examples/sim-probe` for watchOS and visionOS, opens it through Carousel or SurfBoard, checks its colour on the screen, and runs its XCUITest suite. Outside CI, use `inix sim run` and `inix sim test`
+  ([record](research/mo-4zvmmv-watch-vision-devices.md)).
 - `vo789`: runs live VoiceOver XCUITest (`--check-voiceover`) with accessibility navigation.
 - `siminput`: sends live touch input to a SpringBoard app and verifies the touch response.
 - `simaccept466-share` and `simaccept466-safari`: verify ShareSheet presentation and Mobile Safari launch under SpringBoard.
@@ -472,9 +476,9 @@ These lanes are verified in iNIX CI and are not yet wrapped by `inix-xcodebuild 
 
 ## Platform Coverage, Metal Shaders, Devices, and Swift Macros
 
-- **Consumer action vs iNIX CI runtime coverage**: `.github/actions/setup` exposes iOS, iPadOS, and macOS SDKs and tools for consumer repositories. iNIX CI also maintains tvOS, watchOS, and visionOS 27.0 simulator runtime coverage through `simrt`, `vmrtsim`, and `xcuitest787-tvos`.
+- **Consumer action vs iNIX CI runtime coverage**: `.github/actions/setup` exposes iOS, iPadOS, and macOS SDKs and tools for consumer repositories. iNIX CI also maintains tvOS, watchOS, and visionOS 27.0 simulator runtime coverage through `simrt`, `vmrtsim`, `xcuitest787-tvos`, and `watchvision`.
 - **Metal shaders and Core ML**: `.github/workflows/metal-linux.yml` translates Metal AIR to Vulkan SPIR-V and runs the `runtime` and `corpus` lanes on Lavapipe. Lane `simgpu793` runs QuartzCore `default.metallib` and Lavapipe GPU blur inside `backboardd`. The consumer `setup` action does not bundle the Metal compiler yet, and Core ML runtime behaviour remains unverified.
-- **Simulated devices**: iNIX ships device definitions for three simulated devices: `iPhone 17 Pro`, `iPad Pro (12.9-inch) (4th generation)`, and `Apple TV 4K (3rd generation)`.
+- **Simulated devices**: iNIX ships device definitions for five simulated devices: `iPhone 17 Pro`, `iPad Pro (12.9-inch) (4th generation)`, `Apple TV 4K (3rd generation)`, `Apple Watch Series 11 (46mm)`, and `Apple Vision Pro`.
 - **Swift macros**: the consumer Swift SDK bundle uses `OpenAppleMacrosServer`, which covers `SwiftUIMacros`, `FoundationModelsMacros`, and `PreviewsMacros`. Macros for `SwiftData`, `TipKit`, `AppIntents`, and `#Predicate` are not yet covered in the consumer bundle.
 
 ## Run it in an `inix` toolset pod (`INIX_POD=1`)

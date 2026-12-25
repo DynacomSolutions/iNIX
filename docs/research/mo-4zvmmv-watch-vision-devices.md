@@ -1,0 +1,76 @@
+# watchOS and visionOS devices on Linux: run, UI test and standalone watch export (mo-4zvmmv)
+
+A watchOS or visionOS app now starts on Linux as it does on a Mac: `installd` installs it, the platform's own shell (Carousel or SurfBoard) opens it, and XCUITest drives it.
+Apple's 27.0 simulator runtimes run unmodified under `dxrun`. The stand-ins for launchd, CoreSimulator, the display, IOSurface and Metal are our own source.
+
+Only public headers, published source, symbol names, log text and the behaviour of our own probes were used. No Apple code was disassembled, and no Apple file is in this repository.
+
+## Commands
+
+```sh
+export INIX_SIM_RUNTIME=...      # RuntimeRoot/, Developer/ and Platform/ of the platform: what `scripts/ci/simrt-inputs.sh pull` prints
+inix sim run  watchos  --alive 60 --screenshot watch.png  App.app
+inix sim test watchos  --host-app App.app --xctest AppUITests.xctest --work DIR
+inix sim run  visionos --alive 60 --screenshot vision.png App.app
+inix sim test visionos --host-app App.app --xctest AppUITests.xctest --work DIR
+```
+
+`inix sim` calls `scripts/darwinuser/simdevice.sh`. The CI job `watchvision` calls the same script through `scripts/darwinuser/watchvision_linux.sh`, with the probe app `examples/sim-probe`.
+The lane builds the app and its UI tests on Linux, checks that the app's own colour is on the screen (`watchvision_frame.py`), and requires both UI tests to pass.
+
+## What a device needs
+
+Each platform is a catalogue: `coresim_catalogue_watchos.json` and `coresim_catalogue_xros.json`. The job set names the daemons that start with the device.
+
+| Daemon | Platform | Without it |
+|---|---|---|
+| `nanoregistryd` | watchOS | Carousel's main thread waits for the registry for ever |
+| `systemstatusd` | watchOS | Carousel resends a failed XPC message until its stack overflows |
+| `sleepd`, `nanotimekitd`, `relevanced`, `gizmoappd` | watchOS | The clock face never loads, so the start-up logo stays on the screen |
+| `wakeboardd`, `vhmdd` | visionOS | SurfBoard stops. `wakeboardd` owns the headset's display |
+| the power service (`com.apple.PowerManagement.control`) | both | `wakeboardd` stops before its first frame. `lshost` serves the name and refuses each request, because SurfBoard waits without a limit for a request that gets no answer |
+
+- The watch opens the UI test runner through Carousel (`runnerLaunch: shell`). WatchKit stops an app that the shell did not open.
+- `testmanagerd` needs the folder `data/var/db/com.apple.dt.automationmode`. Without it the app refuses the automation session, and XCTest reports "Lost connection to the application".
+- Touches need `SimulatorHID.framework` of the same platform. `simrt-inputs.sh` packs it from CoreSimulator's platform folder.
+- The clock face does not stream its log (`LSHOST_NOLOG_JOBS`). Each streamed line looks up the caller's image, and the face loads over 800 images.
+
+## Faults found in the loader, the emulator and the stand-ins
+
+Each has a fixture that fails on the old build and passes on the new one.
+
+| Fault | Effect | Fixture |
+|---|---|---|
+| No POSIX named semaphores | `wakeboardd` stops at its start | `sys814.c posix-sem` |
+| The kernel's send-once right of a pending notification request counted as the program's own | Two ports that watch each other got a false notification | `brokerfeat.c` |
+| A full free-range cache made `vm_allocate` fail | dyld stopped `backboardd` at random | `sys814.c vm-anywhere` |
+| `mach_vm_read` had no answer | The virtual touchscreen had no usage page, so every touch was dropped | `sys814.c vm-read` |
+| Shared `__ulock` waits stayed in one process | A Metal event could not wake another process | `sys814.c ulock-shared` |
+| Every requested workqueue thread started at once | The clock face had over 180 threads on one lock, and app launches took over 60 s | `sys814.c coop-pool` |
+| The user-mode counter ran at 62.5 MHz | Swift assumes Apple's 24 MHz, so `Task.sleep` returned at once and the daemons spun | `sys814.c timebase` |
+| `getsockname` and `getpeername` had no answer for a socketpair | Network.framework refused the socket that connects each app to the render server's scene | `sys814.c pair-names` |
+| A fileport could not give a socket to another process | No app could join that scene, so its window stayed empty | `brokerfeat.c`, `sys814_linux.sh broker` |
+| `proc_info_extended_id` had no answer | The render server could not name a client's program, so it dropped each scene request | `sys814.c token-path` |
+| Two processes disagreed on `CLOCK_MONOTONIC` by up to 1 s | Animations and time-outs between processes started late | `sys814.c boot-time` |
+| An IOSurface lost its file before the receiver opened it, and a NULL surface was a crash | `backboardd` stopped at random on both platforms | `simgpu791.m` 793, NULL case |
+| The display stand-in refused a swap callback with the caller's own queue, or with a block still on its stack | visionOS presented one frame and then no more | `swapprobe` case |
+| RealityKit's PHASE audio engine cannot start without an audio device, and the render loop asked for it again for each frame | One frame in 4 to 10 s | `simgpu791.m --passes`, PHASE case |
+| The request of each GPU run stayed in memory | `backboardd` grew by more than 1 GiB a minute on visionOS | `simgpu791.m --passes`, memory check |
+
+## The visionOS picture
+
+RealityKit draws the whole visionOS screen on the GPU, in two processes: `backboardd` renders, and `wakeboardd` shows the result. `softmtl` therefore shares textures and events between processes (`simgpu791.m`, messages 794 to 797).
+Each of the two daemons has its own shader executor (`mtlhost`), which runs on the host's Vulkan driver. Lavapipe is enough.
+
+RealityKit's renderer needed these parts of Metal in the executor. Each has a test on Lavapipe that fails on the old build (`runtime717.c`, `runtime721.c`, `metal-linux/selftest.py`).
+
+- Stencil attachments, also in a texture of their own beside the depth texture, with 1 and 4 samples. Vulkan has one image for both, so the pass keeps the stencil in the depth image and copies it at its start and end.
+- Face culling and winding.
+- Arrays of textures and samplers that a shader takes by address.
+- Colour outputs that share an attachment, each under its own function constant. The pipeline keeps the outputs that its constants select. RealityKit clears its 4K target with such a shader.
+- The pixel formats `R8Uint`, `R8Sint`, `R16Unorm` and `Depth16Unorm`.
+- Argument encoders that a program makes from descriptors (`newArgumentEncoderWithArguments:`), and mipmap generation.
+- Depth textures that ask for shader writes.
+- The value zero for derivatives in a vertex function, which the Metal Shading Language allows only in fragment functions.
+
+SurfBoard refuses to open an app while the renderer waits for a shader library, so `simdevice.sh` translates the libraries that the catalogue names in `gpuLibraries` before the boot. The first run takes some minutes for it. Later runs use the cache.
