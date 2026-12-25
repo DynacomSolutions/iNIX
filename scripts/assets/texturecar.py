@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assets.car writer for texture sets (`Name.textureset`), all platforms (7.INIX-460, 7.INIX-467). Python 3 with numpy (the pixel conversion and the mip filter).
+"""The texture sets (`Name.textureset`) of an Assets.car, all platforms (7.INIX-460, 7.INIX-467): textureset() adds one to a car of unicar.py. Python 3 with numpy (the pixel conversion and the mip filter).
 
   texturecar.py CATALOGUE.xcassets... --compile DIR [--platform P] [--minimum-deployment-target V]
   texturecar.py --self-test
@@ -17,37 +17,23 @@ Reversed from actool 24127 (Xcode 26.0 (17A324), CoreUI 969/970) with the probe 
   `pixel-format` key in the texture entry gives linear premultiplied RGBA8 Unorm; interpretation `data` stores the straight bytes (RGBA8 Unorm). Mip levels are filtered with Lanczos 5 in
   linear light (colour) or on the byte values (data), the sample phase quantised, see `Resampler`.
 * LZFSE: levels of 1024 pixels or more, in chunks of rows for large RGBA8 levels; smaller levels are stored raw.
-Differences from actool, see the research documents (7.INIX-467, 7.INIX-477, 7.INIX-479): the mip filter is an emulation of vImage's (Resampler, from its disassembly), equal to actool's RGBA8 level bytes except 11 of 9 384 168 in the committed oracle cars; the ASTC payload comes
-from `astc.py` (another encoder, same container and headers) and LZFSE streams of very repetitive data are not Apple's bytes."""
-import json, math, os, plistlib, struct, sys, zlib
+Differences from actool, see the research documents (7.INIX-467, 7.INIX-477, 7.INIX-479): the mip filter is an emulation of vImage's (Resampler, from its disassembly), and every RGBA8 level is equal to actool's (mo-u65lcr: 10 512 levels
+of 134 cars, both Xcode modes); the ASTC payload comes from `astc.py` (another encoder, same container and headers), so its bytes are never actool's."""
+import json, math, os, re, struct, sys, zlib
 from fractions import Fraction
 if os.environ.get("INIX_PYDEPS"): sys.path.insert(0, os.environ["INIX_PYDEPS"])  # pip --target dir (CI installs numpy there); python3 -I drops PYTHONPATH
 try: import numpy as np
-except ImportError: np = None  # compile_catalogues refuses texture sets then
+except ImportError: np = None  # textureset() refuses then
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
-import astc, lzfse, watchcar as W
+import astc, lzfse, unicar as U, watchcar as W
 from watchcar import CarError
 
-SIM = "Xcode 26.0 (17A324) via AssetCatalogSimulatorAgent"
-IOS_TOKENS = (7, 13, 12, 15, 16, 9, 23, 17, 1, 2)  # appearance, localization, scale, idiom, subtype, dimension2, graphic class, identifier, element, part
-PLATFORMS = {
-    "macosx": dict(coreui=969, car="@(#)PROGRAM:CoreUI  PROJECT:CoreUI-969 [LAR]", author="Xcode 26.0 (17A324) via AssetCatalogAgent-AssetRuntime", tail=(2, 1, 1), meta="macosx", mdt="14.0",
-                   tokens=(7, 13, 1, 2, 3, 17, 9, 11, 12), classes=(0,), idioms={"universal": 0, "mac": 7},
-                   theme="@(#)PROGRAM:CoreThemeDefinition  PROJECT:CoreThemeDefinition-652 [LAR] [IIO-2773.0.4.1][LAR] AppleJPEG[1][32]  CMPhoto[1][174]]"),
-    "iphoneos": dict(coreui=970, car="@(#)PROGRAM:CoreUI  PROJECT:CoreUI-970.1", author=SIM, tail=(2, 1, 2), meta="ios", mdt="17.0", tokens=IOS_TOKENS, classes=(0, 1, 2),
-                     idioms={"universal": 0, "iphone": 1, "ipad": 2}, theme="@(#)PROGRAM:CoreThemeDefinition  PROJECT:CoreThemeDefinition-652  [IIO-2773.0.1.2]"),
-    "watchos": dict(coreui=969, car="@(#)PROGRAM:CoreUI  PROJECT:CoreUI-969.1", author=SIM, tail=(2, 1, 2), meta="watch", mdt="10.0", tokens=(7, 13, 12, 15, 16, 9, 17, 1, 2), classes=(0,),
-                    idioms={"universal": 0, "watch": 5}, theme="@(#)PROGRAM:CoreThemeDefinition  PROJECT:CoreThemeDefinition-651  [IIO-2773.0.2.1]"),
-    "appletvos": dict(coreui=969, car="@(#)PROGRAM:CoreUI  PROJECT:CoreUI-969", author=SIM, tail=(2, 1, 2), meta="atv", mdt="17.0", tokens=IOS_TOKENS, classes=(0, 1, 2),
-                      idioms={"universal": 0, "tv": 3}, theme="@(#)PROGRAM:CoreThemeDefinition  PROJECT:CoreThemeDefinition-651  [IIO-2772]"),
-    "xros": dict(coreui=969, car="@(#)PROGRAM:CoreUI  PROJECT:CoreUI-969", author=SIM, tail=(1, 1, 4), meta="vision", mdt="1.0", tokens=IOS_TOKENS, classes=(0, 1, 2),
-                 idioms={"universal": 0, "vision": 8}, theme="@(#)PROGRAM:CoreThemeDefinition  PROJECT:CoreThemeDefinition-651  [IIO-2772]"),
-}
-for _a, _b in (("iphonesimulator", "iphoneos"), ("watchsimulator", "watchos"), ("appletvsimulator", "appletvos"), ("xrsimulator", "xros")): PLATFORMS[_a] = PLATFORMS[_b]
-ELEMENT, PART_META, PART_DATA, ELEMENT_ASSET, PART_COLOUR = 41, 0, 181, 85, 217  # element 41 texture, 85 image or colour
+ELEMENT, PART_DATA = 41, 181
+TARGETS = {"ios": "17.0", "mac": "14.0", "tv": "17.0", "watch": "10.0", "vision": "1.0", "catalyst": "17.0"}  # the deployment targets of the captures
 FMT_RGBA8_LINEAR, FMT_RGBA8_SRGB, FMT_ASTC_SRGB, FMT_ASTC_LINEAR = 70, 71, 186, 204
-ENTRY_KEYS = {"idiom", "filename", "pixel-format", "appearances"}  # keys of a texture entry that are understood (`appearances` is accepted and has no effect, measured); others are refused
-SET_KEYS = {"interpretation", "origin", "pixel-format"}  # a pixel-format in the set properties is accepted and ignored (measured; the key of the texture entry counts)
+LEVEL = re.compile("base|mipmap-level-[1-9][0-9]*")
+ENTRY_KEYS = {"idiom", "filename", "pixel-format", "appearances", "unassigned"}  # keys of a texture entry that are understood (`appearances` is accepted and has no effect, measured); others are refused
+SET_KEYS = {"interpretation", "origin", "pixel-format", "localizable"}  # a pixel-format in the set properties is accepted and ignored (measured; the key of the texture entry counts), and so is localizable (zy-tdev-*)
 
 # ---- sRGB ----
 def srgb_to_linear(v): c = v / 255.0; return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
@@ -315,9 +301,9 @@ def flip_rows(rgba, w, h): return b"".join(rgba[y * w * 4:(y + 1) * w * 4] for y
 
 # ---- payloads ----
 def chunk_rows(w, h, nbytes, cap=3):
-    """Rows per LZFSE chunk of an RGBA8 level, from the 18 sizes of the chunks probe and the earlier 7 (docs/research/inix-460-texture-sets.md): 1 chunk below 16 KiB, 2 chunks to about 20 KB, 3 above;
-    chunk rows = floor(h / n), the last chunk takes the rest (so 128 x 128 gives 42, 42, 42, 2). shortcut: a size rule, not Apple's; other sizes untested."""
-    n = 1 if nbytes < 16384 else 2 if nbytes < 20000 else 3
+    """Rows per LZFSE chunk of an RGBA8 level, from the 18 sizes of the chunks probe and the earlier 7 (docs/research/inix-460-texture-sets.md): 1 chunk below 16 KiB, then the parts of watchcar.cut_parts (mo-u65lcr);
+    chunk rows = floor(h / n), the last chunk takes the rest (so 128 x 128 gives 42, 42, 42, 2)."""
+    n = 1 if nbytes < 16384 else W.cut_parts(nbytes)
     n = min(n, cap)  # watchOS: at most two chunks (100 x 75 gives 37, 37, 1 there and 25, 25, 25 elsewhere)
     return max(h // n, 1) if n > 1 else h
 
@@ -361,201 +347,78 @@ def csi_1008(fname, w, h, rowbytes, data, gray=False):
     return bytes(c)
 
 # ---- catalogue ----
-PLAIN_PLATFORMS = tuple(PLATFORMS)  # mixed catalogues were compared with actool on every platform (examples/asset-oracle/t460/mixed--macosx, --iphoneos; t471/mixed--watchos, --appletvos, --xros)
+def mip_files(folder):
+    """A mipmap set: ({level: file}, what actool says about its entries and files). Level 0 is the base. Of several entries for one level actool takes one that names no file, else the file whose name comes first; the others,
+    those of an unknown level and the images without an entry are unassigned children (zy-ts*, zy-tw1, zy-tw4, zy-tw6)."""
+    es = [e for e in U.contents(folder).get("levels") or [] if isinstance(e, dict)]; has = U.winners(es, ".mipmapset"); name = os.path.basename(folder)[:-len(".mipmapset")]; files, said, lost = {}, [], []
+    for i, e in enumerate(es):
+        fn, label = e.get("filename"), str(e.get("mipmap-level")); known = LEVEL.fullmatch(label); at = f"[{label if known else ''}]"; there = fn and os.path.exists(os.path.join(folder, fn)); ext = os.path.splitext(str(fn))[1]
+        if not known or i not in has: at += f"[{'2d' if i in has else '1d'}][{fn or '(null)'}]"; lost.append(at)
+        elif there and ext.lower() in U.IMAGE_TYPES: files[0 if label == "base" else int(label[13:])] = fn
+        if fn and not there: said.append(f'{at}: warning: The file "{fn}" for the image set "{name}" does not exist.')
+        if fn and ext not in U.IMAGE_TYPES: said.append(f'{at}: warning: The mipmap set "{name}" references a file "{fn}", but that file does not have a valid extension.')
+    lost += [f"(null)[2d][{f}]" for f in os.listdir(folder) if f not in {e.get("filename") for e in es} and os.path.splitext(f)[1] in U.IMAGE_TYPES]
+    if lost: said.append(f"{min(lost)}: warning: The mipmap set \"{name}\" has {'an unassigned child' if len(lost) == 1 else f'{len(lost)} unassigned children'}.")
+    return files, said
 
-def load_sets(docs, platform):
-    """-> ([(set name, [(idiom value, entry dict, mipmapset dir)], interpretation, origin)] sorted by name, [(name, kind, dir)] of the image sets and colour sets, sorted by name)."""
-    pinfo = PLATFORMS[platform]; found, plain = {}, {}
-    def walk(root, prefix):
-        for n in sorted(os.listdir(root)):
-            p = os.path.join(root, n)
-            if not os.path.isdir(p): continue
-            stem, ext = os.path.splitext(n)
-            if ext == "":
-                try: ns = prefix + (stem + "/" if json.load(open(os.path.join(p, "Contents.json")))["properties"]["provides-namespace"] else "")
-                except (OSError, KeyError, ValueError, TypeError): ns = prefix
-                walk(p, ns)
-            elif ext == ".textureset":
-                if prefix + stem in found: raise CarError(p, f"texture set {prefix + stem} appears twice")
-                found[prefix + stem] = p
-            elif ext in (".imageset", ".colorset") and platform in PLAIN_PLATFORMS:
-                if prefix + stem in plain: raise CarError(p, f"asset {prefix + stem} appears twice")
-                plain[prefix + stem] = (ext[1:-3], p)
-            else: raise CarError(p, f"unsupported asset type '{ext}' ({n}); a catalogue with texture sets compiles texture sets, image sets and colour sets (7.INIX-460, 7.INIX-467, 7.INIX-471)")
-    for d in docs:
-        if not os.path.isdir(d): raise CarError(d, "asset catalogue not found")
-        walk(d, "")
-    sets = []
-    for name in sorted(found, key=lambda s: s.encode()):
-        p = found[name]
-        try: doc = json.load(open(os.path.join(p, "Contents.json")))
-        except (OSError, ValueError) as e: raise CarError(p, f"Contents.json is missing or not JSON ({e})")
-        props = doc.get("properties", {})
-        for k in props:
-            if k not in SET_KEYS: raise CarError(p, f"unsupported texture set property '{k}'")
-        interp = props.get("interpretation", "color"); origin = props.get("origin")
-        if interp not in ("color", "data"): raise CarError(p, f"unsupported texture interpretation '{interp}' (color or data)")
-        if origin not in (None, "top-left", "bottom-left"): raise CarError(p, f"unsupported texture origin '{origin}'")
-        entries = []
-        for e in doc.get("textures", []):
-            for k in e:
-                if k not in ENTRY_KEYS: raise CarError(p, f"unsupported texture entry key '{k}'")
-            idiom = e.get("idiom", "universal")
-            if idiom not in pinfo["idioms"]:
-                if idiom in ("universal", "iphone", "ipad", "mac", "tv", "watch", "vision", "car"): continue  # an entry for another platform: actool skips it
-                raise CarError(p, f"unknown idiom '{idiom}'")
-            if "filename" not in e: raise CarError(p, "texture entry without filename")
-            entries.append((pinfo["idioms"][idiom], e, os.path.join(p, e["filename"])))
-        if len({e[0] for e in entries}) != len(entries): raise CarError(p, "two texture entries for one idiom")
-        if entries: sets.append((name, entries, interp, origin, p))  # a set without an entry for the platform leaves no facet and no rendition
-    return sets, [(n, *plain[n]) for n in sorted(plain, key=lambda n: n.encode())]
+def mipmap_sets(car, folder):
+    """The mipmap sets of a texture set that the car gets, [(key attributes, entry, {level: file})], and the names of its unassigned items. There is one slot for each idiom, whatever else the entries say. Of several mipmap sets
+    for it actool takes the one whose name comes first, before it looks for the folder; a folder that two entries name goes to neither. The other entries, one without an idiom and a mipmap set without an entry are the
+    unassigned items (zy-tw1, zy-tw8, zy-ts*). The rest are the rules of image sets: an entry of the platform's own idiom replaces the universal one, or stands beside it when the car is for several devices (zy-tdev-*)."""
+    es = [e for e in U.contents(folder).get("textures") or [] if isinstance(e, dict) and e.get("filename")]; found = []
+    for k in (k for e in es for k in e):
+        if k not in ENTRY_KEYS: raise CarError(folder, f"unsupported texture entry key '{k}'")
+    own = [i for i in W.slot_winners(es, lambda e: (e.get("idiom"), bool(e.get("unassigned")))) if es[i].get("idiom") and not es[i].get("unassigned")]; names = [es[i]["filename"] for i in own]; own = {i for i in own if names.count(es[i]["filename"]) == 1}
+    spare = [e["filename"] for i, e in enumerate(es) if i not in own] + [n for n in os.listdir(folder) if n.endswith(".mipmapset") and n not in {e["filename"] for e in es}]
+    for e in (es[i] for i in sorted(own)):
+        files = mip_files(os.path.join(folder, e["filename"]))[0] if os.path.isfile(os.path.join(folder, e["filename"], "Contents.json")) else {}
+        if 0 in files: found.append({"idiom": e["idiom"], "filename": (e, files)})  # one without a base is not compiled (zy-tw3, zy-tw4, zy-tw5)
+    return [(k, *e["filename"]) for k, e in U.assign(car, folder, found, "texture set", frozenset())], sorted(spare)
 
-def load_images(path):
-    """An image set -> [(scale, file name, w, h, RGBA)]: universal PNG entries, one per scale (the kind watchcar.ios_imageset compared with actool)."""
-    c = W.load(os.path.join(path, "Contents.json")); imgs = [e for e in c.get("images", []) if e.get("filename")]
-    if set(c) - {"images", "info"} or not imgs: raise CarError(path, "unsupported image set: only an images list with files is supported")
-    seen = set()
-    for e in imgs:
-        sc = e.get("scale", "1x")
-        if set(e) - {"filename", "idiom", "scale"} or e.get("idiom", "universal") != "universal" or sc not in ("1x", "2x", "3x") or sc in seen:
-            raise CarError(path, f"unsupported image set entry {e}: only universal images, one per scale, were compared with actool")
-        seen.add(sc)
-    out = []
-    for e in imgs:
-        w, h, rgba = W.read_png(path, e, path); g = W.Rgba(rgba); g.gray = W.is_gray(rgba); out.append((int(e.get("scale", "1x")[0]), e["filename"], w, h, g))
-    return out
+def remarks(car, folder, at):
+    """What actool says about a texture set (at: its path in the lines): when it looks at all sets, and when it looks at those of the platform, which are the mipmap sets that the car gets."""
+    taken, spare = mipmap_sets(car, folder); taken = {e["filename"] for _, e, _ in taken}; name = os.path.basename(folder)[:-len(".textureset")]; every, own = [f'{at}: warning: The texture set "{name}" has an unassigned item "{n.removesuffix(".mipmapset")}".' for n in spare], []
+    for n in sorted(os.listdir(folder)):
+        p = os.path.join(folder, n)
+        if not n.endswith(".mipmapset") or not os.path.isfile(os.path.join(p, "Contents.json")): continue
+        lines = [f"{at}/{n}/{t}" for t in mip_files(p)[1]]; every += lines; own += lines if n in taken else []
+        own += [f':.: warning: Unknown mipmap-level value "{v}"' for v in (e.get("mipmap-level") for e in U.contents(p).get("levels") or [] if isinstance(e, dict)) if v and not LEVEL.fullmatch(str(v))]
+    return every, own
 
-def load_colour(path):
-    """A colour set -> [r, g, b, a]: one universal sRGB entry (what visioncar.load_colour measured for visionOS and the mixed oracle cars hold)."""
-    c = W.load(os.path.join(path, "Contents.json")); cols = c.get("colors", [])
-    bad = lambda why: CarError(path, f"unsupported colour set: {why}; one universal sRGB entry was compared with actool")
-    if set(c) - {"colors", "info"} or len(cols) != 1 or set(cols[0]) - {"color", "idiom"} or cols[0].get("idiom", "universal") != "universal": raise bad("entry or attributes")
-    col = cols[0]["color"]
-    if col.get("color-space") != "srgb" or set(col) - {"color-space", "components"}: raise bad("colour space")
-    try: comps = [float(col["components"][k]) for k in ("red", "green", "blue", "alpha")]
-    except (KeyError, TypeError, ValueError): raise bad("components (red, green, blue, alpha as decimals)")
-    if not all(0 <= x <= 1 for x in comps): raise bad("component outside 0 to 1")
-    return comps
+def picture(path):
+    """A level: (width, height, RGBA, gAMA linear, file name, grey source, 8 bit RGBA source, 16 bit samples)."""
+    with open(path, "rb") as f: w, h, rgba, lin, gray, rgba8, wide = png_decode(f.read(), path)
+    return w, h, rgba, lin, os.path.basename(path), gray, rgba8, wide
 
-def load_levels(msdir, path):
-    try: doc = json.load(open(os.path.join(msdir, "Contents.json")))
-    except (OSError, ValueError) as e: raise CarError(msdir, f"mipmap set Contents.json is missing or not JSON ({e})")
-    base, given, order = None, {}, []
-    for lv in doc.get("levels", []):
-        fn, label = lv.get("filename"), lv.get("mipmap-level")
-        if not fn: continue
-        try: w, h, rgba, lin, gray, rgba8, wide = png_decode(open(os.path.join(msdir, fn), "rb").read(), os.path.join(msdir, fn))
-        except OSError: raise CarError(os.path.join(msdir, fn), "mip level file not found")
-        if label == "base": base = (w, h, rgba, lin, fn, gray, rgba8, wide)
-        elif isinstance(label, str) and label.startswith("mipmap-level-") and label[13:].isdigit() and int(label[13:]) >= 1: given[int(label[13:])] = (w, h, rgba, lin, fn, gray, rgba8, wide)
-        elif isinstance(label, str) and label.isdigit(): continue  # 4.INIX-545, 11.INIX-599: actool 25098 and the Xcode 26.0 actool warn 'Unknown mipmap-level value "1"' and drop the level (probe m-levels, 5 platforms, both modes)
-        else: raise CarError(msdir, f"unsupported mip level '{label}'")
-    if base is None: raise CarError(msdir, "mipmap set without a base level")
-    return base, given
+def textureset(car, folder, name):
+    """Adds a texture set to a car of unicar.py: for each mipmap set and graphics class a layout 1007 rendition, which lists the levels, and a layout 1008 rendition for each level. There are no classes on macOS, nor on watchOS in
+    Xcode 26 (4.INIX-513), and Car.thin leaves one on Mac Catalyst."""
+    if np is None: raise CarError(folder, "texture sets need python3 numpy (7.INIX-467)")
+    props = U.contents(folder).get("properties") or {}; interp, origin = props.get("interpretation", "color"), props.get("origin"); plat = car.plat; ident = None
+    for k in props:
+        if k not in SET_KEYS: raise CarError(folder, f"unsupported texture set property '{k}'")
+    if interp not in ("color", "data"): raise CarError(folder, f"unsupported texture interpretation '{interp}' (color or data)")
+    if origin not in (None, "top-left", "bottom-left"): raise CarError(folder, f"unsupported texture origin '{origin}'")
+    classes = (0,) if plat.mac or plat.name == "watch" and W.XCODE != 27 else (0, 1, 2)
+    for at, e, files in mipmap_sets(car, folder)[0]:
+        given = {lv: picture(os.path.join(folder, e["filename"], fn)) for lv, fn in files.items()}; base = given.pop(0); linear = "pixel-format" in e
+        levels = build_levels(Tex(interp, linear, origin == "bottom-left", len(classes) > 1 and (interp == "data" or plat.name != "tv")), base, given)
+        if len(levels) > 15: raise CarError(folder, "texture too large")
+        if given and max(given) >= len(levels): raise CarError(os.path.join(folder, e["filename"]), f"mip level {max(given)} of a texture with {len(levels)} levels (actool stops with an exception)")  # zy-tsdeep-ios
+        opaque = all(base[2][i] == 255 for i in range(3, len(base[2]), 4)); plain = FMT_RGBA8_LINEAR if interp == "data" or linear else FMT_RGBA8_SRGB
+        if ident is None: ident = car.facet(name, 0, ELEMENT)
+        for cls in (0,) if linear or plat.thin else classes:
+            fmt = (FMT_ASTC_LINEAR if interp == "data" else FMT_ASTC_SRGB) if cls == 2 else plain
+            key = lambda part, dim: {a: v for a, v in ((U.ELEM, ELEMENT), (U.PART, part), (U.DIM2, dim), (U.SCALE, 1), (U.IDIOM, at.get(U.IDIOM)), (U.IDENT, ident), (U.GFX, cls)) if v}
+            car.add(key(0, 0), csi_1007(name, base[0], base[1], 2 if interp == "color" else 0, opaque, rtxt(fmt, len(levels), ident, cls, at.get(U.IDIOM))))
+            if cls == 2: car.recoded.add(folder)
+            for lv, (fname, w, h, pix) in enumerate(levels):
+                if cls == 2: pix = astc.encode_image(pix, w, h)
+                car.add(key(PART_DATA, lv), csi_1008(fname, w, h, -(-w // 4) * 16 if cls == 2 else w * 4, mlec_level(pix, w, h, cls == 2, W.CHUNK_WAYS), base[5]))  # 4.INIX-513: two chunks at most on watchOS in Xcode 26
 
 def compile_catalogues(docs, mdt=None, platform="macosx"):
-    """Return (Assets.car bytes or None, partial Info.plist dict). Raises CarError."""
-    if np is None: raise CarError(docs[0] if docs else ".", "texture sets need python3 numpy (7.INIX-467)")
-    if platform not in PLATFORMS: raise CarError(docs[0] if docs else ".", f"unsupported platform '{platform}'")
-    pi = PLATFORMS[platform]; mdt = mdt or pi["mdt"]
-    if W.XCODE == 27 and pi["meta"] == "watch": pi = dict(pi, tokens=IOS_TOKENS, classes=(0, 1, 2))  # 4.INIX-513: actool 25098 gives watchOS textures the graphics classes and the key format of iOS (noise--watchos: 96 renditions, were 32)
-    sets, plain = load_sets(docs, platform)
-    if not sets and not plain: return None, {}
-    # the graphics class is part of the key format when a texture has classes (not for a linear pixel-format texture alone, which has none)
-    has_class = any("pixel-format" not in e[1] and len(pi["classes"]) > 1 for _, entries, *_ in sets for e in entries)
-    tokens = pi["tokens"] if has_class or 23 not in pi["tokens"] else tuple(t for t in pi["tokens"] if t != 23)
-    if not sets: tokens = tuple(t for t in tokens if t != 9)  # 4.INIX-545, 11.INIX-599: a car of image sets and colour sets alone has no dimension2 in its key format (probe control-image, 5 platforms, Xcode 26.0 and 27.0)
-    rend, facets, bmk = [], {}, {}
-    for name, entries, interp, origin, path in sets:
-        ident = W.name_hash(name)
-        if ident in {f[2] for f in facets.values()}: raise CarError(path, "two assets share the CoreUI name identifier")
-        facets[name] = (ELEMENT, None, ident)
-        masks = {"dimension2": 0, "graphic_class": 0, "idiom": 0, "scale": 2}
-        for idiom, e, ms in entries:
-            base, given = load_levels(ms, path)
-            pf_linear = "pixel-format" in e
-            tex = Tex(interp, pf_linear, origin == "bottom-left", len(pi["classes"]) > 1 and (interp == "data" or pi["meta"] != "atv"))
-            levels = build_levels(tex, base, given)
-            if len(levels) > 15: raise CarError(path, "texture too large")
-            opaque = all(base[2][i] == 255 for i in range(3, len(base[2]), 4))
-            fmt = FMT_RGBA8_LINEAR if (interp == "data" or pf_linear) else FMT_RGBA8_SRGB
-            for cls in (pi["classes"] if not pf_linear else (0,)):
-                use_astc = cls == 2
-                f = (FMT_ASTC_LINEAR if interp == "data" else FMT_ASTC_SRGB) if use_astc else fmt
-                masks["graphic_class"] |= 1 << cls; masks["idiom"] |= 1 << idiom
-                def key(part, dim):
-                    d = {1: ELEMENT, 2: part, 9: dim, 12: 1, 15: idiom, 17: ident, 23: cls}
-                    return struct.pack(f"<{len(tokens)}H", *[d.get(t, 0) for t in tokens])
-                rend.append((key(PART_META, 0), csi_1007(name, base[0], base[1], 2 if interp == "color" else 0, opaque, rtxt(f, len(levels), ident, cls, idiom if 15 in tokens else 0))))
-                for lv, (fname, w, h, pix) in enumerate(levels):
-                    if use_astc: pix = astc.encode_image(pix, w, h); rowbytes = -(-w // 4) * 16
-                    else: rowbytes = w * 4
-                    rend.append((key(PART_DATA, lv), csi_1008(fname, w, h, rowbytes, mlec_level(pix, w, h, use_astc, 2 if pi["meta"] == "watch" and W.XCODE != 27 else 3), base[5])))  # 4.INIX-513: three chunks on watchOS too in mode 27 (CHUNK_WAYS of watchcar)
-                masks["dimension2"] |= (1 << len(levels)) - 1
-        bmk[ident] = masks
-    for name, kind, path in plain:  # image sets and colour sets (7.INIX-467): the renditions of the other writers, one key format for all
-        ident = W.name_hash(name)
-        if ident in {f[2] for f in facets.values()}: raise CarError(path, "two assets share the CoreUI name identifier")
-        part = PART_DATA if kind == "image" else PART_COLOUR; facets[name] = (ELEMENT_ASSET, part, ident); masks = {"dimension2": 1, "graphic_class": 1, "idiom": 1, "scale": 0}
-        def key(scale, part=part):
-            d = {1: ELEMENT_ASSET, 2: part, 12: scale, 17: ident}
-            return struct.pack(f"<{len(tokens)}H", *[d.get(t, 0) for t in tokens])
-        if kind == "image":
-            for scale, fname, w, h, rgba in load_images(path):
-                masks["scale"] |= 1 << scale; rend.append((key(scale), image_csi(fname, scale, w, h, rgba)))
-        else: masks["scale"] = 2; rend.append((key(1), colour_csi(name, load_colour(path))))
-        bmk[ident] = masks
-    rend.sort(key=lambda t: t[0])
-    hdr = bytearray(436); hdr[0:4] = b"RATC"; struct.pack_into("<IIII", hdr, 4, pi["coreui"], 17, 0, len(rend))
-    meta = bytearray(1028); meta[0:4] = b"META"
-    for off, st in ((260, mdt), (516, pi["meta"]), (772, pi["theme"])): meta[off:off + len(st)] = st.encode()
-    W.stamp(hdr, meta, pi["coreui"], pi["car"], pi["author"], pi["theme"], pi["meta"] == "ios")
-    struct.pack_into("<III", hdr, 424, *pi["tail"])
-    fl = sorted(((W.file_spelling(n), f) for n, f in facets.items()), key=lambda t: t[0].encode())
-    ios_plain = bool(plain) and pi["meta"] != "macosx"  # the iOS, watchOS, tvOS and visionOS cars with image sets or colour sets hold the appearance table (UIAppearanceAny), the macOS ones do not
-    B = [("CARHEADER", bytes(hdr)), ("RENDITIONS", None), (None, None), ("FACETKEYS", None), (None, None)] + ([("APPEARANCEKEYS", None), (None, None)] if ios_plain else [])
-    nxt = len(B) + 1
-    def pairs(items):
-        nonlocal nxt
-        out = []
-        for k, v in items: out.append((nxt + 1, nxt)); B.append((None, k)); B.append((None, v)); nxt += 2
-        return out
-    appear = [(b"UIAppearanceAny", struct.pack("<H", 0))] if ios_plain else []
-    ap_e = pairs(appear)
-    fc_e = pairs([(n.encode(), facet_value(f)) for n, f in fl])
-    B.append(("KEYFORMAT", b"tmfk" + struct.pack("<II", 0, len(tokens)) + b"".join(struct.pack("<I", t) for t in tokens))); nxt += 1
-    rn_e = pairs(rend); B.append(("EXTENDED_METADATA", bytes(meta)))
-    rend_keys = [k for k, _ in rend]; fkeys = [n.encode() for n, _ in fl]; fixed = len({len(k) for k in fkeys}) == 1  # equal length facet names are stored like fixed length keys
-    B[1] = ("RENDITIONS", W.tree(3, 4096, len(rend_keys), 0, len(rend_keys[0]))); B[2] = (None, W.leaf(rn_e, 4096, rend_keys))
-    B[3] = ("FACETKEYS", W.tree(5, 4096, len(fl), 0, len(fkeys[0]) if fixed else 0xFFFFFFFF)); B[4] = (None, W.leaf(fc_e, 4096, fkeys if fixed else None))
-    if ios_plain: B[5] = ("APPEARANCEKEYS", W.tree(7, 4096, 1, 0, len(appear[0][0]))); B[6] = (None, W.leaf(ap_e, 4096, [appear[0][0]]))
-    hi = len(B) + 1; B.append(("BITMAPKEYS", None)); B.append((None, None)); ents = []
-    for ident, m in sorted(bmk.items()):
-        vals = {7: 0xFFFFFFFF, 13: 1, 12: m["scale"], 15: m["idiom"], 16: 1, 9: m["dimension2"], 23: m["graphic_class"], 17: 0xFFFFFFFF, 1: 0xFFFFFFFF, 2: 0xFFFFFFFF, 3: 1, 11: 1}
-        B.append((None, struct.pack("<4I", 1, 0, 4 * len(tokens) + 4, len(tokens)) + b"".join(struct.pack("<I", vals[t]) for t in tokens))); ents.append((len(B), ident))
-    B[hi - 1] = ("BITMAPKEYS", W.tree(hi + 1, 1024, len(bmk), 1, 0)); B[hi] = (None, W.leaf(ents, 1024))
-    return W.bom(B), {}
-
-def facet_value(f):
-    """texture facets hold element and identifier, image and colour facets also the part"""
-    attrs = [(1, f[0])] + ([(2, f[1])] if f[1] else []) + [(17, f[2])]
-    return struct.pack("<HHH", 0, 0, len(attrs)) + b"".join(struct.pack("<HH", a, v) for a, v in attrs)
-
-def image_csi(fname, scale, w, h, rgba):
-    """Layout 12 image rendition. watchcar.mlec keeps images of up to 256 pixel bytes raw; actool does not for an image set (7.INIX-467, the 8 by 8 image of mixed--*): it takes the smallest of the deepmap2
-    forms, and when none is smaller than the pixels it stores them in the uncompressed form `1 1 10 4`. shortcut: measured on one 8 by 8 noise image; grey images stay on watchcar.bitmap_csi."""
-    c = W.bitmap_csi(fname, 16, w, h, scale * 100, rgba, rgba.gray)
-    pix, stride = W.pixels_bgra(rgba, w, h)
-    if rgba.gray or len(pix) > 256: return c
-    rows = [pix[y * stride:y * stride + 4 * w] for y in range(h)]; opaque = rgba[3::4].count(255) == w * h
-    body = b"dmp2" + bytes((1, 1, 10, 4)) + struct.pack("<HH", w, h) + b"".join(rows)
-    stored = b"MLEC" + struct.pack("<III", 2 if opaque else 0, 11, 16 + len(body)) + struct.pack("<IIII", 1, 4, len(body), 0) + body
-    data = min([x for x in (W.deepmap2(rows, w, h, opaque), W.raw_dm2(rows, w, h, opaque), stored) if x], key=len)  # a tie goes to the first form
-    tl, = struct.unpack("<I", c[168:172]); out = bytearray(c[:184 + tl] + data); struct.pack_into("<I", out, 180, len(data)); return bytes(out)
-
-def colour_csi(name, comps):
-    """Layout 1009 colour (sRGB, rounded to float32 and stored as doubles as actool does); equal to actool's rendition byte for byte."""
-    return W.csi(1009, name, 0, 0, 0, 0, b"", W.tlv(1004, struct.pack("<II", 0, 0)) + W.tlv(1006, struct.pack("<I", 1)), b"RLOC" + struct.pack("<III4d", 1, 1, 4, *struct.unpack("<4f", struct.pack("<4f", *comps))))
+    """(Assets.car bytes or None, partial Info.plist dict) from unicar.py, for the tests and tools of the texture sets."""
+    return U.compile_catalogues(docs, mdt or TARGETS.get(U.PLATFORM.get(platform)), platform)[:2]
 
 # ---- reading, for the comparison with actool ----
 def read_car(data):
@@ -662,17 +525,13 @@ def self_test():
         l0 = lambda car: [decode_mlec(x["data"])[1] for x in read_car(car)[1] if x["layout"] == 1008 and not x["key"].get("dimension2") and x["key"].get("graphic_class") != 2]
         assert l0(mine) == l0(ora) and len(l0(ora)) == 2 and r["rgba_bytes_differ"] <= (0 if W.XCODE == 27 else 0.006 * r["rgba_bytes"]), ("lutdata iOS", r["rgba_bytes_differ"], r["rgba_bytes"])
         assert recip_nr(np.float32(3), 0) == np.float32(0.3330078125) and recip_nr(np.float32(255) * (np.float32(1) / np.float32(255))) == 1  # FRECPE of the ARM manual, two Newton steps
-        # refusals: other asset types in the same catalogue, unknown keys, unsupported properties
+        # refusals: unknown keys, unsupported properties
         for body, why in (({"properties": {"interpretation": "hdr"}}, "interpretation"), ({"properties": {"mipmaps": "x"}}, "property"), ({"textures": [{"idiom": "universal", "filename": "A.mipmapset", "x": 1}]}, "entry key")):
             d = os.path.join(work, "neg.xcassets"); shutil.rmtree(d, ignore_errors=True); os.makedirs(os.path.join(d, "A.textureset", "A.mipmapset"))
             doc = {"info": {"version": 1, "author": "xcode"}, "textures": [{"idiom": "universal", "filename": "A.mipmapset"}]}; doc.update(body); json.dump(doc, open(os.path.join(d, "A.textureset", "Contents.json"), "w"))
             try: compile_catalogues([d], None, "macosx")
             except CarError as e: assert why in str(e), e
             else: raise AssertionError(why)
-        d = os.path.join(work, "neg.xcassets"); shutil.rmtree(d); os.makedirs(os.path.join(d, "A.appiconset"))
-        try: compile_catalogues([d], None, "macosx")
-        except CarError as e: assert "unsupported asset type '.appiconset'" in str(e)
-        else: raise AssertionError("appiconset")
         # the sample phase never leaves the image and the weights sum to one
         for n_src, n_dst in ((100, 50), (75, 37), (33, 16), (7, 3), (1, 1)):
             for mode in ("x", "y"):

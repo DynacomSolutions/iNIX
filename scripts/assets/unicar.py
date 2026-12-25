@@ -6,14 +6,14 @@
 watchcar.py, maccar.py, tvcar.py and visioncar.py each write the forms they were measured on. This module writes one car from one rendition model for every platform: image sets (PNG, JPEG, PDF, SVG;
 idioms, scales, appearances, size classes, memory and graphics classes, direction, gamut, slicing, insets), colour sets (system colours too), data sets, symbol sets, sprite atlases and tvOS launch images.
 Every rule here was read from cars that Apple's actool 25098 (Xcode 27.1) wrote for probe catalogues; selftest_unified.py compares with the digests of such cars. App icons, image stacks and
-complications come from the older writers and share the sheets of the car. A form that was not measured raises CarError, and nothing is written.
+complications come from the older writers and share the sheets of the car, texture sets from texturecar.py (numpy). A form that was not measured raises CarError, and nothing is written.
 
 actool chooses one thing at random: the order of the value blocks behind APPEARANCEKEYS differs between runs of one command on one catalogue. This writer uses the order of the values; APPEARANCE_ORDER lets a test
 ask for the order of the car it compares with.
 """
-import json, math, os, struct, sys
+import math, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
-import colourdm2, jpegfile, lzfse, watchcar as W
+import colourdm2, jpegfile, watchcar as W
 CarError = W.CarError
 
 APPEARANCE_ORDER = [None]  # a tuple of appearance values, or None for ascending
@@ -161,14 +161,14 @@ class Car:
     """The renditions, facets and tables of one car."""
     def __init__(s, plat, mdt, devices=None):
         s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], set(), set()
-        s.unfit, s.mac_icon, s.stacks, s.lossy, s.redone = None, False, {}, set(), {}  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression; {PDF file: why its copy in the car can differ}
+        s.unfit, s.mac_icon, s.stacks, s.lossy, s.redone, s.recoded = None, False, {}, set(), {}, set()  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression; {PDF file: why its copy in the car can differ}; texture sets with ASTC pictures
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else set(plat.idioms.values())
         s.targets = own & set(plat.idioms.values())
         if not s.targets: raise CarError(".", f"unsupported target devices {sorted(devices)} for this platform")
 
     def doubts(s):
         """[(file, how the car can differ from actool's because of it)]."""
-        return [(p, "actool compresses the pictures of this set with loss; this car has them without loss") for p in sorted(s.lossy)] + [(p, "the pictures of the icon do not have the glass, light and shadow effects that actool gives to its layers" if p.endswith(".icon") else "the picture can differ from actool's in single pixels") for p in sorted(s.inexact)] + [(p, "the copy of this PDF file in the car can differ from actool's: " + "; ".join(t)) for p, t in sorted(s.redone.items())] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [
+        return [(p, "actool compresses the pictures of this set with loss; this car has them without loss") for p in sorted(s.lossy)] + [(p, "the ASTC pictures of this texture come from another encoder: they are close to actool's, but not the same") for p in sorted(s.recoded)] + [(p, "the pictures of the icon do not have the glass, light and shadow effects that actool gives to its layers" if p.endswith(".icon") else "the picture can differ from actool's in single pixels") for p in sorted(s.inexact)] + [(p, "the copy of this PDF file in the car can differ from actool's: " + "; ".join(t)) for p, t in sorted(s.redone.items())] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [
             (p, "actool also stores this 16-bit grey layer with all its bits; this car has the 8-bit form only") for p in sorted(s.twins)] + [
             (p, "actool takes one of the entries that differ only in having a language direction or a scale, another one from run to run; this car has the one without a direction, or else the first") for p in sorted(s.chances)] + [(p, f"stored with the type {u}, inferred from the file extension") for p, u in s.inferred]
 
@@ -445,7 +445,7 @@ def attributes(car, folder, e, allowed, kind):
     if e.get("unassigned") or e.get("idiom") is None: return None  # an entry without an idiom has no slot
     idiom = e["idiom"]; known = {"universal", "iphone", "ipad", "mac", "tv", "watch", "car", "vision", "watch-marketing", "ios-marketing"}
     if idiom not in known: refuse(folder, f"idiom {idiom!r}")
-    if idiom != "universal" and car.plat.idioms.get(idiom) not in car.targets or (idiom, kind) == ("car", "data set"): return None  # a data set has no CarPlay slot (ut-ios)
+    if idiom != "universal" and car.plat.idioms.get(idiom) not in car.targets or idiom == "car" and kind in ("data set", "texture set"): return None  # these have no CarPlay slot (ut-ios, zy-tdev-ios)
     k = {IDIOM: car.plat.idioms.get(idiom, 0)}; ap = appearance(car, folder, e); own = idiom != "universal"
     if ap is None: return None
     if ap and own and car.plat.name == "vision": return None
@@ -795,6 +795,9 @@ def walk(car, root, prefix, icons, launch):
         elif ext == ".symbolset":
             import symbolcar
             symbolcar.symbolset(car, p, prefix + stem)
+        elif ext == ".textureset":
+            import texturecar
+            texturecar.textureset(car, p, prefix + stem)
         elif ext == ".spriteatlas": spriteatlas(car, p, stem, prefix)
         elif ext == ".launchimage":
             if stem == launch: launchimage(car, p, stem)
@@ -829,7 +832,7 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
     A line names the first of a set's entries. An empty slot counts like one with a file. The order of the sets differs between runs of actool; here it is that of the names. launch, icon, alternates, comp: the tvOS launch image set, the app icons (True: all icons) and the
     complication set that the run names; devices, mdt: its target devices and its deployment target. Read from 200 sets on five platforms (every idiom at every scale, plain and dark, two entries for one slot, files without an entry), symbol runs included. A compile run looks at the sets of a sprite
     atlas two times for its platform, and names each image that a template set gives an atlas."""
-    plat, own = PLATFORM[platform], {"universal", *PLATS[PLATFORM[platform]].idioms}; passes = [], []; flat, wrong, notices = [], ([], []), []; ios = plat in ("ios", "catalyst")
+    plat, own = PLATFORM[platform], {"universal", *PLATS[PLATFORM[platform]].idioms}; passes = [], []; flat, wrong, notices = [], ([], []), []; ios = plat in ("ios", "catalyst"); car = Car(PLATS[plat], "0", devices)
     def look(e, ext, again):
         """(the text of the entry, does it fit no slot at all, its text and whether it fits no slot of this platform: None when the platform does not see it). again: an entry before it has the slot."""
         idiom, sc, lum = e.get("idiom"), e.get("scale"), {a.get("appearance"): a.get("value") for a in e.get("appearances") or [] if isinstance(a, dict)}; dark = "dark" in lum.values(); gfx, width = (e.get(n) for n in ("graphics-feature-set", "screen-width"))
@@ -850,6 +853,11 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
             if ext == ".solidimagestack" and "Contents.json" in files:
                 import visioncar
                 for what, own_pass in visioncar.faults(root, name): line = f"{at[:-1]}: error: {what}"; wrong[0].append(line); wrong[1].extend([line] * (own_pass and plat == "vision"))
+            if ext == ".textureset" and "Contents.json" in files:
+                import texturecar
+                try: said = texturecar.remarks(car, root, at[:-1])
+                except CarError: continue
+                for lines, more in zip(passes, said): lines += more
             if not label or "Contents.json" not in files or ".brandassets" in root: continue
             try: es = [e for e in contents(root).get(key) or [] if isinstance(e, dict)]
             except CarError: continue

@@ -3,8 +3,8 @@
 
 Same command line as Swift Build's AssetCatalogCompiler.xcspec / AssetCatalogCompiler.swift (swift-build 6.4.1): positional .xcassets
 directories, --compile DIR, --export-dependency-info, --output-partial-info-plist, --generate-{swift,objc}-asset-symbols,
---generate-asset-symbol-index, --platform, --target-device, --app-icon, ... scripts/assets/unicar.py writes the car (mo-u65lcr): every asset kind of iOS, macOS, tvOS, watchOS, visionOS and Mac Catalyst. A catalogue with
-texture sets goes through scripts/assets/texturecar.py (7.INIX-460, 7.INIX-467, 7.INIX-471). What they do not write fails with `PATH: error: unsupported ...`, and an empty Assets.car is never written for a catalogue that holds assets.
+--generate-asset-symbol-index, --platform, --target-device, --app-icon, ... scripts/assets/unicar.py writes the car (mo-u65lcr): every asset kind of iOS, macOS, tvOS, watchOS, visionOS and Mac Catalyst. What it
+does not write fails with `PATH: error: unsupported ...`, and an empty Assets.car is never written for a catalogue that holds assets.
 A drawing or a type identifier that can differ from actool's gives a note, and with INIX_ACTOOL_STRICT=1 an error.
 Outside that mode an iOS or macOS catalogue that is refused can still go to viraptor/actool, when there is one (pinned in docs/research/inix-078-tool-standins.md, binary in $INIX_VIRAPTOR_ACTOOL), for the asset kinds that 4.INIX-018 verified against
 real actool (same CoreUI rendition keys, layout and pixel format): image sets, colour sets and the legacy iOS app icon.
@@ -62,7 +62,7 @@ class Gate:
             elif ext == ".imageset": self.imageset(p, prefix + stem)
             elif ext == ".colorset": self.colorset(p, prefix + stem)
             elif ext == ".appiconset": self.appiconset(p)
-            else: self.bad(p, f"unsupported asset type '{ext}' ({name}); this Linux actool compiles .imageset, .colorset, legacy iOS .appiconset and (alone in a catalogue) .textureset only (INIX-078, INIX-460)")
+            else: self.bad(p, f"unsupported asset type '{ext}' ({name}); viraptor/actool compiles .imageset, .colorset and the legacy iOS .appiconset only (INIX-078)")
 
     def contents(self, p):
         try: return json.load(open(os.path.join(p, "Contents.json")))
@@ -450,8 +450,10 @@ def before(mdt, release):
     except ValueError: return True
 
 
-def low_mac(mdt):
-    return before(mdt, OLDEST["macosx"])
+def aged(docs, platform, mdt):
+    """Does actool write a second, older form of the images of these catalogues for the deployment target? A texture set has one form only (zy-lowt-mac1013, zy-lowt-ios12)."""
+    kinds = {os.path.splitext(n)[1] for d in docs for n in (d.rstrip("/"), *(n for _, ds, _ in os.walk(d) for n in ds))}
+    return before(mdt, OLDEST[platform]) and bool(kinds - {"", ".xcassets", ".textureset", ".mipmapset"})
 
 
 def unified_car(o, docs, platform, one):
@@ -460,10 +462,10 @@ def unified_car(o, docs, platform, one):
     import unicar, icnsmac, icnscat
     plat, devices = unified_platform(o, platform, one); icon, launch, mdt, strict = one("--app-icon"), one("--launch-image"), one("--minimum-deployment-target"), os.environ.get("INIX_ACTOOL_STRICT") == "1"
     doubts = [(docs[0], "warning", f"option {k} was not compared with actool" + ("; the car is not thinned" if k.startswith("--filter-for-") else "")) for k in sorted(set(o) - MOBILE_OPTIONS - UNIFIED_OPTIONS)]
-    if platform != "macosx" and mdt and platform in OLDEST and before(mdt, OLDEST[platform]): doubts.append((docs[0], "warning", f"deployment target {mdt}: actool also writes an older form of each image for releases before {OLDEST[platform][0]}.0; this car does not have it"))
+    if platform != "macosx" and mdt and platform in OLDEST and aged(docs, platform, mdt): doubts.append((docs[0], "warning", f"deployment target {mdt}: actool also writes an older form of each image for releases before {OLDEST[platform][0]}.0; this car does not have it"))
     copies, keys, said = launch_plan(o, docs, one, launch, LAUNCH_DIRS[launch]) if launch and launch_set(o, docs, platform) else ([], {}, "")
     try:
-        if platform == "macosx" and plat != "catalyst" and low_mac(mdt or "14.0"): raise unicar.CarError(docs[0], LOW_MAC.format(mdt))
+        if platform == "macosx" and plat != "catalyst" and aged(docs, platform, mdt or "14.0"): raise unicar.CarError(docs[0], LOW_MAC.format(mdt))
         car, partial, got = unicar.compile_catalogues(docs, mdt or {"watch": "10.0", "vision": "1.0"}.get(unicar.PLATFORM[plat], "15.0"), plat, devices, launch if platform in TV_PLATFORMS else None, icon, one("--complication"),
                                                       "--include-all-app-icons" in o or o.get("--alternate-app-icon", []), one("--standalone-icon-behavior") != "none")
         files = {**({"Assets.car": car} if car else {}), **got.loose}
@@ -522,18 +524,6 @@ def attempt(writer, *a):
 def tagged(docs):
     """The first folder whose Contents.json has on-demand resource tags, or None."""
     return next((r for d in docs for r, _, fs in os.walk(d) if "Contents.json" in fs and "on-demand-resource-tags" in open(os.path.join(r, "Contents.json"), errors="replace").read()), None)
-
-
-def has_textureset(docs):
-    return any(d.endswith(".textureset") for doc in docs if os.path.isdir(doc) for _, dirs, _ in os.walk(doc) for d in dirs)
-
-
-def texture_car(o, docs, platform, one):
-    """7.INIX-460, 7.INIX-467: texture sets, all platforms (texturecar.py). The catalogue may also hold image sets and colour sets (one car, as in examples/asset-oracle/t460/mixed--* and t471/mixed--*)."""
-    import texturecar
-    try: car, partial = texturecar.compile_catalogues(docs, one("--minimum-deployment-target"), platform)
-    except texturecar.CarError as e: print(e, file=sys.stderr); return 1
-    return deliver(o, docs, platform, one, {"Assets.car": car} if car else {}, partial)
 
 
 def symbol_run(o, docs, platform, one):
@@ -598,7 +588,6 @@ def main(argv):
     if "--complication" in o and platform not in WATCH_PLATFORMS: die(docs[0], "unsupported option --complication outside watchOS (INIX-141)")
     if one("--enable-on-demand-resources") == "YES" and tagged(docs): die(docs[0], "unsupported option --enable-on-demand-resources YES with on-demand-resource-tags (INIX-078 stand-in)")
     check_names(o, docs, platform, one)
-    if has_textureset(docs): return texture_car(o, docs, platform, one)
     rc, said = attempt(unified_car, o, docs, platform, one)
     if rc is None and platform in PLATFORMS and not (uikit or any(d.rstrip("/").endswith(".icon") for d in docs)) and os.environ.get("INIX_VIRAPTOR_ACTOOL") and os.environ.get("INIX_ACTOOL_STRICT") != "1":
         g = Gate(platform)

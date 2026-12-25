@@ -242,8 +242,39 @@ def tvicon():
     for n, assets in (("AppIcon", [{"filename": "Icon.imagestack", "idiom": "tv", "role": "primary-app-icon", "size": "400x240"}]), ("Other", [])): f[f"{n}.brandassets/Contents.json"] = js({"info": INFO, "assets": assets})
     return f
 
+def textures():
+    """Texture sets: data on both sides of the sizes from which actool cuts it in two and in three parts (16384 and 20480 bytes), levels it makes and a level of the catalogue, colour and data."""
+    f = {}; pixel = lambda x, y: ((x * 3 + y) & 255, (y * 5 ^ x) & 255, x * y // 9 & 255, 255 - (x * y & 63))
+    for name, w, h, given, props in (("One", 64, 63, 0, {}), ("Two", 72, 71, 0, {}), ("Three", 74, 70, 0, {"interpretation": "data"}), ("Given", 40, 30, 1, {"origin": "bottom-left"})):
+        d = f"{name}.textureset/Universal.mipmapset/"; f[d + "base.png"] = png(w, h, pixel); levels = [{"filename": "base.png", "mipmap-level": "base"}]
+        if given: f[d + "half.png"] = png(w // 2, h // 2, pixel); levels.append({"filename": "half.png", "mipmap-level": "mipmap-level-1"})
+        f.update({d + "Contents.json": js({"info": INFO, "levels": levels}), f"{name}.textureset/Contents.json": js({"info": INFO, "properties": props, "textures": [{"idiom": "universal", "filename": "Universal.mipmapset"}]})})
+    return f
+
+def gameicon():
+    """Texture sets beside the other kinds, as in Xcode's templates for games: an app icon, an accent colour, images, a symbol and a data set."""
+    return {n: d for make, sets in ((textures, ("Given", "One")), (mixicon, ("AppIcon",)), (images, ("Scales", "Dark")), (symbols, ("bars.symbolset",)), (data, ("Tiny",)), (colours, ("Accent",))) for n, d in make().items() if n.startswith(sets)}
+
+def texslots():
+    """Which mipmap set of a texture set and which file of a mipmap set actool takes, and its warnings about the others."""
+    f, base, half, lost, count = {}, ("base.png", "base"), ("half.png", "mipmap-level-1"), ("gone.png", "mipmap-level-1"), iter(range(1, 99))
+    def put(name, *sets, extra=None):
+        """sets: (folder, the keys of its entry or None when it has no entry, its (file, level) pairs or None when there is no folder)"""
+        for folder, _, levels in sets:
+            if levels is None: continue
+            at, k = f"{name}.textureset/{folder}.mipmapset/", next(count); f[at + "Contents.json"] = js({"info": INFO, "levels": [{"filename": fn, "mipmap-level": lv} for fn, lv in levels]})
+            for i, (fn, _) in enumerate(levels):
+                if fn != "gone.png": f[at + fn] = flat(4 >> bool(i), 4 >> bool(i), (k * 9, i * 60, 90))
+            if extra: f[at + extra] = flat(2, 2, (9, 9, 9))
+        f[f"{name}.textureset/Contents.json"] = js({"info": INFO, "textures": [{**keys, "filename": folder + ".mipmapset"} for folder, keys, _ in sets if keys is not None]})
+    any_, mac = {"idiom": "universal"}, {"idiom": "mac"}
+    put("Two", ("b", any_, [base]), ("a", any_, [base])); put("Own", ("a", any_, [base]), ("b", mac, [base])); put("OwnGone", ("a", any_, [base]), ("b", mac, None)); put("OwnBare", ("a", any_, [base]), ("b", mac, [lost])); put("Same", ("a", any_, [base]), ("a", mac, [base]))
+    put("Night", ("a", dark(any_), [base])); put("Phone", ("a", {"idiom": "iphone"}, [base])); put("Bare", ("a", {}, [base])); put("Free", ("a", {**any_, "unassigned": True}, [base]), ("b", any_, [base])); put("Stray", ("a", any_, [base]), ("b", None, [base])); put("Linear", ("a", {**any_, "pixel-format": "rgba8Unorm"}, [base]))
+    put("Files", ("a", any_, [("c.png", "base"), ("a.png", "base"), ("b.png", "base")])); put("Odd", ("a", any_, [base, ("one.png", "1"), ("zero.png", "mipmap-level-0")])); put("Text", ("a", any_, [base, ("half.txt", half[1])])); put("Upper", ("a", any_, [("BASE.PNG", "base")])); put("Lost", ("a", any_, [base, lost]), ("b", mac, [base, half, ("gone.png", "mipmap-level-2")]))
+    put("Extra", ("a", any_, [base, half]), extra="other.png"); return f
+
 CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)), "tvicon": (tvicon, ("tv",)),
-              "tiny": (tiny, ALL), "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "edge": (edge, ALL)}
+              "tiny": (tiny, ALL), "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
 
 def write(folder, files):
     for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
@@ -355,7 +386,11 @@ EXPECTED = {
     "edge-tv": ('b1419dea10cce1c6', '1840760695798e7e', (0,)),
     "edge-watch": ('afc5d8888f887229', '1840760695798e7e', (0,)),
     "edge-vision": ('19dca67ef11ec9c3', '1840760695798e7e', (0,)),
-    "edge-catalyst": ('c2098494fe28e172', '1840760695798e7e', (0,))}  # case: Assets.car, the rest, the order of the appearance values
+    "edge-catalyst": ('c2098494fe28e172', '1840760695798e7e', (0,)),
+    "textures-mac": ('05dd8d0c3400b65c', 'b2b61c266f3cd838', None),
+    "gameicon-mac": ('24d36b9813be6172', '3ea926fdfa430ed1', (0, 1)),
+    "gameicon-catalyst": ('2ba2f765928d9247', '3ea926fdfa430ed1', (1, 0)),
+    "texslots-mac": ('130e2dce4af85808', '5a9ed1b7105dc080', None)}  # case: Assets.car, the rest, the order of the appearance values
 
 def one(fn, data): return lambda: {"One.imageset/Contents.json": js(imageset([image(fn)])), f"One.imageset/{fn}": data}
 def svg(body): return SVG.format(8, 8, "8 8", body).encode()
@@ -369,7 +404,7 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
 
 NOTED = {"curves": (curves, "ios", "the picture can differ from actool's in single pixels"), "pdf-grey": (one("a.pdf", pdf("0.25 g 1 1 6 6 re f", 9, 9)), "ios", "the copy of this PDF file in the car can differ from actool's: it has a plain grey profile"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension"),
          "small-icon": (lambda: iconset("AppIcon", [("a.png", 16, 1, {"idiom": "mac"}), ("b.png", 32, 1, {"idiom": "mac"})]), "mac", "actool enlarges this icon"), "directions": (directions, "ios", "another one from run to run"),
-         "lossy": (lambda: {"One.imageset/Contents.json": js(imageset([image("a.png")], **{"compression-type": "lossy"})), "One.imageset/a.png": flat(8, 8, (200, 40, 30))}, "watch", "compresses the pictures of this set with loss")}
+         "lossy": (lambda: {"One.imageset/Contents.json": js(imageset([image("a.png")], **{"compression-type": "lossy"})), "One.imageset/a.png": flat(8, 8, (200, 40, 30))}, "watch", "compresses the pictures of this set with loss"), "astc": (textures, "ios", "come from another encoder")}
 
 # ---- the checks ----
 def normal(car):
@@ -439,9 +474,12 @@ def main(argv):
     if argv[:1] == ["--write"]:
         for k, (make, _) in CATALOGUES.items(): print(write(os.path.join(argv[1], k + ".xcassets"), make()))
         return 0
-    cases = [(k, p) for k, (_, plats) in CATALOGUES.items() for p in plats if not argv or f"{k}-{p}" in argv]; fails = 0
+    import texturecar
+    left = {"textures", "gameicon", "texslots", "astc"} if texturecar.np is None and not (os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS")) else set()  # CI must not lose the texture sets silently
+    if left: print("skipped: texture sets: python3 numpy is not installed")
+    cases = [(k, p) for k, (_, plats) in CATALOGUES.items() for p in plats if (not argv or f"{k}-{p}" in argv) and k not in left]; fails = 0
     with concurrent.futures.ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
-        mods = {n: ex.submit(module, n) for n in (MODULES if not argv else ())}; runs = {c: ex.submit(compile_case, *c) for c in cases}; no = {(k, s): ex.submit(compile_case, k, p, s) for t, ss in ((REFUSED, (False,)), (NOTED, (False, True))) for k, (_, p, _) in t.items() for s in ss} if not argv else {}
+        mods = {n: ex.submit(module, n) for n in (MODULES if not argv else ())}; runs = {c: ex.submit(compile_case, *c) for c in cases}; no = {(k, s): ex.submit(compile_case, k, p, s) for t, ss in ((REFUSED, (False,)), (NOTED, (False, True))) for k, (_, p, _) in t.items() if k not in left for s in ss} if not argv else {}
         icons = {(p, t): ex.submit(bundle_case, p, t) for p in BUNDLE for t in (False, True)} if not argv or "bundle" in argv else {}
         for n, f in mods.items():
             try: r = f.result()

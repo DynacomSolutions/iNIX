@@ -8,13 +8,12 @@ Measured on Xcode 26.0 (17A324) and 27.0 (27A266a), macOS 26.5 (runs 40839325777
   * the app icon keeps the `ipad` entries (idiom 2, dimension2 1.. in ascending point size) and the marketing icon, which becomes idiom 6 (Mac) at dimension2 after the last size; `iphone` entries are dropped;
   * the multi-size renditions (layout 1010) exist for idiom 2 and idiom 6; the icon images of one scale pack into a ZZZZPackedAsset sheet (the INIX-184 atlas rules);
   * colour sets are layout 1009 at idiom 0; the car carries the strings of the macOS actool and the platform "macosx-ios".
-It reuses the writers of watchcar.py (INIX-141, 498, 502): the BOM allocation, deepmap2 and LZFSE payloads, the atlas packer, and texturecar.py for the colour rendition.
+It reuses the writers of watchcar.py (INIX-141, 498, 502): the BOM allocation, deepmap2 and LZFSE payloads and the atlas packer.
 Refused: anything the oracle did not cover (other idioms or scales in an icon set, dark or tinted icons, vector images, other colour spaces, `.icon` bundles, texture sets).
 """
 import json, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import watchcar as W
-import texturecar
 from watchcar import CarError
 
 IDIOM_PAD, IDIOM_MAC = 2, 6
