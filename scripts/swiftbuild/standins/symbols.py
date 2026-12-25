@@ -105,19 +105,28 @@ AVAIL_BD = {"color": "@available(iOS 11.0, macOS 10.13, tvOS 11.0, *)", "image":
 MODERN_FROM = {"iphoneos": 17, "iphonesimulator": 17, "appletvos": 17, "appletvsimulator": 17, "macosx": 14, "watchos": 10, "watchsimulator": 10, "xros": 0, "xrsimulator": 0}
 
 
-def asset_symbols_swift(resources, platform, mdt, thin=frozenset(), hide=True):
+FRAMEWORKS = ("AppKit", "UIKit", "SwiftUI")
+def frameworks(names):
+    """The frameworks of the Swift file for the values of --generate-asset-symbol-framework-support: those that actool knows, all of them when there is none (fw-*)."""
+    return tuple(f for f in FRAMEWORKS if f in names) or FRAMEWORKS
+def _limited(text, libs):
+    """The header or the last part of the file without the blocks of the other frameworks."""
+    head, *blocks = re.split(r"(?m)^(?=#if canImport\()", text); out = head + "".join(b for b in blocks if not b.startswith(tuple(f"#if canImport({f})" for f in FRAMEWORKS if f not in libs)))
+    return out.rstrip("\n") + text[len(text.rstrip("\n")):]
+
+def asset_symbols_swift(resources, platform, mdt, thin=frozenset(), hide=True, libs=FRAMEWORKS):
     """resources: [(kind 'image'|'color', 'ns/leaf name')]. platform and mdt as passed to actool. Symbol extensions NO. hide: the thinnable sets have no member then, only the enums of their namespaces stay (sa-tvapp-ext)."""
     if platform not in MODERN_FROM: raise Unsupported(f"platform {platform}")
     try: major = int(mdt.split(".")[0])
     except (AttributeError, ValueError): raise Unsupported("--minimum-deployment-target is required")
     modern = major >= MODERN_FROM[platform]
-    out = HEADER_MODERN if modern else HEADER_BD
+    out = HEADER_MODERN if modern else _limited(HEADER_BD, libs)
     for kind, title, cls in (("color", "Color", "ColorResource"), ("image", "Image", "ImageResource")):
         ctype = ("DeveloperToolsSupport." if modern else "") + cls
         out += f"// MARK: - {title} Symbols -\n\n{AVAIL_MODERN if modern else AVAIL_BD[kind]}\nextension {ctype} {{\n\n"
         out += _body(_sorted(resources, kind), kind, ctype, thin, hide)
         out += "}\n\n"
-    return out + ("" if modern else BD_TAIL)
+    return out + ("" if modern else _limited(BD_TAIL, libs))
 
 
 # 4.INIX-569: the `--generate-swift-asset-symbol-extensions YES` file (actool's default when the option is absent). Measured on Xcode 26.0 and 27.0
@@ -131,7 +140,6 @@ EXT_AVAIL = {  # form -> extended type -> availability line
            "ImageResource": "@available(iOS 11.0, macOS 10.7, tvOS 11.0, *)"},
     "modern": {"NSColor": "@available(macOS 14.0, *)", "NSImage": "@available(macOS 14.0, *)", "UIColor": "@available(iOS 17.0, tvOS 17.0, *)", "UIImage": "@available(iOS 17.0, tvOS 17.0, *)",
                "SwiftUI": AVAIL_MODERN, "ColorResource": AVAIL_MODERN, "ImageResource": AVAIL_MODERN}}
-IMPORTS = "#if canImport(AppKit)\nimport AppKit\n#endif\n#if canImport(UIKit)\nimport UIKit\n#endif\n#if canImport(SwiftUI)\nimport SwiftUI\n#endif\n"
 _APPKIT_INIT = "#if !targetEnvironment(macCatalyst)\n{i}    .init(resource: {ref})\n#else\n{i}    .init()\n#endif\n"
 _UIKIT_INIT = "#if !os(watchOS)\n{i}    .init(resource: {ref})\n#else\n{i}    .init()\n#endif\n"
 
@@ -177,7 +185,7 @@ def _ext_members(root, kind, cls, word, conflicts, thin=frozenset()):
     return render(root, "    ", "")
 
 
-def _thin_res(form, res, kind):
+def _thin_res(form, res, kind, libs):
     av = EXT_AVAIL[form][res]; pre = "DeveloperToolsSupport." if form == "modern" else ""
     if kind == "color":
         appkit = "        if AppKit.NSColor(named: NSColor.Name(thinnableName), bundle: bundle) != nil {\n"
@@ -186,8 +194,9 @@ def _thin_res(form, res, kind):
         appkit = "        if bundle.image(forResource: NSImage.Name(thinnableName)) != nil {\n"
         uikit = "        if UIKit.UIImage(named: thinnableName, in: bundle, compatibleWith: nil) != nil {\n"
     yes = "            self.init(name: thinnableName, bundle: bundle)\n        } else {\n            return nil\n        }\n"
-    return (f"{av}\n@available(watchOS, unavailable)\nextension {pre}{res} {{\n\n    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {{\n"
-            f"#if canImport(AppKit) && os(macOS)\n{appkit}{yes}#elseif canImport(UIKit) && !os(watchOS)\n{uikit}{yes}#else\n        return nil\n#endif\n    }}\n\n}}\n\n")
+    tests = [t for f, t in (("AppKit", f"if canImport(AppKit) && os(macOS)\n{appkit}{yes}"), ("UIKit", f"if canImport(UIKit) && !os(watchOS)\n{uikit}{yes}")) if f in libs]
+    body = "#" + "#else".join(tests) + "#else\n        return nil\n#endif\n" if tests else "        return nil\n"
+    return f"{av}\n@available(watchOS, unavailable)\nextension {pre}{res} {{\n\n    private init?(thinnableName: Swift.String, bundle: Foundation.Bundle) {{\n{body}    }}\n\n}}\n\n"
 
 
 def _thin_cls(form, cls, res):
@@ -206,7 +215,7 @@ def _thin_swiftui(form):
     return "#if canImport(SwiftUI)\n" + one("SwiftUI.Color") + "\n" + one("SwiftUI.ShapeStyle where Self == SwiftUI.Color") + "#endif\n\n"
 
 
-def asset_symbols_ext(resources, form, thin=frozenset()):
+def asset_symbols_ext(resources, form, thin=frozenset(), libs=FRAMEWORKS):
     """The extension part of the YES file (from `// MARK: - Color Symbol Extensions -` to the end of the thinnable support)."""
     conflicts = _conflicts()
     av = EXT_AVAIL[form]
@@ -214,28 +223,30 @@ def asset_symbols_ext(resources, form, thin=frozenset()):
     ncol, nimg = any(r[0] == "color" for r in resources), any(r[0] == "image" for r in resources)
     m = lambda root, kind, cls, word: _ext_members(root, kind, cls, word, conflicts, thin)
     out = "// MARK: - Color Symbol Extensions -\n\n"
-    out += f"#if canImport(AppKit)\n{av['NSColor']}\n@available(macCatalyst, unavailable)\nextension AppKit.NSColor {{\n\n{m(colours, 'color', 'NSColor', 'color')}}}\n#endif\n\n"
-    out += f"#if canImport(UIKit)\n{av['UIColor']}\n@available(watchOS, unavailable)\nextension UIKit.UIColor {{\n\n{m(colours, 'color', 'UIColor', 'color')}}}\n#endif\n\n"
-    out += (f"#if canImport(SwiftUI)\n{av['SwiftUI']}\nextension SwiftUI.Color {{\n\n{m(colours, 'color', 'Color', 'color')}}}\n\n"
+    if "AppKit" in libs: out += f"#if canImport(AppKit)\n{av['NSColor']}\n@available(macCatalyst, unavailable)\nextension AppKit.NSColor {{\n\n{m(colours, 'color', 'NSColor', 'color')}}}\n#endif\n\n"
+    if "UIKit" in libs: out += f"#if canImport(UIKit)\n{av['UIColor']}\n@available(watchOS, unavailable)\nextension UIKit.UIColor {{\n\n{m(colours, 'color', 'UIColor', 'color')}}}\n#endif\n\n"
+    if "SwiftUI" in libs: out += (f"#if canImport(SwiftUI)\n{av['SwiftUI']}\nextension SwiftUI.Color {{\n\n{m(colours, 'color', 'Color', 'color')}}}\n\n"
             f"{av['SwiftUI']}\nextension SwiftUI.ShapeStyle where Self == SwiftUI.Color {{\n\n{m(colours, 'color', 'ShapeStyle', 'color')}}}\n#endif\n\n")
     out += "// MARK: - Image Symbol Extensions -\n\n"
-    out += f"#if canImport(AppKit)\n{av['NSImage']}\n@available(macCatalyst, unavailable)\nextension AppKit.NSImage {{\n\n{m(images, 'image', 'NSImage', 'image')}}}\n#endif\n\n"
-    out += f"#if canImport(UIKit)\n{av['UIImage']}\n@available(watchOS, unavailable)\nextension UIKit.UIImage {{\n\n{m(images, 'image', 'UIImage', 'image')}}}\n#endif\n\n"
-    out += "// MARK: - Thinnable Asset Support -\n\n" + _thin_res(form, "ColorResource", "color")
+    if "AppKit" in libs: out += f"#if canImport(AppKit)\n{av['NSImage']}\n@available(macCatalyst, unavailable)\nextension AppKit.NSImage {{\n\n{m(images, 'image', 'NSImage', 'image')}}}\n#endif\n\n"
+    if "UIKit" in libs: out += f"#if canImport(UIKit)\n{av['UIImage']}\n@available(watchOS, unavailable)\nextension UIKit.UIImage {{\n\n{m(images, 'image', 'UIImage', 'image')}}}\n#endif\n\n"
+    out += "// MARK: - Thinnable Asset Support -\n\n" + _thin_res(form, "ColorResource", "color", libs)
     # the AppKit thinnable initialisers are written only when the catalogue holds a colour (an image) at all (c552 k_*: neither; probe2 colours and images: one each)
-    if ncol: out += _thin_cls(form, "NSColor", "ColorResource")
-    out += _thin_cls(form, "UIColor", "ColorResource") + _thin_swiftui(form) + _thin_res(form, "ImageResource", "image")
-    if nimg: out += _thin_cls(form, "NSImage", "ImageResource")
-    out += _thin_cls(form, "UIImage", "ImageResource")
+    if ncol and "AppKit" in libs: out += _thin_cls(form, "NSColor", "ColorResource")
+    if "UIKit" in libs: out += _thin_cls(form, "UIColor", "ColorResource")
+    if "SwiftUI" in libs: out += _thin_swiftui(form)
+    out += _thin_res(form, "ImageResource", "image", libs)
+    if nimg and "AppKit" in libs: out += _thin_cls(form, "NSImage", "ImageResource")
+    if "UIKit" in libs: out += _thin_cls(form, "UIImage", "ImageResource")
     return out
 
 
-def asset_symbols_swift_ext(resources, platform, mdt, thin=frozenset()):
-    """`--generate-swift-asset-symbol-extensions YES`. resources as for asset_symbols_swift."""
-    no = asset_symbols_swift(resources, platform, mdt, thin, hide=False)
-    if no.endswith(BD_TAIL): return no[:-len(BD_TAIL)] + asset_symbols_ext(resources, "bd", thin) + BD_TAIL
+def asset_symbols_swift_ext(resources, platform, mdt, thin=frozenset(), libs=FRAMEWORKS):
+    """`--generate-swift-asset-symbol-extensions YES`. resources as for asset_symbols_swift, libs from frameworks()."""
+    no = asset_symbols_swift(resources, platform, mdt, thin, hide=False, libs=libs); tail = _limited(BD_TAIL, libs)
+    if no.endswith(tail): return no[:-len(tail)] + asset_symbols_ext(resources, "bd", thin, libs) + tail
     assert no.startswith("import Foundation\n")
-    return "import Foundation\n" + IMPORTS + no[len("import Foundation\n"):] + asset_symbols_ext(resources, "modern", thin)
+    return "import Foundation\n" + "".join(f"#if canImport({f})\nimport {f}\n#endif\n" for f in libs) + no[len("import Foundation\n"):] + asset_symbols_ext(resources, "modern", thin, libs)
 
 
 # ---- Objective-C asset symbols (.h) and asset symbol index (-Index.plist)

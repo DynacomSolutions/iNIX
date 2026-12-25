@@ -252,12 +252,14 @@ def shelf_lines(folder, name, rows, at):
         if role not in SHELF or not n.endswith(".imageset") or not os.path.isfile(os.path.join(sub, "Contents.json")): continue
         stem = n[:-len(".imageset")]
         for e in load(os.path.join(sub, "Contents.json")).get("images") or []:
-            size = W.png_size(sub, e) if isinstance(e, dict) else None
-            if not size or not str(e.get("idiom")).startswith("tv") or e.get("scale") == "3x" or not str(e["filename"]).lower().endswith(".png"): continue
+            fn = str(e.get("filename")).lower() if isinstance(e, dict) else ""; path = os.path.join(sub, str(e["filename"])) if fn.endswith((".png", ".jpg", ".jpeg")) else ""
+            if not os.path.isfile(path) or not str(e.get("idiom")).startswith("tv") or e.get("scale") == "3x": continue
+            with open(path, "rb") as f: data = f.read()
+            size = W.png_size(sub, e) if fn.endswith(".png") else W.jpeg_size(path, data)
+            if not size: continue
             s = int(str(e.get("scale") or "1x")[0]); want = SHELF[role][0] * s, SHELF[role][1] * s
             if size != want: out.append(f"{at}{n}/[{e['idiom']}][][][{e.get('scale') or ''}][][][][][][][][][][]: warning: {stem}/{e['filename']} is {size[0]}x{size[1]} but should be {want[0]}x{want[1]}.")
-            with open(os.path.join(sub, e["filename"]), "rb") as f: data = f.read()
-            if data[25] in (0, 2) and b"tRNS" not in data[:data.find(b"IDAT")]: continue  # it has no transparent pixel
+            if not fn.endswith(".png") or data[25] in (0, 2) and b"tRNS" not in data[:data.find(b"IDAT")]: continue  # it has no transparent pixel
             alpha = read_png(sub, e, sub)[2][3::4]; low = min(alpha)
             if low < 255: y, x = divmod(alpha.index(low), size[0]); out.append(f'{at[:-1]}: warning: The top shelf image "{stem}" in "{name}" must be a fully opaque bitmap: The pixel at position ({x}, {y}) has an alpha value of {low}.')
     return out

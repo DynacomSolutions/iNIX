@@ -749,7 +749,7 @@ def appicon(car, folder, name):
     adopt(car, CAT_KEYS, {n: {ELEM: e, PART: p, IDENT: i} for n, (e, p, i) in cat.facets.items()}, cat.rend, bitmaps); return cat
 
 def stack_layers(car, folder, store=False):
-    """The layers of a tvOS image stack for tvcar.imagestack(), without those that have no picture for the run. store: the icon for the App Store: its images for the TV at 1x count as images for the App Store (pf-full)."""
+    """The layers of a tvOS image stack for tvcar.imagestack(), without those that have no picture for the run. store: the icon for the App Store: its images for the TV or for every device at 1x count as images for the App Store (pf-full, tu-brand)."""
     import tvcar
     out = []
     for n, at in tvcar.layer_folders(folder):
@@ -758,8 +758,9 @@ def stack_layers(car, folder, store=False):
         if done and image_flags(car, at, doc.get("properties") or {}, done) != 16 or any(e.get("resizing") or e.get("alignment-insets") or {a for a, v in k.items() if v} - {IDIOM, SCALE} for k, e in done): refuse(at, "variant of a layer picture")
         for k, e in done:
             slot = k.get(IDIOM, 0), k.get(SCALE, 1); fn = e["filename"]
-            if store and slot[0] == 3: slot = 6, slot[1]
+            if store and slot[0] in (0, 3): slot = 6, slot[1]
             if store and slot != (6, 1): continue
+            if slot in pics: refuse(at, "layer with one picture for the TV and one for the App Store")
             if not fn.lower().endswith(".png"): refuse(at, f"image format of '{fn}' in a layer of an image stack")
             pics[slot] = (fn, *W.read_png(at, {"filename": fn}, at))
         if pics: s, w, h = min((s, w, h) for (_, s), (_, w, h, _) in pics.items()); out.append((n, pics, tvcar.layer_frame(os.path.dirname(at), w // s, h // s)))
@@ -945,6 +946,7 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
                 passes[0].extend(f'{at[:-1]}: warning: The {"brand asset collection" if ext == ".brandassets" else "watch complication set"} "{name}" has an unassigned item "{os.path.splitext(n)[0]}".' for n in dirs if os.path.splitext(n)[1] and n not in {a.get("filename") for a in rows})
                 if ext == ".brandassets":
                     import tvcar
+                    wrong[0].extend([f'{at}{n}: error: The image stack “{n[:-len(".imagestack")]}” must have at least 2 layers.' for n in (str(a.get("filename")) for a in rows) if n.endswith(".imagestack") and n not in dirs])
                     passes[0].extend(tvcar.shelf_lines(root, name, rows, at))
             if ext == ".imagestack" and "Contents.json" in files:
                 import tvcar

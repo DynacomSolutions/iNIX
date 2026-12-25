@@ -401,7 +401,7 @@ def empty_car(o, docs, platform, one):
         sw, objc, index = gen
         ext = one("--generate-swift-asset-symbol-extensions") or "YES"
         if ext not in ("YES", "NO"): die(docs[0], f"bad --generate-swift-asset-symbol-extensions {ext}")
-        try: text = (symbols.asset_symbols_swift_ext if ext == "YES" else symbols.asset_symbols_swift)([], platform, one("--minimum-deployment-target"))
+        try: text = (symbols.asset_symbols_swift_ext if ext == "YES" else symbols.asset_symbols_swift)([], platform, one("--minimum-deployment-target"), libs=symbols.frameworks(o.get("--generate-asset-symbol-framework-support") or ()))
         except symbols.Unsupported as e: die(docs[0], f"unsupported asset symbol generation: {e}")
         for p, data in ((index, EMPTY_INDEX), (objc, EMPTY_OBJC), (sw, text.encode())):
             os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True); open(p, "wb").write(data)
@@ -547,7 +547,7 @@ def symbol_run(o, docs, platform, one):
             mdt = "1.0" if back == "YES" and one("--minimum-deployment-target") else one("--minimum-deployment-target")
             kept = [("color" if k == "color" else "image", n, t) for k, n, _, _, t in sets]; form = "iphoneos" if unified_platform(o, platform, one)[0] == "catalyst" else platform  # Mac Catalyst compares its target with the iOS release (g5-cat)
             # 4.INIX-618 (c569 y_no_*, Xcode 26.0 and 27.0): with extensions NO a thinnable set has no symbol, unlike YES (its thinnableName form)
-            text = (symbols.asset_symbols_swift_ext if ext == "YES" else symbols.asset_symbols_swift)([(k, n) for k, n, _ in kept], form, mdt, frozenset((k, n) for k, n, t in kept if t))
+            text = (symbols.asset_symbols_swift_ext if ext == "YES" else symbols.asset_symbols_swift)([(k, n) for k, n, _ in kept], form, mdt, frozenset((k, n) for k, n, t in kept if t), libs=symbols.frameworks(o.get("--generate-asset-symbol-framework-support") or ()))
             files.append((sw, text.encode()))
         if objc: files.append((objc, symbols.asset_symbols_objc([(k, n) for k, n, *_ in sets], one("--bundle-identifier")).encode()))
         if index: files.append((index, symbols.asset_symbols_index([s[:4] for s in sets])))
