@@ -2831,6 +2831,7 @@ int im_cmd_render_set_depth_resolve(IMCmd *c, IMTexture *t, int filter) {
 
 /* mo-4zvmmv: the stencil attachment of the next pass, and the stencil half of the depth-stencil state. Metal's compare functions and stencil operations have Vulkan's numbers. */
 void im_cmd_render_set_stencil(IMCmd *c, IMTexture *t, int load_action, int store_action, uint32_t clear) {
+    if (c->in_pass) { im_cmd_fail(c, "cannot change stencil attachment inside a render pass"); return; }
     c->stencil = t; c->stencil_load = load_action; c->stencil_store = store_action; c->stencil_clear = clear;
 }
 void im_cmd_set_stencil_state(IMCmd *c, const IMStencil *front, const IMStencil *back) {
@@ -2842,7 +2843,10 @@ void im_cmd_set_stencil_reference(IMCmd *c, uint32_t front, uint32_t back) { c->
 void im_cmd_set_cull(IMCmd *c, int mode, int winding) { c->cull = mode & 3; c->winding = winding; }
 
 /* mo-4zvmmv: the visibility result buffer of the next pass, and the mode and offset of the draws that follow in it */
-void im_cmd_render_set_visibility(IMCmd *c, IMBuffer *b) { c->vis = b; }
+void im_cmd_render_set_visibility(IMCmd *c, IMBuffer *b) {
+    if (c->in_pass) { im_cmd_fail(c, "cannot change visibility result buffer inside a render pass"); return; }
+    c->vis = b;
+}
 static void visibility_begin(IMCmd *c);
 static void visibility_end(IMCmd *c);
 void im_cmd_set_visibility(IMCmd *c, int mode, uint64_t offset) {
@@ -2871,6 +2875,21 @@ static int stencil_attachment(IMCmd *c, const IMTexture *depth) {
     const IMTexture *s = c->stencil;
     if (!s) return 0;
     if (image_aspects(s->mtl_fmt) == s->aspect) { snprintf(c->err, sizeof c->err, "stencil attachment in pixel format %d", s->mtl_fmt); return -1; }
+    uint32_t layers = c->rate_count > 1 ? c->rate_count : c->pass_layers > 1 ? c->pass_layers : 1;
+    if (layers > 1) {
+        if (s->slices < 0 || (uint32_t)s->slices < layers) {
+            im_cmd_fail(c, "layered render pass stencil attachment lacks required layers");
+            return -1;
+        }
+        if (s->levels != 1) {
+            im_cmd_fail(c, "layered render pass stencil attachment requires a single-level view");
+            return -1;
+        }
+        if (separate_stencil(c, depth) && (depth->slices < 0 || (uint32_t)depth->slices < layers)) {
+            im_cmd_fail(c, "layered render pass depth attachment lacks required layers");
+            return -1;
+        }
+    }
     if (separate_stencil(c, depth) && (depth->fmt != s->fmt || depth->w != s->w || depth->h != s->h || depth->samples != s->samples)) {
         snprintf(c->err, sizeof c->err, "stencil attachment of %dx%d with %d samples and depth attachment of %dx%d with %d samples in pixel format %d", s->w, s->h, s->samples,
                  depth->w, depth->h, depth->samples, depth->mtl_fmt);

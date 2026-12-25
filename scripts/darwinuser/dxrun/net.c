@@ -568,15 +568,22 @@ long dx_fdbox_take(int box, const u32 *key)
 {
     long fd = -22; /* EINVAL */
     for (;;) {
-        u32 w[8]; u64 ctl[8]; struct { void *p; u64 n; } iov = { w, sizeof w };
+        u32 w[8]; u64 ctl[3]; struct { void *p; u64 n; } iov = { w, sizeof w };
         struct l_msghdr m; memset(&m, 0, sizeof m); memset(ctl, 0, sizeof ctl);
         m.iov = &iov; m.iovlen = 1; m.control = ctl; m.controllen = sizeof ctl;
         long r = lsys3(L_recvmsg, box, &m, 0x40000040 /* MSG_CMSG_CLOEXEC | MSG_DONTWAIT */);
         if (r == -4 /* EINTR */) continue;
         if (r < 0) break;
-        int got = m.controllen >= 20 && ctl[0] >= 20 && ctl[1] == (1 | 1ul << 32) ? (int)(u32)ctl[2] : -1;
-        if (r == 16 && !memcmp(w, key + 4, 16)) { fd = got < 0 ? -24 /* EMFILE: the process has no number left for it */ : got; break; }
-        if (got >= 0) lsys1(L_close, got);
+        int got = -1;
+        u64 nfds = (m.controllen >= 20 && ctl[0] >= 20 && ctl[0] <= m.controllen && ctl[1] == (1 | 1ul << 32)) ? (ctl[0] - 16) / 4 : 0;
+        const int *fds = (const int *)(ctl + 2);
+        if (nfds) got = fds[0];
+        if (r == 16 && !memcmp(w, key + 4, 16)) {
+            for (u64 i = 1; i < nfds; i++) if (fds[i] >= 0) lsys1(L_close, fds[i]);
+            fd = got < 0 ? -24 /* EMFILE: the process has no number left for it */ : got;
+            break;
+        }
+        for (u64 i = 0; i < nfds; i++) if (fds[i] >= 0) lsys1(L_close, fds[i]);
     }
     lsys1(L_close, box);
     return fd;

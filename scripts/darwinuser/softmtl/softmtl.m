@@ -494,17 +494,41 @@ static INXDevice *the_device(void);
 @end
 static id texture_handle_alloc(Class c, SEL s, struct _NSZone *z) NS_RETURNS_RETAINED { (void)c; (void)s; (void)z; return [INXTextureHandle alloc]; }
 
-static NSUInteger plane_bytes(MTLTextureDescriptor *d, NSUInteger level)
+static BOOL plane_bytes_checked(MTLTextureDescriptor *d, NSUInteger level, NSUInteger *out)
 {
     struct pf p = pixfmt(d.pixelFormat);
     NSUInteger w = levels_dim(d.width, level), h = levels_dim(d.height, level), z = levels_dim(d.depth, level);
-    return ((w + p.bw - 1) / p.bw) * ((h + p.bh - 1) / p.bh) * z * p.bytes * (d.sampleCount ? d.sampleCount : 1);
+    NSUInteger bw = (w + p.bw - 1) / p.bw, bh = (h + p.bh - 1) / p.bh;
+    NSUInteger sc = d.sampleCount ? d.sampleCount : 1;
+    NSUInteger n = 0;
+    if (__builtin_mul_overflow(bw, bh, &n) || __builtin_mul_overflow(n, z, &n) ||
+        __builtin_mul_overflow(n, (NSUInteger)p.bytes, &n) || __builtin_mul_overflow(n, sc, &n))
+        return NO;
+    *out = n;
+    return YES;
+}
+static NSUInteger plane_bytes(MTLTextureDescriptor *d, NSUInteger level)
+{
+    NSUInteger n = 0;
+    return plane_bytes_checked(d, level, &n) ? n : NSUIntegerMax;
+}
+static BOOL texture_bytes_checked(MTLTextureDescriptor *d, NSUInteger *out)
+{
+    if (!d.width || !d.height || !d.depth || !d.mipmapLevelCount || !d.arrayLength ||
+        d.width > 16384 || d.height > 16384 || d.depth > 2048 || d.mipmapLevelCount > 16 || d.arrayLength > 2048 || d.sampleCount > 8)
+        return NO;
+    NSUInteger n = 0, pb = 0;
+    for (NSUInteger l = 0; l < d.mipmapLevelCount; l++) {
+        if (!plane_bytes_checked(d, l, &pb) || __builtin_add_overflow(n, pb, &n)) return NO;
+    }
+    if (__builtin_mul_overflow(n, tex_slices(d), &n)) return NO;
+    *out = n;
+    return YES;
 }
 static NSUInteger texture_bytes(MTLTextureDescriptor *d)
 {
     NSUInteger n = 0;
-    for (NSUInteger l = 0; l < d.mipmapLevelCount; l++) n += plane_bytes(d, l);
-    return n * tex_slices(d);
+    return texture_bytes_checked(d, &n) ? n : NSUIntegerMax;
 }
 static struct shared_desc *shared_trailer(IOSurfaceRef s)
 {
@@ -520,7 +544,10 @@ static struct shared_desc *shared_trailer(IOSurfaceRef s)
     /* "The texture's storage mode must be private" (Metal's own rule); a multisample texture's samples stay on the host */
     if (d.storageMode != MTLStorageModePrivate || d.sampleCount > 1 || refuse_format(d.pixelFormat)) {
         fprintf(stderr, "softmtl: no shared texture with storage mode %lu and %lu samples\n", (unsigned long)d.storageMode, (unsigned long)d.sampleCount); return nil; }
-    NSUInteger rows = (texture_bytes(d) + sizeof(struct shared_desc) + 16 + SHARED_ROW - 1) / SHARED_ROW;
+    NSUInteger tb = 0;
+    if (!texture_bytes_checked(d, &tb) || tb > SIZE_MAX - sizeof(struct shared_desc) - 16 - SHARED_ROW) {
+        fprintf(stderr, "softmtl: shared texture descriptor dimensions overflow\n"); return nil; }
+    NSUInteger rows = (tb + sizeof(struct shared_desc) + 16 + SHARED_ROW - 1) / SHARED_ROW;
     IOSurfaceRef s = IOSurfaceCreate((__bridge CFDictionaryRef)@{ (__bridge id)kIOSurfaceWidth: @(SHARED_ROW), (__bridge id)kIOSurfaceHeight: @(rows),
                                                                    (__bridge id)kIOSurfaceBytesPerElement: @1, (__bridge id)kIOSurfacePixelFormat: @((uint32_t)'L008') });
     struct shared_desc *t = s ? shared_trailer(s) : NULL;
@@ -546,8 +573,8 @@ static struct shared_desc *shared_trailer(IOSurfaceRef s)
 {
     self = [super init];
     if (!self || refuse_format(d.pixelFormat)) return nil;
-    NSUInteger at = 0;
-    if (shared && texture_bytes(d) > IOSurfaceGetAllocSize(shared) - sizeof(struct shared_desc)) return nil;
+    NSUInteger at = 0, tb = 0;
+    if (shared && (!texture_bytes_checked(d, &tb) || IOSurfaceGetAllocSize(shared) < sizeof(struct shared_desc) || tb > IOSurfaceGetAllocSize(shared) - sizeof(struct shared_desc))) return nil;
     _device = dev; _d = [d copy];
     _planes = [NSMutableArray array]; _plv = d.mipmapLevelCount;
     if (shared) _shared = (IOSurfaceRef)CFRetain(shared);

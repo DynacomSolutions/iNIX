@@ -147,9 +147,15 @@ def icon_png_from_car(car_path, name):
     raise Refused(f"CFBundleIcons: cannot take a 1024 px image of '{name}' from the watch app's Assets.car; give it with --icon PNG (export: --watch-icon)")
 
 
+def valid_icon_name(name):
+    """Plain single-segment icon name: no path separators, NUL, '.' or '..'."""
+    return isinstance(name, str) and bool(name) and "/" not in name and "\\" not in name and "\0" not in name and name not in (".", "..")
+
+
 def ios_icon(work, name, png):
     """(Assets.car path, [loose PNG paths], partial Info.plist) of a single-size iOS app icon (assets/watchcar.py)."""
     import watchcar
+    if not valid_icon_name(name): raise Refused(f"CFBundleIcons: invalid icon name {name!r}")
     if png[:8] != b"\x89PNG\r\n\x1a\n" or png[16:24] != struct.pack(">II", 1024, 1024): raise Refused("CFBundleIcons: the icon must be a 1024x1024 PNG")
     cat = os.path.join(work, "Icon.xcassets"); d = os.path.join(cat, name + ".appiconset"); os.makedirs(d)
     with open(os.path.join(d, "icon.png"), "wb") as f: f.write(png)
@@ -215,8 +221,24 @@ def container_id(watch_id, bundle_id, watch_bundle_id):
     return cid, wid
 
 
+def guard_links(app):
+    """Refuse symlinks that are absolute, escape APP, or sit on paths the builder modifies."""
+    for dp, dn, fn in os.walk(app):
+        for n in dn + fn:
+            full = os.path.join(dp, n)
+            if not os.path.islink(full): continue
+            rel = os.path.relpath(full, app)
+            if os.path.isabs(os.readlink(full)) or not safe_extract.inside(app, rel):
+                raise Refused(f"Info.plist: unsafe symbolic link '{rel}' in {os.path.basename(app)}")
+    for b in [app] + nested_bundles(app):
+        for n in ("Info.plist", "embedded.mobileprovision", "_CodeSignature"):
+            if os.path.islink(os.path.join(b, n)):
+                raise Refused(f"{n}: symbolic link in {os.path.basename(b)} is refused")
+
+
 def watch_info(app):
     """The input's Info.plist, or Refused with the key that makes it no standalone watch app."""
+    guard_links(app)
     try: info = plist(os.path.join(app, "Info.plist"))
     except (OSError, ValueError) as e: raise Refused(f"Info.plist: not readable ({type(e).__name__})")
     if info.get("CFBundleSupportedPlatforms") != ["WatchOS"] or info.get("DTPlatformName") != "watchos":
@@ -227,6 +249,7 @@ def watch_info(app):
     for k in ("CFBundleIdentifier", "CFBundleExecutable", "CFBundleShortVersionString", "CFBundleVersion", "DTPlatformVersion", "DTSDKName"):
         if not info.get(k): raise Refused(f"{k}: missing from the watch app's Info.plist")
     if apps_in(app) or apps_in(os.path.join(app, "Watch")): raise Refused("Watch: the input holds a nested app, so it is not a standalone watch app")
+    if not valid_icon_name(icon_name(info)): raise Refused(f"CFBundleIcons: invalid icon name {icon_name(info)!r}")
     if not has_icon_content(app, info): raise Refused("CFBundleIcons: the watch app has no icon (CFBundleIconName in CFBundleIcons, with that name in Assets.car)")
     return info
 

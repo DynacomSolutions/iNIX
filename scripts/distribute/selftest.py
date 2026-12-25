@@ -307,6 +307,16 @@ def watch_builder_tests(P, go, W, E, watch_app, solo, stub, edit):
     with zipfile.ZipFile(P("hostile.ipa"), "w") as z: z.writestr("../escape", "x")
     r, out, _ = go(["watch-check", "--path", P("hostile.ipa")]); assert r == 1 and "unsafe or unreadable" in out and not os.path.exists(P("escape")), out
 
+    # security hardening: hostile CFBundleIconName traversal and symlinked Info.plist / escaping symlinks
+    for bad_icon in ("../../../ESCAPED_REL", "/tmp/ESCAPED_ABS", "..", "a/b"):
+        try: W.ios_icon(P("badicon"), bad_icon, W.plain_png(1024, 1024, colour)); raise AssertionError(f"accepted {bad_icon!r}")
+        except W.Refused as e: assert "invalid icon name" in str(e), e
+    a = watch_app(P("sym-plist")); outside = P("outside.plist"); shutil.move(a + "/Info.plist", outside); os.symlink(outside, a + "/Info.plist")
+    before = open(outside, "rb").read()
+    r, out = make(a, "sym-plist-out"); assert r == 1 and "symbolic link" in out and open(outside, "rb").read() == before, out
+    a = watch_app(P("sym-escape")); os.symlink("../../outside", a + "/escape")
+    r, out = make(a, "sym-escape-out"); assert r == 1 and "symbolic link" in out, out
+
     # export_archive reports every failure of the container as exit 70, and takes --watch-icon
     W.write_archive(P("named/Watch.app"), P("in/Named.xcarchive")); W.write_archive(solo, P("in/Team.xcarchive"))
     open(P("t.plist"), "wb").write(plistlib.dumps({"method": "app-store-connect", "teamID": "T1"}))
