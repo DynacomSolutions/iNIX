@@ -22,6 +22,8 @@
 #include <mach/mach.h>
 #include <mach/mach_time.h>
 #include <mach/mach_vm.h>
+#include <mach-o/dyld.h>
+#include <spawn.h>
 #include <time.h>
 
 /* G9: IconServices opens a NIL path. xnu answers EFAULT; dxrun crashed in strcmp. The path is hidden from the compiler's nonnull check. */
@@ -375,6 +377,38 @@ static int timebase(void)
     return bad;
 }
 
+/* mo-4zvmmv: a kernel has one boot time. CLOCK_MONOTONIC is the time of day minus it, so processes that start at different moments must agree on the distance between
+ * that clock and the hardware counter. PARENT is the distance the starting process measured, in ms. */
+static double clock_distance(void)
+{
+    double best = 1e9, d = 0;
+    for (int i = 0; i < 50; i++) {
+        double a = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) / 1e6, m = tb_ms(), b = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) / 1e6;
+        if (b - a < best) { best = b - a; d = m - (a + b) / 2; }
+    }
+    return d;
+}
+extern char **environ;
+static int boot_time(const char *parent)
+{
+    double d = clock_distance();
+    if (parent) {
+        double e = d - strtod(parent, NULL);
+        if (e > -20 && e < 20) return 0;
+        printf("sys814: boot-time FAIL a process that started later is %.1f ms apart\n", e); return 1;
+    }
+    char self[4096], text[64]; uint32_t n = sizeof self; int bad = 0;
+    if (_NSGetExecutablePath(self, &n)) { printf("sys814: boot-time FAIL no path of the program\n"); return 1; }
+    snprintf(text, sizeof text, "%.3f", d);
+    for (int k = 0; k < 3; k++) {
+        char *v[] = { self, "boot-time", text, NULL }; pid_t p; int st = -1;
+        usleep(270000);
+        int e = posix_spawn(&p, self, NULL, NULL, v, environ);
+        if (e || waitpid(p, &st, 0) != p || st) { printf("sys814: boot-time FAIL process %d: spawn %d, status 0x%x\n", k, e, st); bad = 1; }
+    }
+    return bad;
+}
+
 int main(int argc, char **argv)
 {
     const char *m = argc > 1 ? argv[1] : "";
@@ -392,6 +426,7 @@ int main(int argc, char **argv)
     else if (!strcmp(m, "ulock-shared")) bad = ulock_shared();
     else if (!strcmp(m, "coop-pool")) bad = coop_pool();
     else if (!strcmp(m, "timebase")) bad = timebase();
+    else if (!strcmp(m, "boot-time")) { bad = boot_time(argc > 2 ? argv[2] : NULL); if (argc > 2) return bad; }
     else { printf("sys814: FAIL unknown mode '%s'\n", m); return 2; }
     if (!bad) printf("sys814: %s ok\n", m);
     return bad;

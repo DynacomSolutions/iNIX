@@ -152,10 +152,20 @@ void dx_commpage_init(void)
     *(u64 *)(rw + 0x88) = 0;
     rw[0x90] = 1;  /* USER_TIMEBASE_SPEC: CNTVCT_EL0 */
     rw[0x91] = 1;  /* continuous time from the same counter */
-    struct l_timespec rt, mono;
-    lsys2(L_clock_gettime, 0, &rt); lsys2(L_clock_gettime, 7 /* BOOTTIME */, &mono);
+    /* The boot time in microseconds. mo-4zvmmv: Darwin's CLOCK_MONOTONIC is the time of day minus this value, and each process works it out for
+     * itself, so an error here is a difference between the clocks of two processes. The time of day is read between two reads of the boot clock,
+     * and the try with the shortest distance between those two counts. */
+    struct l_timespec rt, up, up2;
+    i64 best = 0;
+    for (int i = 0; i < 8; i++) {
+        lsys2(L_clock_gettime, 7 /* BOOTTIME */, &up); lsys2(L_clock_gettime, 0, &rt); lsys2(L_clock_gettime, 7, &up2);
+        i64 width = (up2.tv_sec - up.tv_sec) * 1000000000l + up2.tv_nsec - up.tv_nsec;
+        if (i && width >= best) continue;
+        best = width;
+        *(u64 *)(rw + 0xa0) = (u64)((rt.tv_sec - up.tv_sec) * 1000000000l + rt.tv_nsec - up.tv_nsec - width / 2) / 1000;
+    }
+    lsys2(L_clock_gettime, 0, &rt);
     u64 tick = dx_mach_absolute_time();
-    *(u64 *)(rw + 0xa0) = (u64)(rt.tv_sec - mono.tv_sec) * 1000000ul + (u64)rt.tv_nsec / 1000;
     *(u64 *)(rw + 0xa8) = 0;
     if (comm_rw_alias) {
         comm_tod_enabled = 1;
