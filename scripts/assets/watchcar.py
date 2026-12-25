@@ -868,10 +868,31 @@ def bom(var_blocks):
     return out + body + b"\0" * (vo - off) + vt + b"\0" * (io - vo - len(vt)) + table
 
 # ---- the catalogue ----
+ENTRY_LISTS = ("images", "colors", "data", "symbols", "layers", "assets", "textures", "levels")
+KEY_TYPES = {**dict.fromkeys(("filename", "idiom", "scale", "size", "subtype", "role", "platform", "display-gamut", "language-direction", "width-class", "height-class", "memory", "graphics-feature-set", "screen-width", "orientation", "extent",
+                              "minimum-system-version", "mipmap-level", "pixel-format", "universal-type-identifier", "template-rendering-intent", "compression-type", "interpretation", "origin", "color-space", "reference"), str),
+             **dict.fromkeys(("color", "components", "resizing", "alignment-insets"), dict), **dict.fromkeys(("preserves-vector-representation", "provides-namespace", "localizable", "pre-rendered"), (bool, int)), "appearances": list}
+
+def mistyped(c):
+    """The first value of a Contents.json that has not the JSON type of its key, or None. actool drops a set with such a value, stops or crashes (fy-*, fz-*)."""
+    if not isinstance(c, dict): return "the file has no object"
+    for k, v in c.items():
+        if k in ("info", "properties") and not isinstance(v, dict) or k in ENTRY_LISTS and not isinstance(v, list): return f"'{k}' has a value of the wrong type"
+        for e in v if k in ENTRY_LISTS else [v] if k == "properties" else ():
+            if not isinstance(e, dict): return f"'{k}' has an entry of the wrong type"
+            for n, x in [*e.items(), *(e["color"].items() if isinstance(e.get("color"), dict) else ())]:
+                if n in KEY_TYPES and not isinstance(x, KEY_TYPES[n]): return f"'{n}' in '{k}' has a value of the wrong type"
+                if n == "appearances" and not all(isinstance(a, dict) and all(isinstance(v, str) for v in a.values()) for a in x): return f"'appearances' in '{k}' has an entry of the wrong type"
+                if n == "filename" and "\0" in x: return f"a file name in '{k}' has a NUL character"
+
 def load(path):
+    def constant(v): raise ValueError(f"{v} is not valid JSON")
     try:
-        with open(path) as f: return json.load(f)
+        with open(path, encoding="utf-8") as f: c = json.load(f, parse_constant=constant)
     except (OSError, ValueError) as e: raise CarError(os.path.dirname(path), f"cannot read {os.path.basename(path)}: {e}")
+    odd = mistyped(c)
+    if odd: raise CarError(os.path.dirname(path), f"{os.path.basename(path)}: {odd}")
+    return c
 
 SRGB_ICC = "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e"  # the 3144 byte "sRGB IEC61966-2.1" profile (macOS sRGB Profile.icc, Maccy's images)
 SRGB_CHRM = (31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000)

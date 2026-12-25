@@ -65,9 +65,9 @@ class Gate:
             else: self.bad(p, f"unsupported asset type '{ext}' ({name}); viraptor/actool compiles .imageset, .colorset and the legacy iOS .appiconset only (INIX-078)")
 
     def contents(self, p):
-        try: return json.load(open(os.path.join(p, "Contents.json")))
-        except (OSError, ValueError) as e:
-            self.bad(p, f"cannot read Contents.json: {e}")
+        import watchcar
+        try: return watchcar.load(os.path.join(p, "Contents.json"))
+        except watchcar.CarError as e: self.bad(p, e.msg)
 
     def imageset(self, p, name):
         c = self.contents(p)
@@ -279,7 +279,7 @@ def image_free(docs):
                 if any(f != "Contents.json" for f in fs): return None
                 try: c = json.load(open(os.path.join(r, "Contents.json")))
                 except (OSError, ValueError): return None
-                if not isinstance(c, dict) or any(not isinstance(e, dict) or "filename" in e for e in c.get("images", [])): return None  # a slot that names a file (even a missing one)
+                if not isinstance(c, dict) or not isinstance(c.get("images", []), list) or any(not isinstance(e, dict) or "filename" in e for e in c.get("images", [])): return None  # a slot that names a file (even a missing one)
                 if ext == ".complicationset" and r != p and not r.endswith(".imageset"): return None  # a complication set holds image sets only
                 if ext not in (".brandassets", ".complicationset") and r != p: return None
             sets[stem] = ext
@@ -310,9 +310,9 @@ def launch_images(folder, name, devices):
     iPhone Retina (4-inch) iOS 7.0 image) for the slots the target devices keep, or dies for what was not compared (examples/asset-oracle{,-xcode27}/c569/l_*).
     actool leaves an image of the wrong size out with a warning (l_wrong, l_wrong_pad); it copies the iOS 6 full-screen images under their old names, drops the
     iPad to-status-bar ones and gives a notice for the iOS 6 iPhone Retina (4-inch) image (l_ios6*)."""
-    import struct
-    try: imgs = json.load(open(os.path.join(folder, "Contents.json"))).get("images", [])
-    except (OSError, ValueError) as e: die(folder, f"cannot read Contents.json: {e}")
+    import struct, watchcar
+    try: imgs = watchcar.load(os.path.join(folder, "Contents.json")).get("images", [])
+    except watchcar.CarError as e: die(folder, e.msg)
     out, seen, retina4, wrong, notices, full6 = [], set(), False, [], [], set()
     for e in imgs:
         if e.get("filename") and e.get("minimum-system-version") is None and e.get("extent") == "full-screen": full6.add((e.get("idiom"), e.get("scale"), e.get("orientation")))
