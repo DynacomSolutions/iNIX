@@ -26,6 +26,7 @@ Each folder keeps the licence text of its project. The Metal shader corpus is te
 | mlx | `a21f892a6e8e` | https://github.com/ml-explore/mlx | MIT | `examples/metal-real-corpus/mlx/` (LICENSE) |
 | omarchy-apple-dev | Adapted code | https://github.com/joshuaswarren/omarchy-apple-dev | MIT | `scripts/appintents/` (LICENSE.omarchy-apple-dev) |
 | FoundationMacros (swift-foundation) | Adapted code | https://github.com/swiftlang/swift-foundation | Apache-2.0 WITH Swift-exception | `scripts/apple-macros/Sources/FoundationMacros/` (LICENSE.md) |
+| sRGB IEC61966-2.1 colour profile | 1998, unchanged (3144 bytes, made in code from its published values) | https://scancode-licensedb.aboutcode.org/srgb.html | HP sRGB Profile Licensing Agreement: free to copy and distribute unchanged, with its copyright tag | `scripts/assets/pdfdraw.py` (`srgb_profile()`) |
 
 ## Go Module Dependencies (`go.mod`)
 
@@ -81,3 +82,5 @@ These files hold numbers that iNIX measured from the output of Apple's tools for
 | `scripts/ib/oracle_record.json.gz` | The same for the older documents of `examples/ib-fixtures`, for Xcode 26.0 and 27.0 | `scripts/ib/make_oracle_record.py` (`docs/research/inix-847-ibtool-parity.md`) |
 | `scripts/ib/mac_color_record.json` | Colour components that `ibtool` writes for custom colours in our probe documents | `ibtool` runs on those documents (`docs/research/inix-847-ibtool-parity.md`) |
 | `examples/ib-fixtures/mac-tile-hmukin/record.json` | Frames and column widths that `ibtool` writes for the scroll views of that folder | `ibtool` runs on those documents (`docs/research/inix-847-ibtool-parity.md`) |
+| `scripts/assets/syscolours.py` | Components that `actool` writes for a colour set that names a system colour, for each platform and appearance | `scripts/assets/make_unified_digests.py` (`colours`) |
+| `scripts/assets/selftest_unified.py` (`EXPECTED`) | SHA-256 digests of the files that `actool` writes for the catalogues of that self-test | `scripts/assets/make_unified_digests.py` (`digests`) |
