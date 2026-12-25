@@ -8,6 +8,7 @@
 set -eu
 sdk=$1 target=$2 out=$3; shift 3
 plat=$(printf '%s\n' "$target" | sed -E 's/^[^-]+-apple-([a-z]+)[0-9.]*(-simulator)?$/\1\2/')
+case "$plat" in ios-simulator) for n in "$@"; do echo "$sdk/System/Library/Frameworks/$n.framework/$n.tbd"; done; exit 0 ;; esac   # the source of the others: nothing to make
 for n in "$@"; do
   own=$sdk/System/Library/Frameworks/$n.framework/$n.tbd
   [ ! -f "$own" ] || { echo "$own"; continue; }
