@@ -154,7 +154,7 @@ class Template:
                 if n in ids: s.glyphs[w, z] = Glyph(where, w, z, ids[n], sheet, factor)
         if (REGULAR, 2) not in s.glyphs and not s.variable: raise CarError(where, "Symbol image file must have a glyph for Regular weight Medium size")
         s.base, s.cap = {}, {}
-        for z in {z for _, z in s.glyphs}:
+        for z in (1, 2, 3):  # every template needs all six lines, whatever glyphs it has (zy-guide-ios)
             for kind, to in (("Baseline", s.base), ("Capline", s.cap)):
                 to[z] = num(f"{kind}-{SIZES[z - 1]}", "y1")
                 if to[z] is None: raise CarError(where, f"Symbol image file is missing a {'baseline' if to is s.base else 'capline'} guide for {kind}-{SIZES[z - 1]}")

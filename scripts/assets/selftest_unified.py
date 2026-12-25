@@ -400,6 +400,7 @@ def directions(): return {"Arrow.imageset/Contents.json": js(imageset([image("a.
 REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios", "text"), "pdf-cmyk": (one("a.pdf", pdf("1 0 0 0 k 0 0 5 5 re f", 9, 9)), "mac", "CMYK"), "pdf-image": (one("a.pdf", pdf("BI /W 1 /H 1 ID x EI", 9, 9)), "tv", "inline image"),
            "svg-filter": (one("a.svg", svg('<rect width="4" height="4" filter="url(#f)"/>')), "ios", "filter"), "svg-text": (one("a.svg", svg("<text>a</text>")), "vision", "text"), "svg-broken": (one("a.svg", b"<svg"), "watch", "SVG"),
            "png-broken": (one("a.png", b"\x89PNG\r\n\x1a\n"), "ios", "PNG"), "symbol-headless": (headless, "ios", "Regular weight Medium size"),
+           "symbol-guide": (lambda: {n: d.replace(b"Capline-L", b"Other-L") for n, d in symbols().items() if n.startswith("bars.symbolset")}, "mac", "missing a capline guide for Capline-L"),
            "stickers": (lambda: {"Pack.stickerpack/Contents.json": js({"info": INFO})}, "ios", "stickerpack")}
 
 NOTED = {"curves": (curves, "ios", "the picture can differ from actool's in single pixels"), "pdf-grey": (one("a.pdf", pdf("0.25 g 1 1 6 6 re f", 9, 9)), "ios", "the copy of this PDF file in the car can differ from actool's: it has a plain grey profile"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension"),
