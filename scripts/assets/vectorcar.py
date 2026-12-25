@@ -27,6 +27,9 @@ def runs(line):
 class Page:
     """A premultiplied BGRA bitmap, top row first."""
     def __init__(s, w, h, frame=None): s.w, s.h, s.rows, s.exact, s.masks, s.frame = w, h, [bytearray(4 * w) for _ in range(h)], True, {}, frame  # frame: the clip box of vraster.coverage
+    def cut(s):
+        """Does the clip box end inside a pixel?"""
+        return s.frame is not None and any(set(f) - {0, 255} for f in V.framed(s.w, s.h, s.frame))
     def mask(s, clip):
         """The coverage left by all clip paths: {row: coverages}. clip: ((subpaths in pixels, even-odd rule), ...)."""
         if clip not in s.masks:
@@ -71,6 +74,7 @@ def draw(items, page, m, scale):
     """Draws svgdraw items; m maps the document's points to pixels with y up, scale is its size."""
     for it in items:
         if isinstance(it, svgdraw.Group):
+            page.exact &= it.plain or not page.cut()  # actool cuts the layer of a group with the clip box once more (fg-ios)
             if len(it) == 1 and not isinstance(it[0], svgdraw.Group) and not it.layer: draw([it[0].faded(it.opacity)], page, m, scale)
             else: p = Page(page.w, page.h, page.frame); draw(it, p, m, scale); page.lay(p, it.opacity)
         else:

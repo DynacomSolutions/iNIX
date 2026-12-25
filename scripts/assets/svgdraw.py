@@ -156,7 +156,7 @@ def declarations(text): return {k.strip().lower(): v.split("!")[0].strip() for k
 
 class Group(list):
     """A list of shapes and groups that is drawn on its own and then laid on the page with `opacity`."""
-    opacity, layer = 1.0, False  # layer: drawn on its own even when it holds one shape
+    opacity, layer, plain = 1.0, False, False  # layer: drawn on its own even when it holds one shape; plain: the opacity is that of one shape
 
 class Shape:
     """One fill or stroke. m: the matrix from the path's units to the document's points; stroke: None or (width, cap, join, limit, dashes, offset); clip: [(path, matrix, even-odd rule)] that all cut the shape."""
@@ -283,7 +283,7 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}):
     op = max(0.0, min(1.0, number(where, own.get("opacity", "1"), "opacity", 1.0))); st["%opacity"] *= op
     if op < 1: op = st["%opacity"]  # an element that states an opacity is drawn with those of the elements around it once more, besides their own effect (fo8-ios, fo10-ios)
     if op == 0: return
-    if op < 1: g = Group(); g.opacity = op; out.append(g); out = g
+    if op < 1: g = Group(); g.opacity = op; g.plain = tag in SHAPES; out.append(g); out = g
     if tag in ("svg", "g", "symbol"):
         if tag == "svg" and not root: bad(where, "nested svg element")
         for c in e: walk(where, c, m, st, out, ids, rules, depth, False)
