@@ -15,7 +15,7 @@ inix sim run  visionos --alive 60 --screenshot vision.png App.app
 inix sim test visionos --host-app App.app --xctest AppUITests.xctest --work DIR
 ```
 
-`inix sim` calls `scripts/darwinuser/simdevice.sh`. The CI job `watchvision` calls the same script through `scripts/darwinuser/watchvision_linux.sh`, with the probe app `examples/sim-probe`.
+`inix sim` calls `scripts/darwinuser/simdevice.sh`. The acceptance lane `scripts/darwinuser/watchvision_linux.sh` calls the same script with the probe app `examples/sim-probe`.
 The lane builds the app and its UI tests on Linux, checks that the app's own colour is on the screen (`watchvision_frame.py`), and requires both UI tests to pass.
 
 ## What a device needs
