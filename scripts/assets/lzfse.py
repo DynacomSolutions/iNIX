@@ -7,8 +7,8 @@
   python3 -I scripts/assets/lzfse.py --self-test
 
 The format is Apple's open-source LZFSE (BSD 3-clause, github.com/lzfse/lzfse): the block headers, the FSE tables (1024 literal, 256 distance, 64 length states) and
-the interleaved bit streams are written from that source. Differences from Apple's encoder, none of them visible to a decoder: the match finder is one 4-byte hash candidate
-(plus the previous distance) with greedy matching, not four candidates with lazy matching, so noisy data compresses a little less. 'bvx1' blocks (uncompressed tables,
+the interleaved bit streams are written from that source, and so is the match finder (four candidates to a hash, one pending match): it gives the 3009 distinct streams
+in Apple's cars byte for byte (mo-u65lcr), each in the form that CoreUI uses for it (encode's `stream`). 'bvx1' blocks (uncompressed tables,
 which Apple's encoder no longer writes) are rejected by the decoder.
 """
 import hashlib, struct, sys
@@ -430,7 +430,7 @@ def encode_uncached(d, stream=False):
             if cur < n and length > 392: length = min(length, 4 + 8 * -(-(cur - pos - 12) // 8))  # only a match of over 392 bytes reaches the end of its pass
             if length > ilen: ilen, iref = length, p
         if ilen == 0:
-            if pos - lit_pos > 8 * MAX_L:
+            if pos - lit_pos > 3 * MAX_L:  # mo-u65lcr: the 3009 distinct streams in the captures come out equal with this limit
                 if pending: backend_match(*pending); pending = None
                 else: backend_literals(MAX_L)
             continue
@@ -438,7 +438,6 @@ def encode_uncached(d, stream=False):
         while ipos > lit_pos and iref > 0 and src[iref - 1] == src[ipos - 1]: ipos -= 1; iref -= 1
         ilen += pos - ipos; inc = (ipos, ilen, ipos - iref)
         if ilen >= GOOD_MATCH:
-            if pending and pending[0] + pending[1] <= ipos and ipos - lit_pos > 3 * MAX_L and pending[0] - lit_pos <= 3 * MAX_L: backend_match(*pending)  # 4.INIX-504: a good match after more than 945 literal bytes sends the pending match out first when it starts within the first 945 of them, else the pending match is dropped. Fitted on the committed streams (291 of 292 equal, the limits 905 to 1006 and 804 to 945 fit equally; v149 layer: 6 literals + 4 bytes at distance 8, then 1105 bytes; the same layer: a 5 byte match at distance 65504 after 1089 literals is dropped)  # 4.INIX-504: a pending match more than 945 literal bytes before a good one goes out first, a nearer one is dropped (v149-two layer: 1105 bytes gap, emitted; 7 bytes gap, dropped; the limit is fitted: 290 of 292 committed streams equal for any limit from 900 to 1000)
             backend_match(*inc); pending = None
         elif pending is None: pending = inc
         elif pending[0] + pending[1] <= ipos: backend_match(*pending); pending = inc

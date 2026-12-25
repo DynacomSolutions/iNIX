@@ -108,11 +108,12 @@ KERNEL = [[f32(f32(math.exp(-((i - 6) ** 2 + (j - 6) ** 2) / 8)) * KSCALE) for j
 
 def _dot(u, N, y, x):
     """vImageConvolve_PlanarF's float32 sum for one pixel: four accumulators by kernel column modulo 4, each a chain of fused multiply-adds in kernel row order, then (a0 + a1) + (a2 + a3)
-    (found with the summation probes of scripts/assets/vimage389.c; the products are exact in double, so one rounding per step). Taps outside the image are zero and leave the sums alone."""
-    ch = [0.0] * 4
+    (found with the summation probes of scripts/assets/vimage389.c; the products are exact in double, so one rounding per step). Taps outside the image are zero and leave the sums alone.
+    mo-u65lcr: the six columns at the left and at the right border have one chain for all taps (mb-lay-vision, a layer that fills its image)."""
+    ch = [0.0] * 4; lanes = 3 if 6 <= x < N - 6 else 0
     for i in range(max(0, 6 - y), min(13, N + 6 - y)):
         row = u[y + i - 6]; kr = KERNEL[i]
-        for j in range(max(0, 6 - x), min(13, N + 6 - x)): ch[j & 3] = f32(ch[j & 3] + kr[j] * row[x + j - 6])
+        for j in range(max(0, 6 - x), min(13, N + 6 - x)): ch[j & lanes] = f32(ch[j & lanes] + kr[j] * row[x + j - 6])
     return f32(f32(ch[0] + ch[1]) + f32(ch[2] + ch[3]))
 
 def _levels(u, N):
@@ -163,7 +164,7 @@ def self_test():
     # FRSQRTE of the Arm ARM (1.0 gives 0.998046875) and the Newton refined float32 rsqrt used for the unit gradient
     assert _rsqrte(1.0) == 0.998046875 and _rsqrt(4.0) == 0.5 and _rsqrt(1.0) == 1.0 and all(abs(_rsqrt(v) * math.sqrt(v) - 1) < 2e-7 for v in (0.5, 2.0, 3.0, 1e-6, 12345.5))
     # a unit impulse convolves to the taps (the 13 x 13 window is symmetric); three impulses sharing a column class are summed in the taps
-    imp = [[0.0] * 16 for _ in range(16)]; imp[8][8] = 1.0; assert _dot(imp, 16, 8, 8) == KERNEL[6][6] and _dot(imp, 16, 5, 7) == KERNEL[9][7] and _dot(imp, 16, 8, 0) == 0.0
+    imp = [[0.0] * 16 for _ in range(16)]; imp[8][8] = 1.0; assert _dot(imp, 16, 8, 8) == KERNEL[6][6] and _dot(imp, 16, 5, 7) == KERNEL[9][7] and _dot(imp, 16, 8, 3) == KERNEL[6][11] and _dot(imp, 16, 8, 0) == 0.0
     # sdf_bytes is little endian float32
     assert sdf_bytes(array.array("f", [1.0, -FLT_MAX])) == struct.pack("<ff", 1.0, -FLT_MAX)
     # a layer of the wrong size is refused
