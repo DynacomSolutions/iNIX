@@ -481,12 +481,17 @@ def mobile_car(o, docs, platform, one, icon):
     return deliver(o, docs, platform, one, {**({"Assets.car": car} if car else {}), **watchcar.LOOSE_FILES}, partial)
 
 
-LOW_MAC = "unsupported macOS catalogue at --minimum-deployment-target {}: compared with actool at 12.0, 14.0 and 26.0 only (INIX-608, INIX-569)"
+LOW_MAC = "unsupported macOS catalogue at --minimum-deployment-target {}: actool adds an older form of each image for releases before 10.15, which was not compared (INIX-608, INIX-569, mo-u65lcr)"
+OLDEST = {"iphoneos": (13,), "iphonesimulator": (13,), "appletvos": (13,), "appletvsimulator": (13,), "watchos": (6,), "watchsimulator": (6,), "macosx": (10, 15)}  # the first release without a second, older form of each image in actool's car
+
+
+def before(mdt, release):
+    try: return tuple(int(n) for n in mdt.split(".")) < release
+    except ValueError: return True
 
 
 def low_mac(mdt):
-    try: return float(mdt) < 12
-    except ValueError: return True
+    return before(mdt, OLDEST["macosx"])
 
 
 def mac_icon(docs, icon):
@@ -515,21 +520,22 @@ def unified_car(o, docs, platform, one):
     import unicar, icnsmac, icnscat
     plat, devices = unified_platform(o, platform, one); icon, launch, mdt, strict = one("--app-icon"), one("--launch-image"), one("--minimum-deployment-target"), os.environ.get("INIX_ACTOOL_STRICT") == "1"
     doubts = [(docs[0], "warning", f"option {k} was not compared with actool" + ("; the car is not thinned" if k.startswith("--filter-for-") else "")) for k in sorted(set(o) - MOBILE_OPTIONS - UNIFIED_OPTIONS)]
-    copies, keys, before = launch_plan(o, docs, one, launch, LAUNCH_DIRS[launch]) if launch and launch_set(o, docs, platform) else ([], {}, "")
+    if platform != "macosx" and mdt and platform in OLDEST and before(mdt, OLDEST[platform]): doubts.append((docs[0], "warning", f"deployment target {mdt}: actool also writes an older form of each image for releases before {OLDEST[platform][0]}.0; this car does not have it"))
+    copies, keys, said = launch_plan(o, docs, one, launch, LAUNCH_DIRS[launch]) if launch and launch_set(o, docs, platform) else ([], {}, "")
     try:
         if platform == "macosx" and plat != "catalyst" and low_mac(mdt or "14.0"): raise unicar.CarError(docs[0], LOW_MAC.format(mdt))
         car, partial, got = unicar.compile_catalogues(docs, mdt or {"watch": "10.0", "vision": "1.0"}.get(unicar.PLATFORM[plat], "15.0"), plat, devices, launch if platform in TV_PLATFORMS else None, icon, one("--complication"),
                                                       "--include-all-app-icons" in o or o.get("--alternate-app-icon", []), one("--standalone-icon-behavior") != "none")
         files = {**({"Assets.car": car} if car else {}), **got.loose}
         if "CFBundleIconName" in partial and plat == "catalyst": files["AppIcon.icns"] = icnscat.compile_catalogues(docs, icon)
-        elif "CFBundleIconName" in partial: icns, before = mac_icon(docs, icon); files.update(icns)
+        elif "CFBundleIconName" in partial: icns, said = mac_icon(docs, icon); files.update(icns)
     except (unicar.CarError, icnsmac.IcnsError, icnscat.IcnsError) as e: print(e, file=sys.stderr); return None
-    doubts += [(p, "note", "the drawing can differ from actool's by one level in single pixels") for p in sorted(got.inexact)] + [(p, "note", f"stored with the type {u}, inferred from the file extension") for p, u in got.inferred]
+    doubts += [(p, "note", t) for p, t in got.doubts()]
     for path, kind, text in doubts: print(f"{path}: {'error' if strict else kind}: {text}" + (" (refused: INIX_ACTOOL_STRICT=1)" if strict else ""), file=sys.stderr)
     if strict and doubts: return None
     if got.errors: SAID["document.errors"] = "".join(e + "\n" for e in got.errors)  # actool still writes the car and exits with 0
-    if got.notes: before = WARNINGS + "".join(n + "\n" for n in got.notes) + before.removeprefix(WARNINGS)
-    return deliver(o, docs, platform, one, files, {**partial, **keys}, before, copies)
+    if got.notes: said = WARNINGS + "".join(n + "\n" for n in got.notes) + said.removeprefix(WARNINGS)
+    return deliver(o, docs, platform, one, files, {**partial, **keys}, said, copies)
 
 
 def viraptor_car(o, docs, platform, one, g):

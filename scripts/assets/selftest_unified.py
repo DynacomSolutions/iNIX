@@ -5,25 +5,36 @@
   python3 -I scripts/assets/selftest_unified.py --write DIR            the catalogues, to run Apple's actool on them
 
 The catalogues are made here, by CATALOGUES. EXPECTED has, for each of them and each platform, the SHA-256 of what Apple's actool 25098 (Xcode 27.1) wrote for it: Assets.car, and the exit code, the partial Info.plist and
-the listing on stdout; make_unified_digests.py makes them. No output of Apple's tool is committed. A case passes with exactly those bytes. Two things in Apple's cars were made equal before hashing (normal()): the author string has the version of Xcode 27.0,
+the listing on stdout, with the icon files next to the car if there are any; make_unified_digests.py makes them. No output of Apple's tool is committed. A case passes with exactly those bytes. Two things in Apple's cars were made equal before hashing (normal()): the author string has the version of Xcode 27.0,
 as the stand-in writes it, and the renderer tag is that of a Mac with a GPU. actool writes the value blocks of the appearance table in a random order: EXPECTED names the order of each car.
 REFUSED are inputs that must give an error and no car. NOTED are drawings that are not byte-equal in each pixel: the stand-in must say so, and must refuse them when INIX_ACTOOL_STRICT=1. The self-tests of the modules that draw
 run first."""
-import ast, concurrent.futures, contextlib, hashlib, importlib, io, json, os, plistlib, re, struct, sys, tempfile, zlib
+import ast, base64, concurrent.futures, contextlib, hashlib, importlib, io, json, os, plistlib, re, struct, sys, tempfile, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "swiftbuild", "standins")]
 sys.dont_write_bytecode = True; os.environ.update(INIX_ACTOOL_XCODE="27", INIX_VIRAPTOR_ACTOOL="")  # before the first import of watchcar.py, which reads it
-MODULES = ("vraster", "vstroke", "svgdraw", "pdfdraw", "vectorcar", "symbolcar", "syscolours")
+MODULES = ("jpegfile", "vraster", "vstroke", "svgdraw", "pdfdraw", "vectorcar", "symbolcar", "syscolours")
 PLATFORMS = {"ios": ("iphoneos", "18.0", ("iphone", "ipad")), "mac": ("macosx", "14.0", ("mac",)), "tv": ("appletvos", "18.0", ("tv",)), "watch": ("watchos", "11.0", ("watch",)), "vision": ("xros", "2.0", ("vision",)), "catalyst": ("macosx", "18.0", ("ipad",))}
 INFO = {"author": "xcode", "version": 1}
 sha = lambda d: hashlib.sha256(d).hexdigest()
 
 # ---- the catalogues ----
+PHOTO = ("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABsSFBcUERsXFhceHBsgKEIrKCUlKFE6PTBCYFVlZF9VXVtqeJmBanGQc1tdhbWGkJ6jq62rZ4C8ybqmx5moq6T/2wBDARweHigjKE4rK06kbl1upKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSk"
+         "pKSkpKSkpKT/wAARCAAQABgDAREAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABAMF/8QAGxAAAQUBAQAAAAAAAAAAAAAAAAECAwRhESH/xAAYAQADAQEAAAAAAAAAAAAAAAAAAwQCBv/EABsRAAMBAAMBAAAAAAAAAAAAAAACAxEBEjEh/9oADAMBAAIRAxEAPwDG"
+         "ZXwV20ylBDK2B6VpQQyrgdNK0qWjr4IVtOaWgqOthSv0qWghsCN851QpdZ857yVzfT//2Q==")
 def png(w, h, pixel, grey=False, depth=8):
     """A PNG file of 8 or 16 bits; pixel(x, y): (grey,), (grey, a), (r, g, b) or (r, g, b, a); or one pixel for the whole image. grey: two channels, not four."""
     line = lambda v: b"\0" + (bytes(v) if depth == 8 else struct.pack(f">{len(v)}H", *v)); n = 4 if isinstance(pixel, tuple) else len(pixel(0, 0))
     raw = line(pixel * w) * h if isinstance(pixel, tuple) else b"".join(line([v for x in range(w) for v in pixel(x, y)]) for y in range(h)); chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, depth, {1: 0, 2: 4, 3: 2, 4: 4 if grey else 6}[n], 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
 
+def bands(n, seed, alpha=False):
+    """A square picture in RGB of 16 bands, each of two colours, for the large sizes of an icon; alpha: with clear corners."""
+    row = lambda i: b"".join(bytes(((i * 37 + seed * a) % 256, (i * 91 + seed * 5) % 256, (i * 13 + seed * 11 * a) % 256) + ((0 if i in (0, 15) and a == 3 else 255,) if alpha else ())) * (n // 2 + (n % 2 if a == 3 else 0)) for a in (3, 7))
+    lines = [b"\0" + row(i) for i in range(16)]; chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 6 if alpha else 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"".join(lines[y * 16 // n] for y in range(n)))) + chunk(b"IEND", b"")
+def photo(turn=0):
+    """A JPEG file of 24 x 16 pixels; turn: with this orientation in its EXIF data."""
+    d = base64.b64decode(PHOTO); exif = b"Exif\0\0MM\0*\0\0\0\x08\0\x01" + struct.pack(">HHIHHI", 0x0112, 3, 1, turn, 0, 0); return d[:2] + b"\xff\xe1" + struct.pack(">H", len(exif) + 2) + exif + d[2:] if turn else d
 def ramp(w, h, seed=0): return png(w, h, lambda x, y: ((x * 9 + seed) % 256, (y * 7 + seed * 3) % 256, (x * y + seed) % 256, 255))
 def disc(w, h, rgb): return png(w, h, lambda x, y: (*rgb, 255) if (2 * x + 1 - w) ** 2 * h * h + (2 * y + 1 - h) ** 2 * w * w < (w * h) ** 2 else (0, 0, 0, 0))
 def flat(w, h, rgb): return png(w, h, (*rgb, 255))
@@ -123,6 +134,44 @@ def deep():
         f[f"{n}-wide.imageset/Contents.json"] = js(imageset([image("one.png", "2x", display_gamut="sRGB"), image("two.png", "2x", display_gamut="display-P3")])); f[f"{n}-wide.imageset/one.png"] = png(21 + i, 13, pixel, depth=depth); f[f"{n}-wide.imageset/two.png"] = png(21 + i, 12, pixel, depth=depth)
     return f
 
+def names():
+    """Names that are not ASCII, composed and decomposed; and one set with an extension in capitals, a file that is missing and a file without an entry."""
+    f = {}
+    for i, n in enumerate(("caf\u00e9", "cafe\u0301 2", "\u6771\u4eac", "\U0001f600", "\u212b")):
+        f[f"{n}.imageset/Contents.json"] = js(imageset([image(f"{n}.png", "2x")])); f[f"{n}.imageset/{n}.png"] = ramp(20 + i, 14, i)
+        f[f"C {n}.colorset/Contents.json"] = js({"info": INFO, "colors": [{"idiom": "universal", "color": {"color-space": "srgb", "components": {"red": f"0.{i + 1}", "green": "0.500", "blue": "0.250", "alpha": "1.000"}}}]})
+        f[f"D {n}.dataset/Contents.json"] = js({"info": INFO, "data": [{"idiom": "universal", "filename": f"{n}.json", "universal-type-identifier": "public.json"}]}); f[f"D {n}.dataset/{n}.json"] = b"[%d]" % i
+    f["Upper.imageset/Contents.json"] = js(imageset([image("A.PNG", "1x"), image("gone.png", "2x")])); f["Upper.imageset/A.PNG"] = ramp(9, 9); f["Upper.imageset/stray.png"] = ramp(5, 5); return f
+
+def photos():
+    """JPEG files: plain, turned by EXIF, sliced, with alignment insets and with a dark variant."""
+    cut = {"mode": "9-part", "center": {"mode": "tile", "width": 4, "height": 4}, "cap-insets": {"top": 3, "bottom": 3, "left": 5, "right": 5}}; f = {}
+    for n, e in {"Plain": [image("a.jpg", "2x")], "Turned": [image("a.jpg", "2x")], "Sliced": [image("a.jpg", "2x", resizing=cut)], "Inset": [image("a.jpg", "2x", alignment_insets={"top": 1, "bottom": 2, "left": 3, "right": 4})], "Dark": [image("a.jpg", "2x"), dark(image("b.jpeg", "2x"))]}.items():
+        f[f"{n}.imageset/Contents.json"] = js(imageset(e)); f.update({f"{n}.imageset/{x['filename']}": photo(6 if n == "Turned" else 0) for x in e})
+    return f
+
+def iconset(name, entries, gone=(), alpha=False):
+    """An app icon set of (file name, size, scale, more keys)."""
+    f = {f"{name}.appiconset/Contents.json": js({"info": INFO, "images": [{"filename": n, "size": f"{pt}x{pt}", **({"scale": f"{s}x"} if s else {}), **more} for n, pt, s, more in entries]})}
+    f.update({f"{name}.appiconset/{n}": bands(round(float(pt) * (s or 1)), i + 1, alpha) for i, (n, pt, s, _) in enumerate(entries) if n not in gone}); return f
+
+def phoneicon():
+    """An icon with one image for all sizes and its dark and tinted variants, and an alternate icon, for the iPhone alone."""
+    look = lambda v: {"idiom": "universal", "platform": "ios", **({"appearances": [{"appearance": "luminosity", "value": v}]} if v else {})}
+    return {**iconset("AppIcon", [("any.png", 1024, 0, look(None)), ("dark.png", 1024, 0, look("dark")), ("tinted.png", 1024, 0, look("tinted"))]), **iconset("Alt", [("alt.png", 1024, 0, look(None))])}
+
+def sizedicon():
+    """An icon with an image for each size, sizes before iOS 7 among them; one file is missing."""
+    sizes = [("iphone", 29, 1), ("iphone", 57, 1), ("iphone", 57, 2), ("iphone", 60, 2), ("iphone", 60, 3), ("ipad", 50, 1), ("ipad", 72, 2), ("ipad", 76, 1), ("ipad", 76, 2), ("ipad", 83.5, 2), ("ios-marketing", 1024, 1)]
+    return iconset("AppIcon", [(f"{d}{pt}@{s}.png", pt, s, {"idiom": d}) for d, pt, s in sizes], gone=("ipad83.5@2.png",))
+
+def watchicon():
+    """An icon with an image for each size of the watch, without the one for the App Store; one file is missing."""
+    slots = [("notificationCenter", 24, 2, "38mm"), ("notificationCenter", 27.5, 2, "42mm"), ("companionSettings", 29, 2, None), ("companionSettings", 29, 3, None), ("appLauncher", 40, 2, "38mm"), ("quickLook", 86, 2, "38mm"), ("quickLook", 98, 2, "42mm")]
+    return iconset("AppIcon", [(f"{r}{pt}@{s}.png", pt, s, {"idiom": "watch", "role": r, **({"subtype": sub} if sub else {})}) for r, pt, s, sub in slots], gone=("appLauncher40@2.png",))
+
+def macicon(): return iconset("AppIcon", [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)], alpha=True)
+
 def launch():
     tv = lambda fn, sc, v: {"extent": "full-screen", "filename": fn, "idiom": "tv", "minimum-system-version": v, "orientation": "landscape", "scale": sc}
     return {"LaunchImage.launchimage/Contents.json": js({"info": INFO, "images": [tv("tv1.png", "1x", "9.0"), tv("tv2.png", "2x", "11.0")]}), "LaunchImage.launchimage/tv1.png": flat(1920, 1080, (20, 30, 60)), "LaunchImage.launchimage/tv2.png": flat(3840, 2160, (20, 30, 60))}
@@ -135,7 +184,8 @@ def stack(size=32, names=("Front", "Middle", "Back"), idiom="vision", scale="2x"
     return f
 
 ALL = tuple(PLATFORMS)
-CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",))}
+CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)),
+              "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",))}
 
 def write(folder, files):
     for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
@@ -145,67 +195,83 @@ def write(folder, files):
 
 def arguments(kind, plat):
     """The options of actool for a case, besides the catalogue and the output files."""
-    name, mdt, devices = PLATFORMS[plat]; a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
-    return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind == "stack" else [])
+    name, mdt, devices = PLATFORMS[plat]; devices = ("iphone",) if kind == "phoneicon" else devices; a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
+    return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind == "stack" or kind.endswith("icon") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else [])
 
 # ---- what Apple's actool wrote ----
 EXPECTED = {
-    "images-ios": ("472361c0cd5b0ed3", "44178618f3c63f3e", (1, 0)),
-    "images-mac": ("c8d93dbf346f803a", "1903805bd89a302e", (0, 1)),
-    "images-tv": ("4a9ba517144261c1", "1903805bd89a302e", (0, 1)),
-    "images-watch": ("05cadfdea79d2ed6", "1903805bd89a302e", (0,)),
-    "images-vision": ("2f1fa9e79962b67a", "743a89fe789bb31b", (1, 0)),
-    "images-catalyst": ("af1279f5aa307286", "1903805bd89a302e", (1, 0)),
-    "svg-ios": ("5443403086b2f871", "4a8ef31dc4c18d72", (0, 1)),
-    "svg-mac": ("08ffa0b94c6b8b15", "4a8ef31dc4c18d72", (1, 0)),
-    "svg-tv": ("8f09335879f83f86", "4a8ef31dc4c18d72", (1, 0)),
-    "svg-watch": ("dbe959e4d945ffff", "4a8ef31dc4c18d72", (0,)),
-    "svg-vision": ("5528348f74421bb2", "4a8ef31dc4c18d72", (1, 0)),
-    "svg-catalyst": ("5a6cd278792e4990", "4a8ef31dc4c18d72", (0, 1)),
-    "pdf-ios": ("d4cbde72a4ed89d7", "4a8ef31dc4c18d72", (0,)),
-    "pdf-mac": ("d46561a597a9c0db", "4a8ef31dc4c18d72", None),
-    "pdf-tv": ("fdab9d60348064e6", "4a8ef31dc4c18d72", (0,)),
-    "pdf-watch": ("93a0af6ef91c28a9", "4a8ef31dc4c18d72", (0,)),
-    "pdf-vision": ("a0bf77bd25a4c090", "4a8ef31dc4c18d72", (0,)),
-    "pdf-catalyst": ("3062e98ef399ead7", "4a8ef31dc4c18d72", (0,)),
-    "symbols-ios": ("25aa6de6cf5823c6", "4a8ef31dc4c18d72", (0,)),
-    "symbols-mac": ("3ae32259b948871f", "4a8ef31dc4c18d72", None),
-    "symbols-tv": ("01ce90399cd8adba", "4a8ef31dc4c18d72", (0,)),
-    "symbols-watch": ("6def70c0dec741a4", "4a8ef31dc4c18d72", (0,)),
-    "symbols-vision": ("073205f4420eeb4b", "4a8ef31dc4c18d72", (0,)),
-    "symbols-catalyst": ("aeb8303c96618999", "4a8ef31dc4c18d72", (0,)),
-    "data-ios": ("7114036744d6725e", "4a8ef31dc4c18d72", None),
-    "data-mac": ("0ea57197cfc50ea6", "4a8ef31dc4c18d72", None),
-    "data-tv": ("aa1f11051da0a0ff", "4a8ef31dc4c18d72", None),
-    "data-watch": ("0260791751ca3f24", "4a8ef31dc4c18d72", None),
-    "data-vision": ("a2ec37bf4adfcbfa", "4a8ef31dc4c18d72", None),
-    "data-catalyst": ("ad14ce776e58f4d9", "4a8ef31dc4c18d72", None),
-    "colours-ios": ("7c7a9f532c2a2cd5", "b807abd20f95e562", (1, 0, 2)),
-    "colours-mac": ("fc42d81f68041cab", "b807abd20f95e562", (1, 3, 0)),
-    "colours-tv": ("0e0d0487d43c852f", "b807abd20f95e562", (2, 0, 1)),
-    "colours-watch": ("3703bdbf18b73bf7", "b807abd20f95e562", (0,)),
-    "colours-vision": ("ed363823f86a5432", "4a8ef31dc4c18d72", (2, 1, 0)),
-    "colours-catalyst": ("405a661e91fe88bd", "b807abd20f95e562", (2, 0, 1)),
-    "atlas-ios": ("bffabccc86d2bc46", "4a8ef31dc4c18d72", (0,)),
-    "atlas-mac": ("80fd76ec913ede42", "4a8ef31dc4c18d72", None),
-    "atlas-tv": ("f6964eb0d0af5ba1", "4a8ef31dc4c18d72", (0,)),
-    "atlas-watch": ("b294a60ecd01a09c", "4a8ef31dc4c18d72", (0,)),
-    "atlas-vision": ("fb2a171d2ea66879", "4a8ef31dc4c18d72", (0,)),
-    "atlas-catalyst": ("b8137e7c8019f739", "4a8ef31dc4c18d72", (0,)),
-    "variants-ios": ("206d2d864d4aaaeb", "f5fc278ad2dff4c7", (0, 1)),
-    "variants-mac": ("f6b59ab36fc78042", "f5fc278ad2dff4c7", (0, 1)),
-    "variants-tv": ("5cf8acef139ff8bf", "f5fc278ad2dff4c7", (1, 0)),
-    "variants-watch": ("f6d6f6f38b48fb30", "f5fc278ad2dff4c7", (0,)),
-    "variants-vision": ("534538ea7dd46dd4", "4a8ef31dc4c18d72", (0, 1)),
-    "variants-catalyst": ("56fd20b6bc013a35", "f5fc278ad2dff4c7", (1, 0)),
-    "deep-ios": ("c61064e91b7f8092", "4a8ef31dc4c18d72", (0,)),
-    "deep-mac": ("22c77f3c99c920c9", "4a8ef31dc4c18d72", None),
-    "deep-tv": ("fddd3ce4e7f0ea69", "4a8ef31dc4c18d72", (0,)),
-    "deep-watch": ("cf4f71e0771212e5", "4a8ef31dc4c18d72", (0,)),
-    "deep-vision": ("7909de81496f9fd9", "4a8ef31dc4c18d72", (0,)),
-    "deep-catalyst": ("ac74a938f7ba800c", "4a8ef31dc4c18d72", (0,)),
-    "launch-tv": ("5a0bc96ec2168a59", "7b2ca910626021f0", None),
-    "stack-vision": ("d175b3312329e38f", "726c1bb704376188", (0,))}  # case: Assets.car, the rest, the order of the appearance values
+    "images-ios": ("472361c0cd5b0ed3", "9fe96ffac4228a87", (1, 0)),
+    "images-mac": ("c8d93dbf346f803a", "08d60f47dd7e9857", (0, 1)),
+    "images-tv": ("4a9ba517144261c1", "08d60f47dd7e9857", (0, 1)),
+    "images-watch": ("05cadfdea79d2ed6", "08d60f47dd7e9857", (0,)),
+    "images-vision": ("2f1fa9e79962b67a", "8481e51b0e30979d", (1, 0)),
+    "images-catalyst": ("af1279f5aa307286", "08d60f47dd7e9857", (1, 0)),
+    "svg-ios": ("5443403086b2f871", "b2b61c266f3cd838", (0, 1)),
+    "svg-mac": ("08ffa0b94c6b8b15", "b2b61c266f3cd838", (1, 0)),
+    "svg-tv": ("8f09335879f83f86", "b2b61c266f3cd838", (1, 0)),
+    "svg-watch": ("dbe959e4d945ffff", "b2b61c266f3cd838", (0,)),
+    "svg-vision": ("5528348f74421bb2", "b2b61c266f3cd838", (1, 0)),
+    "svg-catalyst": ("5a6cd278792e4990", "b2b61c266f3cd838", (0, 1)),
+    "pdf-ios": ("d4cbde72a4ed89d7", "b2b61c266f3cd838", (0,)),
+    "pdf-mac": ("d46561a597a9c0db", "b2b61c266f3cd838", None),
+    "pdf-tv": ("fdab9d60348064e6", "b2b61c266f3cd838", (0,)),
+    "pdf-watch": ("93a0af6ef91c28a9", "b2b61c266f3cd838", (0,)),
+    "pdf-vision": ("a0bf77bd25a4c090", "b2b61c266f3cd838", (0,)),
+    "pdf-catalyst": ("3062e98ef399ead7", "b2b61c266f3cd838", (0,)),
+    "symbols-ios": ("25aa6de6cf5823c6", "b2b61c266f3cd838", (0,)),
+    "symbols-mac": ("3ae32259b948871f", "b2b61c266f3cd838", None),
+    "symbols-tv": ("01ce90399cd8adba", "b2b61c266f3cd838", (0,)),
+    "symbols-watch": ("6def70c0dec741a4", "b2b61c266f3cd838", (0,)),
+    "symbols-vision": ("073205f4420eeb4b", "b2b61c266f3cd838", (0,)),
+    "symbols-catalyst": ("aeb8303c96618999", "b2b61c266f3cd838", (0,)),
+    "data-ios": ("7114036744d6725e", "b2b61c266f3cd838", None),
+    "data-mac": ("0ea57197cfc50ea6", "b2b61c266f3cd838", None),
+    "data-tv": ("aa1f11051da0a0ff", "b2b61c266f3cd838", None),
+    "data-watch": ("0260791751ca3f24", "b2b61c266f3cd838", None),
+    "data-vision": ("a2ec37bf4adfcbfa", "b2b61c266f3cd838", None),
+    "data-catalyst": ("ad14ce776e58f4d9", "b2b61c266f3cd838", None),
+    "colours-ios": ("7c7a9f532c2a2cd5", "3f3092b33293df95", (1, 0, 2)),
+    "colours-mac": ("fc42d81f68041cab", "3f3092b33293df95", (1, 3, 0)),
+    "colours-tv": ("0e0d0487d43c852f", "3f3092b33293df95", (2, 0, 1)),
+    "colours-watch": ("3703bdbf18b73bf7", "3f3092b33293df95", (0,)),
+    "colours-vision": ("ed363823f86a5432", "b2b61c266f3cd838", (2, 1, 0)),
+    "colours-catalyst": ("405a661e91fe88bd", "3f3092b33293df95", (2, 0, 1)),
+    "atlas-ios": ("bffabccc86d2bc46", "b2b61c266f3cd838", (0,)),
+    "atlas-mac": ("80fd76ec913ede42", "b2b61c266f3cd838", None),
+    "atlas-tv": ("f6964eb0d0af5ba1", "b2b61c266f3cd838", (0,)),
+    "atlas-watch": ("b294a60ecd01a09c", "b2b61c266f3cd838", (0,)),
+    "atlas-vision": ("fb2a171d2ea66879", "b2b61c266f3cd838", (0,)),
+    "atlas-catalyst": ("b8137e7c8019f739", "b2b61c266f3cd838", (0,)),
+    "variants-ios": ("206d2d864d4aaaeb", "531cc997ed0337e3", (0, 1)),
+    "variants-mac": ("f6b59ab36fc78042", "531cc997ed0337e3", (0, 1)),
+    "variants-tv": ("5cf8acef139ff8bf", "531cc997ed0337e3", (1, 0)),
+    "variants-watch": ("f6d6f6f38b48fb30", "531cc997ed0337e3", (0,)),
+    "variants-vision": ("534538ea7dd46dd4", "b2b61c266f3cd838", (0, 1)),
+    "variants-catalyst": ("56fd20b6bc013a35", "531cc997ed0337e3", (1, 0)),
+    "deep-ios": ("c61064e91b7f8092", "b2b61c266f3cd838", (0,)),
+    "deep-mac": ("22c77f3c99c920c9", "b2b61c266f3cd838", None),
+    "deep-tv": ("fddd3ce4e7f0ea69", "b2b61c266f3cd838", (0,)),
+    "deep-watch": ("cf4f71e0771212e5", "b2b61c266f3cd838", (0,)),
+    "deep-vision": ("7909de81496f9fd9", "b2b61c266f3cd838", (0,)),
+    "deep-catalyst": ("ac74a938f7ba800c", "b2b61c266f3cd838", (0,)),
+    "launch-tv": ("5a0bc96ec2168a59", "f28fac93b263257a", None),
+    "stack-vision": ("d175b3312329e38f", "9525e7a9b02a4312", (0,)),
+    "names-ios": ("b6599a7478330b68", "635ebf19e3ec4017", (0,)),
+    "names-mac": ("f183c5d04e190b4e", "635ebf19e3ec4017", None),
+    "names-tv": ("ed86ddec98d7e0dd", "635ebf19e3ec4017", (0,)),
+    "names-watch": ("d298b2391b51d903", "635ebf19e3ec4017", (0,)),
+    "names-vision": ("b87539673de91fbb", "635ebf19e3ec4017", (0,)),
+    "names-catalyst": ("2be24048044c06f8", "635ebf19e3ec4017", (0,)),
+    "photos-ios": ("e1888721c84ca2b0", "b2b61c266f3cd838", (0, 1)),
+    "photos-mac": ("e61636f1a03a1901", "b2b61c266f3cd838", (0, 1)),
+    "photos-tv": ("1d79e026d56caa52", "b2b61c266f3cd838", (0, 1)),
+    "photos-watch": ("863eaa10d352d89f", "b2b61c266f3cd838", (0,)),
+    "photos-vision": ("3f2b75acc590f72a", "b2b61c266f3cd838", (1, 0)),
+    "photos-catalyst": ("e5c94374aa86a4fe", "b2b61c266f3cd838", (0, 1)),
+    "phoneicon-ios": ("1807244f9af65ed0", "e403abcaa7f2b387", (0, 10, 1)),
+    "sizedicon-ios": ("a472c1fd4d411e8d", "54d1773ba4367687", (0,)),
+    "watchicon-watch": ("9ca9db4123271be5", "50ba3b0f4cab3a78", (0,)),
+    "macicon-mac": ("d968b8ae55358968", "9eeff196bb5f3e5a", None)}  # case: Assets.car, the rest, the order of the appearance values
 
 def one(fn, data): return lambda: {"One.imageset/Contents.json": js(imageset([image(fn)])), f"One.imageset/{fn}": data}
 def svg(body): return SVG.format(8, 8, "8 8", body).encode()
@@ -226,10 +292,12 @@ def normal(car):
     if m: n = max(len(author), len(m[0])); car = car[:m.start()] + author.ljust(n, b"\0") + car[m.start() + n:]
     return car.replace(b"[IR-120(sw)]", b"[IR-120(hw)]")
 
-def rest(code, partial, stdout, *folders):
-    """What the second digest covers: the exit code, the partial Info.plist and the listing without the folder names."""
+def rest(code, partial, stdout, *folders, loose={}):
+    """What the second digest covers: the exit code, the partial Info.plist, the listing without the folder names and the icon files next to the car. The lines of a section are sorted: actool takes the entries of a set in a
+    random order."""
     for f in folders: stdout = stdout.replace(f, "@")
-    return repr((code, json.dumps(plistlib.loads(partial), sort_keys=True) if partial else None, stdout)).encode()
+    stdout = "".join("".join(sorted(p.splitlines(True), key=lambda l: (l == "\n", l))) for p in re.split(r"(?m)^(/\* .* \*/\n)", stdout))
+    return repr((code, json.dumps(plistlib.loads(partial), sort_keys=True) if partial else None, stdout) + ((sorted((n, sha(d)) for n, d in loose.items()),) if loose else ())).encode()
 
 def compile_case(kind, plat, strict=False):
     """(first 16 hex digits of the SHA-256 of the car, the same of the rest, the notes) as the stand-in writes them; for REFUSED and NOTED (exit code, has it written no car, what it said)."""
@@ -241,9 +309,9 @@ def compile_case(kind, plat, strict=False):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try: code = actool.main([cat, "--compile", d, *arguments(kind, plat), "--output-partial-info-plist", plist])
             except SystemExit as e: code = e.code
-        car = os.path.join(d, "Assets.car"); car = open(car, "rb").read() if os.path.exists(car) else None
+        files = {n: open(os.path.join(d, n), "rb").read() for n in os.listdir(d)} if os.path.isdir(d) else {}; car = files.pop("Assets.car", None)
         if kind not in CATALOGUES: return (code, car is None, err.getvalue())
-        return (sha(car)[:16] if car else None, sha(rest(code, open(plist, "rb").read() if os.path.exists(plist) else None, out.getvalue(), cat, os.path.join(d, ""), plist))[:16], err.getvalue().strip()[-300:])
+        return (sha(car)[:16] if car else None, sha(rest(code, open(plist, "rb").read() if os.path.exists(plist) else None, out.getvalue(), cat, os.path.join(d, ""), plist, loose=files))[:16], err.getvalue().strip()[-300:])
 
 def module(name): importlib.import_module(name).self_test(); return "ok"
 

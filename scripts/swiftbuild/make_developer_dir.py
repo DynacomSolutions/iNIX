@@ -60,7 +60,7 @@ STANDIN_FILES = ["swiftbuild/standins/" + f for f in ("common.py", "symbols.py",
     "assets/car.py", "assets/watchcar.py", "assets/visioncar.py", "assets/vtexture.py", "assets/colourdm2.py", "assets/lzfse.py",
     # 4.INIX-552: the other car writers the actool stand-in imports (texture sets, single-size and Icon Composer icons, Mac Catalyst)
     "assets/texturecar.py", "assets/astc.py", "assets/iconcar.py", "assets/rbcpu.py", "assets/icon_tables_509.bin", "assets/icon_levels_527.bin", "assets/catalystcar.py", "assets/icnscat.py",
-    "assets/unicar.py", "assets/vectorcar.py", "assets/symbolcar.py", "assets/svgdraw.py", "assets/pdfdraw.py", "assets/vraster.py", "assets/vstroke.py", "assets/syscolours.py",  # mo-u65lcr: the writer of every asset kind
+    "assets/unicar.py", "assets/jpegfile.py", "assets/vectorcar.py", "assets/symbolcar.py", "assets/svgdraw.py", "assets/pdfdraw.py", "assets/vraster.py", "assets/vstroke.py", "assets/syscolours.py",  # mo-u65lcr: the writer of every asset kind
     "assets/dither668.bin", "assets/curve16_718.bin", "assets/icns_template_544.bin", "assets/rbcpu_27.json", "assets/rbcpu_layers.json",  # mo-u65lcr: 16-bit PNG files, Catalyst icns and Icon Composer icons: read by files of this list
     "assets/maccar.py", "assets/icnsmac.py",  # 4.INIX-608: the macOS app icon and image set writer and its icns
     "assets/tvcar.py", "assets/radiosity239.py",  # mo-734w4v: the tvOS brand asset writer (App Icon and Top Shelf Image) and its blurred layer

@@ -42,7 +42,7 @@ FILES = [
     "scripts/assets/icon_tables_509.bin", "scripts/assets/icon_levels_527.bin", "scripts/assets/catalystcar.py", "scripts/assets/icnscat.py",
     "scripts/assets/maccar.py", "scripts/assets/icnsmac.py", "scripts/assets/iconscale.py", "scripts/assets/cgbi.py", "scripts/assets/ciscale_669.py",
     "scripts/assets/tvcar.py", "scripts/assets/radiosity239.py",
-    "scripts/assets/unicar.py", "scripts/assets/vectorcar.py", "scripts/assets/symbolcar.py", "scripts/assets/svgdraw.py", "scripts/assets/pdfdraw.py",
+    "scripts/assets/unicar.py", "scripts/assets/jpegfile.py", "scripts/assets/vectorcar.py", "scripts/assets/symbolcar.py", "scripts/assets/svgdraw.py", "scripts/assets/pdfdraw.py",
     "scripts/assets/vraster.py", "scripts/assets/vstroke.py", "scripts/assets/syscolours.py",
     "scripts/assets/dither668.bin", "scripts/assets/curve16_718.bin", "scripts/assets/icns_template_544.bin", "scripts/assets/rbcpu_27.json", "scripts/assets/rbcpu_layers.json",
     "scripts/l10n/l10n.py", "scripts/appletools/coredata.py",

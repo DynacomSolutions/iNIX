@@ -13,7 +13,7 @@ ask for the order of the car it compares with.
 """
 import json, math, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
-import colourdm2, lzfse, watchcar as W
+import colourdm2, jpegfile, lzfse, watchcar as W
 CarError = W.CarError
 
 APPEARANCE_ORDER = [None]  # a tuple of appearance values, or None for ascending
@@ -24,8 +24,7 @@ ORDER = {False: (AP, LOC, SCALE, IDIOM, SUB, GLYPH_W, GLYPH_S, DIM2, DIM1, TARGE
 ALWAYS = {False: {AP, LOC, SCALE, IDIOM, SUB, IDENT, ELEM, PART}, True: {AP, LOC, ELEM, PART, SIZE, IDENT, LAYER, SCALE}}  # the others are in the key only when a rendition uses them
 LINK_ORDER = (ELEM, PART, DIR, DIM1, SCALE, IDENT, IDIOM, SUB, WCLASS, HCLASS, MEM, GFX, GAMUT, TARGET, AP)  # the attributes of a sheet's key as a packed member names them
 SHEET_KEYS = (AP, LOC, SCALE, IDIOM, SUB, GAMUT, WCLASS, HCLASS, MEM, GFX, TARGET)  # bitmaps that agree in these share sheets; the direction does not separate them
-SUBTYPE_BITS = {568: 1, 320: 8, 384: 9, 340: 13, 390: 14, 1792: 16}  # bit of a subtype in a BITMAPKEYS mask (image sets, iOS icons)
-def subtype_bit(k): return W.SUBTYPE_BIT[k[SUB]] if k.get(IDIOM) == 5 and k[PART] != IMAGE else SUBTYPE_BITS[k[SUB]]  # the icons of watchOS have a table of their own
+def subtype_bit(k): return W.SUBTYPE_BIT[k[SUB]]
 IMAGE, SHEET, COLOUR, VECTOR, GLYPH, ATLAS = 181, 181, 217, 42, 59, 127  # part numbers
 
 class Plat:
@@ -160,10 +159,14 @@ def second_hash(name):
 class Car:
     """The renditions, facets and tables of one car."""
     def __init__(s, plat, mdt, devices=None):
-        s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.launch, s.errors, s.stacks = plat, str(mdt), [], [], {}, set(), False, [], [], set(), [], [], {}
+        s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.errors, s.stacks = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], [], {}
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else set(plat.idioms.values())
         s.targets = own & set(plat.idioms.values())
         if not s.targets: raise CarError(".", f"unsupported target devices {sorted(devices)} for this platform")
+
+    def doubts(s):
+        """[(file, how the car can differ from actool's because of it)]."""
+        return [(p, "the drawing can differ from actool's by one level in single pixels") for p in sorted(s.inexact)] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [(p, f"stored with the type {u}, inferred from the file extension") for p, u in s.inferred]
 
     def facet(s, name, part=IMAGE, elem=85, after=()):
         ident = W.name_hash(name); taken = {f[IDENT] for f in s.facets.values()}
@@ -251,7 +254,7 @@ class Car:
         for off, t in ((260, s.mdt), (516, s.plat.meta)): meta[off:off + len(t)] = t.encode()
         names = APPEARANCE_NAMES[mac]; vals = sorted(s.apps | {0}) if s.table and (not mac or s.apps - {0}) else []
         if vals and APPEARANCE_ORDER[0]: vals = list(APPEARANCE_ORDER[0])
-        appear = [(names[v].encode(), struct.pack("<H", v)) for v in vals]; facets = sorted(((W.file_spelling(n).encode(), f) for n, f in s.facets.items()), key=lambda t: t[0])
+        appear = [(names[v].encode(), struct.pack("<H", v)) for v in vals]; facets = [(W.file_spelling(n).encode(), f) for n, f in sorted(s.facets.items(), key=lambda t: t[0].encode())]  # in the order of the names as they are on disk
         fval = lambda f: struct.pack("<HHH", 0, 0, len(f)) + b"".join(struct.pack("<HH", a, v) for a, v in f.items())
         B = [("CARHEADER", bytes(hdr))]; T = {n: Table(B, n) for n in ("RENDITIONS", "FACETKEYS") + (("APPEARANCEKEYS",) if appear else ())}
         def pair(table, order, key, value): B.append((None, key)); B.append((None, value)); T[table].insert(order, len(B), len(B) - 1, key)
@@ -496,13 +499,13 @@ def image_flags(car, folder, props, done):
     dirs = {k[DIR] for k, _ in done if k.get(DIR)}; return INTENT[props.get("template-rendering-intent")] | (64 if len(dirs) == 1 else 0) | (256 if props.get("preserves-vector-representation") else 0)
 
 def image_bitmaps(car, folder, done, base, flags, colour=False):
-    """The bitmap renditions of an image set's PNG files as Bmp, JPEG files are added to the car as they are. An image of the display-P3 slot serves the sRGB slot too when that has none, and a PNG file with the Display P3
+    """The bitmap renditions of an image set's PNG files as Bmp, JPEG files are added to the car as files. An image of the display-P3 slot serves the sRGB slot too when that has none, and a PNG file with the Display P3
     profile gives an image for both slots. colour: grey images get colour pixels, as the sheets of a sprite atlas need them."""
     out, plain = [], lambda k: tuple(sorted((a, v) for a, v in {SCALE: 1, **k}.items() if a != GAMUT and v)); slots = {(plain(k), bool(k.get(GAMUT))) for k, _ in done}
     for k, e in done:
         fn = e["filename"]; at = {SCALE: 1, **{a: v for a, v in k.items() if v and a != GAMUT}, **base}; own = bool(k.get(GAMUT)); low = fn.lower()
         if low.endswith((".jpg", ".jpeg")):
-            data = read(folder, fn); size = W.jpeg_size(os.path.join(folder, fn), data); lay, cut, slices = slicing(folder, e["resizing"]) if e.get("resizing") else (12, None, None)
+            path = os.path.join(folder, fn); data = read(folder, fn); size = W.jpeg_size(path, data); car.headers |= set() if jpegfile.kept(data)[2] else {path}; lay, cut, slices = slicing(folder, e["resizing"]) if e.get("resizing") else (12, None, None)
             if cut: xs, ys, _, _ = cut(*size); size = sum(n for _, n in xs), sum(m for _, m in ys)
             if cut and e.get("alignment-insets"): refuse(folder, f"alignment insets of a sliced image '{fn}'")
             rect = insets(folder, e["alignment-insets"], *size) if e.get("alignment-insets") else None
@@ -667,7 +670,7 @@ def icon_bitmap(k, name, flags, w, h, pct, rgba):
 
 def appicon(car, folder, name):
     """An app icon set (or an Icon Composer bundle) of iOS, watchOS or macOS. Returns the watchcar.Cat, which knows the loose files."""
-    cat = W.Cat(car.plat.name == "ios"); cat.plat = "ios" if cat.ios else None; cat.pending = []
+    cat = W.Cat(car.plat.name == "ios"); cat.plat = "ios" if cat.ios else None; cat.pending = []; cat.only, cat.thin = tuple(sorted(car.targets & {1, 2})) if cat.ios and car.targets != set(car.plat.idioms.values()) or car.plat.thin else None, car.plat.thin
     if folder.endswith(".icon"):
         import iconcar
         iconcar.compile_icon(cat, folder, name, form="mac" if car.plat.mac else "catalyst" if car.plat.thin else "ios")
@@ -757,6 +760,9 @@ def png_size(path):
     with open(path, "rb") as f: d = f.read(24)
     return struct.unpack(">II", d[16:24]) if d[:8] == b"\x89PNG\r\n\x1a\n" and len(d) == 24 else None
 
+OLD_ICONS = {("ipad", "76x76", "1x"): "76x76@1x app icons only apply to iPad apps targeting releases of iOS prior to 10.0.",
+             **{(d, n, f"{s}x"): f"{n}{'@2x' if s == 2 and n != '50x50' else ''} {what} icons only apply to {k} apps targeting releases of iOS prior to 7.0" for d, k, n, what in (("iphone", "iPhone", "57x57", "app"), ("ipad", "iPad", "50x50", "iPad spotlight"), ("ipad", "iPad", "72x72", "app")) for s in (1, 2)}}
+
 def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None):
     """What actool says about the sets of a run: (errors, warnings, notices), lists of lines. Most lines are warnings about the entries of a set that it leaves out ("has an unassigned child") and about files that are missing.
     actool looks at the sets two times without a platform; between them a compile run looks at them for its platform, which has no slots for the entries of visionOS and CarPlay and does not see those of tvOS and watchOS.
@@ -797,7 +803,8 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None)
                 have = {(e.get("idiom"), e.get("size"), e.get("scale")) for e in es if usable(e)}; needs = [(d, n, f"{n}@2x app icon is required for {k} apps targeting iOS {v} and later") for d, k, n, v in (("iphone", "iPhone", "60x60", "7.0"), ("ipad", "iPad", "76x76", "7.0"), ("ipad", "iPad", "83.5x83.5", "9.0")) if d in (devices or ("iphone", "ipad"))]
                 if not any(i == "universal" for i, _, _ in have):  # a set with an image for each size
                     passes[1].extend(f"{at[:-1]}: warning: A {what}" for what in [t for d, n, t in needs if (d, n, "2x") not in have] + ["1024x1024 app store icon is required for iOS apps"] * (("ios-marketing", "1024x1024", "1x") not in have))
-                    notices += [f"{at}{t[:t.rindex('[2d]')]}: notice: 76x76@1x app icons only apply to iPad apps targeting releases of iOS prior to 10.0." for e, (t, *_) in zip(es, every) if usable(e) and (e.get("idiom"), e.get("size"), e.get("scale")) == ("ipad", "76x76", "1x")]
+                    notices += [f"{at}{t[:t.rindex('[2d]')]}: notice: {OLD_ICONS[k]}" for e, (t, *_) in zip(es, every) if usable(e) and (k := (e.get("idiom"), e.get("size"), e.get("scale"))) in OLD_ICONS]
+            if ext == ".appiconset" and name == icon and plat == "watch" and here and not {"universal", "watch-marketing"} & {e.get("idiom") for e in es if usable(e)}: passes[1].append(f"{at[:-1]}: warning: A 1024x1024 App Store icon is required for watchOS apps")
             if ext == ".launchimage" and plat == "tv" and name == launch:
                 passes[1].append(f"{at[:-1]}: warning: Launch images are deprecated in tvOS 13.0. Use a launch storyboard or XIB instead.")
                 for e, (t, odd, _, _) in zip(es, every):  # an image of the wrong size (t-lau4)
@@ -844,7 +851,7 @@ def symbol_sets(docs, platform, devices=None):
     return out
 
 def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=None, comp=None, alternates=(), standalone=True):
-    """(Assets.car bytes or None when nothing is compiled, partial Info.plist dict, Car: its notes, inexact, inferred and loose files). docs may hold Icon Composer bundles. alternates: names of further app icons, True for
+    """(Assets.car bytes or None when nothing is compiled, partial Info.plist dict, Car: its notes, doubts() and loose files). docs may hold Icon Composer bundles. alternates: names of further app icons, True for
     all of them; standalone: False leaves out the icon files next to the car (--standalone-icon-behavior none)."""
     if platform not in PLATFORM: raise CarError(docs[0] if docs else ".", f"unsupported platform '{platform}'")
     old = W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0]; car = Car(PLATS[PLATFORM[platform]], mdt, devices); name = car.plat.name; icons, partial = {}, {}; car.loose = {}
@@ -876,10 +883,10 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
             else:
                 cat = appicon(car, p, n)
                 if not standalone: cat.loose, cat.icon_files, cat.appearances = {}, False, ()
-                if n == app_icon: car.loose = cat.loose; partial.update({"CFBundleIconFile": n, "CFBundleIconName": n} if name == "mac" or car.plat.thin else W.icon_plist(cat, n))
+                if n == app_icon: car.loose = {} if car.plat.thin else cat.loose; partial.update({"CFBundleIconFile": n, "CFBundleIconName": n} if name == "mac" or car.plat.thin else W.icon_plist(cat, n))
         if name != "mac" and not car.plat.thin:
             for k in ("CFBundleIcons", "CFBundleIcons~ipad"):
-                if k in partial and others: partial[k]["CFBundleAlternateIcons"] = {n: {"CFBundleIconName": n} for n in others}
+                if others and "CFBundleIconName" in partial.get(k, {}).get("CFBundlePrimaryIcon", {}): partial[k]["CFBundleAlternateIcons"] = {n: {"CFBundleIconName": n} for n in others}
         sets = icons.get(".complicationset", {})
         if comp and comp not in sets: raise CarError(docs[0], f"complication '{comp}' not found in the catalogue")
         if comp and name == "watch": complicationset(car, sets[comp], comp); partial["CLKComplicationDefaultImagesAssetName"] = comp
@@ -897,7 +904,7 @@ def main(argv):
     os.makedirs(o.compile, exist_ok=True)
     for fn, d in {**({"Assets.car": data} if data else {}), **car.loose}.items():
         with open(os.path.join(o.compile, fn), "wb") as f: f.write(d)
-    for line in car.notes + [f"{p}: note: the drawing can differ from actool's by one level in single pixels" for p in sorted(car.inexact)] + [f"{p}: note: stored with the type {u}, inferred from the file extension" for p, u in car.inferred]: print(line, file=sys.stderr)
+    for line in car.notes + [f"{p}: note: {t}" for p, t in car.doubts()]: print(line, file=sys.stderr)
     if o.output_partial_info_plist:
         with open(o.output_partial_info_plist, "wb") as f: plistlib.dump(partial, f)
     return 0

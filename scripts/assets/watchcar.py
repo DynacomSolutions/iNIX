@@ -23,7 +23,7 @@ import hashlib, json, math, operator, os, plistlib, re, struct, sys, unicodedata
 from collections import Counter
 from itertools import accumulate, repeat
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
-import colourdm2, lzfse
+import colourdm2, jpegfile, lzfse
 
 class CarError(Exception):
     def __init__(self, path, msg): super().__init__(f"{path}: error: {msg}"); self.path, self.msg = path, msg
@@ -165,15 +165,9 @@ def oracle_glob(repo, pattern):
 
 def oracle_is_27(repo, first): return XCODE == 27 and os.path.exists(os.path.join(oracle_root(repo), first))
 
-def subtype_mask(subs, where):
-    """BITMAPKEYS subtype mask of an icon set. The 40mm appLauncher (340) has bit 9 beside 384 (the full set) and bit 13 without it (s403-40, s403-41-40, both actool versions; 4.INIX-513: the
-    older writer gave bit 9 and so differed from s403-40 by one byte); any other set with it is refused instead of guessed."""
-    bits = {SUBTYPE_BIT[s] for s in subs}
-    if 340 in subs:
-        if 384 in subs: pass
-        elif subs - {0, 340, 430}: raise CarError(where, "unsupported 40mm appLauncher with other sizes: the descriptor mask was measured alone, with 41mm and in the full set only")
-        else: bits = (bits - {SUBTYPE_BIT[340]}) | {13}
-    return sum(1 << b for b in bits)
+def subtype_mask(subs):
+    """The subtype mask of a facet in BITMAPKEYS."""
+    return sum(1 << SUBTYPE_BIT[s] for s in subs)
 
 def stack_tail(n, width=12):
     """XCODE 27 adds the TLV 1022 to a stack descriptor (visionOS SolidImageStack, tvOS ImageStack): the layer count and zeros, 8 + 12 * n bytes in the fixtures."""
@@ -188,7 +182,7 @@ LEGACY_SLOTS = {("notificationCenter", "38mm"): (320, "24x24", 2), ("notificatio
                 ("quickLook", "38mm"): (320, "86x86", 2), ("quickLook", "42mm"): (384, "98x98", 2), ("quickLook", "44mm"): (390, "108x108", 2),
                 ("notificationCenter", "45mm"): (484, "33x33", 2), ("appLauncher", "41mm"): (430, "46x46", 2), ("appLauncher", "45mm"): (484, "51x51", 2), ("appLauncher", "49mm"): (502, "54x54", 2),
                 ("quickLook", "45mm"): (484, "117x117", 2), ("quickLook", "49mm"): (502, "129x129", 2)}
-SUBTYPE_BIT = {0: 0, 320: 8, 340: 9, 384: 13, 390: 14, 430: 23, 484: 24, 502: 28}  # bit of the subtype in the BITMAPKEYS descriptor (430, 484, 502 measured alone and in pairs with actool 24127, 4.INIX-378: examples/asset-oracle/s378-*)
+SUBTYPE_BIT = {0: 0, 568: 1, 320: 8, 384: 9, 340: 13, 390: 14, 1792: 16, 430: 23, 484: 24, 502: 28}  # bit of a subtype in a BITMAPKEYS mask, for icons and images (40 cars, 18 sets of subtypes; 4.INIX-378, mo-u65lcr)
 COMPLICATION_ROLES = ("circular", "extra-large", "modular", "utilitarian", "graphic-bezel", "graphic-circular", "graphic-corner", "graphic-large-rectangular")
 PLATFORMS = ("watchos", "watchsimulator")
 MAC_PLATFORMS = ("macosx",)  # 5.INIX-560: image sets and colour sets for macOS
@@ -894,30 +888,11 @@ def icon_entries(folder):
     """The entries of an app icon set. One whose file is not there counts as an empty slot: actool warns about it and goes on (mo-u65lcr, zv-gone1-ios, zv-gone3-ios, zv-gone-mac)."""
     return [{k: v for k, v in e.items() if k != "filename" or os.path.exists(os.path.join(folder, str(v)))} for e in load(os.path.join(folder, "Contents.json")).get("images", []) if isinstance(e, dict)]
 
-def exif_turn(b):
-    """The orientation (1 to 8) in EXIF data; 1 without one."""
-    e = {b"MM": ">", b"II": "<"}.get(b[:2])
-    try:
-        at, = struct.unpack_from(e + "I", b, 4)
-        for i in range(struct.unpack_from(e + "H", b, at)[0]):
-            tag, _, _, v = struct.unpack_from(e + "HHIH", b, at + 2 + 12 * i)
-            if tag == 0x0112 and 1 <= v <= 8: return v
-    except (struct.error, TypeError): pass
-    return 1
-
-def orientation(data):
-    """The orientation (1 to 8) of a JPEG file, or of a PNG file with an eXIf chunk before its image data; 1 without one. actool ignores a later chunk (y-chunk2-ios)."""
-    if data[:2] == b"\xff\xd8":
-        p = 2
-        while p + 4 <= len(data) and data[p] == 0xFF and data[p + 1] not in (0xDA, 0xD9):
-            if data[p + 1] == 0xFF: p += 1; continue
-            n, = struct.unpack(">H", data[p + 2:p + 4])
-            if data[p + 1] == 0xE1 and data[p + 4:p + 10] == b"Exif\0\0": return exif_turn(data[p + 10:p + 2 + n])
-            p += 2 + n
-        return 1
+def orientation(png):
+    """The orientation (1 to 8) of a PNG file with an eXIf chunk before its image data; 1 without one. actool ignores a later chunk (y-chunk2-ios)."""
     p = 8
-    while p + 8 <= len(data) and data[p + 4:p + 8] != b"IDAT":
-        n, = struct.unpack(">I", data[p:p + 4]); v = exif_turn(data[p + 8:p + 8 + n]) if data[p + 4:p + 8] == b"eXIf" else 1
+    while p + 8 <= len(png) and png[p + 4:p + 8] != b"IDAT":
+        n, = struct.unpack(">I", png[p:p + 4]); v = jpegfile.exif_turn(png[p + 8:p + 8 + n]) if png[p + 4:p + 8] == b"eXIf" else 1
         if v != 1: return v
         p += 12 + n
     return 1
@@ -939,6 +914,7 @@ def pts(size):
 
 class Cat:
     """The renditions, facets and descriptors for one car."""
+    only, thin = None, False  # the iOS idioms of the run's target devices (None: all), a Mac Catalyst car
     def __init__(self, ios=False, mac=False): self.rend, self.bitmaps, self.facets, self.bmk, self.dim2, self.dim1, self.ios, self.appearances, self.gamut, self.loose = [], [], {}, {}, False, False, ios, False, False, {}; self.catalyst = self.thinning = None; self.dark = False; self.mac = mac; self.app_values, self.kinds = set(), set(); self.plat = "ios" if ios else None  # appearances: the table of an Icon Composer car (4.INIX-503)
 
     def add(self, key, data): self.rend.append((key, data))  # key: (appearance, localization, scale, idiom, subtype, dimension2, identifier, element, part); dimension1 is added by finish
@@ -984,9 +960,9 @@ def jpeg_size(path, data):
     raise CarError(path, "JPEG without a frame header")
 
 def jpeg_csi(name, flags, w, h, scale_pct, jpeg, layout=12, slices=None, rect=None):
-    """The JPEG pixel format: the file is stored as it is behind a RAWD header. TLV 1001 and 1003 carry the pixel size, for a sliced image (layout, slices) that of the parts it keeps; 1006 has the orientation of the file and
+    """The JPEG pixel format: the file, with the header that jpegfile.py gives it, is stored behind a RAWD header. TLV 1001 and 1003 carry the pixel size, for a sliced image (layout, slices) that of the parts it keeps; 1006 has the orientation of the file and
     1007 is absent. rect: the alignment rectangle."""
-    t = tlv(1001, slices or struct.pack("<5I", 1, 0, 0, w, h)) + tlv(1003, struct.pack("<7I", 1, *(rect or (0, 0, 0, 0, w, h)))) + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, struct.pack("<I", orientation(jpeg)))
+    jpeg, turn, _ = jpegfile.kept(jpeg); t = tlv(1001, slices or struct.pack("<5I", 1, 0, 0, w, h)) + tlv(1003, struct.pack("<7I", 1, *(rect or (0, 0, 0, 0, w, h)))) + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, struct.pack("<I", turn))
     out = csi(layout, name, flags, 0, 0, scale_pct, b"GEPJ", t, b"DWAR" + struct.pack("<II", 0, len(jpeg)) + jpeg)
     return out[:28] + bytes(4) + out[32:]  # colour space word 0
 
@@ -1204,12 +1180,12 @@ def ios_appicon_608(cat, folder, name, e):
             raise CarError(folder, "unsupported iOS app icon: one universal 1024x1024 entry with platform ios, with optional luminosity dark and tinted variants, is supported")
         per[v] = x
     if not per.get(None, {}).get("filename"): raise CarError(folder, "the required 1024x1024 icon has no image")
-    ident = cat.facet(name, 220, 2, (1 << IDIOM_PHONE) | (1 << IDIOM_PAD), 1, 3)
+    idioms = cat.only or (IDIOM_PHONE, IDIOM_PAD); ident = cat.facet(name, 220, 2, sum(1 << i for i in idioms), 1, 3)
     for v, x in sorted(per.items(), key=lambda t: ICON_APPEARANCES[t[0]]):
         if not x.get("filename"): continue  # an empty variant slot adds nothing (shortcut: assumed like an empty image set slot, not measured)
         w, h, rgba = read_png(folder, x, folder, (1024, 1024)); ap = ICON_APPEARANCES[v]
         if ap: rgba = Rgba(rgba); rgba.gray = is_gray(rgba); cat.dark = cat.dark or ap == 1; cat.tint = getattr(cat, "tint", False) or ap == 10  # actool stores a grey-valued variant as GA8 (the tinted icon of ios-whole-darktinted)
-        for idiom in (IDIOM_PHONE, IDIOM_PAD):  # the oracle holds one multi-size and one icon image rendition per idiom (and per appearance)
+        for idiom in idioms:  # the oracle holds one multi-size and one icon image rendition per idiom (and per appearance)
             if not ap: cat.add((0, 0, 1, idiom, 0, 0, ident, 85, 218), multisize_csi(name, [(1024, 1024, 1)]))
             cat.bitmap((ap, 0, 1, idiom, 0, 1, ident, 85, 220), x["filename"], 0, w, h, 100, rgba)
     cat.dim2 = True
@@ -1257,17 +1233,18 @@ def icon_composer(cat, folder, name):
 
 # The legacy iOS icon set (5.INIX-560: ios--AppIcon-Legacy, Xcode 26.0 and 27.0; mo-u65lcr: sets with the iPad sizes at 1x and 83.5 pt, and sets with sizes missing, Xcode 27.1). dimension2 numbers the point sizes
 # of the set in ascending order. A 60 pt icon at 3x is stored twice: as an ordinary scale 3 icon and as 180 px at scale 2 with subtype 1792, for which it counts as a size of 90 pt.
-IOS_LEGACY = {("iphone", 20): (2, 3), ("iphone", 29): (2, 3), ("iphone", 40): (2, 3), ("iphone", 60): (2, 3), ("ipad", 20): (1, 2), ("ipad", 29): (1, 2), ("ipad", 40): (1, 2), ("ipad", 76): (1, 2), ("ipad", 83.5): (2,), ("ios-marketing", 1024): (1,)}
+IOS_LEGACY = {("iphone", 20): (2, 3), ("iphone", 29): (1, 2, 3), ("iphone", 40): (2, 3), ("iphone", 57): (1, 2), ("iphone", 60): (2, 3), ("ipad", 20): (1, 2), ("ipad", 29): (1, 2), ("ipad", 40): (1, 2), ("ipad", 50): (1, 2), ("ipad", 72): (1, 2), ("ipad", 76): (1, 2),
+              ("ipad", 83.5): (2,), ("ios-marketing", 1024): (1,)}
 IOS_LEGACY_IDIOM = {"iphone": IDIOM_PHONE, "ipad": IDIOM_PAD, "ios-marketing": 6}
 
 def ios_legacy_appicon(cat, folder, name, imgs):
-    seen = {}
+    seen = {}; imgs = [e for e in imgs if e.get("idiom") != "iphone"] if cat.only == (IDIOM_PAD,) and cat.thin else imgs
     for e in imgs:
         size, scale = e.get("size", ""), e.get("scale", "")
         try: pt = float(size.partition("x")[0]); sc = int(scale[0])
         except (ValueError, IndexError): raise CarError(folder, f"unsupported icon entry {e}")
         if sc not in IOS_LEGACY.get((e.get("idiom"), pt), ()) or size != f"{pt:g}x{pt:g}" or set(e) - {"filename", "idiom", "scale", "size"} or (e["idiom"], pt, sc) in seen:
-            raise CarError(folder, f"unsupported legacy iOS icon entry {e}: the sizes of iOS 7 and later (iphone 20, 29, 40, 60, ipad 20, 29, 40, 76, 83.5 and the 1024 marketing icon) are supported, each once")
+            raise CarError(folder, f"unsupported legacy iOS icon entry {e}: the sizes of actool (iphone 20, 29, 40, 57, 60, ipad 20, 29, 40, 50, 72, 76, 83.5 and the 1024 marketing icon) are supported, each once")
         if e.get("filename"): seen[e["idiom"], pt, sc] = e
     if not seen: raise CarError(folder, "unsupported legacy iOS icon: the set holds no image")
     slots = [(IOS_LEGACY_IDIOM[i], 0, pt, sc, sc, e) for (i, pt, sc), e in seen.items()] + [(IDIOM_PHONE, 1792, 90.0, 2, 3, e) for (i, pt, sc), e in seen.items() if (i, pt, sc) == ("iphone", 60, 3)]
@@ -1322,7 +1299,8 @@ def appicon(cat, folder, name):
     for e in imgs:
         idiom = e.get("idiom")
         if idiom == "watch-marketing":
-            if e.get("size") != "1024x1024" or e.get("scale") != "1x" or not e.get("filename"): raise CarError(folder, "the watch-marketing icon must be 1024x1024 at 1x with an image")
+            if e.get("size") != "1024x1024" or e.get("scale") != "1x": raise CarError(folder, "the watch-marketing icon must be 1024x1024 at 1x")
+            if not e.get("filename"): continue
             marketing = e; groups.setdefault(("marketing", None), len(groups) + 1); continue
         if idiom != "watch": raise CarError(folder, f"unsupported icon idiom '{idiom}' (watch and watch-marketing only)")
         slot = LEGACY_SLOTS.get((e.get("role"), e.get("subtype")))
@@ -1333,11 +1311,10 @@ def appicon(cat, folder, name):
         groups.setdefault((e["role"], e.get("subtype")), len(groups) + 1); rows.append(e)
     # actool numbers the groups by ascending point size, whatever the order of Contents.json (4.INIX-185); the 1024 pt marketing icon comes last
     groups = {g: i + 1 for i, g in enumerate(sorted(groups, key=lambda g: pts(LEGACY_SLOTS[g][1])[0] if g in LEGACY_SLOTS else 1024))}
-    if marketing is None: raise CarError(folder, "missing the required 1024x1024 watch-marketing icon (actool warns: A 1024x1024 App Store icon is required for watchOS apps)")
     if not rows: raise CarError(folder, "app icon holds no sized watch icon")
     subs = {LEGACY_SLOTS[(r["role"], r.get("subtype"))][0] for r in rows} | {0}  # the marketing icon has subtype 0
     marker = sum(1 << k for k in {1} | {int(r["scale"][0]) for r in rows})  # 4.INIX-403: one bit per scale present (2 at 1x, 4 at 2x, 8 at 3x): 6 for 2x-only sets, 14 once a 3x icon is there (examples/asset-oracle/s378-*, s403-*, w141-icon-*)
-    ident = cat.facet(name, 220, marker, (1 << IDIOM_WATCH) | (1 << IDIOM_MARKETING), subtype_mask(subs, folder), (1 << (len(groups) + 1)) - 1)
+    ident = cat.facet(name, 220, marker, (1 << IDIOM_WATCH) | (1 << IDIOM_MARKETING if marketing else 0), subtype_mask(subs), (1 << (len(groups) + 1)) - 1)
     sizes = {}
     for e in rows:
         sub, sz, _ = LEGACY_SLOTS[(e["role"], e.get("subtype"))]; k = int(e["scale"][0]); px = round(pts(e["size"])[0] * k)
@@ -1345,9 +1322,11 @@ def appicon(cat, folder, name):
         cat.bitmap((0, 0, k, IDIOM_WATCH, sub, idx, ident, 85, 220), e["filename"], 0, w, h, k * 100, rgba)
         sizes.setdefault(sub, {})[idx] = (int(pts(e["size"])[0]), int(pts(e["size"])[1]), idx)
     for sub, d in sizes.items(): cat.add((0, 0, 1, IDIOM_WATCH, sub, 0, ident, 85, 218), multisize_csi(name, sorted(d.values(), key=lambda t: t[2])))
+    cat.dim2 = True
+    if marketing is None: return  # actool warns that the App Store needs it, and goes on (mo-u65lcr, zu-legnomk-watch)
     w, h, rgba = read_png(folder, marketing, folder, (1024, 1024)); idx = groups[("marketing", None)]
     cat.bitmap((0, 0, 1, IDIOM_MARKETING, 0, idx, ident, 85, 220), marketing["filename"], 0, w, h, 100, rgba)
-    cat.add((0, 0, 1, IDIOM_MARKETING, 0, 0, ident, 85, 218), multisize_csi(name, [(1024, 1024, idx)])); cat.dim2 = True
+    cat.add((0, 0, 1, IDIOM_MARKETING, 0, 0, ident, 85, 218), multisize_csi(name, [(1024, 1024, idx)]))
 
 CHUNK_WAYS = 2
 SMALL_CHUNK = False  # iOS and macOS cars: a bitmap of 16384 bytes is already cut, in halves below 64 KiB (set by compile_catalogues)  # rows of an LZFSE bitmap per chunk = height // CHUNK_WAYS; compile_catalogues sets 3 for watchOS in mode 27
@@ -1405,6 +1384,10 @@ def icon_plist(cat, app_icon):
         phone, pad = (not cat.loose or f"{app_icon}{n}.png" in cat.loose for n in ("60x60@2x", "76x76@2x~ipad"))  # a legacy set can lack either image (mo-u65lcr)
         if phone: partial["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = [app_icon + "60x60"]
         if pad: partial["CFBundleIcons~ipad"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = [app_icon + "60x60"] * phone + [app_icon + "76x76"]
+    for idiom, k in ((IDIOM_PHONE, "CFBundleIcons"), (IDIOM_PAD, "CFBundleIcons~ipad")) if cat.ios and cat.only else ():
+        if idiom not in cat.only and not any(r[0][3] == idiom for r in cat.rend):  # a device that is no target of the run and has no image gets no name (mo-u65lcr: zu-one-iphone, zu-one-ipad, zu-ipad-ios, zv-gone3-ios)
+            icon = partial[k]["CFBundlePrimaryIcon"]; del icon["CFBundleIconName"]
+            if not icon: del partial[k]
     return partial
 
 def write_car(cat, mdt, platform):

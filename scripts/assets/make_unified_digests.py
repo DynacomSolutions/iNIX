@@ -39,7 +39,8 @@ def digests(out):
         d = os.path.join(os.path.abspath(out), name); rc = read(os.path.join(d, "rc"))
         if rc is None or kind == "syscolours": continue
         data = read(os.path.join(d, "car", "Assets.car")); b = C.Bom(data) if data else None; order = tuple(struct.unpack("<H", b.block(v)[:2])[0] for _, v in sorted(b.tree("APPEARANCEKEYS"))) if b and "APPEARANCEKEYS" in b.vars else None
-        rest = T.rest(int(rc), read(os.path.join(d, "partial.plist")), read(os.path.join(d, "log.txt")).decode(), os.path.join(d, "in", kind + ".xcassets"), os.path.join(d, "car", ""), os.path.join(d, "partial.plist"))
+        rest = T.rest(int(rc), read(os.path.join(d, "partial.plist")), read(os.path.join(d, "log.txt")).decode(), os.path.join(d, "in", kind + ".xcassets"), os.path.join(d, "car", ""), os.path.join(d, "partial.plist"),
+                      loose={n: read(os.path.join(d, "car", n)) for n in os.listdir(os.path.join(d, "car")) if n != "Assets.car"})
         got = (T.sha(T.normal(data))[:16] if data else None, T.sha(rest)[:16], order); old = T.EXPECTED.get(name) or (None, None, None)
         print(f'"{name}": {got!r},', "" if old == got else "# another random order of the appearance values, and so another digest of the car" if old[1] == got[1] and old[2] != order else "# not the committed line")
 
