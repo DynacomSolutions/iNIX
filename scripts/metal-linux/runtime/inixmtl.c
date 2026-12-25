@@ -675,6 +675,9 @@ void im_buffer_release(IMBuffer *b) {
 static VkFormat vkfmt(int mtl, int *bpp) {
     switch (mtl) {
     case 1: case 10: *bpp = 1; return VK_FORMAT_R8_UNORM;
+    case 13: *bpp = 1; return VK_FORMAT_R8_UINT;
+    case 14: *bpp = 1; return VK_FORMAT_R8_SINT;
+    case 20: *bpp = 2; return VK_FORMAT_R16_UNORM;
     case 30: *bpp = 2; return VK_FORMAT_R8G8_UNORM;
     case 53: *bpp = 4; return VK_FORMAT_R32_UINT;
     case 54: *bpp = 4; return VK_FORMAT_R32_SINT;
@@ -683,6 +686,7 @@ static VkFormat vkfmt(int mtl, int *bpp) {
     case 25: *bpp = 2; return VK_FORMAT_R16_SFLOAT;
     case 65: *bpp = 4; return VK_FORMAT_R16G16_SFLOAT;
     case 70: *bpp = 4; return VK_FORMAT_R8G8B8A8_UNORM;
+    case 250: *bpp = 2; return VK_FORMAT_D16_UNORM;
     case 252: *bpp = 4; return VK_FORMAT_D32_SFLOAT;
     case 260: *bpp = 8; return VK_FORMAT_D32_SFLOAT_S8_UINT;   /* 10.INIX-715: depth only (stencil is not carried); 8 bytes a texel as Metal's, depth in the first 4 */
     case 73: *bpp = 4; return VK_FORMAT_R8G8B8A8_UINT;
@@ -701,6 +705,7 @@ static VkFormat vkfmt(int mtl, int *bpp) {
     default: *bpp = 0; return VK_FORMAT_UNDEFINED;
     }
 }
+static int depth_fmt(int mtl) { return mtl == 250 || mtl == 252 || mtl == 260; }   /* the depth formats of vkfmt */
 
 IMTexture *im_texture_create(IMDevice *d, int format, int width, int height, int usage, char *err, size_t errlen) {
     return im_texture_create_ex(d, format, 2, width, height, 1, 1, usage, err, errlen);
@@ -840,7 +845,7 @@ IMTexture *im_texture_create_mip(IMDevice *d, int format, int type, int width, i
     if (samples < 1 || (type != 4 && type != 8)) samples = 1;
     if ((type == 5 || type == 6) && width != height) { seterr(err, errlen, "cube texture of %dx%d", width, height); return NULL; }
     int slices = type_slices(type, layers);
-    VkImageAspectFlags aspect = (format == 252 || format == 260) ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT;
+    VkImageAspectFlags aspect = depth_fmt(format) ? VK_IMAGE_ASPECT_DEPTH_BIT : VK_IMAGE_ASPECT_COLOR_BIT;
     IMTexture *t = calloc(1, sizeof *t); t->d = d; t->mtl_fmt = format; t->aspect = aspect; t->w = width; t->h = height; t->usage = usage; t->type = type; t->depth = depth; t->layers = slices;
     t->levels = levels; t->slices = slices; t->samples = samples;
     t->fmt = vkfmt(format, &t->bpp);
@@ -860,11 +865,11 @@ IMTexture *im_texture_create_mip(IMDevice *d, int format, int type, int width, i
     storage |= sbtarget; t->storage = storage;
     if (storage) u |= VK_IMAGE_USAGE_STORAGE_BIT;
     if ((usage & 4) && (fp.optimalTilingFeatures & VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT)) u |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-    if (format == 252 || format == 260) u |= VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+    if (depth_fmt(format)) u |= VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
     VkImageCreateInfo ii = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};
     ii.imageType = type == 7 ? VK_IMAGE_TYPE_3D : (type == 0 || type == 1) ? VK_IMAGE_TYPE_1D : VK_IMAGE_TYPE_2D; ii.format = t->fmt;
     /* views in another format of the same size (newTextureViewWithPixelFormat:) need a mutable format; a cube needs a cube-compatible image */
-    ii.flags = (format != 252 && format != 260 ? VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT | VK_IMAGE_CREATE_EXTENDED_USAGE_BIT : 0) | ((type == 5 || type == 6) ? VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT : 0);
+    ii.flags = (!depth_fmt(format) ? VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT | VK_IMAGE_CREATE_EXTENDED_USAGE_BIT : 0) | ((type == 5 || type == 6) ? VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT : 0);
     ii.extent = (VkExtent3D){(uint32_t)width, (uint32_t)height, (uint32_t)depth};
     ii.mipLevels = (uint32_t)levels; ii.arrayLayers = (uint32_t)slices; ii.samples = (VkSampleCountFlagBits)samples; ii.tiling = VK_IMAGE_TILING_OPTIMAL; ii.usage = u; ii.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
     if (samples > 1) {
@@ -924,7 +929,7 @@ IMTexture *im_texture_create_mip(IMDevice *d, int format, int type, int width, i
                                VK_QUEUE_FAMILY_IGNORED, VK_QUEUE_FAMILY_IGNORED, t->img, rng};
     vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, NULL, 0, NULL, 1, &ib);
     VkClearColorValue zero = {{0}}; VkClearDepthStencilValue zd = {0, 0};
-    if (format == 252 || format == 260) vkCmdClearDepthStencilImage(cb, t->img, VK_IMAGE_LAYOUT_GENERAL, &zd, 1, &rng);
+    if (depth_fmt(format)) vkCmdClearDepthStencilImage(cb, t->img, VK_IMAGE_LAYOUT_GENERAL, &zd, 1, &rng);
     else vkCmdClearColorImage(cb, t->img, VK_IMAGE_LAYOUT_GENERAL, &zero, 1, &rng);
     full_barrier(cb);
     once_end(d, cb);
@@ -950,7 +955,7 @@ IMTexture *im_texture_view(IMTexture *base, int format, int type, int level0, in
     int srgbw = base->storage && !t->storage && srgb_storage_fmt(t->fmt) != VK_FORMAT_UNDEFINED;   /* 10.INIX-715: as in im_texture_create_mip */
     VkImageViewUsageCreateInfo vu = {VK_STRUCTURE_TYPE_IMAGE_VIEW_USAGE_CREATE_INFO, NULL, VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
                                   (t->storage ? VK_IMAGE_USAGE_STORAGE_BIT : 0) | ((base->usage & 4) && (fp.optimalTilingFeatures & VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT) ? VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : 0)};
-    VkImageViewCreateInfo vi = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, base->mtl_fmt != 252 && base->mtl_fmt != 260 ? &vu : NULL, 0, base->img, view_type(type), t->fmt, {0},
+    VkImageViewCreateInfo vi = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO, !depth_fmt(base->mtl_fmt) ? &vu : NULL, 0, base->img, view_type(type), t->fmt, {0},
                                 {base->aspect, (uint32_t)level0, (uint32_t)nlevels, (uint32_t)slice0, (uint32_t)nslices}};
     if (vkCreateImageView(d->dev, &vi, NULL, &t->view) != VK_SUCCESS) { seterr(err, errlen, "vkCreateImageView failed for a view of type %d", type); free(t); return NULL; }
     if (srgbw) {

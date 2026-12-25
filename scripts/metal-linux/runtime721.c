@@ -51,6 +51,17 @@ int main(int argc, char **argv) {
     printf("depth32+stencil8 (260): depth words %s, stencil half reads %s\n", same ? "round-trip" : "WRONG", zero ? "0" : "WRONG");
     CK(same && zero);
     im_texture_release(t);
+    /* mo-4zvmmv: r8Uint, r8Sint, r16Unorm and depth16Unorm keep the bytes of their texels */
+    const struct { int format, bytes; } narrow[] = {{13, 1}, {14, 1}, {20, 2}, {250, 2}};
+    for (int i = 0; i < 4; i++) {
+        IMTexture *n = im_texture_create(d, narrow[i].format, 4, 4, 5, err, sizeof err); CK(n);
+        unsigned char from[32], to[32]; size_t size = 16 * (size_t)narrow[i].bytes, row = 4 * (size_t)narrow[i].bytes;
+        for (size_t k = 0; k < size; k++) from[k] = (unsigned char)(k * 37 + 129);
+        memset(to, 0, sizeof to);
+        CK(!im_texture_replace(n, 0, 0, 4, 4, from, row)); CK(!im_texture_get(n, 0, 0, 4, 4, to, row)); CK(!memcmp(from, to, size));
+        printf("pixel format %d: %d byte texels round-trip\n", narrow[i].format, narrow[i].bytes);
+        im_texture_release(n);
+    }
     /* buffer arguments */
     size_t len; unsigned char *lib = slurp(argv[1], &len); CK(lib);
     IMLibrary *l = im_library_create(d, lib, len, err, sizeof err); CK(l);
