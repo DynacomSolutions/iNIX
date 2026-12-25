@@ -24,6 +24,9 @@
 // (the first completion callback alone; "other", "before t_begin" when a property differs, "error %p" for an error, or
 //   swapprobe: callback 1: none in 10 s
 // when no callback arrives; neither line changes the exit status)
+//   swapprobe: own queue, stack block: N of 3 callbacks
+// (mo-4zvmmv: visionOS's wakeboardd passes its own queue as argument 2, no ctx, and a block literal that is still on its stack. A callback counts when it
+// runs on that queue with error NULL, the swapchain, the SwapBegin time and ctx NULL. Fewer than 3 is a failure.)
 // With INIX_SFB_FRAME_DIR set (the stand-in's diagnostic dump, R3 run 62), one more SwapBegin, then the dumped frames, read back:
 //   swapprobe: dump TAG: SFBF WxH bpr N format 0xF, colour of frame K | absent | wrong ...
 // for TAG 1, 10 and last (last: the frame submitted last, frame 12). Exits 0 when the protocol line is as on the Mac (begin 1, add 1, queue
@@ -33,6 +36,7 @@
 #import <dlfcn.h>
 #include <errno.h>
 #include <mach/mach_time.h>
+#include <pthread.h>
 #include <spawn.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -183,6 +187,24 @@ int main(int argc, char **argv) {
         printf("swapprobe: callback 1: error %s, swapchain %s, frame %llu, ctx %s, t_begin %s, t_done %s, queue %s\n", es, f_sc ? "same" : "other",
                (unsigned long long)f_fr, f_ctx ? "frame 1's" : "other", f_tb ? "from SwapBegin" : "other", ds, f_q);
     } else printf("swapprobe: callback 1: none in 10 s\n");
+    dispatch_queue_t own = dispatch_queue_create("inix.swapprobe.own", DISPATCH_QUEUE_SERIAL);
+    static int own_n;
+    for (int k = 1; k <= 3; k++) {
+        uint64_t t0 = mach_absolute_time();
+        begin(sc, (unsigned long)t0, token);
+        add(sc, s[(NF - 1) % 3], 0, 0, 0, 0, sz.w, sz.h);   // frame 12 again, for the dump below
+        __unsafe_unretained void (^onstack)(CFErrorRef, void *, uint64_t, uint64_t, void *) = ^(CFErrorRef err, void *swc, uint64_t t_begin, uint64_t t_done, void *cx) {
+            own_n += !err && swc == sc && t_begin == t0 && t_done >= t0 && !cx && !strcmp(dispatch_queue_get_label(DISPATCH_CURRENT_QUEUE_LABEL), "inix.swapprobe.own");
+            dispatch_semaphore_signal(sem);
+        };
+        const char *mark = (__bridge void *)onstack, *top = pthread_get_stackaddr_np(pthread_self());
+        if (mark >= top || mark < top - pthread_get_stacksize_np(pthread_self())) { printf("swapprobe: the block is not on the stack\n"); return 1; }
+        setcb(sc, NULL, (unsigned long)(__bridge void *)own, (__bridge void *)onstack);
+        submit(sc, token, 0, 0, 0);
+        if (dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC))) break;
+    }
+    printf("swapprobe: own queue, stack block: %d of 3 callbacks\n", own_n);
+    bad |= own_n != 3;
     const char *dir = getenv("INIX_SFB_FRAME_DIR");
     if (dir && *dir) {
         void (*drain)(void) = sym("inix_sfb_drain_captures");

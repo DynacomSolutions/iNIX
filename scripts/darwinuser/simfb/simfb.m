@@ -10,6 +10,7 @@
 #import <IOSurface/IOSurfaceRef.h>
 #include <stdio.h>
 #include <fcntl.h>
+#include <pthread.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
@@ -38,11 +39,15 @@ static int blockisa(void *isa) {
     Dl_info di; const char *in = dladdr(isa, &di) && di.dli_sname ? di.dli_sname : "";
     return isa == _NSConcreteGlobalBlock || isa == _NSConcreteStackBlock || isa == _NSConcreteMallocBlock || strstr(in, "_NSConcrete") != NULL;
 }
-// 14.INIX-867: 1 only when v is readable memory (an image or a malloc block of 32 bytes or more) that starts as a block; never sends a message
+// mo-4zvmmv: a block literal that the caller passes without a copy is on the caller's stack (visionOS's wakeboardd does this)
+static int onstack(unsigned long v) {
+    return v >= (unsigned long)__builtin_frame_address(0) && v + sizeof(struct blk) <= (unsigned long)pthread_get_stackaddr_np(pthread_self());
+}
+// 14.INIX-867: 1 only when v is readable memory (this thread's stack, an image or a malloc block of 32 bytes or more) that starts as a block; never sends a message
 static int isblock(unsigned long v) {
     if (v < 0x10000 || (v & 7)) return 0;
     Dl_info di;
-    if (!dladdr((void *)v, &di) && !(malloc_zone_from_ptr((void *)v) && malloc_size((void *)v) >= 32)) return 0;
+    if (!onstack(v) && !dladdr((void *)v, &di) && !(malloc_zone_from_ptr((void *)v) && malloc_size((void *)v) >= 32)) return 0;
     return blockisa(((struct blk *)v)->isa);
 }
 static const char *blocksig(unsigned long v) {
@@ -305,20 +310,28 @@ unsigned long SFBSwapchainSwapAddSurface(void *sc, IOSurfaceRef s, unsigned long
 }
 // 14.INIX-867: the completion callback of the frame, taken at SwapSubmit. ctx stays a raw pointer and gets no message.
 typedef void (^sfb_done_t)(CFErrorRef, void *, uint64_t, uint64_t, void *);
-static sfb_done_t sw_cb; static void *sw_cbctx, *sw_cbsc; static uint64_t sw_cbt; static unsigned long sw_dones;
+static sfb_done_t sw_cb; static void *sw_cbctx, *sw_cbsc; static uint64_t sw_cbt; static unsigned long sw_dones; static dispatch_queue_t sw_cbq;
+// mo-4zvmmv: argument 2 is the queue for the callback. QuartzCore gives none and gets the plug-in's own; visionOS's wakeboardd gives its own.
+static dispatch_queue_t sw_queue_arg(unsigned long v) {
+    Dl_info di;
+    if (v < 0x10000 || (v & 7) || !(malloc_zone_from_ptr((void *)v) || dladdr((void *)v, &di))) return nil;
+    id o = (__bridge id)(void *)v; Class c = object_getClass(o);
+    return c && !strncmp(class_getName(c), "OS_dispatch_queue", 17) ? o : nil;
+}
 void *SFBSwapchainSwapSetCallback(void *sc, void *ctx, unsigned long a2, void *cb) {
     static dispatch_once_t once; static int sigseen, replaced;
     dispatch_once(&once, ^{ sw_q = dispatch_queue_create("com.apple.SimFramebuffer.2", DISPATCH_QUEUE_SERIAL); });
-    if (a2) sfb_log("SwapSetCallback: arg 2 is 0x%lx, it is 0 on the Mac\n", a2);
+    dispatch_queue_t q = sw_queue_arg(a2) ?: sw_q;
+    if (a2 && q == sw_q) sfb_log("SwapSetCallback: arg 2 is 0x%lx, not a queue\n", a2);
     unsigned long begins = atomic_load_explicit(&sw_begins, memory_order_relaxed);
     if (isblock((unsigned long)cb)) {
         if (!sigseen) { sigseen = 1; sfb_log("SwapSetCallback: block %p sig %s\n", cb, blocksig((unsigned long)cb)); }
         if (sw_cb && !replaced) { replaced = 1; sfb_log("SwapSetCallback: a callback was pending, replaced (logged once)\n"); }
         sw_cb = (__bridge sfb_done_t)cb;   // ARC copies the block
-        sw_cbctx = ctx; sw_cbsc = sc; sw_cbt = atomic_load_explicit(&sw_tbegin, memory_order_relaxed);
-        if (sw_logn(begins)) TRACE("SFBSwapchainSwapSetCallback (%p, ctx %p, %lu, block %p) -> queue %p", sc, ctx, a2, cb, (__bridge void *)sw_q);
-    } else if (sw_logn(begins)) TRACE("SFBSwapchainSwapSetCallback (%p, ctx %p, %lu, %p not a block, nothing stored) -> queue %p", sc, ctx, a2, cb, (__bridge void *)sw_q);
-    return (__bridge void *)sw_q;
+        sw_cbctx = ctx; sw_cbsc = sc; sw_cbt = atomic_load_explicit(&sw_tbegin, memory_order_relaxed); sw_cbq = q;
+        if (sw_logn(begins)) TRACE("SFBSwapchainSwapSetCallback (%p, ctx %p, %lu, block %p) -> queue %p", sc, ctx, a2, cb, (__bridge void *)q);
+    } else if (sw_logn(begins)) TRACE("SFBSwapchainSwapSetCallback (%p, ctx %p, %lu, %p not a block, nothing stored) -> queue %p", sc, ctx, a2, cb, (__bridge void *)q);
+    return (__bridge void *)q;
 }
 unsigned long SFBSwapchainSwapSubmit(void *sc, void *p, unsigned long a2, unsigned long a3, unsigned long a4) {
     static int stamp = -1;
@@ -337,11 +350,11 @@ unsigned long SFBSwapchainSwapSubmit(void *sc, void *p, unsigned long a2, unsign
     if (sw_logn(sw_submits)) TRACE("SFBSwapchainSwapSubmit #%lu (%p, %p, 0x%lx, 0x%lx, 0x%lx) -> 1", sw_submits, sc, p, a2, a3, a4);
     if (sw_cb) {
         sfb_done_t b = sw_cb; void *ctxl = sw_cbctx, *scl = sw_cbsc; uint64_t tb = sw_cbt; sw_cb = nil;
-        unsigned long n = ++sw_dones;
-        dispatch_async(sw_q, ^{
+        unsigned long n = ++sw_dones; dispatch_queue_t q = sw_cbq;
+        dispatch_async(q, ^{
             uint64_t td = mach_absolute_time();
             b(NULL, scl, tb, td, ctxl);
-            if (sw_logn(n)) sfb_log("completion callback #%lu (NULL, %p, t_begin 0x%llx, t_done 0x%llx, ctx %p) on com.apple.SimFramebuffer.2\n", n, scl, tb, td, ctxl);
+            if (sw_logn(n)) sfb_log("completion callback #%lu (NULL, %p, t_begin 0x%llx, t_done 0x%llx, ctx %p) on %s\n", n, scl, tb, td, ctxl, dispatch_queue_get_label(q));
         });
     }
     return 1;
