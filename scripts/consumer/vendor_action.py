@@ -44,7 +44,8 @@ FILES = [
     "scripts/assets/tvcar.py", "scripts/assets/radiosity239.py",
     "scripts/l10n/l10n.py", "scripts/appletools/coredata.py",
     "scripts/appletools/msl.py", "scripts/appletools/mslparse.py", "scripts/appletools/metal.py", "scripts/appletools/llir.py", "scripts/appletools/bcw.py", "scripts/appletools/bitcode.py", "scripts/appletools/reflect.py",
-    "scripts/ib/xib2nib.py", "scripts/ib/nibarchive.py", "scripts/ib/macnib.py", "scripts/ib/ib_blobs.py", "scripts/ib/tiling.py", "scripts/ib/cfplist.py",
+    "scripts/ib/xib2nib.py", "scripts/ib/ibarchive.py", "scripts/ib/nibarchive.py", "scripts/ib/macnib.py", "scripts/ib/appkit.py", "scripts/ib/aksb.py", "scripts/ib/aklayout.py", "scripts/ib/aksizes.py", "scripts/ib/akcolor.py", "scripts/ib/akgrid.py",
+    "scripts/ib/aktile.py", "scripts/ib/autolayout.py", "scripts/ib/ib_blobs.py", "scripts/ib/tiling.py", "scripts/ib/cfplist.py",
     "scripts/ib/watchsb.py", "scripts/ib/font_widths_618.json", "scripts/ib/font_metrics_626.json.gz",
     "scripts/metal-wine/textures.py",
 ]

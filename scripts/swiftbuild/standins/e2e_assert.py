@@ -84,7 +84,7 @@ def main():
     if r.returncode: fail("standalone ibtool: " + r.stderr)
     nibs = glob.glob(a.bundle + "/*.nib")
     if len(nibs) != 1: fail(f"expected one .nib in the bundle, found {nibs}")
-    subprocess.run([sys.executable, "-I", os.path.join(REPO, "scripts/ib/xib2nib.py"), c[-1], a.work + "/direct.nib"], check=True)
+    subprocess.run([sys.executable, "-I", os.path.join(REPO, "scripts/ib/xib2nib.py"), c[-1], a.work + "/direct.nib"], check=True, env={**os.environ, "INIX_IB_XCODE": "27"})  # the stand-in's version
     b = open(nibs[0], "rb").read()
     if not (b == open(a.work + "/B.nib", "rb").read() == open(a.work + "/direct.nib", "rb").read()): fail(".nib differs from the standalone output")
     if not b.startswith(b"NIBArchive"): fail(".nib is not a NIBArchive")

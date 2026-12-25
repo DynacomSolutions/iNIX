@@ -65,7 +65,7 @@ STANDIN_FILES = ["swiftbuild/standins/" + f for f in ("common.py", "symbols.py",
     "assets/iconscale.py",  # 10.INIX-743: the 120 and 152 px iOS app icon files watchcar.ios_appicon_608 writes (4.INIX-635)
     "assets/cgbi.py",  # 10.INIX-799: the CgBI form of the loose iOS app icon PNGs (actool --compress-pngs)
     "assets/ciscale_669.py",  # 10.INIX-746: icnsmac.py imports it to scale a macOS app icon (the converter's AppIcon set has 16 to 512 px only)
-    "l10n/l10n.py", "ib/xib2nib.py", "ib/nibarchive.py", "ib/macnib.py", "ib/ib_blobs.py", "ib/tiling.py", "ib/cfplist.py", "ib/watchsb.py", "ib/font_widths_618.json", "ib/font_metrics_626.json.gz", "metal-wine/textures.py", "signing/adhoc.py", "appletools/coredata.py", "appletools/msl.py", "appletools/mslparse.py", "appletools/metal.py", "appletools/llir.py", "appletools/bcw.py", "appletools/bitcode.py", "appletools/reflect.py"]
+    "l10n/l10n.py", "ib/xib2nib.py", "ib/ibarchive.py", "ib/nibarchive.py", "ib/macnib.py", "ib/appkit.py", "ib/aksb.py", "ib/aklayout.py", "ib/aksizes.py", "ib/akcolor.py", "ib/akgrid.py", "ib/aktile.py", "ib/autolayout.py", "ib/ib_blobs.py", "ib/tiling.py", "ib/cfplist.py", "ib/watchsb.py", "ib/font_widths_618.json", "ib/font_metrics_626.json.gz", "metal-wine/textures.py", "signing/adhoc.py", "appletools/coredata.py", "appletools/msl.py", "appletools/mslparse.py", "appletools/metal.py", "appletools/llir.py", "appletools/bcw.py", "appletools/bitcode.py", "appletools/reflect.py"]
 
 
 def install_standins(out, viraptor, rcodesign, bitcode_strip=None, metal_env=None, xcode_version=None):

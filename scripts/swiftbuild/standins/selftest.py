@@ -256,11 +256,26 @@ class T(unittest.TestCase):
     # ---- ibtool
     def test_ibtool(self):
         xib = os.path.join(REPO, "examples/ib-fixtures/ios/BadgeView.xib"); out = self.t + "/o/B.nib"
-        rc, _, err = run("ibtool", "--errors", "--warnings", "--notices", "--auto-activate-custom-fonts", "--module", "M", "--target-device", "iphone", "--minimum-deployment-target", "17.0",
+        rc, _, err = run("ibtool", "--errors", "--warnings", "--notices", "--auto-activate-custom-fonts", "--module", "IBFixtures", "--target-device", "iphone", "--minimum-deployment-target", "17.0",
                          "--platform", "iphoneos", "--output-partial-info-plist", self.t + "/pp", "--output-format", "human-readable-text", "--compile", out, xib)
         self.assertEqual(rc, 0, err)
-        ref = subprocess.run([sys.executable, "-I", os.path.join(REPO, "scripts/ib/xib2nib.py"), xib, self.t + "/ref.nib"], check=True)
+        subprocess.run([sys.executable, "-I", os.path.join(REPO, "scripts/ib/xib2nib.py"), xib, self.t + "/ref.nib"], check=True, env={**os.environ, "INIX_IB_XCODE": "27"})
         self.assertEqual(open(out, "rb").read(), open(self.t + "/ref.nib", "rb").read()); self.assertEqual(plistlib.load(open(self.t + "/pp", "rb")), {})
+        rc, _, err = run("ibtool", "--module", "Other", "--compile", out, xib); self.assertEqual(rc, 0, err)  # customModuleProvider="target" takes the module of the run (mo-hmukin)
+        self.assertIn(b"_TtC5Other9BadgeView", open(out, "rb").read())
+
+    def test_ibtool_files(self):
+        """The developer directory gets every module that the ibtool stand-in can import, with the data files beside it that those modules name (mo-hmukin).
+        ibcompare.py and the fixture generators are left out: watchsb.py imports them to compare itself with the record, which no build does."""
+        import ast
+        sys.path.insert(0, os.path.join(REPO, "scripts/swiftbuild")); from make_developer_dir import STANDIN_FILES
+        ib = os.path.dirname(os.path.join(REPO, "scripts/ib/xib2nib.py")); need, todo = set(), [os.path.join(HERE, "ibtool.py")]
+        while todo:
+            for n in ast.walk(ast.parse(open(todo.pop(), encoding="utf-8").read())):
+                for name in [a.name + ".py" for a in n.names] if isinstance(n, ast.Import) else [f"{n.module}.py"] if isinstance(n, ast.ImportFrom) else [n.value] if isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.endswith((".json", ".gz")) else []:
+                    if name not in need and "/" not in name and name != "ibcompare.py" and not name.startswith("gen_fixtures") and os.path.exists(os.path.join(ib, name)): need.add(name); todo += [os.path.join(ib, name)] if name.endswith(".py") else []
+        self.assertLessEqual({"xib2nib.py", "appkit.py", "aksb.py", "aklayout.py", "macnib.py", "watchsb.py", "nibarchive.py", "ibarchive.py"}, need)
+        self.assertEqual(sorted("ib/" + f for f in need if "ib/" + f not in STANDIN_FILES), [])
 
     def test_ibtool_rejects(self):
         for doc in ("ios/Main.storyboard", "ios/LaunchScreen.storyboard", "macos/Window.storyboard"):
@@ -287,7 +302,7 @@ class T(unittest.TestCase):
         self.assertEqual(rc, 0, err); self.assertTrue(os.path.isfile(self.t + "/lapp/Base.lproj/LaunchScreen.storyboardc/Info.plist"))
         self.assertFalse(os.path.exists(self.t + "/lapp/LaunchScreen.storyboardc"))
 
-    def test_ibtool_macos_base_lproj(self):  # 10.INIX-746: an AppKit storyboard in Base.lproj outside the Safari converter's measured shape compiles as it does elsewhere
+    def test_ibtool_macos_base_lproj(self):  # the texts of an AppKit storyboard in Base.lproj are localisable strings, and nothing else differs (mo-hmukin); selftest_746.py has a Mac's files
         import re
         def tree(root):  # every file with its UUIDs masked: ibtool draws new ones in each run
             out = {}
@@ -304,9 +319,11 @@ class T(unittest.TestCase):
                                      src, "--compilation-directory", os.path.join(d, "out"))
                     self.assertEqual(rc, 0, f"{doc} {target} {lproj or 'plain'}: {err}")
                     got[lproj] = tree(os.path.join(d, "out", doc + ".storyboardc"))
-                self.assertEqual(got["Base.lproj"], got[""], f"{doc} {target}")
+                base, plain = got["Base.lproj"], got[""]; self.assertEqual(sorted(base), sorted(plain)); texts = [n for n in base if b"NSLocalizableString" in base[n]]
+                self.assertIn("MainMenu.nib", texts); self.assertEqual([n for n in base if base[n] != plain[n]], texts, f"{doc} {target}")
+                self.assertFalse([n for n in plain if b"NSLocalizableString" in plain[n]], f"{doc} {target}")
 
-    def test_ibtool_macos(self):  # 4.INIX-618: AppKit documents go through macnib.py, with or without --platform macosx
+    def test_ibtool_macos(self):  # 4.INIX-618: AppKit documents have compilers of their own, with or without --platform macosx
         for doc, arg in (("macos/MainMenu.xib", ["--compile", self.t + "/m/MainMenu.nib"]), ("macos618/AppShow.storyboard", ["--compilation-directory", self.t + "/m"])):
             rc, _, err = run("ibtool", "--module", "IBFixtures", "--platform", "macosx", "--minimum-deployment-target", "12.0", "--output-format", "human-readable-text", *arg,
                              os.path.join(REPO, "examples/ib-fixtures", doc))
@@ -316,6 +333,16 @@ class T(unittest.TestCase):
         rc, _, err = run("ibtool", "--link", self.t + "/mapp", self.t + "/m/AppShow.storyboardc"); self.assertEqual(rc, 0, err)
         self.assertTrue(os.path.isfile(self.t + "/mapp/AppShow.storyboardc/MainMenu.nib"))
 
+    def watch_equal(self, doc, folders):
+        """The files of both steps against the digests of what ibtool 26.0 and 27.0 wrote (scripts/ib/oracle_record.json.gz)."""
+        import gzip
+        sys.path.insert(0, os.path.join(REPO, "scripts/ib")); import ibcompare
+        with gzip.open(os.path.join(REPO, "scripts/ib/oracle_record.json.gz")) as fh: lanes = json.load(fh)["lanes"]
+        for xcode in ("26", "27"):
+            for step, folder in folders.items():
+                want = lanes[xcode]["watch"][doc][step]; self.assertTrue(want)
+                self.assertEqual(ibcompare.digests({n: ibcompare.rd(os.path.join(folder, n)) for n in want}), want, f"{doc} {step} {xcode}")
+
     def test_ibtool_watchkit(self):  # 4.INIX-618: Swift Build's two steps for a WatchKit storyboard, byte-equal with Xcode 26.0 and 27.0 (watch618/Five)
         os.makedirs(self.t + "/w/Base.lproj"); shutil.copy(os.path.join(REPO, "examples/ib-fixtures/watch618/Five.storyboard"), self.t + "/w/Base.lproj/Interface.storyboard")
         rc, out, err = run("ibtool", "--errors", "--warnings", "--notices", "--target-device", "watch", "--module", "WatchExt", "--output-partial-info-plist", self.t + "/w/p.plist",
@@ -323,17 +350,12 @@ class T(unittest.TestCase):
                            "--compilation-directory", self.t + "/w/c/Base.lproj")
         self.assertEqual(rc, 0, err); self.assertIn(b"WatchKit storyboards are deprecated", out)
         rc, _, err = run("ibtool", "--module", "WatchExt", "--link", self.t + "/w/app", self.t + "/w/c/Base.lproj/Interface.storyboardc"); self.assertEqual(rc, 0, err)
-        ref = os.path.join(REPO, "docs/research/artifacts/inix-618/oracle/watch618")
-        self.assertEqual(open(self.t + "/w/c/Base.lproj/Interface.storyboardc/Interface.plist", "rb").read(), open(ref + "/compiled/Five/Interface.storyboardc/Interface.plist", "rb").read())
-        self.assertEqual(open(self.t + "/w/app/Base.lproj/Interface.plist", "rb").read(), open(ref + "/linked/Five/Interface.plist", "rb").read())
+        self.watch_equal("watch618/Five", {"compiled": self.t + "/w/c/Base.lproj/Interface.storyboardc", "linked": self.t + "/w/app/Base.lproj"})
         # 4.INIX-624: a notification controller adds Interface-notification.plist to both steps; without its alert label outlet ibtool fails, and so does this
-        ref = os.path.join(REPO, "docs/research/artifacts/inix-624/oracle/watch624/docs")
         rc, _, err = run("ibtool", "--module", "WatchExt", "--compilation-directory", self.t + "/w/n", os.path.join(REPO, "examples/ib-fixtures/watch624/NotifyDynamic.storyboard"))
         self.assertEqual(rc, 0, err)
         rc, _, err = run("ibtool", "--module", "WatchExt", "--link", self.t + "/w/napp", self.t + "/w/n/NotifyDynamic.storyboardc"); self.assertEqual(rc, 0, err)
-        for name in ("Interface.plist", "Interface-notification.plist"):
-            self.assertEqual(open(self.t + "/w/n/NotifyDynamic.storyboardc/" + name, "rb").read(), open(ref + "/compiled/NotifyDynamic/Interface.storyboardc/" + name, "rb").read())
-            self.assertEqual(open(self.t + "/w/napp/" + name, "rb").read(), open(ref + "/linked/NotifyDynamic/" + name, "rb").read())
+        self.watch_equal("watch624/NotifyDynamic", {"compiled": self.t + "/w/n/NotifyDynamic.storyboardc", "linked": self.t + "/w/napp"})
         rc, _, err = run("ibtool", "--module", "WatchExt", "--compilation-directory", self.t + "/w/x", os.path.join(REPO, "examples/ib-fixtures/watch624/NotifyNoOutlet.storyboard"))
         self.assertEqual(rc, 1); self.assertIn("notificationAlertLabel", err)
 
@@ -341,13 +363,13 @@ class T(unittest.TestCase):
         fx = os.path.join(REPO, "examples/ib-fixtures/ios/LaunchScreen.storyboard"); out = self.t + "/o/L.storyboardc"
         rc, _, err = run("ibtool", "--compile", out, fx); self.assertEqual(rc, 0, err)
         self.assertIn("Info.plist", os.listdir(out)); self.assertTrue(any(n.endswith(".nib") for n in os.listdir(out)))
-        sb = open(fx).read(); i = sb.index("<viewController"); j = sb.index("</viewController>") + len("</viewController>")
+        sb = open(fx).read().replace(' launchScreen="YES"', ""); i = sb.index("<viewController"); j = sb.index("</viewController>") + len("</viewController>")
         bare = self.t + "/Bare.storyboard"; open(bare, "w").write(sb[:i] + '<viewController id="01J-lp-oVM" customClass="X" customModule="M" sceneMemberID="viewController"/>' + sb[j:])
         rc, _, err = run("ibtool", "--compile", self.t + "/o/Bare.storyboardc", bare)  # view-less viewController: the Capacitor shape (3.INIX-352)
         self.assertEqual(rc, 0, err); self.assertEqual(sorted(os.listdir(self.t + "/o/Bare.storyboardc")), ["Info.plist", "UIViewController-01J-lp-oVM.nib"])
         open(bare, "w").write(sb[:i] + '<tableViewController id="01J-lp-oVM" sceneMemberID="viewController"/>' + sb[j:])
-        rc, _, err = run("ibtool", "--compile", self.t + "/o/Bare2.storyboardc", bare)
-        self.assertEqual(rc, 1); self.assertIn("no view element", err); self.assertFalse(os.path.exists(self.t + "/o/Bare2.storyboardc"))
+        rc, _, err = run("ibtool", "--compile", self.t + "/o/Bare2.storyboardc", bare)  # ibtool 27.0 compiles this one too (mo-hmukin)
+        self.assertEqual(rc, 0, err); self.assertEqual(sorted(os.listdir(self.t + "/o/Bare2.storyboardc")), ["Info.plist", "UITableViewController-01J-lp-oVM.nib"])
 
     # ---- codesign
     def test_codesign(self):
