@@ -354,6 +354,34 @@ static int check_options(IMDevice *d, IMLibrary *l) {
     return 0;
 }
 
+/* mo-4zvmmv: 16-bit integers from the vertex to the fragment stage, and a vertex stage that has them in a pipeline without a fragment stage, which writes the depth only.
+ * Lavapipe's compiler ended the process there (air2spv.py: vary32). */
+static int check_short_varyings(IMDevice *d, IMLibrary *l) {
+    static const unsigned char want[2][4] = {{255, 255, 255, 255}, {0xA5, 0xC3, 0x80, 0xFE}};
+    const double clear[4] = {1, 1, 1, 1};
+    IMFunction *v = im_function_create(l, "v_short", NULL, 0, err, sizeof err), *f = im_function_create(l, "f_short", NULL, 0, err, sizeof err); CK(v && f);
+    IMTexture *t = im_texture_create(d, 70, 8, 8, 5, err, sizeof err), *z = im_texture_create(d, 252, 8, 8, 5, err, sizeof err); CK(t && z);
+    for (int colour = 0; colour < 2; colour++) {
+        IMRender *r = im_render_create(d, v, colour ? f : NULL, NULL, NULL, 70, 1, err, sizeof err); CK(r);
+        CK(!im_render_set_depth_format(r, 252));
+        IMCmd *c = im_cmd_create(d);
+        CK(!im_cmd_render_begin_depth(c, t, 2, 1, clear, z, 2, 1, 1.0));
+        im_cmd_set_render(c, r); im_cmd_set_depth_state(c, 7, 1);
+        int rc = im_cmd_draw(c, 3, 0, 3, 1, 0);
+        if (rc) snprintf(err, sizeof err, "%s", im_cmd_error(c));
+        CK(!rc);
+        im_cmd_render_end(c);
+        CK(!im_cmd_commit(c));
+        im_cmd_release(c); im_render_release(r);
+        float depth[64]; CK(!im_texture_get(z, 0, 0, 8, 8, depth, 32));
+        for (int i = 0; i < 64; i++) CK(depth[i] == 0.0f);
+        unsigned char got[256]; CK(!im_texture_get(t, 0, 0, 8, 8, got, 32)); CK(all_texels(got, want[colour]));
+    }
+    im_texture_release(z); im_texture_release(t); im_function_release(f); im_function_release(v);
+    puts("ushort vertex outputs reach the fragment stage with all their bits, and draw without one");
+    return 0;
+}
+
 int main(int argc, char **argv) {
     CK(argc == 2 || (argc == 3 && !strcmp(argv[2], "--resolve-only")));
     IMDevice *d = im_device_create(err, sizeof err); CK(d);
@@ -367,6 +395,7 @@ int main(int argc, char **argv) {
     CK(!check_stencil(d, l, 1));
     CK(!check_stencil(d, l, 4));
     CK(!check_options(d, l));
+    CK(!check_short_varyings(d, l));
     IMFunction *v = im_function_create(l, "v", NULL, 0, err, sizeof err), *f = im_function_create(l, "f", NULL, 0, err, sizeof err), *k = im_function_create(l, "k", NULL, 0, err, sizeof err); CK(v && f && k);
     CK(!check_mrt(d, v, l));
     IMRender *r = im_render_create(d, v, f, NULL, NULL, 70, 1, err, sizeof err);

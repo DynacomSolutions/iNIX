@@ -2650,6 +2650,54 @@ entry:
 """
 
 
+WIDE_VARYINGS = """target triple = "air64_v28-apple-macosx26.0.0"
+define <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> @v(i16 %a, <2 x i16> %b, <3 x half> %c, i32 %d) {
+  %r0 = insertvalue <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> zeroinitializer, i16 %a, 1
+  %r1 = insertvalue <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> %r0, <2 x i16> %b, 2
+  %r2 = insertvalue <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> %r1, <3 x half> %c, 3
+  %r3 = insertvalue <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> %r2, i32 %d, 4
+  ret <{ <4 x float>, i16, <2 x i16>, <3 x half>, i32 }> %r3
+}
+!air.STAGE = !{!0}
+!0 = !{ptr @v, !1, !2}
+!1 = !{!3, !4, !5, !6, !7}
+!2 = !{!8, !9, !10, !11}
+!3 = !{OUT0, !"air.arg_type_name", !"float4"}
+!4 = !{OUTa, !"air.arg_type_name", !"ushort"}
+!5 = !{OUTb, !"air.arg_type_name", !"ushort2"}
+!6 = !{OUTc, !"air.arg_type_name", !"half3"}
+!7 = !{OUTd, !"air.arg_type_name", !"uint"}
+!8 = !{i32 0, INa, !"air.arg_type_name", !"ushort"}
+!9 = !{i32 1, INb, !"air.arg_type_name", !"ushort2"}
+!10 = !{i32 2, INc, !"air.arg_type_name", !"half3"}
+!11 = !{i32 3, INd, !"air.arg_type_name", !"uint"}
+"""
+
+
+class WideVaryings(unittest.TestCase):   # mo-4zvmmv: Lavapipe's compiler fails on 16-bit integers between the stages too
+    def types(self, stage, wide):
+        """The scalar widths of the stage variables between vertex and fragment, by name, and the conversions."""
+        source = WIDE_VARYINGS.replace("STAGE", stage)
+        for n, name in enumerate("abcd"):
+            source = source.replace("OUT" + name, '!"air.vertex_output", !"user(%s)"' % name if stage == "vertex" else '!"air.render_target", i32 %d, i32 0' % (n + 1))
+            source = source.replace("IN" + name, '!"air.fragment_input", !"user(%s)", !"air.flat"' % name if stage == "fragment" else '!"air.vertex_input", !"air.location_index", i32 %d, i32 1' % n)
+        source = source.replace("OUT0", '!"air.position"' if stage == "vertex" else '!"air.render_target", i32 0, i32 0')
+        with patch.dict(os.environ, {"INIX_AIR_VARY32": "1" if wide else "0"}): text = air2spv.Tx(llparse.parse(source), "v").run()[0]
+        lines = [line.split() for line in text.splitlines()]; define = {line[0]: line[2:] for line in lines if len(line) > 2 and line[1] == "="}
+        def width(ty): return int(define[ty][1]) if define[ty][0] in ("OpTypeInt", "OpTypeFloat") else width(define[ty][1])
+        names = {line[1]: re.search(r"user\((.)\)", line[2])[1] for line in lines if line[0] == "OpName" and "user(" in line[2]}
+        if TOOLS:
+            with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t: air2spv.assemble(text, os.path.join(t, "v.spv"))
+        return {name: width(define[define[v][1]][2]) for v, name in names.items()}, [line[2] for line in lines if len(line) > 2 and line[2] in ("OpFConvert", "OpUConvert", "OpSConvert")]
+
+    def test_only_16_bit_ones_change(self):
+        for stage in ("vertex", "fragment"):
+            with self.subTest(stage=stage):
+                narrow, own = self.types(stage, False); wide, more = self.types(stage, True)   # a fragment stage has conversions of its own, for its colour outputs
+                self.assertEqual(narrow, {"a": 16, "b": 16, "c": 16, "d": 32}); self.assertEqual(wide, dict.fromkeys("abcd", 32))
+                self.assertEqual({op: more.count(op) - own.count(op) for op in more}, {"OpUConvert": 2, "OpFConvert": 1})
+
+
 class SharedModules(unittest.TestCase):   # mo-4zvmmv: CoreImage's libraries keep all functions in one module, which the translator refuses
     def test_a_refused_module_is_read_once(self):
         import metal

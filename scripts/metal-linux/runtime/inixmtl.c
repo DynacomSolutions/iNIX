@@ -1201,7 +1201,7 @@ static IMLibrary *translate_library(IMDevice *d, const void *data, size_t len, c
         if (d->float64) setenv("INIX_AIR_DIV", "wide", 0);
         if (d->cpu) setenv("INIX_AIR_TILE_COLLECTIVES", "workgroup", 1);
         else unsetenv("INIX_AIR_TILE_COLLECTIVES");
-        if (d->cpu) setenv("INIX_AIR_VARY32", "1", 0);   /* llvmpipe aborts on half varyings in a tessellation pipeline (air2spv.py: vary32) */
+        if (d->cpu) setenv("INIX_AIR_VARY32", "1", 0);   /* llvmpipe's compiler fails on 16-bit varyings (air2spv.py: vary32) */
         if (!d->simd32 && d->subgroup < 32) setenv("INIX_AIR_MATSYNC", "scratch", 0);
         setenv("INIX_AIR_COMPUTE_DERIVATIVES_EXT", d->compute_derivatives_nv ? "NV" : "KHR", 1);
         setenv("INIX_AIR_RESOURCE_MIN_LOD", d->resource_min_lod ? "1" : "0", 1);

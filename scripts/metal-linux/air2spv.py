@@ -358,12 +358,18 @@ def tess_vertex_shader(members, locs):
 
 
 def vary32(ty):
-    """INIX_AIR_VARY32=1 (the runtime sets it on CPU devices): 16-bit float vertex outputs and fragment inputs travel as 32-bit, converted on either side. llvmpipe's LLVM 20
-    aborts ("Cannot emit physreg copy instruction") on a tessellation pipeline whose evaluation shader writes a half varying."""
+    """INIX_AIR_VARY32=1 (the runtime sets it on CPU devices): 16-bit vertex outputs and fragment inputs travel as 32-bit, converted on either side. llvmpipe's LLVM 20
+    aborts ("Cannot emit physreg copy instruction") on a tessellation pipeline whose evaluation shader writes a half varying, and LLVM 23 does so on a vertex shader that
+    writes a ushort one (mo-4zvmmv)."""
     if os.environ.get("INIX_AIR_VARY32") != "1": return ty
-    if ty == ("float", 16): return SF32
-    if ty[0] == "vec" and ty[2] == ("float", 16): return ("vec", ty[1], SF32)
-    return ty
+    wide = {("float", 16): SF32, ("int", 16): SU32}
+    if ty[0] == "vec": return ("vec", ty[1], wide.get(ty[2], ty[2]))
+    return wide.get(ty, ty)
+
+
+def vary_convert(ty):
+    """The conversion between a stage variable of type TY and its vary32 form. Bits that UConvert adds to a short are the ones it drops on the other side."""
+    return "OpFConvert" if (ty[2] if ty[0] == "vec" else ty)[0] == "float" else "OpUConvert"
 
 
 def tess_control_shader(members, locs, patch):
@@ -1700,7 +1706,7 @@ class Tx:
         self.s.names.append(f'OpName {v} "inix.in.{name}"')
         self.varyings.append(("in", name, v))
         r = self.op(wt, "OpLoad", v)
-        return r if wt == st else self.op(st, "OpFConvert", r)
+        return r if wt == st else self.op(st, vary_convert(st), r)
 
     def guard_cond(self):
         """dispatchThreads with a partial last threadgroup: threads outside the grid return at once (kernels without barriers or derivatives only)."""
@@ -5022,7 +5028,7 @@ class Tx:
                 wt = vary32(self.sty(t))
                 var = self.s.var("Output", wt, "vout"); self.s.annot.append(f"OpDecorate {var} Location {self._out_loc}")
                 self.s.names.append(f'OpName {var} "inix.out.{name}"'); self.varyings.append(("out", name, var))
-                if wt != self.sty(t): v = self.op(wt, "OpFConvert", v)
+                if wt != self.sty(t): v = self.op(wt, vary_convert(wt), v)
             else: raise Unsupported(f"vertex output {tags[0]}")
             self.e(f"OpStore {var} {v}")
         if point_size is not None:
