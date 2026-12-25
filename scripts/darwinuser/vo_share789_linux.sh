@@ -170,7 +170,10 @@ else
 fi
 
 XCCONFIG=${INIX_XCCONFIG:-}
-{
+# The first step that fails ends the build. Bash ignores set -e inside "{ ...; } || ...", and the lane then booted a device without a test.
+set +e
+(
+  set -e
   # Availability shim: returns 1 for #available(iOS 27.0, *) on the iOS 27.0 simulator runtime.
   "$INIX_CLANG" --target="$TARGET" -isysroot "$INIX_SDK_IPHONESIMULATOR" -DINIX_AVAIL_YES \
     -c "$REPO/examples/api-canaries/src/compiler_rt_shim.c" -o "$work/build/shim.o"
@@ -266,7 +269,10 @@ PY
   "$INIX_CLANG" --target="$TARGET" -isysroot "$INIX_SDK_IPHONESIMULATOR" -O1 -g0 -dynamiclib -fuse-ld=lld -mlinker-version=1000 \
     -install_name @rpath/oslog_tap.dylib -o "$work/build/oslog_tap.dylib" "$HERE/softmtl/oslog.c"
   "$INIX_RCODESIGN" sign "$work/build/oslog_tap.dylib"
-} >"$work/build.log" 2>&1 || { tail -n 60 "$work/build.log" >&2; echo "vo789: FAIL build UIProbe.app / UITests.xctest" >&2; exit 1; }
+) >"$work/build.log" 2>&1
+rc=$?
+set -e
+[ "$rc" -eq 0 ] || { tail -n 60 "$work/build.log" >&2; echo "vo789: FAIL build UIProbe.app / UITests.xctest" >&2; exit 1; }
 if [ -z "$XCCONFIG" ] || [ ! -x "$XCCONFIG" ]; then
   XCCONFIG="$work/build/xcconfig"
 fi
