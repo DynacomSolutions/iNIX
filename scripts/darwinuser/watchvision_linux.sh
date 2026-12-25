@@ -20,7 +20,10 @@ done
 mkdir -p "$2"; OUT=$(cd "$2" && pwd); EVIDENCE=${3:-$OUT/evidence}; mkdir -p "$EVIDENCE"; EVIDENCE=$(cd "$EVIDENCE" && pwd)
 work=$(mktemp -d "$OUT/watchvision-$platform.XXXXXX")
 export SIM_LAUNCH_HOME=$work/sl INIX_SIM_GPU_LOGS=$EVIDENCE; mkdir "$SIM_LAUNCH_HOME"
+watch=
+stop_watch() { [ -z "$watch" ] || { kill "$watch" 2>/dev/null || true; wait "$watch" 2>/dev/null || true; watch=; }; }
 finish() {
+  stop_watch
   find "$SIM_LAUNCH_HOME" -path '*/Logs/*.log' -size -50M -exec cp {} "$EVIDENCE/" \; 2>/dev/null || true
   rm -rf "$work"
 }
@@ -68,9 +71,12 @@ P
 build > "$EVIDENCE/build.log" 2>&1 || fail "the probe did not build" "$EVIDENCE/build.log"
 echo "watchvision ($platform): built SimProbe.app and SimProbeUITests.xctest in $(($(date +%s) - t0)) s"
 
-# --- 2. run. The shell starts the app's scene some time after it answers the open request, so the window is long enough for the picture to follow
-bash "$HERE/simdevice.sh" run "$platform" --alive "${WATCHVISION_ALIVE:-90}" --screenshot "$EVIDENCE/$platform.png" "$work/b/SimProbe.app" > "$EVIDENCE/run.log" 2>&1 \
+# --- 2. run. The shell shows the app some time after it answers the open request, and that time follows the load of the host. So the device runs until the app is
+# on its screen, for at most WATCHVISION_ALIVE seconds (default 900). The app must live until then, and the screenshot of sim-launch must show it too.
+python3 -I "$HERE/watchvision_frame.py" --until-seen "$work/seen" "$SIM_LAUNCH_HOME" "$platform" "$work/screen.png" > /dev/null 2>&1 & watch=$!
+bash "$HERE/simdevice.sh" run "$platform" --alive "${WATCHVISION_ALIVE:-900}" --done-file "$work/seen" --screenshot "$EVIDENCE/$platform.png" "$work/b/SimProbe.app" > "$EVIDENCE/run.log" 2>&1 \
   || fail "the app did not run" "$EVIDENCE/run.log"
+stop_watch
 grep -E '^(uk\.co\.dynacom\.inix\.simprobe: [0-9]+|alive after|screenshot )' "$EVIDENCE/run.log"
 python3 -I "$HERE/watchvision_frame.py" "$platform" "$EVIDENCE/$platform.png" || fail "the app is not on the screen"
 echo "watchvision ($platform): run PASS at $(($(date +%s) - t0)) s"
