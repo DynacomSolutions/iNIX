@@ -866,6 +866,8 @@ IMTexture *im_texture_create_mip(IMDevice *d, int format, int type, int width, i
     if (levels < 1) levels = 1;
     if (samples < 1 || (type != 4 && type != 8)) samples = 1;
     if ((type == 5 || type == 6) && width != height) { seterr(err, errlen, "cube texture of %dx%d", width, height); return NULL; }
+    /* mo-4zvmmv: no Metal device lets a shader write a depth or stencil format. visionOS's renderer asks for that usage all the same and then only draws to the texture. */
+    if (depth_fmt(format)) usage &= ~2;
     int slices = type_slices(type, layers);
     VkImageAspectFlags aspect = fmt_aspect(format), every = image_aspects(format);
     IMTexture *t = calloc(1, sizeof *t); t->d = d; t->mtl_fmt = format; t->aspect = aspect; t->w = width; t->h = height; t->usage = usage; t->type = type; t->depth = depth; t->layers = slices;

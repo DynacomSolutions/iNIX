@@ -299,6 +299,9 @@ static int check_stencil(IMDevice *d, IMLibrary *l, int samples) {
     p.z = z; p.s = t;
     CK(stencil_pass(d, all, p, got) == -1); CK(strstr(err, "stencil attachment in pixel format 70"));
     err[0] = 0;
+    for (int fmt = 250; fmt <= 253; fmt += fmt == 250 ? 2 : 1) {   /* no shader writes a depth or stencil texture; a texture that asks for it is one to draw to all the same */
+        IMTexture *q = im_texture_create_mip(d, fmt, type, 8, 8, 1, 1, 1, samples, 7, err, sizeof err); CK(q); im_texture_release(q);
+    }
     im_texture_release(z16); im_texture_release(z2); im_texture_release(z); im_texture_release(s); im_texture_release(t);
     if (res) im_texture_release(res);
     if (zres) im_texture_release(zres);
