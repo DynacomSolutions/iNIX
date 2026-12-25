@@ -316,6 +316,14 @@ def watch_builder_tests(P, go, W, E, watch_app, solo, stub, edit):
     r, out = make(a, "sym-plist-out"); assert r == 1 and "symbolic link" in out and open(outside, "rb").read() == before, out
     a = watch_app(P("sym-escape")); os.symlink("../../outside", a + "/escape")
     r, out = make(a, "sym-escape-out"); assert r == 1 and "symbolic link" in out, out
+    secret_dir = P("secret-dir"); os.makedirs(secret_dir); open(secret_dir + "/id_key", "w").write("secret")
+    for folder in ("SwiftSupport", "dSYMs"):
+        arc_sym = W.write_archive(solo, P(f"sym-{folder}.xcarchive")); os.symlink(secret_dir, arc_sym + "/" + folder)
+        r, out = make(arc_sym, f"sym-{folder}-out", "--xcarchive", P(f"sym-{folder}-res.xcarchive"), "--ipa", P(f"sym-{folder}-res.ipa"))
+        assert r == 1 and "symbolic link" in out and not os.path.exists(P(f"sym-{folder}-res.xcarchive")) and not os.path.exists(P(f"sym-{folder}-res.ipa")), (folder, out)
+    arc_app_sym = W.write_archive(solo, P("sym-app.xcarchive"))
+    shutil.rmtree(arc_app_sym + "/Products/Applications/Solo.app"); os.symlink(solo, arc_app_sym + "/Products/Applications/Solo.app")
+    r, out = make(arc_app_sym, "sym-app-out"); assert r == 1 and "symbolic link" in out, out
 
     # export_archive reports every failure of the container as exit 70, and takes --watch-icon
     W.write_archive(P("named/Watch.app"), P("in/Named.xcarchive")); W.write_archive(solo, P("in/Team.xcarchive"))

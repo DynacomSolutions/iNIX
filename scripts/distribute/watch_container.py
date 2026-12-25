@@ -86,14 +86,33 @@ def apps_in(folder):
     return sorted(n for n in os.listdir(folder) if n.endswith(".app")) if os.path.isdir(folder) else []
 
 
+def guard_tree(root, label):
+    """Refuse a folder that is a symbolic link or holds an absolute or escaping symbolic link."""
+    if os.path.islink(root): raise Refused(f"{label}: symbolic link '{os.path.basename(root)}' is refused")
+    for dp, dn, fn in os.walk(root):
+        for n in dn + fn:
+            full = os.path.join(dp, n)
+            if not os.path.islink(full): continue
+            rel = os.path.relpath(full, root)
+            if os.path.isabs(os.readlink(full)) or not safe_extract.inside(root, rel):
+                raise Refused(f"{label}: unsafe symbolic link '{rel}' in {os.path.basename(root)}")
+
+
 def input_app(path):
     """(watch app, archive or None) from a .app or an .xcarchive whose only app is in Products/Applications."""
     path = os.path.abspath(path).rstrip("/")
-    if path.endswith(".app") and os.path.isdir(path): return path, None
+    if path.endswith(".app") and os.path.isdir(path):
+        if os.path.islink(path): raise Refused(f"ApplicationPath: symbolic link '{os.path.basename(path)}' is refused")
+        return path, None
     if path.endswith(".xcarchive") and os.path.isdir(path):
-        d = os.path.join(path, "Products", "Applications"); found = apps_in(d)
+        if os.path.islink(path): raise Refused(f"ApplicationPath: symbolic link '{os.path.basename(path)}' is refused")
+        prod = os.path.join(path, "Products"); d = os.path.join(prod, "Applications")
+        if os.path.islink(prod) or os.path.islink(d): raise Refused("ApplicationPath: Products/Applications is a symbolic link")
+        found = apps_in(d)
         if len(found) != 1: raise Refused(f"ApplicationPath: the archive holds {len(found)} apps in Products/Applications; need exactly one watch app")
-        return os.path.join(d, found[0]), path
+        app = os.path.join(d, found[0])
+        if os.path.islink(app): raise Refused(f"ApplicationPath: symbolic link '{found[0]}' is refused")
+        return app, path
     raise Refused(f"the input is not a .app or .xcarchive folder: {path}")
 
 
@@ -223,13 +242,7 @@ def container_id(watch_id, bundle_id, watch_bundle_id):
 
 def guard_links(app):
     """Refuse symlinks that are absolute, escape APP, or sit on paths the builder modifies."""
-    for dp, dn, fn in os.walk(app):
-        for n in dn + fn:
-            full = os.path.join(dp, n)
-            if not os.path.islink(full): continue
-            rel = os.path.relpath(full, app)
-            if os.path.isabs(os.readlink(full)) or not safe_extract.inside(app, rel):
-                raise Refused(f"Info.plist: unsafe symbolic link '{rel}' in {os.path.basename(app)}")
+    guard_tree(app, "Info.plist")
     for b in [app] + nested_bundles(app):
         for n in ("Info.plist", "embedded.mobileprovision", "_CodeSignature"):
             if os.path.islink(os.path.join(b, n)):
@@ -317,6 +330,10 @@ def write_archive(app, out, source=None):
     out = os.path.abspath(out).rstrip("/")
     if not out.endswith(".xcarchive"): raise Refused(f"--xcarchive must end with .xcarchive: {out}")
     if overlaps(out, app) or source and overlaps(out, source): raise Refused("--xcarchive must not be, hold or lie in the input")
+    if source:
+        for d in ("dSYMs", "SwiftSupport"):
+            p = os.path.join(source, d)
+            if os.path.lexists(p): guard_tree(p, d)
     old = plist(os.path.join(source, "Info.plist")) if source else {}
     info = plist(os.path.join(app, "Info.plist")); name = os.path.basename(app)
     shutil.rmtree(out, ignore_errors=True)
@@ -336,8 +353,9 @@ def write_archive(app, out, source=None):
 
 def write_ipa(app, out, source=None):
     if not out.endswith(".ipa"): raise Refused(f"--ipa must end with .ipa: {out}")
-    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     sw = os.path.join(source, "SwiftSupport") if source else None
+    if sw and os.path.lexists(sw): guard_tree(sw, "SwiftSupport")
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     return assemble.make_ipa(app, out, {"SwiftSupport": sw} if sw and os.path.isdir(sw) else None)
 
 

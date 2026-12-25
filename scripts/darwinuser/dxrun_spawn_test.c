@@ -83,6 +83,7 @@ static void dx_ports_take(struct dx_gifts *g) { g->n = 0; }
 static void dx_ports_give_back(const struct dx_gifts *g) { (void)g; }
 static void dx_kq_atfork(int t) { (void)t; }
 static void dx_ipc_atfork(int t) { (void)t; }
+static int dx_share_atfork(int t) { (void)t; return 0; }
 static void dx_ino_atfork(int t) { (void)t; }
 static void dx_alloc_atfork(int t) { (void)t; }
 static void dx_va_atfork(int t) { (void)t; }
@@ -90,6 +91,7 @@ static void dx_path_atfork(int t) { (void)t; }
 static void dx_fs_atfork(int t) { (void)t; }
 static void dx_fork_reset_locks(void) { }
 static void dx_thread_forked(int pid) { (void)pid; }
+static void dx_share_forked(void) { }
 static void dx_commpage_forked(void) { }
 static void dx_broker_forked(void) { }
 static void dx_mktimer_forked(void) { }
