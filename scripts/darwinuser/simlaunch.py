@@ -1079,6 +1079,38 @@ def simctl_screenshot_test(base):
     with (subprocess.Popen(command, stdin=subprocess.PIPE) as writer,
           subprocess.Popen(command, stdin=subprocess.PIPE, start_new_session=True) as other_writer):
         simctl_screenshot_cases(base, executable, writer.pid, other_writer.pid)
+    exited_main_thread_screenshot(base, executable)
+
+
+def exited_main_thread_screenshot(base, executable):
+    """mo-4zvmmv: a frame writer whose main thread called dispatch_main() (visionOS's wakeboardd) still runs; one that was killed does not."""
+    from iosnap import SnapError, current_frame_writer, live_task, pid_alive
+
+    code = ("import ctypes, sys, threading, time\nthreading.Thread(target=time.sleep, args=(60,), daemon=True).start()\n"
+            "print('up', flush=True)\nctypes.CDLL(None).pthread_exit(None)")
+    log = os.path.join(base, "exited-main.log")
+    with subprocess.Popen([sys.executable, "-I", "-c", code, "--", executable], stdout=subprocess.PIPE) as writer:
+        try:
+            assert writer.stdout.readline() == b"up\n"
+            if not wait_proc(writer.pid, lambda _, state: state == "Z"):
+                raise AssertionError("the writer's main thread did not end")
+            with open(log, "w") as f:
+                f.write(f"lshost: spawned {executable} pid {writer.pid}\n")
+            state = {"pid": os.getpid(), "launchLog": log, "frameExecutable": executable}
+            assert pid_alive(writer.pid) and live_task(writer.pid) != writer.pid
+            assert current_frame_writer(state)[0] == writer.pid
+            try:
+                current_frame_writer(dict(state, frameExecutable="/runtime/usr/libexec/other"))
+                raise AssertionError("another program was taken for the frame writer")
+            except SnapError:
+                pass
+        finally:
+            writer.kill()
+    try:
+        current_frame_writer(state)
+        raise AssertionError("a killed frame writer counted as running")
+    except SnapError as e:
+        assert "is not running" in str(e), e
 
 
 def simctl_screenshot_cases(base, executable, writer, other_writer):
