@@ -161,14 +161,14 @@ class Car:
     """The renditions, facets and tables of one car."""
     def __init__(s, plat, mdt, devices=None):
         s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], set(), set()
-        s.unfit, s.mac_icon = None, False  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac
+        s.unfit, s.mac_icon, s.stacks, s.lossy = None, False, {}, set()  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else set(plat.idioms.values())
         s.targets = own & set(plat.idioms.values())
         if not s.targets: raise CarError(".", f"unsupported target devices {sorted(devices)} for this platform")
 
     def doubts(s):
         """[(file, how the car can differ from actool's because of it)]."""
-        return [(p, "the pictures of the icon do not have the glass, light and shadow effects that actool gives to its layers" if p.endswith(".icon") else "the picture can differ from actool's in single pixels") for p in sorted(s.inexact)] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [
+        return [(p, "actool compresses the pictures of this set with loss; this car has them without loss") for p in sorted(s.lossy)] + [(p, "the pictures of the icon do not have the glass, light and shadow effects that actool gives to its layers" if p.endswith(".icon") else "the picture can differ from actool's in single pixels") for p in sorted(s.inexact)] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [
             (p, "actool also stores this 16-bit grey layer with all its bits; this car has the 8-bit form only") for p in sorted(s.twins)] + [
             (p, "actool takes one of the entries that differ only in having a language direction or a scale, another one from run to run; this car has the one without a direction, or else the first") for p in sorted(s.chances)] + [(p, f"stored with the type {u}, inferred from the file extension") for p, u in s.inferred]
 
@@ -515,7 +515,8 @@ def image_flags(car, folder, props, done):
     """The rendition flags of an image set: the intent, 64 for one language direction alone, 256 for a set that keeps its vectors (on its PNG files too)."""
     known = {"template-rendering-intent", "preserves-vector-representation", "localizable", "on-demand-resource-tags", "auto-scaling", "compression-type"}; odd = set(props) - known
     if odd: refuse(folder, f"image set property {sorted(odd)[0]!r}")
-    if props.get("compression-type", "automatic") not in ("automatic", "lossless"): refuse(folder, f"compression type {props['compression-type']!r}")
+    if (how := props.get("compression-type", "automatic")) == "lossy": car.lossy.add(folder)
+    elif how not in ("automatic", "lossless"): refuse(folder, f"compression type {how!r}")
     if props.get("template-rendering-intent") not in INTENT: refuse(folder, f"rendering intent {props['template-rendering-intent']!r}")
     dirs = {k[DIR] for k, _ in done if k.get(DIR)}; return INTENT[props.get("template-rendering-intent")] | (64 if len(dirs) == 1 else 0) | (256 if props.get("preserves-vector-representation") else 0)
 
@@ -632,7 +633,8 @@ SPRITE_AREA = 2048 * 2048 * .85  # the pixels of the images at which a sheet of 
 def spriteatlas(car, folder, name, prefix):
     """A sprite atlas: its members on sheets of their own (one per scale and variant, in colour also for grey images) and a layout 1005 rendition that names them."""
     c = contents(folder); props = c.get("properties") or {}
-    if set(c) - {"info", "properties"} or set(props) - {"provides-namespace", "on-demand-resource-tags", "compression-type"} or props.get("compression-type", "automatic") not in ("automatic", "lossless"): refuse(folder, f"sprite atlas property {sorted(props)}")
+    if set(c) - {"info", "properties"} or set(props) - {"provides-namespace", "on-demand-resource-tags", "compression-type"} or props.get("compression-type", "automatic") not in ("automatic", "lossless", "lossy"): refuse(folder, f"sprite atlas property {sorted(props)}")
+    if props.get("compression-type") == "lossy": car.lossy.add(folder)
     ns = f"{prefix}{name}/" if props.get("provides-namespace") else prefix; bs, names = [], []
     for n in sorted(os.listdir(folder)):
         p = os.path.join(folder, n); stem, ext = os.path.splitext(n)
@@ -799,7 +801,7 @@ def walk(car, root, prefix, icons, launch):
         elif ext in ICON_KINDS or ext == ".complicationset": icons.setdefault(ext, {}).setdefault(stem, p)
         elif ext == ".imagestack" and car.plat.name == "tv":
             import tvcar
-            tv_stack(car, lambda cat, notes: tvcar.imagestack(cat, lambda: cat.facet(prefix + stem), p, f"top:{root}:./{n}", None, notes))
+            car.stacks[prefix + stem] = tvcar.stack_size(p); tv_stack(car, lambda cat, notes: tvcar.imagestack(cat, lambda: cat.facet(prefix + stem), p, f"top:{root}:./{n}", None, notes))
         elif ext == "": walk(car, p, prefix + stem + "/" if os.path.isfile(os.path.join(p, "Contents.json")) and (contents(p).get("properties") or {}).get("provides-namespace") else prefix, icons, launch)
         elif not any(f != "Contents.json" for _, _, fs in os.walk(p) for f in fs) and ext in (*IGNORED, ".imagestack"): pass  # Xcode's empty templates
         else: refuse(p, f"asset type '{ext}'")
@@ -941,12 +943,13 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
             if ext == ".icon": icons.setdefault(ext, {}).setdefault(stem, d)
             else: walk(car, d, "", icons, launch)
         sets = {n: p for ext, on in ICON_KINDS.items() if name in on for n, p in icons.get(ext, {}).items()}
+        spare = {n for n, size in car.stacks.items() if size == "400x240"} if name == "tv" else set(sets) - {app_icon}  # the alternate icons of tvOS are image stacks of this size, which are in the car anyway (al-*-tv, n2-inc-tv)
         for n in [app_icon] * bool(app_icon) + (list(alternates) if alternates is not True else []):
-            if n not in sets: raise CarError(docs[0], f"app icon '{n}' not found in the catalogue")
-        others = [n for n in sorted(sets) if n != app_icon and (alternates is True or n in alternates)]
+            if n not in sets and n not in spare: raise CarError(docs[0], f"app icon '{n}' not found in the catalogue")
+        others = [n for n in sorted(spare) if alternates is True or n in alternates]
         if name == "vision":  # every stack is compiled, named as an icon or not (y-odd-vision)
             for n in sorted(set(sets) - {app_icon, *others}): solid_stack(car, sets[n], n)
-        for n in [app_icon] * bool(app_icon) + others[:]:
+        for n in [app_icon] * bool(app_icon) + (others[:] if name != "tv" else []):
             p = sets[n]
             if name == "tv":
                 import tvcar
@@ -968,7 +971,7 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
                 if n == app_icon: car.loose = {} if car.plat.thin and not p.endswith(".icon") else cat.loose; partial.update({"CFBundleIconFile": n, "CFBundleIconName": n} if name == "mac" or car.plat.thin else W.icon_plist(cat, n))
         if name != "mac" and not car.plat.thin:
             for k in ("CFBundleIcons", "CFBundleIcons~ipad"):
-                if others and (k in partial if name == "vision" else "CFBundleIconName" in partial.get(k, {}).get("CFBundlePrimaryIcon", {})): partial[k]["CFBundleAlternateIcons"] = {n: {"CFBundleIconName": n} for n in others}
+                if others and (k in partial if name in ("vision", "tv") else "CFBundleIconName" in partial.get(k, {}).get("CFBundlePrimaryIcon", {})): partial[k]["CFBundleAlternateIcons"] = {n: {"CFBundleIconName": n} for n in others}
         sets = icons.get(".complicationset", {})
         if comp and comp not in sets: raise CarError(docs[0], f"complication '{comp}' not found in the catalogue")
         if comp and name == "watch": complicationset(car, sets[comp], comp); partial["CLKComplicationDefaultImagesAssetName"] = comp

@@ -156,14 +156,17 @@ def dataset(cat, folder, name):
     h = bytearray(csi(1000, "CoreStructuredImage", 0, 0, 0, 100, b"ATAD", t, b"DWAR" + struct.pack("<II", 0, len(data)) + data)); h[28:32] = u(0)  # a DATA rendition has no colour space
     cat.add(1, IDIOMS[e["idiom"]], cat.facet(name), PART_IMAGE, bytes(h))
 
+def stack_size(folder):
+    """The size of an image stack outside a brand asset, as "400x240": the 1x image of its back layer has it."""
+    c = load(os.path.join(folder, "Contents.json")); back = [l.get("filename") for l in c.get("layers", [])][-1:]
+    bs = os.path.join(folder, back[0] or "", "Content.imageset") if back else ""
+    if not os.path.isdir(bs) or 1 not in images(bs): raise CarError(folder, "unsupported image stack: the back layer needs a 1x image, which sets the canvas of a stack outside a brand asset (INIX-664)")
+    return "%dx%d" % read_png(bs, {"filename": images(bs)[1]}, bs)[:2]
+
 def imagestack(cat, ident, folder, label, size, diag):
     """Layer images, the stack itself (layout 1002) and the flattened images. Returns nothing; ident() gives the shared app icon identifier (a facet made only when the stack is written).
     size None: a top-level stack (7.INIX-664, c664 t240_I_664stack), stored like the tvOS app icon stack (idiom tv, 1x and 2x) on a canvas of its back layer's size."""
-    if size is None:
-        c = load(os.path.join(folder, "Contents.json")); back = [l.get("filename") for l in c.get("layers", [])][-1:]
-        bs = os.path.join(folder, back[0] or "", "Content.imageset") if back else ""
-        if not os.path.isdir(bs) or 1 not in images(bs): raise CarError(folder, "unsupported image stack: the back layer needs a 1x image, which sets the canvas of a stack outside a brand asset (INIX-664)")
-        size = "%dx%d" % read_png(bs, {"filename": images(bs)[1]}, bs)[:2]
+    if size is None: size = stack_size(folder)
     cw, ch = map(int, size.split("x")); idiom = STACK_SIZES.get(size, IDIOM_TV) if not label.startswith("top:") else IDIOM_TV; scales = (1, 2) if idiom == IDIOM_TV else (1,)
     c = load(os.path.join(folder, "Contents.json")); names = [l.get("filename") for l in c.get("layers", [])]
     if not names: raise CarError(folder, "image stack holds no layer")
@@ -200,7 +203,7 @@ def imagestack(cat, ident, folder, label, size, diag):
         cat.add(s, idiom, ident, PART_FLATTENED, csi(0, f"ZZZZFlattenedImage-{s}.1.0-gamut0", 0, fw * s, fh * s, s * 100, b"BGRA", t, mlec_flat(pix, fh * s, fw * s, stride)))
         rp, pw, ph = radiosity239.payload(rpix, rstride, fw * s, fh * s, s, pic)  # the blurred companion of the flattened image (7.INIX-239)
         fl = Rgba(px); fl.gray = False; fl.layer = False
-        rc = Rgba(bytes(pw * ph * 4)); rc.gray = False; rc.layer = False; rc.draw = (fw * s, fh * s, fl)  # the slot of the blurred image is as big as that image, the flattened image is drawn at its origin
+        rc = Rgba(bytes(pw * ph * 4)); rc.gray = False; rc.layer = False; rc.draw = fl.draw = layers[-1][1][s]  # both images take room on a sheet; actool paints the front layer at the origin of each (u-tvicon-tv: a front layer that is smaller than the stack)
         cat.phantoms.append(((0, 0, s, idiom, 0, 0, ident, 85, PART_FLATTENED), f"ZZZZFlattenedImage-{s}.1.0-gamut0", fw * s, fh * s, fl)); cat.phantoms.append(((0, 0, s, idiom, 0, 0, ident, 85, PART_RADIOSITY), f"ZZZZRadiosityImage-{s}.0.0", pw, ph, rc))
         t = tlv(1001, struct.pack("<5I", 1, 0, 0, 0, 0)) + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, u(1)) + tlv(1007, u((pw * 4 + 31) // 32 * 32))  # 7.INIX-664 (c664 t240_I_664stack, 380 px): row bytes round up to 32, as for the flattened image
         cat.add(s, idiom, ident, PART_RADIOSITY, csi(0, f"ZZZZRadiosityImage-{s}.0.0", 0, pw, ph, s * 100, b"BGRA", t, rp))

@@ -174,8 +174,16 @@ def check_names(o, docs, platform, one):
     def say(kind, text): SAID[kind] += f"{docs[0] + ': ' if len(docs) == 1 else ''}{'error' if kind == 'errors' else 'warning'}: {text}\n"  # with several catalogues without a path (mb-names-*)
     if n := missing("--complication", ".complicationset"): del o["--complication"]; say("notices", f'The asset catalog does not contain a complication named "{n}".')
     if "--alternate-app-icon" in o:
-        gone = [n for n in o["--alternate-app-icon"] if not any(n + e in have for e in icons)]; o["--alternate-app-icon"] = [n for n in o["--alternate-app-icon"] if n not in gone]
-        for n in gone if platform in TV_PLATFORMS else (): say("notices", f'No applicable image stack found for alternate app icon name "{n}".')
+        names, o["--alternate-app-icon"] = o["--alternate-app-icon"], []
+        for n in names:
+            if platform in TV_PLATFORMS:  # an image stack of the size of the app icon, not a second brand asset set (al-two-tv, n2-alt-tv)
+                import tvcar
+                try: size = next((tvcar.stack_size(os.path.join(r, n + ".imagestack")) for d in docs for r, ds, _ in os.walk(d) if n + ".imagestack" in ds and ".brandassets" not in r), None)
+                except tvcar.CarError: size = "400x240"  # the writer of the car says what is wrong with it
+                if size is None: say("notices", f'No applicable image stack found for alternate app icon name "{n}".')
+                elif size != "400x240": say("notices", f'Image stack "{n}" not appropriate as an alternate app icon because it does not have the required size {{400, 240}}.')
+                else: o["--alternate-app-icon"].append(n)
+            elif any(n + e in have for e in icons): o["--alternate-app-icon"].append(n)
     if n := missing("--accent-color", ".colorset"): say("notices", f"Accent color \u2018{n}\u2019 is not present in any asset catalogs.")
     if n := missing("--widget-background-color", ".colorset"): say("notices", f"Background color \u2018{n}\u2019 is not present in any asset catalogs.")
     if n := missing("--app-icon", *icons):

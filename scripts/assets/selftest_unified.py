@@ -233,7 +233,16 @@ def stacks():
     add("Four", *(soft(20 + 12 * i, 30 + 9 * i, (60 * i, 200 - 50 * i, 90)) for i in range(3)), png(64, 64, lambda x, y: (120, 40, 90, {(3, 60): 11, (60, 3): 22}.get((x, y), 255)))); return f
 
 ALL = tuple(PLATFORMS)
-CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)),
+def tvicon():
+    """A brand asset set with its tvOS stack alone, a second one, and two image stacks at the top: Night has the size of an app icon and is an alternate icon, Small is none."""
+    f = {}
+    for at, w, h, colours in (("AppIcon.brandassets/Icon.imagestack", 400, 240, ((30, 180, 60), (20, 60, 20))), ("Night.imagestack", 400, 240, ((40, 60, 220), (9, 9, 60))), ("Small.imagestack", 40, 24, ((200, 40, 30), (60, 9, 9)))):
+        f[f"{at}/Contents.json"] = js({"info": INFO, "layers": [{"filename": "Front.imagestacklayer"}, {"filename": "Back.imagestacklayer"}]})
+        for n, c, k in zip(("Front", "Back"), colours, (2, 1)): d = f"{at}/{n}.imagestacklayer/"; f.update({d + "Contents.json": js({"info": INFO}), d + "Content.imageset/Contents.json": js(imageset([image("a.png", "1x", "tv")])), d + "Content.imageset/a.png": flat(w // k, h // k, c)})
+    for n, assets in (("AppIcon", [{"filename": "Icon.imagestack", "idiom": "tv", "role": "primary-app-icon", "size": "400x240"}]), ("Other", [])): f[f"{n}.brandassets/Contents.json"] = js({"info": INFO, "assets": assets})
+    return f
+
+CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)), "tvicon": (tvicon, ("tv",)),
               "tiny": (tiny, ALL), "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "edge": (edge, ALL)}
 
 def write(folder, files):
@@ -245,7 +254,7 @@ def write(folder, files):
 def arguments(kind, plat):
     """The options of actool for a case, besides the catalogue and the output files."""
     name, mdt, devices = PLATFORMS[plat]; devices = ("iphone",) if kind == "phoneicon" else devices; a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
-    return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind in ("stack", "stacks") or kind.endswith("icon") or kind == "edge" and plat in ("ios", "mac") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else []) + (["--complication", "Comp"] if (kind, plat) == ("complications", "watch") else [])
+    return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind in ("stack", "stacks") or kind.endswith("icon") or kind == "edge" and plat in ("ios", "mac") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else []) + ([x for n in ("Night", "Small", "Other") for x in ("--alternate-app-icon", n)] if kind == "tvicon" else []) + (["--complication", "Comp"] if (kind, plat) == ("complications", "watch") else [])
 
 # ---- what Apple's actool wrote ----
 EXPECTED = {
@@ -312,6 +321,7 @@ EXPECTED = {
     "launch-tv": ("5a0bc96ec2168a59", "f28fac93b263257a", None),
     "stack-vision": ("d175b3312329e38f", "9525e7a9b02a4312", (0,)),
     "stacks-vision": ("7f83e938290ef3e8", "6a6317608e4e6f93", (0,)),
+    "tvicon-tv": ("2ddc93bd25fd034e", "2368108582e2a1ad", (0,)),
     "names-ios": ("b6599a7478330b68", "635ebf19e3ec4017", (0,)),
     "names-mac": ("f183c5d04e190b4e", "635ebf19e3ec4017", None),
     "names-tv": ("ed86ddec98d7e0dd", "635ebf19e3ec4017", (0,)),
@@ -358,7 +368,8 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
            "stickers": (lambda: {"Pack.stickerpack/Contents.json": js({"info": INFO})}, "ios", "stickerpack")}
 
 NOTED = {"curves": (curves, "ios", "the picture can differ from actool's in single pixels"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension"),
-         "small-icon": (lambda: iconset("AppIcon", [("a.png", 16, 1, {"idiom": "mac"}), ("b.png", 32, 1, {"idiom": "mac"})]), "mac", "actool enlarges this icon"), "directions": (directions, "ios", "another one from run to run")}
+         "small-icon": (lambda: iconset("AppIcon", [("a.png", 16, 1, {"idiom": "mac"}), ("b.png", 32, 1, {"idiom": "mac"})]), "mac", "actool enlarges this icon"), "directions": (directions, "ios", "another one from run to run"),
+         "lossy": (lambda: {"One.imageset/Contents.json": js(imageset([image("a.png")], **{"compression-type": "lossy"})), "One.imageset/a.png": flat(8, 8, (200, 40, 30))}, "watch", "compresses the pictures of this set with loss")}
 
 # ---- the checks ----
 def normal(car):
