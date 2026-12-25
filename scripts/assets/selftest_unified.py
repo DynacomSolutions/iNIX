@@ -9,7 +9,7 @@ the listing on stdout, with the icon files next to the car if there are any; mak
 as the stand-in writes it, and the renderer tag is that of a Mac with a GPU. actool writes the value blocks of the appearance table in a random order: EXPECTED names the order of each car.
 REFUSED are inputs that must give an error and no car. NOTED are drawings that are not byte-equal in each pixel: the stand-in must say so, and must refuse them when INIX_ACTOOL_STRICT=1. The self-tests of the modules that draw
 run first."""
-import ast, base64, concurrent.futures, contextlib, hashlib, importlib, io, json, os, plistlib, re, struct, sys, tempfile, zlib
+import ast, base64, concurrent.futures, contextlib, hashlib, io, json, os, plistlib, re, struct, sys, tempfile, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "swiftbuild", "standins")]
 sys.dont_write_bytecode = True; os.environ.update(INIX_ACTOOL_XCODE="27", INIX_VIRAPTOR_ACTOOL="")  # before the first import of watchcar.py, which reads it
 MODULES = ("jpegfile", "vraster", "vstroke", "svgdraw", "pdfdraw", "vectorcar", "symbolcar", "syscolours")
@@ -415,14 +415,14 @@ def bundle_case(plat, strict):
     want = (1, set(), False, "refused: INIX_ACTOOL_STRICT=1") if strict else (0, BUNDLE[plat], True, "note: the pictures of the icon do not have the glass")
     return "" if (code, set(files), "'CFBundleIconName': 'My Icon'" in keys) == want[:3] and all(files.values()) and want[3] in err.getvalue() else f"exit {code}, {files}, {keys}: {err.getvalue()[-300:]}"
 
-def module(name): importlib.import_module(name).self_test(); return "ok"
+def module(name):
+    import jpegfile, pdfdraw, svgdraw, symbolcar, syscolours, vectorcar, vraster, vstroke  # by name: scripts/runner/run.py reads the imports to find the files that this cell needs
+    locals()[name].self_test(); return "ok"
 
 def installed():
-    """The files that the installed stand-in needs and that a list leaves out: make_developer_dir.py copies STANDIN_FILES, vendor_action.py copies FILES. A needed file is a module that a needed file imports outside its self-tests,
-    or a data file whose name stands in it."""
-    top = os.path.join(HERE, "..", ".."); text = lambda f: open(os.path.join(top, "scripts", f)).read(); lists = {}
-    for f, n in (("swiftbuild/make_developer_dir.py", "STANDIN_FILES"), ("consumer/vendor_action.py", "FILES")): lists[f] = eval(re.search(rf"^{n} = (\[.*?\])$", text(f), re.S | re.M)[1])
-    have = {"swiftbuild/make_developer_dir.py": set(lists["swiftbuild/make_developer_dir.py"]), "consumer/vendor_action.py": {f.removeprefix("scripts/") for f in lists["consumer/vendor_action.py"]}}
+    """The files that the installed stand-in needs and that STANDIN_FILES of make_developer_dir.py leaves out (selftest_vendor_action.py keeps the list for consumers equal to it). A needed file is a module that a needed file
+    imports outside its self-tests, or a data file whose name stands in it."""
+    top = os.path.join(HERE, ".."); text = lambda f: open(os.path.join(top, f)).read(); have = set(eval(re.search(r"^STANDIN_FILES = (\[.*?\])$", text("swiftbuild/make_developer_dir.py"), re.S | re.M)[1]))
     def code(node):
         for n in ast.iter_child_nodes(node):
             if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and re.search("test|main|oracle", n.name.lower()): continue
@@ -432,8 +432,8 @@ def installed():
         f = todo.pop(); need.add(f)
         for n in code(ast.parse(text(f))) if f.endswith(".py") else ():
             names = [a.name + ".py" for a in n.names] if isinstance(n, ast.Import) else [n.module + ".py"] if isinstance(n, ast.ImportFrom) and n.module else [n.value] if isinstance(n, ast.Constant) and isinstance(n.value, str) and re.fullmatch(r"[\w-]+\.(bin|json|gz)", n.value) else []
-            todo += [g for m in names for g in (os.path.dirname(f) + "/" + m, "assets/" + m) if g not in need and not m.startswith("make_") and os.path.isfile(os.path.join(top, "scripts", g))]
-    return [f"{l} lacks {f}" for l, fs in have.items() for f in sorted(need - fs) if not (l.startswith("consumer") and f.startswith("swiftbuild/"))]
+            todo += [g for m in names for g in (os.path.dirname(f) + "/" + m, "assets/" + m) if g not in need and not m.startswith("make_") and os.path.isfile(os.path.join(top, g))]
+    return sorted(need - have)
 
 def main(argv):
     if argv[:1] == ["--write"]:
@@ -452,7 +452,7 @@ def main(argv):
             try: car, other, err = f.result()
             except Exception as e: car, other, err = None, None, repr(e)
             bad = ["no digest of Apple's car"] if want is None else [t for t, a, b in (("Assets.car", car, want[0]), ("exit code, Info.plist or stdout", other, want[1])) if a != b]; fails += bool(bad); print(f"{name}: " + ("equal to actool" if not bad else f"FAIL {', '.join(bad)} differs from actool: {car} {other} {err}"))
-        lacks = installed() if not argv else []; fails += len(lacks); print("\n".join("installed stand-in: FAIL " + l for l in lacks) or "installed stand-in: every file is on both lists")
+        lacks = installed() if not argv else []; fails += len(lacks); print("\n".join("installed stand-in: FAIL STANDIN_FILES lacks " + l for l in lacks) or "installed stand-in: every file is on the list")
         for (k, strict), f in no.items():
             code, none, err = f.result(); must = k in REFUSED or strict; ok = bool(code) == none == must and (REFUSED.get(k) or NOTED[k])[2] in err; fails += not ok
             print(f"{'refused' if must else 'noted'} {k}{' (strict)' if strict else ''}: " + ("ok" if ok else f"FAIL exit {code}, no car {none}: {err[-300:]}"))
