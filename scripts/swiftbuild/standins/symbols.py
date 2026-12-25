@@ -81,7 +81,13 @@ def _sorted(resources, kind):
     Xcode 27.0 (4.INIX-569, examples/asset-oracle-xcode27/symbols/sym/names-*): each level by name, namespaces among the leaves, composed (NFC) code point order."""
     items = [r for r in resources if r[0] == kind]
     if os.environ.get("INIX_ACTOOL_XCODE") == "27": return sorted(items, key=lambda r: tuple(unicodedata.normalize("NFC", p) for p in r[1].split("/")))
-    return sorted(items, key=lambda r: (_nfd(r[1].rsplit("/", 1)[-1]), r[1]))
+    return sorted(items, key=_leaf_order)
+
+
+def _leaf_order(r):
+    """By leaf name. actool leaves the order of equal leaf names in different folders to chance: two runs of one command on one catalogue wrote two orders (mo-u65lcr, actool 25098). Here the shorter path goes first,
+    as in the one capture of Xcode 26.0 (namespaces.xcassets: `same` before `dupns/same`)."""
+    return _nfd(r[1].rsplit("/", 1)[-1]), r[1].count("/"), r[1]
 
 
 AVAIL_MODERN = "@available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)"
@@ -141,14 +147,13 @@ def _ext_members(root, kind, cls, word, conflicts, thin=frozenset()):
                 s += f'{ind}/// The "{v["path"]}" asset catalog resource namespace.\n{ind}enum {v["sym"]} {{\n\n{inner}{ind}}}\n\n'
                 continue
             full, sym = v
-            if sym.strip("`") in clash:
+            if not chain and sym.strip("`") in clash:  # a member of a namespace enum clashes with nothing (mo-u65lcr, g4-ios: Name/red)
                 if cls != "ShapeStyle":
                     leaf = full.rsplit("/", 1)[-1]
                     s += f'{ind}#warning("The \\"{leaf}\\" {kind} asset name resolves to a conflicting {cls} symbol \\"{sym.strip("`")}\\". Try renaming the asset.")\n\n'
                 continue
             ref = f"{chain}.{sym}"
             if (kind, full) in thin:  # c569 y_thin: an optional, made from the thinnable resource
-                if chain or sym.startswith("`"): raise Unsupported(f"thinnable asset {full!r} in a namespace or with a keyword symbol was not measured")
                 if cls in ("Color", "ShapeStyle"): s += f'{ind}/// The "{full}" asset catalog {word}.\n{ind}@available(watchOS, unavailable)\n{ind}static var {sym}: {typ}? {{ .init(thinnableResource: {ref}) }}\n\n'
                 else:
                     body = (_APPKIT_INIT if cls.startswith("NS") else _UIKIT_INIT).format(i=ind, ref=ref).replace(f".init(resource: {ref})", f".init(thinnableResource: {ref})")
@@ -251,24 +256,23 @@ def objc_symbol(name, kind):
 
 def _sorted_nfd(resources, kind):
     """Order used by Xcode 26.0 and 27.0 for GeneratedAssetSymbols.h and GeneratedAssetSymbols-Index.plist."""
-    items = [r for r in resources if r[0] == kind]
-    return sorted(items, key=lambda r: (_nfd(r[1].rsplit("/", 1)[-1]), r[1]))
+    return sorted((r for r in resources if r[0] == kind), key=_leaf_order)
 
 
 def asset_symbols_objc(resources, bundle_id=None):
-    """Native writer for `--generate-objc-asset-symbols`. resources: [(kind 'image'|'color', 'ns/leaf name')]."""
+    """Native writer for `--generate-objc-asset-symbols`. resources: [(kind 'image'|'color'|'symbol', 'ns/leaf name')]. A symbol set is an image resource, listed after the images (mo-u65lcr, actool 25098)."""
     out = OBJC_HEADER
     if bundle_id and any(k == "color" for k, _ in resources):
         out += f'/// The resource bundle ID.\nstatic NSString * const ACBundleID AC_SWIFT_PRIVATE = @"{_lit(bundle_id)}";\n\n'
     for kind in ("color", "image"):
         seen = set()
-        for _, full in _sorted_nfd(resources, kind):
+        for _, full in _sorted_nfd(resources, kind) + (_sorted_nfd(resources, "symbol") if kind == "image" else []):
             leaf = full.rsplit("/", 1)[-1]
             sym = objc_symbol(full, kind)
             if "/" not in full and leaf in DISALLOWED:
                 out += f'#warning The "{leaf}" {kind} asset name resolves to a disallowed symbol "{sym}". Try renaming the asset.\n\n'
             elif sym in seen:
-                out += f'#warning The "{leaf}" {kind} asset name resolves to the symbol "{sym}" which already exists. Try renaming the asset.\n\n'
+                out += f'#warning The "{full}" {kind} asset name resolves to the symbol "{sym}" which already exists. Try renaming the asset.\n\n'
             else:
                 seen.add(sym)
                 out += f'/// The "{full}" asset catalog {kind} resource.\nstatic NSString * const {sym} AC_SWIFT_PRIVATE = @"{_lit(full)}";\n\n'
@@ -277,20 +281,20 @@ def asset_symbols_objc(resources, bundle_id=None):
 
 def asset_symbols_index(entries):
     """Native writer for `--generate-asset-symbol-index` (Apple XML plist).
-    entries: [(kind 'image'|'color', full_name, catalog_path, relative_path)]."""
-    by_kind = {"color": [], "image": []}
-    for kind in ("color", "image"):
+    entries: [(kind 'image'|'color'|'symbol', full_name, catalog_path, relative_path)]."""
+    by_kind = {"color": [], "image": [], "symbol": []}
+    for kind in by_kind:
         items = [e for e in entries if e[0] == kind]
-        items.sort(key=lambda e: (_nfd(e[1].rsplit("/", 1)[-1]), e[1]))
+        items.sort(key=_leaf_order)
         for _, full, catalog_path, rel_path in items:
             leaf = full.rsplit("/", 1)[-1]
             by_kind[kind].append({
                 "catalogPath": catalog_path,
-                "objcSymbol": objc_symbol(leaf, kind),
+                "objcSymbol": objc_symbol(leaf, "color" if kind == "color" else "image"),
                 "relativePath": rel_path,
                 "swiftSymbol": asset_symbol(leaf),
             })
-    return plistlib.dumps({"colors": by_kind["color"], "images": by_kind["image"], "symbols": []}, fmt=plistlib.FMT_XML)
+    return plistlib.dumps({"colors": by_kind["color"], "images": by_kind["image"], "symbols": by_kind["symbol"]}, fmt=plistlib.FMT_XML)
 
 
 DISALLOWED = {"all"}  # of the 1293 candidate names (scripts/assets/symbol_candidates_569.txt) only `all`
@@ -299,8 +303,6 @@ DISALLOWED = {"all"}  # of the 1293 candidate names (scripts/assets/symbol_candi
 def _tree(items, kind):
     """Resources sorted by leaf name; a namespace enum sits where its first resource sorts (names.xcassets, probe2/namespaces)."""
     root = {"kids": [], "syms": set()}
-    leaves = [f.rsplit("/", 1)[-1] for _, f in items]
-    if len(set(leaves)) != len(leaves): raise Unsupported("two resources with the same leaf name in different folders: the order of such ties was not verified")
     for _, full in items:
         parts = full.split("/")
         node, dead = root, False
@@ -321,11 +323,9 @@ def _tree(items, kind):
         if dead: continue
         leaf = parts[-1]; sym = asset_symbol(leaf)
         if sym in DISALLOWED:  # 4.INIX-569, c569 y_colours / y_images (Xcode 26.0 and 27.0): a warning in the resource block, no member in the extensions
-            if node is not root: raise Unsupported(f"asset {full!r}: a disallowed symbol in a namespace was not measured")
-            node["kids"].append(("warn", f'The \\"{leaf}\\" {kind} asset name resolves to a disallowed symbol \\"{sym}\\". Try renaming the asset.')); continue
+            node["kids"].append(("warn", f'The \\"{full}\\" {kind} asset name resolves to a disallowed symbol \\"{sym}\\". Try renaming the asset.')); continue
         if sym in node["syms"]:
-            if node is not root: raise Unsupported(f"duplicate symbol in a namespace {full!r}")
-            node["kids"].append(("warn", f'The \\"{leaf}\\" {kind} asset name resolves to the symbol \\"{sym.strip("`")}\\" which already exists. Try renaming the asset.'))
+            node["kids"].append(("warn", f'The \\"{full}\\" {kind} asset name resolves to the symbol \\"{sym.strip("`")}\\" which already exists. Try renaming the asset.'))
         else:
             node["syms"].add(sym); node["kids"].append(("leaf", (full, sym)))
     return root

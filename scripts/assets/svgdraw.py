@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""SVG documents as filled outlines, and their bitmaps as actool draws them (mo-u65lcr). Python 3 standard library only.
+
+document(data, where) reads the static, filled part of SVG that icon files use: svg, g, defs, use, symbol, path, rect, circle, ellipse, line, polyline, polygon, style rules by class, id and tag name, transforms,
+fill, fill-rule, opacity and stroke. What is not drawn here (gradients, masks, clip paths, text, images, filters, dashes) raises CarError; nothing is dropped in silence. render() returns premultiplied BGRA rows.
+How exact the pixels are: vraster.py."""
+import math, os, re, sys
+import xml.etree.ElementTree as ET
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
+import vraster as V, vstroke
+from watchcar import CarError
+SVG, XLINK = "{http://www.w3.org/2000/svg}", "{http://www.w3.org/1999/xlink}"
+NUM = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
+NAMES = {n: tuple(int(v[i:i + 2], 16) for i in (0, 2, 4)) for n, v in (p.split(":") for p in """aliceblue:f0f8ff antiquewhite:faebd7 aqua:00ffff aquamarine:7fffd4 azure:f0ffff beige:f5f5dc bisque:ffe4c4 black:000000 blanchedalmond:ffebcd blue:0000ff
+blueviolet:8a2be2 brown:a52a2a burlywood:deb887 cadetblue:5f9ea0 chartreuse:7fff00 chocolate:d2691e coral:ff7f50 cornflowerblue:6495ed cornsilk:fff8dc crimson:dc143c cyan:00ffff darkblue:00008b darkcyan:008b8b darkgoldenrod:b8860b darkgray:a9a9a9
+darkgreen:006400 darkgrey:a9a9a9 darkkhaki:bdb76b darkmagenta:8b008b darkolivegreen:556b2f darkorange:ff8c00 darkorchid:9932cc darkred:8b0000 darksalmon:e9967a darkseagreen:8fbc8f darkslateblue:483d8b darkslategray:2f4f4f darkslategrey:2f4f4f
+darkturquoise:00ced1 darkviolet:9400d3 deeppink:ff1493 deepskyblue:00bfff dimgray:696969 dimgrey:696969 dodgerblue:1e90ff firebrick:b22222 floralwhite:fffaf0 forestgreen:228b22 fuchsia:ff00ff gainsboro:dcdcdc ghostwhite:f8f8ff gold:ffd700
+goldenrod:daa520 gray:808080 green:008000 greenyellow:adff2f grey:808080 honeydew:f0fff0 hotpink:ff69b4 indianred:cd5c5c indigo:4b0082 ivory:fffff0 khaki:f0e68c lavender:e6e6fa lavenderblush:fff0f5 lawngreen:7cfc00 lemonchiffon:fffacd
+lightblue:add8e6 lightcoral:f08080 lightcyan:e0ffff lightgoldenrodyellow:fafad2 lightgray:d3d3d3 lightgreen:90ee90 lightgrey:d3d3d3 lightpink:ffb6c1 lightsalmon:ffa07a lightseagreen:20b2aa lightskyblue:87cefa lightslategray:778899
+lightslategrey:778899 lightsteelblue:b0c4de lightyellow:ffffe0 lime:00ff00 limegreen:32cd32 linen:faf0e6 magenta:ff00ff maroon:800000 mediumaquamarine:66cdaa mediumblue:0000cd mediumorchid:ba55d3 mediumpurple:9370db mediumseagreen:3cb371
+mediumslateblue:7b68ee mediumspringgreen:00fa9a mediumturquoise:48d1cc mediumvioletred:c71585 midnightblue:191970 mintcream:f5fffa mistyrose:ffe4e1 moccasin:ffe4b5 navajowhite:ffdead navy:000080 oldlace:fdf5e6 olive:808000 olivedrab:6b8e23
+orange:ffa500 orangered:ff4500 orchid:da70d6 palegoldenrod:eee8aa palegreen:98fb98 paleturquoise:afeeee palevioletred:db7093 papayawhip:ffefd5 peachpuff:ffdab9 peru:cd853f pink:ffc0cb plum:dda0dd powderblue:b0e0e6 purple:800080
+rebeccapurple:663399 red:ff0000 rosybrown:bc8f8f royalblue:4169e1 saddlebrown:8b4513 salmon:fa8072 sandybrown:f4a460 seagreen:2e8b57 seashell:fff5ee sienna:a0522d silver:c0c0c0 skyblue:87ceeb slateblue:6a5acd slategray:708090 slategrey:708090
+snow:fffafa springgreen:00ff7f steelblue:4682b4 tan:d2b48c teal:008080 thistle:d8bfd8 tomato:ff6347 turquoise:40e0d0 violet:ee82ee wheat:f5deb3 white:ffffff whitesmoke:f5f5f5 yellow:ffff00 yellowgreen:9acd32""".split())}
+PROPS = ("fill", "fill-rule", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "display", "visibility", "opacity")
+INHERIT = tuple(p for p in PROPS if p not in ("display", "opacity"))
+UNDRAWN = ("clip-path", "mask", "filter", "mix-blend-mode", "marker", "marker-start", "marker-mid", "marker-end")
+DEFAULT = {"fill": "black", "fill-rule": "nonzero", "fill-opacity": "1", "stroke": "none", "stroke-width": "1", "stroke-opacity": "1", "stroke-linecap": "butt", "stroke-linejoin": "miter", "stroke-miterlimit": "4", "stroke-dasharray": "none", "stroke-dashoffset": "0", "color": "black", "visibility": "visible"}
+
+def bad(where, msg): raise CarError(where, f"unsupported SVG: {msg} (mo-u65lcr)")
+
+def number(where, v, name, percent=None):
+    m = re.fullmatch(rf"\s*({NUM})\s*(px|pt|%)?\s*", v or "")
+    if not m or m[2] == "%" and percent is None: bad(where, f"{name} '{v}'")
+    return float(m[1]) * percent / 100 if m[2] == "%" else float(m[1])  # mm, cm and in are refused: actool's drawing of them did not follow the size it stores
+
+def mul(m, n):
+    """The matrix that applies n first, then m."""
+    a, b, c, d, e, f = m; g, h, i, j, k, l = n; return a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f
+
+def matrix(where, text):
+    m, at = (1, 0, 0, 1, 0, 0), 0
+    for t in re.finditer(r"\s*,?\s*(\w+)\s*\(([^)]*)\)", text or ""):
+        if t.start() != at: break
+        at = t.end(); v = [float(x) for x in re.findall(NUM, t[2])]; n = len(v); k = t[1]
+        if k == "matrix" and n == 6: s = tuple(v)
+        elif k == "translate" and n in (1, 2): s = (1, 0, 0, 1, v[0], v[1] if n > 1 else 0)
+        elif k == "scale" and n in (1, 2): s = (v[0], 0, 0, v[-1], 0, 0)
+        elif k == "rotate" and n in (1, 3):
+            c, d = math.cos(math.radians(v[0])), math.sin(math.radians(v[0])); s = (c, d, -d, c, 0, 0)
+            if n == 3: s = mul(mul((1, 0, 0, 1, v[1], v[2]), s), (1, 0, 0, 1, -v[1], -v[2]))
+        elif k == "skewX" and n == 1: s = (1, 0, math.tan(math.radians(v[0])), 1, 0, 0)
+        elif k == "skewY" and n == 1: s = (1, math.tan(math.radians(v[0])), 0, 1, 0, 0)
+        else: bad(where, f"transform '{t[0].strip()}'")
+        m = mul(m, s)
+    if (text or "")[at:].strip(): bad(where, f"transform '{text}'")
+    return m
+
+def colour(where, v, current):
+    """(r, g, b, alpha) or None for no paint."""
+    t = v.strip(); l = t.lower()
+    if l == "none": return None
+    if l == "currentcolor": return colour(where, current, "black")
+    if l == "transparent": return 0, 0, 0, 0.0
+    if l in NAMES: return (*NAMES[l], 1.0)
+    if re.fullmatch(r"#[0-9a-f]{3,4}", l): l = "#" + "".join(c * 2 for c in l[1:])
+    if re.fullmatch(r"#[0-9a-f]{6}([0-9a-f]{2})?", l): return (*(int(l[i:i + 2], 16) for i in (1, 3, 5)), int(l[7:9], 16) / 255 if len(l) == 9 else 1.0)
+    m = re.fullmatch(r"rgba?\(([^)]*)\)", l)
+    if m:
+        p = [x for x in re.split(r"[\s,/]+", m[1].strip()) if x]
+        if len(p) in (3, 4) and all(re.fullmatch(NUM + "%?", x) for x in p):
+            c = [max(0, min(255, math.floor(float(x[:-1]) * 2.55 + .5) if x[-1] == "%" else math.floor(float(x) + .5))) for x in p[:3]]; a = (float(p[3][:-1]) / 100 if p[3][-1] == "%" else float(p[3])) if len(p) == 4 else 1.0; return (*c, max(0.0, min(1.0, a)))
+    bad(where, f"paint '{v}'")
+
+def arc(p0, rx, ry, phi, large, sweep, p1):
+    """An SVG arc as cubic curves: quarter turns from its start, then the rest (the boxes of symbol glyphs show where actool splits it)."""
+    if p0 == p1: return []
+    rx, ry = abs(rx), abs(ry)
+    if not rx or not ry: return [(p1,)]
+    c, s = math.cos(math.radians(phi)), math.sin(math.radians(phi)); dx, dy = (p0[0] - p1[0]) / 2, (p0[1] - p1[1]) / 2; x, y = c * dx + s * dy, c * dy - s * dx
+    l = (x / rx) ** 2 + (y / ry) ** 2
+    if l > 1: rx *= math.sqrt(l); ry *= math.sqrt(l)
+    d = (rx * y) ** 2 + (ry * x) ** 2; k = math.sqrt(max(0, (rx * ry) ** 2 / d - 1)) * (-1 if large == sweep else 1); u, v = k * rx * y / ry, -k * ry * x / rx
+    cx, cy = c * u - s * v + (p0[0] + p1[0]) / 2, s * u + c * v + (p0[1] + p1[1]) / 2; t0 = math.atan2((y - v) / ry, (x - u) / rx); t1 = math.atan2((-y - v) / ry, (-x - u) / rx); t = t1 - t0
+    if sweep and t < 0: t += 2 * math.pi
+    if not sweep and t > 0: t -= 2 * math.pi
+    q = math.copysign(math.pi / 2, t); n = max(1, math.ceil(abs(t) / (math.pi / 2) - 1e-6)); out = []; at = lambda a, b: (cx + c * rx * a - s * ry * b, cy + s * rx * a + c * ry * b)
+    for i in range(n):
+        a, b = t0 + i * q, t0 + (t if i == n - 1 else (i + 1) * q); k = 4 / 3 * math.tan((b - a) / 4); out.append((at(math.cos(a) - k * math.sin(a), math.sin(a) + k * math.cos(a)), at(math.cos(b) + k * math.sin(b), math.sin(b) - k * math.cos(b)), p1 if i == n - 1 else at(math.cos(b), math.sin(b))))
+    return out
+
+ARGS = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "S": 4, "Q": 4, "T": 2, "A": 7, "Z": 0}
+
+def path_data(where, d, raw=False):
+    """[(subpath, closed)] of path data; a subpath is [start, (p,), (c1, c2, p), ...]. raw: a quadratic curve keeps its own control point (for the box of a symbol)."""
+    out, cur, at, start, i, cmd, last = [], None, (0.0, 0.0), (0.0, 0.0), 0, None, None; n = len(d); sep = re.compile(r"[\s,]*"); num = re.compile(NUM); flag = re.compile("[01]")
+    while True:
+        i = sep.match(d, i).end()
+        if i >= n: break
+        if d[i].isalpha():
+            cmd = d[i]; i += 1
+            if cmd.upper() not in ARGS or not out and cur is None and cmd not in "mM": bad(where, f"path data at '{d[i - 1:i + 20]}'")
+        elif cmd is None or cmd in "zZ": bad(where, f"path data at '{d[i:i + 20]}'")
+        up = cmd.upper(); v = []
+        for k in range(ARGS[up]):
+            i = sep.match(d, i).end(); m = (flag if up == "A" and k in (3, 4) else num).match(d, i)
+            if not m: bad(where, f"path data at '{d[i:i + 20]}'")
+            v.append(float(m[0])); i = m.end()
+        rel = cmd.islower(); ox, oy = at if rel else (0.0, 0.0); P = [(v[k] + ox, v[k + 1] + oy) for k in range(0, len(v) - 1, 2)] if up in "MLCSQT" else []
+        if up == "M": cur = [P[0]]; out.append([cur, False]); at = start = P[0]; cmd = "l" if rel else "L"; last = None; continue
+        if up == "Z":
+            if cur is not None: out[-1][1] = True
+            at, cur, last = start, None, None; continue
+        if cur is None: cur = [at]; out.append([cur, False])
+        if up == "L": seg = [(P[0],)]
+        elif up == "H": seg = [((v[0] + ox, at[1]),)]
+        elif up == "V": seg = [((at[0], v[0] + oy),)]
+        elif up == "C": seg = [tuple(P)]
+        elif up == "S": seg = [((2 * at[0] - last[1][0], 2 * at[1] - last[1][1]) if last and last[0] == "C" else at, *P)]
+        elif up in "QT":
+            q = P[0] if up == "Q" else (2 * at[0] - last[1][0], 2 * at[1] - last[1][1]) if last and last[0] == "Q" else at; e = P[-1]
+            seg = [(q, q, e)] if raw else [((at[0] + 2 / 3 * (q[0] - at[0]), at[1] + 2 / 3 * (q[1] - at[1])), (e[0] + 2 / 3 * (q[0] - e[0]), e[1] + 2 / 3 * (q[1] - e[1])), e)]
+        else: seg = arc(at, v[0], v[1], v[2], bool(v[3]), bool(v[4]), (v[5] + ox, v[6] + oy))
+        last = ("C", seg[0][1]) if up in "CS" else ("Q", q) if up in "QT" else None; cur += seg
+        if seg: at = seg[-1][-1]
+        elif up == "A": at = (v[5] + ox, v[6] + oy)
+    return out
+
+def styles(where, text):
+    """[(selector kind, name, {property: value})] of a style sheet of single class, id and tag selectors."""
+    out = []; text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    for m in re.finditer(r"\s*([^{}]+)\{([^}]*)\}", text):
+        for sel in m[1].split(","):
+            s = re.fullmatch(r"\s*([.#]?)([\w-]+)\s*", sel)
+            if not s: bad(where, f"style rule '{sel.strip()}'")
+            out.append((s[1], s[2], declarations(m[2])))
+    if re.sub(r"\s*([^{}]+)\{([^}]*)\}", "", text).strip(): bad(where, "style sheet")
+    return sorted(out, key=lambda r: {"": 0, ".": 1, "#": 2}[r[0]])
+
+def declarations(text): return {k.strip().lower(): v.split("!")[0].strip() for k, _, v in (p.partition(":") for p in (text or "").split(";")) if v.strip()}
+
+class Group(list):
+    """A list of shapes and groups that is drawn on its own and then laid on the page with `opacity`."""
+    opacity, layer = 1.0, False  # layer: drawn on its own even when it holds one shape
+
+class Shape:
+    """One fill or stroke. m: the matrix from the path's units to the document's points; stroke: None or (width, cap, join, limit, dashes, offset); clip: [(path, matrix, even-odd rule)] that all cut the shape."""
+    def __init__(s, path, m, evenodd, colour, stroke=None, clip=()): s.path, s.m, s.evenodd, s.colour, s.stroke, s.clip, s.inexact = path, m, evenodd, colour, stroke, clip, False
+    def faded(s, k): return Shape(s.path, s.m, s.evenodd, (*s.colour[:3], s.colour[3] * k), s.stroke, s.clip)
+    def outline(s, scale):
+        """(subpaths in points, even-odd rule) for a bitmap with `scale` pixels to the point."""
+        if not s.stroke: return V.transform([p for p, _ in s.path], s.m), s.evenodd
+        width, cap, join, limit, dashes, offset = s.stroke; path = s.path; a, b, c, d = s.m[:4]; even = abs(a * a + b * b - c * c - d * d) < 1e-9 and abs(a * c + b * d) < 1e-9
+        if dashes: path = vstroke.dashed(path, dashes, offset)
+        thin = vstroke.thin(path, width, scale * math.hypot(a, b)) if even else None
+        return V.transform(thin if thin is not None else vstroke.outline(path, width, cap, join, limit), s.m), False
+
+class Document:
+    """width, height in points; items: Group of Shape and Group; pdf: a page, whose size is rounded and not raised to whole pixels."""
+    def __init__(s, width, height, items, pdf=False): s.width, s.height, s.items, s.pdf = width, height, items, pdf
+
+def document(data, where):
+    try: root = ET.fromstring(data)
+    except (ET.ParseError, ValueError) as e: raise CarError(where, f"not an SVG document: {e}")
+    if root.tag not in (SVG + "svg", "svg"): raise CarError(where, "not an SVG document")
+    ids, rules = {}, []
+    for e in root.iter():
+        if e.get("id"): ids.setdefault(e.get("id"), e)
+        if name(e) == "style": rules += styles(where, "".join(e.itertext()))
+    vb = [float(v) for v in re.findall(NUM, root.get("viewBox") or "")]
+    if vb and (len(vb) != 4 or vb[2] <= 0 or vb[3] <= 0): bad(where, f"viewBox '{root.get('viewBox')}'")
+    w = number(where, root.get("width"), "width", vb[2] if vb else None) if root.get("width") else None; h = number(where, root.get("height"), "height", vb[3] if vb else None) if root.get("height") else None
+    if vb: w, h = vb[2] if w is None else w, vb[3] if h is None else h  # a side that is not given is the viewBox's
+    top = Group(); boxless = w is None or h is None; m = (1, 0, 0, 1, 0, 0) if boxless or not vb else fit(where, vb, w, h, root.get("preserveAspectRatio")); walk(where, root, m, dict(DEFAULT), top, ids, rules, 0, True)
+    if boxless: w, h = bounds(top)  # a document without a size and a viewBox is as large as its drawing reaches
+    if w <= 0 or h <= 0: bad(where, "document without a size")
+    return Document(w, h, top)
+
+def bounds(items):
+    """The right and lower end of the filled outlines, from the origin."""
+    x = y = 0.0
+    for it in items:
+        if isinstance(it, Group): a, b = bounds(it)
+        else: p = [q for s in V.transform([s for s, _ in it.path], it.m) for r in [(s[0],)] + s[1:] for q in r]; a, b = max(q[0] for q in p), max(q[1] for q in p)
+        x, y = max(x, a), max(y, b)
+    return x, y
+
+def name(e): return e.tag.replace(SVG, "") if isinstance(e.tag, str) else "#"
+
+def fit(where, vb, w, h, par):
+    sx, sy = w / vb[2], h / vb[3]; t = (par or "xMidYMid meet").split()
+    if t[0] == "none": return sx, 0, 0, sy, -vb[0] * sx, -vb[1] * sy
+    a = re.fullmatch(r"x(Min|Mid|Max)Y(Min|Mid|Max)", t[0])
+    if not a or len(t) > 1 and t[1] != "meet": bad(where, f"preserveAspectRatio '{par}'")
+    s = min(sx, sy); k = {"Min": 0, "Mid": .5, "Max": 1}; return s, 0, 0, s, (w - vb[2] * s) * k[a[1]] - vb[0] * s, (h - vb[3] * s) * k[a[2]] - vb[1] * s
+
+def walk(where, e, m, style, out, ids, rules, depth, root=False):
+    tag = name(e)
+    if tag in ("#", "defs", "title", "desc", "metadata", "style") or not tag or isinstance(e.tag, str) and e.tag.startswith("{") and not e.tag.startswith(SVG): return
+    if tag == "symbol" and not depth: return
+    if depth > 40: bad(where, "use elements that refer to each other")
+    own = {p: e.get(p) for p in PROPS + UNDRAWN if e.get(p) is not None}; cls = (e.get("class") or "").split()
+    for k, n, d in rules:
+        if k == "" and n == tag or k == "." and n in cls or k == "#" and n == e.get("id"): own.update(d)
+    own.update(declarations(e.get("style")))
+    for p in UNDRAWN:
+        if own.get(p) not in (None, "none", "normal"): bad(where, f"{p} '{own[p]}'")
+    st = dict(style); st.update({p: v for p, v in own.items() if p in INHERIT and v != "inherit"})
+    if own.get("display") == "none": return
+    if e.get("transform") and not root: m = mul(m, matrix(where, e.get("transform")))
+    op = max(0.0, min(1.0, number(where, own.get("opacity", "1"), "opacity", 1.0)))
+    if op == 0: return
+    if op < 1: g = Group(); g.opacity = op; out.append(g); out = g
+    if tag in ("svg", "g", "a", "switch", "symbol"):
+        if tag == "svg" and not root: bad(where, "nested svg element")
+        for c in e: walk(where, c, m, st, out, ids, rules, depth, False)
+        return
+    if tag == "use":
+        ref = ids.get((e.get("href") or e.get(XLINK + "href") or "").lstrip("#"))
+        if ref is None: bad(where, "use element without a target in the document")
+        m = mul(m, (1, 0, 0, 1, number(where, e.get("x", "0"), "x"), number(where, e.get("y", "0"), "y")))
+        if name(ref) == "symbol" and ref.get("viewBox"):
+            vb = [float(v) for v in re.findall(NUM, ref.get("viewBox"))]
+            if len(vb) != 4 or not e.get("width") or not e.get("height"): bad(where, "symbol element whose size is not given by its use element")
+            m = mul(m, fit(where, vb, number(where, e.get("width"), "width"), number(where, e.get("height"), "height"), ref.get("preserveAspectRatio")))
+        return walk(where, ref, m, st, out, ids, rules, depth + 1)
+    num = lambda k, d="0": number(where, e.get(k, d), k); path = None
+    if tag == "path": path = path_data(where, e.get("d") or "")
+    elif tag == "rect":
+        x, y, w, h = num("x"), num("y"), num("width"), num("height"); rx, ry = e.get("rx"), e.get("ry")
+        if w <= 0 or h <= 0: return
+        rx, ry = (number(where, rx if rx is not None else ry, "rx"), number(where, ry if ry is not None else rx, "ry")) if rx is not None or ry is not None else (0, 0); rx, ry = min(rx, w / 2), min(ry, h / 2)
+        if rx > 0 and ry > 0:
+            a, b, X, Y = V.KAPPA * rx, V.KAPPA * ry, x + w, y + h
+            path = [[[(x + rx, y), ((X - rx, y),), ((X - rx + a, y), (X, y + ry - b), (X, y + ry)), ((X, Y - ry),), ((X, Y - ry + b), (X - rx + a, Y), (X - rx, Y)), ((x + rx, Y),), ((x + rx - a, Y), (x, Y - ry + b), (x, Y - ry)), ((x, y + ry),), ((x, y + ry - b), (x + rx - a, y), (x + rx, y))], True]]
+        else: path = [[[(x, y), ((x + w, y),), ((x + w, y + h),), ((x, y + h),)], True]]
+    elif tag in ("circle", "ellipse"):
+        rx, ry = (num("r"),) * 2 if tag == "circle" else (num("rx"), num("ry"))
+        if rx <= 0 or ry <= 0: return
+        path = [[s, True] for s in V.ellipse(num("cx"), num("cy"), rx, ry)]
+    elif tag == "line": path = [[[(num("x1"), num("y1")), ((num("x2"), num("y2")),)], False]]
+    elif tag in ("polygon", "polyline"):
+        v = [float(x) for x in re.findall(NUM, e.get("points") or "")]; p = list(zip(v[::2], v[1::2]))
+        if len(p) < 2: return
+        path = [[[p[0]] + [(q,) for q in p[1:]], tag == "polygon"]]
+    else: bad(where, f"element '{tag}'")
+    if not path or st["visibility"] != "visible": return
+    alpha = lambda p: max(0.0, min(1.0, number(where, st[p], p, 1.0)))
+    f = colour(where, st["fill"], st["color"])
+    if f and tag != "line": out.append(Shape(path, m, st["fill-rule"] == "evenodd", (*f[:3], f[3] * alpha("fill-opacity"))))
+    k = colour(where, st["stroke"], st["color"]); width = number(where, st["stroke-width"], "stroke-width")
+    if k and width > 0:
+        dashes = [] if st["stroke-dasharray"] == "none" else [number(where, v, "stroke-dasharray") for v in re.split(r"[\s,]+", st["stroke-dasharray"].strip())]
+        if dashes and (min(dashes) < 0 or not sum(dashes)): dashes = []
+        if dashes and any(len(s) != 1 for p, _ in path for s in p[1:]): bad(where, "dashes along a curve")
+        if st["stroke-linecap"] not in ("butt", "round", "square") or st["stroke-linejoin"] not in ("miter", "round", "bevel"): bad(where, f"stroke-linecap '{st['stroke-linecap']}' or stroke-linejoin '{st['stroke-linejoin']}'")
+        out.append(Shape(path, m, False, (*k[:3], k[3] * alpha("stroke-opacity")), (width, st["stroke-linecap"], st["stroke-linejoin"], number(where, st["stroke-miterlimit"], "stroke-miterlimit"), dashes, number(where, st["stroke-dashoffset"], "stroke-dashoffset"))))

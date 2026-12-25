@@ -12,7 +12,7 @@ scripts/assets/texturecar.py (7.INIX-460; with image sets and colour sets on eve
 compiled and an empty Assets.car is never written for a catalogue that holds assets.
 10.INIX-799: with --compress-pngs and --platform iphoneos the loose app icon PNGs are written as Apple CgBI PNGs (scripts/assets/cgbi.py), as Xcode 27.0 does.
 """
-import json, os, plistlib, re, shutil, subprocess, sys, tempfile
+import contextlib, io, json, os, plistlib, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "../../assets")]
 from common import die, dependency_info, parse_args, VERSION_XML
@@ -30,7 +30,7 @@ VALUED = {"--compile", "--output-format", "--export-dependency-info", "--output-
           "--leaderboard-identifier-prefix", "--leaderboard-set-identifier-prefix"}
 FLAGS = {"--warnings", "--errors", "--notices", "--compress-pngs", "--include-all-app-icons", "--skip-app-store-deployment", "--include-sticker-content", "--version", "--print-asset-tag-combinations"}
 # Not implemented by the Linux writer: reject instead of ignoring when set.
-REJECT_IF_SET = ("--launch-image", "--leaderboard-identifier-prefix", "--leaderboard-set-identifier-prefix", "--asset-pack-output-specifications", "--sticker-pack-strings-file", "--stickers-icon-role", "--include-sticker-content")
+REJECT_IF_SET = ("--leaderboard-identifier-prefix", "--leaderboard-set-identifier-prefix", "--asset-pack-output-specifications", "--sticker-pack-strings-file", "--stickers-icon-role", "--include-sticker-content")
 PLATFORMS = {"iphoneos": {"universal", "iphone", "ipad"}, "iphonesimulator": {"universal", "iphone", "ipad"}, "macosx": {"universal", "mac"}}
 IMG_KEYS = {"filename", "idiom", "scale"}
 DARK = [{"appearance": "luminosity", "value": "dark"}]
@@ -45,17 +45,14 @@ VISION_PLATFORMS = ("xros", "xrsimulator")  # 7.INIX-289: scripts/assets/visionc
 class Gate:
     """Walks a catalogue and records every asset the Linux writer cannot reproduce (4.INIX-018 matrix: only 'keys+layout' cases are accepted)."""
 
-    def __init__(self, platform, uikit=False, symbols_only=False):
+    def __init__(self, platform, uikit=False):
         self.uikit = uikit  # 10.INIX-526: --platform macosx --ui-framework-family uikit is a Mac Catalyst target, which takes the iOS catalogue rules
         self.platform, self.errors, self.assets, self.icons, self.single = platform, [], [], 0, False  # assets: (kind, symbol name)
         self.mac, self.dark = False, []  # 4.INIX-608: mac: maccar.py writes the catalogue (viraptor gets the macOS icon and dark variants wrong); dark: image sets with a dark variant, which only the own writers take
-        # 4.INIX-569: the idioms of each image and colour set (symbol name -> set) and its folder; a run that writes only the symbol files accepts every idiom
-        self.idioms, self.paths, self.catalogs, self.symbols_only = {}, {}, {}, symbols_only
 
     def bad(self, path, msg): self.errors.append((path, msg))
 
-    def walk(self, root, prefix="", catalog=None):
-        if catalog is None: catalog = os.path.abspath(root)
+    def walk(self, root, prefix=""):
         for name in sorted(os.listdir(root)):
             p = os.path.join(root, name)
             if not os.path.isdir(p): continue
@@ -63,11 +60,10 @@ class Gate:
             if ext == "":
                 try: ns = prefix + (stem + "/" if json.load(open(os.path.join(p, "Contents.json")))["properties"]["provides-namespace"] else "")
                 except (OSError, KeyError, ValueError, TypeError): ns = prefix
-                self.walk(p, ns, catalog)
-            elif ext == ".imageset": self.imageset(p, prefix + stem, catalog)
-            elif ext == ".colorset": self.colorset(p, prefix + stem, catalog)
+                self.walk(p, ns)
+            elif ext == ".imageset": self.imageset(p, prefix + stem)
+            elif ext == ".colorset": self.colorset(p, prefix + stem)
             elif ext == ".appiconset": self.appiconset(p)
-            elif ext == ".launchimage" and self.symbols_only and os.path.realpath(p) in {os.path.realpath(v) for v in LAUNCH_DIRS.values()}: continue  # 4.INIX-569: no symbol (c569 l_logo S)
             else: self.bad(p, f"unsupported asset type '{ext}' ({name}); this Linux actool compiles .imageset, .colorset, legacy iOS .appiconset and (alone in a catalogue) .textureset only (INIX-078, INIX-460)")
 
     def contents(self, p):
@@ -75,7 +71,7 @@ class Gate:
         except (OSError, ValueError) as e:
             self.bad(p, f"cannot read Contents.json: {e}")
 
-    def imageset(self, p, name, catalog=None):
+    def imageset(self, p, name):
         c = self.contents(p)
         if c is None: return
         n, ok = os.path.basename(p), True
@@ -86,15 +82,12 @@ class Gate:
             if set(e) - IMG_KEYS: why = f"attribute {sorted(set(e) - IMG_KEYS)} (variants other than scale and idiom are not verified against actool)"
             elif fn and fn.rsplit(".", 1)[-1].lower() not in ("png", "jpg", "jpeg"): why = f"image format '{fn}' (PDF and SVG vectors are not supported: actool rasterises them with CoreGraphics at each scale, which is not reproduced)"
             elif fn and e.get("idiom") == "ios-marketing": why = "idiom 'ios-marketing' (actool warns that the image is an unassigned child, c569 y_thin; the warning is not reproduced)"
-            elif fn and e.get("idiom", "universal") not in (IOS_IDIOMS if self.symbols_only else IOS_IDIOMS if self.platform in ("iphoneos", "iphonesimulator") or self.uikit else PLATFORMS[self.platform]): why = f"idiom '{e.get('idiom')}' for platform {self.platform}"
+            elif fn and e.get("idiom", "universal") not in (IOS_IDIOMS if self.platform in ("iphoneos", "iphonesimulator") or self.uikit else PLATFORMS[self.platform]): why = f"idiom '{e.get('idiom')}' for platform {self.platform}"
             else: continue
             ok = False; self.bad(p, f"unsupported image set variant in {n}: {why}")
-        if ok:
-            self.assets.append(("image", name)); self.paths[("image", name)] = p
-            if catalog is not None: self.catalogs[("image", name)] = catalog
-            self.idioms[("image", name)] = {e.get("idiom", "universal") for e in c.get("images", []) if e.get("filename")}
+        if ok: self.assets.append(("image", name))
 
-    def colorset(self, p, name, catalog=None):
+    def colorset(self, p, name):
         c = self.contents(p)
         if c is None: return
         ok = True
@@ -106,15 +99,12 @@ class Gate:
             if set(e) <= {"idiom", "appearances", "color"} and not e.get("color"): continue
             col, ap = e.get("color", {}), e.get("appearances", [])
             if set(e) - {"color", "idiom", "appearances"}: why = f"attribute {sorted(set(e) - {'color', 'idiom', 'appearances'})}"
-            elif e.get("idiom", "universal") != "universal" and not (self.symbols_only and e.get("idiom") in IOS_IDIOMS): why = f"idiom '{e.get('idiom')}'"
+            elif e.get("idiom", "universal") != "universal": why = f"idiom '{e.get('idiom')}'"
             elif col.get("color-space") not in COLOR_SPACES: why = f"colour {'reference' if 'reference' in col else 'space'} '{col.get('reference') or col.get('color-space')}' (system colours are not supported)"
             elif any(a != {"appearance": "luminosity", "value": "dark"} for a in ap): why = "appearance other than dark (high contrast is not verified against actool)"
             else: continue
             ok = False; self.bad(p, f"unsupported colour set variant in {os.path.basename(p)}: {why}")
-        if ok:
-            self.assets.append(("color", name)); self.paths[("color", name)] = p
-            if catalog is not None: self.catalogs[("color", name)] = catalog
-            self.idioms[("color", name)] = {e.get("idiom", "universal") for e in c.get("colors", [])}
+        if ok: self.assets.append(("color", name))
 
     def appiconset(self, p):
         c = self.contents(p)
@@ -138,14 +128,12 @@ class Gate:
         self.icons += 1
 
 
-def merged(docs, leave=()):
-    """One catalogue made of several (their top-level folders), without the set folders in `leave` (4.INIX-569: the sets thinning drops)."""
+def merged(docs):
+    """One catalogue made of several (their top-level folders)."""
     d = tempfile.mkdtemp(prefix="actool-merge-"); m = os.path.join(d, os.path.basename(docs[0].rstrip("/")) if len(docs) == 1 else "Merged.xcassets"); os.mkdir(m)
-    leave = {os.path.realpath(x) for x in leave}
-    ign = lambda src, names: [n for n in names if os.path.realpath(os.path.join(src, n)) in leave]
     for doc in docs:
         for n in os.listdir(doc):
-            if n != "Contents.json" and os.path.realpath(os.path.join(doc, n)) not in leave: shutil.copytree(os.path.join(doc, n), os.path.join(m, n), symlinks=True, dirs_exist_ok=True, ignore=ign)
+            if n != "Contents.json": shutil.copytree(os.path.join(doc, n), os.path.join(m, n), symlinks=True, dirs_exist_ok=True)
     json.dump({"info": {"author": "xcode", "version": 1}}, open(os.path.join(m, "Contents.json"), "w"))
     return m
 
@@ -170,57 +158,71 @@ def cgbi_icons(paths, platform, o, doc):
         with open(p, "wb") as f: f.write(data)
 
 
-def accent(partial, g, one):
-    """4.INIX-608: NSAccentColorName, for a colour set that holds a colour (m07-accent, i09-accent: the car does not change)."""
-    if g and one("--accent-color") and ("color", one("--accent-color")) in g.assets: partial["NSAccentColorName"] = one("--accent-color")
-    return partial
+def unified_platform(o, platform, one):
+    """(platform, target devices) for scripts/assets/unicar.py."""
+    return ("catalyst", ["ipad"]) if platform == "macosx" and one("--ui-framework-family") == "uikit" else (platform, o.get("--target-device"))
 
 
-DEVICES = {"iphoneos": {"iphone", "ipad"}, "iphonesimulator": {"iphone", "ipad"}, "macosx": {"mac"}}
+SAID = {"errors": "", "notices": ""}  # what check_names() has to say; deliver() prints it
+IOS_LIKE = ("iphoneos", "iphonesimulator") + WATCH_PLATFORMS
 
 
-def thinning(g, devices, doc):
-    """4.INIX-569 (examples/asset-oracle{,-xcode27}/c569/y_thin, Xcode 26.0 and 27.0): which sets the symbol files treat as thinnable and which they leave out,
-    from the idioms of each set and Swift Build's --target-device list. A set with a universal entry, or one for every target device, is plain; a set with
-    entries for some target devices only is thinnable (an optional symbol); a set with none for any target device has no symbol at all."""
-    targets = set(devices)
-    odd = [n for (_, n), ids in g.idioms.items() if ids - {"universal"}]
-    if not odd: return set(), set()
-    if not targets or not targets <= DEVICES.get(g.platform, set()): die(doc, f"unsupported asset symbol generation: {odd[0]} has an idiom other than universal and the target devices {sorted(targets)} were not compared with it (INIX-569)")
-    thin, drop = set(), set()
-    for (k, n), ids in g.idioms.items():
-        if not ids or "universal" in ids or targets <= ids: continue
-        (thin if ids & targets else drop).add((k, n))
-    return thin, drop
+def check_names(o, docs, platform, one):
+    """Drops the options that name a set no catalogue holds and notes what actool says about them (mo-u65lcr: y-noicon-*, y-nolaunch-ios, y-nocomp-watch, y-noalt-ios, a4-acc-*): a missing app icon of iOS and watchOS and
+    a missing iOS launch image are errors, although actool still writes the car; the others are warnings, or pass without a word."""
+    SAID.update(errors="", notices=""); have = {os.path.basename(d.rstrip("/")) for d in docs} | {n for d in docs for _, ds, _ in os.walk(d) for n in ds}
+    icons = (".brandassets",) if platform in TV_PLATFORMS else (".solidimagestack",) if platform in VISION_PLATFORMS else (".appiconset", ".icon")
+    def missing(option, *exts): n = one(option); return n if n and not any(n + e in have for e in exts) else None
+    def say(kind, text): SAID[kind] += f"{docs[0]}: {'error' if kind == 'errors' else 'warning'}: {text}\n"
+    if n := missing("--accent-color", ".colorset"): say("notices", f"Accent color \u2018{n}\u2019 is not present in any asset catalogs.")
+    if n := missing("--widget-background-color", ".colorset"): say("notices", f"Background color \u2018{n}\u2019 is not present in any asset catalogs.")
+    if n := missing("--app-icon", *icons):
+        del o["--app-icon"]
+        if platform in IOS_LIKE: say("errors", f'None of the input catalogs contained a matching stickers icon set, app icon set, or icon stack named  "{n}".')
+        elif platform in TV_PLATFORMS: say("notices", f'None of the input catalogs contained a matching App Icon & Top Shelf Image brand assets collection named "{n}"')
+    if n := missing("--launch-image", ".launchimage"): del o["--launch-image"]; say("errors", f'None of the input catalogs contained a matching launch image set named  "{n}".')
+    if n := missing("--complication", ".complicationset"): del o["--complication"]; say("notices", f'The asset catalog does not contain a complication named "{n}".')
+    if "--alternate-app-icon" in o: o["--alternate-app-icon"] = [n for n in o["--alternate-app-icon"] if any(n + e in have for e in icons)]
 
 
-def own_car(o, docs, platform, one, g=None):
-    """watchOS (watchcar.py, 4.INIX-141: app icons, complication sets, watch image sets) and visionOS (visioncar.py, 7.INIX-289: solid image stack icon, image sets, colour sets)."""
-    import watchcar, visioncar
-    vision = platform in VISION_PLATFORMS
-    if any(k in o for k in ("--generate-swift-asset-symbols", "--generate-objc-asset-symbols", "--generate-asset-symbol-index")):
-        die(docs[0], f"unsupported asset symbol generation for {'visionOS' if vision else 'watchOS'} (INIX-{'289' if vision else '141'} stand-in)")
+def colour_keys(o, docs, platform, one):
+    """The partial Info.plist keys of --accent-color and --widget-background-color, which actool writes on every platform for a colour set that holds a colour for it (4.INIX-608, 3.INIX-537, mo-u65lcr); the car does not change."""
+    keys = [(k, one(opt)) for k, opt in (("NSAccentColorName", "--accent-color"), ("NSWidgetBackgroundColorName", "--widget-background-color")) if one(opt)]
+    if not keys: return {}
+    import unicar
+    have = {n for kind, n, *_ in unicar.symbol_sets(docs, *unified_platform(o, platform, one)) if kind == "color"}
+    return {k: v for k, v in keys if v in have}
+
+
+def deliver(o, docs, platform, one, files, partial, before="", copies=()):
+    """Writes the compiled files ({name: bytes} and the (source, name) pairs of `copies`) into the --compile folder, the partial Info.plist and the dependency file, and lists them as actool does on every platform:
+    sorted, with an empty line at the end (242 of 242 live runs of actool 25098; c552 i_macos and c569 m_*, n_* for Xcode 26.0). before: the document warnings and notices that precede the list."""
     out = one("--compile")
-    if not out: die(docs[0], "--compile is required")
-    if vision and "--include-all-app-icons" in o: die(docs[0], "unsupported option --include-all-app-icons for visionOS (INIX-289)")
-    try:
-        if vision: car, partial = visioncar.compile_catalogues(docs, one("--minimum-deployment-target") or "1.0", one("--app-icon"), platform); watchcar.LOOSE_FILES.clear()
-        else: car, partial = watchcar.compile_catalogues(docs, one("--minimum-deployment-target") or ("15.0" if platform in PLATFORMS else "10.0"), one("--app-icon"), one("--complication"), "--include-all-app-icons" in o, platform)
-    except watchcar.CarError as e: print(e, file=sys.stderr); return 1
-    os.makedirs(out, exist_ok=True); path = os.path.join(out, "Assets.car"); res = []
-    # 4.INIX-635: the scaled icon files of a single-size iOS icon (watchcar.ios_appicon_608, iconscale.py), listed before the car as actool does (c569 n_* runs)
-    for fn, data in sorted(watchcar.LOOSE_FILES.items()): open(os.path.join(out, fn), "wb").write(data); res.append(os.path.abspath(os.path.join(out, fn)))
-    cgbi_icons(list(res), platform, o, docs[0])  # 10.INIX-799
-    if car: open(path, "wb").write(car); res.append(os.path.abspath(path))
+    partial = {**partial, **colour_keys(o, docs, platform, one)}; os.makedirs(out, exist_ok=True); at = lambda n: os.path.abspath(os.path.join(out, n)); res = [at(n) for n in files] + [at(n) for _, n in copies]
+    for n, data in files.items():
+        with open(at(n), "wb") as f: f.write(data)
+    for src, n in copies: shutil.copyfile(src, at(n))
+    cgbi_icons([at(n) for n in files if n.endswith(".png")], platform, o, docs[0])  # 10.INIX-799
     pp = one("--output-partial-info-plist")
-    if pp: plistlib.dump(accent(partial, g, one), open(pp, "wb"), fmt=plistlib.FMT_XML); res.append(os.path.abspath(pp))
-    if watchcar.LOOSE_FILES:  # 4.INIX-635 (c569 n_*): with the icon files actool lists and records every output, sorted, the list ending with an empty line, as mac_car
-        res.sort()
-        if one("--export-dependency-info"): open(one("--export-dependency-info"), "wb").write(dependency_info(dep_version(), docs, res))
-        sys.stdout.write("/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n"); return 0
-    if one("--export-dependency-info"): open(one("--export-dependency-info"), "wb").write(dependency_info(dep_version(), docs, [path] if car else []))
-    print("/* com.apple.actool.compilation-results */"); [print(x) for x in res]
-    return 0
+    if pp:
+        with open(pp, "wb") as f: f.write(plistlib.dumps(partial, fmt=plistlib.FMT_XML))
+        res.append(os.path.abspath(pp))
+    res.sort()
+    if one("--export-dependency-info"):
+        with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), docs, res))
+    section = lambda k: f"/* com.apple.actool.{k} */\n{SAID[k]}" if SAID[k] else ""
+    sys.stdout.write(section("errors") + before + section("notices") + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
+    return 1 if SAID["errors"] else 0
+
+
+# The writers below return the exit code of the run, or None when they refuse it (the reason is then on stderr and nothing is written); main() asks them in turn.
+def own_car(o, docs, platform, one):
+    """watchOS (watchcar.py, 4.INIX-141: app icons, complication sets, watch image sets) and a single-size iOS icon (watchcar.py, 4.INIX-608)."""
+    import watchcar
+    try: car, partial = watchcar.compile_catalogues(docs, one("--minimum-deployment-target") or ("15.0" if platform in PLATFORMS else "10.0"), one("--app-icon"), one("--complication"), False, platform)
+    except watchcar.CarError as e: print(e, file=sys.stderr); return None
+    # 4.INIX-635: LOOSE_FILES: the scaled icon files of a single-size iOS icon (watchcar.ios_appicon_608, iconscale.py)
+    return deliver(o, docs, platform, one, {**({"Assets.car": car} if car else {}), **watchcar.LOOSE_FILES}, partial)
 
 
 # 4.INIX-552: catalogues that hold no image file at all (examples/asset-oracle/c552, the k_* cases: Kingfisher-Demo's iOS, tvOS, macOS and watchOS
@@ -371,32 +373,6 @@ def launch_plan(o, docs, one, launch, folder):
     return [(src, fn) for src, fn, _, _ in imgs], keys, warn
 
 
-def launch_car(o, docs, platform, one, launch):
-    """4.INIX-569 (c569 l_logo): a launch image set beside image and colour sets. The launch images are written as for empty_car, Assets.car by watchcar.py from the catalogue without the
-    launch set (the car of l_logo is the car of its image set alone, byte for byte); the partial Info.plist holds the launch keys. No viraptor fall-back: the car is refused instead."""
-    import watchcar
-    out = one("--compile")
-    if not out: die(docs[0], "--compile is required")
-    odd = sorted(set(o) - MOBILE_OPTIONS - {"--launch-image", "--enable-on-demand-resources"})
-    if odd: die(docs[0], f"unsupported option {', '.join(odd)} with a launch image beside other asset sets (INIX-569)")
-    copies, entries, warn = launch_plan(o, docs, one, launch, LAUNCH_DIRS[launch])
-    rest = merged(docs, [LAUNCH_DIRS[launch]])
-    watchcar.FORM[0] = "560"
-    try: car, partial = watchcar.compile_catalogues([rest], one("--minimum-deployment-target"), one("--app-icon"), None, False, platform)
-    except watchcar.CarError as e: die(docs[0], f"unsupported launch image beside these asset sets: {str(e).replace(os.linesep, ' ')} (INIX-569)")
-    finally: watchcar.FORM[0] = "608"; shutil.rmtree(os.path.dirname(rest), ignore_errors=True)
-    if watchcar.LOOSE_FILES or partial or not car: watchcar.LOOSE_FILES.clear(); die(docs[0], "unsupported launch image beside an app icon or sets that give loose files: not compared (INIX-569)")
-    os.makedirs(out, exist_ok=True); outs = []
-    for src, fn in copies: dst = os.path.join(out, fn); shutil.copyfile(src, dst); outs.append(os.path.abspath(dst))
-    path = os.path.join(out, "Assets.car"); open(path, "wb").write(car); outs.append(os.path.abspath(path))
-    pp = one("--output-partial-info-plist")
-    if pp: plistlib.dump(entries, open(pp, "wb"), fmt=plistlib.FMT_XML); outs.append(os.path.abspath(pp))
-    outs.sort()
-    if one("--export-dependency-info"): open(one("--export-dependency-info"), "wb").write(dependency_info(dep_version(), docs, outs))
-    sys.stdout.write(warn + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in outs) + "\n")
-    return 0
-
-
 def empty_car(o, docs, platform, one):
     if platform not in EMPTY_PLATFORMS + ("iphoneos",) or set(o) - EMPTY_OPTS: return None
     sets = image_free(docs)
@@ -440,267 +416,115 @@ def empty_car(o, docs, platform, one):
     return 0
 
 
-def refuse_image_forms(o, docs, platform):
-    """4.INIX-569: the stated refusals for the forms with images that empty_car does not write (examples/asset-oracle{,-xcode27}/c552/i_tvos, c569/l_logo)."""
-    def holds_images(d): return any(f != "Contents.json" for _, _, fs in os.walk(d) for f in fs)
-    found = None  # the launch image set with images beside other sets that --launch-image names (c569 l_logo: launch_car writes it)
+def launch_set(o, docs, platform):
+    """The name of the iOS launch image set with images that --launch-image names beside other asset sets (c569 l_logo), noted in LAUNCH_DIRS. Any other launch image set gives no file and no warning (mo-u65lcr, y-odd-ios)."""
+    if platform not in ("iphoneos", "iphonesimulator") or "--launch-image" not in o: return None
+    name = o["--launch-image"][-1]; LAUNCH_DIRS.clear()
     for doc in docs:
-        for r, ds, _ in os.walk(doc):
-            for d in ds:
-                p = os.path.join(r, d)
-                if d.endswith(".brandassets") and holds_images(p) and platform not in TV_PLATFORMS:  # 5.INIX-599: tvcar.py writes tvOS brand assets (mobile_car), or the stand-in refuses them there
-                    die(p, "unsupported tvOS brand asset with images: actool writes its layered image stacks into Assets.car, which the Linux car writers do not produce (INIX-569)")
-                if d.endswith(".launchimage") and holds_images(p):
-                    if platform not in ("iphoneos", "iphonesimulator"):
-                        die(p, f"unsupported launch image with images for {platform}: a tvOS launch image goes into Assets.car, which was not reproduced (INIX-569; 7.INIX-664 saw actool 24127 drop one at deployment target 17.0, other targets are unmeasured)")
-                    if "--launch-image" not in o: continue
-                    if o["--launch-image"][-1] + ".launchimage" != d or r != doc or found:
-                        die(p, "unsupported launch image beside other asset sets: only the set that --launch-image names, at the top of one catalogue, was compared (INIX-569)")
-                    LAUNCH_DIRS[d[:-len(".launchimage")]] = p; found = d[:-len(".launchimage")]
-    return found
+        p = os.path.join(doc, name + ".launchimage")
+        if os.path.isdir(p) and any(f != "Contents.json" for _, _, fs in os.walk(p) for f in fs): LAUNCH_DIRS[name] = p
+    return name if LAUNCH_DIRS else None
 
 
-def catalyst_car(o, docs, one, g=None):
+def catalyst_car(o, docs, one, icon):
     """10.INIX-544: Mac Catalyst (--platform macosx --ui-framework-family uikit, the thinned iPad car): Assets.car by scripts/assets/catalystcar.py, byte-equal to Xcode 26.0 and 27.0 or refused, and AppIcon.icns by scripts/assets/icnscat.py."""
     import catalystcar, icnscat
     if sorted(o.get("--target-device", [])) != ["ipad"]: die(docs[0], "unsupported --target-device for Mac Catalyst: only `ipad`, as Xcode passes it, was compared (INIX-544)")
-    out = one("--compile")
-    if not out: die(docs[0], "--compile is required")
-    xv = os.environ.get("INIX_ACTOOL_XCODE")
-    if xv: catalystcar.W.set_xcode(xv)
     try:
-        app_icon = one("--app-icon") if not g or g.icons else None
-        car, partial = catalystcar.compile_catalogues(docs, one("--minimum-deployment-target") or "26.0", app_icon)
-        icon = icnscat.compile_catalogues(docs, app_icon) if app_icon and "CFBundleIconName" in partial else None
-    except (catalystcar.CarError, icnscat.IcnsError) as e: print(e, file=sys.stderr); return 1
-    os.makedirs(out, exist_ok=True); res = []
-    if icon: open(os.path.join(out, "AppIcon.icns"), "wb").write(icon); res.append(os.path.join(out, "AppIcon.icns"))
-    path = os.path.join(out, "Assets.car")
-    if car: open(path, "wb").write(car); res.append(os.path.abspath(path))
-    pp = one("--output-partial-info-plist")
-    if pp: plistlib.dump(partial, open(pp, "wb"), fmt=plistlib.FMT_XML); res.append(os.path.abspath(pp))
-    if one("--export-dependency-info"): open(one("--export-dependency-info"), "wb").write(dependency_info(dep_version(), docs, [path] if car else []))
-    print("/* com.apple.actool.compilation-results */"); [print(x) for x in res]
-    return 0
+        car, partial = catalystcar.compile_catalogues(docs, one("--minimum-deployment-target") or "26.0", icon)
+        icns = icnscat.compile_catalogues(docs, icon) if icon and "CFBundleIconName" in partial else None
+    except (catalystcar.CarError, icnscat.IcnsError) as e: print(e, file=sys.stderr); return None
+    return deliver(o, docs, "macosx", one, {**({"AppIcon.icns": icns} if icns else {}), **({"Assets.car": car} if car else {})}, partial)
 
 
+# The options that do not change the car: the last six were compared with and without (mo-u65lcr, o2-* and p3-*)
 MOBILE_OPTIONS = {"--compile", "--platform", "--minimum-deployment-target", "--app-icon", "--accent-color", "--output-partial-info-plist", "--export-dependency-info", "--target-device", "--output-format",
-                  "--development-region", "--bundle-identifier", "--target-name", "--enable-incremental-distill", "--enable-on-demand-resources", "--notices", "--warnings", "--errors", "--compress-pngs", "--skip-app-store-deployment"}
+                  "--development-region", "--bundle-identifier", "--target-name", "--enable-incremental-distill", "--enable-on-demand-resources", "--notices", "--warnings", "--errors", "--compress-pngs", "--skip-app-store-deployment",
+                  "--widget-background-color", "--include-language", "--include-partial-info-plist-localizations", "--optimization", "--ui-framework-family"}
+UNIFIED_OPTIONS = {"--alternate-app-icon", "--include-all-app-icons", "--standalone-icon-behavior", "--launch-image", "--complication"}  # what scripts/assets/unicar.py reads as well
+SYMBOL_OPTIONS = ("--generate-swift-asset-symbols", "--generate-objc-asset-symbols", "--generate-asset-symbol-index")
 MOBILE_DEVICES = {"iphoneos": {"iphone", "ipad"}, "iphonesimulator": {"iphone", "ipad"}, "macosx": {"mac"}, "appletvos": {"tv"}, "appletvsimulator": {"tv"}, "xros": {"vision"}, "xrsimulator": {"vision"}}
 
 
-def mobile_car(o, docs, platform, one, g=None):
-    """5.INIX-560: iOS and macOS Assets.car from scripts/assets/watchcar.py, byte-equal to actool for the asset kinds it was compared on (image sets, colour sets, the legacy and single-size iOS icons;
-    scripts/assets/bytes549.py is the measure). Returns the exit code, or None when this invocation or catalogue is outside what was compared; the caller then uses the viraptor path, whose
-    output has Apple's keys and layouts but not its bytes (set INIX_ACTOOL_STRICT=1 to refuse instead)."""
+def mobile_car(o, docs, platform, one, icon):
+    """5.INIX-560: iOS and macOS Assets.car from scripts/assets/watchcar.py, tvOS from tvcar.py and visionOS from visioncar.py, byte-equal to actool for the asset kinds they were compared on (scripts/assets/bytes549.py is the
+    measure)."""
     import watchcar
-    strict = os.environ.get("INIX_ACTOOL_STRICT") == "1"
-    def no(why):
-        if strict: print(f"{docs[0]}: error: {why} (INIX_ACTOOL_STRICT=1: the viraptor path is not byte-equal to actool)", file=sys.stderr); return 1
-        print(f"{docs[0]}: warning: {why}; falling back to viraptor/actool, whose Assets.car is not byte-equal to actool's", file=sys.stderr); return None
-    out = one("--compile")
-    if not out or any(k in o for k in ("--generate-swift-asset-symbols", "--generate-objc-asset-symbols", "--generate-asset-symbol-index")): return None
-    odd = sorted(set(o) - MOBILE_OPTIONS)
-    if odd: return no(f"option {', '.join(odd)} was not compared with actool")
     devs = set(o.get("--target-device", []))
-    if not devs or not (devs <= MOBILE_DEVICES[platform]): return no(f"target devices {sorted(devs)} (compared: {sorted(MOBILE_DEVICES[platform])})")
+    if not devs or not (devs <= MOBILE_DEVICES[platform]): die(docs[0], f"target devices {sorted(devs)} (compared: {sorted(MOBILE_DEVICES[platform])})")
     watchcar.FORM[0] = "560"  # the 5.INIX-560 forms of watchcar.py, which tvcar.py and visioncar.py also build on (idioms, appearances)
     stacks = lambda ext: any(n.endswith(ext) for d in docs if os.path.isdir(d) for n in os.listdir(d))
     try:
         if platform in TV_PLATFORMS and (stacks(".brandassets") or stacks(".imagestack")):  # 5.INIX-599: tvOS brand assets, image stacks and Top Shelf images (tvcar.py)
             import tvcar
-            car, partial, diag = tvcar.compile_catalogues(docs, one("--minimum-deployment-target") or "17.0", one("--app-icon"))
+            car, partial, diag = tvcar.compile_catalogues(docs, one("--minimum-deployment-target") or "17.0", icon)
             for line in diag: print(line, file=sys.stderr)
             watchcar.LOOSE_FILES.clear()
         elif platform in VISION_PLATFORMS and stacks(".solidimagestack"):  # visionOS solid image stacks (visioncar.py)
             import visioncar
-            car, partial = visioncar.compile_catalogues(docs, one("--minimum-deployment-target") or "1.0", one("--app-icon"), platform)
+            car, partial = visioncar.compile_catalogues(docs, one("--minimum-deployment-target") or "1.0", icon, platform)
             watchcar.LOOSE_FILES.clear()
-        else: car, partial = watchcar.compile_catalogues(docs, one("--minimum-deployment-target") or "15.0", one("--app-icon") if not g or g.icons else None, None, False, platform)
-    except watchcar.CarError as e: return no(str(e).replace(os.linesep, " "))
+        else: car, partial = watchcar.compile_catalogues(docs, one("--minimum-deployment-target") or "15.0", icon, None, False, platform)
+    except watchcar.CarError as e: print(e, file=sys.stderr); return None
     finally: watchcar.FORM[0] = "608"
-    os.makedirs(out, exist_ok=True); path = os.path.join(out, "Assets.car"); res = []
-    for fn, data in sorted(watchcar.LOOSE_FILES.items()): open(os.path.join(out, fn), "wb").write(data); res.append(os.path.abspath(os.path.join(out, fn)))
-    cgbi_icons(list(res), platform, o, docs[0])  # 10.INIX-799
-    if car: open(path, "wb").write(car); res.append(os.path.abspath(path))
-    pp = one("--output-partial-info-plist")
-    if pp: plistlib.dump(accent(partial, g, one), open(pp, "wb"), fmt=plistlib.FMT_XML); res.append(os.path.abspath(pp))
-    if one("--export-dependency-info"): open(one("--export-dependency-info"), "wb").write(dependency_info("actool-27000", docs, [path] if car else []))
-    print("/* com.apple.actool.compilation-results */"); [print(x) for x in res]
-    return 0
+    return deliver(o, docs, platform, one, {**({"Assets.car": car} if car else {}), **watchcar.LOOSE_FILES}, partial)
 
 
-def both_cars(o, docs, platform, one, g):
-    """A catalogue that both the 4.INIX-608 writers (own_car: a single-size iOS icon; mac_car: a macOS icon or dark image) and the 5.INIX-560 writer (mobile_car) take: the 608 writer
-    writes it (it alone measured the icns, the loose PNGs and the partial plist) and its refusal stands. INIX-636: the refusal of 5.INIX-560 for two differing cars is gone; on every committed
-    macOS oracle run both write the same car (scripts/assets/bytes549.py checks maccar.py against the 560 writer, macos-mix560 included)."""
-    if g.single: return own_car(o, docs, platform, one, g)
-    return mac_car(o, docs, one, g)
+LOW_MAC = "unsupported macOS catalogue at --minimum-deployment-target {}: compared with actool at 12.0, 14.0 and 26.0 only (INIX-608, INIX-569)"
 
 
-def mac_car(o, docs, one, g):
+def low_mac(mdt):
+    try: return float(mdt) < 12
+    except ValueError: return True
+
+
+def mac_icon(docs, icon):
+    """({icon file name: bytes}, the document warnings) of a macOS app icon set. The file is named after the set, as CFBundleIconFile (4.INIX-569 c569 m_named: Mac Icon.icns)."""
+    import icnsmac
+    icns = icnsmac.compile_catalogues(docs, icon); warn = "".join(icnsmac.warnings(d, os.path.join(d, icon + ".appiconset")) for d in docs if os.path.isdir(os.path.join(d, icon + ".appiconset")))
+    return {icon + ".icns": icns} if icns else {}, "/* com.apple.actool.document.warnings */\n" + warn if warn else ""
+
+
+def mac_car(o, docs, one, icon):
     """4.INIX-608: macOS: Assets.car by scripts/assets/maccar.py, AppIcon.icns by scripts/assets/icnsmac.py."""
     import maccar, icnsmac
     if sorted(o.get("--target-device", ["mac"])) != ["mac"]: die(docs[0], "unsupported --target-device for macOS: only `mac` was compared (INIX-608)")
-    out = one("--compile")
-    if not out: die(docs[0], "--compile is required")
     mdt = one("--minimum-deployment-target") or "14.0"
-    try: low = float(mdt) < 12
-    except ValueError: low = True
     # compared with actool at 14.0 and 26.0 (4.INIX-608) and at 12.0 (4.INIX-569, c569 m_*: the cars differ from those of 14.0 only in the deployment target maccar writes into EXTENDED_METADATA)
-    if low: die(docs[0], f"unsupported macOS catalogue at --minimum-deployment-target {mdt}: compared with actool at 12.0, 14.0 and 26.0 only (INIX-608, INIX-569)")
-    xv = os.environ.get("INIX_ACTOOL_XCODE")
-    if xv: maccar.W.set_xcode(xv)
+    if low_mac(mdt): die(docs[0], LOW_MAC.format(mdt))
     try:
-        app_icon = one("--app-icon") if not g or g.icons else None
-        car, partial = maccar.compile_catalogues(docs, mdt, app_icon)
-        icon = icnsmac.compile_catalogues(docs, app_icon) if app_icon and "CFBundleIconName" in partial else None
-    except (maccar.CarError, icnsmac.IcnsError) as e: print(e, file=sys.stderr); return 1
-    os.makedirs(out, exist_ok=True); res = []
-    ip = os.path.join(out, app_icon + ".icns") if icon else None  # named after the set, as CFBundleIconFile (4.INIX-569 c569 m_named: Mac Icon.icns)
-    if icon: open(ip, "wb").write(icon); res.append(os.path.abspath(ip))
-    path = os.path.join(out, "Assets.car")
-    if car: open(path, "wb").write(car); res.append(os.path.abspath(path))
-    pp = one("--output-partial-info-plist")
-    if pp: plistlib.dump(accent(partial, g, one), open(pp, "wb"), fmt=plistlib.FMT_XML); res.append(os.path.abspath(pp))
-    # every output, sorted, as actool lists them (examples/asset-oracle/c552/i_macos: the partial plist, AppIcon.icns, Assets.car)
-    res.sort()  # actool lists and records them sorted, the list ending with an empty line (c552 i_macos, c569 m_*)
-    if one("--export-dependency-info"): open(one("--export-dependency-info"), "wb").write(dependency_info(dep_version(), docs, res))
-    warn = "".join(icnsmac.warnings(d, os.path.join(d, app_icon + ".appiconset")) for d in docs if app_icon and os.path.isdir(os.path.join(d, app_icon + ".appiconset")))
-    sys.stdout.write(("/* com.apple.actool.document.warnings */\n" + warn if warn else "") + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
-    return 0
+        car, partial = maccar.compile_catalogues(docs, mdt, icon); files, warn = mac_icon(docs, icon) if "CFBundleIconName" in partial else ({}, "")
+    except (maccar.CarError, icnsmac.IcnsError) as e: print(e, file=sys.stderr); return None
+    return deliver(o, docs, "macosx", one, {**files, **({"Assets.car": car} if car else {})}, partial, warn)
 
 
-def has_textureset(docs):
-    return any(d.endswith(".textureset") for doc in docs if os.path.isdir(doc) for _, dirs, _ in os.walk(doc) for d in dirs)
-
-
-def texture_car(o, docs, platform, one):
-    """7.INIX-460, 7.INIX-467: texture sets, all platforms (texturecar.py). The catalogue may also hold image sets and colour sets (one car, as in examples/asset-oracle/t460/mixed--* and t471/mixed--*)."""
-    import texturecar
-    if any(k in o for k in ("--generate-swift-asset-symbols", "--generate-objc-asset-symbols", "--generate-asset-symbol-index")): die(docs[0], "unsupported asset symbol generation with texture sets (INIX-460 stand-in)")
-    out = one("--compile")
-    if not out: die(docs[0], "--compile is required")
-    try: car, partial = texturecar.compile_catalogues(docs, one("--minimum-deployment-target"), platform)
-    except texturecar.CarError as e: print(e, file=sys.stderr); return 1
-    os.makedirs(out, exist_ok=True); path = os.path.join(out, "Assets.car"); res = []
-    if car: open(path, "wb").write(car); res.append(os.path.abspath(path))
-    pp = one("--output-partial-info-plist")
-    if pp: plistlib.dump(partial, open(pp, "wb"), fmt=plistlib.FMT_XML); res.append(os.path.abspath(pp))
-    if one("--export-dependency-info"): open(one("--export-dependency-info"), "wb").write(dependency_info(dep_version(), docs, [path] if car else []))
-    print("/* com.apple.actool.compilation-results */"); [print(x) for x in res]
-    return 0
-
-
-def main(argv):
-    o, docs = parse_args(argv, VALUED, FLAGS, TOOL)
-    one = lambda k: (o.get(k) or [None])[-1]
-    if "--version" in o:
-        # 4.INIX-569: the answer of the Xcode in use, byte for byte (examples/asset-oracle{,-xcode27}/c552/actool-version.txt)
-        b = dep_version().split("-")[1]
-        short = ACTOOL_SHORT[b]
-        if b == "25098" and os.environ.get("INIX_ACTOOL_XCODE_RELEASE"):  # 9.INIX-643: actool 25098 also ships in Xcode 27.1 and prints that release here
-            short = os.environ["INIX_ACTOOL_XCODE_RELEASE"]
-            if short not in ("27.0", "27.1"): die(TOOL, f"INIX_ACTOOL_XCODE_RELEASE must be 27.0 or 27.1, not {short}")
-        sys.stdout.buffer.write(plistlib.dumps({"com.apple.actool.version": {"bundle-version": b, "short-bundle-version": short}}, fmt=plistlib.FMT_XML)); return 0
-    if not docs: die(TOOL, "no input .xcassets given")
-    for d in docs:
-        if not os.path.isdir(d): die(d, "asset catalogue not found")
-        if os.path.splitext(d)[1] != ".xcassets": die(d, f"unsupported input '{os.path.basename(d)}' (only .xcassets directories; .xcstickers and .icon are not supported)")
-    if "--print-asset-tag-combinations" in o:
-        # Swift Build asks this of every app target (SWBApplePlatform/AssetCatalogCompiler.swift). Without on-demand-resource tags the answer is an empty list;
-        # a tagged asset would need the real combinations, so it is rejected rather than answered wrongly (3.INIX-121).
-        for d in docs:
-            for r, _, fs in os.walk(d):
-                if "Contents.json" in fs and "on-demand-resource-tags" in open(os.path.join(r, "Contents.json"), errors="replace").read():
-                    die(r, "unsupported on-demand-resource-tags (INIX-078 stand-in)")
-        sys.stdout.write(plistlib.dumps({"com.apple.actool.asset-tag-combinations": []}).decode()); return 0
-    rc = empty_car(o, docs, one("--platform") or "macosx", one)
-    if rc is not None: return rc
-    launch = refuse_image_forms(o, docs, one("--platform") or "macosx")
-    if launch and one("--compile") and not any(k in o for k in ("--generate-swift-asset-symbols", "--generate-objc-asset-symbols", "--generate-asset-symbol-index")):
-        return launch_car(o, docs, one("--platform"), one, launch)
-    if launch: del o["--launch-image"]  # 4.INIX-569 (c569 l_logo S): the symbol files of a catalogue with a launch image are those of its other sets; actool prints no launch warning there
-    for k in REJECT_IF_SET:
-        if k in o: die(docs[0], f"unsupported option {k} (INIX-078 stand-in)")
-    if one("--enable-on-demand-resources") == "YES": die(docs[0], "unsupported option --enable-on-demand-resources YES (INIX-078 stand-in)")
-    platform = one("--platform") or "macosx"
-    if "--complication" in o and platform not in WATCH_PLATFORMS: die(docs[0], "unsupported option --complication outside watchOS (INIX-141)")
-    if platform not in PLATFORMS and platform not in WATCH_PLATFORMS + VISION_PLATFORMS + TV_PLATFORMS: die(docs[0], f"unsupported platform '{platform}' (this Linux actool handles iphoneos, iphonesimulator, macosx, watchos, watchsimulator, xros, xrsimulator)")
-    if has_textureset(docs): return texture_car(o, docs, platform, one)
-    if platform in TV_PLATFORMS + VISION_PLATFORMS:  # 5.INIX-566
-        rc = mobile_car(o, docs, platform, one)
-        if rc is not None: return rc
-        if platform in TV_PLATFORMS: die(docs[0], "unsupported platform 'appletvos': this Linux actool writes tvOS image sets, colour sets, brand assets and image stacks (INIX-566, INIX-599); the catalogue holds something else")
-        return own_car(o, docs, platform, one)
-    if platform in WATCH_PLATFORMS: return own_car(o, docs, platform, one)
-    if platform not in PLATFORMS: die(docs[0], f"unsupported platform '{platform}' (this Linux actool handles iphoneos, iphonesimulator, macosx, watchos, watchsimulator, xros, xrsimulator)")
-    sym_only = any(k in o for k in ("--generate-swift-asset-symbols", "--generate-objc-asset-symbols", "--generate-asset-symbol-index"))
-    g = Gate(platform, platform == "macosx" and one("--ui-framework-family") == "uikit", sym_only)
-    for d in docs: g.walk(d)
-    if platform == "macosx" and not g.uikit: g.mac = g.mac or bool(g.dark)
-    elif not g.single:
-        for p in g.dark: g.bad(p, "unsupported dark image variant: only a catalogue with a single-size iOS app icon goes through the writer that has them (INIX-608)")
-    if not g.uikit and not sym_only and not (g.single or g.mac):  # 5.INIX-560: the catalogues 4.INIX-608 does not write (no single-size iOS icon, no macOS icon or dark image)
-        rc = mobile_car(o, docs, platform, one, g)
-        if rc is not None: return rc
-    if g.errors:
-        for p, m in g.errors: print(f"{p}: error: {m}", file=sys.stderr)
-        return 1
-    if (g.single or g.mac) and not sym_only:
-        for k in ("--alternate-app-icon", "--widget-background-color", "--standalone-icon-behavior", "--include-language") + (("--include-all-app-icons",) if g.mac else ()):
-            if k in o: die(docs[0], f"unsupported option {k} with a single-size iOS or a macOS app icon: not compared with actool (INIX-608)")
-    if (g.single or g.mac) and not sym_only: return both_cars(o, docs, platform, one, g)
-    # 4.INIX-608: the symbol run of a catalogue with a single-size iOS icon or a macOS icon goes the common way below (the symbol files do not depend on the car;
-    # compared with the S runs of vm_608.sh)
-    thin, drop = thinning(g, o.get("--target-device", []), docs[0]) if sym_only else (set(), set())
-    sw, objc, index = one("--generate-swift-asset-symbols"), one("--generate-objc-asset-symbols"), one("--generate-asset-symbol-index")
-    if sw or objc or index:
-        # Swift Build runs one invocation for the symbol files alone. Its dependency file and partial Info.plist are not outputs of that task
-        # and are the link step's files, so they are deliberately not written here.
-        outputs = []
-        kept_all = [a for a in g.assets if a not in drop]
-        if sw:
-            os.makedirs(os.path.dirname(os.path.abspath(sw)), exist_ok=True)
-            # 4.INIX-608: Swift Build writes the option only for NO, so ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES (Maccy) arrives as no option: actool's default, YES (4.INIX-552)
-            ext = one("--generate-swift-asset-symbol-extensions") or "YES"
-            if ext not in ("YES", "NO"): die(docs[0], f"bad --generate-swift-asset-symbol-extensions {ext}")
-            bd = one("--generate-asset-symbol-backwards-deployment-support")
-            if bd not in (None, "YES", "NO"): die(docs[0], f"bad --generate-asset-symbol-backwards-deployment-support {bd}")
-            if bd == "YES" and platform not in ("iphoneos", "iphonesimulator"): die(docs[0], f"unsupported asset symbol generation: --generate-asset-symbol-backwards-deployment-support YES on {platform} (compared on iOS only, INIX-569)")
-            # YES writes the backwards-deployment form whatever the deployment target (Xcode 27.0 names-ios17-bd equals names-ios15, 4.INIX-569)
-            mdt = "1.0" if bd == "YES" and one("--minimum-deployment-target") else one("--minimum-deployment-target")
-            kept = kept_all
-            # 4.INIX-618 (c569 y_no_*, Xcode 26.0 and 27.0): with extensions NO a thinnable set has no symbol at all, unlike YES (its thinnableName form)
-            if ext == "NO": kept = [a for a in kept if a not in thin]
-            try: text = symbols.asset_symbols_swift_ext(kept, platform, mdt, frozenset(thin)) if ext == "YES" else symbols.asset_symbols_swift(kept, platform, mdt)
-            except symbols.Unsupported as e: die(docs[0], f"unsupported asset symbol generation: {e} (INIX-122)")
-            open(sw, "w", encoding="utf-8", newline="").write(text); outputs.append(sw)
-        if objc:
-            os.makedirs(os.path.dirname(os.path.abspath(objc)), exist_ok=True)
-            try: text = symbols.asset_symbols_objc(kept_all, one("--bundle-identifier"))
-            except symbols.Unsupported as e: die(docs[0], f"unsupported asset symbol generation: {e} (INIX-122)")
-            open(objc, "w", encoding="utf-8", newline="").write(text); outputs.append(objc)
-        if index:
-            os.makedirs(os.path.dirname(os.path.abspath(index)), exist_ok=True)
-            entries = []
-            for k, n in kept_all:
-                cat_path = g.catalogs[(k, n)]
-                rel = "./" + os.path.relpath(g.paths[(k, n)], cat_path).replace(os.sep, "/")
-                entries.append((k, n, cat_path, rel))
-            try: data = symbols.asset_symbols_index(entries)
-            except symbols.Unsupported as e: die(docs[0], f"unsupported asset symbol generation: {e} (INIX-122)")
-            open(index, "wb").write(data); outputs.append(index)
-        print("/* com.apple.actool.compilation-results */"); [print(x) for x in sorted(os.path.abspath(x) for x in outputs)]; print()  # actool lists them sorted (c552 S runs)
-        return 0
-    leave = {g.paths[n] for n in drop} | ({LAUNCH_DIRS[launch]} if launch else set())
-    doc = docs[0] if len(docs) == 1 and not leave else merged(docs, leave)
+def unified_car(o, docs, platform, one):
+    """mo-u65lcr: Assets.car from scripts/assets/unicar.py, which writes every asset kind on all five platforms and on Mac Catalyst. A drawing that can differ from actool's by a level and a type that was inferred give a
+    note, an option that was not compared gives a warning; INIX_ACTOOL_STRICT=1 refuses all three."""
+    import unicar, icnsmac, icnscat
+    plat, devices = unified_platform(o, platform, one); icon, launch, mdt, strict = one("--app-icon"), one("--launch-image"), one("--minimum-deployment-target"), os.environ.get("INIX_ACTOOL_STRICT") == "1"
+    doubts = [(docs[0], "warning", f"option {k} was not compared with actool" + ("; the car is not thinned" if k.startswith("--filter-for-") else "")) for k in sorted(set(o) - MOBILE_OPTIONS - UNIFIED_OPTIONS)]
+    copies, keys, before = launch_plan(o, docs, one, launch, LAUNCH_DIRS[launch]) if launch and launch_set(o, docs, platform) else ([], {}, "")
     try:
-        if g.uikit: return catalyst_car(o, docs, one, g)
-        out = one("--compile")
-        if not out: die(docs[0], "--compile is required")
-        os.makedirs(out, exist_ok=True)
-        cmd = [doc, "--output-format", "human-readable-text"]
+        if platform == "macosx" and plat != "catalyst" and low_mac(mdt or "14.0"): raise unicar.CarError(docs[0], LOW_MAC.format(mdt))
+        car, partial, got = unicar.compile_catalogues(docs, mdt or {"watch": "10.0", "vision": "1.0"}.get(unicar.PLATFORM[plat], "15.0"), plat, devices, launch if platform in TV_PLATFORMS else None, icon, one("--complication"),
+                                                      "--include-all-app-icons" in o or o.get("--alternate-app-icon", []), one("--standalone-icon-behavior") != "none")
+        files = {**({"Assets.car": car} if car else {}), **got.loose}
+        if "CFBundleIconName" in partial and plat == "catalyst": files["AppIcon.icns"] = icnscat.compile_catalogues(docs, icon)
+        elif "CFBundleIconName" in partial: icns, before = mac_icon(docs, icon); files.update(icns)
+    except (unicar.CarError, icnsmac.IcnsError, icnscat.IcnsError) as e: print(e, file=sys.stderr); return None
+    doubts += [(p, "note", "the drawing can differ from actool's by one level in single pixels") for p in sorted(got.inexact)] + [(p, "note", f"stored with the type {u}, inferred from the file extension") for p, u in got.inferred]
+    for path, kind, text in doubts: print(f"{path}: {'error' if strict else kind}: {text}" + (" (refused: INIX_ACTOOL_STRICT=1)" if strict else ""), file=sys.stderr)
+    if strict and doubts: return None
+    if got.notes: head = "/* com.apple.actool.document.warnings */\n"; before = head + "".join(n + "\n" for n in got.notes) + before.removeprefix(head)
+    return deliver(o, docs, platform, one, files, {**partial, **keys}, before, copies)
+
+
+def viraptor_car(o, docs, platform, one, g):
+    """The last resort for iOS and macOS outside strict mode: viraptor/actool, whose Assets.car has Apple's keys and layouts but not its bytes."""
+    doc = docs[0] if len(docs) == 1 else merged(docs); out = one("--compile")
+    try:
+        os.makedirs(out, exist_ok=True); cmd = [doc, "--output-format", "human-readable-text"]
         for k in ("--compile", "--platform", "--minimum-deployment-target", "--app-icon", "--accent-color", "--widget-background-color", "--standalone-icon-behavior",
                   "--development-region", "--include-partial-info-plist-localizations", "--output-partial-info-plist", "--export-dependency-info", "--target-device",
                   "--alternate-app-icon", "--include-language"):
@@ -719,12 +543,117 @@ def main(argv):
             if n == 0: die(docs[0], "Assets.car holds no renditions although the catalogue has assets")
         sys.stdout.write(stdout)
         if one("--output-partial-info-plist") and not os.path.exists(one("--output-partial-info-plist")):
-            plistlib.dump({}, open(one("--output-partial-info-plist"), "wb"))
+            with open(one("--output-partial-info-plist"), "wb") as f: plistlib.dump({}, f)
         if one("--export-dependency-info") and not os.path.exists(one("--export-dependency-info")):
-            open(one("--export-dependency-info"), "wb").write(dependency_info(dep_version(), docs, [car] if os.path.exists(car) else []))
+            with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), docs, [car] if os.path.exists(car) else []))
         return 0
     finally:
         if doc != docs[0]: shutil.rmtree(os.path.dirname(doc), ignore_errors=True)
+
+
+def attempt(writer, *a):
+    """(exit code or None, what it said on stderr) of a writer that can refuse."""
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        try: rc = writer(*a)
+        except SystemExit: rc = None  # die()
+    return rc, err.getvalue()
+
+
+def tagged(docs):
+    """The first folder whose Contents.json has on-demand resource tags, or None."""
+    return next((r for d in docs for r, _, fs in os.walk(d) if "Contents.json" in fs and "on-demand-resource-tags" in open(os.path.join(r, "Contents.json"), errors="replace").read()), None)
+
+
+def has_textureset(docs):
+    return any(d.endswith(".textureset") for doc in docs if os.path.isdir(doc) for _, dirs, _ in os.walk(doc) for d in dirs)
+
+
+def texture_car(o, docs, platform, one):
+    """7.INIX-460, 7.INIX-467: texture sets, all platforms (texturecar.py). The catalogue may also hold image sets and colour sets (one car, as in examples/asset-oracle/t460/mixed--* and t471/mixed--*)."""
+    import texturecar
+    try: car, partial = texturecar.compile_catalogues(docs, one("--minimum-deployment-target"), platform)
+    except texturecar.CarError as e: print(e, file=sys.stderr); return 1
+    return deliver(o, docs, platform, one, {"Assets.car": car} if car else {}, partial)
+
+
+def symbol_run(o, docs, platform, one):
+    """The run that writes the symbol files alone, a task of its own in Swift Build. The dependency file and the partial Info.plist are the link step's files, not outputs of this task, so they are deliberately not written here.
+    The files do not depend on the car: every platform and every asset kind goes this way (mo-u65lcr: 25 live runs of actool 25098 on the five platforms and on Mac Catalyst)."""
+    import unicar
+    sw, objc, index = (one(k) for k in SYMBOL_OPTIONS); outputs = []; bad = lambda why: die(docs[0], f"unsupported asset symbol generation: {why}")
+    try: sets = unicar.symbol_sets(docs, *unified_platform(o, platform, one))
+    except unicar.CarError as e: bad(str(e).replace(os.linesep, " "))
+    def write(path, data):
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True); outputs.append(os.path.abspath(path))
+        with open(path, "wb") as f: f.write(data)
+    try:
+        if sw:
+            # 4.INIX-608: Swift Build writes the option only for NO, so ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES (Maccy) arrives as no option: actool's default, YES (4.INIX-552)
+            ext = one("--generate-swift-asset-symbol-extensions") or "YES"; back = one("--generate-asset-symbol-backwards-deployment-support")
+            if ext not in ("YES", "NO"): die(docs[0], f"bad --generate-swift-asset-symbol-extensions {ext}")
+            if back not in (None, "YES", "NO"): die(docs[0], f"bad --generate-asset-symbol-backwards-deployment-support {back}")
+            if back == "YES" and platform not in ("iphoneos", "iphonesimulator"): bad(f"--generate-asset-symbol-backwards-deployment-support YES on {platform} (compared on iOS only, INIX-569)")
+            # YES writes the backwards-deployment form whatever the deployment target (Xcode 27.0 names-ios17-bd equals names-ios15, 4.INIX-569)
+            mdt = "1.0" if back == "YES" and one("--minimum-deployment-target") else one("--minimum-deployment-target")
+            kept = [("color" if k == "color" else "image", n, t) for k, n, _, _, t in sets]; form = "iphoneos" if unified_platform(o, platform, one)[0] == "catalyst" else platform  # Mac Catalyst compares its target with the iOS release (g5-cat)
+            # 4.INIX-618 (c569 y_no_*, Xcode 26.0 and 27.0): with extensions NO a thinnable set has no symbol at all, unlike YES (its thinnableName form)
+            if ext == "YES": text = symbols.asset_symbols_swift_ext([(k, n) for k, n, _ in kept], form, mdt, frozenset((k, n) for k, n, t in kept if t))
+            else: text = symbols.asset_symbols_swift([(k, n) for k, n, t in kept if not t], form, mdt)
+            write(sw, text.encode())
+        if objc: write(objc, symbols.asset_symbols_objc([(k, n) for k, n, *_ in sets], one("--bundle-identifier")).encode())
+        if index: write(index, symbols.asset_symbols_index([s[:4] for s in sets]))
+    except symbols.Unsupported as e: bad(f"{e} (INIX-122)")
+    sys.stdout.write("/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in sorted(outputs)) + "\n"); return 0  # sorted, as actool lists them (c552 S runs)
+
+
+def main(argv):
+    o, docs = parse_args(argv, VALUED, FLAGS, TOOL)
+    one = lambda k: (o.get(k) or [None])[-1]
+    if "--version" in o:
+        # 4.INIX-569: the answer of the Xcode in use, byte for byte (examples/asset-oracle{,-xcode27}/c552/actool-version.txt)
+        b = dep_version().split("-")[1]
+        short = ACTOOL_SHORT[b]
+        if b == "25098" and os.environ.get("INIX_ACTOOL_XCODE_RELEASE"):  # 9.INIX-643: actool 25098 also ships in Xcode 27.1 and prints that release here
+            short = os.environ["INIX_ACTOOL_XCODE_RELEASE"]
+            if short not in ("27.0", "27.1"): die(TOOL, f"INIX_ACTOOL_XCODE_RELEASE must be 27.0 or 27.1, not {short}")
+        sys.stdout.buffer.write(plistlib.dumps({"com.apple.actool.version": {"bundle-version": b, "short-bundle-version": short}}, fmt=plistlib.FMT_XML)); return 0
+    if not docs: die(TOOL, "no input .xcassets given")
+    for d in docs:
+        if not os.path.isdir(d): die(d, "asset catalogue not found")
+        if os.path.splitext(d.rstrip("/"))[1] not in (".xcassets", ".icon"): die(d, f"unsupported input '{os.path.basename(d)}' (only .xcassets catalogues and .icon bundles; .xcstickers is not supported)")
+    if "--print-asset-tag-combinations" in o:
+        # Swift Build asks this of every app target (SWBApplePlatform/AssetCatalogCompiler.swift). Without on-demand-resource tags the answer is an empty list;
+        # a tagged asset would need the real combinations, so it is rejected rather than answered wrongly (3.INIX-121).
+        if tagged(docs): die(tagged(docs), "unsupported on-demand-resource-tags (INIX-078 stand-in)")
+        sys.stdout.write(plistlib.dumps({"com.apple.actool.asset-tag-combinations": []}).decode()); return 0
+    platform = one("--platform") or "macosx"; ios = platform in ("iphoneos", "iphonesimulator"); uikit = platform == "macosx" and one("--ui-framework-family") == "uikit"
+    rc = empty_car(o, docs, platform, one)
+    if rc is not None: return rc
+    for k in REJECT_IF_SET:
+        if k in o: die(docs[0], f"unsupported option {k} (INIX-078 stand-in)")
+    if platform not in PLATFORMS and platform not in WATCH_PLATFORMS + VISION_PLATFORMS + TV_PLATFORMS: die(docs[0], f"unsupported platform '{platform}' (this Linux actool handles iphoneos, iphonesimulator, macosx, watchos, watchsimulator, appletvos, appletvsimulator, xros, xrsimulator)")
+    if any(k in o for k in SYMBOL_OPTIONS): return symbol_run(o, docs, platform, one)
+    if not one("--compile"): die(docs[0], "--compile is required")
+    if "--launch-image" in o and not ios and platform not in TV_PLATFORMS: die(docs[0], f"unsupported option --launch-image for {platform}")
+    if "--complication" in o and platform not in WATCH_PLATFORMS: die(docs[0], "unsupported option --complication outside watchOS (INIX-141)")
+    if one("--enable-on-demand-resources") == "YES" and tagged(docs): die(docs[0], "unsupported option --enable-on-demand-resources YES with on-demand-resource-tags (INIX-078 stand-in)")
+    check_names(o, docs, platform, one)
+    if has_textureset(docs): return texture_car(o, docs, platform, one)
+    # The writers that were compared first go first, each with the catalogues and options it was compared with. unicar.py writes what they refuse (mo-u65lcr).
+    g = Gate(platform, uikit); bundles = any(d.rstrip("/").endswith(".icon") for d in docs)
+    if platform in PLATFORMS and not bundles:
+        for d in docs: g.walk(d)
+        g.mac = platform == "macosx" and not uikit and (g.mac or bool(g.dark))
+    icon = one("--app-icon") if platform not in PLATFORMS or g.icons else None  # 3.INIX-537: Xcode 27 actool writes no icon keys for an icon set without images (oracle run 40882724845: partial plist {})
+    first = (catalyst_car, o, docs, one, icon) if uikit else (own_car, o, docs, platform, one) if g.single or platform in WATCH_PLATFORMS else (mac_car, o, docs, one, icon) if g.mac else (mobile_car, o, docs, platform, one, icon)
+    skip = bundles or set(o) - MOBILE_OPTIONS - {"--complication"} or g.errors and (uikit or g.single or g.mac)
+    for run in ([] if skip else [first]) + [(unified_car, o, docs, platform, one)]:
+        rc, said = attempt(*run)
+        if rc is not None: sys.stderr.write(said); return rc
+    if platform in PLATFORMS and not (uikit or bundles or g.single or g.mac or g.errors) and os.environ.get("INIX_VIRAPTOR_ACTOOL") and os.environ.get("INIX_ACTOOL_STRICT") != "1":
+        print(f"{docs[0]}: warning: {said.strip().splitlines()[-1]}; falling back to viraptor/actool, whose Assets.car is not byte-equal to actool's", file=sys.stderr); return viraptor_car(o, docs, platform, one, g)
+    sys.stderr.write(said); return 1
 
 
 if __name__ == "__main__":

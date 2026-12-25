@@ -551,12 +551,12 @@ def _ga8_body(raw, w, h):
     out[2] = b"dmp2" + bytes((2, 1, 10, 2)) + b"".join(parts); return out
 
 def ga8_image(raw, w, h, opaque):
-    """The GA8 pixel data of an image set bitmap or stack layer (7.INIX-473): actool builds the raw and the grey deepmap2 form and keeps the smaller, a tie going to raw; an image of over CHUNK_PIXELS pixels is cut
+    """The GA8 pixel data of an image set bitmap or stack layer (7.INIX-473): actool builds the raw and the grey deepmap2 form and keeps the smaller, a tie going to the grey one (7 of 7 ties, mo-u65lcr); an image of over CHUNK_PIXELS pixels is cut
     into chunks (mlec_chunks), the Top Shelf image of 1920 x 720 pixels into 2."""
     mk = lambda body: _dm2_mlec(body, opaque, 2)
-    if not (runs := chunk_runs(w, h)): return min((mk(b) for _, b in sorted(_ga8_body(raw, w, h).items(), reverse=True)), key=len)  # a tie goes to form 3 (raw)
+    if not (runs := chunk_runs(w, h)): return min((mk(b) for _, b in sorted(_ga8_body(raw, w, h).items())), key=len)  # a tie goes to form 2
     forms = [{k: mk(b) for k, b in _ga8_body(raw[y * w * 2:(y + n) * w * 2], w, n).items()} for y, n in runs]
-    k = min(set.intersection(*map(set, forms)), key=lambda i: (sum(len(f[i]) for f in forms), -i))  # the same form for every chunk
+    k = min(set.intersection(*map(set, forms)), key=lambda i: (sum(len(f[i]) for f in forms), i))  # the same form for every chunk
     return mlec_chunks([(n, f[k]) for (y, n), f in zip(runs, forms)], opaque)
 
 def _ga8_unbody(body, w, h):
@@ -780,7 +780,8 @@ def bom(var_blocks):
         pad = -off % 16; body += b"\0" * pad + b; off += pad; entries.append((off, len(b))); off += len(b)
     vt = struct.pack(">I", len(vars_)) + b"".join(struct.pack(">IB", i, len(n)) + n.encode() for n, i in vars_)
     vo = off + -off % 16; io = vo + len(vt) + -(vo + len(vt)) % 16
-    table = struct.pack(">I", max(256, len(entries))) + b"".join(struct.pack(">II", a, l) for a, l in entries) + b"\0" * 8 * (max(256, len(entries)) - len(entries)) + b"\0" * 20
+    room = max(256, -(-len(entries) // 8) * 8)  # mo-u65lcr: the index grows by 8 entries (19 of 19 sizes from 268 to 6538 blocks)
+    table = struct.pack(">I", room) + b"".join(struct.pack(">II", a, l) for a, l in entries) + b"\0" * 8 * (room - len(entries)) + b"\0" * 20
     out = b"BOMStore" + struct.pack(">IIIIII", 1, len(blocks) - 1, io, len(table), vo, len(vt)) + b"\0" * 480
     return out + body + b"\0" * (vo - off) + vt + b"\0" * (io - vo - len(vt)) + table
 
@@ -990,8 +991,8 @@ def note_appearances(cat, values, kind):
     cat.app_values |= set(values) | {0}; cat.kinds.add(kind)
 
 def colour_component(folder, v):
-    """A colour component as actool stores it: a decimal is rounded to float32 first, a 0x hex byte is the exact quotient byte / 255."""
-    try: x = int(v, 16) / 255.0 if isinstance(v, str) and v.lower().startswith("0x") else struct.unpack("<f", struct.pack("<f", float(v)))[0]
+    """A colour component as actool stores it: a decimal is rounded to float32 first, a 0x hex byte and an integer are the exact quotient by 255 (`1` is 1/255, mo-u65lcr)."""
+    try: x = int(v, 16) / 255.0 if isinstance(v, str) and v.lower().startswith("0x") else int(v) / 255.0 if "." not in str(v) else struct.unpack("<f", struct.pack("<f", float(v)))[0]
     except (TypeError, ValueError, OverflowError): raise CarError(folder, f"unsupported colour component {v!r}")
     return x
 
@@ -1168,43 +1169,33 @@ def icon_composer(cat, folder, name):
     import iconcar
     iconcar.compile_icon(cat, folder, name)
 
-# The legacy iOS icon set (5.INIX-560), as measured in the iOS oracle ios--AppIcon-Legacy (Xcode 26.0 and 27.0): (idiom, point size, scale) -> (rendition key scale, subtype, dimension2).
-# A 60 pt icon at 3x is stored twice: as an ordinary scale 3 icon and as 180 px at scale 2 with subtype 1792 and dimension2 6 (IOS_LEGACY_3X); the point sizes of one idiom are listed in its multi-size rendition.
-IOS_LEGACY = {("iphone", 20, 2): (2, 0, 1), ("iphone", 20, 3): (3, 0, 1), ("iphone", 29, 2): (2, 0, 2), ("iphone", 29, 3): (3, 0, 2), ("iphone", 40, 2): (2, 0, 3), ("iphone", 40, 3): (3, 0, 3),
-              ("iphone", 60, 2): (2, 0, 4), ("iphone", 60, 3): (3, 0, 4), ("ipad", 20, 2): (2, 0, 1), ("ipad", 29, 2): (2, 0, 2), ("ipad", 40, 2): (2, 0, 3), ("ipad", 76, 2): (2, 0, 5),
-              ("ios-marketing", 1024, 1): (1, 0, 7)}
-IOS_LEGACY_3X = (2, 1792, 6)
-IOS_LEGACY_IDIOM = {"iphone": (IDIOM_PHONE, 2), "ipad": (IDIOM_PAD, 4), "ios-marketing": (6, 64)}  # idiom -> (rendition key value, bit in the facet's idiom mask)
-IOS_LEGACY_MULTI = {  # (idiom key, subtype) -> the (width pt, height pt, dimension2) list of the multi-size rendition
-    (IDIOM_PHONE, 0): [(20, 20, 1), (29, 29, 2), (40, 40, 3), (60, 60, 4)], (IDIOM_PHONE, 1792): [(90, 90, 6)], (IDIOM_PAD, 0): [(20, 20, 1), (29, 29, 2), (40, 40, 3), (76, 76, 5)], (6, 0): [(1024, 1024, 7)]}
+# The legacy iOS icon set (5.INIX-560: ios--AppIcon-Legacy, Xcode 26.0 and 27.0; mo-u65lcr: sets with the iPad sizes at 1x and 83.5 pt, and sets with sizes missing, Xcode 27.1). dimension2 numbers the point sizes
+# of the set in ascending order. A 60 pt icon at 3x is stored twice: as an ordinary scale 3 icon and as 180 px at scale 2 with subtype 1792, for which it counts as a size of 90 pt.
+IOS_LEGACY = {("iphone", 20): (2, 3), ("iphone", 29): (2, 3), ("iphone", 40): (2, 3), ("iphone", 60): (2, 3), ("ipad", 20): (1, 2), ("ipad", 29): (1, 2), ("ipad", 40): (1, 2), ("ipad", 76): (1, 2), ("ipad", 83.5): (2,), ("ios-marketing", 1024): (1,)}
+IOS_LEGACY_IDIOM = {"iphone": IDIOM_PHONE, "ipad": IDIOM_PAD, "ios-marketing": 6}
 
 def ios_legacy_appicon(cat, folder, name, imgs):
-    seen, todo = set(), []
+    seen = {}
     for e in imgs:
         size, scale = e.get("size", ""), e.get("scale", "")
-        try: pt = int(float(size.partition("x")[0])); sc = int(scale[0])
+        try: pt = float(size.partition("x")[0]); sc = int(scale[0])
         except (ValueError, IndexError): raise CarError(folder, f"unsupported icon entry {e}")
-        slot = IOS_LEGACY.get((e.get("idiom"), pt, sc))
-        if not slot or size != f"{pt}x{pt}" or set(e) - {"filename", "idiom", "scale", "size"} or (e["idiom"], pt, sc) in seen or not e.get("filename"):
-            raise CarError(folder, f"unsupported legacy iOS icon entry {e}: only the sizes measured against actool (iphone 20, 29, 40, 60, ipad 20, 29, 40, 76 and the 1024 marketing icon, with an image each) are supported")
-        seen.add((e["idiom"], pt, sc)); todo.append((e, slot))
-    need = {("iphone", 20, 2), ("iphone", 29, 2), ("iphone", 40, 2), ("iphone", 60, 2), ("iphone", 60, 3), ("ipad", 20, 2), ("ipad", 29, 2), ("ipad", 40, 2), ("ipad", 76, 2), ("ios-marketing", 1024, 1)}
-    if not need <= seen: raise CarError(folder, "unsupported legacy iOS icon: the set must hold the 2x icons of iphone and ipad, the 3x 60 pt iphone icon and the marketing icon")
-    scales = {sc for _, _, sc in seen}; idiom_mask = sum(IOS_LEGACY_IDIOM[i][1] for i in {i for i, _, _ in seen})
-    ident = cat.facet(name, 220, sum(1 << sc for sc in scales), idiom_mask, 65537, 255)
-    for (idiom, sub), entries in IOS_LEGACY_MULTI.items():
-        if idiom == IDIOM_PHONE and sub == 1792 and ("iphone", 60, 3) not in seen: continue
-        cat.add((0, 0, 1, idiom, sub, 0, ident, 85, 218), multisize_csi(name, entries))
-    for e, (kscale, sub, d2) in todo:
-        w, h, rgba = read_png(folder, e, folder); idiom = IOS_LEGACY_IDIOM[e["idiom"]][0]
-        cat.bitmap((0, 0, kscale, idiom, sub, d2, ident, 85, 220), e["filename"], 0, w, h, int(e["scale"][0]) * 100, rgba)
-        if (e["idiom"], int(e["size"].partition("x")[0]), int(e["scale"][0])) == ("iphone", 60, 3): cat.bitmap((0, 0, IOS_LEGACY_3X[0], idiom, IOS_LEGACY_3X[1], IOS_LEGACY_3X[2], ident, 85, 220), e["filename"], 0, w, h, 200, rgba)
+        if sc not in IOS_LEGACY.get((e.get("idiom"), pt), ()) or size != f"{pt:g}x{pt:g}" or set(e) - {"filename", "idiom", "scale", "size"} or (e["idiom"], pt, sc) in seen:
+            raise CarError(folder, f"unsupported legacy iOS icon entry {e}: the sizes of iOS 7 and later (iphone 20, 29, 40, 60, ipad 20, 29, 40, 76, 83.5 and the 1024 marketing icon) are supported, each once")
+        if e.get("filename"): seen[e["idiom"], pt, sc] = e
+    if not seen: raise CarError(folder, "unsupported legacy iOS icon: the set holds no image")
+    slots = [(IOS_LEGACY_IDIOM[i], 0, pt, sc, sc, e) for (i, pt, sc), e in seen.items()] + [(IDIOM_PHONE, 1792, 90.0, 2, 3, e) for (i, pt, sc), e in seen.items() if (i, pt, sc) == ("iphone", 60, 3)]
+    rank = {pt: i + 1 for i, pt in enumerate(sorted({s[2] for s in slots}))}; multi = {}
+    ident = cat.facet(name, 220, sum(1 << s for s in {1} | {s[3] for s in slots}), sum(1 << i for i in {s[0] for s in slots}), 1 | (1 << 16 if any(s[1] for s in slots) else 0), (1 << len(rank) + 1) - 1)
+    for idiom, sub, pt, _, _, _ in slots: multi.setdefault((idiom, sub), set()).add(pt)
+    for (idiom, sub), sizes in multi.items(): cat.add((0, 0, 1, idiom, sub, 0, ident, 85, 218), multisize_csi(name, [(int(pt), int(pt), rank[pt]) for pt in sorted(sizes)]))
+    for idiom, sub, pt, k, sc, e in slots:
+        px = round((60 if sub else pt) * sc); w, h, rgba = read_png(folder, e, folder, (px, px)); cat.bitmap((0, 0, k, idiom, sub, rank[pt], ident, 85, 220), e["filename"], 0, w, h, k * 100, rgba)
     cat.dim2 = True; note_appearances(cat, (0,), "icon")
-    for e, _ in todo:  # actool copies the 60 pt 2x iPhone and the 76 pt 2x iPad icon next to the car, and lists them in the partial Info.plist (the files are the sources, as viraptor/actool writes them)
-        for idiom, pt, fn in (("iphone", 60, f"{name}60x60@2x.png"), ("ipad", 76, f"{name}76x76@2x~ipad.png")):
-            if e["idiom"] == idiom and e["size"] == f"{pt}x{pt}" and e["scale"] == "2x":
-                with open(os.path.join(folder, e["filename"]), "rb") as f: cat.loose[fn] = f.read()
-    cat.icon_files = True
+    for key, fn in ((("iphone", 60, 2), f"{name}60x60@2x.png"), (("ipad", 76, 2), f"{name}76x76@2x~ipad.png")):  # actool copies these two next to the car and lists them in the partial Info.plist
+        if key in seen:
+            with open(os.path.join(folder, seen[key]["filename"]), "rb") as f: cat.loose[fn] = f.read()
+    cat.icon_files = bool(cat.loose)
 
 MAC_ICON_SIZES = (16, 32, 128, 256, 512)
 
@@ -1314,16 +1305,21 @@ def _compile_catalogues(docs, mdt, app_icon, comp, all_icons, platform):
         todo = [(s, p) for s, p in found[kind] if s == want or (kind == "appicon" and all_icons)]
         if want and not any(s == want for s, _ in found[kind]): raise CarError(docs[0], f"{'app icon' if kind == 'appicon' else 'complication'} '{want}' not found in the catalogue")
         for s, p in todo: (icon_composer if p.endswith(".icon") else fn)(cat, p, s)
-    if app_icon: partial["CFBundleIcons"] = {"CFBundlePrimaryIcon": {"CFBundleIconName": app_icon}}
-    if app_icon and ios: partial["CFBundleIcons~ipad"] = {"CFBundlePrimaryIcon": {"CFBundleIconName": app_icon}}
-    if getattr(cat, "icon_files", False) and app_icon:
-        partial["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = [app_icon + "60x60"]; partial["CFBundleIcons~ipad"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = [app_icon + "60x60", app_icon + "76x76"]
-    if cat.appearances:  # Icon Composer: actool lists the flattened PNGs it writes next to the car (not written here, see iconcar.py)
-        partial["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = [app_icon + "60x60"]; partial["CFBundleIcons~ipad"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = [app_icon + "60x60", app_icon + "76x76"]
+    if app_icon: partial.update(icon_plist(cat, app_icon))
     if comp: partial["CLKComplicationDefaultImagesAssetName"] = comp
     LOOSE_FILES.clear(); LOOSE_FILES.update(cat.loose)
     if not cat.rend and not cat.bitmaps: return None, partial
     return write_car(cat, mdt, platform), partial
+
+def icon_plist(cat, app_icon):
+    """The partial Info.plist keys of an iOS or watchOS app icon."""
+    partial = {"CFBundleIcons": {"CFBundlePrimaryIcon": {"CFBundleIconName": app_icon}}}
+    if cat.ios: partial["CFBundleIcons~ipad"] = {"CFBundlePrimaryIcon": {"CFBundleIconName": app_icon}}
+    if getattr(cat, "icon_files", False) or cat.appearances:  # appearances: Icon Composer, where actool lists the flattened PNGs it writes next to the car
+        phone, pad = (not cat.loose or f"{app_icon}{n}.png" in cat.loose for n in ("60x60@2x", "76x76@2x~ipad"))  # a legacy set can lack either image (mo-u65lcr)
+        if phone: partial["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = [app_icon + "60x60"]
+        if pad: partial["CFBundleIcons~ipad"]["CFBundlePrimaryIcon"]["CFBundleIconFiles"] = [app_icon + "60x60"] * phone + [app_icon + "76x76"]
+    return partial
 
 def write_car(cat, mdt, platform):
     all_rend = cat.finish(); kf = list(KEYFORMAT_MAC if cat.mac else KEYFORMAT)  # finish first: it decides whether dimension1 is needed

@@ -1,0 +1,778 @@
+#!/usr/bin/env python3
+"""Assets.car writer for the asset kinds the older writers refuse, on all five Apple platforms (mo-u65lcr). Python 3 standard library only.
+
+  unicar.py CATALOGUE.xcassets... --compile DIR --platform PLATFORM [--minimum-deployment-target V] [--target-device D]... [--launch-image NAME]
+
+watchcar.py, maccar.py, tvcar.py and visioncar.py each write the forms they were measured on. This module writes one car from one rendition model for every platform: image sets (PNG, JPEG, PDF, SVG;
+idioms, scales, appearances, size classes, memory and graphics classes, direction, gamut, slicing, insets), colour sets (system colours too), data sets, symbol sets, sprite atlases and tvOS launch images.
+Every rule here was read from cars that Apple's actool 25098 (Xcode 27.1) wrote for probe catalogues; docs/research/inix-u65lcr-actool-full-parity.md lists them. A form that was not
+measured raises CarError, and nothing is written.
+
+actool chooses one thing at random: the order of the value blocks behind APPEARANCEKEYS differs between runs of one command on one catalogue. This writer uses the order of the values; APPEARANCE_ORDER lets a test
+ask for the order of the car it compares with.
+"""
+import json, math, os, struct, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
+import colourdm2, lzfse, watchcar as W
+CarError = W.CarError
+
+APPEARANCE_ORDER = [None]  # a tuple of appearance values, or None for ascending
+
+# ---- the key attributes ----
+AP, LOC, SCALE, IDIOM, SUB, GLYPH_W, GLYPH_S, DIM2, DIM1, TARGET, GAMUT, DIR, WCLASS, HCLASS, GFX, MEM, IDENT, ELEM, PART, SIZE, LAYER = 7, 13, 12, 15, 16, 26, 27, 9, 8, 25, 24, 4, 20, 21, 23, 22, 17, 1, 2, 3, 11
+ORDER = {False: (AP, LOC, SCALE, IDIOM, SUB, GLYPH_W, GLYPH_S, DIM2, DIM1, TARGET, GAMUT, DIR, WCLASS, HCLASS, GFX, MEM, IDENT, ELEM, PART), True: (AP, LOC, ELEM, PART, SIZE, DIR, IDENT, DIM1, DIM2, LAYER, SCALE, GAMUT, TARGET, GLYPH_W, GLYPH_S)}
+ALWAYS = {False: {AP, LOC, SCALE, IDIOM, SUB, IDENT, ELEM, PART}, True: {AP, LOC, ELEM, PART, SIZE, IDENT, LAYER, SCALE}}  # the others are in the key only when a rendition uses them
+LINK_ORDER = (ELEM, PART, DIM1, SCALE, IDENT, IDIOM, SUB, WCLASS, HCLASS, MEM, GFX, GAMUT, TARGET, AP)  # the attributes of a sheet's key as a packed member names them
+SHEET_KEYS = (AP, LOC, SCALE, IDIOM, SUB, GAMUT, WCLASS, HCLASS, MEM, GFX, TARGET)  # bitmaps that agree in these share sheets; the direction does not separate them
+SUBTYPE_BITS = {568: 1, 320: 8, 384: 9, 340: 13, 390: 14, 1792: 16}  # bit of a subtype in a BITMAPKEYS mask (image sets, iOS icons)
+def subtype_bit(k): return W.SUBTYPE_BIT[k[SUB]] if k.get(IDIOM) == 5 and k[PART] != IMAGE else SUBTYPE_BITS[k[SUB]]  # the icons of watchOS have a table of their own
+IMAGE, SHEET, COLOUR, VECTOR, GLYPH, ATLAS = 181, 181, 217, 42, 59, 127  # part numbers
+
+class Plat:
+    """What differs between the platforms: the idioms with their key values, the scales, the variant attributes that are kept, and the names in the metadata."""
+    def __init__(s, name, meta, words, idioms, scales, vector_scales, keeps, mac=False, dark=True, thin=False):
+        """thin: Mac Catalyst, whose car is the iOS car thinned for the iPad (Car.thin), with a string that says how it was thinned."""
+        s.name, s.meta, s.words, s.idioms, s.scales, s.vector_scales, s.keeps, s.mac, s.dark, s.thin = name, meta, words, idioms, scales, vector_scales, keeps, mac, dark, thin
+
+PLATS = {"ios": Plat("ios", "ios", (2, 1, 2), {"iphone": 1, "ipad": 2, "car": 4}, (1, 2, 3), (1, 2, 3), {SUB, GAMUT, DIR, WCLASS, HCLASS, MEM, GFX}),
+         "catalyst": Plat("ios", "macosx-ios", (2, 1, 2), {"ipad": 2}, (1, 2, 3), (1, 2), {SUB, GAMUT, DIR, WCLASS, HCLASS, MEM, GFX}, thin=True),
+         "mac": Plat("mac", "macosx", (2, 1, 1), {"mac": 0}, (1, 2), (1, 2), {GAMUT, DIR}, mac=True),
+         "tv": Plat("tv", "atv", (2, 1, 2), {"tv": 3}, (1, 2), (1, 2), {GAMUT, DIR, MEM, GFX}),
+         "watch": Plat("watch", "watch", (2, 1, 2), {"watch": 5}, (1, 2), (2,), {SUB, GAMUT, DIR, MEM, GFX}, dark=False),
+         "vision": Plat("vision", "vision", (1, 1, 4), {"vision": 8}, (1, 2), (2,), {GAMUT, DIR, WCLASS, HCLASS, MEM, GFX})}
+PLATFORM = {"catalyst": "catalyst", "iphoneos": "ios", "iphonesimulator": "ios", "macosx": "mac", "appletvos": "tv", "appletvsimulator": "tv", "watchos": "watch", "watchsimulator": "watch", "xros": "vision", "xrsimulator": "vision"}
+DEVICE_IDIOMS = {"iphone": {1, 4}, "ipad": {2}, "mac": {0}, "tv": {3}, "watch": {5}, "vision": {8}}  # --target-device -> the idiom values it asks for
+
+APPEARANCES = {False: {(): 0, ("dark",): 1, ("high",): 2, ("dark", "high"): 3, ("light",): 4}, True: {(): 0, ("dark",): 1, ("high",): 3, ("dark", "high"): 6, ("light",): 8}}
+APPEARANCE_NAMES = {False: {0: "UIAppearanceAny", 1: "UIAppearanceDark", 2: "UIAppearanceHighContrastAny", 3: "UIAppearanceHighContrastDark", 4: "UIAppearanceLight", 10: "ISAppearanceTintable"},
+                    True: {0: "NSAppearanceNameSystem", 1: "NSAppearanceNameDarkAqua", 3: "NSAppearanceNameAccessibilitySystem", 6: "NSAppearanceNameAccessibilityDarkAqua", 8: "NSAppearanceNameAqua"}}
+VARIANTS = {"memory": (MEM, {"1GB": 1, "2GB": 2, "3GB": 4, "4GB": 3, "6GB": 6, "8GB": 8}), "graphics-feature-set": (GFX, {"metal1v2": 1, "metal2v2": 2, "metal3v1": 3, "metal3v2": 4, "metal4v1": 5, "metal5v1": 6}),
+            "width-class": (WCLASS, {"compact": 1, "regular": 2}), "height-class": (HCLASS, {"compact": 1, "regular": 2}), "language-direction": (DIR, {"left-to-right": 5, "right-to-left": 4}),
+            "display-gamut": (GAMUT, {"sRGB": 0, "display-P3": 1}), "subtype": (SUB, {"retina4": 568}), "screen-width": (SUB, {"<=145": 320, ">145": 384, ">161": 340, ">183": 390})}
+NEUTRAL = {"filename", "idiom", "scale", "appearances", "unassigned", "color", "universal-type-identifier", "resizing", "alignment-insets"}  # attributes the callers read themselves
+
+def refuse(path, msg): raise CarError(path, f"unsupported {msg} (not compared with actool, mo-u65lcr)")
+
+class Bmp:
+    """A bitmap rendition before it is packed: its key, its premultiplied rows in the stored pixel format and the blocks that describe its slices and insets."""
+    def __init__(s, key, name, flags, w, h, rows, fmt=b"BGRA", opaque=False, slices=None, rect=None, layout=12, icon=None, full=None, solid=None, phantom=False, wide=None, place=None):
+        """place: the size of a sliced vector image before it was cut: the room it takes on a sheet. wide: the rows as half floats (premultiplied red, green, blue and alpha), for a bitmap of the display-P3 slot. icon: the straight pixels of an app icon image, stored by the encoders of watchcar.py (rows is then made when it is needed). For the layers of an image stack: full (all pixels are opaque), solid (the opaque bit when it
+        stands alone) and phantom (a bitmap that takes room on a sheet and has no rendition; its picture may be smaller than its place)."""
+        s.key, s.name, s.flags, s.w, s.h, s.rows, s.fmt, s.opaque, s.slices, s.rect, s.layout = key, name, flags, w, h, rows, fmt, opaque, slices, rect, layout
+        s.icon, s.full, s.solid, s.phantom, s.wide, s.place = icon, opaque if full is None else full, opaque if solid is None else solid, phantom, wide, place or (w, h)
+    def blocks(s, link=None):
+        t = W.tlv(1001, s.slices or struct.pack("<5I", 1, 0, 0, s.w, s.h)) + W.tlv(1003, struct.pack("<7I", 1, *(s.rect or (0, 0, 0, 0, s.w, s.h))))
+        return t + (W.tlv(1010, link) if link else b"") + W.tlv(1004, struct.pack("<If", 0, 1.0)) + W.tlv(1006, struct.pack("<I", 1))
+
+WIDE = b"WBGR"  # the pixel format of display-P3 content: 16 bits for each channel, in extended sRGB
+BYTES = {b"BGRA": 4, W.GA8: 2, WIDE: 8}
+
+def stored_rows(rgba, w, h, grey):
+    """The rows of a straight RGBA picture as the car stores them: premultiplied BGRA, or grey and alpha."""
+    if not grey: return W.premul_rows(rgba, w, h)
+    g = W.ga8_rows(rgba, w, h); return [g[y * w * 2:(y + 1) * w * 2] for y in range(h)]
+
+def padded(rows, w):
+    """BGRA rows with the padding to 32 bytes that actool stores."""
+    stride = (w * 4 + 31) // 32 * 32; pad = bytes(stride - w * 4); return b"".join(r + pad for r in rows), stride
+
+def payload(rows, w, h, fmt, opaque, full=None):
+    """(pixel data, row stride of tlv 1007) of image set content. full: whether every pixel is opaque, when the opaque bit says something else."""
+    if max(w, h) > 0xFFFF: raise CarError(".", f"a bitmap of {w}x{h} pixels: the car has 16 bits for a side")
+    if fmt == b"BGRA": pix, stride = padded(rows, w); return W.mlec(pix, h, w, stride, opaque, True), stride
+    if fmt == W.GA8: return W.ga8_image(b"".join(rows), w, h, opaque), (w + 31) // 32 * 32 if (opaque if full is None else full) else (w * 4 + 31) // 32 * 32
+    if w * h > W.CHUNK_PIXELS: raise CarError(".", f"unsupported display-P3 image of {w}x{h} pixels: larger than any that was compared with actool")
+    raw = b"".join(rows); v = struct.unpack(f"<{4 * w * h}e", raw); words = [math.floor(x * 255 + .5) if i % 4 == 3 else math.floor(x * 512 + .5) for i, x in enumerate(v)]; flat = [struct.pack(f"<{4 * w}h", *words[y * 4 * w:(y + 1) * 4 * w]) for y in range(h)]
+    def body(kind, rows, per):
+        zs = colourdm2.compress_bands([colourdm2.band_stream(rows[y:y + per], w, wide=True) if kind == 2 else b"".join(rows[y:y + per]) for y in range(0, h, per)])
+        return b"dmp2" + bytes((kind, 1, 10, 20)) + b"".join((struct.pack("<I", len(z)) if i else struct.pack("<HHI", w, min(h, per), len(z))) + z for i, z in enumerate(zs))
+    a, b = body(3, rows, colourdm2.BAND_BYTES // (8 * w)), body(2, flat, colourdm2.band_rows(w)); return W._dm2_mlec(a if len(a) < len(b) else b, opaque, 20), (w * 8 + 31) // 32 * 32  # half floats as they are, or the residual codes of their 512ths, whatever is smaller
+
+GROW = [3, 7, 12, 20, 33, 52, 85, 118, 155, 237, 390, 672, 1065, 1732, 2795, 4543, 7342, 11954, 19260, 31160, 50414]  # entries at which a hash table of W.CF_SIZES[i] buckets grows before the next one goes in
+
+def dictionary_order(keys):
+    """Enumeration order of the dictionary of identifiers behind BITMAPKEYS: watchcar.cf_dictionary_order with refitted growth points, and the final copy only when the entries belong in a table of another size.
+    41 of 41 distinct identifier sets of the live probes (2 to 1300 identifiers) fit."""
+    def put(t, k):
+        i = k * 2654435761 % len(t)
+        while t[i] is not None: i = (i + 1) % len(t)
+        t[i] = k
+    def copy(t, n):
+        new = [None] * W.CF_SIZES[n]
+        for k in t:
+            if k is not None: put(new, k)
+        return new
+    lvl, n, tab = 0, 0, [None] * W.CF_SIZES[0]
+    for k in keys:
+        if n >= GROW[lvl]: lvl += 1; tab = copy(tab, lvl)
+        put(tab, k); n += 1
+    need = next(i for i, c in enumerate(W.CF_CAPS) if c >= n)
+    return [k for k in (tab if need == lvl else copy(tab, need)) if k is not None]
+
+class Table:
+    """A sorted table of the file (BOMTree). Its leaves hold up to CAP[block size] entries: a leaf that gets one more keeps the first half, rounded up, and a new node takes the others; the first split also adds the root.
+    The nodes get their block numbers at that moment (1300 colours: 4, 5 and 16 leaves with the block numbers of actool)."""
+    CAP = {4096: 510, 1024: 126}
+    def __init__(s, blocks, name, bs=4096, flag=0):
+        s.B, s.bs, s.flag, s.root = blocks, bs, flag, 0; blocks.append((name, None)); s.at = len(blocks); s.name = name; s.nodes = [[s.block(), []]]; s.count = 0
+    def block(s): s.B.append((None, None)); return len(s.B)
+    def insert(s, order, value, key, inline=b""):
+        """order: what the table is sorted by; value: a block number; key: the block number of the key, or the key itself in a table with flag 1; inline: the key's bytes."""
+        k = 0; s.count += 1
+        while k + 1 < len(s.nodes) and order > s.nodes[k][1][-1][0]: k += 1
+        es = s.nodes[k][1]; i = len(es)
+        while i and es[i - 1][0] > order: i -= 1
+        es.insert(i, (order, value, key, inline))
+        if len(es) > s.CAP[s.bs]:
+            h = (len(es) + 1) // 2; s.nodes.insert(k + 1, [s.block(), es[h:]]); del es[h:]
+            if not s.root: s.root = s.block()
+            if len(s.nodes) > s.CAP[s.bs]: raise CarError(".", f"the catalogue has too many assets for a two-level {s.name} table")
+    def finish(s):
+        same = not s.flag and s.count and len({len(e[3]) for _, es in s.nodes for e in es}) == 1; size = len(s.nodes[0][1][0][3]) if same else 0
+        def node(leaf, es, last, fw, bw):
+            n = struct.pack(">HHII", leaf, len(es), fw, bw) + b"".join(struct.pack(">II", a, k) for a, k, _ in es) + struct.pack(">I", last) + (b"".join(e[2] for e in es) if same else b""); return n + bytes(max(0, s.bs + size * len(es) - len(n)))
+        for i, (at, es) in enumerate(s.nodes): s.B[at - 1] = (None, node(1, [e[1:] for e in es], 0, s.nodes[i + 1][0] if i + 1 < len(s.nodes) else 0, s.nodes[i - 1][0] if i else 0))
+        if s.root: s.B[s.root - 1] = (None, node(0, [(at, *es[-1][2:]) for at, es in s.nodes[:-1]], s.nodes[-1][0], 0, 0))
+        s.B[s.at - 1] = (s.name, W.tree(s.root or s.nodes[0][0], s.bs, s.count, s.flag, 0 if s.flag else size if same else 0xFFFFFFFF))
+
+def csi(layout, name, flags, w, h, scale_pct, fmt, tlvs, data):
+    """W.csi with the colour space word 0 for renditions without pixels of their own format (data and vector files) and 4 for the 16 bit form."""
+    out = W.csi(layout, name, flags, w, h, scale_pct, fmt, tlvs, data)
+    space = {b"ATAD": 0, b" GVS": 0, b" FDP": 0, WIDE: 4}.get(fmt); return out if space is None else out[:28] + struct.pack("<I", space) + out[32:]
+
+def thinning(mdt):
+    """The thinning string of a Mac Catalyst car: the macOS deployment target counts as its iOS release (15.0 is 7, 26.0 is 12)."""
+    n = int(float(mdt)); n -= 14 if n >= 26 else 8; five = lambda v: ",".join([str(v)] * 5)
+    return f"optimized <idiom 2,2,6,7,7> <subtype 32401,32401,32401,32401,0> <scale 2,1,1,1,2> <gamut {five(0)}> <graphics {five(-1)}> <graphicsfallback {five('()')}> <memory {five(16)}> <deployment {five(n)}> <hostedIdioms *>"
+
+def second_hash(name):
+    """The identifier of a name whose W.name_hash another asset holds already: the four 16-bit words of the 64-bit hash folded with XOR, plus 1 (48 of 48 colliding names of a 1300 colour catalogue)."""
+    h = 0x189D7
+    for b in name.encode(): h = h * 33 + b & (1 << 64) - 1
+    return (h ^ h >> 16 ^ h >> 32 ^ h >> 48) + 1 & 0xFFFF
+
+class Car:
+    """The renditions, facets and tables of one car."""
+    def __init__(s, plat, mdt, devices=None):
+        s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact = plat, str(mdt), [], [], {}, set(), False, [], [], set()
+        own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else set(plat.idioms.values())
+        s.targets = own & set(plat.idioms.values())
+        if not s.targets: raise CarError(".", f"unsupported target devices {sorted(devices)} for this platform")
+
+    def facet(s, name, part=IMAGE, elem=85, after=()):
+        ident = W.name_hash(name); taken = {f[IDENT] for f in s.facets.values()}
+        if name in s.facets: raise CarError(name, "two assets have this name")
+        if ident in taken: ident = second_hash(name)
+        if ident in taken: raise CarError(name, "two assets share both CoreUI name identifiers")
+        s.facets[name] = {ELEM: elem, **({PART: part} if part else {}), IDENT: ident, **dict(after)}; return ident
+
+    def add(s, key, csi): s.rend.append((key, csi))
+    def note(s, key): s.table = True; s.apps.add(key.get(AP, 0))
+
+    # ---- sheets ----
+    def link(s, x, y, w, h, key, layout):
+        pairs = b"".join(struct.pack("<HH", a, key[a]) for a in LINK_ORDER if key.get(a)) + bytes(4)
+        return b"KLNI" + struct.pack("<5I", 0, x, y, w, h) + struct.pack("<HHH", layout, len(pairs), 0) + pairs
+
+    def sheet(s, members, key, name, opaque, blocks=b""):
+        """Packs the bitmaps of one sheet, writes them as layout 1003 and the sheet as layout 1004."""
+        W_, H, pos = W.grow_pack([b.place for b in members]); fmt = members[0].fmt
+        if key.get(GAMUT):
+            if fmt == W.GA8: refuse(members[0].name, "pair of grey display-P3 images")
+            fmt = WIDE
+        n = BYTES[fmt]
+        for b, (x, y) in zip(members, pos):
+            if not b.phantom: s.add(b.key, csi(1003, b.name, b.flags, b.w, b.h, b.key[SCALE] * 100, b.fmt if fmt == WIDE else fmt, b.blocks(s.link(x, y, b.w, b.h, key, b.layout)), b""))
+        if all(b.icon is not None for b in members):  # a sheet of app icons only has other encoders
+            grey = fmt == W.GA8; at = [(x, y, b.w, b.h, b.icon) for b, (x, y) in zip(members, pos)]; own = (W_ * 2 + 31) // 32 * 32 if W.MAC_ICON_GA8[0] else None
+            pix, stride = (W.atlas_pixels_ga8(W_, H, at, opaque, own), own or (W_ * 4 + 31) // 32 * 32) if grey else W.atlas_pixels(W_, H, at); s.add(key, W.atlas_csi(name, W_, H, key[SCALE] * 100, pix, stride, False, grey)); return
+        ground = b"\0\xff" * W_ if fmt == W.GA8 and opaque else bytes(n * W_); buf = [bytearray(ground) for _ in range(H)]
+        for b, (x, y) in zip(members, pos):
+            rows = [r[:n] + r + r[-n:] for r in (b.wide if fmt == WIDE else b.rows) or stored_rows(b.icon, b.w, b.h, fmt == W.GA8)]; top = H - (y + len(rows)) - 1; rows = [rows[0]] + rows + [rows[-1]]
+            for i, r in enumerate(rows): buf[top + i][(x - 1) * n:(x - 1) * n + len(r)] = r
+        data, stride = payload([bytes(r) for r in buf], W_, H, fmt, opaque)
+        t = W.tlv(1001, struct.pack("<5I", 1, 0, 0, 0, 0)) + blocks + W.tlv(1004, struct.pack("<If", 0, 1.0)) + W.tlv(1006, struct.pack("<I", 1)) + W.tlv(1007, struct.pack("<I", stride))
+        s.add(key, csi(1004, name, 0, W_, H, key[SCALE] * 100, fmt, t, data))
+
+    def order(s, key): return tuple(key.get(a, 0) for a in ORDER[s.plat.mac])
+
+    def pack(s):
+        """Packs the small bitmaps of image sets on sheets, the rules of watchcar.pack_bitmaps with any key attribute."""
+        groups = {}
+        for b in s.bitmaps: groups.setdefault(tuple(b.key.get(a, 0) for a in SHEET_KEYS), []).append(b)
+        for gk, bs in groups.items():
+            scale, base, dim1, classes = gk[2], {a: v for a, v in zip(SHEET_KEYS, gk) if v}, 0, {}
+            limit = W.ATLAS_AREA * scale
+            for b in bs: classes.setdefault((b.opaque, b.fmt == W.GA8) if b.w * b.h <= limit else None, []).append(b)
+            alone = classes.pop(None, [])
+            for (opaque, gray), ms in sorted(classes.items()):
+                area = lambda b: b.place[0] * b.place[1]; ms.sort(key=lambda b: (-area(b), s.order(b.key))); small = [b for b in ms if area(b) < limit]
+                if len(ms) < 2: alone += ms; continue
+                take = small or ms; alone += [b for b in ms if small and b not in small]
+                parts = W.atlas_partition([b.place for b in take], scale) if small else [range(len(take))]
+                for part in (parts[i] for i in sorted(range(len(parts)), key=str)):  # the sheets of a class are numbered in the order of their numbers as text: 0, 1, 10, 11, 2 (x-rect, 14 sheets)
+                    key = {**base, ELEM: 9, PART: SHEET, **({DIM1: dim1} if dim1 else {})}
+                    s.sheet([take[i] for i in part], key, f"ZZZZPackedAsset-{scale}.{int(opaque)}.{int(gray)}-gamut{base.get(GAMUT, 0)}", opaque); dim1 += 1
+            for b in alone: s.alone(b)
+
+    def alone(s, b):
+        if b.phantom: return
+        if b.icon is not None: s.add(b.key, W.bitmap_csi(b.name, b.flags, b.w, b.h, b.key[SCALE] * 100, b.icon, b.fmt == W.GA8)); return
+        data, stride = payload(b.wide if b.fmt == WIDE else b.rows, b.w, b.h, b.fmt, b.solid, b.full)
+        s.add(b.key, csi(b.layout, b.name, b.flags, b.w, b.h, b.key[SCALE] * 100, b.fmt, b.blocks() + W.tlv(1007, struct.pack("<I", stride)), data))
+
+    def thin(s):
+        """Mac Catalyst: the display-P3 and graphics variants go, of the memory variants the largest stays, a 3x image stays only when it stands alone, and a vector
+        file stays only when its set preserves the vector data (it has a scale then). An asset without a rendition loses its name."""
+        keys = [k for k, _ in s.rend] + [b.key for b in s.bitmaps]; rest = lambda k, *no: tuple(sorted((a, v) for a, v in k.items() if a not in no)); best = {}; low = {rest(k, SCALE) for k in keys if k.get(SCALE, 0) < 3}
+        for k in keys: best[rest(k, MEM)] = max(best.get(rest(k, MEM), 0), k.get(MEM, 0))
+        keep = lambda k: not k.get(GAMUT) and not k.get(GFX) and k.get(SCALE) and k.get(MEM, 0) == best[rest(k, MEM)] and (k.get(SCALE) != 3 or rest(k, SCALE) not in low)
+        s.rend = [r for r in s.rend if keep(r[0])]; s.bitmaps = [b for b in s.bitmaps if keep(b.key)]; left = {k.get(IDENT) for k, _ in s.rend} | {b.key[IDENT] for b in s.bitmaps}; s.facets = {n: f for n, f in s.facets.items() if f[IDENT] in left}
+
+    # ---- the file ----
+    def write(s):
+        if s.plat.thin: s.thin()
+        s.pack(); s.bitmaps = []
+        mac = s.plat.mac; used = set().union(*(k for k, _ in ((set(a for a, v in key.items() if v), 0) for key, _ in s.rend))); kf = [a for a in ORDER[mac] if a in ALWAYS[mac] or a in used]
+        odd = used - set(kf)
+        if odd: raise CarError(".", f"key attributes {sorted(odd)} have no place in this platform's key")
+        pack = lambda k: struct.pack(f"<{len(kf)}H", *(k.get(a, 0) for a in kf)); rend = sorted(((pack(k), d, k) for k, d in s.rend), key=lambda t: t[0])
+        for a, b in zip(rend, rend[1:]):
+            if a[0] == b[0]: raise CarError(".", f"two renditions share the key {a[2]}")
+        hdr = bytearray(436); hdr[0:4] = b"RATC"; core = 970 if s.plat.name == "ios" else 969; struct.pack_into("<IIII", hdr, 4, core, W.STORAGE, 0, len(rend)); meta = bytearray(1028); meta[0:4] = b"META"
+        if mac: W.stamp(hdr, meta, core, "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-969 [LAR]", W.X26_AUTHOR_MAC, W.X26_THEME_MAC)
+        elif s.plat.thin: W.stamp(hdr, meta, W.CAT_COREUI, W.CAT_CAR, W.CAT_AUTHOR, W.CAT_THEME); t = thinning(s.mdt).encode(); meta[4:4 + len(t)] = t
+        else: W.stamp(hdr, meta, core, f"@(#)PROGRAM:CoreUI  PROJECT:CoreUI-{core}" + ("" if s.plat.name in ("tv", "vision") else ".1"), W.X26_AUTHOR, {"ios": W.X26_THEME_IOS, "watch": W.X26_THEME_WATCH}.get(s.plat.name, W.X26_THEME_TV_VISION), s.plat.name == "ios")
+        struct.pack_into("<III", hdr, 424, *s.plat.words)
+        for off, t in ((260, s.mdt), (516, s.plat.meta)): meta[off:off + len(t)] = t.encode()
+        names = APPEARANCE_NAMES[mac]; vals = sorted(s.apps | {0}) if s.table and (not mac or s.apps - {0}) else []
+        if vals and APPEARANCE_ORDER[0]: vals = list(APPEARANCE_ORDER[0])
+        appear = [(names[v].encode(), struct.pack("<H", v)) for v in vals]; facets = sorted(((n.encode(), f) for n, f in s.facets.items()), key=lambda t: t[0])
+        fval = lambda f: struct.pack("<HHH", 0, 0, len(f)) + b"".join(struct.pack("<HH", a, v) for a, v in f.items())
+        B = [("CARHEADER", bytes(hdr))]; T = {n: Table(B, n) for n in ("RENDITIONS", "FACETKEYS") + (("APPEARANCEKEYS",) if appear else ())}
+        def pair(table, order, key, value): B.append((None, key)); B.append((None, value)); T[table].insert(order, len(B), len(B) - 1, key)
+        for n, v in appear: pair("APPEARANCEKEYS", n, n, v)
+        for n, f in facets: pair("FACETKEYS", n, n, fval(f))
+        B.append(("KEYFORMAT", b"tmfk" + struct.pack("<II", 0, len(kf)) + b"".join(struct.pack("<I", a) for a in kf))); seq = W.alloc_sequence([(k, d) for k, d, _ in rend])
+        for i in seq: pair("RENDITIONS", i, rend[i][0], rend[i][1])
+        B.append(("EXTENDED_METADATA", bytes(meta)))
+        idents = {f[IDENT] for f in s.facets.values()}; masks = {i: dict.fromkeys(kf, 0) for i in idents}
+        for _, _, k in rend:
+            m = masks.get(k.get(IDENT, 0))
+            if m is not None:
+                for a in kf: m[a] |= 0xFFFFFFFF if a in (AP, IDENT, ELEM, PART) else 1 << (subtype_bit(k) if a == SUB and k.get(SUB) else k.get(a, 0))
+        T["BITMAPKEYS"] = Table(B, "BITMAPKEYS", 1024, 1); seq = list(dict.fromkeys(i for i in (rend[i][2].get(IDENT, 0) for i in seq) if i in idents))
+        for i in dictionary_order(seq + sorted(idents - set(seq))):
+            B.append((None, struct.pack(f"<{4 + len(kf)}I", 1, 0, 4 * len(kf) + 4, len(kf), *(masks[i][a] for a in kf)))); T["BITMAPKEYS"].insert(i, len(B), i)
+        for x in T.values(): x.finish()
+        return W.bom(B)
+
+# ---- PNG and JPEG files ----
+def png_pixels(data, path):
+    """Any PNG (every bit depth and colour type, tRNS, Adam7) -> (width, height, straight RGBA bytes with .gray and .alpha as watchcar.png_decode). 8-bit files without tRNS outside a palette go through watchcar."""
+    import zlib
+    if data[:8] != b"\x89PNG\r\n\x1a\n": raise CarError(path, "not a PNG file")
+    p, idat, hdr, plte, trns = 8, b"", None, b"", None
+    while p + 8 <= len(data):
+        n, t = struct.unpack(">I4s", data[p:p + 8]); body = data[p + 8:p + 8 + n]; p += 12 + n
+        if t == b"IHDR": hdr = struct.unpack(">IIBBBBB", body)
+        elif t == b"IDAT": idat += body
+        elif t == b"PLTE": plte = body
+        elif t == b"tRNS": trns = body
+    if not hdr or not idat: raise CarError(path, "PNG has no IHDR or IDAT")
+    w, h, depth, ctype, _, _, inter = hdr
+    if depth == 8 and not inter and (trns is None or ctype == 3): return W.png_decode(data, path)
+    ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(ctype)
+    if ch is None or depth not in (1, 2, 4, 8, 16) or ctype == 3 and not plte: raise CarError(path, f"damaged PNG header (bit depth {depth}, colour type {ctype})")
+    try: raw = zlib.decompress(idat)
+    except zlib.error as e: raise CarError(path, f"PNG data is damaged ({e})")
+    bpp = max(1, ch * depth // 8); pos, grid = 0, [None] * (w * h)
+    passes = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)] if inter else [(0, 0, 1, 1)]
+    for x0, y0, dx, dy in passes:
+        pw, ph = (w - x0 + dx - 1) // dx, (h - y0 + dy - 1) // dy; stride = (pw * ch * depth + 7) // 8; prev = bytearray(stride)
+        if not pw or not ph: continue
+        if len(raw) < pos + ph * (stride + 1): raise CarError(path, "PNG data has the wrong length")
+        for y in range(ph):
+            f = raw[pos]; row = bytearray(raw[pos + 1:pos + 1 + stride]); pos += stride + 1
+            for i in range(stride if f else 0):
+                a = row[i - bpp] if i >= bpp else 0; b = prev[i]; c = prev[i - bpp] if i >= bpp else 0
+                if f == 1: v = a
+                elif f == 2: v = b
+                elif f == 3: v = (a + b) // 2
+                elif f == 4: pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c); v = a if pa <= pb and pa <= pc else b if pb <= pc else c
+                else: raise CarError(path, f"PNG filter {f}")
+                row[i] = (row[i] + v) & 255
+            prev = row
+            if depth == 16: vals = struct.unpack(f">{pw * ch}H", row)
+            elif depth == 8: vals = row
+            else: vals = [row[i * depth // 8] >> 8 - depth - i * depth % 8 & (1 << depth) - 1 for i in range(pw * ch)]
+            for x in range(pw): grid[(y0 + y * dy) * w + x0 + x * dx] = tuple(vals[x * ch:x * ch + ch])
+    top = (1 << depth) - 1; to8 = (lambda v: (v * 255 + 32895) >> 16) if depth == 16 else (lambda v: v * 255 // top); out = bytearray(); key = struct.unpack(f">{len(trns) // 2}H", trns) if trns and ctype != 3 else None
+    for v in grid:
+        if ctype == 3:
+            i, = v
+            if 3 * i + 3 > len(plte): raise CarError(path, "palette index outside PLTE")
+            out += plte[3 * i:3 * i + 3] + bytes((trns[i] if trns and i < len(trns) else 255,))
+        else: c = [to8(x) for x in (v if ch > 2 else v[:1] * 3)]; out += bytes(c[:3]) + bytes((to8(v[-1]) if ch in (2, 4) else 0 if key == v else 255,))
+    px = W.Rgba(out); px.gray = ctype in (0, 4); px.alpha = ctype in (4, 6) or trns is not None; return w, h, px
+
+def read(folder, fn):
+    try:
+        with open(os.path.join(folder, fn), "rb") as f: return f.read()
+    except (OSError, TypeError): raise CarError(folder, f"file '{fn}' is missing")
+
+def p3_profile(data, path):
+    """The Display P3 profile of a PNG file as a pdfdraw.Space, None for a file without one. Other profiles are left to watchcar.colour_check."""
+    import pdfdraw, zlib
+    p = 8
+    while p + 8 <= len(data):
+        n, t = struct.unpack(">I4s", data[p:p + 8])
+        if t == b"IDAT": return None
+        if t == b"iCCP":
+            try: s = pdfdraw.Space(3, zlib.decompress(data[p + 8:p + 8 + n].split(b"\0", 1)[1][1:])).read(path)
+            except (CarError, zlib.error, IndexError, struct.error): return None
+            want = ((1.22494, -.04206, -.01964), (-.22494, 1.04206, -.07864), (0, 0, 1.09827)); same = s.curves and all(abs(a - b) < .004 for u, v in zip(s.m, want) for a, b in zip(u, v))
+            return s if same and all(abs(f(x / 16) - pdfdraw.srgb_linear(x / 16)) < .002 for f in s.curves for x in range(17)) else None
+        p += 12 + n
+
+def p3_pixels(px, space):
+    """(8 bit sRGB pixels, premultiplied half floats in extended sRGB) of straight Display P3 pixels, by the formulas of the two colour spaces. actool's converter gives another level in 1 of 50 of the 8 bit values."""
+    enc = lambda v: -enc(-v) if v < 0 else v * 12.92 if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055
+    near, far, seen, lin = bytearray(px), [0] * len(px), {}, [[f(v / 255) for v in range(256)] for f in space.curves]
+    for i in range(0, len(px), 4):
+        c = bytes(px[i:i + 4]); got = seen.get(c)
+        if got is None: l = [t[v] for t, v in zip(lin, c)]; v = [enc(sum(l[j] * space.m[j][k] for j in range(3))) for k in range(3)]; got = seen[c] = bytes(int(max(0, min(1, x)) * 255 + .5) for x in v) + c[3:], [x * c[3] / 255 for x in v] + [c[3] / 255]
+        near[i:i + 4], far[i:i + 4] = got
+    near = W.Rgba(near); near.gray = False; return near, far
+
+Q12 = [(v * 8192 + 255) // 510 for v in range(256)]  # a byte in 4096ths
+def wide_rows(v, w): return [struct.pack(f"<{4 * w}e", *v[i:i + 4 * w]) for i in range(0, len(v), 4 * w)]
+def wide_values(px): return [Q12[v] / 4096 if i % 4 == 3 else (Q12[v] * Q12[px[i | 3]] + 2048 >> 12) / 4096 for i, v in enumerate(px)]  # premultiplied half floats of straight sRGB pixels: multiplied in 4096ths (560 of 560 translucent pixels)
+
+def carve(px, w, h, cut):
+    """The columns and rows of a picture that a sliced image keeps, put together. cut: the function of slicing() or None. px: bytes or a list, four values to the pixel."""
+    if not cut: return w, h, px
+    xs, ys, _, _ = cut(w, h); out = type(px)() if isinstance(px, list) else bytearray()
+    for y0, m in ys:
+        for y in range(y0, y0 + m):
+            for x, n in xs: out += px[(y * w + x) * 4:(y * w + x + n) * 4]
+    if not isinstance(px, list): out = W.Rgba(out); out.gray = px.gray
+    return sum(n for _, n in xs), sum(m for _, m in ys), out
+
+def stored(w, h, px):
+    """(w, h, stored rows, pixel format, opaque) of a straight RGBA picture."""
+    grey = W.is_gray(px); return w, h, stored_rows(px, w, h, grey), W.GA8 if grey else b"BGRA", px[3::4].count(255) == w * h
+
+def pixels(car, folder, fn):
+    """stored() of a PNG file in sRGB."""
+    path = os.path.join(folder, fn); data = read(folder, fn); W.colour_check(data, path); got = stored(*png_pixels(data, path))
+    if data[24] == 16: car.inexact.add(path)
+    return got
+
+# ---- catalogue entries ----
+def contents(folder): return W.load(os.path.join(folder, "Contents.json"))
+
+def appearance(car, folder, e):
+    """The appearance value of an entry, None for one this platform drops."""
+    got = []
+    for a in e.get("appearances") or []:
+        k, v = (a.get("appearance"), a.get("value")) if isinstance(a, dict) else (None, None)
+        if (k, v) in (("luminosity", "dark"), ("luminosity", "light")) or (k, v) == ("contrast", "high"): got.append(v)
+        elif (k, v) == ("luminosity", "tinted"): return None
+        else: refuse(folder, f"appearance {a}")
+    ap = APPEARANCES[car.plat.mac].get(tuple(sorted(got)))
+    if ap is None: refuse(folder, f"appearance combination {got}")
+    return ap if car.plat.dark or not ap else None
+
+def attributes(car, folder, e, allowed, kind):
+    """The key attributes of an entry (idiom, scale, appearance and variants) or None when actool leaves the entry out on this platform (an unassigned child or another idiom)."""
+    odd = set(e) - allowed - NEUTRAL
+    if odd: refuse(folder, f"attribute {sorted(odd)[0]!r} in an entry of {os.path.basename(folder)}")
+    if e.get("unassigned"): return None
+    idiom = e.get("idiom", "universal"); known = {"universal", "iphone", "ipad", "mac", "tv", "watch", "car", "vision", "watch-marketing", "ios-marketing"}
+    if idiom not in known: refuse(folder, f"idiom {idiom!r}")
+    if idiom != "universal" and car.plat.idioms.get(idiom) not in car.targets: return None
+    k = {IDIOM: car.plat.idioms.get(idiom, 0)}; ap = appearance(car, folder, e); own = idiom != "universal"
+    if ap is None: return None
+    if ap and own and car.plat.name == "vision" and kind == "image set": return None
+    if ap: k[AP] = ap
+    sc = e.get("scale")
+    if sc is not None:
+        if sc not in ("1x", "2x", "3x"): refuse(folder, f"scale {sc!r}")
+        if int(sc[0]) not in car.plat.scales or sc != "2x" and own and car.plat.name in ("watch", "vision") or sc == "1x" and idiom == "car": return None  # the idioms of watchOS and visionOS have 2x slots only, CarPlay has 2x and 3x
+        k[SCALE] = int(sc[0])
+    for n in sorted(allowed & set(e)):
+        a, table = VARIANTS[n]
+        if e[n] not in table:
+            if n in ("graphics-feature-set", "screen-width"): car.notes.append(f':.: warning: Unknown {n} value "{e[n]}"'); return None
+            refuse(folder, f"{n} {e[n]!r}")
+        if a not in car.plat.keeps or n == "screen-width" and car.plat.name != "watch" or n == "subtype" and car.plat.name != "ios": return None
+        if table[e[n]]: k[a] = table[e[n]]
+    return k
+
+def assign(car, folder, entries, kind, allowed=frozenset(VARIANTS)):
+    """[(key attributes, entry, own idiom?)] of the entries actool compiles: the slots of the other platforms are left out, and a universal entry only counts when some target idiom has no entry of its own in the same slot."""
+    out, seen = [], {}
+    for e in entries:
+        if not isinstance(e, dict): refuse(folder, f"entry {e!r}")
+        k = attributes(car, folder, e, allowed, kind)
+        if k is None: continue
+        own = e.get("idiom", "universal") != "universal"; slot = tuple(sorted((a, v) for a, v in {SCALE: 1, **k}.items() if a != IDIOM and v))
+        if (slot, own, k[IDIOM]) in seen: refuse(folder, f"{kind} {os.path.basename(folder)}: two entries for one slot")
+        seen[slot, own, k[IDIOM]] = e; out.append((k, e, own, slot))
+    done = []
+    for k, e, own, slot in out:
+        have = {i for s, o, i in seen if s == slot and o}
+        if own or not car.targets <= have: done.append((k, e))
+    if car.plat.name == "tv" and kind == "image set": done = [(k, e) for k, e in done if e.get("display-gamut") is None or (k.get(SCALE), e["display-gamut"]) in ((1, "sRGB"), (2, "display-P3"), (None, "sRGB"), (None, "display-P3"))]  # the 1x Apple TV shows sRGB, the 2x one P3: the other slots are unassigned children
+    dirs = {k.get(DIR, 0) for k, _ in done}
+    if 0 in dirs and len(dirs) > 1: refuse(folder, f"{kind} {os.path.basename(folder)}: entries with and without a language direction (actool keeps one of them at random)")
+    return done
+
+RESIZE = {("3-part-horizontal", "tile"): 20, ("3-part-horizontal", "fill"): 20, ("3-part-horizontal", "stretch"): 21, ("3-part-vertical", "tile"): 23, ("3-part-vertical", "fill"): 23, ("3-part-vertical", "stretch"): 24, ("9-part", "tile"): 30, ("9-part", "fill"): 30, ("9-part", "stretch"): 31}
+
+def slicing(folder, r, per=1):
+    """`resizing` of an entry -> (layout, cut function for pixels, slice list function of the cut size). per: pixels to the unit (a vector image has them in points)."""
+    mode, c, ins = r.get("mode"), r.get("center") or {}, r.get("cap-insets") or {}; lay = RESIZE.get((mode, c.get("mode")))
+    if lay is None or set(r) - {"mode", "center", "cap-insets"}: refuse(folder, f"resizing {r}")
+    hor, ver = mode != "3-part-vertical", mode != "3-part-horizontal"; l, rt, t, b = (ins.get(k, 0) for k in ("left", "right", "top", "bottom")); cw, ch = c.get("width", 0), c.get("height", 0)
+    if any(type(v) is not int or v < 0 for v in (l, rt, t, b, cw, ch)): refuse(folder, f"resizing {r}")
+    l, rt, t, b, cw, ch = (v * per for v in (l, rt, t, b, cw, ch))
+    def cut(w, h):
+        xs = [(0, l), (l, cw), (w - rt, rt)] if hor else [(0, w)]; ys = [(0, t), (t, ch), (h - b, b)] if ver else [(0, h)]
+        if hor and (l + cw + rt > w or not cw) or ver and (t + ch + b > h or not ch): raise CarError(folder, f"the caps and centre of {r} do not fit an image of {w}x{h} pixels")
+        return xs, ys, w, h
+    def slices(w, h):
+        xs = [(0, l), (l, cw), (l + cw, rt)] if hor else [(0, w)]; ys = [(0, t), (t, ch), (t + ch, b)] if ver else [(0, h)]
+        parts = [(x, h - y - m, n, m) for y, m in ys for x, n in xs]; return struct.pack("<I", len(parts)) + b"".join(struct.pack("<4I", *p) for p in parts)
+    return lay, cut, slices
+
+def insets(folder, i, w, h, per=1):
+    """(left, top, right, bottom, width, height) of the alignment rectangle in pixels."""
+    l, t, r, b = (i.get(n, 0) for n in ("left", "top", "right", "bottom"))
+    if set(i) - {"left", "top", "right", "bottom"} or any(type(v) is not int or v < 0 for v in (l, t, r, b)) or (l + r) * per > w or (t + b) * per > h: refuse(folder, f"alignment insets {i}")
+    return l * per, t * per, r * per, b * per, w - (l + r) * per, h - (t + b) * per
+
+INTENT = {None: 16, "automatic": 16, "template": 8, "original": 0}
+
+def image_flags(car, folder, props, done):
+    """The rendition flags of an image set: the intent, 64 for one language direction alone, 256 for a set that keeps its vectors (on its PNG files too)."""
+    known = {"template-rendering-intent", "preserves-vector-representation", "localizable", "on-demand-resource-tags", "auto-scaling", "compression-type"}; odd = set(props) - known
+    if odd: refuse(folder, f"image set property {sorted(odd)[0]!r}")
+    if props.get("compression-type", "automatic") not in ("automatic", "lossless"): refuse(folder, f"compression type {props['compression-type']!r}")
+    if props.get("template-rendering-intent") not in INTENT: refuse(folder, f"rendering intent {props['template-rendering-intent']!r}")
+    dirs = {k[DIR] for k, _ in done if k.get(DIR)}; return INTENT[props.get("template-rendering-intent")] | (64 if len(dirs) == 1 else 0) | (256 if props.get("preserves-vector-representation") else 0)
+
+def image_bitmaps(car, folder, done, base, flags):
+    """The bitmap renditions of an image set's PNG files as Bmp, JPEG files are added to the car as they are. An image of the display-P3 slot serves the sRGB slot too when that has none, and a PNG file with the Display P3
+    profile gives an image for both slots."""
+    out, plain = [], lambda k: tuple(sorted((a, v) for a, v in {SCALE: 1, **k}.items() if a != GAMUT and v)); slots = {(plain(k), bool(k.get(GAMUT))) for k, _ in done}
+    for k, e in done:
+        fn = e["filename"]; at = {SCALE: 1, **{a: v for a, v in k.items() if v and a != GAMUT}, **base}; own = bool(k.get(GAMUT)); low = fn.lower()
+        if low.endswith((".jpg", ".jpeg")):
+            if e.get("resizing") or e.get("alignment-insets") or own: refuse(folder, f"JPEG image '{fn}' with slices, insets or a gamut")
+            data = read(folder, fn); w, h = W.jpeg_size(os.path.join(folder, fn), data); car.add(at, W.jpeg_csi(fn, flags, w, h, at[SCALE] * 100, data)); car.note(at); continue
+        if not low.endswith(".png"): refuse(folder, f"image format of '{fn}'")
+        path = os.path.join(folder, fn); data = read(folder, fn); space = p3_profile(data, path); lay, cut, slices = slicing(folder, e["resizing"]) if e.get("resizing") else (12, None, None); rect = None
+        if not space: W.colour_check(data, path)
+        w0, h0, px = png_pixels(data, path); w, h, px = carve(px, w0, h0, cut); far = None
+        if data[24] == 16: car.inexact.add(path)  # actool dithers 16 bit channels down to 8, here they are rounded
+        if space: px, far = p3_pixels(px, space); car.inexact.add(path)
+        if e.get("alignment-insets"):
+            if slices: refuse(folder, f"alignment insets of a sliced image '{fn}'")
+            rect = insets(folder, e["alignment-insets"], w, h)
+        _, _, rows, fmt, opaque = stored(w, h, px); rest = slices(w, h) if slices else None, rect, lay
+        if not own or (plain(k), False) not in slots: out.append(Bmp(at, fn, flags, w, h, rows, fmt, opaque, *rest)); car.note(at)
+        if own or space and (plain(k), True) not in slots:
+            if space and fmt == W.GA8: refuse(folder, f"grey image '{fn}' with a Display P3 profile")
+            out.append(Bmp({**at, GAMUT: 1}, fn, flags, w, h, rows, WIDE if far and not all(0 <= v <= 1 for v in far) else fmt, opaque, *rest, wide=None if fmt == W.GA8 else wide_rows(far or wide_values(px), w))); car.note(at)
+    return out
+
+def imageset(car, folder, name, atlas=None):
+    """One image set: its bitmaps, returned when `atlas` is set (a sprite atlas packs them itself)."""
+    c = contents(folder)
+    if set(c) - {"images", "info", "properties"}: refuse(folder, f"key {sorted(set(c) - {'images', 'info', 'properties'})[0]!r} in an image set")
+    done = assign(car, folder, [e for e in c.get("images", []) if isinstance(e, dict) and e.get("filename")], "image set")
+    if not done: return []
+    props = c.get("properties") or {}; flags = image_flags(car, folder, props, done); ident = car.facet(name); base = {IDENT: ident, ELEM: 85, PART: IMAGE}
+    if any(e["filename"].lower().endswith((".svg", ".pdf")) for _, e in done):
+        import vectorcar
+        out = vectorcar.bitmaps(car, folder, done, base, flags, bool(props.get("preserves-vector-representation")))
+    else: out = image_bitmaps(car, folder, done, base, flags)
+    if atlas is None: car.bitmaps += out
+    return out
+
+# ---- colour sets ----
+SPACES = {"srgb": 1, "gray-gamma-22": 2, "display-p3": 3, "extended-srgb": 4, "extended-linear-srgb": 5, "extended-gray": 6}
+
+def component(folder, v):
+    """0x hex bytes and integers are the exact quotient by 255 (`1` is 1/255, y-noicon-tv), decimals are rounded to float32."""
+    try:
+        if isinstance(v, str) and v.lower().startswith("0x"): return int(v, 16) / 255.0
+        if "." not in str(v): return int(v) / 255.0
+        return struct.unpack("<f", struct.pack("<f", float(v)))[0]
+    except (TypeError, ValueError, OverflowError): raise CarError(folder, f"unsupported colour component {v!r}")
+
+def colorset(car, folder, name):
+    c = contents(folder); props = c.get("properties") or {}
+    if set(c) - {"colors", "info", "properties"} or set(props) - {"localizable", "on-demand-resource-tags"}: refuse(folder, "colour set property")
+    ident = None
+    for k, e in assign(car, folder, [e for e in c.get("colors", []) if isinstance(e, dict) and e.get("color")], "colour set", frozenset({"display-gamut"})):
+        col = e["color"]
+        if "reference" in col:
+            import syscolours
+            got = syscolours.find(car.plat.name, col.get("platform"), col["reference"], k.get(AP, 0))
+            if got is None: refuse(folder, f"system colour {col.get('platform')} {col['reference']!r}")
+            space, comps = got; ref = col["reference"].encode(); data = b"RLOC" + struct.pack(f"<III{len(comps)}d", 1, 0x100 | space, len(comps), *comps) + b"RLOC" + struct.pack("<II", 1, len(ref)) + ref
+        else:
+            space = SPACES.get(col.get("color-space")); v = col.get("components") or {}; names = ("white", "alpha") if space in (2, 6) else ("red", "green", "blue", "alpha")
+            if space is None or set(col) - {"color-space", "components"}: refuse(folder, f"colour {col}")
+            if set(v) != set(names): raise CarError(folder, f"a {col['color-space']} colour needs the components {', '.join(names)}")
+            data = b"RLOC" + struct.pack(f"<III{len(names)}d", 1, space, len(names), *(component(folder, v[n]) for n in names))
+        if ident is None: ident = car.facet(name, COLOUR)
+        key = {SCALE: 1, **{a: v for a, v in k.items() if v}, IDENT: ident, ELEM: 85, PART: COLOUR}; car.note(key)
+        car.add(key, W.csi(1009, name, 0, 0, 0, 0, b"", W.tlv(1004, bytes(8)) + W.tlv(1006, struct.pack("<I", 1)), data))
+
+# ---- data sets ----
+UTIS = {"json": "public.json", "txt": "public.plain-text", "text": "public.plain-text", "xml": "public.xml", "html": "public.html", "htm": "public.html", "css": "public.css", "js": "com.netscape.javascript-source", "csv": "public.comma-separated-values-text",
+        "plist": "com.apple.property-list", "rtf": "public.rtf", "pdf": "com.adobe.pdf", "png": "public.png", "jpg": "public.jpeg", "jpeg": "public.jpeg", "gif": "com.compuserve.gif", "heic": "public.heic", "svg": "public.svg-image", "webp": "org.webmproject.webp",
+        "mp3": "public.mp3", "wav": "com.microsoft.waveform-audio", "mp4": "public.mpeg-4", "mov": "com.apple.quicktime-movie", "ttf": "public.truetype-ttf-font", "otf": "public.opentype-font", "zip": "public.zip-archive", "yaml": "public.yaml", "yml": "public.yaml",
+        "geojson": "public.geojson", "usdz": "com.pixar.universal-scene-description-mobile"}
+
+def inferred_uti(car, folder, fn):
+    """The type identifier of a data file whose entry names none, from its extension: the identifier CoreTypes.bundle of macOS 27 declares for it (UTIS). NOT compared with a car from a Mac: the root the probes ran in has no type
+    database, so actool stored a dynamic identifier for every extension there. The file is listed in car.inferred, and the stand-in refuses it in strict mode. An extension without an entry in UTIS is refused."""
+    uti = UTIS.get(os.path.splitext(fn)[1][1:].lower())
+    if uti is None: refuse(folder, f"data file '{fn}' without a universal-type-identifier: name its type in Contents.json, because its extension is not in the table of this writer")
+    car.inferred.append((os.path.join(folder, fn), uti)); return uti
+
+def dataset(car, folder, name):
+    c = contents(folder); props = c.get("properties") or {}
+    if set(c) - {"data", "info", "properties"} or set(props) - {"localizable", "on-demand-resource-tags"}: refuse(folder, f"data set property {sorted(props)}")
+    if any(isinstance(e, dict) and str(e.get("filename")).lower().endswith(".heic") for e in c.get("data", [])): refuse(folder, "HEIC data file (actool adds a second rendition for one deployment target)")
+    es = [e for e in c.get("data", []) if isinstance(e, dict) and e.get("filename") and not e.get("appearances")]; ident = None  # a data set has no appearance slots: such an entry is an unassigned child
+    for k, e in assign(car, folder, es, "data set", frozenset({"memory", "graphics-feature-set"})):
+        data = read(folder, e["filename"]); uti = e.get("universal-type-identifier") or inferred_uti(car, folder, e["filename"])
+        if ident is None: ident = car.facet(name)
+        t = uti.encode() + b"\0"; key = {SCALE: 1, **{a: v for a, v in k.items() if v}, IDENT: ident, ELEM: 85, PART: IMAGE}
+        car.add(key, csi(1000, "CoreStructuredImage", 0, 0, 0, 100, b"ATAD", W.tlv(1004, struct.pack("<If", 0, 1.0)) + W.tlv(1005, struct.pack("<II", len(t), 0) + t) + W.tlv(1006, struct.pack("<I", 1)), b"DWAR" + struct.pack("<II", 0, len(data)) + data))
+
+# ---- sprite atlases ----
+def spriteatlas(car, folder, name, prefix):
+    """A sprite atlas: its members on sheets of their own (one per idiom and scale) and a layout 1005 rendition that names them."""
+    c = contents(folder); props = c.get("properties") or {}
+    if set(c) - {"info", "properties"} or set(props) - {"provides-namespace", "on-demand-resource-tags", "compression-type"} or props.get("compression-type", "automatic") not in ("automatic", "lossless"): refuse(folder, f"sprite atlas property {sorted(props)}")
+    ns = f"{prefix}{name}/" if props.get("provides-namespace") else prefix; bs, names = [], []
+    for n in sorted(os.listdir(folder)):
+        p = os.path.join(folder, n); stem, ext = os.path.splitext(n)
+        if not os.path.isdir(p): continue
+        if ext != ".imageset": refuse(p, f"asset type '{ext or 'folder'}' in a sprite atlas")
+        got = imageset(car, p, ns + stem, atlas=name)
+        if got: names.append(ns + stem); bs += got
+    if not bs: return
+    ident = car.facet(prefix + name, 0, 9); groups = {}
+    for b in bs:
+        if any(b.key.get(a) for a in SHEET_KEYS + (DIR,) if a not in (SCALE, IDIOM)): refuse(folder, "image variant in a sprite atlas")
+        if b.fmt != b"BGRA": refuse(folder, "grey image in a sprite atlas")
+        groups.setdefault((b.key[SCALE], b.key.get(IDIOM, 0)), []).append(b)
+    names.sort(key=lambda n: n.encode())
+    car.add({SCALE: 1, IDENT: ident, ELEM: 9, PART: ATLAS}, W.csi(1005, "CoreStructuredImage", 0, 0, 0, 100, b"", W.tlv(1004, bytes(8)) + W.tlv(1006, struct.pack("<I", 1)) + W.tlv(1013, struct.pack("<II", len(names), 0) + b"".join(struct.pack("<I", len(n.encode())) + n.encode() for n in names)), b""))
+    for (scale, idiom), ms in groups.items():
+        key = {SCALE: scale, IDENT: ident, ELEM: 9, PART: SHEET, **({IDIOM: idiom} if idiom else {})}; ms.sort(key=lambda b: (-b.w * b.h, car.order(b.key))); n = len(ms)
+        if len(W.atlas_partition([(b.w, b.h) for b in ms], scale)) > 1: refuse(folder, "sprite atlas whose images need more than one sheet")
+        parts = b""
+        for b in sorted(ms, key=lambda b: b.key[IDENT]):
+            link = b"".join(struct.pack("<HH", a, b.key[a]) for a in LINK_ORDER if b.key.get(a)) + bytes(4); parts += bytes(24) + struct.pack("<fI", 1.0, len(link)) + link
+        blocks = W.tlv(1012, struct.pack("<II", n, 0) + parts) + W.tlv(1020, struct.pack("<II", n, 0) + (bytes(8) + b"\1" + bytes(4)) * n) + W.tlv(1021, struct.pack("<II", n, 0) + bytes(20 * n)) + W.tlv(1022, struct.pack("<II", n, 0) + bytes(12 * n))
+        car.note(key); car.sheet(ms, key, f"ZZZZExplicitlyPackedAsset-{scale}.0.0-gamut0", False, blocks)
+
+# ---- tvOS launch images ----
+def launchimage(car, folder, name):
+    """A tvOS launch image set: the 1920 x 1080 point image, 1x for tvOS 9.0 and 2x for tvOS 11.0, as bitmaps that are never packed."""
+    if car.plat.name != "tv": refuse(folder, "launch image set outside tvOS")
+    try: low = float(car.mdt) < 13
+    except ValueError: low = True
+    if low: refuse(folder, f"tvOS launch image at deployment target {car.mdt}")
+    c = contents(folder); ident, seen = None, set()
+    if set(c) - {"images", "info"}: refuse(folder, "launch image set property")
+    for e in c.get("images", []):
+        if not isinstance(e, dict) or not e.get("filename"): continue
+        slot = (e.get("scale"), e.get("minimum-system-version"))
+        if set(e) - {"filename", "idiom", "extent", "minimum-system-version", "orientation", "scale"} or e.get("idiom") != "tv" or e.get("extent") != "full-screen" or e.get("orientation") != "landscape" or slot in seen: refuse(folder, f"launch image entry {e}")
+        seen.add(slot)
+        if slot not in (("1x", "9.0"), ("2x", "11.0")): continue  # an unassigned child
+        s = int(slot[0][0]); w, h, rows, fmt, opaque = pixels(car, folder, e["filename"])
+        if (w, h) != (1920 * s, 1080 * s): refuse(folder, f"launch image '{e['filename']}' of {w}x{h} pixels")
+        if fmt != b"BGRA": refuse(folder, f"grey launch image '{e['filename']}'")
+        if ident is None: ident = car.facet(name)
+        car.alone(Bmp({SCALE: s, IDIOM: 3, IDENT: ident, ELEM: 85, PART: IMAGE}, e["filename"], 0, w, h, rows, fmt, opaque))
+
+# ---- app icons and image stacks, collected by the older writers ----
+CAT_KEYS = (AP, LOC, SCALE, IDIOM, SUB, DIM2, IDENT, ELEM, PART, GAMUT)  # the key tuples of watchcar.Cat
+TV_KEYS = (AP, LOC, SCALE, IDIOM, SUB, DIM1, IDENT, ELEM, PART)  # and of tvcar.Cat
+
+def adopt(car, attrs, facets, rend, bitmaps):
+    """Takes over what an older writer collected: its facets, its renditions and its bitmaps, which then share sheets with the other bitmaps of the car."""
+    for n, f in facets.items():
+        if n in car.facets: raise CarError(n, "two assets have this name")
+        if f[IDENT] in {g[IDENT] for g in car.facets.values()}: raise CarError(n, "two assets share the CoreUI name identifier")
+        car.facets[n] = f
+    at = lambda k: {a: v for a, v in zip(attrs, k) if v}
+    for k, d in rend: car.add(at(k), d); car.note(at(k))
+    for k, b in bitmaps: b.key = at(k); car.bitmaps.append(b); car.note(b.key)
+
+def icon_bitmap(k, name, flags, w, h, pct, rgba):
+    rgba = W.Rgba(rgba); rgba.gray = W.is_gray(rgba); full = rgba[3::4].count(255) == w * h; return k, Bmp(None, name, flags, w, h, None, W.GA8 if getattr(rgba, "gray", False) else b"BGRA", full, icon=rgba)
+
+def appicon(car, folder, name):
+    """An app icon set (or an Icon Composer bundle) of iOS, watchOS or macOS. Returns the watchcar.Cat, which knows the loose files."""
+    cat = W.Cat(car.plat.name == "ios"); cat.plat = "ios" if cat.ios else None; cat.pending = []
+    if car.plat.mac:
+        import maccar
+        if folder.endswith(".icon"): refuse(folder, "Icon Composer bundle for macOS")
+        maccar._appicon(cat, folder, name)
+    else: (W.icon_composer if folder.endswith(".icon") else W.appicon)(cat, folder, name)
+    if folder.endswith(".icon"): car.inexact.add(folder)  # the flattened icons: IconServices draws glass, light and shadow, which iconcar.py only comes near to
+    adopt(car, CAT_KEYS, {n: {ELEM: e, PART: p, IDENT: i} for n, (e, p, i) in cat.facets.items()}, cat.rend, [icon_bitmap(*b) for b in cat.bitmaps]); return cat
+
+def tv_stack(car, collect):
+    """collect(cat, notes): fills a tvcar.Cat with the image stacks and Top Shelf images of a brand asset; its bitmaps and the flattened pictures that only take room go to the car."""
+    import tvcar
+    cat = tvcar.Cat(); out = collect(cat, car.notes); bs = []
+    for k, name, w, h, pct, rgba in cat.bitmaps:
+        full = rgba[3::4].count(255) == w * h; bs.append((k, Bmp(None, name, 16, w, h, stored_rows(rgba, w, h, rgba.gray), W.GA8 if rgba.gray else b"BGRA", full and not rgba.layer, full=full, solid=full if rgba.gray else full and not rgba.layer)))
+    for k, name, w, h, rgba in cat.phantoms:
+        dw, dh, px = getattr(rgba, "draw", None) or (w, h, rgba); bs.append((k, Bmp(None, name, 16, w, h, W.premul_rows(px, dw, dh), b"BGRA", rgba[3::4].count(255) == w * h, phantom=True)))
+    adopt(car, TV_KEYS, {n: {ELEM: 85, PART: p, IDENT: i} for n, (p, i) in cat.facets.items()}, cat.rend, bs); return out
+
+def solid_stack(car, folder, name):
+    """A visionOS app icon: the renditions of visioncar.py, whose layer images share sheets with the other images of the catalogue."""
+    import visioncar as V
+    layers = V.load_stack(folder, name); w, h = layers[0][3:5]
+    if len({l[3:5] for l in layers}) > 1: raise CarError(folder, "the layers of one stack differ in size: only equal layers were compared with actool")
+    def key(scale, idiom, ident, part, element=V.ELEMENT_ICON, dim=0): return {a: v for a, v in ((SCALE, scale), (IDIOM, idiom), (DIM1, dim), (IDENT, ident), (ELEM, element), (PART, part)) if v}
+    def add(k, d): car.add(k, d); car.note(k)
+    sid = car.facet(name, IMAGE, V.ELEMENT_ICON); ids = [car.facet(f"{name}/{n}/{img}", IMAGE, V.ELEMENT_LAYER, ((IDIOM, V.IDIOM_VISION),)) for n, img, *_ in layers]; add(key(1, 0, sid, IMAGE), V.stack_csi(ids, w))
+    for i, (ident, (n, img, fn, w, h, rgba)) in enumerate(zip(ids, layers)):
+        full, grey = rgba[3::4].count(255) == w * h, W.is_gray(rgba); k = key(2, V.IDIOM_VISION, ident, IMAGE); car.note(k)
+        car.bitmaps.append(Bmp(k, fn, 16, w, h, stored_rows(rgba, w, h, grey), W.GA8 if grey else b"BGRA", full and not i, full=full))
+        for dim, pix in V.layer_textures(rgba): add(key(2, V.IDIOM_VISION, ident, 0, V.ELEMENT_LAYER, dim), V.texture_meta_csi(f"{name}/{n}/{img}", ident, dim, full, w)); add(key(2, V.IDIOM_VISION, ident, IMAGE, V.ELEMENT_LAYER, dim), V.texture_csi(fn, dim, pix, w))
+    flat = [(w, h, rgba) for *_, w, h, rgba in layers]; k = key(2, V.IDIOM_VISION, sid, V.PART_FLATTENED); add(k, V.flattened_csi(flat))
+    if w * h < W.ATLAS_AREA * 2: px = V.flattened_rgba(flat); car.bitmaps.append(Bmp(k, V.FLATTENED, 16, w, h, stored_rows(px, w, h, px.gray), W.GA8 if px.gray else b"BGRA", True, phantom=True))
+
+def complicationset(car, folder, name):
+    c = contents(folder); seen = set()
+    for a in c.get("assets", []):
+        role, fn = a.get("role"), a.get("filename") or ""; sub = os.path.join(folder, fn)
+        if role not in W.COMPLICATION_ROLES or a.get("idiom") != "watch" or role in seen or set(a) - {"role", "idiom", "filename"}: refuse(folder, f"complication entry {a}")
+        seen.add(role)
+        if not os.path.isdir(sub) or not fn.endswith(".imageset"): raise CarError(folder, f"complication '{role}' needs an .imageset ('{fn}')")
+        imageset(car, sub, f"{name}/{fn[:-len('.imageset')]}")
+
+# ---- the catalogue ----
+ICON_KINDS = {".appiconset": ("ios", "watch", "mac"), ".icon": ("ios", "mac"), ".brandassets": ("tv",), ".solidimagestack": ("vision",)}
+IGNORED = (".stickersiconset", ".iconset")
+SYMBOLLESS = {*ICON_KINDS, *IGNORED, ".solidimagestack", ".imagestack", ".complicationset", ".launchimage", ".dataset", ".textureset"}  # sets that get no symbol
+
+def walk(car, root, prefix, icons, launch):
+    """Adds the assets of a folder; icons: {kind: {name: folder}} of the sets that an option has to name."""
+    for n in sorted(os.listdir(root)):
+        p = os.path.join(root, n); stem, ext = os.path.splitext(n)
+        if not os.path.isdir(p): continue
+        if ext == ".imageset": imageset(car, p, prefix + stem)
+        elif ext == ".colorset": colorset(car, p, prefix + stem)
+        elif ext == ".dataset": dataset(car, p, prefix + stem)
+        elif ext == ".symbolset":
+            import symbolcar
+            symbolcar.symbolset(car, p, prefix + stem)
+        elif ext == ".spriteatlas": spriteatlas(car, p, stem, prefix)
+        elif ext == ".launchimage":
+            if stem == launch: launchimage(car, p, stem)
+        elif ext in ICON_KINDS or ext == ".complicationset": icons.setdefault(ext, {}).setdefault(stem, p)
+        elif ext == ".imagestack" and car.plat.name == "tv":
+            import tvcar
+            tv_stack(car, lambda cat, notes: tvcar.imagestack(cat, lambda: cat.facet(prefix + stem), p, f"top:{root}:./{n}", None, notes))
+        elif ext == "": walk(car, p, prefix + stem + "/" if os.path.isfile(os.path.join(p, "Contents.json")) and (contents(p).get("properties") or {}).get("provides-namespace") else prefix, icons, launch)
+        elif not any(f != "Contents.json" for _, _, fs in os.walk(p) for f in fs) and ext in (*IGNORED, ".imagestack"): pass  # Xcode's empty templates
+        else: refuse(p, f"asset type '{ext}'")
+
+def symbol_sets(docs, platform, devices=None):
+    """[(kind, name, catalogue, relative path, thinnable)] of the sets that get a symbol in the files of --generate-swift-asset-symbols and its companions; kind: "image", "color" or "symbol" (a symbol set). A set
+    counts when this platform keeps one of its entries. It is thinnable when it has no universal entry and one of the target devices has none of its own. Icons, brand assets, complication sets, launch images and
+    data sets have no symbols; the images of a sprite atlas and of the layers of an image stack outside a brand asset have."""
+    if platform not in PLATFORM: raise CarError(docs[0], f"unsupported platform '{platform}'")
+    car, out = Car(PLATS[PLATFORM[platform]], "0", devices), []; phones = [v for v in {"ios": (1, 2)}.get(car.plat.name, ()) if v in car.targets]
+    def one(doc, p, name, kind, key, holds, allowed):
+        got = set()
+        for e in contents(p).get(key, []):
+            if not isinstance(e, dict): refuse(p, f"entry {e!r}")
+            k = attributes(car, p, e, allowed, kind + " set") if e.get(holds) else None
+            if k is not None: got.add(k[IDIOM] if e.get("idiom", "universal") != "universal" else None)
+        if got: out.append((kind, name, doc, "./" + os.path.relpath(p, doc).replace(os.sep, "/"), None not in got and any(v not in got for v in phones)))
+    def go(doc, root, prefix):
+        for n in sorted(os.listdir(root)):
+            p = os.path.join(root, n); stem, ext = os.path.splitext(n)
+            if not os.path.isdir(p): continue
+            if ext == ".imageset": one(doc, p, prefix + stem, "image", "images", "filename", frozenset(VARIANTS))
+            elif ext == ".symbolset": one(doc, p, prefix + stem, "symbol", "symbols", "filename", frozenset(VARIANTS))
+            elif ext == ".colorset": one(doc, p, prefix + stem, "color", "colors", "color", frozenset({"display-gamut"}))
+            elif ext in ("", ".spriteatlas"): go(doc, p, prefix + stem + "/" if os.path.isfile(os.path.join(p, "Contents.json")) and (contents(p).get("properties") or {}).get("provides-namespace") else prefix)
+            elif ext in {"vision": (".solidimagestack", ".solidimagestacklayer"), "tv": (".imagestack", ".imagestacklayer")}.get(car.plat.name, ()): go(doc, p, prefix + stem + "/")
+            elif ext not in SYMBOLLESS: refuse(p, f"asset type '{ext}' in a symbol run")
+    for d in docs:
+        if not d.rstrip("/").endswith(".icon"): go(os.path.abspath(d), os.path.abspath(d), "")
+    return out
+
+def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=None, comp=None, alternates=(), standalone=True):
+    """(Assets.car bytes or None when nothing is compiled, partial Info.plist dict, Car: its notes, inexact, inferred and loose files). docs may hold Icon Composer bundles. alternates: names of further app icons, True for
+    all of them; standalone: False leaves out the icon files next to the car (--standalone-icon-behavior none)."""
+    if platform not in PLATFORM: raise CarError(docs[0] if docs else ".", f"unsupported platform '{platform}'")
+    old = W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0]; car = Car(PLATS[PLATFORM[platform]], mdt, devices); name = car.plat.name; icons, partial = {}, {}; car.loose = {}
+    try:
+        W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0] = "608", 2 if W.XCODE == 26 and name == "watch" else 3, True, name in ("ios", "mac"), name == "mac"
+        for d in docs:
+            if not os.path.isdir(d): raise CarError(d, "asset catalogue not found")
+            stem, ext = os.path.splitext(os.path.basename(d.rstrip("/")))
+            if ext == ".icon": icons.setdefault(ext, {}).setdefault(stem, d)
+            else: walk(car, d, "", icons, launch)
+        sets = {n: p for ext, on in ICON_KINDS.items() if name in on for n, p in icons.get(ext, {}).items()}
+        for n in [app_icon] * bool(app_icon) + (list(alternates) if alternates is not True else []):
+            if n not in sets: raise CarError(docs[0], f"app icon '{n}' not found in the catalogue")
+        others = [n for n in sorted(sets) if n != app_icon and (alternates is True or n in alternates)]
+        for n in [app_icon] * bool(app_icon) + others:
+            p = sets[n]
+            if name == "tv":
+                import tvcar
+                got = tv_stack(car, lambda cat, notes: tvcar.brand(cat, p, os.path.dirname(p), notes))
+                if n == app_icon: partial.update(tvcar.brand_plist(got))
+            elif name == "vision": solid_stack(car, p, n); partial.update({"CFBundleIcons": {"CFBundlePrimaryIcon": n}} if n == app_icon else {})
+            elif not p.endswith(".icon") and not any(e.get("filename") for e in contents(p).get("images", [])): continue  # an icon set without images: no icon, no keys
+            else:
+                cat = appicon(car, p, n)
+                if not standalone: cat.loose, cat.icon_files, cat.appearances = {}, False, ()
+                if n == app_icon: car.loose = cat.loose; partial.update({"CFBundleIconFile": n, "CFBundleIconName": n} if name == "mac" or car.plat.thin else W.icon_plist(cat, n))
+        if name != "mac" and not car.plat.thin:
+            for k in ("CFBundleIcons", "CFBundleIcons~ipad"):
+                if k in partial and others: partial[k]["CFBundleAlternateIcons"] = {n: {"CFBundleIconName": n} for n in others}
+        sets = icons.get(".complicationset", {})
+        if comp and comp not in sets: raise CarError(docs[0], f"complication '{comp}' not found in the catalogue")
+        if comp and name == "watch": complicationset(car, sets[comp], comp); partial["CLKComplicationDefaultImagesAssetName"] = comp
+        return (car.write() if car.rend or car.bitmaps else None), partial, car
+    finally: W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0] = old
+
+def main(argv):
+    import argparse, plistlib
+    a = argparse.ArgumentParser(description=__doc__.split("\n")[0]); a.add_argument("docs", nargs="+"); a.add_argument("--compile", required=True); a.add_argument("--platform", required=True); a.add_argument("--minimum-deployment-target", default="17.0")
+    a.add_argument("--target-device", action="append"); a.add_argument("--launch-image"); a.add_argument("--app-icon"); a.add_argument("--complication"); a.add_argument("--include-all-app-icons", action="store_true"); a.add_argument("--alternate-app-icon", action="append", default=[]); a.add_argument("--output-partial-info-plist"); a.add_argument("--xcode"); o = a.parse_args(argv)
+    if o.xcode: W.set_xcode(o.xcode)
+    try: data, partial, car = compile_catalogues(o.docs, o.minimum_deployment_target, o.platform, o.target_device, o.launch_image, o.app_icon, o.complication, o.include_all_app_icons or o.alternate_app_icon)
+    except CarError as e: print(e, file=sys.stderr); return 1
+    os.makedirs(o.compile, exist_ok=True)
+    for fn, d in {**({"Assets.car": data} if data else {}), **car.loose}.items():
+        with open(os.path.join(o.compile, fn), "wb") as f: f.write(d)
+    for line in car.notes + [f"{p}: note: the drawing can differ from actool's by one level in single pixels" for p in sorted(car.inexact)] + [f"{p}: note: stored with the type {u}, inferred from the file extension" for p, u in car.inferred]: print(line, file=sys.stderr)
+    if o.output_partial_info_plist:
+        with open(o.output_partial_info_plist, "wb") as f: plistlib.dump(partial, f)
+    return 0
+
+if __name__ == "__main__": sys.exit(main(sys.argv[1:]))

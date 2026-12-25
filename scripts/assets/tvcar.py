@@ -225,6 +225,13 @@ def brand(cat, folder, docname, diag):
             if (w, h) != (ew, eh): diag.append(f"{docname}:./{os.path.basename(folder)}/{os.path.basename(p)}/[tv][][][{s}x]: warning: {stem}/{fn} is {w}x{h} but should be {ew}x{eh}.")
     return {"stack": name if stacks else None, "shelf": {r: os.path.splitext(os.path.basename(p))[0] for r, p, _ in shelf}}
 
+def brand_plist(b):
+    """The partial Info.plist keys of a brand asset, from what brand() returned."""
+    partial = {}
+    if b["stack"]: partial["CFBundleIcons"] = {"CFBundlePrimaryIcon": b["stack"]}  # 7.INIX-664 (c664 t240_S_664shelf, t240_L_664large): no stack, no CFBundleIcons  # --app-icon names the brand assets; actool writes the name of its tvOS stack (oracle partial.plist)
+    if b["shelf"]: partial["TVTopShelfImage"] = {k: v for k, v in (("TVTopShelfPrimaryImage", b["shelf"].get("top-shelf-image")), ("TVTopShelfPrimaryImageWide", b["shelf"].get("top-shelf-image-wide"))) if v}
+    return partial
+
 def compile_catalogues(docs, mdt="17.0", app_icon=None):
     """Return (Assets.car bytes or None, partial Info.plist dict, diagnostics). Raises CarError."""
     cat, diag, found = Cat(), [], {}
@@ -248,8 +255,7 @@ def compile_catalogues(docs, mdt="17.0", app_icon=None):
     if app_icon:
         b = found.get(app_icon)
         if b is None: raise CarError(docs[0], f"app icon '{app_icon}' not found in the catalogue")
-        if b["stack"]: partial["CFBundleIcons"] = {"CFBundlePrimaryIcon": b["stack"]}  # 7.INIX-664 (c664 t240_S_664shelf, t240_L_664large): no stack, no CFBundleIcons  # --app-icon names the brand assets; actool writes the name of its tvOS stack (oracle partial.plist)
-        if b["shelf"]: partial["TVTopShelfImage"] = {k: v for k, v in (("TVTopShelfPrimaryImage", b["shelf"].get("top-shelf-image")), ("TVTopShelfPrimaryImageWide", b["shelf"].get("top-shelf-image-wide"))) if v}
+        partial = brand_plist(b)
     return (write_car(cat, mdt) if cat.rend or cat.bitmaps else None), partial, diag  # 7.INIX-664: a car of bitmaps only (c664 t240_L_664one, t240_S_664shelf)
 
 def write_car(cat, mdt):
