@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="14460.31" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" initialViewController="app">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="14460.31"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+<scenes><scene sceneID="app-sc"><objects><application id="app" sceneMemberID="viewController"><menu key="mainMenu" title="Main Menu" systemMenu="main" id="mm"><items><menuItem title="App" id="mi0"><modifierMask key="keyEquivalentModifierMask"/><menu key="submenu" title="App" systemMenu="apple" id="am"><items><menuItem title="Show Sidebar" keyEquivalent="s" id="i1"><modifierMask key="keyEquivalentModifierMask" control="YES" command="YES"/><connections><action selector="toggleSourceList:" target="app-fr" id="a1"/></connections></menuItem></items></menu></menuItem></items></menu></application><customObject id="app-fr" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/></objects></scene>
+<scene sceneID="v2-sc"><objects><viewController storyboardIdentifier="V2" id="v2" sceneMemberID="viewController"><view key="view"  id="v2-v"><rect key="frame" x="0.0" y="0.0" width="450" height="300"/><autoresizingMask key="autoresizingMask"/></view></viewController><customObject id="v2-fr" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/></objects></scene></scenes>
+</document>

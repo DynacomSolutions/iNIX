@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""mo-hmukin: offline test of the Auto Layout rules of macOS documents (aklayout.py, aksizes.py, aktile.py), without Apple files.
+python3 -I scripts/ib/selftest_mac_layout.py [-v]
+The frames in the documents of examples/ib-fixtures/mac-layout-hmukin are wrong on purpose, so only a compiler that solves the constraints as AppKit does writes the bytes of ibtool. mac_layout_record.json
+holds the digests of ibtool 27.0 for three deployment targets. A run in the state "open" is a known gap: the test names it and fails when its state changes, so the record can not claim more than is true."""
+import hashlib, json, os, sys, unittest, xml.etree.ElementTree as ET
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import aksb, appkit
+
+FIX, RECORD, TARGETS = os.path.join(HERE, "..", "..", "examples", "ib-fixtures", "mac-layout-hmukin"), os.path.join(HERE, "mac_layout_record.json"), ("14", "15", "26")
+
+
+def documents(): return sorted(f for f in os.listdir(FIX) if f.endswith((".xib", ".storyboard")))
+
+
+def compiled(name, target, change=None):
+    """{file: digest} of our output, or None when the document is refused"""
+    root = ET.parse(os.path.join(FIX, name)).getroot()
+    if change: change(root)
+    try:
+        if name.endswith(".xib"): out = {"Doc.nib": appkit.compile_xib(root, module="IBFixtures", target=target + ".0")}
+        else: out = aksb.compile_storyboard(root, module="IBFixtures", target=target + ".0")
+    except ValueError: return None
+    return {f: hashlib.sha256(d).hexdigest() for f, d in out.items()}
+
+
+class Layout(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(RECORD, encoding="utf-8") as f: cls.runs = json.load(f)["runs"]
+
+    def test_every_document_has_its_runs(self):
+        self.assertEqual(sorted(self.runs), sorted(f"{os.path.splitext(n)[0]}-{t}" for n in documents() for t in TARGETS))
+
+    def test_every_run_has_the_state_of_the_record(self):
+        for name in documents():
+            for target in TARGETS:
+                run = self.runs[f"{os.path.splitext(name)[0]}-{target}"]; got = compiled(name, target)
+                with self.subTest(name=name, target=target): self.assertEqual("refused" if got is None else "equal" if got == run["files"] else "open", run["state"])
+
+    def test_most_runs_are_equal(self):
+        self.assertGreaterEqual(sum(r["state"] == "equal" for r in self.runs.values()), 70)
+
+    def test_a_changed_constant_is_seen(self):
+        def change(root): next(c for c in root.iter("constraint") if c.get("constant")).set("constant", "31")
+        self.assertNotEqual(compiled("Form.xib", "14", change), self.runs["Form-14"]["files"])
+
+
+if __name__ == "__main__": unittest.main()

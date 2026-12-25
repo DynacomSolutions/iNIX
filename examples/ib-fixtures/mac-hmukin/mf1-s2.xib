@@ -1,0 +1,235 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="23504" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" customObjectInstantitationMethod="direct">
+    <dependencies>
+        <deployment identifier="macosx" />
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23504" />
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0" />
+    </dependencies>
+    <objects>
+        <customObject id="-2" userLabel="File's Owner" customClass="NSObject" />
+        <customObject id="-1" userLabel="First Responder" customClass="FirstResponder" />
+        <customObject id="-3" userLabel="Application" customClass="NSObject" />
+        <customView id="root">
+            <rect key="frame" x="0" y="0" width="900" height="900" />
+            <autoresizingMask key="autoresizingMask" />
+            <subviews>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0000">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0000-c">
+                        <font key="font" metaFont="cellTitle" size="9" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0001">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0001-c">
+                        <font key="font" metaFont="cellTitle" size="10" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0002">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0002-c">
+                        <font key="font" metaFont="cellTitle" size="11" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0003">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0003-c">
+                        <font key="font" metaFont="cellTitle" size="12" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0004">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0004-c">
+                        <font key="font" metaFont="cellTitle" size="13" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0005">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0005-c">
+                        <font key="font" metaFont="cellTitle" size="14" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0006">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0006-c">
+                        <font key="font" metaFont="cellTitle" size="18" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0007">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0007-c">
+                        <font key="font" metaFont="smallSystem" size="9" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0008">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0008-c">
+                        <font key="font" metaFont="smallSystem" size="10" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0009">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0009-c">
+                        <font key="font" metaFont="smallSystem" size="11" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0010">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0010-c">
+                        <font key="font" metaFont="smallSystem" size="12" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0011">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0011-c">
+                        <font key="font" metaFont="smallSystem" size="13" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0012">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0012-c">
+                        <font key="font" metaFont="smallSystem" size="14" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0013">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0013-c">
+                        <font key="font" metaFont="smallSystem" size="18" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0014">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0014-c">
+                        <font key="font" metaFont="smallSystemBold" size="9" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0015">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0015-c">
+                        <font key="font" metaFont="smallSystemBold" size="10" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0016">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0016-c">
+                        <font key="font" metaFont="smallSystemBold" size="11" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0017">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0017-c">
+                        <font key="font" metaFont="smallSystemBold" size="12" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0018">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0018-c">
+                        <font key="font" metaFont="smallSystemBold" size="13" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0019">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0019-c">
+                        <font key="font" metaFont="smallSystemBold" size="14" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0020">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0020-c">
+                        <font key="font" metaFont="smallSystemBold" size="18" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0021">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0021-c">
+                        <font key="font" metaFont="miniSystem" size="9" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0022">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0022-c">
+                        <font key="font" metaFont="miniSystem" size="10" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+                <textField horizontalHuggingPriority="251" verticalHuggingPriority="750" id="e0023">
+                    <rect key="frame" x="20" y="100" width="120" height="21" />
+                    <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES" />
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Label" id="e0023-c">
+                        <font key="font" metaFont="miniSystem" size="11" />
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog" />
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog" />
+                    </textFieldCell>
+                </textField>
+            </subviews>
+        </customView>
+    </objects>
+</document>

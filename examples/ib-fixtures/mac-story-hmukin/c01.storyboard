@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.Cocoa.Storyboard.XIB" version="3.0" toolsVersion="23504" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES" initialViewController="s1">
+    <dependencies>
+        <deployment identifier="macosx"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="23504"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+<scenes><scene sceneID="s1-sc"><objects><splitViewController id="s1" sceneMemberID="viewController"><splitViewItems><splitViewItem id="c1-t"/><splitViewItem id="c2-t"/></splitViewItems><splitView key="splitView" dividerStyle="thin" vertical="YES" id="s1-sv"><rect key="frame" x="0.0" y="0.0" width="450" height="300"/><autoresizingMask key="autoresizingMask"/></splitView><connections><segue destination="c1" kind="relationship" relationship="splitItems" id="s1-s0"/><segue destination="c2" kind="relationship" relationship="splitItems" id="s1-s1"/></connections></splitViewController><customObject id="s1-fr" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/></objects></scene>
+<scene sceneID="c1-sc"><objects><viewController id="c1" sceneMemberID="viewController"><view key="view"  id="c1-v"><rect key="frame" x="0.0" y="0.0" width="450" height="300"/><autoresizingMask key="autoresizingMask"/></view></viewController><customObject id="c1-fr" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/></objects></scene>
+<scene sceneID="c2-sc"><objects><viewController id="c2" sceneMemberID="viewController"><view key="view"  id="c2-v"><rect key="frame" x="0.0" y="0.0" width="450" height="300"/><autoresizingMask key="autoresizingMask"/></view></viewController><customObject id="c2-fr" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/></objects></scene></scenes>
+</document>
