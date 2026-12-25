@@ -43,7 +43,7 @@
     "/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc"
    ],
    "lshostEnv": {
-    "LSHOST_SINK": "com.apple.diagnosticd",
+    "LSHOST_SINK": "com.apple.diagnosticd,com.apple.PowerManagement.control",
     "LSHOST_ROUTINE_ERR": "0x388=0",
     "DXRUN_MEMSHARE": "1"
    }
