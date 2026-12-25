@@ -34,7 +34,8 @@
     "/System/Library/PrivateFrameworks/MobileInstallation.framework/XPCServices/com.apple.MobileInstallationHelperService.xpc"
    ],
    "lshostEnv": {
-    "LSHOST_SINK": "com.apple.diagnosticd,com.apple.PowerManagement.control",
+    "LSHOST_SINK": "com.apple.diagnosticd",
+    "LSHOST_NOROUTINE": "com.apple.PowerManagement.control",
     "LSHOST_ROUTINE_ERR": "0x388=0",
     "LSHOST_NOLOG_JOBS": "UIKitApplication:com.apple.clockface"
    }

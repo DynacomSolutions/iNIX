@@ -616,6 +616,63 @@ with tempfile.TemporaryDirectory(prefix="lshost-demand-") as directory:
     env = {key: value for key, value in os.environ.items() if key != "LSHOST_NAMES"}
     subprocess.run([str(binary), str(ent), str(unent)], check=True, env=env)
 
+# mo-4zvmmv: a name of LSHOST_NOROUTINE is served, and each of its requests gets MIG_BAD_ID at once; a sink's request stays without an answer.
+refuse_test = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+typedef unsigned mach_port_t;
+typedef int kern_return_t;
+typedef struct { unsigned msgh_bits, msgh_size; mach_port_t msgh_remote_port, msgh_local_port, msgh_voucher_port; int msgh_id; } mach_msg_header_t;
+typedef struct { unsigned char int_rep; } NDR_record_t;
+typedef struct { mach_msg_header_t Head; NDR_record_t NDR; kern_return_t RetCode; } mig_reply_error_t;
+static const NDR_record_t NDR_record = {1};
+enum { MACH_PORT_NULL = 0, KERN_SUCCESS = 0, MIG_BAD_ID = -303, MACH_SEND_MSG = 1, MACH_SEND_TIMEOUT = 16 };
+#define MACH_MSGH_BITS(remote, local) ((remote) | (local) << 8)
+#define MACH_MSGH_BITS_REMOTE(bits) ((bits) & 31)
+static mig_reply_error_t sent;
+static int sends, send_result;
+static mach_port_t destroyed;
+static kern_return_t mach_msg(mach_msg_header_t *h, int options, unsigned size, unsigned limit, mach_port_t port, unsigned timeout, mach_port_t notify)
+{
+    assert(options == (MACH_SEND_MSG | MACH_SEND_TIMEOUT) && size == sizeof sent && !limit && !port && !timeout && !notify);
+    memcpy(&sent, h, size); sends++;
+    return send_result;
+}
+static void mach_msg_destroy(mach_msg_header_t *h) { destroyed = h->msgh_remote_port; }
+""" + "\n".join((function("in_list"), re.search(r"^static int is_indigo\(.*$", source, re.MULTILINE)[0], re.search(r"^static int hid_live\(.*$", source, re.MULTILINE)[0],
+                 re.search(r"^static int is_noroutine\(.*$", source, re.MULTILINE)[0], function("is_sink"), function("refuse_routine"))) + r"""
+int main(void)
+{
+    unsetenv("LSHOST_INDIGO");
+    setenv("LSHOST_SINK", "com.example.log", 1);
+    unsetenv("LSHOST_NOROUTINE");
+    assert(is_sink("com.example.log") && !is_noroutine("com.example.log") && !is_sink("com.example.power"));
+    setenv("LSHOST_NOROUTINE", "com.example.other,com.example.power", 1);
+    assert(is_sink("com.example.power") && is_noroutine("com.example.power") && !is_noroutine("com.example.log") && !is_noroutine("com.example.pow"));
+    mach_msg_header_t h = {MACH_MSGH_BITS(18, 17), 36, 77, 88, 0, 73022};
+    refuse_routine(&h);
+    assert(sends == 1 && sent.Head.msgh_id == 73122 && sent.Head.msgh_remote_port == 77 && sent.Head.msgh_bits == 18 && !sent.Head.msgh_local_port);
+    assert(sent.RetCode == MIG_BAD_ID && sent.NDR.int_rep == 1 && destroyed == MACH_PORT_NULL);   /* the reply took the right */
+    send_result = 0x10000004; h.msgh_remote_port = 78;
+    refuse_routine(&h);
+    assert(sends == 2 && destroyed == 78);   /* not sent: the right is given back */
+    h.msgh_remote_port = MACH_PORT_NULL;
+    refuse_routine(&h);
+    assert(sends == 2);                      /* a message without a reply port */
+    puts("lshost refused routine self-test passed");
+}
+"""
+with tempfile.TemporaryDirectory(prefix="lshost-refuse-") as directory:
+    src = Path(directory) / "refuse.c"
+    src.write_text(refuse_test)
+    subprocess.run([os.environ.get("CC", "cc"), "-std=gnu11", "-O1", "-Wall", "-Werror", str(src), "-o", str(src.with_suffix(""))], check=True)
+    subprocess.run([str(src.with_suffix(""))], check=True)
+serve = source[source.index("static int serve_one(void)"):]
+assert 0 < serve.index("is_noroutine(reg[e].name)) { refuse_routine(&m.h); return 1; }") < serve.index("sink_free(&m.h); return 1;\n    }\n    unsigned id"), \
+    "serve_one must refuse before it keeps a sink's message"
+
 # Regression guard: lshost must stagger service spawns (one per serve_one() pass)
 # rather than burst-spawning all launchDaemons in a while loop before serve_one() runs.
 main_body = source[source.index("int main("):]

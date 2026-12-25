@@ -147,9 +147,15 @@ static int is_indigo(const char *n) { return getenv("LSHOST_INDIGO") && !strcmp(
  * spool of a simulator input lane (simlaunch.py sets LSHOST_INDIGO). Every other lane keeps the earlier sink behaviour, so that ws821 and the LaunchServices
  * lanes see no change */
 static int hid_live(void) { return getenv("LSHOST_INDIGO") != NULL; }
+/* mo-4zvmmv: LSHOST_NOROUTINE "NAME,...": MIG services whose name exists and that know no routine: each request gets MIG_BAD_ID (refuse_routine). In a simulator IOKit only
+ * looks com.apple.PowerManagement.control up for a power assertion (published IOPMAssertions.c), but the list of batteries is a request, and visionOS's shell waits for the
+ * answer on its main thread: a sink held it for ever. */
+static int in_list(const char *list, const char *n);
+static int is_noroutine(const char *n) { return in_list(getenv("LSHOST_NOROUTINE"), n); }
 static int is_sink(const char *n)
 {
     if (is_indigo(n)) return 1;  /* kept like a sink: its port is in the port set, serve_one gives its messages to indigo_register */
+    if (is_noroutine(n)) return 1;  /* and here to refuse_routine */
     /* 14.INIX-936: without the Indigo spool (every lane but the simulator input lanes) the host HID service stays a sink, as before */
     if (!hid_live() && !strcmp(n, "com.apple.iohideventsystem")) return 1;
     const char *p = getenv("LSHOST_SINK");
@@ -2747,6 +2753,22 @@ static void sink_free(mach_msg_header_t *h)
     }
 }
 
+/* mo-4zvmmv: the answer of a MIG server to a request for a routine that it does not have */
+static void refuse_routine(mach_msg_header_t *h)
+{
+    mig_reply_error_t r;
+    memset(&r, 0, sizeof r);
+    r.Head.msgh_bits = MACH_MSGH_BITS(MACH_MSGH_BITS_REMOTE(h->msgh_bits), 0);
+    r.Head.msgh_size = sizeof r;
+    r.Head.msgh_remote_port = h->msgh_remote_port;
+    r.Head.msgh_id = h->msgh_id + 100;
+    r.NDR = NDR_record;
+    r.RetCode = MIG_BAD_ID;
+    if (h->msgh_remote_port != MACH_PORT_NULL && mach_msg(&r.Head, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof r, 0, MACH_PORT_NULL, 0, MACH_PORT_NULL) == KERN_SUCCESS)
+        h->msgh_remote_port = MACH_PORT_NULL;  /* the reply took the right */
+    mach_msg_destroy(h);
+}
+
 /* 14.INIX-936: the active host HID service accepts backboardd's initial MIG handshake (request 70000); only without the Indigo spool (see hid_live). */
 static void hid_system_reply(mach_port_t reply, unsigned id)
 {
@@ -2980,6 +3002,7 @@ static int serve_one(void)
                 }
             }
         }
+        for (int e = 0; e < nreg; e++) if (reg[e].port == m.h.msgh_local_port && is_noroutine(reg[e].name)) { refuse_routine(&m.h); return 1; }
         sink_free(&m.h); return 1;
     }
     unsigned id = m.h.msgh_id, off = sizeof m.h;
