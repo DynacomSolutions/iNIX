@@ -5,7 +5,7 @@
   python3 -I scripts/assets/selftest_unified.py --write DIR            the catalogues, to run Apple's actool on them
 
 The catalogues are made here, by CATALOGUES. EXPECTED has, for each of them and each platform, the SHA-256 of what Apple's actool 25098 (Xcode 27.1) wrote for it: Assets.car, and the exit code, the partial Info.plist and
-the listing on stdout. No output of Apple's tool is committed. A case passes with exactly those bytes. Two things in Apple's cars were made equal before hashing (normal()): the author string has the version of Xcode 27.0,
+the listing on stdout; make_unified_digests.py makes them. No output of Apple's tool is committed. A case passes with exactly those bytes. Two things in Apple's cars were made equal before hashing (normal()): the author string has the version of Xcode 27.0,
 as the stand-in writes it, and the renderer tag is that of a Mac with a GPU. actool writes the value blocks of the appearance table in a random order: EXPECTED names the order of each car.
 REFUSED are inputs that must give an error and no car. NOTED are drawings that are not byte-equal in each pixel: the stand-in must say so, and must refuse them when INIX_ACTOOL_STRICT=1. The self-tests of the modules that draw
 run first."""
@@ -18,10 +18,11 @@ INFO = {"author": "xcode", "version": 1}
 sha = lambda d: hashlib.sha256(d).hexdigest()
 
 # ---- the catalogues ----
-def png(w, h, pixel, grey=False):
-    """An 8 bit PNG file; pixel(x, y): (r, g, b, a), or (grey, a); or one pixel for the whole image."""
-    raw = (b"\0" + bytes(pixel) * w) * h if isinstance(pixel, tuple) else b"".join(b"\0" + b"".join(bytes(pixel(x, y)) for x in range(w)) for y in range(h)); chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 4 if grey else 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+def png(w, h, pixel, grey=False, depth=8):
+    """A PNG file of 8 or 16 bits; pixel(x, y): (grey,), (grey, a), (r, g, b) or (r, g, b, a); or one pixel for the whole image. grey: two channels, not four."""
+    line = lambda v: b"\0" + (bytes(v) if depth == 8 else struct.pack(f">{len(v)}H", *v)); n = 4 if isinstance(pixel, tuple) else len(pixel(0, 0))
+    raw = line(pixel * w) * h if isinstance(pixel, tuple) else b"".join(line([v for x in range(w) for v in pixel(x, y)]) for y in range(h)); chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, depth, {1: 0, 2: 4, 3: 2, 4: 4 if grey else 6}[n], 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
 
 def ramp(w, h, seed=0): return png(w, h, lambda x, y: ((x * 9 + seed) % 256, (y * 7 + seed * 3) % 256, (x * y + seed) % 256, 255))
 def disc(w, h, rgb): return png(w, h, lambda x, y: (*rgb, 255) if (2 * x + 1 - w) ** 2 * h * h + (2 * y + 1 - h) ** 2 * w * w < (w * h) ** 2 else (0, 0, 0, 0))
@@ -100,6 +101,28 @@ def atlas():
         f[f"Hero.spriteatlas/pose{i}.imageset/Contents.json"] = js(imageset([image(f"pose{i}.png", "2x")])); f[f"Hero.spriteatlas/pose{i}.imageset/pose{i}.png"] = disc(w, h, (70 * i, 200, 90))
     return f
 
+def variants():
+    """A sprite atlas with a namespace whose members have variants, grey pixels, a drawing and a folder, and one that is not compressed with loss."""
+    f = {"Cast.spriteatlas/Contents.json": js({"info": INFO, "properties": {"provides-namespace": True}}), "Cast.spriteatlas/Folder/Contents.json": js({"info": INFO}), "Whole.spriteatlas/Contents.json": js({"info": INFO, "properties": {"compression-type": "lossless"}})}
+    def add(name, entries, files, atlas="Cast"): f[f"{atlas}.spriteatlas/{name}.imageset/Contents.json"] = js(imageset(entries)); f.update({f"{atlas}.spriteatlas/{name}.imageset/{n}": d for n, d in files.items()})
+    add("night", [image("day.png", "2x"), dark(image("night.png", "2x"))], {"day.png": ramp(24, 20), "night.png": ramp(24, 20, 90)}); add("scales", [image(f"s{i}.png", f"{i}x") for i in (1, 2, 3)], {f"s{i}.png": disc(9 * i, 7 * i, (90, 30 * i, 200)) for i in (1, 2, 3)})
+    add("device", [image("all.png", "2x"), *(image(f"{n}.png", "2x", n) for n in ("iphone", "ipad", "mac", "tv", "watch", "vision"))], {f"{n}.png": flat(13 + i, 9, (40 * i, 90, 140)) for i, n in enumerate(("all", "iphone", "ipad", "mac", "tv", "watch", "vision"))})
+    add("arrow", [image("right.png", "2x", language_direction="left-to-right"), image("left.png", "2x", language_direction="right-to-left")], {"right.png": ramp(19, 11, 5), "left.png": ramp(19, 11, 66)})
+    add("space", [image("plain.png", "2x", display_gamut="sRGB"), image("wide.png", "2x", display_gamut="display-P3")], {"plain.png": flat(12, 14, (200, 40, 50)), "wide.png": flat(12, 14, (220, 20, 40))})
+    add("grey", [image("grey.png", "2x")], {"grey.png": png(18, 14, lambda x, y: (x * 14, 255 - y * 9), True)}); add("drawn", [image("drawn.svg")], {"drawn.svg": SVG.format(12, 10, "12 10", '<rect x="1" y="2" width="9" height="6" fill="#2a7"/>').encode()})
+    add("Folder/hidden", [image("hidden.png", "2x")], {"hidden.png": flat(8, 8, (1, 2, 3))}); add("whole", [image("whole.png", "2x")], {"whole.png": ramp(30, 26, 12)}, "Whole"); return f
+
+def deep():
+    """PNG files of 16 bits and of every colour type, and grey pixels in the slot of display P3: on sheets and alone (more pixels than a sheet takes)."""
+    f = {}; g = lambda x, y: (x * 1021 + y * 377 + 91) % 65536; a = lambda x, y: 65535 - (x * 499 + y * 811) % 40000
+    kinds = {"grey": (lambda x, y: (g(x, y),), 16), "greyalpha": (lambda x, y: (g(x, y), a(x, y)), 16), "rgb": (lambda x, y: (g(x, y), g(y, x), g(x + 7, y + 3)), 16), "rgba": (lambda x, y: (g(x, y), g(y, x), g(x + 7, y + 3), a(x, y)), 16),
+             "even": (lambda x, y: (g(x, y),) * 3, 16), "low": (lambda x, y: (g(x, y) >> 8,), 8), "lowalpha": (lambda x, y: (g(x, y) >> 8, a(x, y) >> 8), 8), "loweven": (lambda x, y: (g(x, y) >> 8,) * 3, 8)}
+    for i, (n, (pixel, depth)) in enumerate(kinds.items()):
+        for size, (w, h) in {"small": (17 + i, 15), "large": (211, 190 + i)}.items():
+            f[f"{n}-{size}.imageset/Contents.json"] = js(imageset([image("plain.png", "2x")])); f[f"{n}-{size}.imageset/plain.png"] = png(w, h, pixel, depth=depth)
+        f[f"{n}-wide.imageset/Contents.json"] = js(imageset([image("one.png", "2x", display_gamut="sRGB"), image("two.png", "2x", display_gamut="display-P3")])); f[f"{n}-wide.imageset/one.png"] = png(21 + i, 13, pixel, depth=depth); f[f"{n}-wide.imageset/two.png"] = png(21 + i, 12, pixel, depth=depth)
+    return f
+
 def launch():
     tv = lambda fn, sc, v: {"extent": "full-screen", "filename": fn, "idiom": "tv", "minimum-system-version": v, "orientation": "landscape", "scale": sc}
     return {"LaunchImage.launchimage/Contents.json": js({"info": INFO, "images": [tv("tv1.png", "1x", "9.0"), tv("tv2.png", "2x", "11.0")]}), "LaunchImage.launchimage/tv1.png": flat(1920, 1080, (20, 30, 60)), "LaunchImage.launchimage/tv2.png": flat(3840, 2160, (20, 30, 60))}
@@ -112,7 +135,7 @@ def stack(size=32, names=("Front", "Middle", "Back"), idiom="vision", scale="2x"
     return f
 
 ALL = tuple(PLATFORMS)
-CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "atlas": (atlas, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",))}
+CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",))}
 
 def write(folder, files):
     for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
@@ -169,6 +192,18 @@ EXPECTED = {
     "atlas-watch": ("b294a60ecd01a09c", "4a8ef31dc4c18d72", (0,)),
     "atlas-vision": ("fb2a171d2ea66879", "4a8ef31dc4c18d72", (0,)),
     "atlas-catalyst": ("b8137e7c8019f739", "4a8ef31dc4c18d72", (0,)),
+    "variants-ios": ("206d2d864d4aaaeb", "f5fc278ad2dff4c7", (0, 1)),
+    "variants-mac": ("f6b59ab36fc78042", "f5fc278ad2dff4c7", (0, 1)),
+    "variants-tv": ("5cf8acef139ff8bf", "f5fc278ad2dff4c7", (1, 0)),
+    "variants-watch": ("f6d6f6f38b48fb30", "f5fc278ad2dff4c7", (0,)),
+    "variants-vision": ("534538ea7dd46dd4", "4a8ef31dc4c18d72", (0, 1)),
+    "variants-catalyst": ("56fd20b6bc013a35", "f5fc278ad2dff4c7", (1, 0)),
+    "deep-ios": ("c61064e91b7f8092", "4a8ef31dc4c18d72", (0,)),
+    "deep-mac": ("22c77f3c99c920c9", "4a8ef31dc4c18d72", None),
+    "deep-tv": ("fddd3ce4e7f0ea69", "4a8ef31dc4c18d72", (0,)),
+    "deep-watch": ("cf4f71e0771212e5", "4a8ef31dc4c18d72", (0,)),
+    "deep-vision": ("7909de81496f9fd9", "4a8ef31dc4c18d72", (0,)),
+    "deep-catalyst": ("ac74a938f7ba800c", "4a8ef31dc4c18d72", (0,)),
     "launch-tv": ("5a0bc96ec2168a59", "7b2ca910626021f0", None),
     "stack-vision": ("d175b3312329e38f", "726c1bb704376188", (0,))}  # case: Assets.car, the rest, the order of the appearance values
 

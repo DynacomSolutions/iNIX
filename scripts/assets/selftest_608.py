@@ -8,7 +8,7 @@ The oracle cars are not committed: docs/research/artifacts/inix-608-actool-oracl
 AppIcon.icns, of the partial Info.plist and of the symbol files, and of each CSI, facet, appearance and bitmap key. A case passes with the bytes of the car, or with every table and every rendition equal and
 at most the differences CHUNK_TIES lists (and BLOCK_ORDER: actool allocates BOM blocks in a varying order, 4.INIX-503). The iOS single-size icon's two loose PNGs (AppIcon60x60@2x.png and
 AppIcon76x76@2x~ipad.png, scaled from the 1024 image by iconscale.py, 4.INIX-635) must be byte-equal ("loose" in the evidence) and the partial Info.plist equal with its CFBundleIconFiles ("icon_files").
-Each refusal in EXPECT_REFUSED must stay a refusal with its reason.
+Since mo-u65lcr (unicar.py) every fixture is compiled: NetNewsWire's PDF image sets (i06) and its 16-bit RGB images (i01) were refused before. The refusals that are left are in refusals().
 """
 import hashlib, json, os, plistlib, re, shutil, struct, subprocess, sys, tempfile, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -22,9 +22,6 @@ sha = lambda d: hashlib.sha256(d).hexdigest()
 CHUNK_TIES = {("m01-maccy", "ZZZZPackedAsset-1.0.0-gamut0"), ("m08-chunks", "ZZZZPackedAsset-1.0.0-gamut0"), ("i08-nnw8", "ZZZZPackedAsset-1.0.0-gamut0"), ("i08-nnw8", "ZZZZPackedAsset-2.0.0-gamut0")}  # i08: the palette and pixels equal, the LZVN index stream differs
 # (case, target): cases where a full run is too slow for the self-test stay in the oracle digest and are compared by --all only.
 SUBSET = {"i01-nnw-iphoneos-18.0", "i06-pdf-iphoneos-18.0", "m01-maccy-macosx-14.0", "m02-icon-macosx-26.0", "m03-images-macosx-14.0", "m04-universal-macosx-14.0", "i02-darktinted-iphoneos-18.0", "i03-dark-iphoneos-18.0", "i04-tinted-iphoneos-18.0", "i05-nuke-iphoneos-17.0", "i07-trns-iphonesimulator-17.0", "m06-alpha0-macosx-14.0", "m07-accent-macosx-14.0", "i09-accent-iphoneos-18.0", "m08-chunks-macosx-14.0"}
-# fixtures the stand-in refuses although the oracle compiled them: the reason that must stay (i06: NetNewsWire's PDF image sets; i01: NetNewsWire's 16-bit RGB images). The single-size
-# iOS icons of i02 to i05, i07 and i09, refused from 4.INIX-569 until the scaling was equal, are compiled since 4.INIX-635 (the loose icons of i01 too: scaled635.py counts them).
-EXPECT_REFUSED = {"i01-nnw": "unsupported PNG (bit depth 16", "i06-pdf": "PDF and SVG vectors are not supported"}
 fails, count = [], [0]
 
 
@@ -82,7 +79,6 @@ def check(x, target, e, work):
     n, pl, mdt = split(target); o = os.path.join(work, target); os.makedirs(o); pp = os.path.join(o, "partial.plist")
     dev = ["--target-device", "mac"] if pl == "macosx" else ["--target-device", "iphone", "--target-device", "ipad"]; acc = ["--accent-color", "AccentColor"] if n.startswith(("i01", "i09", "m07")) else []
     r = actool(os.path.join(FIX, n + ".xcassets"), "--compile", o, "--output-partial-info-plist", pp, "--app-icon", "AppIcon", *acc, "--enable-on-demand-resources", "NO", "--development-region", "en", *dev, "--minimum-deployment-target", mdt, "--platform", pl, x=x)
-    if n in EXPECT_REFUSED: return expect(r.returncode == 1 and EXPECT_REFUSED[n] in r.stderr and not os.path.exists(os.path.join(o, "Assets.car")), f"{x} {target}: still refused ({EXPECT_REFUSED[n]})")
     if r.returncode: return expect(False, f"{x} {target}: refused: {r.stderr[-200:]}")
     p = os.path.join(o, "Assets.car"); d = digest_car(open(p, "rb").read())
     if d["sha"] == e["car"]["sha"]: print(f"     {x} {target}: Assets.car byte-equal, {d['size']} bytes")
@@ -120,11 +116,15 @@ def refusals(work, x):
     def run(name, fn, plat, want, *extra):
         o = os.path.join(work, name + "-o"); r = actool(cat(name, fn), "--compile", o, *plat, *extra, x=x)
         expect(r.returncode != 0 and want in r.stderr and not os.path.exists(os.path.join(o, "Assets.car")), f"{x} refused {name}: {want}")
-    run("pdf", lambda d: setfile(d, "imageset", "v", {"images": [{"filename": "a.pdf", "idiom": "universal"}]}), ios, "PDF and SVG vectors are not supported")
-    run("hc", lambda d: setfile(d, "imageset", "v", {"images": [im("a", appearances=[{"appearance": "contrast", "value": "high"}])]}, a=px), mac, "not verified against actool")
+    def compiled(name, fn, *extra):
+        """What was refused until unicar.py wrote it (mo-u65lcr)."""
+        o = os.path.join(work, name + "-o"); r = actool(cat(name, fn), "--compile", o, *mac, *extra, x=x); expect(r.returncode == 0 and os.path.exists(os.path.join(o, "Assets.car")), f"{x} compiled {name}: {r.stderr[-200:]}")
+    # actool warns about a file that is not there and writes no car for a catalogue without anything else; an iOS run that names an icon no catalogue has is an error (mo-u65lcr)
+    r = actool(cat("pdf", lambda d: setfile(d, "imageset", "v", {"images": [{"filename": "a.pdf", "idiom": "universal"}]})), "--compile", os.path.join(work, "pdf-o"), *ios, x=x)
+    expect(r.returncode == 1 and 'The file "a.pdf" for the image set "v" does not exist.' in r.stdout and 'app icon set, or icon stack named  "AppIcon"' in r.stdout and not os.path.exists(os.path.join(work, "pdf-o", "Assets.car")), f"{x} a PDF that is not there and an icon that no catalogue has")
+    compiled("hc", lambda d: setfile(d, "imageset", "v", {"images": [im("a", appearances=[{"appearance": "contrast", "value": "high"}])]}, a=px))
     run("nine", lambda d: setfile(d, "appiconset", "AppIcon", {"images": [{"filename": "a.png", "idiom": "mac", "size": "16x16", "scale": "1x"}]}, a=px), mac + ("--app-icon", "AppIcon"), "0 of the 10 sizes")  # the 8x8 image is the wrong size for 16x16@1x (4.INIX-669)
-    run("sys", lambda d: setfile(d, "colorset", "v", {"colors": [{"color": {"reference": "labelColor"}, "idiom": "universal"}]}), ios, "system colours are not supported")
-    run("sym", lambda d: setfile(d, "symbolset", "v", {"symbols": []}), ios, "unsupported asset type '.symbolset'")
+    run("sys", lambda d: setfile(d, "colorset", "v", {"colors": [{"color": {"reference": "labelColor"}, "idiom": "universal"}]}), ios, "unsupported system colour")  # labelColor without its platform
     PAIR = {"images": [im("a"), im("a", appearances=[{"appearance": "luminosity", "value": "dark"}])]}  # a dark pair sends the set to maccar.py
     def chunk(t, body):
         ch = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
@@ -132,7 +132,7 @@ def refusals(work, x):
     run("icc", lambda d: setfile(d, "imageset", "v", PAIR, a=chunk(b"iCCP", b"Other\0\0" + zlib.compress(b"not sRGB"))), mac, "an ICC profile other than sRGB")
     run("gama", lambda d: setfile(d, "imageset", "v", PAIR, a=chunk(b"gAMA", struct.pack(">I", 100000))), mac, "a gAMA chunk")
     run("orient", lambda d: setfile(d, "imageset", "v", PAIR, a=chunk(b"eXIf", b"MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0")), mac, "an eXIf chunk")
-    run("deep", lambda d: setfile(d, "imageset", "v", PAIR, a=png(8, 8, lambda x, y: (x * 9000, y * 9000, 40, 65535), 6, 16)), mac, "unsupported PNG (bit depth 16")
+    compiled("deep", lambda d: setfile(d, "imageset", "v", PAIR, a=png(8, 8, lambda x, y: (x * 9000, y * 9000, 40, 65535), 6, 16)))
     # 10.INIX-746: a colour set whose entries have no colour (the template AccentColor) and an image set with no file (the Safari extension converter's LargeIcon) add nothing
     # to the car of a macOS catalogue that maccar.py writes, and do not refuse it
     o = os.path.join(work, "empties-o")
@@ -141,7 +141,7 @@ def refusals(work, x):
         setfile(d, "imageset", "LargeIcon", {"images": [{"idiom": "universal", "scale": "1x"}, {"idiom": "universal", "scale": "2x"}]})
     r = actool(cat("empties", empties), "--compile", o, *mac, x=x)
     expect(r.returncode == 0 and os.path.exists(os.path.join(o, "Assets.car")), f"{x} macOS catalogue with a colour-less AccentColor and a file-less image set: {r.stderr[-200:]}")
-    run("alt", lambda d: setfile(d, "imageset", "v", {"images": [im("a", appearances=[{"appearance": "luminosity", "value": "dark"}])]}, a=px), mac, "--alternate-app-icon", "--alternate-app-icon", "B")
+    compiled("alt", lambda d: setfile(d, "imageset", "v", {"images": [im("a", appearances=[{"appearance": "luminosity", "value": "dark"}])]}, a=px), "--alternate-app-icon", "B")
 
 
 def main(a):

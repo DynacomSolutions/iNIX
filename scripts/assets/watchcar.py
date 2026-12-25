@@ -19,9 +19,9 @@ index plane LZFSE-compressed with FSE ('bvx2') blocks, or raw LZVN below 4096 by
 Differences from actool, all in how the bytes are chosen and not in the rendition keys: the compressor is not Apple's (same format, other match choices), the palette order and the
 switch from deepmap2 to the other payload kinds follow what was measured in the committed oracle cars (see deepmap2), and the header strings name this writer. Loading by CoreUI was not tested.
 """
-import hashlib, json, operator, os, plistlib, struct, sys, zlib
+import hashlib, json, math, operator, os, plistlib, struct, sys, zlib
 from collections import Counter
-from itertools import accumulate
+from itertools import accumulate, repeat
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
 import colourdm2, lzfse
 
@@ -204,9 +204,11 @@ def name_hash(name):
 
 # ---- PNG ----
 class Rgba(bytes):
-    """RGBA pixels that remember whether the source PNG was grey (colour type 0 or 4): actool packs those into separate GA8 / G8 atlases."""
+    """RGBA pixels that remember whether the source PNG was grey (colour type 0 or 4): actool packs those into separate GA8 / G8 atlases. deep: (samples, channels) of a 16-bit PNG, for its GA16 rendition."""
     gray = False
     alpha = True
+    deep = None
+    def __new__(cls, src=b""): s = super().__new__(cls, src); s.deep = getattr(src, "deep", None); return s
 
 _MOD256 = bytes(range(256)) * 2  # (x + y) & 255 of two bytes by index
 
@@ -214,14 +216,38 @@ _DITHER = []
 _BY257 = bytes(min(255, i // 257) for i in range(65536 + 256))
 
 def reduce16(vals, w, h, ch):
-    """16-bit samples (ch for each pixel, rows from the top) -> bytes, as actool reduces them: (v + n) // 257 with the 127 x 127 ordered-dither tile n of 11.INIX-668 (dither668.bin), the same n for each channel of a pixel.
-    Found on macOS app icons; mo-u65lcr: 64 of 64 constant 130 x 130 image sets of actool 25098 too."""
+    """16-bit samples (ch for each pixel, rows from the top) -> bytes, as actool reduces them. A grey PNG (one or two channels) is rounded, (v + 128) // 257. A colour PNG is dithered, (v + n) // 257 with the 127 x 127 tile n of
+    11.INIX-668 (dither668.bin), the same n for each channel of a pixel. The dither was found on macOS app icons; mo-u65lcr: 234 405 grey and
+    110 700 alpha samples of actool 25098's image sets on five platforms are equal."""
+    if ch < 3: return bytearray(map(_BY257.__getitem__, map((128).__add__, vals)))
     if not _DITHER: _DITHER.append(zlib.decompress(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dither668.bin"), "rb").read()))
     out = bytearray(w * h * ch); rows = [(_DITHER[0][y * 127:y * 127 + 127] * (w // 127 + 1))[:w] for y in range(min(h, 127))]
     for y in range(h):
         a, b = y * w * ch, (y + 1) * w * ch
         for c in range(ch): out[a + c:b:ch] = bytes(map(_BY257.__getitem__, map(operator.add, vals[a + c:b:ch], rows[y % 127])))
     return out
+
+_ROUND = bytes((v + 128) // 257 for v in range(65536))
+LUMA = .2225, .7169, .0606  # the weights of the luminance: sRGB seen under D50, as in a colour profile
+LIGHT = []  # (linear light of a byte in 4096ths, the 4096ths of the sRGB curve of such a value): how actool converts between colour and grey
+def light():
+    if not LIGHT:
+        near = lambda x: math.floor(x + .5); lin = lambda x: x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4; enc = lambda x: x * 12.92 if x <= .0031308 else 1.055 * x ** (1 / 2.4) - .055
+        LIGHT.extend(([near(lin(v / 255) * 4096) for v in range(256)], [near(enc(v / 4096) * 4096) for v in range(4097)]))
+    return LIGHT
+
+def deep_grey(vals, ch, out):
+    """A 16-bit colour PNG counts as grey when the visible pixels have equal channels after rounding to 8 bits (24 of 24 pictures, mo-u65lcr). Its 8-bit pixels (out, dithered) then become their luminance, taken in linear light
+    of 12 bits (126 of 126 pairs). Returns whether it is one."""
+    r, g, b = (map(_ROUND.__getitem__, vals[c::ch]) for c in range(3)); seen = map(_ROUND.__getitem__, vals[3::ch]) if ch == 4 else repeat(1)
+    if not all(x == y == z or not a for x, y, z, a in zip(r, g, b, seen)): return False
+    lin, enc = light(); got = {}
+    for i in range(0, len(out), ch):
+        c = bytes(out[i:i + 3])
+        if c[0] == c[1] == c[2]: continue
+        if c not in got: got[c] = bytes((math.floor(enc[math.floor(sum(a * lin[v] for a, v in zip(LUMA, c)) + .5)] / 4096 * 255 + .5),)) * 3
+        out[i:i + 3] = got[c]
+    return True
 
 def png_decode(data, path="png"):
     """Grey, grey+alpha, RGB and RGBA of 8 or 16 bits and 8-bit palettes, not interlaced -> (width, height, RGBA bytes)."""
@@ -261,7 +287,10 @@ def png_decode(data, path="png"):
         elif f != 0: raise CarError(path, f"PNG filter {f}")
         out += row; prev = row
     if trns and ctype != 3: raise CarError(path, "tRNS in a PNG without a palette is not compared with actool")
-    if depth == 16: out = reduce16(struct.unpack(f">{w * h * ch}H", out), w, h, ch)
+    deep = None
+    if depth == 16:
+        deep = struct.unpack(f">{w * h * ch}H", out), ch; out = reduce16(deep[0], w, h, ch)
+        if ch > 2: deep_grey(*deep, out)
     rgba = bytearray()
     if ctype == 3:  # 4.INIX-608: palette PNGs, with tRNS alpha (NukeDemo's logo, examples/asset-fixtures-608 i05, i07)
         lut = [plte[k * 3:k * 3 + 3] + bytes((trns[k] if k < len(trns) else 255,)) for k in range(len(plte) // 3)]
@@ -272,7 +301,7 @@ def png_decode(data, path="png"):
         rgba = bytearray(4 * w * h); n = w * h
         for c in range(3): rgba[c::4] = out[c::ch] if ch == 3 else out[0::ch]
         rgba[3::4] = out[1::2] if ch == 2 else b"\xff" * n
-    out = Rgba(rgba); out.gray = ctype in (0, 4); out.alpha = ctype in (4, 6) or bool(trns)  # alpha: the PNG has an alpha channel (4.INIX-509: it decides the opaque bit of a colour layer image)
+    out = Rgba(rgba); out.gray = ctype in (0, 4); out.deep = deep; out.alpha = ctype in (4, 6) or bool(trns)  # alpha: the PNG has an alpha channel (4.INIX-509: it decides the opaque bit of a colour layer image)
     return w, h, out
 
 # ---- bitmap payloads ----
@@ -370,7 +399,7 @@ def deepmap2(rows, w, h, opaque=None):
     if opaque is None: opaque = all(v >> 24 == 255 for v in pal)
     return b"MLEC" + struct.pack("<III", 2 if opaque else 0, 11, 16 + len(body)) + struct.pack("<IIII", 1, 4, len(body), 0) + body
 
-DM2_MIN_BYTES = 4000
+DM2_COLOUR_LEAST = .0047
 BAND_BYTES = colourdm2.BAND_BYTES
 CHUNK_PIXELS = 1 << 20  # 7.INIX-473: actool cuts an image of more pixels into chunks of whole rows, CHUNK_PIXELS // w of them (1920, 2320, 3840 and 4640 px wide in the tvOS probes)
 
@@ -391,6 +420,15 @@ def raw_dm2(rows, w, h, opaque):
     body = b"dmp2" + bytes((3, 1, 10, 4)) + b"".join(parts)
     return b"MLEC" + struct.pack("<III", 2 if opaque else 0, 11, 16 + len(body)) + struct.pack("<IIII", 1, 4, len(body), 0) + body
 
+def smallest_dm2(pix, rows, w, h, stride, opaque):
+    """7.INIX-440/445: actool builds up to three deepmap2 forms of an image and keeps the smallest: palette `4 1 10 4` up to 256 colours, raw BGRA pixels `3 1 10 4`, lossy colour form `2 1 10 4` (colourdm2.py). A tie goes to the
+    later form in that order (lz-u10x9, lz-step). The colour form takes 5 s per megapixel in Python; an image without any change has 4790 to 5150 bytes per megapixel in it, so it is only built when the others are larger than that."""
+    cands = [c for c in (deepmap2(rows, w, h, opaque), raw_dm2(rows, w, h, opaque)) if c]
+    if w * h <= 200000 or min(map(len, cands)) > w * h * DM2_COLOUR_LEAST:
+        c = colourdm2.mlec_colour(pix, h, w, stride, opaque)
+        if c: cands.append(c)
+    return min(reversed(cands), key=len)
+
 def mlec(pix, h, w=0, stride=0, opaque=None, palette=False, ways=None, chunk_px=None):
     """The pixel data of a bitmap rendition. With palette set (actool does that for image set and vector content, flags other than 0; app icons stay LZFSE) and the width and row stride
     it is deepmap2 when the image has at most 256 colours. Below 257 bytes of pixels it stays raw.
@@ -399,19 +437,10 @@ def mlec(pix, h, w=0, stride=0, opaque=None, palette=False, ways=None, chunk_px=
     if opaque is None: opaque = not w or all(pix[y * stride + 3:y * stride + 4 * w:4].count(255) == w for y in range(h))
     if len(pix) <= 256: return b"MLEC" + struct.pack("<III", 0, 0, len(pix)) + pix
     if palette and w:
-        # 7.INIX-440/445: actool builds up to three deepmap2 forms of an image and keeps the smallest (probes: 1024 px layers, 40 px images, uniform images of 9 px; palette `4 1 10 4` up to 256 colours, raw BGRA pixels
-        # `3 1 10 4`, lossy colour form `2 1 10 4`, see colourdm2.py); the order on a tie is not known (palette, raw, colour here). shortcut: the colour form takes minutes in Python for big images, so it is only
-        # built when the others are over DM2_MIN_BYTES (it never came out under 4950 bytes for 1024 px) or the image is small.
         rows = [pix[y * stride:y * stride + 4 * w] for y in range(h)]
-        if runs := chunk_runs(w, h):  # 7.INIX-473: the palette form (up to 256 colours per chunk) or the raw form, one for all chunks, the smaller total; shortcut: no lossy colour form, which takes minutes in Python at this size
-            forms = [[c for c in (raw_dm2(rows[y:y + n], w, n, opaque), deepmap2(rows[y:y + n], w, n, opaque)) if c] for y, n in runs]
-            k = min(range(min(map(len, forms))), key=lambda i: (sum(len(f[i]) for f in forms), -i))
-            return mlec_chunks([(n, f[k]) for (y, n), f in zip(runs, forms)], opaque)
-        cands = [c for c in (deepmap2(rows, w, h, opaque), raw_dm2(rows, w, h, opaque)) if c]
-        if w * h <= 200000 or min(map(len, cands)) > DM2_MIN_BYTES:
-            c = colourdm2.mlec_colour(pix, h, w, stride, opaque)
-            if c: cands.append(c)
-        return min(reversed(cands), key=len)  # a tie goes to the later form (raw over palette, colour over both: lz-u10x9, lz-step)
+        # an image of more than CHUNK_PIXELS pixels: every chunk has the form that is the smallest for it (mo-u65lcr: 18 of 18 chunked images; a sheet of 1526 x 1536 pixels has chunks of two forms)
+        if runs := chunk_runs(w, h): return mlec_chunks([(n, smallest_dm2(pix[y * stride:(y + n) * stride], rows[y:y + n], w, n, stride, opaque)) for y, n in runs], opaque)
+        return smallest_dm2(pix, rows, w, h, stride, opaque)
     if (w * h < chunk_px if chunk_px else len(pix) < (16384 if SMALL_CHUNK else 16385)): z = lzfse_pack(pix); return b"MLEC" + struct.pack("<III", 2 * opaque, 4, len(z)) + z  # shortcut: the real size threshold for chunking is not known (58 px plain, 87 px chunked)
     ways = ways or (2 if SMALL_CHUNK and len(pix) < 20000 else CHUNK_WAYS)  # shortcut (5.INIX-560, iOS and macOS only): a 64 px sheet (16384 bytes) is cut in halves in the Xcode 27 oracle, a 102 x 68 sheet (27744 bytes) in thirds; the limit between is a guess
     # Xcode 27 cuts the LZFSE bitmaps of watchOS in thirds (1024 px: 341 + 341 + 341 + 1 rows, Xcode 26.0: 512 + 512)
@@ -569,9 +598,7 @@ def ga8_image(raw, w, h, opaque):
     into chunks (mlec_chunks), the Top Shelf image of 1920 x 720 pixels into 2."""
     mk = lambda body: _dm2_mlec(body, opaque, 2)
     if not (runs := chunk_runs(w, h)): return min((mk(b) for _, b in sorted(_ga8_body(raw, w, h).items())), key=len)  # a tie goes to form 2
-    forms = [{k: mk(b) for k, b in _ga8_body(raw[y * w * 2:(y + n) * w * 2], w, n).items()} for y, n in runs]
-    k = min(set.intersection(*map(set, forms)), key=lambda i: (sum(len(f[i]) for f in forms), i))  # the same form for every chunk
-    return mlec_chunks([(n, f[k]) for (y, n), f in zip(runs, forms)], opaque)
+    return mlec_chunks([(n, min((mk(b) for _, b in sorted(_ga8_body(raw[y * w * 2:(y + n) * w * 2], w, n).items())), key=len)) for y, n in runs], opaque)
 
 def _ga8_unbody(body, w, h):
     """The GA8 bytes of a `dmp2` body of the grey forms (3 1 10 2 raw, 2 1 10 2 in bands) for h rows."""
@@ -685,12 +712,12 @@ def grow_pack(sizes, gap=ATLAS_GAP):
     for w, h in sizes: out.append(p.add(w, h)[0])
     return (*p.size(), out)
 
-def atlas_partition(sizes, scale=2):
+def atlas_partition(sizes, scale=2, limit=None):
     """Cut a size-sorted member list into atlases (4.INIX-383, 4.INIX-405). A sheet takes members until their pixel areas total ATLAS_AREA * scale; the first member always joins, and the member that finds the total reached starts the
     next sheet (a-many: 91 members of 20 px stay, 36400 >= 36100 from the 91st on; 36099 + 1 px = 36100 cuts the third member). Measured on watchOS, tvOS, iOS and visionOS bitmaps at 1x, 2x and 3x, solid and noise.
     When the member that reaches the total did not grow the sheet, more members join before the cut: 2 + the members placed in the strip of the last growth before it (the growth member itself included; all the members before it
     when the second member made the growth), and only all of them or none (fewer members left: none; a growth by one of them breaks the block). 1004 catalogues of 4.INIX-383 and 4.INIX-405 fit, random ones included."""
-    limit, parts, i, n = ATLAS_AREA * scale, [], 0, len(sizes)
+    limit, parts, i, n = limit or ATLAS_AREA * scale, [], 0, len(sizes)
     while i < n:
         pack, total, j, last, strip, before, grew = GrowPack(), 0, i, 0, 0, 0, False
         while j < n and (j == i or total < limit):

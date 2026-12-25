@@ -138,7 +138,7 @@ def _appicon(cat, folder, name):
     sizes = sorted({pt for pt, _ in rows}); idx = {s: i + 1 for i, s in enumerate(sizes)}
     ident = cat.facet(name, 220, 6, 1, 1, (1 << (len(sizes) + 1)) - 1)
     for (pt, k), e in sorted(rows.items()):
-        w, h, rgba = _png16(folder, e, (pt * k, pt * k), (pt, k)) or _icon_png(folder, e, (pt * k, pt * k))
+        w, h, rgba = (None if getattr(cat, "deep", False) else _png16(folder, e, (pt * k, pt * k), (pt, k))) or _icon_png(folder, e, (pt * k, pt * k))  # deep: unicar.py writes every 16-bit form (mo-u65lcr)
         cat.bitmap((0, 0, k, 0, 0, idx[pt], ident, 85, 220), e["filename"], 0, w, h, k * 100, rgba)
     cat.add((0, 0, 1, 0, 0, 0, ident, 85, 218), W.multisize_csi(name, [(s, s, idx[s]) for s in sizes]))
     cat.dim2 = True

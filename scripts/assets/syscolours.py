@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The system colours that colour sets can name, as actool stores them for older systems (mo-u65lcr). Python 3 standard library only. unicar.py calls find().
 
-The values were read from the cars that Apple's actool 25098 wrote for a catalogue with one colour set per name, on every platform, for the five appearances (any, dark, high contrast, dark high contrast, light). A row holds
+The values were read from the cars that Apple's actool 25098 wrote for a catalogue with one colour set per name, on every platform, for the five appearances (any, dark, high contrast, dark high contrast, light); make_unified_digests.py repeats that and compares. A row holds
 the name without "Color" and the appearances in that order, separated by |: the colour space number, then the components. A component with two hexadecimal digits is that byte over 255, d marks a decimal kept as a double, the
 other decimals are rounded to float32. An empty value repeats the first one, ^ repeats the dark one. watchOS has one appearance."""
 import struct

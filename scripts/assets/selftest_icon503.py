@@ -169,10 +169,10 @@ class Unsupported(unittest.TestCase):
     def test_keys_that_were_not_measured_are_refused(self):
         t = fixture_bundle(); self.addCleanup(shutil.rmtree, t, True); p = os.path.join(t, "AppIcon.icon", "icon.json"); j = json.load(open(p)); j["bogus-key"] = []; json.dump(j, open(p, "w"))
         with self.assertRaises(watchcar.CarError): mine(os.path.join(t, "AppIcon.icon"), flat=False)
-    def test_svg_layer_is_refused_when_the_pictures_are_rendered(self):
-        """4.INIX-527: the flattened pictures cannot hold an SVG layer, so the compile fails instead of leaving it out."""
-        t = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, t, True); make_icons_503.write(os.path.join(t, "p")); f = os.path.join(t, "p", "svg", "AppIcon.icon")
-        with self.assertRaises(watchcar.CarError): mine(f)
+    def test_svg_layer_is_drawn_into_the_pictures(self):
+        """mo-u65lcr: an SVG layer (a disc of 300 px with a white square of 100 px, in the middle) is in the flattened pictures; until then it was refused (4.INIX-527)."""
+        t = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, t, True); make_icons_503.write(os.path.join(t, "p")); f = os.path.join(t, "p", "svg", "AppIcon.icon"); px = iconcar.render(iconcar.load_icon(f), f, "light")
+        at = lambda x, y: tuple(px[4 * (1024 * y + x):][:3]); fill = at(512, 300); self.assertEqual((at(512, 512), at(612, 512), at(412, 512)), ((255, 255, 255), (0xe0, 0x60, 0x30), (0xe0, 0x60, 0x30))); self.assertNotIn(fill, ((255, 255, 255), (0xe0, 0x60, 0x30))); self.assertEqual(at(700, 512), fill)
     def test_deterministic(self):
         t = fixture_bundle(); self.addCleanup(shutil.rmtree, t, True)
         a = mine(os.path.join(t, "AppIcon.icon"), flat=False); self.assertEqual(a, mine(os.path.join(t, "AppIcon.icon"), flat=False)); car.parse(a)
