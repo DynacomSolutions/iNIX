@@ -343,6 +343,10 @@ assemble(spec, sys.argv[3])
 PY
     "$INIX_RCODESIGN" sign "$work/bundles/UIProbe.app" || exit 1
     build_launch_xctest "$TRIPLE" "$SDK" "$SIM_DEV" "iphonesimulator" "17.0" "$work/bundles" || exit 1
+    # Without this library SpringBoard aborts in some boots, see xcuitest787_springboard.m.
+    "$INIX_CLANG" -target "$TRIPLE" -isysroot "$SDK" "--ld-path=$LD_BIN" -mlinker-version=1000 -O1 -fobjc-arc -dynamiclib \
+      -framework Foundation -install_name @rpath/springboard.dylib -o "$work/springboard.dylib" "$HERE/xcuitest787_springboard.m" || exit 1
+    "$INIX_RCODESIGN" sign "$work/springboard.dylib" || exit 1
   ) > "$work/build.log" 2>&1 || fail "iOS build failed"
 
   # Resolve SIM_LAUNCH_HOME so INIX_SB_LSD_SEED matches its fixed BUILDINFO path when available.
@@ -377,6 +381,7 @@ PY
 
   echo "xcuitest787 (ios): running xcuitest_run.py --target ios"
   rc=0
+  INIX_JOB_ENV_com_apple_SpringBoard="DYLD_INSERT_LIBRARIES=$work/springboard.dylib" \
   python3 -I "$HERE/xcuitest_run.py" \
     --target ios \
     --springboard \

@@ -282,6 +282,11 @@ PY
   "$INIX_CLANG" --target="$TARGET" -isysroot "$INIX_SDK_IPHONESIMULATOR" -O1 -g0 -dynamiclib -fuse-ld=lld -mlinker-version=1000 \
     -install_name @rpath/oslog_tap.dylib -o "$work/build/oslog_tap.dylib" "$HERE/softmtl/oslog.c"
   "$INIX_RCODESIGN" sign "$work/build/oslog_tap.dylib"
+
+  # Without this library SpringBoard aborts in some boots, see xcuitest787_springboard.m.
+  "$INIX_CLANG" --target="$TARGET" -isysroot "$INIX_SDK_IPHONESIMULATOR" -O1 -fobjc-arc -dynamiclib -fuse-ld=lld -mlinker-version=1000 \
+    -framework Foundation -install_name @rpath/springboard.dylib -o "$work/build/springboard.dylib" "$HERE/xcuitest787_springboard.m"
+  "$INIX_RCODESIGN" sign "$work/build/springboard.dylib"
 ) >"$work/build.log" 2>&1
 rc=$?
 set -e
@@ -397,6 +402,7 @@ sb865_seed "${INIX_SB_LSD_SEED:-}" "$SIM_LAUNCH_HOME" "$SB_UDID"
 t0=$(date +%s)
 rc=0
 OSLOG_JOB_ENV="DYLD_INSERT_LIBRARIES=$work/build/oslog_tap.dylib INIX_SOFTMTL_OSLOG=1"
+INIX_JOB_ENV_com_apple_SpringBoard="DYLD_INSERT_LIBRARIES=$work/build/springboard.dylib" \
 INIX_JOB_ENV_com_apple_VoiceOverTouch="$OSLOG_JOB_ENV INIX_SOFTMTL_OSLOG_BT=fallback" \
 python3 -I "$HERE/xcuitest_run.py" \
   --target ios \

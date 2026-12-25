@@ -527,10 +527,11 @@ NARROW_RULES = (
         ("scripts/darwinuser/vo_share789_linux.sh",),
         {"vo789": True},
     ),
-    # mo-jd0wzg: the XCTest limits and the verdict helper of the lanes vo789 and xcuitest787
+    # mo-jd0wzg: the XCTest limits, the library for SpringBoard and the verdict helper of the lanes vo789 and xcuitest787
     (
         (
             "scripts/darwinuser/xcuitest787_limits.m",
+            "scripts/darwinuser/xcuitest787_springboard.m",
             "scripts/darwinuser/xcuitest787_verdict.py",
         ),
         {"vo789": True, "xcuitest787": True},
@@ -568,6 +569,7 @@ XCUITEST787_PATHS = [
     "scripts/darwinuser/fixtures/lshost.c",
     "scripts/darwinuser/simlaunch.py",
     "scripts/darwinuser/xcuitest787_limits.m",
+    "scripts/darwinuser/xcuitest787_springboard.m",
     "scripts/darwinuser/xcuitest787_verdict.py",
     "scripts/darwinuser/dxrun/**",  # mo-jd0wzg: #1310 changed dxrun/vm.c without a run of these lanes; 5 of the next 22 tvOS runs then failed at the boot
 ]
@@ -595,6 +597,7 @@ VO789_PATHS = [
     "scripts/darwinuser/fixtures/lshost.c",
     "scripts/darwinuser/simlaunch.py",
     "scripts/darwinuser/xcuitest787_limits.m",
+    "scripts/darwinuser/xcuitest787_springboard.m",
     "scripts/darwinuser/xcuitest787_verdict.py",
     "scripts/darwinuser/dxrun/**",  # mo-jd0wzg, as in XCUITEST787_PATHS
 ]
@@ -1130,7 +1133,7 @@ def self_test(workflow):
         if not (p_vs["vo789"] and p_vs["xcuitest787"] and p_vs["simrt"] and p_vs["simroot"] and p_vs["sbseed"]) or not p_vs["sample_lanes"] or not p_vs["seed_sample_lanes"]:
             bad.append((f"vo789_xcuitest787_shared_{vo_shared}", p_vs))
 
-    for lane_file in ("scripts/darwinuser/xcuitest787_limits.m", "scripts/darwinuser/xcuitest787_verdict.py"):
+    for lane_file in ("scripts/darwinuser/xcuitest787_limits.m", "scripts/darwinuser/xcuitest787_springboard.m", "scripts/darwinuser/xcuitest787_verdict.py"):
         p_lf = plan_for([lane_file], paths)
         if not (p_lf["vo789"] and p_lf["xcuitest787"] and p_lf["simrt"] and p_lf["simroot"] and p_lf["sbseed"]) or any(
                 p_lf[k] for k in ("sample_lanes", "seed_sample_lanes", "tauri_lanes", "vmrtsim", "simgpu793", "darwin_only", "timing")):
