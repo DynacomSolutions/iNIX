@@ -71,6 +71,17 @@ RealityKit's renderer needed these parts of Metal in the executor. Each has a te
 - The pixel formats `R8Uint`, `R8Sint`, `R16Unorm` and `Depth16Unorm`.
 - Argument encoders that a program makes from descriptors (`newArgumentEncoderWithArguments:`), and mipmap generation.
 - Depth textures that ask for shader writes.
+- The pixel formats `BGRA10_XR` and `BGRA10_XR_sRGB`. CoreAnimation keeps the layers of each app window in them. It allocates the sRGB form and draws through a view in the other form, so both forms
+  share one memory.
+- Shaders that read an attachment which is a texture view. CoreAnimation blends its layers this way.
+- Visibility results (`setVisibilityResultMode:offset:`). RealityKit stops drawing what no sample of an earlier frame showed.
+- 16-bit integers from a vertex function to a fragment function. Lavapipe's compiler stops on them, so the translator widens them on a CPU device.
 - The value zero for derivatives in a vertex function, which the Metal Shading Language allows only in fragment functions.
 
+CoreAnimation can draw a layer with one large shader for all cases until the driver has compiled the layer's own shader. Lavapipe needed 298 s for the large one and 4 to 7 s for a layer's own, and
+the screen stayed empty for that time. The catalogue therefore gives `backboardd` CoreAnimation's own switch `CA_DISABLE_GENERIC_SHADERS` (`jobEnv`).
+
 SurfBoard refuses to open an app while the renderer waits for a shader library, so `simdevice.sh` translates the libraries that the catalogue names in `gpuLibraries` before the boot. The first run takes some minutes for it. Later runs use the cache.
+
+The app's window follows its launch after some time: SurfBoard places the scene, the app joins the shared scene of the render server, and Lavapipe compiles the pipelines of the first frames.
+On four busy cores this took about five minutes. The lane therefore looks at the screen every 10 s and ends the run when the app's colour is there.
