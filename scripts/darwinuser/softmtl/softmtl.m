@@ -179,6 +179,7 @@ static _Atomic unsigned long long allocated;
     NSUInteger _lv0, _sl0, _plv;   /* 10.INIX-714: a view's first level and slice in the root texture, and the root's level count (plane indexing) */
     IOSurfaceRef _iosurface; NSUInteger _iosurfacePlane;   /* 14.INIX-817: IOSurface-backed texture (synced on CPU read/write and GPU bridge runs) */
     IOSurfaceRef _shared;   /* mo-4zvmmv: the memory of a texture that other processes can open; _planes are windows of it */
+    INXTexture *_alias; __weak INXTexture *_original;   /* mo-4zvmmv: a root's host texture in the other BGRA10_XR format, and the root of such a texture (tex_alias) */
 }
 - (instancetype)initWithDevice:(id)dev descriptor:(MTLTextureDescriptor *)d;
 - (instancetype)initWithDevice:(id)dev sharedDescriptor:(MTLTextureDescriptor *)d;
@@ -248,6 +249,30 @@ static _Atomic unsigned long long allocated;
 /* 10.INIX-710, 10.INIX-714: the texture on mtlhost: every type but multisample, every mip level. A view is its own host texture over the root's memory
  * (newTextureViewWithPixelFormat:...); if the host refuses it, a view that keeps its parent's pixel format, type and ranges runs as the parent. */
 static INXTexture *tex_root(INXTexture *t) { while (t && t->_parent) t = t->_parent; return t; }
+/* mo-4zvmmv: BGRA10_XR and BGRA10_XR_sRGB have the same bits, but the host keeps the colours that the bits stand for, so its image of one cannot be viewed as the other. A view in
+ * the other format is a view of a second host texture of the same planes, the root's alias. CoreAnimation draws the layers of a visionOS app through such views. The samples of a
+ * multisample texture are on the host only, so it has no alias. */
+static BOOL xr10(MTLPixelFormat f) { return f == MTLPixelFormatBGRA10_XR || f == MTLPixelFormatBGRA10_XR_sRGB; }
+static void gpu_newtex(INXTexture *t);
+static void tex_alias(INXTexture *root, MTLPixelFormat f)
+{
+    if (!smb_on() || root->_d.pixelFormat == f || !xr10(f) || !xr10(root->_d.pixelFormat) || root->_d.sampleCount > 1) return;
+    @synchronized (root) {
+        if (root->_alias) return;
+        INXTexture *a = [INXTexture new]; a->_device = root->_device; a->_d = [root->_d copy]; a->_d.pixelFormat = f;
+        a->_planes = root->_planes; a->_plv = root->_plv; a->_buffer = root->_buffer; a->_offset = root->_offset; a->_bpr = root->_bpr;
+        if (root->_iosurface) { a->_iosurface = (IOSurfaceRef)CFRetain(root->_iosurface); a->_iosurfacePlane = root->_iosurfacePlane; }
+        if (root->_shared) a->_shared = (IOSurfaceRef)CFRetain(root->_shared);
+        gpu_newtex(a);
+        a->_original = root; root->_alias = a;
+    }
+}
+/* the texture whose contents a run sends for T: its root, or the root's alias */
+static INXTexture *tex_host(INXTexture *t)
+{
+    INXTexture *root = tex_root(t);
+    return root && root->_alias && root->_alias->_d.pixelFormat == t->_d.pixelFormat ? root->_alias : root;
+}
 /* The bridge sends packed rows and returns buffers before textures. */
 static void buffer_texture_transfer(INXTexture *t, const uint8_t *readback)
 {
@@ -283,7 +308,7 @@ static void gpu_newtex(INXTexture *t)
     if ((d.sampleCount > 1) != multisample || (multisample && d.mipmapLevelCount > 1)) {
         t->_gpuerr = @"multisample texture"; return; }
     if (d.textureType == MTLTextureTypeTextureBuffer) { t->_gpuerr = @"texture buffer"; return; }
-    INXTexture *root = tex_root(t);
+    INXTexture *root = tex_host(t);
     if (t->_parent && !root->_rid) { t->_gpuerr = [NSString stringWithFormat:@"view of a texture not on the host: %@", root->_gpuerr ?: @"?"]; return; }
     struct mw_tex w = { smb_id(SMB_TEX), (int32_t)d.pixelFormat, (int32_t)d.textureType, (int32_t)d.width, (int32_t)d.height, (int32_t)d.depth, (int32_t)d.arrayLength,
                         (int32_t)((d.usage & 7) | 1), (int32_t)d.mipmapLevelCount, (int32_t)(d.sampleCount > 1 ? d.sampleCount : 1), t->_parent ? root->_rid : 0, (int32_t)t->_lv0, (int32_t)t->_sl0, (int32_t)tex_slices(d) };
@@ -711,6 +736,7 @@ static struct shared_desc *shared_trailer(IOSurfaceRef s)
     d.width = levels_dim(_d.width, lv.location); d.height = levels_dim(_d.height, lv.location); d.depth = levels_dim(_d.depth, lv.location);
     d.arrayLength = tt == MTLTextureTypeCube || tt == MTLTextureTypeCubeArray ? (sl.length >= 6 ? sl.length / 6 : 1) : sl.length;
     d.swizzle = sw;
+    tex_alias(root, f);
     gpu_newtex(t);
     TRACE("texture view %p of %p format %lu -> %lu type %lu levels %lu+%lu slices %lu+%lu (host %u%s%s)", t, self, (unsigned long)_d.pixelFormat, (unsigned long)f, (unsigned long)tt,
           (unsigned long)lv.location, (unsigned long)lv.length, (unsigned long)sl.location, (unsigned long)sl.length, t->_rid, t->_gpuerr ? ": " : "", t->_gpuerr ? t->_gpuerr.UTF8String : "");
@@ -1895,7 +1921,7 @@ static uint32_t seg_use(INXSeg *g, id r)
         INXTexture *t = gpu_tex(r);
         if (!t) { INXTexture *x = r; seg_refuse(g, [NSString stringWithFormat:@"texture %lux%lu format %lu not on the host: %@", (unsigned long)x->_d.width, (unsigned long)x->_d.height,
                                                     (unsigned long)x->_d.pixelFormat, x->_gpuerr ? x->_gpuerr : @"a view"]); return 0; }
-        [g->_res addObject:tex_root(t)];   /* a view's contents are its root's (10.INIX-714) */
+        [g->_res addObject:tex_host(t)];   /* a view's contents are its root's (10.INIX-714) */
         if (t->_parent) [g->_res addObject:t];   /* kept alive until the run; gpu_run sends roots only */
         return t->_rid;
     }
@@ -1906,7 +1932,7 @@ static uint32_t seg_use(INXSeg *g, id r)
 static void seg_mark_tex_written(INXSeg *g, id<MTLTexture> tex)
 {
     if (!g || ![(id)tex isKindOfClass:[INXTexture class]]) return;
-    INXTexture *root = tex_root((INXTexture *)tex);
+    INXTexture *root = tex_host((INXTexture *)tex);
     if (!root) return;
     track_surface(g->_surfaces, root);
     if (!g->_writtenTex) g->_writtenTex = [NSMutableSet set];
@@ -2462,7 +2488,7 @@ static BOOL gpu_run(INXSeg *g)
     }
     NSMutableData *m = [NSMutableData dataWithCapacity:total];
     NSMutableSet<INXTexture *> *writeback = [NSMutableSet set];
-    NSMutableDictionary<NSNumber *, NSNumber *> *sent = [NSMutableDictionary dictionary];   /* mo-4zvmmv: where a shared texture's contents are in m, by texture ID */
+    NSMutableDictionary<NSNumber *, NSNumber *> *sent = [NSMutableDictionary dictionary];   /* mo-4zvmmv: where a shared or paired texture's contents are in m, by texture ID */
     for (id r in g->_res) {
         if ([r isKindOfClass:[INXBuffer class]]) {
             INXBuffer *b = r; uint32_t h[2] = { b->_rid, 0 };
@@ -2484,7 +2510,7 @@ static BOOL gpu_run(INXSeg *g)
             uint32_t h[2] = { t->_rid, 0 }; NSUInteger n = 0;   /* a root: all its planes, slice-major (mtlwire.h MR_TEX) */
             for (NSData *pl in t->_planes) n += pl.length;
             struct mw_rec rec = { MR_TEX, 0, 8 + n }; [m appendBytes:&rec length:sizeof rec]; [m appendBytes:h length:8];
-            if (t->_shared) sent[@(t->_rid)] = @(m.length);
+            if (t->_shared || t->_alias || t->_original) sent[@(t->_rid)] = @(m.length);
             for (NSData *pl in t->_planes) [m appendData:pl];
         }
     }
@@ -2515,11 +2541,15 @@ static BOOL gpu_run(INXSeg *g)
             NSUInteger size = 0;
             for (NSData *pl in t->_planes) size += pl.length;
             if (size != n) { complete = NO; continue; }
+            INXTexture *pair = t->_alias ?: t->_original;   /* the run can have written the same planes in the other format */
+            if (pair && [g->_res containsObject:pair] && ![g->_writtenTex containsObject:t]) continue;
             buffer_texture_transfer(t, (const uint8_t *)d);
             NSUInteger at = 0;
-            const char *before = t->_shared ? (const char *)m.bytes + sent[@(rid)].unsignedIntegerValue : NULL;
+            NSNumber *place = sent[@(rid)];
+            const char *before = place ? (const char *)m.bytes + place.unsignedIntegerValue : NULL;
             for (NSMutableData *pl in t->_planes) {
-                /* mtlhost sends the textures that a run only read back too, and another process can have written to a shared one in the meantime */
+                /* mtlhost sends the textures that a run only read back too, and another process can have written to a shared one in the meantime. A run can write one plane in each
+                 * of the two formats of a pair. */
                 if (!before || memcmp(before + at, d + at, pl.length)) memcpy(pl.mutableBytes, d + at, pl.length);
                 at += pl.length;
             }
@@ -2676,7 +2706,7 @@ static BOOL gpu_run(INXSeg *g)
         } else continue;
         if (![(id)stored isKindOfClass:[INXTexture class]]) continue;
         INXTexture *t = (INXTexture *)stored;
-        INXTexture *root = tex_root(t);
+        INXTexture *root = tex_host(t);
         if (!root->_iosurface || t->_lv0 || t->_sl0 || root->_d.sampleCount > 1 ||
             width != root->_d.width || height != root->_d.height) continue;
         if (!g->_cleared) g->_cleared = [NSMutableSet set];

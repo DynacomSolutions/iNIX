@@ -702,6 +702,108 @@ static void check_mipmaps(void) {
     puts("PASS mipmaps");
 }
 
+/* mo-4zvmmv: a texture in BGRA10_XR_sRGB that is drawn into through a view in BGRA10_XR, as CoreAnimation draws the layers of a visionOS app: the same bits, but the view stores a
+ * colour as it is. The codes are the colour x 510 + 384 in the upper 10 of 16 bits, after the sRGB curve in the sRGB format. */
+static id<MTLRenderCommandEncoder> clear_pass(id<MTLCommandBuffer> buffer, id<MTLTexture> texture, NSUInteger level, NSUInteger slice, MTLClearColor colour, id<MTLTexture> second, NSUInteger second_slice) {
+    MTLRenderPassDescriptor *d = [MTLRenderPassDescriptor renderPassDescriptor];
+    for (int i = 0; i < (second ? 2 : 1); i++) {
+        d.colorAttachments[i].texture = i ? second : texture;
+        d.colorAttachments[i].level = level;
+        d.colorAttachments[i].slice = i ? second_slice : slice;
+        d.colorAttachments[i].loadAction = MTLLoadActionClear;
+        d.colorAttachments[i].clearColor = colour;
+        d.colorAttachments[i].storeAction = MTLStoreActionStore;
+    }
+    return [buffer renderCommandEncoderWithDescriptor:d];
+}
+static BOOL xr_texels(id<MTLTexture> t, NSUInteger level, NSUInteger slice, NSUInteger width, NSUInteger height, NSUInteger first, NSUInteger count, int b, int g, int r, int a) {
+    uint16_t want[4] = {(uint16_t)(b << 6), (uint16_t)(g << 6), (uint16_t)(r << 6), (uint16_t)(a << 6)}, got[64][4];
+    [t getBytes:got bytesPerRow:width * 8 bytesPerImage:0 fromRegion:MTLRegionMake2D(0, 0, width, height) mipmapLevel:level slice:slice];
+    for (NSUInteger i = first; i < first + count; i++)
+        if (memcmp(got[i], want, 8)) {
+            fprintf(stderr, "texel %lu of level %lu slice %lu: %d %d %d %d, not %d %d %d %d\n", (unsigned long)i, (unsigned long)level, (unsigned long)slice,
+                    got[i][0] >> 6, got[i][1] >> 6, got[i][2] >> 6, got[i][3] >> 6, b, g, r, a);
+            return NO;
+        }
+    return YES;
+}
+static void check_xr_views(const char *path) {
+    id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+    NSError *error = nil;
+    id<MTLLibrary> library = [device newLibraryWithURL:[NSURL fileURLWithPath:@(path)] error:&error];
+    id<MTLCommandQueue> queue = [device newCommandQueue];
+    MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA10_XR_sRGB width:8 height:8 mipmapped:YES];
+    d.textureType = MTLTextureType2DArray;
+    d.arrayLength = 2;
+    d.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead | MTLTextureUsagePixelFormatView;
+    d.storageMode = MTLStorageModeShared;
+    id<MTLTexture> srgb = [device newTextureWithDescriptor:d], plain = [srgb newTextureViewWithPixelFormat:MTLPixelFormatBGRA10_XR];
+    CHECK(library && srgb && plain);
+    MTLRenderPipelineDescriptor *p = [MTLRenderPipelineDescriptor new];
+    p.vertexFunction = [library newFunctionWithName:@"v"];
+    p.fragmentFunction = [library newFunctionWithName:@"f_resolve"];
+    p.colorAttachments[0].pixelFormat = MTLPixelFormatBGRA10_XR_sRGB;
+    id<MTLRenderPipelineState> half = [device newRenderPipelineStateWithDescriptor:p error:&error];
+    CHECK(half);
+    uint16_t untouched[64][4];
+    for (int i = 0; i < 64; i++) for (int k = 0; k < 4; k++) untouched[i][k] = (uint16_t)((500 + 100 * k) << 6);
+    [srgb replaceRegion:MTLRegionMake2D(0, 0, 8, 8) mipmapLevel:0 slice:0 withBytes:untouched bytesPerRow:sizeof untouched[0] * 8 bytesPerImage:0];
+    /* 0.5, 0.25, 1 and 0.5 are the codes 639, 512, 894 and 639, and 759, 658, 894 and 639 after the sRGB curve */
+    MTLClearColor colour = MTLClearColorMake(1, 0.25, 0.5, 0.5);
+    id<MTLCommandBuffer> buffer = [queue commandBuffer];
+    [clear_pass(buffer, plain, 0, 1, colour, nil, 0) endEncoding];
+    [clear_pass(buffer, srgb, 1, 1, colour, nil, 0) endEncoding];
+    /* the next pass loads what the first one stored through the view, and draws over the lower left half */
+    MTLRenderPassDescriptor *load = [MTLRenderPassDescriptor renderPassDescriptor];
+    load.colorAttachments[0].texture = srgb;
+    load.colorAttachments[0].slice = 1;
+    load.colorAttachments[0].loadAction = MTLLoadActionLoad;
+    load.colorAttachments[0].storeAction = MTLStoreActionStore;
+    id<MTLRenderCommandEncoder> e = [buffer renderCommandEncoderWithDescriptor:load];
+    [e setRenderPipelineState:half];
+    [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    [e endEncoding];
+    [buffer commit];
+    [buffer waitUntilCompleted];
+    CHECK(buffer.status == MTLCommandBufferStatusCompleted);
+    CHECK(xr_texels(srgb, 0, 1, 8, 8, 7, 1, 639, 512, 894, 639) && !xr_texels(srgb, 0, 1, 8, 8, 56, 1, 639, 512, 894, 639));
+    CHECK(xr_texels(plain, 1, 1, 4, 4, 0, 16, 759, 658, 894, 639) && xr_texels(srgb, 0, 0, 8, 8, 0, 64, 500, 600, 700, 800));
+    /* one pass that stores one slice in each format */
+    buffer = [queue commandBuffer];
+    [clear_pass(buffer, plain, 0, 0, colour, srgb, 1) endEncoding];
+    [clear_pass(buffer, srgb, 1, 0, colour, plain, 1) endEncoding];
+    [buffer commit];
+    [buffer waitUntilCompleted];
+    CHECK(xr_texels(srgb, 0, 0, 8, 8, 0, 64, 639, 512, 894, 639) && xr_texels(srgb, 0, 1, 8, 8, 0, 64, 759, 658, 894, 639));
+    CHECK(xr_texels(srgb, 1, 0, 4, 4, 0, 16, 759, 658, 894, 639) && xr_texels(srgb, 1, 1, 4, 4, 0, 16, 639, 512, 894, 639));
+    /* a new texture, whose zero bits are no alpha value of the format, is drawn in one format and only read in the other */
+    d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA10_XR_sRGB width:8 height:8 mipmapped:NO];
+    d.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead | MTLTextureUsagePixelFormatView;
+    d.storageMode = MTLStorageModeShared;
+    id<MTLTexture> layer = [device newTextureWithDescriptor:d];
+    buffer = [queue commandBuffer];
+    e = clear_pass(buffer, [layer newTextureViewWithPixelFormat:MTLPixelFormatBGRA10_XR], 0, 0, colour, nil, 0);
+    [e useResource:layer usage:MTLResourceUsageRead stages:MTLRenderStageFragment];
+    [e endEncoding];
+    [buffer commit];
+    [buffer waitUntilCompleted];
+    CHECK(xr_texels(layer, 0, 0, 8, 8, 0, 64, 639, 512, 894, 639));
+    /* the memory of an IOSurface */
+    IOSurfaceRef surface = IOSurfaceCreate((__bridge CFDictionaryRef)@{(__bridge NSString *)kIOSurfaceWidth: @8, (__bridge NSString *)kIOSurfaceHeight: @8,
+        (__bridge NSString *)kIOSurfaceBytesPerElement: @8, (__bridge NSString *)kIOSurfacePixelFormat: @((uint32_t)'w40a')});
+    layer = [device newTextureWithDescriptor:d iosurface:surface plane:0];
+    buffer = [queue commandBuffer];
+    [clear_pass(buffer, [layer newTextureViewWithPixelFormat:MTLPixelFormatBGRA10_XR], 0, 0, colour, nil, 0) endEncoding];
+    [buffer commit];
+    [buffer waitUntilCompleted];
+    CHECK(IOSurfaceLock(surface, kIOSurfaceLockReadOnly, NULL) == KERN_SUCCESS);
+    const uint16_t *texel = (const uint16_t *)((const char *)IOSurfaceGetBaseAddress(surface) + 7 * IOSurfaceGetBytesPerRow(surface)) + 7 * 4;
+    CHECK(texel[0] >> 6 == 639 && texel[1] >> 6 == 512 && texel[2] >> 6 == 894 && texel[3] >> 6 == 639);
+    CHECK(IOSurfaceUnlock(surface, kIOSurfaceLockReadOnly, NULL) == KERN_SUCCESS);
+    CFRelease(surface);
+    puts("PASS views of a BGRA10_XR texture in its other format");
+}
+
 /* mo-4zvmmv: there is no audio device, so PHASE makes no engine. It finds that out after seconds of work, and RealityKit asks after every frame: only the first request may try */
 static void check_audio_engine(void) {
     if ([[PHASEEngine alloc] initWithUpdateMode:PHASEUpdateModeManual]) { puts("SKIP PHASE engine: it started, so this system has an audio device"); return; }
@@ -713,7 +815,7 @@ static void check_audio_engine(void) {
 
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc == 3 && !strcmp(argv[1], "--passes")) { check_passes(argv[2]); check_visibility(argv[2]); check_memory(argv[2]); check_arguments(); check_mipmaps(); check_audio_engine(); }
+        if (argc == 3 && !strcmp(argv[1], "--passes")) { check_passes(argv[2]); check_visibility(argv[2]); check_memory(argv[2]); check_arguments(); check_mipmaps(); check_xr_views(argv[2]); check_audio_engine(); }
         else if (argc > 1) child();
         else parent(argv[0]);
     }

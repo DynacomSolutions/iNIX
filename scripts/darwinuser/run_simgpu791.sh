@@ -93,6 +93,7 @@ grep -Fxq 'PASS visibility results of a render pass' "$evidence/passes.log"
 grep -Fxq 'PASS memory of the runs that wait in one queue' "$evidence/passes.log"
 grep -Fxq 'PASS argument buffer from descriptors' "$evidence/passes.log"
 grep -Fxq 'PASS mipmaps' "$evidence/passes.log"
+grep -Fxq 'PASS views of a BGRA10_XR texture in its other format' "$evidence/passes.log"
 grep -Fxq 'PASS a PHASE engine that could not start is not tried again' "$evidence/passes.log"
 
 # XPC file descriptors need task tokens in dxrun. sim-launch also enables them.
