@@ -3,13 +3,13 @@
 
   python3 -I scripts/ib/nibdump.py dump A.nib                  the structured dump as JSON
   python3 -I scripts/ib/nibdump.py lines A.nib                 the lines scripts/ib/nibload/{mac,ios}.swift print for the fixture nibs
-  python3 -I scripts/ib/nibdump.py check [--out result.json]   every entry of docs/research/artifacts/inix-589/nibload-oracle.json against the Mac output, and every committed .nib through the dump
+  python3 -I scripts/ib/nibdump.py check [--out result.json]   every entry of docs/research/artifacts/inix-589/nibload-oracle.json against the Mac output, and the nib of every fixture through the dump
   python3 -I scripts/ib/nibdump.py --self-test
 
 The dump is read from the archive (scripts/ib/nibarchive.py): the top-level objects a load returns (proxies are not returned), the outlet and action connections, and for each view its class,
 subview count and constraint count. It shows what the nib asks for, not what a live AppKit or UIKit made of it, so an object that fails to load at run time is not found here. A file that is
 not a NIBArchive, or an archive whose root is neither the UIKit nor the AppKit form, is refused with a reason."""
-import glob, json, os, re, struct, sys
+import json, os, re, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import nibarchive as nib
 ROOT = os.path.join(HERE, "..", "..")
@@ -109,19 +109,30 @@ def lines(b):
     return [f"instantiate=true objects={len(d['top_level'])} delegate=true", f"window={str(w is not None).lower()} title={title or 'nil'}", "mainMenu=" + json.dumps(items, ensure_ascii=False)]
 
 
+def compiled(only=None, xcode=None):
+    """{case id: bytes} of every fixture's nibs that equal ibtool's; only: one document; xcode: "26" or "27" (default INIX_IB_XCODE's)."""
+    import ibcompare as ic, xib2nib
+    was = ic.LANE, xib2nib.XCODE27
+    if xcode: ic.LANE, xib2nib.XCODE27 = xcode, xcode == "27"
+    try: out = ic.compile_all(targets623=False, only=only); res = ic.compare(out)
+    finally: ic.LANE, xib2nib.XCODE27 = was
+    return {c: d for c, d in out.items() if c.endswith(".nib") and not res[c]}
+
+
 def check(out=None):
-    ref = json.load(open(ORACLE)); res = {"oracle": [], "corpus": {}}; bad = 0
+    # The nibs that the Mac loaded are not in this repository. The compiler makes the same bytes (ibcompare.py), so its output stands for them.
+    ref = json.load(open(ORACLE)); res = {"oracle": [], "corpus": {}}; bad = 0; nibs = compiled()
     for e in ref["entries"]:
         want = [l for l in open(os.path.join(ROOT, e["mac_output"]), encoding="utf-8").read().splitlines() if not l.startswith("+ ") and not l.startswith("exit=") and l.strip()]
-        try: got = lines(open(os.path.join(ROOT, e["nib"]), "rb").read())
+        doc = {"MainMenu.nib": "macos/MainMenu.nib", "BadgeView.nib": "ios/BadgeView.nib"}[os.path.basename(e["nib"])]
+        try: got = lines(compiled(doc, "27" if "xcode27" in e["nib"] else "26")[doc])  # Xcode 27.0 writes two more constraints
         except Refused as r: got = [f"refused: {r}"]
         ok = got == want; bad += not ok
         res["oracle"].append({**e, "equal": ok, **({} if ok else {"got": got, "want": want})})
         print(("equal " if ok else "DIFFERENT ") + e["nib"] + " vs " + e["mac_output"])
-    nibs = sorted(p for b in ("docs/research/artifacts", "examples") for p in glob.glob(os.path.join(ROOT, b, "**", "*.nib"), recursive=True) if os.path.isfile(p))
     c = res["corpus"] = {"files": len(nibs), "uikit": 0, "appkit": 0, "refused": {}, "dangling_connections": 0}
-    for p in nibs:
-        try: d, x = dump(open(p, "rb").read())
+    for b in nibs.values():
+        try: d, x = dump(b)
         except Refused as r:
             why = re.sub(r"\(b'.*", "", str(r)).strip(); c["refused"][why] = c["refused"].get(why, 0) + 1; continue
         c[d["form"]] += 1; n = len(x.o)
@@ -139,7 +150,7 @@ def self_test():
         except Refused as r: assert why in str(r), r
     ref = json.load(open(ORACLE)); assert len(ref["entries"]) >= 8
     # a broken outlet shows: the same nib with the outlet's label renamed no longer connects, and that is what the dump says
-    b = open(os.path.join(ROOT, "docs/research/artifacts/inix-462/linux-nibs/BadgeView.nib"), "rb").read(); good = lines(b)
+    b = compiled()["ios/BadgeView.nib"]; good = lines(b)
     assert "captionLabel=true text=Caption" in good
     assert "captionLabel=false text=nil" in lines(b.replace(b"captionLabel", b"captionLabeX")), "renamed outlet still connects"
     try: lines(b.replace(b"_TtC10IBFixtures9BadgeView", b"_TtC10IBFixtures9BadgeVieX")); raise AssertionError("no BadgeView, not refused")
