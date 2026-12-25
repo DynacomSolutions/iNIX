@@ -1,0 +1,55 @@
+--- a/target/arm/internals.h
++++ b/target/arm/internals.h
+@@ -87,6 +87,13 @@
+  */
+ #define GTIMER_DEFAULT_HZ 1000000000
+ #define GTIMER_BACKCOMPAT_HZ 62500000
++/*
++ * iNIX mo-4zvmmv: the counter of Apple's arm64 machines (mach_timebase_info
++ * 125/3), which this build of the user-mode emulator gives to its programs.
++ * Swift's runtime has the number built in: with another one each Task.sleep()
++ * of a Darwin program ends at the wrong time (at once with 62.5 MHz).
++ */
++#define GTIMER_APPLE_HZ 24000000
+ 
+ /* Bit definitions for the v7M CONTROL register */
+ FIELD(V7M_CONTROL, NPRIV, 0, 1)
+--- a/target/arm/cpu.c
++++ b/target/arm/cpu.c
+@@ -1915,12 +1915,20 @@
+          *  - for QEMU CPU types added before we standardized on 1GHz
+          *  - for versioned machine types with a version of 9.0 or earlier
+          */
++#ifdef CONFIG_USER_ONLY
++        /*
++         * iNIX: Apple's arm64 machines count at 24 MHz, and Darwin programs
++         * rely on it (see GTIMER_APPLE_HZ).
++         */
++        cpu->gt_cntfrq_hz = GTIMER_APPLE_HZ;
++#else
+         if (arm_feature(env, ARM_FEATURE_BACKCOMPAT_CNTFRQ) ||
+             cpu->backcompat_cntfrq) {
+             cpu->gt_cntfrq_hz = GTIMER_BACKCOMPAT_HZ;
+         } else {
+             cpu->gt_cntfrq_hz = GTIMER_DEFAULT_HZ;
+         }
++#endif
+     }
+ #ifndef CONFIG_USER_ONLY
+     {
+--- a/target/arm/helper.c
++++ b/target/arm/helper.c
+@@ -2334,8 +2334,12 @@
+      * Currently we have no support for QEMUTimer in linux-user so we
+      * can't call gt_get_countervalue(env), instead we directly
+      * call the lower level functions.
++     *
++     * iNIX: a 24 MHz tick is not a whole number of nanoseconds, so convert
++     * exactly. The timers that need the period's exact inverse are not here.
+      */
+-    return cpu_get_clock() / gt_cntfrq_period_ns(cpu);
++    return muldiv64(cpu_get_clock(), cpu->gt_cntfrq_hz,
++                    NANOSECONDS_PER_SECOND);
+ }
+ 
+ static const ARMCPRegInfo generic_timer_cp_reginfo[] = {

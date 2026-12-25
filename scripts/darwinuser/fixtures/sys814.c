@@ -20,7 +20,9 @@
 #include <stdlib.h>
 #include <sys/wait.h>
 #include <mach/mach.h>
+#include <mach/mach_time.h>
 #include <mach/mach_vm.h>
+#include <time.h>
 
 /* G9: IconServices opens a NIL path. xnu answers EFAULT; dxrun crashed in strcmp. The path is hidden from the compiler's nonnull check. */
 static int open_null(void)
@@ -348,6 +350,31 @@ static int coop_pool(void)
     return bad;
 }
 
+/* mo-4zvmmv: Apple's arm64 machines count at 24 MHz, and Swift's runtime has that number built in (platform_time in its published
+ * DispatchGlobalExecutor.cpp: nanoseconds * 3 / 125). With a counter of another speed a Task.sleep() ends at the wrong time. */
+static double tb_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return (double)t.tv_sec * 1e3 + (double)t.tv_nsec / 1e6; }
+static void tb_fired(void *at) { *(double *)at = tb_ms(); dispatch_semaphore_signal(co_sem); }
+static int timebase(void)
+{
+    mach_timebase_info_data_t tb; int bad = 0; static double at;
+    mach_timebase_info(&tb);
+    if (tb.numer != 125 || tb.denom != 3) { printf("sys814: timebase FAIL %u/%u, not 125/3\n", tb.numer, tb.denom); bad = 1; }
+    double a = tb_ms(); uint64_t t0 = mach_absolute_time(), c0 = mach_continuous_time();
+    usleep(500000);
+    double hz = (double)(mach_absolute_time() - t0) / (tb_ms() - a) / 1e3, chz = (double)(mach_continuous_time() - c0) / (tb_ms() - a) / 1e3;
+    if (hz < 23.5 || hz > 24.5 || chz < 23.5 || chz > 24.5) { printf("sys814: timebase FAIL the counters run at %.2f and %.2f MHz\n", hz, chz); bad = 1; }
+    /* the deadline of a sleep of 300 ms, made as Swift makes it: on the continuous and on the suspending clock */
+    co_sem = dispatch_semaphore_create(0);
+    for (int cont = 1; cont >= 0; cont--) {
+        uint64_t ns = clock_gettime_nsec_np(cont ? CLOCK_MONOTONIC_RAW : CLOCK_UPTIME_RAW) + 300000000ull;
+        dispatch_time_t when = ns / 125 * 3 | (cont ? 1ull << 63 : 0);
+        a = tb_ms(); dispatch_after_f(when, dispatch_get_global_queue(0, 0), &at, tb_fired);
+        if (dispatch_semaphore_wait(co_sem, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC))) { printf("sys814: timebase FAIL a sleep of 300 ms did not end in 10 s\n"); return 1; }
+        if (at - a < 295) { printf("sys814: timebase FAIL a sleep of 300 ms ended after %.1f ms\n", at - a); bad = 1; }
+    }
+    return bad;
+}
+
 int main(int argc, char **argv)
 {
     const char *m = argc > 1 ? argv[1] : "";
@@ -364,6 +391,7 @@ int main(int argc, char **argv)
     else if (!strcmp(m, "vm-read")) bad = vm_read_copy();
     else if (!strcmp(m, "ulock-shared")) bad = ulock_shared();
     else if (!strcmp(m, "coop-pool")) bad = coop_pool();
+    else if (!strcmp(m, "timebase")) bad = timebase();
     else { printf("sys814: FAIL unknown mode '%s'\n", m); return 2; }
     if (!bad) printf("sys814: %s ok\n", m);
     return bad;

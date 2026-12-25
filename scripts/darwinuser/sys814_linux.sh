@@ -13,6 +13,7 @@
 #   ulock-shared os_sync_wait_on_address with its shared flag wakes a waiter in another process (mo-4zvmmv); dxrun looked in its own process only
 #   coop-pool   the cooperative pool (Swift concurrency) has no more threads than CPUs, and one for a QoS that has none (mo-4zvmmv); dxrun started one for each
 #               job, so watchOS's clock face ran 186 at once and opened no app for minutes
+#   timebase    the counter runs at 24 MHz as on Apple's machines (mo-4zvmmv, qemu patch 0015): Swift's runtime has that built in, and each Task.sleep() ended at once
 #   userfolders dxrun makes the per-user folders only when missing, and writes nothing into a read-only root (script check, with the tempdir and ro-probe modes of the fixture):
 #               (a) two starts on a root of symlinks to DXROOT: the second changes nothing (inode and mtime of every folder), and a folder removed
 #               in between (C) is made again; (b) a root whose var is not writable (chmod 555 in a root of our own, the shared DXROOT is never changed):

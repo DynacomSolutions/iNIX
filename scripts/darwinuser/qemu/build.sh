@@ -30,6 +30,7 @@
 #   0012  target/arm: user-mode 2-multiply 128-bit wymix keyed hash for pauth-impdef instead of 12-multiply qemu_xxhash64_4 (14.806).
 #   0013  target/arm: user-mode SP TBI elision, tighter shift-based TBI0 stripping, and TSO-friendly RCsc/RCpc barriers (14.806).
 #   0014  target/arm: user-mode intra-TB untagged-register TBI elision and clean-base TBI hoisting (14.806).
+#   0015  target/arm: the user-mode counter runs at 24 MHz, as on Apple's machines (mo-4zvmmv). Swift's runtime has that number built in.
 # Needs: cc, python3, meson's bundled copy (qemu ships it), ninja, pkg-config, glib-2.0, zlib. Run it in a bounded scope, e.g.
 #   systemd-run --user --scope -p IOWeight=10 -p CPUWeight=20 -p RuntimeMaxSec=3600 sh scripts/darwinuser/qemu/build.sh PREFIX
 set -eu
