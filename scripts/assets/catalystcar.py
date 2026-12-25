@@ -82,7 +82,7 @@ def _colorset(cat, folder, name):
 
 
 def _appicon(cat, folder, name):
-    imgs = W.load(os.path.join(folder, "Contents.json")).get("images", []); rows, market = [], None
+    imgs, rows, market = W.icon_entries(folder), [], None
     for e in imgs:
         if set(e) - {"filename", "idiom", "scale", "size"}: raise CarError(folder, f"unsupported app icon entry {e}: dark, tinted and platform-specific icons were not compared with the Catalyst actool")
         idiom = e.get("idiom")

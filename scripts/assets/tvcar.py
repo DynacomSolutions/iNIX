@@ -270,7 +270,7 @@ def write_car(cat, mdt):
     W.stamp(hdr, meta, COREUI, f"@(#)PROGRAM:CoreUI  PROJECT:CoreUI-{COREUI}", W.X26_AUTHOR, W.X26_THEME_TV_VISION)
     struct.pack_into("<III", hdr, 424, 2, 1, 2)
     for off, s in ((260, mdt), (516, "atv")): meta[off:off + len(s)] = s.encode()
-    facets = sorted(cat.facets.items(), key=lambda t: t[0].encode())
+    facets = sorted(((W.file_spelling(n), f) for n, f in cat.facets.items()), key=lambda t: t[0].encode())
     fval = lambda f: struct.pack("<HHH", 0, 0, 3) + struct.pack("<HHHHHH", 1, 85, 2, f[0], 17, f[1])
     appear = [(b"UIAppearanceAny", struct.pack("<H", 0))]
     B = [("CARHEADER", bytes(hdr)), ("RENDITIONS", None), (None, None), ("FACETKEYS", None), (None, None), ("APPEARANCEKEYS", None), (None, None)]

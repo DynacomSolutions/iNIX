@@ -122,7 +122,7 @@ def _png16(folder, e, want, slot):
 
 
 def _appicon(cat, folder, name):
-    imgs = W.load(os.path.join(folder, "Contents.json")).get("images", []); rows = {}
+    imgs, rows = W.icon_entries(folder), {}
     for e in imgs:
         if set(e) - {"filename", "idiom", "scale", "size"} or e.get("idiom") != "mac": raise CarError(folder, f"unsupported app icon entry {e}: only the mac idiom per-size set was compared with the macOS actool")
         pt, k = int(W.pts(e.get("size", "0x0"))[0]), int(e.get("scale", "1x")[0])
@@ -203,7 +203,7 @@ def write_car(cat, mdt):
     W.stamp(hdr, meta, W.CAT_COREUI, W.CAT_CAR, W.CAT_AUTHOR, W.CAT_THEME, False)
     struct.pack_into("<III", hdr, 424, 2, 1, 1)
     for off, s in ((260, mdt), (516, "macosx")): meta[off:off + len(s)] = s.encode()
-    facets = sorted(cat.facets.items(), key=lambda t: t[0].encode())
+    facets = sorted(((W.file_spelling(n), f) for n, f in cat.facets.items()), key=lambda t: t[0].encode())
     fval = lambda f: struct.pack("<HHH", 0, 0, 3) + struct.pack("<HHHHHH", 1, f[0], 2, f[1], 17, f[2])
     appear = [(n.encode(), struct.pack("<H", v)) for n, v in APPEARANCES] if cat.dark else []  # a macOS car without a dark rendition has no appearance table (m02-icon, as texturecar.py)
     B = [("CARHEADER", bytes(hdr)), ("RENDITIONS", None), (None, None), ("FACETKEYS", None), (None, None)] + ([("APPEARANCEKEYS", None), (None, None)] if appear else [])

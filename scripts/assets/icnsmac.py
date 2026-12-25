@@ -11,7 +11,7 @@ linear) has its colour channels mapped by GAMA_LINEAR, measured for all 256 leve
 checked as for the car (watchcar.colour_check); the interlaced or 1, 2 and 4-bit forms are refused. 10.INIX-696 (c696, Xcode 26 and 27) adds the unscaled 16-bit grey,
 grey-alpha and RGB forms, tRNS on grey and RGB and gAMA 1.0 on every 8-bit form (decode_mac_png); Row 10.395 adds unscaled 16-bit RGB and RGBA with gAMA 1.0 alone.
 """
-import concurrent.futures, json, os, struct, sys, zlib
+import concurrent.futures, os, struct, sys, zlib
 from bisect import bisect_right
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import icnscat
@@ -296,8 +296,7 @@ def plan(folder):
     A missing or wrong-size slot takes the next larger point size at its scale that is present (ciscale_669.source_slot); actool scales it with Core Image's Lanczos
     (ciscale_669), reproduced byte for byte for 2x stages (chained, 10.INIX-672) from a source of at most SCALE_MAX pixels only, so every other case is refused."""
     import ciscale_669
-    try: imgs = json.load(open(os.path.join(folder, "Contents.json"))).get("images", [])
-    except (OSError, ValueError) as e: raise IcnsError(folder, f"cannot read Contents.json: {e}")
+    imgs = icnscat.icon_entries(folder)
     present, wrong, files = set(), [], {}
     for e in imgs:
         if e.get("idiom") != "mac" or not e.get("filename"): continue
@@ -334,8 +333,8 @@ def warnings(doc, folder):
 
 
 def _slots_given(folder):
-    try: imgs = json.load(open(os.path.join(folder, "Contents.json"))).get("images", [])
-    except (OSError, ValueError): return []
+    try: imgs = icnscat.icon_entries(folder)
+    except IcnsError: return []
     return [(int(e["size"].split("x")[0]), int(e["scale"][0])) for e in imgs if e.get("idiom") == "mac" and e.get("filename") and e.get("size") and e.get("scale")]
 
 
@@ -358,8 +357,7 @@ def compile_catalogues(docs, app_icon):
     for doc in docs:
         folder = os.path.join(doc, app_icon + ".appiconset")
         if not os.path.isdir(folder): continue
-        try: imgs = json.load(open(os.path.join(folder, "Contents.json"))).get("images", [])
-        except (OSError, ValueError) as e: raise IcnsError(folder, f"cannot read Contents.json: {e}")
+        imgs = icnscat.icon_entries(folder)
         icons = {(e.get("size"), e.get("scale")): e.get("filename") for e in imgs if e.get("idiom") == "mac" and e.get("filename")}
         scale = {}
         if set(_slots_given(folder)) != set(MAC_SLOTS):

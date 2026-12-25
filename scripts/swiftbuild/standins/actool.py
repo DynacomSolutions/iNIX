@@ -163,7 +163,7 @@ def unified_platform(o, platform, one):
     return ("catalyst", ["ipad"]) if platform == "macosx" and one("--ui-framework-family") == "uikit" else (platform, o.get("--target-device"))
 
 
-SAID = {"errors": "", "document.errors": "", "notices": ""}  # what check_names() has to say; deliver() prints it
+SAID = {"errors": "", "document.errors": "", "notices": ""}  # what check_names() and unified_car() have to say; deliver() prints it
 IOS_LIKE = ("iphoneos", "iphonesimulator") + WATCH_PLATFORMS
 
 
@@ -194,13 +194,15 @@ def colour_keys(o, docs, platform, one):
     return {k: v for k, v in keys if v in have}
 
 
-WARNINGS = "/* com.apple.actool.document.warnings */\n"
+ERRORS, WARNINGS, NOTICES = (f"/* com.apple.actool.document.{k} */\n" for k in ("errors", "warnings", "notices"))
 
 
 def left_out(o, docs, platform, one, more="", symbols=False):
-    """The document warnings of a run: the entries of the sets that actool leaves out (scripts/assets/unicar.py), then `more`, which may begin with a heading of its own."""
+    """What a run says about its catalogues: errors, warnings and notices, each under a heading. scripts/assets/unicar.py has the lines for the sets; `more`, the other warnings and notices, may begin with a heading of its own."""
     import unicar
-    lines = "".join(x + "\n" for x in unicar.unassigned([d for d in docs if not d.rstrip("/").endswith(".icon")], unified_platform(o, platform, one)[0], symbols, one("--launch-image"))); return WARNINGS + lines + more.removeprefix(WARNINGS) if lines else more
+    plat, devices = unified_platform(o, platform, one); errors, lines, notices = ("".join(x + "\n" for x in t) for t in unicar.remarks([d for d in docs if not d.rstrip("/").endswith(".icon")], plat, symbols, one("--launch-image"), one("--app-icon"), devices))
+    errors = SAID["document.errors"] + errors; more = WARNINGS + lines + more.removeprefix(WARNINGS) if lines else more
+    return (ERRORS + errors if errors else "") + more + ("" if not notices else notices if NOTICES in more else NOTICES + notices)
 
 
 def deliver(o, docs, platform, one, files, partial, before="", copies=()):
@@ -220,7 +222,7 @@ def deliver(o, docs, platform, one, files, partial, before="", copies=()):
     if one("--export-dependency-info"):
         with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), docs, res))
     section = lambda k: f"/* com.apple.actool.{k} */\n{SAID[k]}" if SAID[k] else ""
-    sys.stdout.write(section("errors") + section("document.errors") + left_out(o, docs, platform, one, before) + section("notices") + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
+    sys.stdout.write(section("errors") + left_out(o, docs, platform, one, before) + section("notices") + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
     return 1 if SAID["errors"] else 0
 
 
@@ -375,10 +377,10 @@ def launch_plan(o, docs, one, launch, folder):
         if ent and ent["UILaunchImageName"] not in names: names.add(ent["UILaunchImageName"]); entries.append(ent)
     keys = ({"UILaunchImages": entries} if entries else {}) | ({"UILaunchImageFile": launch} if any(ent is None for _, _, ent, _ in imgs) else {})
     sizes = "".join(f"{docs[0]}:{w}\n" for w in wrong)
-    warn = "/* com.apple.actool.document.warnings */\n" + sizes + f"{docs[0]}:./{launch}.launchimage: warning: Launch images are deprecated in iOS 13.0. Use a launch storyboard or XIB instead.\n"
+    warn = WARNINGS + sizes + f"{docs[0]}:./{launch}.launchimage: warning: Launch images are deprecated in iOS 13.0. Use a launch storyboard or XIB instead.\n"
     if "iphone" in devices and not retina4: warn += f"{docs[0]}:./{launch}.launchimage: {LAUNCH_REQUIRED}\n"
     warn += sizes  # actool prints each size warning twice, around the others (c569 l_wrong, l_wrong_pad)
-    if notices: warn += "/* com.apple.actool.document.notices */\n" + "".join(f"{docs[0]}:{n}\n" for n in notices)
+    if notices: warn += NOTICES + "".join(f"{docs[0]}:{n}\n" for n in notices)
     return [(src, fn) for src, fn, _, _ in imgs], keys, warn
 
 

@@ -511,7 +511,7 @@ def compile_catalogues(docs, mdt=None, platform="macosx"):
     for off, st in ((260, mdt), (516, pi["meta"]), (772, pi["theme"])): meta[off:off + len(st)] = st.encode()
     W.stamp(hdr, meta, pi["coreui"], pi["car"], pi["author"], pi["theme"], pi["meta"] == "ios")
     struct.pack_into("<III", hdr, 424, *pi["tail"])
-    fl = sorted(facets.items(), key=lambda t: t[0].encode())
+    fl = sorted(((W.file_spelling(n), f) for n, f in facets.items()), key=lambda t: t[0].encode())
     ios_plain = bool(plain) and pi["meta"] != "macosx"  # the iOS, watchOS, tvOS and visionOS cars with image sets or colour sets hold the appearance table (UIAppearanceAny), the macOS ones do not
     B = [("CARHEADER", bytes(hdr)), ("RENDITIONS", None), (None, None), ("FACETKEYS", None), (None, None)] + ([("APPEARANCEKEYS", None), (None, None)] if ios_plain else [])
     nxt = len(B) + 1

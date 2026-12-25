@@ -260,7 +260,7 @@ def write_car(name, layers, mdt, images=(), colours=(), textures=True):
     W.stamp(hdr, meta, COREUI, f"@(#)PROGRAM:CoreUI  PROJECT:CoreUI-{COREUI}", W.X26_AUTHOR, W.X26_THEME_TV_VISION)
     struct.pack_into("<III", hdr, 424, 1, 1, 4)
     for off, s in ((260, mdt), (516, "vision")): meta[off:off + len(s)] = s.encode()
-    facets = sorted(fac.items(), key=lambda t: t[0].encode())
+    facets = sorted(((W.file_spelling(n), f) for n, f in fac.items()), key=lambda t: t[0].encode())
     def fval(f):
         attrs = [(1, f[0]), (2, f[1]), (17, f[2])] + ([(15, f[3])] if f[3] else [])
         return struct.pack("<HHH", 0, 0, len(attrs)) + b"".join(struct.pack("<HH", a, v) for a, v in attrs)

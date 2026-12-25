@@ -13,12 +13,18 @@ as far as measured (about 95 percent of the interior channels equal on noise, no
 pixels; that is stated by `compare()` of the self-test, not hidden.
 shortcut: the size of the ipad icons and the marketing icon is taken from the PNG, any square size; non-square or interlaced or 16-bit PNGs are refused.
 """
-import json, math, os, struct, sys, zlib
+import math, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import watchcar as W
 
 class IcnsError(Exception):
     def __init__(self, path, msg): super().__init__(f"{path}: error: {msg}"); self.path, self.msg = path, msg
+
+
+def icon_entries(folder):
+    """The entries of an app icon set, without the files that are missing (watchcar.icon_entries)."""
+    try: return W.icon_entries(folder)
+    except W.CarError as e: raise IcnsError(folder, str(e).split(": error: ")[-1])
 
 
 SLOTS = (("ic13", 128, 2, 256), ("ic11", 16, 2, 32), ("ic04", 16, 1, 16), ("ic07", 128, 1, 128))  # file order of Xcode's icns: type, points, scale, pixels
@@ -240,8 +246,7 @@ def compile_catalogues(docs, app_icon):
     for doc in docs:
         folder = os.path.join(doc, app_icon + ".appiconset")
         if not os.path.isdir(folder): continue
-        try: imgs = json.load(open(os.path.join(folder, "Contents.json"))).get("images", [])
-        except (OSError, ValueError) as e: raise IcnsError(folder, f"cannot read Contents.json: {e}")
+        imgs = icon_entries(folder)
         icons, market = [], None
         for e in imgs:
             fn = e.get("filename")
@@ -271,8 +276,7 @@ def mac_icns(docs, app_icon):
     for doc in docs:
         folder = os.path.join(doc, app_icon + ".appiconset")
         if not os.path.isdir(folder): continue
-        try: imgs = json.load(open(os.path.join(folder, "Contents.json"))).get("images", [])
-        except (OSError, ValueError) as e: raise IcnsError(folder, f"cannot read Contents.json: {e}")
+        imgs = icon_entries(folder)
         slots = {}
         for e in imgs:
             if e.get("idiom") != "mac" or not e.get("filename"): continue

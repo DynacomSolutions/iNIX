@@ -154,7 +154,7 @@ def thinning(mdt):
 def second_hash(name):
     """The identifier of a name whose W.name_hash another asset holds already: the four 16-bit words of the 64-bit hash folded with XOR, plus 1 (48 of 48 colliding names of a 1300 colour catalogue)."""
     h = 0x189D7
-    for b in name.encode(): h = h * 33 + b & (1 << 64) - 1
+    for b in W.name_units(name): h = h * 33 + b & (1 << 64) - 1
     return (h ^ h >> 16 ^ h >> 32 ^ h >> 48) + 1 & 0xFFFF
 
 class Car:
@@ -186,15 +186,13 @@ class Car:
         for b, (x, y) in zip(members, pos):
             if not b.phantom: s.add(b.key, csi(1003, b.name, b.flags, b.w, b.h, b.key[SCALE] * 100, b.fmt, b.blocks(s.link(x, y, b.w, b.h, key, b.layout)), b""))
         icons = all(b.icon is not None for b in members)
-        if icons and fmt != GA16:  # a sheet of app icons only has other encoders
-            grey = fmt == W.GA8; at = [(x, y, b.w, b.h, b.icon) for b, (x, y) in zip(members, pos)]; own = (W_ * 2 + 31) // 32 * 32 if W.MAC_ICON_GA8[0] else None
-            pix, stride = (W.atlas_pixels_ga8(W_, H, at, opaque, own), own or (W_ * 4 + 31) // 32 * 32) if grey else W.atlas_pixels(W_, H, at); s.add(key, W.atlas_csi(name, W_, H, key[SCALE] * 100, pix, stride, False, grey)); return
+        if icons and fmt not in (W.GA8, GA16):  # a sheet of app icons only has other encoders
+            pix, stride = W.atlas_pixels(W_, H, [(x, y, b.w, b.h, b.icon) for b, (x, y) in zip(members, pos)]); s.add(key, W.atlas_csi(name, W_, H, key[SCALE] * 100, pix, stride, False)); return
         ground = {W.GA8: b"\0\xff", GA16: b"\0\0\0\x3c"}.get(fmt, bytes(n)) * W_ if opaque else bytes(n * W_); buf = [bytearray(ground) for _ in range(H)]
         for b, (x, y) in zip(members, pos):
             rows = [r[:n] + r + r[-n:] for r in (b.wide if key.get(GAMUT) else b.rows) or stored_rows(b.icon, b.w, b.h, fmt == W.GA8)]; top = H - (y + len(rows)) - 1; rows = [rows[0]] + rows + [rows[-1]]
             for i, r in enumerate(rows): buf[top + i][(x - 1) * n:(x - 1) * n + len(r)] = r
-        if icons:
-            stride = (n * W_ + 31) // 32 * 32; raw = b"".join(r.ljust(stride, b"\0") for r in buf); data = W.mlec(raw, H, W_, stride, opaque, False, 2 if len(raw) < 20000 else None, chunk_px=4096) if s.plat.mac else W.mlec(raw, H, W_, stride, opaque)
+        if icons: stride = (n * W_ + 31) // 32 * 32; data = W.mlec(b"".join(r.ljust(stride, b"\0") for r in buf), H, W_, stride, opaque)
         else: data, stride = payload([bytes(r) for r in buf], W_, H, fmt, opaque)
         t = W.tlv(1001, struct.pack("<5I", 1, 0, 0, 0, 0)) + blocks + W.tlv(1004, struct.pack("<If", 0, 1.0)) + W.tlv(1006, struct.pack("<I", 1)) + W.tlv(1007, struct.pack("<I", stride))
         s.add(key, csi(1004, name, 0, W_, H, key[SCALE] * 100, fmt, t, data))
@@ -253,7 +251,7 @@ class Car:
         for off, t in ((260, s.mdt), (516, s.plat.meta)): meta[off:off + len(t)] = t.encode()
         names = APPEARANCE_NAMES[mac]; vals = sorted(s.apps | {0}) if s.table and (not mac or s.apps - {0}) else []
         if vals and APPEARANCE_ORDER[0]: vals = list(APPEARANCE_ORDER[0])
-        appear = [(names[v].encode(), struct.pack("<H", v)) for v in vals]; facets = sorted(((n.encode(), f) for n, f in s.facets.items()), key=lambda t: t[0])
+        appear = [(names[v].encode(), struct.pack("<H", v)) for v in vals]; facets = sorted(((W.file_spelling(n).encode(), f) for n, f in s.facets.items()), key=lambda t: t[0])
         fval = lambda f: struct.pack("<HHH", 0, 0, len(f)) + b"".join(struct.pack("<HH", a, v) for a, v in f.items())
         B = [("CARHEADER", bytes(hdr))]; T = {n: Table(B, n) for n in ("RENDITIONS", "FACETKEYS") + (("APPEARANCEKEYS",) if appear else ())}
         def pair(table, order, key, value): B.append((None, key)); B.append((None, value)); T[table].insert(order, len(B), len(B) - 1, key)
@@ -401,7 +399,10 @@ def pixels(car, folder, fn):
 
 # ---- catalogue entries ----
 def contents(folder): return W.load(os.path.join(folder, "Contents.json"))
-def filed(folder, entries): return [e for e in entries or [] if isinstance(e, dict) and e.get("filename") and os.path.exists(os.path.join(folder, str(e["filename"])))]  # actool warns about a missing file and goes on: unassigned() has the line
+def filed(folder, entries, types=None):
+    """The entries that name a file on the disk, for an image with one of its types. actool warns about the others and goes on: remarks() has the lines."""
+    return [e for e in entries or [] if isinstance(e, dict) and e.get("filename") and os.path.exists(os.path.join(folder, str(e["filename"]))) and (types is None or os.path.splitext(str(e["filename"]))[1].lower() in types)]
+IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".jpe", ".pdf", ".svg", ".heic", ".heif")  # in another case a file of these types is compiled with a warning; a file of another type is not (90 names on iOS and macOS)
 
 def appearance(car, folder, e):
     """The appearance value of an entry, None for one this platform drops."""
@@ -501,8 +502,12 @@ def image_bitmaps(car, folder, done, base, flags, colour=False):
     for k, e in done:
         fn = e["filename"]; at = {SCALE: 1, **{a: v for a, v in k.items() if v and a != GAMUT}, **base}; own = bool(k.get(GAMUT)); low = fn.lower()
         if low.endswith((".jpg", ".jpeg")):
-            if e.get("resizing") or e.get("alignment-insets") or own: refuse(folder, f"JPEG image '{fn}' with slices, insets or a gamut")
-            data = read(folder, fn); w, h = W.jpeg_size(os.path.join(folder, fn), data); car.add(at, W.jpeg_csi(fn, flags, w, h, at[SCALE] * 100, data)); car.note(at); continue
+            data = read(folder, fn); size = W.jpeg_size(os.path.join(folder, fn), data); lay, cut, slices = slicing(folder, e["resizing"]) if e.get("resizing") else (12, None, None)
+            if cut: xs, ys, _, _ = cut(*size); size = sum(n for _, n in xs), sum(m for _, m in ys)
+            if cut and e.get("alignment-insets"): refuse(folder, f"alignment insets of a sliced image '{fn}'")
+            rect = insets(folder, e["alignment-insets"], *size) if e.get("alignment-insets") else None
+            for key in ([at] if not own or (plain(k), False) not in slots else []) + ([{**at, GAMUT: 1}] if own else []): car.add(key, W.jpeg_csi(fn, flags, *size, at[SCALE] * 100, data, lay, slices and slices(*size), rect)); car.note(key)
+            continue
         if not low.endswith(".png"): refuse(folder, f"image format of '{fn}'")
         path = os.path.join(folder, fn); data = read(folder, fn); space = p3_profile(data, path); lay, cut, slices = slicing(folder, e["resizing"]) if e.get("resizing") else (12, None, None); rect = None
         if not space: W.colour_check(data, path)
@@ -526,7 +531,7 @@ def imageset(car, folder, name, atlas=None):
     """One image set: its bitmaps, returned when `atlas` is set (a sprite atlas packs them itself)."""
     c = contents(folder)
     if set(c) - {"images", "info", "properties"}: refuse(folder, f"key {sorted(set(c) - {'images', 'info', 'properties'})[0]!r} in an image set")
-    done = assign(car, folder, filed(folder, c.get("images")), "image set")
+    done = assign(car, folder, filed(folder, c.get("images"), IMAGE_TYPES), "image set")
     if not done: return []
     props = c.get("properties") or {}; flags = image_flags(car, folder, props, done); ident = car.facet(name); base = {IDENT: ident, ELEM: 85, PART: IMAGE}
     if any(e["filename"].lower().endswith((".svg", ".pdf")) for _, e in done):
@@ -629,14 +634,13 @@ def launchimage(car, folder, name):
     if low: refuse(folder, f"tvOS launch image at deployment target {car.mdt}")
     c = contents(folder); ident, seen = None, set()
     if set(c) - {"images", "info"}: refuse(folder, "launch image set property")
-    for e in c.get("images", []):
-        if not isinstance(e, dict) or not e.get("filename"): continue
+    for e in filed(folder, c.get("images"), IMAGE_TYPES):
         slot = (e.get("scale"), e.get("minimum-system-version"))
         if set(e) - {"filename", "idiom", "extent", "minimum-system-version", "orientation", "scale"} or e.get("idiom") != "tv" or e.get("extent") != "full-screen" or e.get("orientation") != "landscape" or slot in seen: refuse(folder, f"launch image entry {e}")
         seen.add(slot)
         if slot not in (("1x", "9.0"), ("2x", "11.0")): continue  # an unassigned child
         s = int(slot[0][0]); w, h, rows, fmt, opaque = pixels(car, folder, e["filename"])
-        if (w, h) != (1920 * s, 1080 * s): continue  # actool leaves it out; unassigned() has the warning
+        if (w, h) != (1920 * s, 1080 * s): continue  # actool leaves it out; remarks() has the warning
         if fmt != b"BGRA": refuse(folder, f"grey launch image '{e['filename']}'")
         if ident is None: ident = car.facet(name)
         car.alone(Bmp({SCALE: s, IDIOM: 3, IDENT: ident, ELEM: 85, PART: IMAGE}, e["filename"], 0, w, h, rows, fmt, opaque))
@@ -740,20 +744,26 @@ def walk(car, root, prefix, icons, launch):
         else: refuse(p, f"asset type '{ext}'")
 
 LABELS = {".imageset": ("image set", "images"), ".colorset": ("color set", "colors"), ".dataset": ("data set", "data"), ".symbolset": ("symbol image set", "symbols"), ".launchimage": ("launch image set", "images"), ".appiconset": ("app icon set", "images")}
+FILE_TYPES = {".symbolset": (".svg",), ".dataset": None, ".colorset": ()}  # the file types of a kind of set, IMAGE_TYPES for the others
 GFX_TEXT = {"metal1v2": "apple1", "metal2v2": "apple2", "metal3v1": "apple3v1", "metal3v2": "apple3", "metal4v1": "apple4", "metal5v1": "apple5"}
-IMAGE_FILES = (".png", ".jpg", ".jpeg", ".pdf", ".svg", ".heic")
+
+def icon_text(e):
+    """The text of an app icon entry in actool's warnings."""
+    lum = {a.get("appearance"): a.get("value") for a in e.get("appearances") or [] if isinstance(a, dict)}
+    return "".join(f"[{v or ''}]" for v in (*(e.get(n) for n in ("platform", "idiom", "size", "role", "subtype", "scale", "display-gamut")), lum.get("luminosity"), lum.get("contrast"), None, "2d", e.get("filename")))
 
 def png_size(path):
     """(width, height) of a PNG file, None for another file."""
     with open(path, "rb") as f: d = f.read(24)
     return struct.unpack(">II", d[16:24]) if d[:8] == b"\x89PNG\r\n\x1a\n" and len(d) == 24 else None
 
-def unassigned(docs, platform, symbols=False, launch=None):
-    """The lines actool prints for the entries of a set that it leaves out ("has an unassigned child") and for the files that are missing. It looks at the sets two times without a platform; between them a compile run looks
-    at them for its platform, which has no slots for the entries of visionOS and CarPlay and does not see those of tvOS and watchOS. A line names the first of a set's entries. The order of the sets differs between runs
-    of actool; here it is that of the names. launch: the tvOS launch image set that the run names. Read from 200 sets on five platforms (every idiom at every scale, plain and dark, two entries for one slot, files without an entry), symbol runs included.
-    A compile run looks at the sets of a sprite atlas two times for its platform, and names each image that a template set gives an atlas."""
-    plat, own = PLATFORM[platform], {"universal", *PLATS[PLATFORM[platform]].idioms}; passes = [], []; flat = []; ios = plat in ("ios", "catalyst")
+def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None):
+    """What actool says about the sets of a run: (errors, warnings, notices), lists of lines. Most lines are warnings about the entries of a set that it leaves out ("has an unassigned child") and about files that are missing.
+    actool looks at the sets two times without a platform; between them a compile run looks at them for its platform, which has no slots for the entries of visionOS and CarPlay and does not see those of tvOS and watchOS.
+    A line names the first of a set's entries. The order of the sets differs between runs of actool; here it is that of the names. launch, icon: the tvOS launch image set and the app icon that the run names; devices: its
+    target devices. Read from 200 sets on five platforms (every idiom at every scale, plain and dark, two entries for one slot, files without an entry), symbol runs included. A compile run looks at the sets of a sprite
+    atlas two times for its platform, and names each image that a template set gives an atlas."""
+    plat, own = PLATFORM[platform], {"universal", *PLATS[PLATFORM[platform]].idioms}; passes = [], []; flat, wrong, notices = [], ([], []), []; ios = plat in ("ios", "catalyst")
     def look(e, ext, again):
         """(the text of the entry, does it fit no slot at all, its text and whether it fits no slot of this platform: None when the platform does not see it). again: an entry before it has the slot."""
         idiom, sc, lum = e.get("idiom"), e.get("scale"), {a.get("appearance"): a.get("value") for a in e.get("appearances") or [] if isinstance(a, dict)}; dark = "dark" in lum.values(); gfx, width = (e.get(n) for n in ("graphics-feature-set", "screen-width"))
@@ -775,26 +785,36 @@ def unassigned(docs, platform, symbols=False, launch=None):
             try: es = [e for e in contents(root).get(key) or [] if isinstance(e, dict) and (e.get("color") if key == "colors" else e.get("filename"))]
             except CarError: continue
             if ext == ".dataset": es = [{"idiom": "universal", **e} for e in es]
-            got, slots, gone, every = [], set(), [], []
-            for e in es if ext != ".appiconset" else []:
+            slots, every, types = set(), [], FILE_TYPES.get(ext, IMAGE_TYPES); suffix = lambda fn: os.path.splitext(str(fn))[1]; there = lambda e: key == "colors" or e["filename"] in files
+            for e in es:
+                if ext == ".appiconset": t = icon_text(e); every.append((t, False, t, False)); continue
                 slot = repr((e.get("idiom"), e.get("language-direction"), [a.get("value") for a in e.get("appearances") or [] if isinstance(a, dict) and a.get("appearance") == "luminosity"])) if ext == ".symbolset" else repr(sorted((k, repr(v)) for k, v in e.items() if k not in ("filename", "color", "universal-type-identifier", "resizing", "alignment-insets") and not (k == "appearances" and ext == ".dataset")))
-                got.append(look(e, ext, slot in slots)); slots.add(slot); every.append(got[-1])
-                if key != "colors" and e["filename"] not in files:
-                    gone.append(got[-1])
-                    if "[2d]" in got[-1][0]: got.pop()  # an entry whose slot is taken is named two times
-            stray = [f"(null)[2d][{f}]" for f in sorted(files) if f not in {e.get("filename") for e in es} and (ext in (".imageset", ".appiconset") and os.path.splitext(f)[1].lower() in IMAGE_FILES or ext == ".symbolset" and f.lower().endswith(".svg") or ext == ".dataset" and f != "Contents.json")]
-            packed = ext == ".imageset" and os.path.dirname(root).endswith(".spriteatlas"); here = ext == ".appiconset" or any(e.get("idiom") in own and not (e["idiom"] != "universal" and odd) and (key == "colors" or e["filename"] in files) for e, (_, odd, _, _) in zip(es, every))  # a set without an entry and a file for the platform is passed over
+                every.append(look(e, ext, slot in slots)); slots.add(slot)
+            stray = [f"(null)[2d][{f}]" for f in sorted(files) if f not in {e.get("filename") for e in es} and key != "colors" and f != "Contents.json" and ext != ".launchimage" and (types is None or suffix(f) in types)]
+            packed = ext == ".imageset" and os.path.dirname(root).endswith(".spriteatlas"); usable = lambda e: there(e) and (types is None or key == "colors" or suffix(e["filename"]).lower() in types)
+            here = any((ext == ".appiconset" or e.get("idiom") in own and not (e["idiom"] != "universal" and odd)) and usable(e) for e, (_, odd, _, _) in zip(es, every))  # a set without an entry and a file for the platform is passed over
+            if ext == ".appiconset" and name == icon and plat == "ios" and here:
+                have = {(e.get("idiom"), e.get("size"), e.get("scale")) for e in es if usable(e)}; needs = [(d, n, f"{n}@2x app icon is required for {k} apps targeting iOS {v} and later") for d, k, n, v in (("iphone", "iPhone", "60x60", "7.0"), ("ipad", "iPad", "76x76", "7.0"), ("ipad", "iPad", "83.5x83.5", "9.0")) if d in (devices or ("iphone", "ipad"))]
+                if not any(i == "universal" for i, _, _ in have):  # a set with an image for each size
+                    passes[1].extend(f"{at[:-1]}: warning: A {what}" for what in [t for d, n, t in needs if (d, n, "2x") not in have] + ["1024x1024 app store icon is required for iOS apps"] * (("ios-marketing", "1024x1024", "1x") not in have))
+                    notices += [f"{at}{t[:t.rindex('[2d]')]}: notice: 76x76@1x app icons only apply to iPad apps targeting releases of iOS prior to 10.0." for e, (t, *_) in zip(es, every) if usable(e) and (e.get("idiom"), e.get("size"), e.get("scale")) == ("ipad", "76x76", "1x")]
             if ext == ".launchimage" and plat == "tv" and name == launch:
                 passes[1].append(f"{at[:-1]}: warning: Launch images are deprecated in tvOS 13.0. Use a launch storyboard or XIB instead.")
                 for e, (t, odd, _, _) in zip(es, every):  # an image of the wrong size (t-lau4)
-                    size, want = None if odd or e["filename"] not in files else png_size(os.path.join(root, e["filename"])), (1920 * int(e["scale"][0]), 1080 * int(e["scale"][0])) if not odd else None
+                    size, want = None if odd or not there(e) else png_size(os.path.join(root, e["filename"])), (1920 * int(e["scale"][0]), 1080 * int(e["scale"][0])) if not odd else None
                     if size and size != want: line = f"{at}{t[:t.rindex('[2d]')]}: warning: {name}.launchimage/{e['filename']} is {size[0]}x{size[1]} but should be {want[0]}x{want[1]}."; passes[0].append(line); passes[1].append(line)
-            for lines, bad, lost in ((passes[0], [t for t, odd, _, _ in got if odd] + stray, [t for t, _, _, _ in gone]), (passes[1], [t for _, _, t, odd in got if odd] + stray if here else [], [t for _, _, t, odd in gone if odd is not None] if here else [])):
-                for _ in range(1 + (packed and lines is passes[1])):
-                    for t in lost: lines.append(f"{at}{t[:t.rindex('[2d]')] if '[2d]' in t else t}: warning: The file \"{t[t.rindex('[') + 1:-1]}\" for the image set \"{name}\" does not exist.")
+            rows = [(t, odd, e) for e, (t, odd, _, _) in zip(es, every)]; seen = [(t, odd, e) for e, (_, _, t, odd) in zip(es, every) if odd is not None]
+            for lines, entries in (wrong[0], rows), (wrong[1], seen):
+                if ext == ".imageset" and len({bool(e.get("scale")) for _, odd, e in entries if not odd and usable(e)}) == 2:
+                    lines.append(f'{at[:-1]}: error: Image set has a child with bitmap content and the "Any" scale. The image set also has children with specific scales and content. Please remove the content with specific scales or change the content of the "Any" scale to vector content.')
+            for lines, entries, times in ((passes[0], rows, 1), (passes[1], seen, here + packed)):  # in an atlas the platform pass looks at every set, and once more at those with an image
+                said = [(t, odd, f'The file "{e["filename"]}" for the image set "{name}" does not exist.') for t, odd, e in entries if not there(e)] + [(t, odd, f'The {label} "{name}" references a file "{e["filename"]}", but that file does not have a valid extension.') for t, odd, e in entries if types and key != "colors" and suffix(e["filename"]) not in types]
+                bad = [t for t, odd, e in entries if odd and ("[2d]" not in t or there(e))] + stray  # an entry whose slot is taken is named although its file is missing
+                for _ in range(times):
+                    lines += [f"{at}{t[:t.rindex('[2d]')] if '[2d]' in t and not odd else t}: warning: {what}" for t, odd, what in said]
                     if bad: lines.append(f"{at}{min(bad)}: warning: The {label} \"{name}\" has {'an unassigned child' if len(bad) == 1 else f'{len(bad)} unassigned children'}.")
-            if packed and (contents(root).get("properties") or {}).get("template-rendering-intent") == "template": flat += [f"{at}{t[:t.rindex('[2d]')]}: warning: Template rendering is not supported in texture atlases." for _, _, t, odd in got if odd is False]
-    return passes[0] + ([] if symbols else flat + passes[1]) + passes[0]
+            if packed and (contents(root).get("properties") or {}).get("template-rendering-intent") == "template": flat += [f"{at}{t[:t.rindex('[2d]')]}: warning: Template rendering is not supported in texture atlases." for t, odd, e in seen if odd is False and usable(e)]
+    return wrong[0] + ([] if symbols else wrong[1]) + wrong[0], passes[0] + ([] if symbols else flat + passes[1]) + passes[0], [] if symbols else notices
 
 def symbol_sets(docs, platform, devices=None):
     """[(kind, name, catalogue, relative path, thinnable)] of the sets that get a symbol in the files of --generate-swift-asset-symbols and its companions; kind: "image", "color" or "symbol" (a symbol set). A set
@@ -852,7 +872,7 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
                 if side != 1024 and n == app_icon:  # u-stack-vision, b-stk-100
                     at = f"{os.path.dirname(p)}:./{os.path.basename(p)}"; car.errors += [f"{at}: error: The last visionOS App Icon Layer with content, \u201c{bottom}\u201d, must exactly fill the image stack. Its current frame is {{{{0, 0}}, {{{side // 2}, {side // 2}}}}} while the visionOS App Icon's size is {{512, 512}}."] * 3
                     car.notes.append(f"{at}: warning: The visionOS App Icon \"{n}\" can not be used because it does not have the required size {{512, 512}}. This will be an error in a future Xcode.")
-            elif not p.endswith(".icon") and not any(e.get("filename") for e in contents(p).get("images", [])): continue  # an icon set without images: no icon, no keys
+            elif not p.endswith(".icon") and not any(e.get("filename") for e in W.icon_entries(p)): continue  # an icon set without images: no icon, no keys
             else:
                 cat = appicon(car, p, n)
                 if not standalone: cat.loose, cat.icon_files, cat.appearances = {}, False, ()

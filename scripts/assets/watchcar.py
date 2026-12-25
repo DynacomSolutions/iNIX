@@ -19,7 +19,7 @@ index plane LZFSE-compressed with FSE ('bvx2') blocks, or raw LZVN below 4096 by
 Differences from actool, all in how the bytes are chosen and not in the rendition keys: the compressor is not Apple's (same format, other match choices), the palette order and the
 switch from deepmap2 to the other payload kinds follow what was measured in the committed oracle cars (see deepmap2), and the header strings name this writer. Loading by CoreUI was not tested.
 """
-import hashlib, json, math, operator, os, plistlib, struct, sys, zlib
+import hashlib, json, math, operator, os, plistlib, re, struct, sys, unicodedata, zlib
 from collections import Counter
 from itertools import accumulate, repeat
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
@@ -195,10 +195,18 @@ MAC_PLATFORMS = ("macosx",)  # 5.INIX-560: image sets and colour sets for macOS
 IOS_PLATFORMS = ("iphoneos", "iphonesimulator")  # 3.INIX-351: iOS catalogues with a single-size app icon (viraptor/actool writes no icon for it) plus plain universal image sets
 IDIOM_PHONE, IDIOM_PAD, IOS_COREUI = 1, 2, 970  # the Xcode 26.0 iOS oracle (examples/asset-oracle/ios-whole-single) reports CoreUI 970
 
+def name_units(name):
+    """The UTF-16 code units of a name as it is on the disk, which actool hashes (mo-u65lcr: 23 names with accents, Han characters and an emoji, composed and decomposed)."""
+    u = name.encode("utf-16-le", "surrogatepass"); return struct.unpack(f"<{len(u) // 2}H", u)
+
+def file_spelling(name):
+    """A name in the spelling macOS hands to the file system: decomposed, but U+2000 to U+2FFF, U+F900 to U+FAFF and U+2F800 to U+2FAFF stay. actool writes the names of assets and of image files this way."""
+    return name if name.isascii() else re.sub("[^\u2000-\u2fff\uf900-\ufaff\U0002f800-\U0002faff]+", lambda m: unicodedata.normalize("NFD", m[0]), name)
+
 def name_hash(name):
     """actool's 16-bit name identifier (viraptor/actool src/name_hash.rs, golden values from /usr/bin/actool; matches the measured keys)."""
     h = 0x189D7
-    for b in name.encode(): h = (h * 33 + b) & (2**64 - 1)
+    for b in name_units(name): h = (h * 33 + b) & (2**64 - 1)
     c = [(h >> (16 * i)) & 0xFFFF for i in range(4)]
     return ((c[0] * 33**3 + c[1] * 33**2 + c[2] * 33 + c[3]) & 0xFFFF) or 1
 
@@ -394,12 +402,20 @@ def deepmap2(rows, w, h, opaque=None):
     opaque bitmaps (every palette entry has alpha 255, or the atlas class says so) and 0 otherwise. shortcut: only the palette form; actool also writes a second form for images with many colours (v149-lab 'layer.png'), kept on the LZFSE path."""
     vals = [struct.unpack(f"<{w}I", r) for r in rows]; cnt = Counter(v for r in vals for v in r)
     if len(cnt) > 256: return None
-    pal = sorted(cnt); bsd_qsort(pal, lambda v: v & 255 ^ v >> 8 & 255 ^ v >> 16 & 255 ^ v >> 24); ix = {v: i for i, v in enumerate(pal)}
-    plane = b"".join(bytes(map(ix.__getitem__, r)) for r in vals)
+    return _palette_dm2(vals, cnt, w, h, 4, b"", all(v >> 24 == 255 for v in cnt) if opaque is None else opaque)
+
+def _palette_dm2(vals, colours, w, h, channels, front, opaque):
+    pal = sorted(colours); bsd_qsort(pal, lambda v: v & 255 ^ v >> 8 & 255 ^ v >> 16 & 255 ^ v >> 24); ix = {v: i for i, v in enumerate(pal)}
+    plane = front + b"".join(bytes(map(ix.__getitem__, r)) for r in vals)
     z = lzvn_encode(plane) if len(plane) < 4096 else lzfse.encode(plane)
-    body = b"dmp2" + bytes((4, 1, 10, 4)) + struct.pack("<HHHH", w, h, len(pal), 4) + b"".join(struct.pack("<I", v) for v in pal) + struct.pack("<I", len(z)) + z
-    if opaque is None: opaque = all(v >> 24 == 255 for v in pal)
+    body = b"dmp2" + bytes((4, 1, 10, 4)) + struct.pack("<HHHH", w, h, len(pal), channels) + b"".join(struct.pack("<I", v) for v in pal) + struct.pack("<I", len(z)) + z
     return b"MLEC" + struct.pack("<III", 2 if opaque else 0, 11, 16 + len(body)) + struct.pack("<IIII", 1, 4, len(body), 0) + body
+
+def deepmap2_split(rows, w, h, opaque):
+    """The second palette form (mo-u65lcr): u16 3 in place of 4, palette entries without alpha, and the alpha plane before the index plane in the stream. Of small pictures that are not opaque it is often the smallest one,
+    because the two planes reach the 4096 bytes from which the stream is LZFSE (5 flat squares of 48 px on iOS and tvOS). None for more than 256 colours."""
+    vals = [[v & 0xFFFFFF for v in struct.unpack(f"<{w}I", r)] for r in rows]; colours = {v for r in vals for v in r}
+    return _palette_dm2(vals, colours, w, h, 3, b"".join(r[3::4] for r in rows), opaque) if len(colours) <= 256 else None
 
 DM2_COLOUR_LEAST = .0047
 BAND_BYTES = colourdm2.BAND_BYTES
@@ -423,9 +439,9 @@ def raw_dm2(rows, w, h, opaque):
     return b"MLEC" + struct.pack("<III", 2 if opaque else 0, 11, 16 + len(body)) + struct.pack("<IIII", 1, 4, len(body), 0) + body
 
 def smallest_dm2(pix, rows, w, h, stride, opaque):
-    """7.INIX-440/445: actool builds up to three deepmap2 forms of an image and keeps the smallest: palette `4 1 10 4` up to 256 colours, raw BGRA pixels `3 1 10 4`, lossy colour form `2 1 10 4` (colourdm2.py). A tie goes to the
-    later form in that order (lz-u10x9, lz-step). The colour form takes 5 s per megapixel in Python; an image without any change has 4790 to 5150 bytes per megapixel in it, so it is only built when the others are larger than that."""
-    cands = [c for c in (deepmap2(rows, w, h, opaque), raw_dm2(rows, w, h, opaque)) if c]
+    """7.INIX-440/445: actool builds up to four deepmap2 forms of an image and keeps the smallest: the two palette forms `4 1 10 4` up to 256 colours, raw BGRA pixels `3 1 10 4`, lossy colour form `2 1 10 4` (colourdm2.py). It is
+    the one that is stored in 583 of 583 distinct bitmaps (mo-u65lcr). A tie goes to the later form in that order (lz-u10x9, lz-step; no tie of the split palette form was seen). The colour form takes 5 s per megapixel in Python; an image without any change has 4790 to 5150 bytes per megapixel in it, so it is only built when the others are larger than that."""
+    cands = [c for c in (deepmap2_split(rows, w, h, opaque), deepmap2(rows, w, h, opaque), raw_dm2(rows, w, h, opaque)) if c]
     if w * h <= 200000 or min(map(len, cands)) > w * h * DM2_COLOUR_LEAST:
         c = colourdm2.mlec_colour(pix, h, w, stride, opaque)
         if c: cands.append(c)
@@ -443,7 +459,8 @@ def mlec(pix, h, w=0, stride=0, opaque=None, palette=False, ways=None, chunk_px=
         # an image of more than CHUNK_PIXELS pixels: every chunk has the form that is the smallest for it (mo-u65lcr: 18 of 18 chunked images; a sheet of 1526 x 1536 pixels has chunks of two forms)
         if runs := chunk_runs(w, h): return mlec_chunks([(n, smallest_dm2(pix[y * stride:(y + n) * stride], rows[y:y + n], w, n, stride, opaque)) for y, n in runs], opaque)
         return smallest_dm2(pix, rows, w, h, stride, opaque)
-    if (w * h < chunk_px if chunk_px else len(pix) < (16384 if SMALL_CHUNK else 16385)): z = lzfse_pack(pix); return b"MLEC" + struct.pack("<III", 2 * opaque, 4, len(z)) + z  # shortcut: the real size threshold for chunking is not known (58 px plain, 87 px chunked)
+    # a bitmap is cut from 4096 pixels on, whatever its format is (mo-u65lcr: 327 sizes of icons and icon sheets in all captures); without a width, and in the old watchOS writer, the limit is in bytes
+    if (w * h < 4096 if chunk_px or w and SMALL_CHUNK else len(pix) < (16384 if SMALL_CHUNK else 16385)): z = lzfse_pack(pix); return b"MLEC" + struct.pack("<III", 2 * opaque, 4, len(z)) + z
     ways = ways or (2 if SMALL_CHUNK and len(pix) < 20000 else CHUNK_WAYS)  # shortcut (5.INIX-560, iOS and macOS only): a 64 px sheet (16384 bytes) is cut in halves in the Xcode 27 oracle, a 102 x 68 sheet (27744 bytes) in thirds; the limit between is a guess
     # Xcode 27 cuts the LZFSE bitmaps of watchOS in thirds (1024 px: 341 + 341 + 341 + 1 rows, Xcode 26.0: 512 + 512)
     rows, bpr, chunks = max(h // ways, 1), len(pix) // h, []  # ways: 2 for bitmaps, 3 for flattened images (7.INIX-473: layout 0 renditions of 400 x 240 to 1400 x 800 in 6 of 6 oracle payloads); the remainder rows are a last chunk
@@ -640,7 +657,8 @@ def tlv(tag, body): return struct.pack("<II", tag, len(body)) + body
 def csi(layout, name, flags, w, h, scale_pct, pixfmt, tlvs, data):
     hdr = bytearray(184); hdr[0:4] = b"ISTC"
     struct.pack_into("<IIIII4sII", hdr, 4, 1, flags, w, h, scale_pct, pixfmt, (2 if pixfmt == GA8 else 1) if pixfmt else 0, 0)  # colour space word 2 for GA8 (grey), 1 for the other bitmaps
-    struct.pack_into("<HH", hdr, 36, layout, 0); hdr[40:40 + len(name.encode())] = name.encode()
+    n = (name if layout in (1009, 1010) else file_spelling(name)).encode()[:127]  # a colour and an icon keep the name of their set as it is
+    struct.pack_into("<HH", hdr, 36, layout, 0); hdr[40:40 + len(n)] = n
     struct.pack_into("<IIII", hdr, 168, len(tlvs), 1, 0, len(data))
     return bytes(hdr) + tlvs + data
 
@@ -656,7 +674,10 @@ def bitmap_csi(name, flags, w, h, scale_pct, rgba, ga8=False, opaque=None):
     elif ga8 and rgba[3::4].count(255) == w * h: stride = (w + 31) // 32 * 32  # 7.INIX-473: a GA8 image of opaque pixels has the row stride of one byte per pixel (the G8 class of the sheets)
     t = (tlv(1001, struct.pack("<5I", 1, 0, 0, w, h)) + tlv(1003, struct.pack("<7I", 1, 0, 0, 0, 0, w, h)) + tlv(1004, struct.pack("<If", 0, 1.0))
          + tlv(1006, struct.pack("<I", getattr(rgba, "turn", 1))) + tlv(1007, struct.pack("<I", stride)))
-    if ga8: return csi(12, name, flags, w, h, scale_pct, GA8, t, mlec_ga8(ga8_rows(rgba, w, h), w, h, rgba[3::4].count(255) == w * h if opaque is None else opaque, flags != 0))
+    if ga8:
+        raw = ga8_rows(rgba, w, h); full = rgba[3::4].count(255) == w * h if opaque is None else opaque
+        if not flags: return csi(12, name, flags, w, h, scale_pct, GA8, t, mlec(b"".join(raw[y * 2 * w:(y + 1) * 2 * w].ljust(stride, b"\0") for y in range(h)), h, w, stride, full))  # the rows of an icon are padded (j-dleg-ios, 180 px)
+        return csi(12, name, flags, w, h, scale_pct, GA8, t, mlec_ga8(raw, w, h, full, True))
     return csi(12, name, flags, w, h, scale_pct, b"BGRA", t, mlec(pix, h, w, stride, opaque, flags != 0))
 
 def multisize_csi(name, entries):
@@ -869,18 +890,35 @@ def png_size(folder, entry):
     return struct.unpack(">II", d[16:24]) if d[:8] == b"\x89PNG\r\n\x1a\n" else None
 
 
+def icon_entries(folder):
+    """The entries of an app icon set. One whose file is not there counts as an empty slot: actool warns about it and goes on (mo-u65lcr, zv-gone1-ios, zv-gone3-ios, zv-gone-mac)."""
+    return [{k: v for k, v in e.items() if k != "filename" or os.path.exists(os.path.join(folder, str(v)))} for e in load(os.path.join(folder, "Contents.json")).get("images", []) if isinstance(e, dict)]
+
+def exif_turn(b):
+    """The orientation (1 to 8) in EXIF data; 1 without one."""
+    e = {b"MM": ">", b"II": "<"}.get(b[:2])
+    try:
+        at, = struct.unpack_from(e + "I", b, 4)
+        for i in range(struct.unpack_from(e + "H", b, at)[0]):
+            tag, _, _, v = struct.unpack_from(e + "HHIH", b, at + 2 + 12 * i)
+            if tag == 0x0112 and 1 <= v <= 8: return v
+    except (struct.error, TypeError): pass
+    return 1
+
 def orientation(data):
-    """The orientation (1 to 8) in the eXIf chunk before the image data of a PNG file; 1 without one. actool ignores a later chunk (y-chunk2-ios)."""
+    """The orientation (1 to 8) of a JPEG file, or of a PNG file with an eXIf chunk before its image data; 1 without one. actool ignores a later chunk (y-chunk2-ios)."""
+    if data[:2] == b"\xff\xd8":
+        p = 2
+        while p + 4 <= len(data) and data[p] == 0xFF and data[p + 1] not in (0xDA, 0xD9):
+            if data[p + 1] == 0xFF: p += 1; continue
+            n, = struct.unpack(">H", data[p + 2:p + 4])
+            if data[p + 1] == 0xE1 and data[p + 4:p + 10] == b"Exif\0\0": return exif_turn(data[p + 10:p + 2 + n])
+            p += 2 + n
+        return 1
     p = 8
     while p + 8 <= len(data) and data[p + 4:p + 8] != b"IDAT":
-        n, = struct.unpack(">I", data[p:p + 4]); b = data[p + 8:p + 8 + n]; e = {b"MM": ">", b"II": "<"}.get(b[:2])
-        if data[p + 4:p + 8] == b"eXIf" and e:
-            try:
-                at, = struct.unpack_from(e + "I", b, 4)
-                for i in range(struct.unpack_from(e + "H", b, at)[0]):
-                    tag, _, _, v = struct.unpack_from(e + "HHIH", b, at + 2 + 12 * i)
-                    if tag == 0x0112 and 1 <= v <= 8: return v
-            except struct.error: pass
+        n, = struct.unpack(">I", data[p:p + 4]); v = exif_turn(data[p + 8:p + 8 + n]) if data[p + 4:p + 8] == b"eXIf" else 1
+        if v != 1: return v
         p += 12 + n
     return 1
 
@@ -945,10 +983,11 @@ def jpeg_size(path, data):
         i += 2 + n
     raise CarError(path, "JPEG without a frame header")
 
-def jpeg_csi(name, flags, w, h, scale_pct, jpeg):
-    """Layout 12 with the JPEG pixel format: the file is stored as it is behind a RAWD header (size tlv 1001 and 1003 carry the pixel size, tlv 1007 is absent)."""
-    t = tlv(1001, struct.pack("<5I", 1, 0, 0, w, h)) + tlv(1003, struct.pack("<7I", 1, 0, 0, 0, 0, w, h)) + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, struct.pack("<I", 1))
-    out = csi(12, name, flags, 0, 0, scale_pct, b"GEPJ", t, b"DWAR" + struct.pack("<II", 0, len(jpeg)) + jpeg)
+def jpeg_csi(name, flags, w, h, scale_pct, jpeg, layout=12, slices=None, rect=None):
+    """The JPEG pixel format: the file is stored as it is behind a RAWD header. TLV 1001 and 1003 carry the pixel size, for a sliced image (layout, slices) that of the parts it keeps; 1006 has the orientation of the file and
+    1007 is absent. rect: the alignment rectangle."""
+    t = tlv(1001, slices or struct.pack("<5I", 1, 0, 0, w, h)) + tlv(1003, struct.pack("<7I", 1, *(rect or (0, 0, 0, 0, w, h)))) + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, struct.pack("<I", orientation(jpeg)))
+    out = csi(layout, name, flags, 0, 0, scale_pct, b"GEPJ", t, b"DWAR" + struct.pack("<II", 0, len(jpeg)) + jpeg)
     return out[:28] + bytes(4) + out[32:]  # colour space word 0
 
 def slice_blob(w, h, resizing, folder):
@@ -1082,7 +1121,7 @@ def mac_imageset_560(cat, folder, name):
         w, h, rgba = read_png(folder, e, folder); sc = int(e["scale"][0]); cat.bitmap((0, 0, sc, 0, 0, 0, ident, 85, 181), e["filename"], 16, w, h, sc * 100, rgba)
 
 def ios_appicon_560(cat, folder, name, e):
-    imgs = load(os.path.join(folder, "Contents.json")).get("images", [])
+    imgs = icon_entries(folder)
     if len(imgs) == 3 and any(i.get("appearances") for i in imgs): return ios_dark_tinted_appicon_560(cat, folder, name, imgs)
     if len(imgs) != 1 or e.get("platform") != "ios" or e.get("size") != "1024x1024" or set(e) - {"filename", "idiom", "platform", "size"}:
         raise CarError(folder, "unsupported iOS app icon: one universal 1024x1024 entry with platform ios and no appearance, or the three of the any, dark and tinted appearances, are supported")
@@ -1158,7 +1197,7 @@ def ios_colorset_608(cat, folder, name):
     cat.pending.clear()
 
 def ios_appicon_608(cat, folder, name, e):
-    imgs, per = load(os.path.join(folder, "Contents.json")).get("images", []), {}
+    imgs, per = icon_entries(folder), {}
     for x in imgs:  # 4.INIX-608: the any icon with optional luminosity dark and tinted variants (NetNewsWire-iOS; examples/asset-fixtures-608 i01 to i04)
         ap = x.get("appearances"); v = ap[0].get("value") if isinstance(ap, list) and len(ap) == 1 and ap[0].get("appearance") == "luminosity" else None if not ap else "?"
         if x.get("idiom") != "universal" or x.get("platform") != "ios" or x.get("size") != "1024x1024" or set(x) - {"filename", "idiom", "platform", "size", "appearances"} or v not in ICON_APPEARANCES or v in per:
@@ -1265,7 +1304,7 @@ def mac_appicon(cat, folder, name, imgs):
 
 def appicon(cat, folder, name):
     if cat.plat in ("tv", "vision"): raise CarError(folder, "app icons of tvOS and visionOS are written by tvcar.py and visioncar.py, not by this writer")
-    c = load(os.path.join(folder, "Contents.json")); imgs = c.get("images", [])
+    imgs = icon_entries(folder)
     if cat.mac: return mac_appicon(cat, folder, name, imgs)
     single = [e for e in imgs if e.get("idiom") == "universal"]
     if single and cat.ios: return ios_appicon(cat, folder, name, single[0])
@@ -1386,7 +1425,7 @@ def write_car(cat, mdt, platform):
     struct.pack_into("<III", hdr, 424, *(PLAT_META[cat.plat][1] if cat.plat in PLAT_META else (2, 1, 1 if cat.mac and not cat.catalyst else 2)))
     for off, s in ((260, mdt), (516, cat.catalyst or ("macosx" if cat.mac else PLAT_META[cat.plat][0] if cat.plat in PLAT_META else "ios" if cat.ios else "watch"))): meta[off:off + len(s)] = s.encode()
     if cat.thinning: meta[4:4 + len(cat.thinning)] = cat.thinning.encode()  # 10.INIX-544: the ThinningParameters string of a thinned (Mac Catalyst, iPad) car
-    facets = sorted(cat.facets.items(), key=lambda t: t[0].encode())
+    facets = sorted(((file_spelling(n), f) for n, f in cat.facets.items()), key=lambda t: t[0].encode())
     fval = lambda f: struct.pack("<HHH", 0, 0, 3) + struct.pack("<HHHHHH", 1, f[0], 2, f[1], 17, f[2])
     if FORM[0] == "608":
         appear = [(n.encode(), struct.pack("<H", v)) for n, v in ((("ISAppearanceTintable", 10), ("UIAppearanceAny", 0), ("UIAppearanceDark", 1), ("UIAppearanceLight", 4)) if cat.appearances else
