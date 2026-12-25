@@ -27,6 +27,16 @@
    ],
    "launchAfter": "com.apple.frontboard.systemappservices",
    "gpuJobs": ["com.apple.backboardd", "com.apple.wakeboardd"],
+   "gpuLibraries": [
+    "/usr/share/wakeboardd.bundle/default.metallib",
+    "/System/Library/PrivateFrameworks/CoreRE.framework/default.metallib",
+    "/System/Library/PrivateFrameworks/CoreRE.framework/custom.metallib",
+    "/System/Library/PrivateFrameworks/CoreRE.framework/mvf.metallib",
+    "/System/Library/PrivateFrameworks/CoreRE.framework/mxi.metallib",
+    "/System/Library/PrivateFrameworks/RealitySimulation.framework/default.metallib",
+    "/System/Library/Frameworks/MetalPerformanceShaders.framework/Frameworks/MPSImage.framework/default.metallib",
+    "/System/Library/Frameworks/QuartzCore.framework/default.metallib"
+   ],
    "backboardService": "com.apple.backboard.hid-services.xpc",
    "frameWriter": "com.apple.wakeboardd",
    "xpcServices": [

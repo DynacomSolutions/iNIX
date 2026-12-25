@@ -91,27 +91,34 @@ trap 'exit 143' TERM
 
 # visionOS draws everything with RealityKit, whose render server stops without a Metal device; Carousel draws on the CPU, as SpringBoard does. The device of
 # softmtl runs no shader by itself: each daemon that the catalogue names in gpuJobs gets an executor of its own (mtlhost, on the host's Vulkan driver).
+# gpuLibraries are the shader libraries those daemons load.
 start_executors() {
   local host=${INIX_MTLHOST:-$kit/mtlhost} job dir i
   if [ -z "${VK_DRIVER_FILES:-}" ]; then
     VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json 2>/dev/null | head -n 1 || true)
     [ -n "$VK_DRIVER_FILES" ] || { echo "simdevice: no Vulkan driver (Lavapipe, or VK_DRIVER_FILES)" >&2; return 1; }
   fi
-  export VK_DRIVER_FILES INIX_MTL_TMPDIR=$tmp/mtl INIX_AIR_CACHE=${INIX_AIR_CACHE:-$kit_root/air} INIX_AIR_MATSYNC=${INIX_AIR_MATSYNC:-scratch} INIX_MTLHOST_TRACE=${INIX_MTLHOST_TRACE:-1}
+  export INIX_AIR_JOBS=${INIX_AIR_JOBS:-$(nproc)} VK_DRIVER_FILES INIX_MTL_TMPDIR=$tmp/mtl INIX_AIR_CACHE=${INIX_AIR_CACHE:-$kit_root/air} INIX_AIR_MATSYNC=${INIX_AIR_MATSYNC:-scratch} INIX_MTLHOST_TRACE=${INIX_MTLHOST_TRACE:-1}
   mkdir -p "$INIX_MTL_TMPDIR" "$INIX_AIR_CACHE"
   job=${INIX_LLVM_BIN:-$(dirname "$INIX_CLANG")}; export INIX_LLVM_DIS=${INIX_LLVM_DIS:-$job/llvm-dis} INIX_LLVM_LINK=${INIX_LLVM_LINK:-$job/llvm-link}   # for air2spv.py
   if [ ! -x "$host" ]; then
     sh "$HERE/softmtl/hostbuild.sh" "$kit/mtlhost.$$" > "$kit/mtlhost.log" 2>&1 || { echo "simdevice: mtlhost did not build (a C compiler, zlib and Vulkan's headers): $kit/mtlhost.log" >&2; return 1; }
     mv "$kit/mtlhost.$$" "$host"
   fi
+  # The shell refuses to open an app while its render server waits for shaders, and the first translation of these libraries takes minutes: make it before the boot.
+  # A later boot finds them in INIX_AIR_CACHE. A library that this runtime does not have, or that fails here, is translated when a daemon asks for it.
+  local -a libraries=()
+  while read -r job; do [ ! -f "$SIMROOT$job" ] || libraries+=("$SIMROOT$job"); done < <(job_sets gpuLibraries)
+  for job in ${libraries[@]+"${libraries[@]}"}; do "$host" --translate "$job" || true; done > "${INIX_SIM_GPU_LOGS:-$tmp}/mtlhost-translate.log" 2>&1
   while read -r job; do
     dir=$tmp/gpu-${#hosts[@]}; mkdir "$dir"
     "$host" "$dir" > "${INIX_SIM_GPU_LOGS:-$tmp}/mtlhost-$job.log" 2>&1 & hosts+=($!)
     for i in $(seq 100); do [ ! -p "$dir/resp" ] || break; sleep 0.1; done
     [ -p "$dir/resp" ] || { echo "simdevice: mtlhost did not start" >&2; cat "${INIX_SIM_GPU_LOGS:-$tmp}/mtlhost-$job.log" >&2; return 1; }
     i=INIX_JOB_ENV_${job//./_}; export "$i=INIX_SOFTMTL_GPU=$dir${!i:+ ${!i}}"
-  done < <(python3 -I -c 'import json, sys; [print(j) for s in json.load(open(sys.argv[1]))["jobSets"].values() for j in s.get("gpuJobs", ())]' "$CATALOGUE")
+  done < <(job_sets gpuJobs)
 }
+job_sets() { python3 -I -c 'import json, sys; [print(j) for s in json.load(open(sys.argv[1]))["jobSets"].values() for j in s.get(sys.argv[2], ())]' "$CATALOGUE" "$1"; }   # KEY
 if [ "$platform" = visionos ]; then
   export INIX_SOFTMTL=$kit/softmtl.dylib
   start_executors || echo "simdevice: no shaders run, so the screen stays empty" >&2
