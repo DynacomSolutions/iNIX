@@ -629,6 +629,16 @@ def namesakes():
         got = [open(os.path.join(tmp, f)).read().count(s) if os.path.exists(os.path.join(tmp, f)) else None for f, s in (("a.swift", '(name: "One"'), ("a.swift", "#warning"), ("a.h", "#warning"))]
     return "" if (code, got) == (0, [1, 0, 1]) else f"exit {code}, members and warnings {got}: {err.getvalue()[-300:]}"
 
+def iconfolder():
+    """What is wrong with the icon of a macOS app whose set is in a folder of the catalogue: the car, the icon file and the names have to be those of a set at the top (ns-mac)."""
+    import actool
+    made = iconset("AppIcon", [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)]); got = []
+    for folder in "", "Icons/":
+        with tempfile.TemporaryDirectory(prefix="unified-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            cat = write(os.path.join(tmp, "in.xcassets"), {**{folder + n: d for n, d in made.items()}, folder + "Contents.json": js({"info": INFO})}); out = os.path.join(tmp, "out"); os.mkdir(out)
+            code = actool.main([cat, "--compile", out, *arguments("mixicon", "mac"), "--output-partial-info-plist", os.path.join(tmp, "p.plist")]); got.append((code, err.getvalue().replace(tmp, ""), {n: hashlib.sha256(open(os.path.join(tmp, n), "rb").read()).hexdigest()[:16] for n in ["p.plist", *("out/" + f for f in sorted(os.listdir(out)) if f != "Assets.car")]}))
+    return "" if got[0] == got[1] and "out/AppIcon.icns" in got[0][2] else f"at the top {got[0]}, in a folder {got[1]}"
+
 def installed():
     """The files that the installed stand-in needs and that STANDIN_FILES of make_developer_dir.py leaves out (selftest_vendor_action.py keeps the list for consumers equal to it). A needed file is a module that a needed file
     imports outside its self-tests, or a data file whose name stands in it."""
@@ -666,7 +676,8 @@ def main(argv):
             except Exception as e: car, other, err = None, None, repr(e)
             bad = ["no digest of Apple's car"] if want is None else [t for t, a, b in (("Assets.car", car, want[0]), ("exit code, Info.plist or stdout", other, want[1])) if a != b]; fails += bool(bad); print(f"{name}: " + ("equal to actool" if not bad else f"FAIL {', '.join(bad)} differs from actool: {car} {other} {err}"))
         lacks = installed() if not argv else []; fails += len(lacks); print("\n".join("installed stand-in: FAIL STANDIN_FILES lacks " + l for l in lacks) or "installed stand-in: every file is on the list")
-        if not argv: bad = ex.submit(namesakes).result(); fails += bool(bad); print("one name for an image set and a symbol set: " + (f"FAIL {bad}" if bad else "ok"))
+        for text, check in (("one name for an image set and a symbol set", namesakes), ("an icon set in a folder", iconfolder)) if not argv else ():
+            bad = ex.submit(check).result(); fails += bool(bad); print(f"{text}: " + (f"FAIL {bad}" if bad else "ok"))
         for (k, strict), f in no.items():
             code, none, err = f.result(); must = k in REFUSED or strict; ok = bool(code) == none == must and (REFUSED.get(k) or NOTED[k])[2] in err; fails += not ok
             print(f"{'refused' if must else 'noted'} {k}{' (strict)' if strict else ''}: " + ("ok" if ok else f"FAIL exit {code}, no car {none}: {err[-300:]}"))

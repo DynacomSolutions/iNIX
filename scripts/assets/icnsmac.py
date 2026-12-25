@@ -389,33 +389,32 @@ def _certain(folder, fn, px):
 
 
 def compile_catalogues(docs, app_icon, doubts=None):
-    """AppIcon.icns bytes for the .appiconset named app_icon, or None when the catalogue has no such set. Raises IcnsError. doubts: a list that takes (file, what can differ) for each entry that was not compared with a Mac;
-    without it such an entry raises IcnsError too."""
-    for doc in docs:
-        folder = os.path.join(doc, app_icon + ".appiconset")
-        if not os.path.isdir(folder): continue
-        imgs = icnscat.icon_entries(folder)
-        icons = {(e.get("size"), e.get("scale")): e.get("filename") for e in imgs if e.get("idiom") == "mac" and e.get("filename")}
-        scale = {}
-        if set(_slots_given(folder)) != set(MAC_SLOTS):
-            scale = {k: v[1] for k, v in plan(folder, doubts)[0].items() if v[1]}  # 4.INIX-669
-        else:
-            planned, wrong = plan(folder, doubts)
-            if wrong:
-                scale = {k: v[1] for k, v in planned.items() if v[1]}
-        out = []
-        # 13.INIX-905: the scaled entries are independent, so two threads run them (numpy drops the GIL in its array loops). The smallest entries cost most (the
-        # longest chain of stages, the widest padding), so they start first. Each result is read in slot order, so the first error raised is the one a serial run raises.
-        # Two workers keep the peak memory near the 4.5 GB of the two largest stages.
-        jobs = sorted(((px, scale[(pts, sc)]) for _, pts, sc, px in icnscat.SLOTS if (pts, sc) in scale))
-        pool = concurrent.futures.ThreadPoolExecutor(max_workers=SCALE_WORKERS) if len(jobs) > 1 else None
-        futures = {job: pool.submit(_scaled, folder, job[1], job[0], doubts) for job in jobs} if pool else {}
-        try:
-            return _entries(folder, icons, scale, futures, doubts)
-        finally:
-            if doubts: doubts.sort()
-            if pool: pool.shutdown(wait=True, cancel_futures=True)
-    return None
+    """compile_set() of the .appiconset named app_icon at the top of one of the catalogues, or None when they have no such set."""
+    return next((compile_set(f, doubts) for f in (os.path.join(d, app_icon + ".appiconset") for d in docs) if os.path.isdir(f)), None)
+
+def compile_set(folder, doubts=None):
+    """AppIcon.icns bytes for an app icon set. Raises IcnsError. doubts: a list that takes (file, what can differ) for each entry that was not compared with a Mac; without it such an entry raises IcnsError too."""
+    imgs = icnscat.icon_entries(folder)
+    icons = {(e.get("size"), e.get("scale")): e.get("filename") for e in imgs if e.get("idiom") == "mac" and e.get("filename")}
+    scale = {}
+    if set(_slots_given(folder)) != set(MAC_SLOTS):
+        scale = {k: v[1] for k, v in plan(folder, doubts)[0].items() if v[1]}  # 4.INIX-669
+    else:
+        planned, wrong = plan(folder, doubts)
+        if wrong:
+            scale = {k: v[1] for k, v in planned.items() if v[1]}
+    out = []
+    # 13.INIX-905: the scaled entries are independent, so two threads run them (numpy drops the GIL in its array loops). The smallest entries cost most (the
+    # longest chain of stages, the widest padding), so they start first. Each result is read in slot order, so the first error raised is the one a serial run raises.
+    # Two workers keep the peak memory near the 4.5 GB of the two largest stages.
+    jobs = sorted(((px, scale[(pts, sc)]) for _, pts, sc, px in icnscat.SLOTS if (pts, sc) in scale))
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=SCALE_WORKERS) if len(jobs) > 1 else None
+    futures = {job: pool.submit(_scaled, folder, job[1], job[0], doubts) for job in jobs} if pool else {}
+    try:
+        return _entries(folder, icons, scale, futures, doubts)
+    finally:
+        if doubts: doubts.sort()
+        if pool: pool.shutdown(wait=True, cancel_futures=True)
 
 
 def _entries(folder, icons, scale, futures, doubts):

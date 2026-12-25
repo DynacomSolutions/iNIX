@@ -242,33 +242,32 @@ def render(slot_px, src, near=False):
 
 # ---- the catalogue ----
 def compile_catalogues(docs, app_icon, doubts=None):
-    """AppIcon.icns bytes for the .appiconset named app_icon, or None when the catalogue has no such set. Raises IcnsError. doubts: a list that takes (file, what can differ) for each picture that has to be scaled; without it
-    such a picture raises IcnsError."""
-    for doc in docs:
-        folder = os.path.join(doc, app_icon + ".appiconset")
-        if not os.path.isdir(folder): continue
-        imgs = icon_entries(folder, "ios")
-        icons, market, files = [], None, {}
-        for e in imgs:
-            fn = e.get("filename")
-            if not fn or e.get("appearances") or e.get("idiom") not in ("ipad", "ios-marketing", "universal"): continue  # universal: one icon for all sizes, which the car holds as an iPad icon of 1024 pt (n4-cat-named)
-            try: im = decode_png(open(os.path.join(folder, fn), "rb").read())
-            except (OSError, ValueError) as ex: raise IcnsError(folder, f"image '{fn}': {ex}")
-            if im[0] != im[1]: raise IcnsError(folder, f"image '{fn}' is not square: {im[0]}x{im[1]}")
-            files[id(im)] = os.path.join(folder, fn)
-            if e["idiom"] == "ios-marketing": market = im
-            else: icons.append((W.pts(e["size"])[0], int(e.get("scale", "1x")[0]), im))
-        out = []
-        for kind, pts, sc, px in SLOTS:
-            src = pick(icons, pts, sc, market)
-            if src is None: raise IcnsError(folder, f"no icon for {kind} ({pts} pt at {sc}x), no marketing icon and no ipad icon of that scale: not compared with the Catalyst actool")
-            try: rows = render(px, src)
-            except IcnsError:
-                if doubts is None: raise
-                rows = render(px, src, True); doubts.append((files[id(src)], f"the icon of {px}x{px} pixels that is scaled from this file can differ from actool's by one level in single pixels"))
-            out.append(entry(kind, argb16(rows) if kind == "ic04" else png_libpng(px, px, rows)))
-        return icns_file(out)
-    return None
+    """compile_set() of the .appiconset named app_icon at the top of one of the catalogues, or None when they have no such set."""
+    return next((compile_set(f, doubts) for f in (os.path.join(d, app_icon + ".appiconset") for d in docs) if os.path.isdir(f)), None)
+
+def compile_set(folder, doubts=None):
+    """AppIcon.icns bytes for an app icon set. Raises IcnsError. doubts: a list that takes (file, what can differ) for each picture that has to be scaled; without it such a picture raises IcnsError."""
+    imgs = icon_entries(folder, "ios")
+    icons, market, files = [], None, {}
+    for e in imgs:
+        fn = e.get("filename")
+        if not fn or e.get("appearances") or e.get("idiom") not in ("ipad", "ios-marketing", "universal"): continue  # universal: one icon for all sizes, which the car holds as an iPad icon of 1024 pt (n4-cat-named)
+        try: im = decode_png(open(os.path.join(folder, fn), "rb").read())
+        except (OSError, ValueError) as ex: raise IcnsError(folder, f"image '{fn}': {ex}")
+        if im[0] != im[1]: raise IcnsError(folder, f"image '{fn}' is not square: {im[0]}x{im[1]}")
+        files[id(im)] = os.path.join(folder, fn)
+        if e["idiom"] == "ios-marketing": market = im
+        else: icons.append((W.pts(e["size"])[0], int(e.get("scale", "1x")[0]), im))
+    out = []
+    for kind, pts, sc, px in SLOTS:
+        src = pick(icons, pts, sc, market)
+        if src is None: raise IcnsError(folder, f"no icon for {kind} ({pts} pt at {sc}x), no marketing icon and no ipad icon of that scale: not compared with the Catalyst actool")
+        try: rows = render(px, src)
+        except IcnsError:
+            if doubts is None: raise
+            rows = render(px, src, True); doubts.append((files[id(src)], f"the icon of {px}x{px} pixels that is scaled from this file can differ from actool's by one level in single pixels"))
+        out.append(entry(kind, argb16(rows) if kind == "ic04" else png_libpng(px, px, rows)))
+    return icns_file(out)
 
 
 # ---- 4.INIX-569: the AppIcon.icns of a macOS app (`actool --platform macosx --app-icon NAME`) ----

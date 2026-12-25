@@ -162,7 +162,7 @@ class Car:
     """The renditions, facets and tables of one car."""
     def __init__(s, plat, mdt, devices=None):
         s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], set(), set()
-        s.unfit, s.mac_icon, s.stacks, s.lossy, s.redone, s.recoded, s.skipped = None, False, {}, set(), {}, set(), []  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression; {PDF file: why its copy in the car can differ}; texture sets with ASTC pictures; Icon Composer bundles that the car is without
+        s.unfit, s.icon_set, s.mac_icon, s.stacks, s.lossy, s.redone, s.recoded, s.skipped = None, None, False, {}, set(), {}, set(), []  # the catalogue whose app icon set has nothing for the platform; the folder of the app icon set in the car; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression; {PDF file: why its copy in the car can differ}; texture sets with ASTC pictures; Icon Composer bundles that the car is without
         s.named = set(); odd = [d for d in devices or () if d not in DEVICE_IDIOMS]
         if odd: raise CarError(".", f"unknown target device '{odd[0]}'")
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else {2} if plat.thin else set() if plat.name == "tv" else set(plat.idioms.values())  # without a device, a car for tvOS has the universal images only (nv-tv)
@@ -1105,6 +1105,7 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
                 if cat is None: continue
                 cat.loose = {os.path.basename(f): d for f, d in cat.loose.items()}  # the files have the bare name (ns-mac)
                 if standalone == "none": cat.loose, cat.icon_files, cat.appearances = {}, False, ()
+                if n == app_icon and not p.endswith(".icon"): car.icon_set = p
                 if n == app_icon: car.loose = {} if car.plat.thin and not p.endswith(".icon") else cat.loose; partial.update({"CFBundleIconFile": n, "CFBundleIconName": n} if name == "mac" or car.plat.thin else W.icon_plist(cat, n))
         if name != "mac" and not car.plat.thin:
             for k in ("CFBundleIcons", "CFBundleIcons~ipad"):
