@@ -1309,9 +1309,15 @@ class ComputeDerivatives(unittest.TestCase):
     def test_derivative_rejects_invalid_signatures_and_stages(self):
         with self.assertRaisesRegex(air2spv.Unsupported, "invalid signature"):
             _tx715(self.derivative_ir("dfdx.f32", "i32"))
-        src = self.derivative_ir("dfdy.f32", "float")
-        with self.assertRaisesRegex(air2spv.Unsupported, "requires a fragment or compute entry point"):
-            _tx715(src.replace("!air.kernel", "!air.vertex"))
+
+    def test_derivative_in_a_vertex_function_is_zero(self):
+        for intrinsic, ty in (("dfdx.v2f32", "<2 x float>"), ("dfdy.f32", "float"), ("fwidth.v4f16", "<4 x half>")):
+            with self.subTest(intrinsic=intrinsic):
+                text, _, _ = _tx715(self.derivative_ir(intrinsic, ty).replace("!air.kernel", "!air.vertex"))
+                self.assertNotRegex(text, "OpDPd|OpFwidth|DerivativeControl|ComputeDerivative")
+                nulls = re.findall(r"(%\S+) = OpConstantNull ", text)
+                body = text[text.index("OpFunction "):]
+                self.assertTrue([n for n in nulls if re.search(re.escape(n) + r"(?!\w)", body)], text)   # the zero is what the function goes on with
 
     def test_discard_execution_models(self):
         src = _kernel715("  call void @air.discard_fragment()\n", [], params="")

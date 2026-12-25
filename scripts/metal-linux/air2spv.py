@@ -3240,8 +3240,13 @@ class Tx:
             expected = ("vec", int(width), et) if width else et
             if i.ty != expected or i.extra["argty"] != [expected]:
                 raise Unsupported(f"invalid signature for {c}")
-            self.require_derivatives(c)
             st = self.sty(i.ty)
+            if self.stage == "vertex" and not getattr(self, "in_ctor", False):
+                # Metal's derivatives are fragment functions (Metal Shading Language specification, table 6.19): a vertex has no neighbour on the screen, so there the
+                # language gives them no value. Helpers that a vertex and a fragment function share still call them (RealityKit's rounded clipping), and refusing
+                # the function would lose the whole draw: zero, the derivative of a value that is the same everywhere.
+                self.vals[i.res] = self.s.null(st); return
+            self.require_derivatives(c)
             name = {"dfdx": "OpDPdx", "dfdy": "OpDPdy", "fwidth": "OpFwidth"}[derivative]
             if et == llparse.HALF:
                 wst = ("vec", st[1], SF32) if st[0] == "vec" else SF32
