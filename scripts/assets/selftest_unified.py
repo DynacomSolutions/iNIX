@@ -116,7 +116,7 @@ def symbols():
 def symbolset(name, data): return {f"{name}.symbolset/{name}.svg": data, f"{name}.symbolset/Contents.json": js({"info": INFO, "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}]})}
 def symbollayers():
     """Symbol templates as the SF Symbols app writes them: a variable one with layers from the classes of its shapes, one with a layer tree and draw data, a variable one with a matrix on its glyphs, shapes that hide or have a stroke,
-    one that is drawn once for each layer, one of polygons, which is not variable, and one of the first version."""
+    one that is drawn once for each layer, one under one point high, one of polygons, which is not variable, and one of the first version."""
     box = lambda x0, x1, h, more="", y=0: f'<path d="M{x0} {-y}L{x0} {-h}L{x1} {-h}L{x1} {-y}Z"{more}/>'; c = lambda *names: f' class="{" ".join(names)}"'; three = lambda make: {f"{w}-S": make(i) for i, w in enumerate(("Ultralight", "Regular", "Black"))}
     layers = three(lambda i: box(0, 90 + i, 70, c("monochrome-0", "multicolor-0:tintColor", "hierarchical-0:secondary", "SFSymbolsPreview007AFF")) + box(10, 50, 50 + 2 * i, c("monochrome-1", "multicolor-1:white"), 10) + box(20, 80, 30 + i, c("Monochrome-2", "monochrome-2", "hierarchical-1:primary"), 20)
                    + f'<g{c("multicolor-0:tintColor")}>{box(84, 88, 60, c("monochrome-0"), 4)}{box(84, 88, 66, "", 62)}</g>')
@@ -127,7 +127,7 @@ def symbollayers():
     first = template({"Regular-M": f'<g{c("a", "b")}>{box(4, 80, 60)}</g>' + box(0, 90, 70, c(""), 66), "Black-L": box(0, 70, 50)}, "1.0", ".a{fill:red}.b{fill:blue}").replace(b'<line id="left-margin-Regular-M" x1="300" x2="300" y1="0" y2="9"/>', b'<rect id="left-margin" x="290" y="1060" width="12" height="80"/>').replace(b'<line id="right-margin-Regular-M" x1="400" x2="400" y1="0" y2="9"/>', b'<rect id="right-margin" x="400" y="1060" width="9.5" height="80"/>')
     f = {"Layers": template(layers, "5.0", sheet), "Tree": template({"Regular-M": box(0, 90, 70) + box(10, 80, 60, "", 10) + box(30, 60, 40, "", 20)}, "7.0", numbers, tree), "Turned": turned, "First": first,
          "Twice": template({"Regular-M": box(0, 90, 70, c("monochrome-0") + ' opacity="0.5"', 40) + box(0, 60, 30, c("monochrome-1") + ' fill-opacity="0.5"') + box(70, 90, 30, ' opacity="0"') + box(62, 68, 30, ' display="none"')}, "6.0"),
-         "Corners": template(three(lambda i: f'<polygon points="0,0 {60 + i},0 {60 + i},-50 0,-50"/>'))}
+         "Flat": template({"Regular-M": box(0, 90, .8)}), "Corners": template(three(lambda i: f'<polygon points="0,0 {60 + i},0 {60 + i},-50 0,-50"/>'))}
     return {k: v for n, d in f.items() for k, v in symbolset(n, d).items()}
 
 def symbolsizes():
@@ -527,8 +527,8 @@ EXPECTED = {
     "symbolsizes-ios": ('aeb644f71ada9be5', 'b2b61c266f3cd838', (0,)),
     "symbolsizes-mac": ('4a0437c35efbf848', 'b2b61c266f3cd838', None),
     "symbolsizes-watch": ('7a63e8cc010ffbfc', 'b2b61c266f3cd838', (0,)),
-    "symbollayers-ios": ('76d09c850c714a2e', 'b2b61c266f3cd838', (0,)),
-    "symbollayers-mac": ('eb02da9017da2877', 'b2b61c266f3cd838', None),
+    "symbollayers-ios": ('68fa632f0dcc8bbb', 'b2b61c266f3cd838', (0,)),
+    "symbollayers-mac": ('ff5a8a96317e1086', 'b2b61c266f3cd838', None),
     "paints-ios": ('fec6b471de9fd548', 'b2b61c266f3cd838', (0,)),
     "paints-mac": ('3899a8d0891d312b', 'b2b61c266f3cd838', None)}  # case: Assets.car, the rest, the order of the appearance values
 
@@ -537,11 +537,26 @@ def svg(body): return SVG.format(8, 8, "8 8", body).encode()
 def headless(): return {"bold.symbolset/Contents.json": js({"info": INFO, "symbols": [{"filename": "bold.svg", "idiom": "universal"}]}), "bold.symbolset/bold.svg": template({"Bold-M": '<path d="M0 0L9 0L9 -9Z"/>'})}
 def directions(): return {"Arrow.imageset/Contents.json": js(imageset([image("a.png", "2x"), image("b.png", "2x", language_direction="left-to-right")])), "Arrow.imageset/a.png": flat(4, 4, (1, 2, 3)), "Arrow.imageset/b.png": flat(4, 4, (3, 2, 1))}
 
+def glyphs(version="5.0", style="", more="", **named):
+    """A catalogue of one symbol template; named: glyph -> its shapes, "_" for the hyphen in its name."""
+    return lambda: symbolset("Odd", template({n.replace("_", "-"): d for n, d in named.items()}, version, style, more))
+def ways(make): return {f"{w}_S": make(i) for i, w in enumerate(("Ultralight", "Regular", "Black"))}  # a variable template
+def slab(w=60, h=40, more=""): return f'<path d="M0 0L0 -{h}L{w} -{h}L{w} 0Z"{more}/>'
+def unguided(name, data): return lambda: {n: d.replace(f"margin-{name}".encode(), b"margin-Other") for n, d in data().items()}
+FAINT = "the picture can differ from actool's in single pixels"; DAMAGED = "unsupported or damaged drawing"
+
 REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios", "text"), "pdf-cmyk": (one("a.pdf", pdf("1 0 0 0 k 0 0 5 5 re f", 9, 9)), "mac", "CMYK"), "pdf-image": (one("a.pdf", pdf("BI /W 1 /H 1 ID x EI", 9, 9)), "tv", "inline image"),
            "svg-filter": (one("a.svg", svg('<rect width="4" height="4" filter="url(#f)"/>')), "ios", "filter"), "svg-text": (one("a.svg", svg("<text>a</text>")), "vision", "text"), "svg-broken": (one("a.svg", b"<svg"), "watch", "SVG"),
            "png-broken": (one("a.png", b"\x89PNG\r\n\x1a\n"), "ios", "PNG"), "symbol-headless": (headless, "ios", "Regular weight Medium size"),
            "symbol-size": (lambda: {n: d.replace(b'y1="1055.541" y2="1055.541"', b'y1="1126" y2="1126"') for n, d in symbols().items() if n.startswith("bars.symbolset")}, "ios", "has too small a point size"),
            "symbol-guide": (lambda: {n: d.replace(b"Capline-L", b"Other-L") for n, d in symbols().items() if n.startswith("bars.symbolset")}, "mac", "missing a capline guide for Capline-L"),
+           "symbol-stroke": (glyphs(**ways(lambda i: slab(60 + i, more=' class="monochrome-0" stroke-width="5.88235"'))), "ios", "stroke width 5.88235 in a layer of a variable template"),
+           "symbol-flat": (glyphs(Regular_M='<path d="M0 0L60 0"/>'), "tv", "glyph without height"), "symbol-shape": (lambda: {n: re.sub(rb'<g id="(\w+-S)"([^>]*)>(<path )(.*?/>)</g>', rb'<path id="\1"\2 \4', d) for n, d in glyphs(**ways(lambda i: slab(60 + i)))().items()}, "mac", "glyph that is no group"),
+           "symbol-style": (glyphs(Regular_M=slab(more=' class="a"'), style=".a{transform:scale(2)}"), "tv", "style of a symbol that moves or sizes a shape"), "symbol-new": (glyphs("8.0", Regular_M=slab()), "watch", "Template format 8.0 is newer"),
+           "symbol-tree": (glyphs(**ways(lambda i: slab(60 + i)), style=".monochrome-0{opacity:1}", more='<g id="LayerTree"><g class="monochrome-0"/></g>'), "vision", "layer tree without numbers"),
+           "symbol-points": (glyphs(Ultralight_S=slab() + slab(9), Regular_S=slab(61), Black_S=slab(62) + slab(9)), "mac", "do not have the same points"),
+           "symbol-margins": (unguided("Regular-M", glyphs(Regular_M=slab())), "ios", "missing margin guides"),
+           "svg-damaged": (one("a.svg", svg('<path d="M1 1L1e999 4L3 7Z"/>')), "ios", DAMAGED), "pdf-damaged": (one("a.pdf", pdf("9 J 1 1 m 5 5 l S", 9, 9)), "mac", DAMAGED), "svg-wide": (one("a.svg", SVG.format(70000, 1, "70000 1", "").encode()), "tv", "more than 65535 pixels on one side"),
            "json-type": (lambda: {"One.imageset/Contents.json": js(imageset([{**image("a.png"), "scale": None}])), "One.imageset/a.png": flat(4, 4, (1, 2, 3))}, "mac", "'scale' in 'images' has a value of the wrong type"),
            "json-late": (lambda: {**one("a.png", flat(4, 4, (1, 2, 3)))(), "Comp.complicationset/Contents.json": js({"info": INFO, "assets": [{"idiom": "watch", "role": 5, "filename": "Circular.imageset"}]}),
                                    "Comp.complicationset/Circular.imageset/Contents.json": js(imageset([image("b.png", "2x", "watch")])), "Comp.complicationset/Circular.imageset/b.png": flat(4, 4, (3, 2, 1))}, "ios", "'role' in 'assets' has a value of the wrong type"),  # a kind that iOS leaves out, read for the warnings alone
@@ -549,7 +564,8 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
            "device-mac": (one("a.png", flat(4, 4, (1, 2, 3))), "ios", "target device 'mac' in a car for iOS"), "device-odd": (one("a.png", flat(4, 4, (1, 2, 3))), "tv", "unknown target device 'foo'"),
            "stickers": (lambda: {"Pack.stickerpack/Contents.json": js({"info": INFO})}, "ios", "stickerpack")}
 
-NOTED = {"curves": (curves, "ios", "the picture can differ from actool's in single pixels"), "pdf-grey": (one("a.pdf", pdf("0.25 g 1 1 6 6 re f", 9, 9)), "ios", "the copy of this PDF file in the car can differ from actool's: it has a plain grey profile"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension"),
+NOTED = {"curves": (curves, "ios", FAINT), "symbol-arc": (glyphs(Regular_M=slab(), Bold_M='<path d="M0 0L40 0A20 20 0 0 1 0 -20Z"/>'), "ios", FAINT), "symbol-guess": (unguided("Bold-L", glyphs(**ways(lambda i: slab(60 + i)), Bold_L=slab(80))), "ios", FAINT),
+         "symbol-round": (glyphs(**ways(lambda i: f'<rect x="1" y="-41" width="{60 + i}" height="40" rx="0"/>')), "ios", FAINT), "symbol-far": (glyphs(**ways(lambda i: slab(3100 + i))), "ios", FAINT), "pdf-grey": (one("a.pdf", pdf("0.25 g 1 1 6 6 re f", 9, 9)), "ios", "the copy of this PDF file in the car can differ from actool's: it has a plain grey profile"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension"),
          "small-icon": (lambda: iconset("AppIcon", [("a.png", 16, 1, {"idiom": "mac"}), ("b.png", 32, 1, {"idiom": "mac"})]), "mac", "actool enlarges this icon"), "directions": (directions, "ios", "another one from run to run"),
          "lossy": (lambda: {"One.imageset/Contents.json": js(imageset([image("a.png")], **{"compression-type": "lossy"})), "One.imageset/a.png": flat(8, 8, (200, 40, 30))}, "watch", "compresses the pictures of this set with loss"), "astc": (textures, "ios", "come from another encoder")}
 

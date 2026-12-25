@@ -30,13 +30,15 @@ def files(d):
     return sorted(os.path.relpath(os.path.join(r, f), d) for r, _, fs in os.walk(d) for f in fs) if os.path.isdir(d) else []
 
 
-def loose(b, catalogue):
-    """A symbol file without what actool leaves to chance: the order of the sets with one leaf name, such as the layers "Content" of two image stacks, and the scratch catalogue with a random name that the large icon of a tvOS
-    brand asset comes from (mo-u65lcr)."""
-    if not b.startswith(b"<?xml"): return sorted(p.strip("\n") for p in b.decode().split("\n\n"))
-    d = plistlib.loads(b)
-    for e in (e for v in d.values() for e in v): e.update(catalogPath=catalogue if "/Large-AppIcon-Scratch-" in e["catalogPath"] else e["catalogPath"], relativePath=re.sub(r"^\./[^/]*\.brandassets/", "./", e["relativePath"]))
-    return {k: sorted(v, key=lambda e: sorted(e.items())) for k, v in d.items()}
+def loose(ours, theirs, catalogue):
+    """Are two symbol files the same but for what actool leaves to chance? That is the order of the sets with one leaf name, such as the layers "Content" of two image stacks, and the scratch catalogue with a random name that the
+    large icon of a tvOS brand asset comes from: actool names its layers without the folder of the brand asset, and as the first or the last of the sets with their name (mo-u65lcr)."""
+    if not ours.startswith(b"<?xml"):
+        a, b = ([p.strip("\n") for p in t.decode().split("\n\n")] for t in (ours, theirs)); word = lambda p: re.sub(r"\W", "", p.split('"')[1].rsplit("/", 1)[-1]) if '"' in p else p; return sorted(a) == sorted(b) and [word(p) for p in a] == [word(p) for p in b]
+    a, b = plistlib.loads(ours), plistlib.loads(theirs); leaf = lambda e: os.path.basename(e["relativePath"]); scratch = {e["relativePath"] for v in b.values() for e in v if "/Large-AppIcon-Scratch-" in e["catalogPath"]}
+    for e in (e for d in (a, b) for v in d.values() for e in v):
+        if (path := re.sub(r"^\./[^/]*\.brandassets/", "./", e["relativePath"])) in scratch: e.update(catalogPath=catalogue, relativePath=path)
+    return a.keys() == b.keys() and all([leaf(e) for e in a[k]] == [leaf(e) for e in b[k]] and sorted(a[k], key=lambda e: sorted(e.items())) == sorted(b[k], key=lambda e: sorted(e.items())) for k in a)
 
 
 def run(xcode, ref, names):
@@ -66,7 +68,7 @@ def run(xcode, ref, names):
                     a = open(os.path.join(mine, f), "rb").read()
                     b = norm_runner(open(os.path.join(theirs, f.replace("Assets.car", "car/Assets.car") if f.endswith("Assets.car") else f), "rb").read(), work.encode())
                     if a == b: continue
-                    if not f.endswith(".car") and loose(a, catalogue) == loose(b, catalogue): chance = True
+                    if not f.endswith(".car") and loose(a, b, catalogue): chance = True
                     else: bad.append(f)
                 ok = not bad and int(open(os.path.join(theirs, "exit.txt")).read()) == 0
                 res[(n, r)] = ("equal-order" if ok and chance else "equal" if ok else "WRONG", f"differs {bad}" if bad else "")
