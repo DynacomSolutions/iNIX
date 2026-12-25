@@ -192,10 +192,23 @@ F_SHORT = T + """define <4 x float> @f_short(i16 %one, <2 x i16> %two) {
 !4 = !{i32 0, !"air.fragment_input", !"generated(3oneT)", !"air.flat", !"air.arg_type_name", !"ushort", !"air.arg_name", !"one"}
 !5 = !{i32 1, !"air.fragment_input", !"generated(3twoDv2_T)", !"air.flat", !"air.arg_type_name", !"ushort2", !"air.arg_name", !"two"}
 """
+# mo-4zvmmv: programmable blending: half of what the attachment has at this pixel, plus 0.25 in one component
+READ = lambda k: T + f"""define <4 x float> @f_read{k}(<4 x float> %c) {{
+  %h = fmul <4 x float> %c, <float 0.5, float 0.5, float 0.5, float 0.5>
+  %r = fadd <4 x float> %h, <float {"0.25" if k else "0.0"}, float 0.0, float {"0.0" if k else "0.25"}, float 0.0>
+  ret <4 x float> %r
+}}
+!air.fragment = !{{!0}}
+!0 = !{{ptr @f_read{k}, !1, !2}}
+!1 = !{{!3}}
+!2 = !{{!4}}
+!3 = !{{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"float4"}}
+!4 = !{{i32 0, !"air.render_target", i32 {k}, !"air.arg_type_name", !"float4", !"air.arg_name", !"c"}}
+"""
 fs = [dict(name=n, type=t, bitcode=metal.llvm("llvm-as", s.encode())) for n, t, s in (
     ("v", 0, V), ("f", 1, F), ("mrt", 1, MRT), ("k", 2, K), ("e", 2, E),
     ("v_resolve", 0, V_RESOLVE), ("f_resolve", 1, F_RESOLVE), ("f_resolve_half", 1, F_RESOLVE_HALF),
-    ("options", 1, OPTIONS), ("v_short", 0, V_SHORT), ("f_short", 1, F_SHORT),
+    ("options", 1, OPTIONS), ("v_short", 0, V_SHORT), ("f_short", 1, F_SHORT), ("f_read0", 1, READ(0)), ("f_read1", 1, READ(1)),
 )]
 lib = metal.pack_multi(fs)
 if sys.argv[1] != "--self-test": open(sys.argv[1], "wb").write(lib); sys.exit(0)
@@ -206,7 +219,7 @@ import air2spv
 with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
     lines = air2spv.translate_lib(lib, t)
 stages = [l.split()[2] for l in lines if l.startswith("function ")]
-assert stages == ["vertex", "fragment", "fragment", "kernel", "kernel", "vertex", "fragment", "fragment", "fragment", "vertex", "fragment"], lines
+assert stages == ["vertex", "fragment", "fragment", "kernel", "kernel", "vertex", "fragment", "fragment", "fragment", "vertex", "fragment", "fragment", "fragment"], lines
 assert [" ".join(l.split()[2:]) for l in lines if l.startswith("  rtoption ")] == ["0 0 0", "0 1 0", "0 2 0"], lines
 assert "  external lin" in lines, lines
 assert "  barycentric" in lines, lines

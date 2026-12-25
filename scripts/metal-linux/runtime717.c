@@ -431,6 +431,44 @@ static int check_visibility(IMDevice *d, IMLibrary *l, int samples) {
     return 0;
 }
 
+/* mo-4zvmmv: a fragment function that reads its attachment (programmable blending) in level 1 of slice 1, where every other level and slice has another value */
+static int check_attachment_read(IMDevice *d, IMLibrary *l) {
+    IMFunction *w = im_function_create(l, "v_resolve", NULL, 0, err, sizeof err); CK(w);
+    IMTexture *t = im_texture_create_mip(d, 70, 3, 16, 16, 1, 2, 2, 1, 5, err, sizeof err); CK(t);
+    unsigned char other[16 * 16 * 4], got[8 * 8 * 4];
+    memset(other, 200, sizeof other);
+    uint32_t last[2];
+    for (int k = 0; k < 2; k++) {   /* a function that reads attachment 0, then one that reads attachment 1 */
+        IMFunction *f = im_function_create(l, k ? "f_read1" : "f_read0", NULL, 0, err, sizeof err); CK(f);
+        IMRender *r = im_render_create(d, w, f, NULL, NULL, 70, 1, err, sizeof err); CK(r);
+        for (int slice = 0; slice < 2; slice++) for (int level = 0; level < 2; level++) CK(!im_texture_replace_level(t, level, slice, 0, 0, 0, 16 >> level, 16 >> level, 1, other, 64 >> level, 0));
+        for (int round = 0; round < 2; round++) {
+            IMTexture *probe[4];   /* two views and their copies: the first round's copies are released with their views, so the next four textures get the same places */
+            for (int i = 0; i < 4; i++) { probe[i] = im_texture_create(d, 70, 1, 1, 1, err, sizeof err); CK(probe[i]); }
+            if (round) CK(im_texture_index(probe[3]) == last[k]); else last[k] = im_texture_index(probe[3]);
+            for (int i = 0; i < 4; i++) im_texture_release(probe[i]);
+            IMTexture *to = im_texture_view(t, 70, 2, 1, 1, 1, 1, err, sizeof err), *second = im_texture_view(t, 70, 2, 1, 1, 0, 1, err, sizeof err); CK(to && second);
+            const double clear[2][4] = {{0.4, 0.8, 0, 1}, {0.2, 0.6, 1, 0.4}};
+            IMCmd *c = im_cmd_create(d);
+            if (k) im_cmd_render_set_color(c, 1, second, 2, 1, clear[1]);
+            CK(!im_cmd_render_begin(c, to, 2, 1, clear[0]));
+            im_cmd_set_render(c, r);
+            for (int i = 0; i < 2 - k; i++) if (im_cmd_draw(c, 3, 0, 3, 1, 0)) { snprintf(err, sizeof err, "%s", im_cmd_error(c)); CK(!"draw"); }
+            im_cmd_render_end(c); CK(!im_cmd_commit(c)); im_cmd_release(c);
+            /* two draws from 102 204 0 255: 51 102 64 128, then 26 51 96 64. One from 51 153 255 102: 89 77 128 51 */
+            const int want[2][4] = {{26, 51, 96, 64}, {89, 77, 128, 51}};
+            CK(!im_texture_get_level(t, 1, 1, 0, 0, 0, 8, 8, 1, got, 32, 0));
+            for (int i = 0; i < 8 * 8 * 4; i++) if (abs(got[i] - want[k][i & 3]) > 1) { printf("attachment %d: %d %d %d %d at %d\n", k, got[i & ~3], got[(i & ~3) + 1], got[(i & ~3) + 2], got[(i & ~3) + 3], i / 4); return 1; }
+            CK(!im_texture_get_level(t, 0, 1, 0, 0, 0, 16, 16, 1, other, 64, 0));
+            for (size_t i = 0; i < sizeof other; i++) CK(other[i] == 200);
+            im_texture_release(second); im_texture_release(to);
+        }
+        im_render_release(r); im_function_release(f);
+    }
+    im_texture_release(t); im_function_release(w);
+    puts("attachment reads in a view of level 1 and slice 1");
+    return 0;
+}
 int main(int argc, char **argv) {
     CK(argc == 2 || (argc == 3 && !strcmp(argv[2], "--resolve-only")));
     IMDevice *d = im_device_create(err, sizeof err); CK(d);
@@ -447,6 +485,7 @@ int main(int argc, char **argv) {
     CK(!check_short_varyings(d, l));
     CK(!check_visibility(d, l, 1));
     CK(!check_visibility(d, l, 4));
+    CK(!check_attachment_read(d, l));
     IMFunction *v = im_function_create(l, "v", NULL, 0, err, sizeof err), *f = im_function_create(l, "f", NULL, 0, err, sizeof err), *k = im_function_create(l, "k", NULL, 0, err, sizeof err); CK(v && f && k);
     CK(!check_mrt(d, v, l));
     IMRender *r = im_render_create(d, v, f, NULL, NULL, 70, 1, err, sizeof err);

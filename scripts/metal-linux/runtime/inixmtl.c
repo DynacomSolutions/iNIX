@@ -1096,6 +1096,7 @@ int im_texture_format(IMTexture *t) { return t->mtl_fmt; }
 void im_texture_release(IMTexture *t) {
     if (!t) return;
     IMDevice *d = t->d; vkDeviceWaitIdle(d->dev);
+    im_texture_release(t->shadow);
     if (t->index < MAX_TEX) { d->tex_used[t->index] = 0; d->tex_f16u[t->index] = 0; }
     if (t->rtview && t->rtview != t->view) vkDestroyImageView(d->dev, t->rtview, NULL);
     if (t->dsview) vkDestroyImageView(d->dev, t->dsview, NULL);
@@ -4073,6 +4074,18 @@ static int bind_render(IMCmd *c, VkPipeline p) {
 
 /* Programmable blending: Vulkan offers input attachments, which would need a descriptor of their own per pass. A copy of the attachment made before the draw gives the same values for
    a draw that covers each pixel once, which is how the corpus uses it. */
+/* attachment I of the pass, T, into its copy. T can be a view of any level and slice of its texture (mo-4zvmmv: CoreAnimation draws into such views) */
+static int attachment_shadow(IMCmd *c, IMTexture *t, int i) {
+    if (!t->shadow) {
+        char err[300];
+        t->shadow = im_texture_create(c->d, t->mtl_fmt, t->w, t->h, 1, err, sizeof err);
+        if (!t->shadow) { snprintf(c->err, sizeof c->err, "attachment copy %d: %s", i, err); return -1; }
+    }
+    VkImageCopy ic = {{VK_IMAGE_ASPECT_COLOR_BIT, (uint32_t)t->base_level, (uint32_t)t->base_slice, 1}, {0, 0, 0}, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, {0, 0, 0},
+                      {(uint32_t)t->w, (uint32_t)t->h, 1}};
+    vkCmdCopyImage(c->cb, t->img, VK_IMAGE_LAYOUT_GENERAL, t->shadow->img, VK_IMAGE_LAYOUT_GENERAL, 1, &ic);
+    return 0;
+}
 /* 10.INIX-719: a fragment function that reads colour attachments other than 0, or one a function constant picks (SPEC_RTREADALL): every attachment of the pass
    is copied, into table slots SLOT_RTREADALL + k (and attachment 0 also into SLOT_RTREAD) */
 static int attachment_copy_all(IMCmd *c) {
@@ -4083,15 +4096,7 @@ static int attachment_copy_all(IMCmd *c) {
     for (int i = 0; i < 8; i++) {
         IMTexture *t = att[i]; if (!t) continue;
         if (t->samples > 1) { snprintf(c->err, sizeof c->err, "attachment read of a multisample colour attachment %d", i); return -1; }
-        if (!t->shadow) {
-            char err[300];
-            t->shadow = im_texture_create(c->d, t->mtl_fmt, t->w, t->h, 1, err, sizeof err);
-            if (!t->shadow) { snprintf(c->err, sizeof c->err, "attachment copy %d: %s", i, err); return -1; }
-        }
-        VkImageCopy ic = {{VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, {0, 0, 0}, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, {0, 0, 0}, {(uint32_t)t->w, (uint32_t)t->h, 1}};
-        IMTexture *src = t->parent ? NULL : t;
-        if (!src) { snprintf(c->err, sizeof c->err, "attachment read of a texture view (attachment %d)", i); return -1; }
-        vkCmdCopyImage(c->cb, src->img, VK_IMAGE_LAYOUT_GENERAL, t->shadow->img, VK_IMAGE_LAYOUT_GENERAL, 1, &ic);
+        if (attachment_shadow(c, t, i)) return -1;
         c->table[IM_STAGE_FRAGMENT][SLOT_RTREADALL + i] = t->shadow->index;
         if (!i) c->table[IM_STAGE_FRAGMENT][SLOT_RTREAD] = t->shadow->index;
     }
@@ -4106,14 +4111,8 @@ static int attachment_copy(IMCmd *c) {
     if (c->rend->rtread & 2) return attachment_copy_all(c);
     IMTexture *t = c->target;
     if (!t) { snprintf(c->err, sizeof c->err, "attachment read without colour attachment 0"); return -1; }
-    if (!t->shadow) {
-        char err[300];
-        t->shadow = im_texture_create(c->d, t->mtl_fmt, t->w, t->h, 1, err, sizeof err);
-        if (!t->shadow) { snprintf(c->err, sizeof c->err, "attachment copy: %s", err); return -1; }
-    }
     end_rendering(c);
-    VkImageCopy ic = {{VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, {0, 0, 0}, {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1}, {0, 0, 0}, {(uint32_t)t->w, (uint32_t)t->h, 1}};
-    vkCmdCopyImage(c->cb, t->img, VK_IMAGE_LAYOUT_GENERAL, t->shadow->img, VK_IMAGE_LAYOUT_GENERAL, 1, &ic);
+    if (attachment_shadow(c, t, 0)) return -1;
     full_barrier(c->cb);
     float k[4]; memcpy(k, c->blend_k, sizeof k);
     const double none[4] = {0, 0, 0, 0};
