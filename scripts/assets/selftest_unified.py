@@ -66,6 +66,26 @@ def vector():
          "One.imageset/Contents.json": js(imageset([image("one.svg", "2x")])), "One.imageset/one.svg": SVG.format(9, 9, "9 9", '<path d="M0 0h9v3h-9zM0 6h9v3h-9z" fill="#808080"/>').encode()}
     return f
 
+def paints():
+    """An opacity counts where the paint is stated: that of an element without a paint of its own changes nothing. A paint that is unknown is that of the parent."""
+    r = lambda x, more="", y=0: f'<rect x="{x}" y="{y}" width="4" height="4" {more}/>'; g = lambda at, *inner: f"<g {at}>{''.join(inner)}</g>"; l = lambda x, more="": f'<path d="M{x} 10h4" {more}/>'
+    fills = r(0, 'fill-opacity=".5"') + r(4, 'fill="blue" fill-opacity=".5"') + g('fill="red"', r(8, 'fill-opacity=".5"'), r(12, 'fill="inherit"'), r(16, 'fill="transparent"'), r(20, 'fill="#00f8"'), r(24, 'fill="lime" fill-opacity="50%"'))
+    mixed = g('fill="red" fill-opacity=".5"', r(0, "", 5), r(4, 'fill-opacity="1"', 5), r(8, 'fill="green"', 5), r(12, 'fill="navy" fill-opacity="1"', 5)) + g('color="red" fill="currentColor"', r(16, 'color="blue"', 5), r(20, 'color="blue" fill="currentColor"', 5)) + f'<defs>{r(24, """id="u" fill-opacity=".5" """, 5)}</defs><use href="#u" fill="red"/>'
+    lines = g('stroke-width="2"', l(0, 'stroke="red" stroke-opacity=".5"'), g('stroke="red"', l(4, 'stroke-opacity=".5"'), l(8, 'stroke="none"')), g('stroke="blue" stroke-opacity=".25"', l(12), l(16, 'stroke-opacity="1"'), l(20, 'stroke="green"'), l(24, 'style="stroke:purple;stroke-opacity:1"')))
+    return {"Paints.imageset/Contents.json": js(imageset([image("paints.svg")])), "Paints.imageset/paints.svg": SVG.format(28, 12, "28 12", fills + mixed + lines).encode(),
+            "Parts.imageset/Contents.json": js(imageset([image("parts.svg")])), "Parts.imageset/parts.svg": SVG.format(32, 24, "32 24", parts()).encode()}
+def parts():
+    """The structure of a drawing: actool draws what is hidden, and a symbol where it stands. A use element takes the place of the properties and the transform of its target. Opacities of groups count again for an element that states one.
+    A clip path lies in the space around its element."""
+    r = lambda x, y, more="", w=4, h=4: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {more}/>'; g = lambda at, *inner: f"<g {at}>{''.join(inner)}</g>"; use = lambda more: f'<use {more}/>'
+    hidden = r(0, 0, 'display="none"') + r(4, 0, 'style="visibility:hidden" fill="red"') + g('display="none"', r(8, 0, 'fill="blue"')) + f'<symbol id="s">{r(12, 0, """fill="green" """)}</symbol>' + use('href="#s" y="4"')
+    faint = g('opacity=".5"', r(16, 0), r(20, 0, 'opacity=".5"'), g("", r(24, 0, 'opacity=".25"', 8))) + g('opacity=".8"', g('opacity=".5"', r(16, 4, 'opacity=".5" fill="red"'))) + g('fill-opacity=".5"', r(20, 4, 'fill="blue" fill-opacity=".5"'), r(24, 4, 'fill="blue"'))
+    target = '<defs>' + r(0, 0, 'id="t" fill="red" transform="translate(9 9)" opacity=".5"') + g('id="u"', r(0, 0, 'fill="navy"')) + '</defs>'
+    uses = use('href="#t" x="0" y="8"') + use('href="#t" x="4" y="8" style="fill:blue;opacity:1"') + use('href="#t" transform="translate(8 8)"') + use('href="#u" x="12" y="8" opacity=".5"')
+    clips = '<defs><clipPath id="c" transform="translate(50 0)">' + r(16, 9, 'transform="translate(0 -1)"', 6, 3) + '</clipPath><clipPath id="e"/></defs>' + r(0, 0, 'transform="translate(16 8)" clip-path="url(#c)"', 8) + r(24, 8, 'clip-path="url(#e)" fill="red"')
+    unknown = f"<a>{r(0, 16)}</a><switch>{r(4, 16)}</switch><foreignObject>{r(8, 16)}</foreignObject><tspan/>" + r(12, 16) + f'<x:made xmlns:x="urn:x">{r(16, 16)}</x:made>'
+    return hidden + faint + target + uses + clips + unknown
+
 def curves():
     """A circle and a slanted stroke. Of the 23,075 pixels of the iOS bitmaps of such a page, 7 differ from actool's, each by one level."""
     return one("tick.svg", SVG.format(24, 24, "24 24", '<circle cx="12" cy="12" r="9" fill="#0a84ff"/><path d="M7 12 L11 16 L18 8" fill="none" stroke="white" stroke-width="2"/>').encode())()
@@ -81,17 +101,47 @@ def pdfs():
     return {"Page.imageset/Contents.json": js(imageset([image("page.pdf")])), "Page.imageset/page.pdf": pdf("q 0.2 0.4 0.8 rg 2 2 12 8 re f Q 1 0 0 RG 2 w 5 5 10 7 re S 0 0.5 0 rg 1 14 m 19 14 l 19 17 l 1 17 l h f", 20, 18),
             "Kept.imageset/Contents.json": js(imageset([image("kept.pdf")], preserves_vector_representation=True)), "Kept.imageset/kept.pdf": pdf("q 1 0 0 1 3 2 cm /F Do Q q 4 4 9 9 re W n 0.9 0.2 0.1 rg 0 0 10 10 re f Q", 16, 16, "/XObject<</F 5 0 R>>", [f"<</Type/XObject/Subtype/Form/BBox[0 0 6 6]/Length {len(form)}>>\nstream\n{form}\nendstream"])}
 
-def template(glyphs):
-    """An SF Symbols template (version 3) with the glyphs {name: SVG elements}."""
+def template(glyphs, version="3.0", style="", more=""):
+    """An SF Symbols template with the glyphs {name: SVG elements}, a style sheet and further groups."""
     base = {"S": 696, "M": 1126, "L": 1556}; g = "".join(f'<line id="{k}-{z}" x1="263" x2="3036" y1="{y}" y2="{y}"/>' for z, b in base.items() for k, y in (("Baseline", b), ("Capline", b - 70.459)))
     m = "".join(f'<line id="left-margin-{n}" x1="{300 + 200 * i}" x2="{300 + 200 * i}" y1="0" y2="9"/><line id="right-margin-{n}" x1="{400 + 200 * i}" x2="{400 + 200 * i}" y1="0" y2="9"/>' for i, n in enumerate(glyphs))
     s = "".join(f'<g id="{n}" transform="matrix(1 0 0 1 {305 + 200 * i} {base[n[-1]]})">{b}</g>' for i, (n, b) in enumerate(glyphs.items()))
-    return f'<?xml version="1.0" encoding="UTF-8"?>\n<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200"><g id="Notes"><text id="template-version">Template v.3.0</text></g><g id="Guides">{g}{m}</g><g id="Symbols">{s}</g></svg>'.encode()
+    return f'<?xml version="1.0" encoding="UTF-8"?>\n<svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="3300" height="2200">{f"<style>{style}</style>" if style else ""}<g id="Notes"><text id="template-version">Template v.{version}</text></g><g id="Guides">{g}{m}</g><g id="Symbols">{s}</g>{more}</svg>'.encode()
 
 def symbols():
     bar = lambda t: f'<path d="M0 0L90 0L90 -{t}L0 -{t}Z"/><path d="M0 -40L90 -40L90 -{40 + t}L0 -{40 + t}Z"/>'
     return {"bars.symbolset/Contents.json": js({"info": INFO, "symbols": [{"filename": "bars.svg", "idiom": "universal"}]}), "bars.symbolset/bars.svg": template({"Regular-M": bar(12)}),
             "bars.variable.symbolset/Contents.json": js({"info": INFO, "symbols": [{"filename": "bars.variable.svg", "idiom": "universal"}]}), "bars.variable.symbolset/bars.variable.svg": template({"Ultralight-S": bar(4), "Regular-S": bar(12), "Black-S": bar(24)})}
+
+def symbolset(name, data): return {f"{name}.symbolset/{name}.svg": data, f"{name}.symbolset/Contents.json": js({"info": INFO, "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}]})}
+def symbollayers():
+    """Symbol templates as the SF Symbols app writes them: a variable one with layers from the classes of its shapes, one with a layer tree and draw data, a variable one with a matrix on its glyphs, shapes that hide or have a stroke,
+    one that is drawn once for each layer, one of polygons, which is not variable, and one of the first version."""
+    box = lambda x0, x1, h, more="", y=0: f'<path d="M{x0} {-y}L{x0} {-h}L{x1} {-h}L{x1} {-y}Z"{more}/>'; c = lambda *names: f' class="{" ".join(names)}"'; three = lambda make: {f"{w}-S": make(i) for i, w in enumerate(("Ultralight", "Regular", "Black"))}
+    layers = three(lambda i: box(0, 90 + i, 70, c("monochrome-0", "multicolor-0:tintColor", "hierarchical-0:secondary", "SFSymbolsPreview007AFF")) + box(10, 50, 50 + 2 * i, c("monochrome-1", "multicolor-1:white"), 10) + box(20, 80, 30 + i, c("Monochrome-2", "monochrome-2", "hierarchical-1:primary"), 20)
+                   + f'<g{c("multicolor-0:tintColor")}>{box(84, 88, 60, c("monochrome-0"), 4)}{box(84, 88, 66, "", 62)}</g>')
+    sheet = ".monochrome-0 {-sfsymbols-motion-group:0}\n.monochrome-1 {-sfsymbols-clear-behind:true;opacity:0.0}\n.monochrome-2 {opacity:0.5;-sfsymbols-motion-group:1}\n.multicolor-0:tintColor {fill:#007AFF}\n.SFSymbolsPreview007AFF {fill:#007AFF;opacity:1.0}"
+    tree = f'<g id="LayerTree"><g{c("monochrome-1", "hierarchical-1:primary")}><g{c("shapeGroupLayer-0")}/><g{c("shapeGroupLayer-1")}/></g><g{c("monochrome-0", "hierarchical-0:secondary")}/></g><g id="Data"><g id="Regular-M-draw-attachment-data" data-d="0 0.25 0.5 330 1100"/></g>'
+    numbers = ".monochrome-0{-sfsymbols-indices:0;opacity:.5}.monochrome-1{-sfsymbols-clear-behind:true}.shapeGroupLayer-0{-sfsymbols-fill-action:draw;-sfsymbols-indices:1 7}.shapeGroupLayer-1{-sfsymbols-fill-action:erase;-sfsymbols-indices:2}"
+    turned = template(three(lambda i: f'<g transform="translate(4 -6)">{box(0, 60 + 2 * i, 40, """ stroke="black" stroke-width="4" """)}</g>')).replace(b"matrix(1 0 0 1 ", b"matrix(1.25 0 0 1.25 ")
+    first = template({"Regular-M": f'<g{c("a", "b")}>{box(4, 80, 60)}</g>' + box(0, 90, 70, c(""), 66), "Black-L": box(0, 70, 50)}, "1.0", ".a{fill:red}.b{fill:blue}").replace(b'<line id="left-margin-Regular-M" x1="300" x2="300" y1="0" y2="9"/>', b'<rect id="left-margin" x="290" y="1060" width="12" height="80"/>').replace(b'<line id="right-margin-Regular-M" x1="400" x2="400" y1="0" y2="9"/>', b'<rect id="right-margin" x="400" y="1060" width="9.5" height="80"/>')
+    f = {"Layers": template(layers, "5.0", sheet), "Tree": template({"Regular-M": box(0, 90, 70) + box(10, 80, 60, "", 10) + box(30, 60, 40, "", 20)}, "7.0", numbers, tree), "Turned": turned, "First": first,
+         "Twice": template({"Regular-M": box(0, 90, 70, c("monochrome-0") + ' opacity="0.5"', 40) + box(0, 60, 30, c("monochrome-1") + ' fill-opacity="0.5"') + box(70, 90, 30, ' opacity="0"') + box(62, 68, 30, ' display="none"')}, "6.0"),
+         "Corners": template(three(lambda i: f'<polygon points="0,0 {60 + i},0 {60 + i},-50 0,-50"/>'))}
+    return {k: v for n, d in f.items() for k, v in symbolset(n, d).items()}
+
+def symbolsizes():
+    """Symbol templates whose size is not 100 points: 99 points with paths for guides and their stroke on the group around them, as many public ones have them; 120 points with sloped lines; 85 points for the medium size alone, with
+    guides that take their stroke from a style sheet."""
+    def sheet(cap, base, line, edge, glyphs, group="", style=""):
+        g = "".join(line(f"{k}-{z}", y) for z, b in base.items() for k, y in (("Baseline", b), ("Capline", b - cap[z]))) + "".join(edge(f"{k}-margin-{n}", x, base[n[-1]]) for i, n in enumerate(glyphs) for k, x in (("left", 221 + 200 * i), ("right", 309 + 200 * i)))
+        s = "".join(f'<g id="{n}" transform="matrix(1 0 0 1 {221 + 200 * i} {base[n[-1]]})">{d}</g>' for i, (n, d) in enumerate(glyphs.items()))
+        return f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900"><style>{style}</style><g id="Notes"><text id="template-version">Template v.3.0</text></g><g id="Guides"{group}>{g}</g><g id="Symbols">{s}</g></svg>\n'.encode()
+    box = lambda w, h: f'<path d="M8 -{h + 10} h{w} v{h} h-{w} z"/>'; three = {f"{w}-S": box(70 + i, 50 + 2 * i) for i, w in enumerate(("Ultralight", "Regular", "Black"))}; low = {"S": 146, "M": 346, "L": 546}; path = lambda i, x, b: f'<path id="{i}" d="M{x},{b - 90} l0,110"/>'
+    f = {"Paths": sheet(dict.fromkeys("SML", 70), low, lambda i, y: f'<path id="{i}" d="M18,{y} l800,0"/>', path, three, ' stroke="rgb(39, 170, 225)" stroke-width="0.5"'),
+         "Sloped": sheet(dict.fromkeys("SML", 84.5), low, lambda i, y: f'<line id="{i}" x2="818" y1="{y + 3}" y2="{y - 3}"/>', lambda i, x, b: f'<line id="{i}" x1="{x}" x2="{x}" y1="{b - 90}" y2="{b + 20}"/>', {"Regular-M": box(60, 44)}),
+         "Medium": sheet({"S": 70.459, "M": 60, "L": 70.459}, low, lambda i, y: f'<rect id="{i}" x="18" y="{y - 1}" width="800" height="2"/>', lambda i, x, b: path(i, x, b).replace("<path", '<path class="edge"'), three, "", ".edge{stroke:#00aeef;stroke-width:3}")}
+    return {k: v for n, d in f.items() for k, v in symbolset(n, d).items()}
 
 def data():
     text = js({"rows": [{"id": i, "name": f"row {i}"} for i in range(80)]})
@@ -260,6 +310,34 @@ def tvicon():
     for n, assets in (("AppIcon", [{"filename": "Icon.imagestack", "idiom": "tv", "role": "primary-app-icon", "size": "400x240"}]), ("Other", [])): f[f"{n}.brandassets/Contents.json"] = js({"info": INFO, "assets": assets})
     return f
 
+def templateicon():
+    """The brand asset of Xcode's template for tvOS with its pictures: the layers for the App Store have no scale, one layer states its frame, the Top Shelf images have slots for the App Store and the wrong size, one is not
+    opaque. Beside it, a folder that gives its sets a prefix, with a stack of its own size."""
+    store = {"provides-namespace": True}; f = {"Extra/Contents.json": js({"info": INFO, "properties": store}), "AppIcon.brandassets/Contents.json": js({"info": INFO, "assets": [{"filename": n, "idiom": "tv", "role": r, "size": s} for n, r, s in (
+        ("App Icon - App Store.imagestack", "primary-app-icon", "1280x768"), ("App Icon.imagestack", "primary-app-icon", "400x240"), ("Top Shelf Image Wide.imageset", "top-shelf-image-wide", "2320x720"), ("Top Shelf Image.imageset", "top-shelf-image", "1920x720"))]})}
+    for at, w, h, scales, more in (("AppIcon.brandassets/App Icon - App Store.imagestack", 1280, 768, (None,), {}), ("AppIcon.brandassets/App Icon.imagestack", 400, 240, ("1x", "2x"), {}), ("Extra/Poster.imagestack", 60, 40, ("1x", "2x"), {"properties": {"canvasSize": {"width": 60, "height": 40}}})):
+        f[f"{at}/Contents.json"] = js({"info": INFO, "layers": [{"filename": f"{n}.imagestacklayer"} for n in ("Front", "Middle", "Back")], **more})
+        for i, n in enumerate(("Front", "Middle", "Back")):
+            d = f"{at}/{n}.imagestacklayer/"; a, b = (w, h) if n == "Back" else (w // 4, h // 4 - i); f[d + "Contents.json"] = js({"info": INFO, **({"properties": {"frame-size": {"width": a, "height": b}, "frame-center": {"x": w // 3, "y": h // 2}}} if more and n == "Middle" else {})})
+            f[d + "Content.imageset/Contents.json"] = js(imageset([image(f"{s or 1}.png", s, "tv") for s in scales])); f.update({d + f"Content.imageset/{s or 1}.png": flat(a * int((s or "1")[0]), b * int((s or "1")[0]), (200 - 90 * i, 40 + 60 * i, 30)) for s in scales})
+    for n, idioms, px in (("AppIcon.brandassets/Top Shelf Image Wide", ("tv", "tv-marketing"), None), ("AppIcon.brandassets/Top Shelf Image", ("tv",), lambda x, y: (9, 90, 180, 255 - (x + y) % 3)), ("Extra/Logo", ("tv-marketing", "universal"), None)):
+        f[n + ".imageset/Contents.json"] = js(imageset([image(f"{i}{s}.png", s, i) for i in idioms for s in ("1x", "2x")])); f.update({f"{n}.imageset/{i}{s}.png": png(23 * int(s[0]), 7 * int(s[0]), px or (30, 60 * (j + 1), 90, 255)) for j, i in enumerate(idioms) for s in ("1x", "2x")})
+    return f
+
+def everyicon():
+    """An icon set with images of single sizes for iOS and watchOS, as Xcode's "All Sizes" makes it, beside an entry for the iPhone; one entry has no slot and one no platform."""
+    sizes = [("ios", 20, 2), ("ios", 29, 3), ("ios", 60, 3), ("ios", 83.5, 2), ("watchos", 22, 2), ("watchos", 40, 3), ("watchos", 129, 2), ("watchos", 1024, 0)]
+    return iconset("AppIcon", [(f"{p}{pt}@{s}.png", pt, s, look(platform=p)) for p, pt, s in sizes] + [("any.png", 1024, 0, look()), ("dark.png", 1024, 0, look("dark")), ("dark20.png", 20, 2, look("dark")), ("phone.png", 60, 2, {"idiom": "iphone"}), ("none.png", 50, 2, {"idiom": "universal"})])
+
+def forms():
+    """Descriptions and folders in other forms: a byte order mark, UTF-16, commas behind the last entries, a key that actool does not know, sets without a description, a type in capitals, a folder with a dot in its name, and sets
+    with one name: two image sets, and an image set beside a colour set."""
+    f = {"Bare.imageset/a.png": ramp(5, 5), "None.colorset/note.txt": b"x", "Icons.v2/Contents.json": js({"info": INFO, "properties": {"provides-namespace": True}}), "Tone.colorset/Contents.json": js({"info": INFO, "colors": [{"idiom": "universal", "color": {
+        "color-space": "srgb", "components": {"red": "0.1", "green": "0.2", "blue": "0.3", "alpha": "1.0"}}}]})}; plain = js(imageset([image("a.png", "2x")]))
+    for i, (n, text) in enumerate((("Mark.imageset", b"\xef\xbb\xbf" + plain), ("Wide.imageset", b"\xff\xfe" + plain.decode().encode("utf-16-le")), ("Comma.imageset", plain.replace(b"}\n ]", b"},\n ]").rstrip()[:-1].rstrip() + b",\n}"), ("Key.imageset", js({**json.loads(plain), "comment": "a, ]"})),
+                                   ("Caps.ImageSet", plain), ("Icons.v2/Dot.imageset", plain), ("One/Twin.imageset", plain), ("Two/Twin.imageset", plain), ("Tone.imageset", plain))): f[n + "/Contents.json"] = text; f[n + "/a.png"] = ramp(12 + i, 9, i)
+    return f
+
 def textures():
     """Texture sets: data on both sides of the sizes from which actool cuts it in two and in three parts (16384 and 20480 bytes), levels it makes and a level of the catalogue, colour and data."""
     f = {}; pixel = lambda x, y: ((x * 3 + y) & 255, (y * 5 ^ x) & 255, x * y // 9 & 255, 255 - (x * y & 63))
@@ -304,8 +382,8 @@ def macidiom():
             f[f"Cast.spriteatlas/{n} unit.imageset/{d}.png"] = flat(8 + i, 9 + j, (90 * j, 25 * i, 10)); f.update({f"{n}.imageset/{d}{s}.png": flat(7 * s + i, 5 * s + j, (25 * i, 60 * s, 60 * j)) for s in (1, 2, 3, 4)})
     return f
 
-CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "numbers": (numbers, ("ios",)), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)), "tvicon": (tvicon, ("tv",)),
-              "tiny": (tiny, ALL), "names": (names, ALL), "assetnames": (assetnames, ALL), "resources": (assetnames, ("ios",)), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "macidiom": (macidiom, ("catalyst",)), "families": (macidiom, ("ios", "tv", "catalyst")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
+CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "symbolsizes": (symbolsizes, ("ios", "mac", "watch")), "symbollayers": (symbollayers, ("ios", "mac")), "paints": (paints, ("ios", "mac")), "data": (data, ALL), "colours": (colours, ALL), "numbers": (numbers, ("ios",)), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)), "tvicon": (tvicon, ("tv",)), "templateicon": (templateicon, ("tv",)), "everyicon": (everyicon, ("ios", "watch")),
+              "tiny": (tiny, ALL), "names": (names, ALL), "assetnames": (assetnames, ALL), "resources": (assetnames, ("ios",)), "frameworks": (assetnames, ("ios", "mac")), "forms": (forms, ("ios",)), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "macidiom": (macidiom, ("catalyst",)), "families": (macidiom, ("ios", "tv", "catalyst")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
 
 def write(folder, files):
     for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
@@ -314,10 +392,10 @@ def write(folder, files):
     return folder
 
 def symbolfiles(kind, folder):
-    """The options that make a run write its symbol files there; such a run writes no car and no partial Info.plist. Without the extensions the Swift file has the resources alone."""
-    if kind not in ("assetnames", "resources", "families"): return []
+    """The options that make a run write its symbol files there; such a run writes no car and no partial Info.plist. Without the extensions the Swift file has the resources alone, for one framework it has that one."""
+    if kind not in ("assetnames", "resources", "families", "frameworks"): return []
     a = ["--generate-swift-asset-symbols", "a.swift", "--generate-objc-asset-symbols", "a.h", "--generate-asset-symbol-index", "a.plist"]; a[1::2] = [os.path.join(folder, n) for n in a[1::2]]
-    return a + ["--bundle-identifier", "com.example.app"] + (["--generate-swift-asset-symbol-extensions", "NO"] if kind == "resources" else [])
+    return a + ["--bundle-identifier", "com.example.app"] + (["--generate-swift-asset-symbol-extensions", "NO"] if kind == "resources" else ["--generate-asset-symbol-framework-support", "UIKit"] if kind == "frameworks" else [])
 
 def arguments(kind, plat):
     """The options of actool for a case, besides the catalogue and the output files."""
@@ -439,7 +517,20 @@ EXPECTED = {
     "textures-mac": ('05dd8d0c3400b65c', 'b2b61c266f3cd838', None),
     "gameicon-mac": ('24d36b9813be6172', '3ea926fdfa430ed1', (0, 1)),
     "gameicon-catalyst": ('2ba2f765928d9247', '3ea926fdfa430ed1', (1, 0)),
-    "texslots-mac": ('130e2dce4af85808', '5a9ed1b7105dc080', None)}  # case: Assets.car, the rest, the order of the appearance values
+    "texslots-mac": ('130e2dce4af85808', '5a9ed1b7105dc080', None),
+    "forms-ios": ('a52771c76d97829c', 'bff2b5f6036e0cf5', (0,)),
+    "everyicon-ios": ('dac3cde63a07eb44', '87e436fb751e8293', (1, 0)),
+    "everyicon-watch": ('405e6f762a75c421', '6f8c0d4ec423a8bf', (0,)),
+    "frameworks-ios": (None, '940fe60f29dd6ce8', None),
+    "frameworks-mac": (None, '289fca7629c68982', None),
+    "templateicon-tv": ('f4dfde084387fef2', '1d9e79b8f0334cc9', (0,)),
+    "symbolsizes-ios": ('aeb644f71ada9be5', 'b2b61c266f3cd838', (0,)),
+    "symbolsizes-mac": ('4a0437c35efbf848', 'b2b61c266f3cd838', None),
+    "symbolsizes-watch": ('7a63e8cc010ffbfc', 'b2b61c266f3cd838', (0,)),
+    "symbollayers-ios": ('76d09c850c714a2e', 'b2b61c266f3cd838', (0,)),
+    "symbollayers-mac": ('eb02da9017da2877', 'b2b61c266f3cd838', None),
+    "paints-ios": ('fec6b471de9fd548', 'b2b61c266f3cd838', (0,)),
+    "paints-mac": ('3899a8d0891d312b', 'b2b61c266f3cd838', None)}  # case: Assets.car, the rest, the order of the appearance values
 
 def one(fn, data): return lambda: {"One.imageset/Contents.json": js(imageset([image(fn)])), f"One.imageset/{fn}": data}
 def svg(body): return SVG.format(8, 8, "8 8", body).encode()
@@ -449,6 +540,7 @@ def directions(): return {"Arrow.imageset/Contents.json": js(imageset([image("a.
 REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios", "text"), "pdf-cmyk": (one("a.pdf", pdf("1 0 0 0 k 0 0 5 5 re f", 9, 9)), "mac", "CMYK"), "pdf-image": (one("a.pdf", pdf("BI /W 1 /H 1 ID x EI", 9, 9)), "tv", "inline image"),
            "svg-filter": (one("a.svg", svg('<rect width="4" height="4" filter="url(#f)"/>')), "ios", "filter"), "svg-text": (one("a.svg", svg("<text>a</text>")), "vision", "text"), "svg-broken": (one("a.svg", b"<svg"), "watch", "SVG"),
            "png-broken": (one("a.png", b"\x89PNG\r\n\x1a\n"), "ios", "PNG"), "symbol-headless": (headless, "ios", "Regular weight Medium size"),
+           "symbol-size": (lambda: {n: d.replace(b'y1="1055.541" y2="1055.541"', b'y1="1126" y2="1126"') for n, d in symbols().items() if n.startswith("bars.symbolset")}, "ios", "has too small a point size"),
            "symbol-guide": (lambda: {n: d.replace(b"Capline-L", b"Other-L") for n, d in symbols().items() if n.startswith("bars.symbolset")}, "mac", "missing a capline guide for Capline-L"),
            "json-type": (lambda: {"One.imageset/Contents.json": js(imageset([{**image("a.png"), "scale": None}])), "One.imageset/a.png": flat(4, 4, (1, 2, 3))}, "mac", "'scale' in 'images' has a value of the wrong type"),
            "json-late": (lambda: {**one("a.png", flat(4, 4, (1, 2, 3)))(), "Comp.complicationset/Contents.json": js({"info": INFO, "assets": [{"idiom": "watch", "role": 5, "filename": "Circular.imageset"}]}),

@@ -156,10 +156,10 @@ class WatchCar(unittest.TestCase):
     def test_bad_png_is_rejected(self):
         self.fails("watchos.xcassets", lambda d: open(f"{d}/AppIcon.appiconset/i.png", "wb").write(b"not a png"), "not a PNG", app_icon="AppIcon")
         self.fails("watchos.xcassets", lambda d: open(f"{d}/AppIcon.appiconset/i.png", "wb").write(make_fixtures.png(1024, 1024, (1, 2, 3, 255))[:300]), "error", app_icon="AppIcon")
-    def test_dark_and_tinted_single_icons_are_rejected(self):
+    def test_a_dark_single_icon_has_no_slot(self):  # mo-u65lcr: an unassigned child for actool, and this set has no other icon (id-look-watch)
         def edit(d):
             p = f"{d}/AppIcon.appiconset/Contents.json"; c = json.load(open(p)); c["images"][0]["appearances"] = [{"appearance": "luminosity", "value": "dark"}]; json.dump(c, open(p, "w"))
-        self.fails("watchos.xcassets", edit, "unsupported single-size watch icon", app_icon="AppIcon")
+        self.fails("watchos.xcassets", edit, "app icon holds no sized watch icon", app_icon="AppIcon")
 
 class Release643(unittest.TestCase):
     """9.INIX-643: Apple's Xcode 27.1 actool (25098, run under dxrun) writes the Xcode 27.0 car with only the release named in the authoring string;

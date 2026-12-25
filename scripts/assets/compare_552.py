@@ -4,11 +4,12 @@
 compare_552.py [--xcode 26|27] [--ref DIR] [CASE...]
 Each case and run (S: GenerateAssetSymbols, C: CompileAssetCatalogVariant thinned, see make_oracle_552.py) ends as one of
   equal    the stand-in exits 0 and writes the same files, byte for byte (the runner's work path replaced by ours);
+  equal-order  the same symbols, but for what actool leaves to chance (see loose);
   refused  the stand-in exits non-zero with an error and writes no output file;
   skipped  the run needs viraptor/actool (INIX_VIRAPTOR_ACTOOL) and the host has none;
   WRONG    anything else. The exit status is 1 when a run is WRONG.
 """
-import os, re, shutil, subprocess, sys, tempfile
+import os, plistlib, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 import make_oracle_552 as M
@@ -27,6 +28,15 @@ SKIP = ("exit.txt", "stdout.txt")  # stdout carries simulator runtime noise line
 
 def files(d):
     return sorted(os.path.relpath(os.path.join(r, f), d) for r, _, fs in os.walk(d) for f in fs) if os.path.isdir(d) else []
+
+
+def loose(b, catalogue):
+    """A symbol file without what actool leaves to chance: the order of the sets with one leaf name, such as the layers "Content" of two image stacks, and the scratch catalogue with a random name that the large icon of a tvOS
+    brand asset comes from (mo-u65lcr)."""
+    if not b.startswith(b"<?xml"): return sorted(p.strip("\n") for p in b.decode().split("\n\n"))
+    d = plistlib.loads(b)
+    for e in (e for v in d.values() for e in v): e.update(catalogPath=catalogue if "/Large-AppIcon-Scratch-" in e["catalogPath"] else e["catalogPath"], relativePath=re.sub(r"^\./[^/]*\.brandassets/", "./", e["relativePath"]))
+    return {k: sorted(v, key=lambda e: sorted(e.items())) for k, v in d.items()}
 
 
 def run(xcode, ref, names):
@@ -51,13 +61,15 @@ def run(xcode, ref, names):
             elif sorted(out) != sorted(want):
                 res[(n, r)] = ("WRONG", f"files {sorted(set(out) ^ set(want))}")
             else:
-                bad = []
+                bad, chance, catalogue = [], False, os.path.join(work, n, "in/Assets.xcassets")
                 for f in want:
                     a = open(os.path.join(mine, f), "rb").read()
                     b = norm_runner(open(os.path.join(theirs, f.replace("Assets.car", "car/Assets.car") if f.endswith("Assets.car") else f), "rb").read(), work.encode())
-                    if a != b: bad.append(f)
+                    if a == b: continue
+                    if not f.endswith(".car") and loose(a, catalogue) == loose(b, catalogue): chance = True
+                    else: bad.append(f)
                 ok = not bad and int(open(os.path.join(theirs, "exit.txt")).read()) == 0
-                res[(n, r)] = ("equal" if ok else "WRONG", f"differs {bad}" if bad else "")
+                res[(n, r)] = ("equal-order" if ok and chance else "equal" if ok else "WRONG", f"differs {bad}" if bad else "")
     shutil.rmtree(work, ignore_errors=True)
     return res
 
@@ -71,8 +83,8 @@ def main(argv):
         else: names.append(a)
     res = run(xcode, ref or REF[xcode], names)
     for (n, r), (st, why) in sorted(res.items()):
-        print(f"{n:15} {r} {st:8} {why}")
-    counts = {k: sum(1 for v in res.values() if v[0] == k) for k in ("equal", "refused", "skipped", "WRONG")}
+        print(f"{n:15} {r} {st:11} {why}")
+    counts = {k: sum(1 for v in res.values() if v[0] == k) for k in ("equal", "equal-order", "refused", "skipped", "WRONG")}
     print("compare_552:", ", ".join(f"{v} {k}" for k, v in counts.items()))
     return 1 if counts["WRONG"] else 0
 
