@@ -198,6 +198,17 @@ def _rgba_samples(header, chunks, idat):
     return w, h, mx, rows
 
 
+def _turned(png, w, h, rows, n=4):
+    """(width, height, rows of n items per pixel) with the orientation of the file applied: actool turns the picture for the icns, and keeps the pixels and the orientation apart in the car (mo-u65lcr)."""
+    o = icnscat.W.orientation(png)
+    if o == 1: return w, h, rows
+    px = [[r[i:i + n] for i in range(0, n * w, n)] for r in rows]
+    if o > 4: px = [list(c) for c in zip(*px)]; w, h = h, w  # 5 to 8 swap the axes first
+    if o in (2, 3, 6, 7): px = [r[::-1] for r in px]
+    if o in (3, 4, 7, 8): px = px[::-1]
+    join = (lambda r: b"".join(r)) if isinstance(rows[0], (bytes, bytearray)) else (lambda r: [v for p in r for v in p]); return w, h, [join(r) for r in px]
+
+
 def decode_mac_png(png):
     """(width, height, RGBA rows) as actool reads a mac icon PNG for the icns: icnscat.decode_png, plus the 16-bit and gAMA 1.0 forms (module docstring).
     10.INIX-696 (c696 f_*, ic13 unscaled, Xcode 26 and 27): 16-bit grey, grey-alpha and RGB become 8-bit as (v + 128) // 257 too; a tRNS colour on grey or RGB
@@ -212,12 +223,12 @@ def decode_mac_png(png):
     if depth == 16 or (b"tRNS" in ch and ctype in (0, 2)):
         w, h, mx, rows = _rgba_samples(header, ch, idat)
         if linear and depth == 16:
-            return w, h, [_gamma16_row(r) for r in rows]
+            return _turned(png, w, h, [_gamma16_row(r) for r in rows])
         rows = [bytes(((v + 128) // 257 if mx == 65535 else v) for v in r) for r in rows]
     else:
         w, h, rows = icnscat.decode_png(png)
     if linear: rows = [bytes(GAMA_LINEAR[x] if i % 4 != 3 else x for i, x in enumerate(r)) for r in rows]
-    return w, h, rows
+    return _turned(png, w, h, rows)
 
 
 MAC_SLOTS = ((16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2), (512, 1), (512, 2))
@@ -271,9 +282,9 @@ def _source(folder, fn):
         return ciscale_669.decode(np.frombuffer(b"".join(rows), np.uint8).reshape(h, w, 4), mode != "table", bound=True, ci_curve=mode == "exact")
     icnscat.W.colour_check(png, "png", allow_linear_gamma=linear)
     if ctype == 3:  # palette with tRNS and gAMA 1.0: the palette samples, linear
-        w, h, rows = icnscat.decode_png(png); k = np.frombuffer(b"".join(rows), np.uint8).reshape(h, w, 4) / 255
+        w, h, rows = _turned(png, *icnscat.decode_png(png)); k = np.frombuffer(b"".join(rows), np.uint8).reshape(h, w, 4) / 255
     else:
-        w, h, mx, rows = _rgba_samples(header, chunks, idat); k = np.array(rows, np.float64).reshape(h, w, 4) / mx
+        w, h, mx, rows = _rgba_samples(header, chunks, idat); w, h, rows = _turned(png, w, h, rows); k = np.array(rows, np.float64).reshape(h, w, 4) / mx
     if mode == "deep":  # 10.INIX-718: Core Image's measured 16-bit curve (ciscale_669.curve16), exact
         return ciscale_669.decode_exact(ciscale_669.curve16()[np.array(rows, np.int64).reshape(h, w, 4)[..., :3]], k[..., 3], bound=True)
     return ciscale_669.decode_exact(k[..., :3], k[..., 3], bound=True)

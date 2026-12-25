@@ -86,7 +86,7 @@ class Cat:
                 k = b[0]
                 if i in placed:
                     d1, x, y = placed[i]
-                    self.rend.append((k, member_csi(b[1], 16, b[2], b[3], b[4], x, y, {7: k[0], 13: k[1], 1: 9, 2: 181, 8: d1, 12: k[2], 15: k[3], 16: k[4]}, GA8 if b[5].gray else b"BGRA")))
+                    self.rend.append((k, member_csi(b[1], 16, b[2], b[3], b[4], x, y, {7: k[0], 13: k[1], 1: 9, 2: 181, 8: d1, 12: k[2], 15: k[3], 16: k[4]}, GA8 if b[5].gray else b"BGRA", turn=getattr(b[5], "turn", 1))))
                 else: self.rend.append((k, bitmap_csi(b[1], 16, b[2], b[3], b[4], b[5], b[5].gray, False if b[5].layer and not b[5].gray else None)))  # 7.INIX-470: the version word of a layer above the Back layer is 0, as in the visionOS stacks (7.INIX-445)
             for d1, name, W, H, scale, pix, stride, pal in sheets:
                 g = name.endswith(".1-gamut0")  # ZZZZPackedAsset-S.O.G-gamut0: grey class

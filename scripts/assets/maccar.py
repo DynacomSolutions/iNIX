@@ -9,7 +9,7 @@ Measured with examples/asset-fixtures-608 (scripts/assets/make_fixtures_608.py, 
   * a 10-size mac app icon set (16, 32, 128, 256 and 512 pt at 1x and 2x): one layout 1010 multi-size rendition and one bitmap per slot at dimension2 1 to 5;
   * colour sets as catalystcar.py (sRGB, display-P3, grey; dark variant);
   * 16-bit RGBA app icon PNGs (11.INIX-668): actool's 127 x 127 ordered dither, then the 8-bit premultiplication (_png16, dither668.bin, docs/research/inix-668-deep-dither.md);
-  * PNG colour chunks: actool ignores the sRGB chunk, the sRGB IEC61966-2.1 profile with its gAMA and cHRM, 72 dpi pHYs, text chunks and a dimensions-only eXIf (m05-icc, m08-chunks); others are refused (watchcar.colour_check).
+  * PNG chunks: actool ignores all of them but a colour profile and a gAMA that is not that of sRGB, which are refused (watchcar.colour_check; m05-icc, m08-chunks).
 It reuses the writers of watchcar.py (BOM, deepmap2 and LZFSE payloads, the atlas packer, the allocation order) and the colour reading of catalystcar.py.
 Refused: anything the oracle did not cover (other icon sizes or idioms, high contrast, vectors, other image formats, texture sets, symbol sets, data sets, namespaces).
 """

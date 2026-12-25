@@ -204,11 +204,13 @@ def name_hash(name):
 
 # ---- PNG ----
 class Rgba(bytes):
-    """RGBA pixels that remember whether the source PNG was grey (colour type 0 or 4): actool packs those into separate GA8 / G8 atlases. deep: (samples, channels) of a 16-bit PNG, for its GA16 rendition."""
+    """RGBA pixels that remember whether the source PNG was grey (colour type 0 or 4): actool packs those into separate GA8 / G8 atlases. deep: (samples, channels) of a 16-bit PNG, for its GA16 rendition.
+    turn: the orientation of the file, which actool stores next to the pixels."""
     gray = False
     alpha = True
     deep = None
-    def __new__(cls, src=b""): s = super().__new__(cls, src); s.deep = getattr(src, "deep", None); return s
+    turn = 1
+    def __new__(cls, src=b""): s = super().__new__(cls, src); s.deep = getattr(src, "deep", None); s.turn = getattr(src, "turn", 1); return s
 
 _MOD256 = bytes(range(256)) * 2  # (x + y) & 255 of two bytes by index
 
@@ -647,13 +649,13 @@ MAC_ICON_GA8 = [False]  # 4.INIX-569 (c569 m_grey*, m_greya*, Xcode 26.0 and 27.
 
 
 def bitmap_csi(name, flags, w, h, scale_pct, rgba, ga8=False, opaque=None):
-    """Layout 12. ga8: grey and alpha (GA8) pixels as actool stores a grey bitmap; the stride in tlv 1007 is that of BGRA unless every pixel is opaque. opaque: the MLEC version word's opaque bit, None works it out from the pixels
+    """Layout 12. ga8: grey and alpha (GA8) pixels as actool stores a grey bitmap; the stride in tlv 1007 is that of BGRA for a translucent image set image. opaque: the MLEC version word's opaque bit, None works it out from the pixels
     (7.INIX-445: actool clears it for every layer of an image stack above the Back layer, even when all its pixels are opaque)."""
     pix, stride = pixels_bgra(rgba, w, h)
-    if ga8 and MAC_ICON_GA8[0] and not flags: stride = w * 2
-    elif ga8 and rgba[3::4].count(255) == w * h: stride = (w + 31) // 32 * 32 if flags else w * 2  # 7.INIX-473: a GA8 image of opaque pixels has the row stride of one byte per pixel (the G8 class of the sheets); 10.INIX-544: an app icon image (flags 0) keeps w * 2
+    if ga8 and not flags: stride = (2 * w + 31) // 32 * 32  # an app icon, opaque or not (10.INIX-544; mo-u65lcr: the 60 lone grey icons of all captures)
+    elif ga8 and rgba[3::4].count(255) == w * h: stride = (w + 31) // 32 * 32  # 7.INIX-473: a GA8 image of opaque pixels has the row stride of one byte per pixel (the G8 class of the sheets)
     t = (tlv(1001, struct.pack("<5I", 1, 0, 0, w, h)) + tlv(1003, struct.pack("<7I", 1, 0, 0, 0, 0, w, h)) + tlv(1004, struct.pack("<If", 0, 1.0))
-         + tlv(1006, struct.pack("<I", 1)) + tlv(1007, struct.pack("<I", stride)))
+         + tlv(1006, struct.pack("<I", getattr(rgba, "turn", 1))) + tlv(1007, struct.pack("<I", stride)))
     if ga8: return csi(12, name, flags, w, h, scale_pct, GA8, t, mlec_ga8(ga8_rows(rgba, w, h), w, h, rgba[3::4].count(255) == w * h if opaque is None else opaque, flags != 0))
     return csi(12, name, flags, w, h, scale_pct, b"BGRA", t, mlec(pix, h, w, stride, opaque, flags != 0))
 
@@ -751,10 +753,10 @@ def klni(x, y, w, h, key, layout=12):
     pairs = b"".join(struct.pack("<HH", a, v) for a, v in sorted(key.items(), key=order) if v) + bytes(4)
     return b"KLNI" + struct.pack("<5I", 0, x, y, w, h) + struct.pack("<HHH", layout, len(pairs), 0) + pairs  # layout: that of the bitmap the member stands for (21 for a sliced image)
 
-def member_csi(name, flags, w, h, scale_pct, x, y, key, pixfmt=b"BGRA", slices=None):
+def member_csi(name, flags, w, h, scale_pct, x, y, key, pixfmt=b"BGRA", slices=None, turn=1):
     """Layout 1003: a bitmap that lives on an atlas; no pixel data of its own. slices: the tlv 1001 body of a sliced image (slicing_csi)."""
     t = (tlv(1001, slices or struct.pack("<5I", 1, 0, 0, w, h)) + tlv(1003, struct.pack("<7I", 1, 0, 0, 0, 0, w, h)) + tlv(1010, klni(x, y, w, h, key, 21 if slices else 12))
-         + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, struct.pack("<I", 1)))
+         + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, struct.pack("<I", turn)))
     return csi(1003, name, flags, w, h, scale_pct, pixfmt, t, b"")
 
 def atlas_pixels_ga8(width, height, placed, opaque=False, stride=None):
@@ -837,20 +839,11 @@ SRGB_CHRM = (31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000)
 OLD_KEYS = [False]  # set by compile_catalogues: cf_dictionary_order_560 for the 5.INIX-560 iOS and macOS runs
 COLOUR_CHECK = [False]  # 4.INIX-608: on for the iOS and macOS modes, whose PNG colour chunks were compared (m05-icc, m08-chunks)
 
-def _exif_ok(b):
-    """An eXIf chunk as Preview and Xcode write it: only the pixel dimensions (m08-chunks). An orientation or anything else was not compared."""
-    if b[:4] != b"MM\0*": return False
-    def tags(off):
-        n, = struct.unpack(">H", b[off:off + 2]); return [struct.unpack(">HHII", b[off + 2 + 12 * i:off + 14 + 12 * i]) for i in range(n)]
-    try:
-        top = tags(struct.unpack(">I", b[4:8])[0])
-        return [t[0] for t in top] == [0x8769] and {t[0] for t in tags(top[0][3])} <= {0xA001, 0xA002, 0xA003}
-    except (struct.error, IndexError): return False
-
 def colour_check(data, path, *, allow_linear_gamma=False):
-    """Refuses unverified colour and orientation chunks (m05-icc, m08-chunks).
+    """Refuses a PNG file whose colours actool converts in a way that is not reproduced: a profile other than sRGB, or a gAMA chunk that is not that of sRGB.
 
-    Set allow_linear_gamma for a measured linear PNG form. All other metadata checks still apply.
+    actool ignores every other chunk, an orientation, a resolution and cICP too (m05-icc, m08-chunks; mo-u65lcr: 65 image sets with one chunk or a pair each, on iOS and macOS). It ignores gAMA and cHRM next to an sRGB chunk or a
+    profile, cHRM without gAMA, and a gAMA of 0, 1 or 220000; 45450 to 45460 is sRGB. Set allow_linear_gamma for a measured linear PNG form.
     """
     p, ch = 8, {}
     while p + 8 <= len(data):
@@ -860,17 +853,13 @@ def colour_check(data, path, *, allow_linear_gamma=False):
         try: prof = zlib.decompress(ch[b"iCCP"].split(b"\0", 1)[1][1:])
         except (zlib.error, IndexError): prof = b""
         if hashlib.sha256(prof).hexdigest() != SRGB_ICC: why = "an ICC profile other than sRGB IEC61966-2.1"
-    if b"gAMA" in ch:
-        gamma = struct.unpack(">I", ch[b"gAMA"])[0]
-        srgb_gamma = gamma == 45455 and (b"iCCP" in ch or b"sRGB" in ch)
-        linear_gamma = allow_linear_gamma and gamma == 100000 and not {b"iCCP", b"sRGB", b"cHRM"} & ch.keys()
-        if not (srgb_gamma or linear_gamma): why = "a gAMA chunk without the sRGB profile"
-    if b"cHRM" in ch and (b"iCCP" not in ch and b"sRGB" not in ch or struct.unpack(">8I", ch[b"cHRM"]) != SRGB_CHRM): why = "a cHRM chunk without the sRGB profile"
-    if b"pHYs" in ch and ch[b"pHYs"] != struct.pack(">IIB", 2835, 2835, 1): why = "a pHYs chunk other than 72 dpi"
-    if b"eXIf" in ch and not _exif_ok(ch[b"eXIf"]): why = "an eXIf chunk with more than the pixel dimensions"
-    other = {t for t in ch if t[:1].islower()} - {b"iCCP", b"gAMA", b"cHRM", b"pHYs", b"eXIf", b"sRGB", b"tEXt", b"iTXt", b"zTXt", b"tIME", b"tRNS"}
-    if other: why = f"the chunk {sorted(other)[0].decode('latin1')}"
-    if why: raise CarError(path, f"unsupported PNG with {why}: not compared with actool (INIX-608)")
+    elif b"gAMA" in ch and b"sRGB" not in ch:
+        gamma, = struct.unpack(">I", ch[b"gAMA"].rjust(4, b"\0")[:4]); chrm = struct.unpack(">8I", ch[b"cHRM"]) if len(ch.get(b"cHRM", b"")) == 32 else SRGB_CHRM
+        if gamma in (0, 1, 220000): pass
+        elif allow_linear_gamma and gamma == 100000 and b"cHRM" not in ch: why = "the chunk cICP next to a gAMA chunk of 1" if b"cICP" in ch else None
+        elif not 45450 <= gamma <= 45460: why = f"a gAMA chunk of {gamma / 100000:g}"
+        elif any(abs(a - b) > 1 for a, b in zip(chrm, SRGB_CHRM)): why = "gAMA and cHRM chunks of another colour space"
+    if why: raise CarError(path, f"unsupported PNG with {why}: actool converts its colours (INIX-608)")
 
 def png_size(folder, entry):
     """(width, height) from the IHDR of the entry's PNG, or None."""
@@ -880,13 +869,30 @@ def png_size(folder, entry):
     return struct.unpack(">II", d[16:24]) if d[:8] == b"\x89PNG\r\n\x1a\n" else None
 
 
+def orientation(data):
+    """The orientation (1 to 8) in the eXIf chunk before the image data of a PNG file; 1 without one. actool ignores a later chunk (y-chunk2-ios)."""
+    p = 8
+    while p + 8 <= len(data) and data[p + 4:p + 8] != b"IDAT":
+        n, = struct.unpack(">I", data[p:p + 4]); b = data[p + 8:p + 8 + n]; e = {b"MM": ">", b"II": "<"}.get(b[:2])
+        if data[p + 4:p + 8] == b"eXIf" and e:
+            try:
+                at, = struct.unpack_from(e + "I", b, 4)
+                for i in range(struct.unpack_from(e + "H", b, at)[0]):
+                    tag, _, _, v = struct.unpack_from(e + "HHIH", b, at + 2 + 12 * i)
+                    if tag == 0x0112 and 1 <= v <= 8: return v
+            except struct.error: pass
+        p += 12 + n
+    return 1
+
+PNG_READER = [None]  # unicar.py sets its reader, which also takes Adam7, tRNS without a palette and fewer than 8 bits
 def read_png(folder, entry, path, want=None):
     fn = entry.get("filename")
     try:
         with open(os.path.join(folder, fn), "rb") as f: data = f.read()
     except (OSError, TypeError): raise CarError(folder, f"image '{fn}' is missing")
     if COLOUR_CHECK[0]: colour_check(data, os.path.join(folder, fn))
-    w, h, rgba = png_decode(data, os.path.join(folder, fn))
+    w, h, rgba = (PNG_READER[0] or png_decode)(data, os.path.join(folder, fn))
+    rgba.turn = orientation(data)
     if want and (w, h) != want: raise CarError(folder, f"image '{fn}' is {w}x{h} pixels, the entry needs {want[0]}x{want[1]}")
     return w, h, rgba
 
@@ -910,7 +916,7 @@ class Cat:
                 if i in placed:
                     d1, x, y = placed[i]
                     pix = (GA8 if getattr(rgba, "gray", False) else b"BGRA") if FORM[0] == "608" else b"BGRA"
-                    out.append((k[:6] + (0,) + k[6:], member_csi(name, flags, w, h, pct, x, y, {7: k[0], 13: k[1], 1: 9, 2: 181, 8: d1, 12: k[2], 15: k[3], 16: k[4]}, pix, slices=getattr(rgba, "slices", None))))
+                    out.append((k[:6] + (0,) + k[6:], member_csi(name, flags, w, h, pct, x, y, {7: k[0], 13: k[1], 1: 9, 2: 181, 8: d1, 12: k[2], 15: k[3], 16: k[4]}, pix, slices=getattr(rgba, "slices", None), turn=getattr(rgba, "turn", 1))))
                 elif getattr(rgba, "slices", None): out.append((k[:6] + (0,) + k[6:], slicing_csi(name, flags, w, h, pct, rgba)))
                 else: out.append((k[:6] + (0,) + k[6:], bitmap_csi(name, flags, w, h, pct, rgba, ga8=getattr(rgba, "gray", False) if FORM[0] == "608" else bool(self.ios and is_gray(rgba)) or getattr(rgba, "gray", False))))
             for d1, name, W, H, scale, pix, stride, pal in sheets:

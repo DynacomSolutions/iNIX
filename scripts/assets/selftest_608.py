@@ -131,7 +131,7 @@ def refusals(work, x):
         return px[:33] + ch(t, body) + px[33:]
     run("icc", lambda d: setfile(d, "imageset", "v", PAIR, a=chunk(b"iCCP", b"Other\0\0" + zlib.compress(b"not sRGB"))), mac, "an ICC profile other than sRGB")
     run("gama", lambda d: setfile(d, "imageset", "v", PAIR, a=chunk(b"gAMA", struct.pack(">I", 100000))), mac, "a gAMA chunk")
-    run("orient", lambda d: setfile(d, "imageset", "v", PAIR, a=chunk(b"eXIf", b"MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0")), mac, "an eXIf chunk")
+    compiled("orient", lambda d: setfile(d, "imageset", "v", PAIR, a=chunk(b"eXIf", b"MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0")))  # actool ignores an orientation (mo-u65lcr)
     compiled("deep", lambda d: setfile(d, "imageset", "v", PAIR, a=png(8, 8, lambda x, y: (x * 9000, y * 9000, 40, 65535), 6, 16)))
     # 10.INIX-746: a colour set whose entries have no colour (the template AccentColor) and an image set with no file (the Safari extension converter's LargeIcon) add nothing
     # to the car of a macOS catalogue that maccar.py writes, and do not refuse it

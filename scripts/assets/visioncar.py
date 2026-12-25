@@ -245,7 +245,7 @@ def write_car(name, layers, mdt, images=(), colours=(), textures=True):
     placed, sheets = W.pack_bitmaps([((ident,), fn, 16, w, h, 2, rgba, None) for ident, fn, w, h, rgba in packed])
     for i, (ident, fn, w, h, rgba) in enumerate(bits):
         if i in placed:
-            d1, x, y = placed[i]; csi = W.member_csi(fn, 16, w, h, 200, x, y, {7: 0, 13: 0, 1: 9, 2: PART_IMAGE, 8: d1, 12: 2, 15: IDIOM_VISION, 16: 0}, W.GA8 if rgba.gray else b"BGRA")
+            d1, x, y = placed[i]; csi = W.member_csi(fn, 16, w, h, 200, x, y, {7: 0, 13: 0, 1: 9, 2: PART_IMAGE, 8: d1, 12: 2, 15: IDIOM_VISION, 16: 0}, W.GA8 if rgba.gray else b"BGRA", turn=getattr(rgba, "turn", 1))
         else: csi = W.bitmap_csi(fn, 16, w, h, 200, rgba, rgba.gray, False if ident in above else None)
         rend.append((key(2, IDIOM_VISION, ident, PART_IMAGE), csi))
     for d1, an, aw, ah, scale, pix, stride, pal in sheets:
