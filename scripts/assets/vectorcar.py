@@ -79,12 +79,12 @@ def container(car, key, name, data, kind, flags=4):
     z = W.lzfse_pack(data) if kind == b" GVS" else data; packed = len(z) < len(data); body = z if packed else data
     car.add(key, U.csi(9, name, flags, 0, 0, 0, kind, W.tlv(1004, struct.pack("<If", 0, 1.0)) + W.tlv(1006, struct.pack("<I", 1)), b"DWAR" + struct.pack("<II", int(packed), len(body)) + body)); car.note(key)
 
-def load(folder, fn):
-    """(the drawing, the bytes the car keeps, the pixel format word) of a vector file."""
+def load(car, folder, fn):
+    """(the drawing, the bytes the car keeps, the pixel format word) of a vector file; car.redone gets the reasons for which those bytes can differ from actool's."""
     path = os.path.join(folder, fn); data = U.read(folder, fn)
     if fn.lower().endswith(".pdf"):
         import pdfdraw
-        return (*pdfdraw.document(data, path), b" FDP")
+        doc, out = pdfdraw.document(data, path); car.redone.update({path: doc.notes} if doc.notes else {}); return doc, out, b" FDP"
     return svgdraw.document(data, path), data, b" GVS"
 
 def stored(page):
@@ -104,7 +104,7 @@ def bitmaps(car, folder, done, base, flags, keep):
         vec = [(k, e) for k, e in es if e["filename"].lower().endswith(VECTOR_EXT)]; pix = [(k, e) for k, e in es if not e["filename"].lower().endswith(VECTOR_EXT)]; at = dict(slot)
         out += U.image_bitmaps(car, folder, pix, base, flags)
         if not vec: continue
-        files = {k.get(U.SCALE, 0): (e, *load(folder, e["filename"])) for k, e in vec}; taken = {k.get(U.SCALE, 1) for k, _ in pix}; ext = 4 | flags & 64
+        files = {k.get(U.SCALE, 0): (e, *load(car, folder, e["filename"])) for k, e in vec}; taken = {k.get(U.SCALE, 1) for k, _ in pix}; ext = 4 | flags & 64
         if keep:
             for s, (e, _, data, kind) in files.items(): container(car, {**at, **base, U.SCALE: s or 1, U.PART: U.VECTOR}, e["filename"], data, kind, ext)
         else: e, _, data, kind = files[max(files)]; container(car, {**at, **base, U.SCALE: 0}, e["filename"], data, kind, ext)

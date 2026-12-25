@@ -161,14 +161,14 @@ class Car:
     """The renditions, facets and tables of one car."""
     def __init__(s, plat, mdt, devices=None):
         s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], set(), set()
-        s.unfit, s.mac_icon, s.stacks, s.lossy = None, False, {}, set()  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression
+        s.unfit, s.mac_icon, s.stacks, s.lossy, s.redone = None, False, {}, set(), {}  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression; {PDF file: why its copy in the car can differ}
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else set(plat.idioms.values())
         s.targets = own & set(plat.idioms.values())
         if not s.targets: raise CarError(".", f"unsupported target devices {sorted(devices)} for this platform")
 
     def doubts(s):
         """[(file, how the car can differ from actool's because of it)]."""
-        return [(p, "actool compresses the pictures of this set with loss; this car has them without loss") for p in sorted(s.lossy)] + [(p, "the pictures of the icon do not have the glass, light and shadow effects that actool gives to its layers" if p.endswith(".icon") else "the picture can differ from actool's in single pixels") for p in sorted(s.inexact)] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [
+        return [(p, "actool compresses the pictures of this set with loss; this car has them without loss") for p in sorted(s.lossy)] + [(p, "the pictures of the icon do not have the glass, light and shadow effects that actool gives to its layers" if p.endswith(".icon") else "the picture can differ from actool's in single pixels") for p in sorted(s.inexact)] + [(p, "the copy of this PDF file in the car can differ from actool's: " + "; ".join(t)) for p, t in sorted(s.redone.items())] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [
             (p, "actool also stores this 16-bit grey layer with all its bits; this car has the 8-bit form only") for p in sorted(s.twins)] + [
             (p, "actool takes one of the entries that differ only in having a language direction or a scale, another one from run to run; this car has the one without a direction, or else the first") for p in sorted(s.chances)] + [(p, f"stored with the type {u}, inferred from the file extension") for p, u in s.inferred]
 

@@ -367,7 +367,7 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
            "png-broken": (one("a.png", b"\x89PNG\r\n\x1a\n"), "ios", "PNG"), "symbol-headless": (headless, "ios", "Regular weight Medium size"),
            "stickers": (lambda: {"Pack.stickerpack/Contents.json": js({"info": INFO})}, "ios", "stickerpack")}
 
-NOTED = {"curves": (curves, "ios", "the picture can differ from actool's in single pixels"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension"),
+NOTED = {"curves": (curves, "ios", "the picture can differ from actool's in single pixels"), "pdf-grey": (one("a.pdf", pdf("0.25 g 1 1 6 6 re f", 9, 9)), "ios", "the copy of this PDF file in the car can differ from actool's: it has a plain grey profile"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension"),
          "small-icon": (lambda: iconset("AppIcon", [("a.png", 16, 1, {"idiom": "mac"}), ("b.png", 32, 1, {"idiom": "mac"})]), "mac", "actool enlarges this icon"), "directions": (directions, "ios", "another one from run to run"),
          "lossy": (lambda: {"One.imageset/Contents.json": js(imageset([image("a.png")], **{"compression-type": "lossy"})), "One.imageset/a.png": flat(8, 8, (200, 40, 30))}, "watch", "compresses the pictures of this set with loss")}
 

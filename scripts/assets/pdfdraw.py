@@ -6,7 +6,7 @@ patterns, CMYK, soft masks and blend modes raise CarError; nothing is dropped in
 
 actool does not keep the file as it is: it draws the page into a new PDF 1.3 file. Writer makes that file. Its rules were read from the 184 different files that Apple's actool 25098 wrote for probe pages: a state operator is only
 written when a painted path needs it, points are in page space with seven significant digits, lines break after 72 characters, streams are zlib level 1 and the file identifier is zero.
-Two of the colour profiles that CoreGraphics embeds (generic grey, generic RGB) carry Apple's own text. They are not reproduced: such a file gets a plain profile of the same meaning and Result.notes says so."""
+Two of the colour profiles that CoreGraphics embeds (generic grey, generic RGB) carry Apple's own text. They are not reproduced: such a file gets a plain profile of the same meaning, and the notes of the document say so."""
 import functools, hashlib, math, os, re, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
 import svgdraw as S, watchcar as W
@@ -307,7 +307,8 @@ def spelled(ops):
 def plain(ops): return [t for k, *p in lines(ops) for t in [*(digits(v) for q in p for v in q), k]]
 
 class Content:
-    """One content stream. Every state operator waits until a painted path needs it."""
+    """One content stream. Every state operator waits until a painted path needs it. group: the colour space of a transparency group."""
+    group = None
     def __init__(s, w): s.w, s.out, s.clip, s.spaces, s.states, s.forms = w, ["q"], s, [], [], []; s.fresh()  # no clip yet: the first path writes `Q q`
     def fresh(s): s.line, s.intent, s.colour, s.raw, s.alpha = (1, 0, 0, 10, ((), 0)), "RelativeColorimetric", {k: ((0,), None, 1) for k in "fs"}, {"f": None, "s": None}, {"f": 1, "s": 1}
     def sync(s, clip):
@@ -350,7 +351,7 @@ class Writer:
     def space(s, content, space):
         if space.key not in s.names:
             s.count += 1; s.names[space.key] = (f"Cs{len(s.names) + 1}", s.count, space)
-            if space.device and space.n == 1: s.notes.add("the grey profile that actool embeds holds Apple's text; this file has a plain one")
+            if space.device and space.n == 1: s.notes.add("it has a plain grey profile in place of Apple's")
         n = s.names[space.key][:2]
         if content and n not in content.spaces: content.spaces.append(n)
         return n[0]
@@ -363,7 +364,7 @@ class Writer:
         play(s.page, None); objs = []; put = lambda i, d, st=None: objs.append((i, wrap(d), st)); num = lambda v: "[" + " ".join(map(digits, v)) + "]"
         def stream(i, d, raw, swap=False): z = zlib.compress(raw, 1); n, f = ["/Length", str(len(z))], ["/Filter", "/FlateDecode"]; put(i, ["<<", *d, *(f + n if swap else n + f), ">>"], z)
         old = W.XCODE == 26; res, page = (4, 3) if old else (3, 4)  # the CoreGraphics of Xcode 26.0's Mac numbers the page's content and resources the other way round
-        if old and s.forms: s.notes.add("a page with transparency groups was not compared with the PDF writer of Xcode 26")
+        if old and s.forms: s.notes.add("it has transparency groups, which were not compared with the PDF writer of Xcode 26")
         k = 0
         while k < len(s.forms): play(s.forms[k], k); k += 1  # a group in a group is added at the end
         stream(page, [], s.page.stream(), old); put(1, ["<<", "/Type", "/Page", "/Parent", "2 0 R", "/Resources", f"{res} 0 R", "/Contents", f"{page} 0 R", ">>"]); put(res, s.page.resources())
@@ -402,7 +403,7 @@ class Page:
         x0, y0, x1, y1 = s.box
         if x1 <= x0 or y1 <= y0: bad(where, "page without a size")
         s.flip = (1, 0, 0, -1, -x0, y1); s.sheet = ((x0, y0), (x1 - x0, y1 - y0)); c = get(page.get("Contents")); s.raw = b"\n".join(f.data(get(v)) for v in (c if isinstance(c, list) else [page["Contents"]] if c else [])); s.res = get(inherited.get("Resources")) or {}
-        s.top, s.exact, s.pending, s.spaces = S.Group(), True, [], {}
+        s.top, s.notes, s.pending, s.spaces = S.Group(), set(), [], {}
     def play(s, content, form):
         """Runs the page (form None) or a transparency group."""
         if form is None: s.items, s.bounds = s.top, None; s.run(content, s.raw, s.res, State(None), 0); return
@@ -410,7 +411,7 @@ class Page:
         content.w.space(None, content.group); s.run(content, s.f.data(st), g[1], g[0], depth); b = s.bounds or [0, 0, 0, 0]; (x, y), (w, h) = s.sheet; content.bounds = max(b[0], x), max(b[1], y), min(b[2], x + w), min(b[3], y + h)
     def group(s, st, res):
         cs = s.f.get(s.f.get(st.d["Group"]).get("CS"))
-        if cs is None: s.exact = False; return Space(3)
+        if cs is None: s.notes.add("a transparency group has no colour space"); return Space(3)
         return s.space(cs, res)
     def space(s, v, res):
         """The colour space for a name or an array."""
@@ -426,23 +427,23 @@ class Page:
             if id(st) not in s.spaces: s.spaces[id(st)] = Space(n, s.f.data(st)).read(s.where)
             return s.spaces[id(st)]
         bad(s.where, f"colour space {v[0] if isinstance(v, list) and v else v}")
-    def grow(s, ops, g, how):
+    def grow(s, content, ops, g, how):
         """Adds a painted path to the bounds of the group."""
         p = [q for _, *pts in lines(moved(ops, g.ctm)) for q in pts]
         if not p: return
         e = 0
-        if how[0] in "SB": e = g.width / 2 * (g.miter if g.join == 0 else 1) * math.sqrt(abs(g.ctm[0] * g.ctm[3] - g.ctm[1] * g.ctm[2])); s.exact &= g.join == 0
+        if how[0] in "SB": e = g.width / 2 * (g.miter if g.join == 0 else 1) * math.sqrt(abs(g.ctm[0] * g.ctm[3] - g.ctm[1] * g.ctm[2])); s.notes |= {"a transparency group holds strokes with round or bevel joins"} if content.group and g.join else set()
         b = [min(q[0] for q in p) - e, min(q[1] for q in p) - e, max(q[0] for q in p) + e, max(q[1] for q in p) + e]; s.bounds = b if s.bounds is None else [min(s.bounds[0], b[0]), min(s.bounds[1], b[1]), max(s.bounds[2], b[2]), max(s.bounds[3], b[3])]
     def paint(s, content, g, ops, how):
         ops = tidy(ops)
         if not ops or all(o[0] in "mh" for o in ops): return
-        content.paint(g, ops, how); s.grow(ops, g, how); path = subpaths(ops); m = S.mul(s.flip, g.ctm); clip = []
+        content.paint(g, ops, how); s.grow(content, ops, g, how); path = subpaths(ops); m = S.mul(s.flip, g.ctm); clip = []
         if g.clip:
             clip = [(subpaths(o), s.flip, eo) for o, eo in g.clip.paths]
             if g.clip.rect and (g.clip.rect[0][0] > s.box[0] or g.clip.rect[0][1] > s.box[1] or g.clip.rect[0][0] + g.clip.rect[1][0] < s.box[2] or g.clip.rect[0][1] + g.clip.rect[1][1] < s.box[3]): clip.append((subpaths([("re", *g.clip.rect)]), s.flip, False))
         for k, (space, comps, _), alpha in (("f", g.fill, g.ca), ("s", g.stroke, g.CA)):
             if how[0] not in ("fB", "SB")[k == "s"]: continue
-            s.exact &= space.exact; colour = (*(255 * v for v in space.rgb(comps)), alpha); stroke = None
+            s.notes |= set() if space.exact else {"it has colours of a profile other than sRGB: its pictures can differ too"}; colour = (*(255 * v for v in space.rgb(comps)), alpha); stroke = None
             if k == "s":
                 if g.dash[0] and any(o[0] == "c" for o in ops): bad(s.where, "dashes along a curve")
                 stroke = (g.width, ("butt", "round", "square")[g.cap], ("miter", "round", "bevel")[g.join], g.miter, list(g.dash[0]) if sum(g.dash[0]) else [], g.dash[1])
@@ -503,17 +504,15 @@ class Page:
                 if "Matrix" in st.d: n.ctm = S.mul(n.ctm, tuple(get(v) for v in get(st.d["Matrix"])))
                 x0, y0, x1, y1 = (get(v) for v in get(st.d["BBox"])); n.clip = (n.clip or Clip()).cut(moved([("re", (min(x0, x1), min(y0, y1)), (abs(x1 - x0), abs(y1 - y0)))], n.ctm), False)
                 if (get(st.d.get("Group")) or {}).get("S") == "Transparency":
-                    if depth: s.exact = False
-                    sub = S.Group(); sub.opacity = g.ca; sub.layer = True; s.items.append(sub); s.grow([("re", *(n.clip.rect or s.sheet))], State(None), "f") if depth else None
+                    if depth: s.notes.add("a transparency group holds another one")
+                    sub = S.Group(); sub.opacity = g.ca; sub.layer = True; s.items.append(sub); s.grow(content, [("re", *(n.clip.rect or s.sheet))], State(None), "f") if depth else None
                     content.form(g.clip, g.ca); n.clip = Clip(s.sheet, ()).cut([("re", *n.clip.rect)], False) if n.clip.rect else Clip(s.sheet); n.clip.paths = (g.clip or Clip()).paths + tuple(p for p in (n.clip.paths or ())); n.ca = n.CA = 1; s.pending.append((st, (n, own), sub, depth + 1))
                 else: s.run(content, s.f.data(st), own, n, depth + 1)
 
 def document(data, where):
-    """(svgdraw.Document, the PDF file that actool keeps, notes about bytes that differ from it)."""
-    p = Page(File(data, where), where); w = Writer(p.box); out = w.file(p.play); doc = S.Document(p.box[2] - p.box[0], p.box[3] - p.box[1], p.top, True); notes = set(w.notes)
-    if not p.exact: notes.add("colours of another profile, or a group form that was not compared")
-    if not ZLIB(): notes.add("this Python packs streams in another way than zlib level 1")
-    doc.notes = sorted(notes); return doc, out
+    """(svgdraw.Document, the PDF file that actool keeps). notes of the document: why that file can differ from actool's; vectorcar.load() hands them to the stand-in."""
+    p = Page(File(data, where), where); w = Writer(p.box); out = w.file(p.play); doc = S.Document(p.box[2] - p.box[0], p.box[3] - p.box[1], p.top, True)
+    doc.notes = sorted(p.notes | w.notes | (set() if ZLIB() else {"this Python packs streams in another way than zlib level 1"})); return doc, out
 
 def self_test():
     assert hashlib.sha256(srgb_profile()).hexdigest() == "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e", "the public sRGB profile"
@@ -523,6 +522,11 @@ def self_test():
     assert text("q 1 0 0 rg 2 0 0 2 1 1 cm 1 1 2 2 re f Q 0 0 5 5 re W n 0 0 1 RG 1 1 m 3 4 l S") == "q Q q /Cs1 cs 1 0 0 sc 3 3 4 4 re f Q q 0 0 5 5 re W n /Cs1 CS 0 0 1 SC 1\n1 m 3 4 l S Q"
     assert [digits(v) for v in (0.123456789, 1234567.8, 29.999999, 1.1e-6, 9e-7, -.5, 0.45982895, 1e7)] == ["0.1234568", "1234568", "30", "0.0000011", "0", "-0.5", "0.4598290", "10000000"]
     d = document(page("1 0 0 rg 1 2 3 4 re f"), "t")[0]; assert d.width == 8 and d.items[0].colour == (255, 0, 0, 1) and S.V.transform([d.items[0].path[0][0]], d.items[0].m)[0][0] == (1, 6)
+    form = lambda body, group="/S/Transparency/CS/DeviceRGB": f"<</Subtype/Form/BBox[0 0 8 8]/Group<<{group}>>/Resources<</XObject<</G 6 0 R>>>>/Length {len(body)}>>\nstream\n{body}\nendstream\nendobj\n"; notes = lambda body, res="", *objs: document(page(body, res).replace(b"trailer", b"".join(f"{i} 0 obj\n{o}".encode() for i, o in enumerate(objs, 5)) + b"trailer"), "t")[0].notes; F = "/XObject<</F 5 0 R>>"; red = "1 0 0 rg 1 1 2 2 re f"
+    grey = lambda d: f"<</N 1/Filter/ASCIIHexDecode/Length {2 * len(d) + 1}>>\nstream\n{d.hex()}>\nendstream\nendobj\n"
+    assert notes("1 j 1 0 0 RG 1 1 2 2 re S") == notes("0 g 1 1 2 2 re f") == [] and notes("0.5 g 1 1 2 2 re f") == ["it has a plain grey profile in place of Apple's"]
+    if W.XCODE != 26: assert notes("/F Do", F, form(red)) == [] and [len(notes("/F Do", F, *f)) for f in ((form(red, "/S/Transparency"),), (form("1 j 1 0 0 RG 1 1 2 2 re S"),), (form("/G Do"), form(red)))] == [1, 1, 1]
+    assert "other than sRGB" in notes("/C cs 0.5 sc 1 1 2 2 re f", "/ColorSpace<</C[/ICCBased 5 0 R]>>", grey(grey_profile()))[0]
     for b in ("/F 1 Tf (a) Tj", "1 0 0 0 k", "1 m", "zz", "0 0 2147483648 1 re f"):
         try: document(page(b), "t"); raise AssertionError(b)
         except CarError: pass
