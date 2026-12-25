@@ -77,14 +77,12 @@ class T(unittest.TestCase):
 
     def test_asset_rules_spot_checks(self):
         for name, sym in {"Brand": "brand", "AccentColor": "accent", "URLImage": "URL", "my image": "my", "1st colour": "_1StColour", "TITLE CASE": "TITLE_CASE", "A1": "A_1", "HTTPServer": "httpServer",
-                          "ABc": "aBc", "foo2bar": "foo2Bar", "Self": "`self`", "Dot.Name": "dotName", "class": "`class`", "open": "open", "Ünder": "ünder"}.items():
+                          "ABc": "aBc", "foo2bar": "foo2Bar", "Self": "`self`", "Dot.Name": "dotName", "class": "`class`", "open": "open", "Ünder": "ünder", "ABC Def": "abcDef", "A Photo": "aPhoto", "Fooimage": "fooimage", '"q"': "q", "\u2b50": None}.items():
             with self.subTest(name): self.assertEqual(symbols.asset_symbol(name), sym)
-        for name in ("ABC Def", "A Photo", "Fooimage", '"q"'):
-            with self.subTest(name), self.assertRaises(symbols.Unsupported): symbols.asset_symbol(name)
 
-    def test_asset_symbols_only_the_verified_forms(self):
+    def test_asset_symbols_of_a_set_for_one_device(self):
         # 4.INIX-569: a set with entries for some target devices only is the thinnable form, written under YES (and no option, actool's default)
-        # and without a symbol under NO (4.INIX-618); without --target-device the thinning is unknown, so it is refused
+        # and without a symbol under NO (4.INIX-618); without --target-device it is a set like any other (mo-u65lcr, actool 25098)
         c = os.path.join(self.t, "I.xcassets"); os.makedirs(c + "/Pic.imageset"); json.dump({"info": {"version": 1}}, open(c + "/Contents.json", "w"))
         json.dump({"images": [{"idiom": "iphone", "scale": "1x", "filename": "p.png"}], "info": {"version": 1}}, open(c + "/Pic.imageset/Contents.json", "w"))
         import struct, zlib
@@ -92,16 +90,12 @@ class T(unittest.TestCase):
         open(c + "/Pic.imageset/p.png", "wb").write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"\0\0\0\0\xff")) + chunk(b"IEND", b""))
         dev = ("--target-device", "iphone", "--target-device", "ipad")
         for ext in ("YES", None, "NO"):
-            rc, err, got = self.actool(c, "iphoneos", "17.0", ext=ext)
-            self.assertEqual(rc, 1); self.assertIn("were not compared", err); self.assertIsNone(got)
+            rc, err, got = self.actool(c, "iphoneos", "17.0", ext=ext); self.assertEqual(rc, 0, err); self.assertIn('(name: "Pic"', got)
         for ext in ("YES", None):
             rc, err, got = self.actool(c, "iphoneos", "17.0", *dev, ext=ext); self.assertEqual(rc, 0, err)
             self.assertIn('(thinnableName: "Pic"', got); os.remove(os.path.join(self.t, "G.swift"))
         # 4.INIX-618 (c569 y_no_*, Xcode 26.0 and 27.0): under NO a thinnable set has no symbol at all
         rc, err, got = self.actool(c, "iphoneos", "17.0", *dev, ext="NO"); self.assertEqual(rc, 0, err); self.assertNotIn("Pic", got)
-        c = os.path.join(self.t, "N.xcassets"); os.makedirs(c + "/ABC Def.imageset"); json.dump({"info": {"version": 1}}, open(c + "/Contents.json", "w"))
-        json.dump({"images": [], "info": {"version": 1}}, open(c + "/ABC Def.imageset/Contents.json", "w"))
-        rc, err, _ = self.actool(c, "iphoneos", "17.0"); self.assertEqual(rc, 1); self.assertIn("error: unsupported asset symbol generation", err)
         rc, err, _ = self.actool(os.path.join(SO, "names.xcassets"), "maccatalyst", "17.0"); self.assertEqual(rc, 1)
 
     def test_symbol_extensions_equal_xcode27(self):  # 4.INIX-569: every Xcode 27.0 asset symbol probe, YES and NO forms (scripts/assets/compare_symbols_569.py)

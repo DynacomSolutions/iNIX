@@ -531,12 +531,9 @@ def symbol_run(o, docs, platform, one):
     """The run that writes the symbol files alone, a task of its own in Swift Build. The dependency file and the partial Info.plist are the link step's files, not outputs of this task, so they are deliberately not written here.
     The files do not depend on the car: every platform and every asset kind goes this way (mo-u65lcr: 25 live runs of actool 25098 on the five platforms and on Mac Catalyst)."""
     import unicar
-    sw, objc, index = (one(k) for k in SYMBOL_OPTIONS); outputs = []; bad = lambda why: die(docs[0], f"unsupported asset symbol generation: {why}")
+    sw, objc, index = (one(k) for k in SYMBOL_OPTIONS); files = []; bad = lambda why: die(docs[0], f"unsupported asset symbol generation: {why}")
     try: sets = unicar.symbol_sets(docs, *unified_platform(o, platform, one)); words = left_out(o, docs, platform, one, symbols=True)
     except unicar.CarError as e: bad(str(e).replace(os.linesep, " "))
-    def write(path, data):
-        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True); outputs.append(os.path.abspath(path))
-        with open(path, "wb") as f: f.write(data)
     try:
         if sw:
             # 4.INIX-608: Swift Build writes the option only for NO, so ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES (Maccy) arrives as no option: actool's default, YES (4.INIX-552)
@@ -550,11 +547,14 @@ def symbol_run(o, docs, platform, one):
             # 4.INIX-618 (c569 y_no_*, Xcode 26.0 and 27.0): with extensions NO a thinnable set has no symbol at all, unlike YES (its thinnableName form)
             if ext == "YES": text = symbols.asset_symbols_swift_ext([(k, n) for k, n, _ in kept], form, mdt, frozenset((k, n) for k, n, t in kept if t))
             else: text = symbols.asset_symbols_swift([(k, n) for k, n, t in kept if not t], form, mdt)
-            write(sw, text.encode())
-        if objc: write(objc, symbols.asset_symbols_objc([(k, n) for k, n, *_ in sets], one("--bundle-identifier")).encode())
-        if index: write(index, symbols.asset_symbols_index([s[:4] for s in sets]))
+            files.append((sw, text.encode()))
+        if objc: files.append((objc, symbols.asset_symbols_objc([(k, n) for k, n, *_ in sets], one("--bundle-identifier")).encode()))
+        if index: files.append((index, symbols.asset_symbols_index([s[:4] for s in sets])))
     except symbols.Unsupported as e: bad(f"{e} (INIX-122)")
-    sys.stdout.write(words + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in sorted(outputs)) + "\n"); return 0  # sorted, as actool lists them (c552 S runs)
+    for path, data in files:  # after the last check: a run with an error leaves no file
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        with open(path, "wb") as f: f.write(data)
+    sys.stdout.write(words + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in sorted(os.path.abspath(p) for p, _ in files)) + "\n"); return 0  # sorted, as actool lists them (c552 S runs)
 
 
 def main(argv):

@@ -5,7 +5,7 @@
   python3 -I scripts/assets/selftest_unified.py --write DIR            the catalogues, to run Apple's actool on them
 
 The catalogues are made here, by CATALOGUES. EXPECTED has, for each of them and each platform, the SHA-256 of what Apple's actool 25098 (Xcode 27.1) wrote for it: Assets.car, and the exit code, the partial Info.plist and
-the listing on stdout, with the icon files next to the car if there are any; make_unified_digests.py makes them. No output of Apple's tool is committed. A case passes with exactly those bytes. Two things in Apple's cars were made equal before hashing (normal()): the author string has the version of Xcode 27.0,
+the listing on stdout, with the icon files next to the car or the symbol files if there are any; make_unified_digests.py makes them. No output of Apple's tool is committed. A case passes with exactly those bytes. Two things in Apple's cars were made equal before hashing (normal()): the author string has the version of Xcode 27.0,
 as the stand-in writes it, and the renderer tag is that of a Mac with a GPU. actool writes the value blocks of the appearance table in a random order: EXPECTED names the order of each car.
 REFUSED are inputs that must give an error and no car. NOTED are drawings that are not byte-equal in each pixel: the stand-in must say so, and must refuse them when INIX_ACTOOL_STRICT=1. The self-tests of the modules that draw
 run first."""
@@ -164,6 +164,18 @@ def names():
         f[f"D {n}.dataset/Contents.json"] = js({"info": INFO, "data": [{"idiom": "universal", "filename": f"{n}.json", "universal-type-identifier": "public.json"}]}); f[f"D {n}.dataset/{n}.json"] = b"[%d]" % i
     f["Upper.imageset/Contents.json"] = js(imageset([image("A.PNG", "1x"), image("gone.png", "2x")])); f["Upper.imageset/A.PNG"] = ramp(9, 9); f["Upper.imageset/stray.png"] = ramp(5, 5); return f
 
+def assetnames():
+    """Names for the three symbol files: words in capitals, the words image and color at the end, numbers, other scripts, marks, quotes, names that clash or give no symbol, sets of one device, and folders with a namespace.
+    No two sets of a kind have the same last name: actool leaves the order of such sets to chance."""
+    images = ("Plain", "QR Code", "ABC Def", "A Photo", "HTTPServer", "HD-TV", "HD-TV 4k", "Fooimage", "My barimage", "TopImage 2", "Color Image", "image color", "MAPIMAGE", "iPhone 15 Pro", "1.5 x", "3D Model", "CO\u2082", "\u56fe\u6807 2", "\u56fe\u6807A",
+              "\u0418\u043a\u043e\u043d\u043a\u0430 \u0444\u043e\u043d\u0430", "\u30a2\u30a4\u30b3\u30f3", "E\u0301A b", "\u24b6b", "\u2b50", "+", 'say "hi"', "say hi", "back\\slash", "it's", "infinity", "class", "Self", "Brand/Logo", "Brand/all", "\u767b\u5f55/x", "US/a b", "\u2b50\u2b50/y", 'the "Set"/z', "Self/w", "Barcolor/v")
+    colours = ("Accent", "\u80cc\u666f\u8272", "\u2116 1", "red", '"red"', "all color", "Brand/blue", "Tint"); f = {f"{n.split('/')[0]}/Contents.json": js({"info": INFO, "properties": {"provides-namespace": True}}) for n in images if "/" in n}
+    for n in images: f[f"{n}.imageset/Contents.json"] = js(imageset([image("a.png")])); f[f"{n}.imageset/a.png"] = flat(2, 2, (9, 8, 7))
+    for n in colours: f[f"{n}.colorset/Contents.json"] = js({"info": INFO, "colors": [{"idiom": "universal", "color": {"color-space": "srgb", "components": {"red": "0.1", "green": "0.2", "blue": "0.3", "alpha": "1.0"}}}]})
+    for n, idiom in (("Phone", "iphone"), ("Pad", "ipad"), ("Desk", "mac")): f[f"{n}.imageset/Contents.json"] = js(imageset([image("a.png", "2x", idiom)])); f[f"{n}.imageset/a.png"] = flat(2, 2, (7, 8, 9)); f[f"{n} Tone.colorset/Contents.json"] = js({"info": INFO, "colors": [{"idiom": idiom, "color": {"color-space": "srgb", "components": {"red": "0.1", "green": "0.2", "blue": "0.3", "alpha": "1.0"}}}]})
+    for n in ("my.symbol", "plain-image", "Bold2x"): f.update({f"{n}.symbolset/" + k.split("/")[1]: v for k, v in symbols().items() if k.startswith("bars.symbolset/")})
+    f["Lost.imageset/Contents.json"] = js(imageset([image("gone.png")])); f["Empty.colorset/Contents.json"] = js({"info": INFO, "colors": [{"idiom": "universal"}]}); return f
+
 def photos():
     """JPEG files: plain, turned by EXIF, sliced, with alignment insets and with a dark variant."""
     cut = {"mode": "9-part", "center": {"mode": "tile", "width": 4, "height": 4}, "cap-insets": {"top": 3, "bottom": 3, "left": 5, "right": 5}}; f = {}
@@ -280,7 +292,7 @@ def texslots():
     put("Extra", ("a", any_, [base, half]), extra="other.png"); return f
 
 CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "data": (data, ALL), "colours": (colours, ALL), "numbers": (numbers, ("ios",)), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)), "tvicon": (tvicon, ("tv",)),
-              "tiny": (tiny, ALL), "names": (names, ALL), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
+              "tiny": (tiny, ALL), "names": (names, ALL), "assetnames": (assetnames, ALL), "resources": (assetnames, ("ios",)), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
 
 def write(folder, files):
     for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
@@ -288,9 +300,15 @@ def write(folder, files):
         with open(p, "wb") as f: f.write(d)
     return folder
 
+def symbolfiles(kind, folder):
+    """The options that make a run write its symbol files there; such a run writes no car and no partial Info.plist. Without the extensions the Swift file has the resources alone."""
+    if kind not in ("assetnames", "resources"): return []
+    a = ["--generate-swift-asset-symbols", "a.swift", "--generate-objc-asset-symbols", "a.h", "--generate-asset-symbol-index", "a.plist"]; a[1::2] = [os.path.join(folder, n) for n in a[1::2]]
+    return a + ["--bundle-identifier", "com.example.app"] + (["--generate-swift-asset-symbol-extensions", "NO"] if kind == "resources" else [])
+
 def arguments(kind, plat):
     """The options of actool for a case, besides the catalogue and the output files."""
-    name, mdt, devices = PLATFORMS[plat]; devices = ("iphone",) if kind == "phoneicon" else devices; a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
+    name, mdt, devices = PLATFORMS[plat]; devices = {"phoneicon": ("iphone",), "resources": ()}.get(kind, devices); a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
     return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind in ("stack", "stacks") or kind.endswith("icon") or kind == "edge" and plat in ("ios", "mac") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else []) + ([x for n in ("Night", "Small", "Other") for x in ("--alternate-app-icon", n)] if kind == "tvicon" else []) + (["--complication", "Comp"] if (kind, plat) == ("complications", "watch") else [])
 
 # ---- what Apple's actool wrote ----
@@ -366,6 +384,13 @@ EXPECTED = {
     "names-watch": ("d298b2391b51d903", "635ebf19e3ec4017", (0,)),
     "names-vision": ("b87539673de91fbb", "635ebf19e3ec4017", (0,)),
     "names-catalyst": ("2be24048044c06f8", "635ebf19e3ec4017", (0,)),
+    "assetnames-ios": (None, '13622bc8f1a99d4a', None),
+    "assetnames-mac": (None, '941e4707b5334849', None),
+    "assetnames-tv": (None, '19d2d812edbe570e', None),
+    "assetnames-watch": (None, '19d2d812edbe570e', None),
+    "assetnames-vision": (None, '19d2d812edbe570e', None),
+    "assetnames-catalyst": (None, 'b7169540885b819b', None),
+    "resources-ios": (None, '18e97d78e15042a7', None),
     "photos-ios": ("e1888721c84ca2b0", "b2b61c266f3cd838", (0, 1)),
     "photos-mac": ("e61636f1a03a1901", "b2b61c266f3cd838", (0, 1)),
     "photos-tv": ("1d79e026d56caa52", "b2b61c266f3cd838", (0, 1)),
@@ -428,7 +453,7 @@ def normal(car):
 def rest(code, partial, stdout, *folders, loose={}):
     """What the second digest covers: the exit code, the partial Info.plist, the listing without the folder names and the icon files next to the car. The lines of a section are sorted: actool takes the entries of a set in a
     random order."""
-    for f in folders: stdout = stdout.replace(f, "@")
+    for f in folders: stdout = stdout.replace(f, "@"); loose = {n: d.replace(f.encode(), b"@") for n, d in loose.items()}  # the index of the symbols names its catalogue
     stdout = "".join("".join(sorted(p.splitlines(True), key=lambda l: (l == "\n", l))) for p in re.split(r"(?m)^(/\* .* \*/\n)", stdout))
     return repr((code, json.dumps(plistlib.loads(partial), sort_keys=True) if partial else None, stdout) + ((sorted((n, sha(d)) for n, d in loose.items()),) if loose else ())).encode()
 
@@ -440,7 +465,7 @@ def compile_case(kind, plat, strict=False):
     with tempfile.TemporaryDirectory(prefix="unified-") as tmp:
         tmp = os.path.realpath(tmp); cat = write(os.path.join(tmp, "in", kind + ".xcassets"), (CATALOGUES.get(kind) or REFUSED.get(kind) or NOTED[kind])[0]()); d = os.path.join(tmp, "out"); plist = os.path.join(tmp, "partial.plist")
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            try: code = actool.main([cat, "--compile", d, *arguments(kind, plat), "--output-partial-info-plist", plist])
+            try: code = actool.main([cat, "--compile", d, *arguments(kind, plat), *symbolfiles(kind, d), "--output-partial-info-plist", plist])
             except SystemExit as e: code = e.code
         files = {n: open(os.path.join(d, n), "rb").read() for n in os.listdir(d)} if os.path.isdir(d) else {}; car = files.pop("Assets.car", None)
         if kind not in CATALOGUES: return (code, car is None, err.getvalue())

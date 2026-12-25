@@ -25,7 +25,7 @@ def run(out, wanted, tool):
         if wanted and name not in wanted: continue
         d = os.path.join(os.path.abspath(out), name); cat = T.write(os.path.join(d, "in", kind + ".xcassets"), make()); os.makedirs(os.path.join(d, "car"), exist_ok=True)
         with open(os.path.join(d, "log.txt"), "wb") as log, open(os.path.join(d, "err.txt"), "wb") as err:
-            rc = subprocess.run([*tool, "--compile", os.path.join(d, "car"), *T.arguments(kind, plat), "--output-partial-info-plist", os.path.join(d, "partial.plist"), *QUIET, cat], stdin=subprocess.DEVNULL, stdout=log, stderr=err).returncode
+            rc = subprocess.run([*tool, "--compile", os.path.join(d, "car"), *T.arguments(kind, plat), *T.symbolfiles(kind, os.path.join(d, "car")), "--output-partial-info-plist", os.path.join(d, "partial.plist"), *QUIET, cat], stdin=subprocess.DEVNULL, stdout=log, stderr=err).returncode
         with open(os.path.join(d, "rc"), "w") as f: f.write(str(rc))
         print(name, "exit", rc, flush=True)
 

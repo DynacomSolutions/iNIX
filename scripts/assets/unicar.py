@@ -423,8 +423,8 @@ def winners(entries, ext):
     return W.slot_winners(entries, lambda e: slot_of(e, ext), (lambda e: None) if ext == ".colorset" else lambda e: e.get("filename"))
 def filed(folder, entries, ext, types=None):
     """The entries that have their slot and a file on the disk, for an image with one of its types. actool warns about the others and goes on: remarks() has the lines."""
-    es = [e for e in entries or [] if isinstance(e, dict)]; has = winners(es, ext)
-    return [e for i, e in enumerate(es) if i in has and e.get("filename") and os.path.exists(os.path.join(folder, str(e["filename"]))) and (types is None or os.path.splitext(str(e["filename"]))[1].lower() in types)]
+    es = [e for e in entries or [] if isinstance(e, dict)]; has = winners(es, ext); return [e for i, e in enumerate(es) if i in has and on_disk(folder, e, types)]
+def on_disk(folder, e, types=None): return bool(e.get("filename")) and os.path.exists(os.path.join(folder, str(e["filename"]))) and (types is None or os.path.splitext(str(e["filename"]))[1].lower() in types)
 IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".jpe", ".pdf", ".svg", ".heic", ".heif")  # in another case a file of these types is compiled with a warning; a file of another type is not (90 names on iOS and macOS)
 
 def appearance(car, folder, e):
@@ -912,19 +912,21 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
 
 def symbol_sets(docs, platform, devices=None):
     """[(kind, name, catalogue, relative path, thinnable)] of the sets that get a symbol in the files of --generate-swift-asset-symbols and its companions; kind: "image", "color" or "symbol" (a symbol set). A set
-    counts when this platform keeps one of its entries. It is thinnable when it has no universal entry and one of the target devices has none of its own. Icons, brand assets, complication sets, launch images and
+    counts when this platform keeps one of its entries and the file of that entry is there (zw-oddsym-ios). It is thinnable when it has no universal entry and one of the target devices that the run names has none of its own (nd-*). Icons, brand assets, complication sets, launch images and
     data sets have no symbols, and a set whose slots are all empty has none (mb-slotsym-ios); the images of a sprite atlas and of the layers of an image stack outside a brand asset have."""
     if platform not in PLATFORM: raise CarError(docs[0], f"unsupported platform '{platform}'")
-    car, out = Car(PLATS[PLATFORM[platform]], "0", devices), []; phones = [v for v in {"ios": (1, 2)}.get(car.plat.name, ()) if v in car.targets]
+    car, out = Car(PLATS[PLATFORM[platform]], "0", devices), []; asked = car.targets - {4} if devices else set()
+    TYPES = {"image": IMAGE_TYPES, "symbol": (".svg",)}
     def one(doc, p, name, kind, key, holds, allowed):
         es = contents(p).get(key, []); got = set()
         for e in es:
             if not isinstance(e, dict): refuse(p, f"entry {e!r}")
         has = winners(es, os.path.splitext(p)[1])
         for i, e in enumerate(es):
-            k = attributes(car, p, e, allowed, kind + " set") if i in has and e.get(holds) else None
+            if i not in has or not (on_disk(p, e, TYPES[kind]) if holds == "filename" else e.get(holds)): continue
+            k = attributes(car, p, e, allowed, kind + " set")
             if k is not None: got.add(k[IDIOM] if e.get("idiom", "universal") != "universal" else None)
-        if got: out.append((kind, name, doc, "./" + os.path.relpath(p, doc).replace(os.sep, "/"), None not in got and any(v not in got for v in phones)))
+        if got: out.append((kind, name, doc, "./" + os.path.relpath(p, doc).replace(os.sep, "/"), None not in got and not asked <= got))
     def go(doc, root, prefix):
         for n in sorted(os.listdir(root)):
             p = os.path.join(root, n); stem, ext = os.path.splitext(n)
