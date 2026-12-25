@@ -4,6 +4,7 @@
 #import <Metal/Metal.h>
 #include <dlfcn.h>
 #include <mach/mach.h>
+#include <malloc/malloc.h>
 #include <spawn.h>
 #include <string.h>
 #include <sys/wait.h>
@@ -494,9 +495,56 @@ static void check_passes(const char *path) {
     puts("PASS stencil8 and depth32Float textures in one render pass, and face culling");
 }
 
+/* mo-4zvmmv: command buffers that wait in one queue, as a renderer's do, must not keep the memory of the runs before them */
+static size_t in_use(void) {
+    malloc_statistics_t s;
+    malloc_zone_statistics(NULL, &s);
+    return s.size_in_use;
+}
+static void check_memory(const char *path) {
+    enum { SIDE = 1024, RUNS = 16 };
+    id<MTLDevice> device = MTLCreateSystemDefaultDevice();
+    id<MTLLibrary> library = [device newLibraryWithURL:[NSURL fileURLWithPath:@(path)] error:NULL];
+    id<MTLRenderPipelineState> all = pipeline(library, @"v_resolve");
+    id<MTLCommandQueue> queue = [device newCommandQueue];
+    MTLTextureDescriptor *t = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:SIDE height:SIDE mipmapped:NO];
+    t.usage = MTLTextureUsageRenderTarget;
+    id<MTLTexture> target = [device newTextureWithDescriptor:t];
+    t.storageMode = MTLStorageModePrivate;
+    t.pixelFormat = MTLPixelFormatDepth32Float;
+    id<MTLTexture> depth = [device newTextureWithDescriptor:t];
+    t.pixelFormat = MTLPixelFormatStencil8;
+    id<MTLTexture> stencil = [device newTextureWithDescriptor:t];
+    CHECK(queue && all && target && depth && stencil);
+    size_t before = in_use();
+    __block size_t after = 0;
+    id<MTLCommandBuffer> last = nil;
+    for (int i = 0; i < RUNS; i++) {
+        MTLRenderPassDescriptor *d = [MTLRenderPassDescriptor renderPassDescriptor];
+        d.colorAttachments[0].texture = target;
+        d.colorAttachments[0].loadAction = MTLLoadActionClear;
+        d.colorAttachments[0].storeAction = MTLStoreActionStore;
+        d.depthAttachment.texture = depth;
+        d.stencilAttachment.texture = stencil;
+        last = [queue commandBuffer];
+        id<MTLRenderCommandEncoder> e = [last renderCommandEncoderWithDescriptor:d];
+        [e setRenderPipelineState:all];
+        [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+        [e endEncoding];
+        if (i == RUNS - 1) [last addCompletedHandler:^(id<MTLCommandBuffer> b) { (void)b; after = in_use(); }];
+        [last commit];
+    }
+    [last waitUntilCompleted];
+    CHECK(last.status == MTLCommandBufferStatusCompleted && after);
+    size_t grown = after > before ? after - before : 0;
+    if (grown >= (size_t)4 * SIDE * SIDE * 4) fprintf(stderr, "%d runs of a %d byte texture kept %zu bytes\n", RUNS, SIDE * SIDE * 4, grown);
+    CHECK(grown < (size_t)4 * SIDE * SIDE * 4);
+    puts("PASS memory of the runs that wait in one queue");
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc == 3 && !strcmp(argv[1], "--passes")) check_passes(argv[2]);
+        if (argc == 3 && !strcmp(argv[1], "--passes")) { check_passes(argv[2]); check_memory(argv[2]); }
         else if (argc > 1) child();
         else parent(argv[0]);
     }

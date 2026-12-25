@@ -2260,7 +2260,13 @@ static BOOL gpu_run(INXSeg *g)
         return NO;
     }
     if (!g->_dispatches && !g->_draws && !g->_res.count) return YES;
-    NSMutableData *m = [NSMutableData data];
+    NSUInteger total = g->_cmd.length;   /* mo-4zvmmv: one allocation; the contents of a 4K scene are tens of megabytes */
+    for (id r in g->_res) {
+        total += sizeof(struct mw_rec) + 8;
+        if ([r isKindOfClass:[INXBuffer class]]) total += ((INXBuffer *)r)->_length;
+        else for (NSData *pl in ((INXTexture *)r)->_planes) total += pl.length;
+    }
+    NSMutableData *m = [NSMutableData dataWithCapacity:total];
     NSMutableSet<INXTexture *> *writeback = [NSMutableSet set];
     NSMutableDictionary<NSNumber *, NSNumber *> *sent = [NSMutableDictionary dictionary];   /* mo-4zvmmv: where a shared texture's contents are in m, by texture ID */
     for (id r in g->_res) {
@@ -2529,7 +2535,8 @@ static BOOL gpu_run(INXSeg *g)
     [_surfaces removeAllObjects];
     dispatch_group_async(_done, q, ^{
         BOOL complete = allReserved;
-        for (id op in ops) {
+        /* mo-4zvmmv: a pool for each: libdispatch drains a worker's own pool when its queue is empty, and the queue of a renderer that draws all the time never is */
+        for (id op in ops) @autoreleasepool {
             INXSeg *g = [op isKindOfClass:[INXSeg class]] ? op : nil;
             BOOL ok = allReserved && (g ? gpu_run(g) : ((BOOL (^)(void))op)());
             if (!ok && !me->_error && g && (g->_rateMapped || (allReserved && g->_visible))) {
