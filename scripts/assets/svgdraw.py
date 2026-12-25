@@ -148,12 +148,14 @@ class Shape:
     def __init__(s, path, m, evenodd, colour, stroke=None, clip=()): s.path, s.m, s.evenodd, s.colour, s.stroke, s.clip, s.inexact = path, m, evenodd, colour, stroke, clip, False
     def faded(s, k): return Shape(s.path, s.m, s.evenodd, (*s.colour[:3], s.colour[3] * k), s.stroke, s.clip)
     def outline(s, scale):
-        """(subpaths in points, even-odd rule) for a bitmap with `scale` pixels to the point."""
-        if not s.stroke: return V.transform([p for p, _ in s.path], s.m), s.evenodd
+        """(subpaths in points, even-odd rule, part of the coverage that counts) for a bitmap with `scale` pixels to the point. A stroke of less than a pixel
+        is one pixel wide and counts for as much as its width, unless the matrix stretches it (s7-ios strsc)."""
+        if not s.stroke: return V.transform([p for p, _ in s.path], s.m), s.evenodd, 1
         width, cap, join, limit, dashes, offset = s.stroke; path = s.path; a, b, c, d = s.m[:4]; even = abs(a * a + b * b - c * c - d * d) < 1e-9 and abs(a * c + b * d) < 1e-9
         if dashes: path = vstroke.dashed(path, dashes, offset)
-        thin = vstroke.thin(path, width, scale * math.hypot(a, b)) if even else None
-        return V.transform(thin if thin is not None else vstroke.outline(path, width, cap, join, limit), s.m), False
+        size = scale * math.hypot(a, b) if even else 0; part = min(1, width * size) if size else 1; width = max(width, 1 / size) if size and part else width
+        thin = vstroke.thin(path, width, size) if even else None
+        return V.transform(thin if thin is not None else vstroke.outline(path, width, cap, join, limit), s.m), False, part
 
 class Document:
     """width, height in points; items: Group of Shape and Group; pdf: a page, whose size is rounded and not raised to whole pixels."""

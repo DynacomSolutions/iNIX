@@ -440,7 +440,7 @@ def fits_dm2(m, room):
     body = m[32:]; at = 20 + 4 * struct.unpack("<H", body[12:14])[0] if body[4] == 4 else 16; size, = struct.unpack("<I", body[at - 4:at]); z = body[at:]
     if len(body) > room or size != len(z) or z[:3] == b"bvx": return len(body) <= room  # LZFSE, or more than one band: only its size counts
     p, end = 0, room - at - 8
-    if len(z) <= end: return True  # the reserve of every step lies inside the stream
+    if len(z) + 1 < end: return True  # the reserve of every step lies inside the stream: a run of literals wants one byte more than the end of the stream has
     while (op := z[p]) != 6:
         if op >> 4 == 14: n = op & 15 or z[p + 1] + 16; need, step = n + 10, n + (1 if op & 15 else 2)
         elif op >> 4 == 15: need = step = 1 if op & 15 else 2

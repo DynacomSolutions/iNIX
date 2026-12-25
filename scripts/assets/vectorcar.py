@@ -2,7 +2,7 @@
 """Vector images (SVG and PDF files) of image sets: the container that keeps the file and the bitmaps actool draws from it (mo-u65lcr). Python 3 standard library only. unicar.py calls bitmaps().
 
 The containers are exact: their keys, flags, sizes and content boxes were compared with Apple's actool 25098 on five platforms. The drawn pixels come from vraster.py: shapes made of rectangles are exact, slanted and
-curved edges can differ by one level in single pixels, so such a file is noted in car.inexact and the stand-in refuses it in strict mode."""
+curved edges can differ in single pixels (those of a fill by one level, those of a stroke by more), so such a file is noted in car.inexact and the stand-in refuses it in strict mode."""
 import math, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
 import svgdraw, svgdraw as S, unicar as U, vraster as V, vstroke, watchcar as W
@@ -31,9 +31,10 @@ class Page:
                 m = c if m is None else {y: product(m[y], c[y]) for y in m.keys() & c.keys()}
             s.masks[clip] = m
         return s.masks[clip]
-    def fill(s, subs, evenodd, colour, clip=()):
+    def fill(s, subs, evenodd, colour, clip=(), part=1):
         """Source over of a colour (r, g, b, alpha) through the coverage of an outline in pixels, y up."""
         cov, exact = V.coverage(subs, s.w, s.h, evenodd, frame=s.frame); s.exact &= exact; r, g, b, a = colour; src = (up(b * a), up(g * a), up(r * a), up(255 * a)); sol = {}
+        if part < 1: thin = bytes(v * math.floor(256 * part) >> 8 for v in range(256)); cov = {y: line.translate(thin) for y, line in cov.items()}
         if clip: m = s.mask(clip); cov = {y: product(cov[y], m[y]) for y in cov.keys() & m.keys()}
         for y, line in cov.items():
             row = s.rows[y]
@@ -65,8 +66,8 @@ def draw(items, page, m, scale):
             if len(it) == 1 and not isinstance(it[0], svgdraw.Group) and not it.layer: draw([it[0].faded(it.opacity)], page, m, scale)
             else: p = Page(page.w, page.h, page.frame); draw(it, p, m, scale); page.lay(p, it.opacity)
         else:
-            subs, evenodd = it.outline(scale)
-            if subs: page.fill(V.transform(subs, m), evenodd, it.colour, tuple((tuple(map(tuple, V.transform([s for s, _ in path], S.mul(m, n)))), eo) for path, n, eo in it.clip))
+            subs, evenodd, part = it.outline(scale)
+            if subs: page.fill(V.transform(subs, m), evenodd, it.colour, tuple((tuple(map(tuple, V.transform([s for s, _ in path], S.mul(m, n)))), eo) for path, n, eo in it.clip), part)
             if it.inexact: page.exact = False
 
 def render(doc, scale, w, h):

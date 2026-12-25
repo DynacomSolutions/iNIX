@@ -21,6 +21,9 @@ SHAPES = ("path", "rect", "circle", "ellipse", "line", "polyline", "polygon")
 NUMERIC = {"x", "y", "width", "height", "cx", "cy", "r", "rx", "ry", "x1", "y1", "x2", "y2"}
 COLOUR_PROPS = ("clip-rule", "color", "display", "fill", "fill-opacity", "fill-rule", "opacity", "stroke", "stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-opacity", "stroke-width", "visibility")
 
+LINES = {"stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit"}  # sorted without "stroke-"
+WRITTEN = {"class", "clip-rule", "d", "fill", "fill-opacity", "fill-rule", "id", "opacity", "points", "stroke", "stroke-opacity", "stroke-width", "style", "transform"} | LINES | NUMERIC  # actool writes any other attribute after these
+
 def g6(v): return "%g" % v
 def name(e): return e.tag.replace(S.SVG, "") if isinstance(e.tag, str) else "#"
 
@@ -51,7 +54,11 @@ def path_text(where, d):
     return "".join(out)
 
 def union(boxes):
-    b = [v for v in boxes if v]; return (min(v[0] for v in b), min(v[1] for v in b), max(v[2] for v in b), max(v[3] for v in b)) if b else None
+    """The box around the boxes. An empty box gives way to the next one, so that an empty group pulls the box to the origin only after a shape."""
+    out = None
+    for b in boxes:
+        if b: out = b if out is None or out[:2] == out[2:] else (min(out[0], b[0]), min(out[1], b[1]), max(out[2], b[2]), max(out[3], b[3]))
+    return out
 
 def turned(b, m):
     """The box around a transformed box: actool transforms the box of a shape or a group, not its points."""
@@ -76,9 +83,10 @@ class Glyph:
         for k in S.UNDRAWN:
             if props.get(k, at.get(k)) not in (None, "none", "normal"): S.bad(s.where, f"{k} in a symbol")
         kept = [c for c in own if c != WIREFRAME]; s.classes += [c for c in kept if c not in s.classes]
-        if tag == "g": parts = [s.element(c, st, own) for c in e]; box = union([b for _, b in parts]) or (0.0, 0.0, 0.0, 0.0)  # an empty group pulls the box to the origin
-        else: box = s.extent(e, tag, st)
-        if e.get("transform") and box: box = turned(box, S.matrix(s.where, e.get("transform")))
+        if tag == "g": parts = [s.element(c, st, own) for c in e]; boxes = [b for _, b in parts if b] or [(0.0, 0.0, 0.0, 0.0)]
+        else: boxes = [s.extent(e, tag, st)]
+        if e.get("transform"): m = S.matrix(s.where, e.get("transform")); boxes = [b and turned(b, m) for b in boxes]
+        box = union(boxes)
         out = {}
         for k, v in at.items():
             if k == "d": v = path_text(s.where, v)
@@ -88,7 +96,7 @@ class Glyph:
             out[k] = v
         if kept: out["class"] = " ".join(kept)
         if e.get("style"): out["style"] = e.get("style")
-        text = "".join(f' {k}="{escape(out[k])}"' for k in sorted(out, key=lambda k: "stroke-n" if k == "stroke" else k)); inner = "".join(t for t, _ in parts) if tag == "g" else ""
+        text = "".join(f' {k}="{escape(out[k])}"' for k in sorted(out, key=lambda k: (k not in WRITTEN, k.replace("stroke-", "") if k in LINES else k))); inner = "".join(t for t, _ in parts) if tag == "g" else ""
         return f"<{tag}{text}>{inner}</{tag}>" if inner else f"<{tag}{text}/>", box
 
     def extent(s, e, tag, st):
@@ -207,11 +215,12 @@ def one_file(car, folder, fn, base, props):
         if g.size == z: items, m = g.shapes(); box, k = g.box, 1.0
         else: items, k, box = t.derive(z); m = (factor * k, 0, 0, factor * k, -box[0] * factor * k, -box[1] * factor * k); items = placed(items, m); car.inexact |= {path} if max(abs(v) for q in (1, REGULAR) for v in t.glyphs[q, 1].box) > DERIVED_MAX else set()
         if t.variable: items = joined(items)
-        width, height = (box[2] - box[0]) * (factor * k), (box[3] - box[1]) * (factor * k); times = max(1, len({c for c in g.classes if re.fullmatch(r"monochrome-\d+(:.*)?", c)}))
+        width, height = (box[2] - box[0]) * (factor * k), (box[3] - box[1]) * (factor * k); times = max(1, len({c for c in g.classes if re.fullmatch(r"monochrome-\d+(:.*)?", c)})) if g.size == z else 1
+        if min(width, height) < 1: times = 0  # a glyph under one point wide or high has empty bitmaps
         for s in plat.vector_scales:
             for i, p in enumerate(points):
                 per = p / unit * s; w, h = math.ceil(width * per), math.ceil(height * per); page = V.Page(w, h, None if t.variable else (width * per, height * per))  # the glyphs of a variable template are drawn as shapes, the others as documents, which are cut to their box
-                for _ in range(times): V.draw(items, page, (per, 0, 0, -per, 0, height * per), per)  # the whole glyph once for each monochrome layer
+                for _ in range(times): V.draw(items, page, (per, 0, 0, -per, 0, height * per), per)  # the whole glyph once for each monochrome layer, a derived glyph once
                 if not page.exact: car.inexact.add(path)
                 rows, fmt = V.stored(page); key = {**base, U.PART: U.IMAGE, U.SCALE: s, U.GLYPH_W: REGULAR, U.GLYPH_S: z, **({U.DIM2: i} if i else {})}; car.note(key); car.bitmaps.append(U.Bmp(key, fn, 4, w, h, rows, fmt, layout=0))
 
@@ -236,6 +245,9 @@ def self_test():
     t = Template(template({"Regular-M": '<path class="cls-1 SFSymbolsPreviewWireframe" d="M5 0L40.0 0L40-60L5-60Z"/>'}, ".cls-1:x{a:b}.cls-1{b-prop:2;a-prop:1;fill:red}.SFSymbolsPreviewWireframe{stroke:black;stroke-width:0.5}"), "t", .17); g = t.glyphs[4, 2]
     assert g.document() == b'<?xml version="1.0" encoding="UTF-8"?>\n<svg version="1.1" viewBox="0 0 6.035 10.285"><defs><style>.cls-1{a-prop:1;b-prop:2;fill:red;}</style></defs><g id="s" transform="matrix(0.17 0 0 0.17 -0.8075 10.2425)"><path class="cls-1" d="M5 0L40 0L40-60L5-60Z" fill="red" stroke="black" stroke-width="0.085"/></g></svg>\n', g.document()
     assert struct.unpack("<II7fI", t.metrics(g, 17, ()))[:2] == (3, 17)
+    shape = lambda b: Template(template({"Regular-M": b}), "t", .17).glyphs[4, 2]; two = '<path d="M10-40L40-20L10-20Z"/><path d="M50-10L60-12L58-30Z"/>'
+    for b, want in ((f'<g transform="translate(9 -7) rotate(20)"><g/>{two}</g>', b'"0 0 8.56882 7.6996"><g id="s" transform="matrix(0.17 0 0 0.17 -4.29035 6.99848)">'), (f'<g transform="rotate(20)"><g transform="rotate(10)">{two}</g></g>', b'"0 0 10.3661 9.07059"'), ('<path d="M5 0L40 0L40-60L5-60Z"/><g/>', b'"0 0 6.8 10.2"')): assert want in shape(b).document(), shape(b).document()
+    assert b'<path clip-rule="evenodd" d="M5 0L9 9" stroke-linecap="round" opacity="1" stroke="none" color="red" visibility="visible"/>' in shape('<path visibility="visible" stroke="none" stroke-linecap="round" opacity="1" d="M5 0L9 9" color="red" clip-rule="evenodd"/>').document()
     box = lambda x: f'<path d="M0 0L{x} 0L{x}-100L0-100Z"/>'; v = Template(template({"Ultralight-S": box(100), "Regular-S": box(200), "Black-S": box(300)}), "t", .17); _, k, b = v.derive(2); assert v.variable and abs(b[2] - 181.79055) < 1e-9 and k == 1.276
     for bad in ({"Bold-M": box(5)}, {"Regular-S": box(5)}):
         try: Template(template(bad), "t", .17); raise AssertionError("a template without Regular-M")

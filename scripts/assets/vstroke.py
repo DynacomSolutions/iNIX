@@ -64,7 +64,7 @@ def outline(path, width, cap_kind="butt", join_kind="miter", limit=4.0):
             if len(sub) > 1 or closed:
                 c = sub[0]
                 if cap_kind == "round": res.append([(c[0] + r, c[1])] + turn(c, (1, 0), (0, 1), r) + turn(c, (0, 1), (-1, 0), r) + turn(c, (-1, 0), (0, -1), r) + turn(c, (0, -1), (1, 0), r))
-                elif cap_kind == "square": res.append([(c[0] - r, c[1] - r), ((c[0] + r, c[1] - r),), ((c[0] + r, c[1] + r),), ((c[0] - r, c[1] + r),)])
+                elif cap_kind == "square": q = r * math.sqrt(2); res.append([(c[0], c[1] - q), ((c[0] + q, c[1]),), ((c[0], c[1] + q),), ((c[0] - q, c[1]),)])  # CoreGraphics takes the diagonal for the direction of a line without a length
             continue
         back = [((b[3], b[2], b[1], b[0]), ln, (-t1[0], -t1[1]), (-t0[0], -t0[1])) for b, ln, t0, t1 in reversed(segs)]
         def run(ss, ring):

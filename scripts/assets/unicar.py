@@ -160,7 +160,7 @@ def second_hash(name):
 class Car:
     """The renditions, facets and tables of one car."""
     def __init__(s, plat, mdt, devices=None):
-        s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.errors, s.stacks, s.twins = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], [], {}, set()
+        s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.errors, s.stacks, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], [], {}, set(), set()
         s.unfit, s.mac_icon = None, False  # the catalogue whose app icon set has nothing for the platform; a Mac Catalyst icon from images for the Mac
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else set(plat.idioms.values())
         s.targets = own & set(plat.idioms.values())
@@ -168,8 +168,9 @@ class Car:
 
     def doubts(s):
         """[(file, how the car can differ from actool's because of it)]."""
-        return [(p, "the pictures of the icon do not have the glass, light and shadow effects that actool gives to its layers" if p.endswith(".icon") else "the drawing can differ from actool's by one level in single pixels") for p in sorted(s.inexact)] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [
-            (p, "actool also stores this 16-bit grey layer with all its bits; this car has the 8-bit form only") for p in sorted(s.twins)] + [(p, f"stored with the type {u}, inferred from the file extension") for p, u in s.inferred]
+        return [(p, "the pictures of the icon do not have the glass, light and shadow effects that actool gives to its layers" if p.endswith(".icon") else "the picture can differ from actool's in single pixels") for p in sorted(s.inexact)] + [(p, "the metadata of the picture can differ from actool's") for p in sorted(s.headers)] + [
+            (p, "actool also stores this 16-bit grey layer with all its bits; this car has the 8-bit form only") for p in sorted(s.twins)] + [
+            (p, "actool takes one of the entries that differ only in having a language direction or a scale, another one from run to run; this car has the one without a direction, or else the first") for p in sorted(s.chances)] + [(p, f"stored with the type {u}, inferred from the file extension") for p, u in s.inferred]
 
     def facet(s, name, part=IMAGE, elem=85, after=()):
         ident = W.name_hash(name); taken = {f[IDENT] for f in s.facets.values()}
@@ -375,6 +376,11 @@ def deep_rows(px, w, h):
     v, ch = px.deep; alpha = v[ch - 1::ch] if ch in (2, 4) else [65535] * (w * h); lin = lambda x: x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4; enc = lambda x: x * 12.92 if x <= .0031308 else 1.055 * x ** (1 / 2.4) - .055
     grey = v[0::ch] if ch < 3 else [r if r == g == b else 65535 * enc(sum(a * lin(x / 65535) for a, x in zip(W.LUMA, (r, g, b)))) for r, g, b in zip(v[0::ch], v[1::ch], v[2::ch])]
     return halves([x for g, a in zip(grey, alpha) for x in (g * a / 65535 / 65535, a / 65535)], 2 * w)
+def unsure(px):
+    """Whether a 16-bit picture with an alpha channel has a value next to a tie of the half floats. There the errors of actool's float32 steps decide: of 30000 such values, 5271 differ by one step from the best order of the steps
+    that was found (tie-ios)."""
+    v, ch = px.deep; near = lambda x: abs(math.frexp(x / 65535 / 65535)[0] * 2048 % 1 - .5) < 2 ** -11
+    return ch in (2, 4) and any(near(c * a) for k in range(ch - 1) for c, a in set(zip(v[k::ch], v[ch - 1::ch])))
 def deep_colours(px, w, h):
     """The rows of a 16-bit colour picture as half floats, times their alpha (900 of 900 opaque pixels)."""
     v, ch = px.deep; alpha = v[3::4] if ch == 4 else [65535] * (w * h); return halves([x for i, a in enumerate(alpha) for x in (*(c * a / 65535 / 65535 for c in v[i * ch:i * ch + 3]), a / 65535)], 4 * w)
@@ -464,7 +470,7 @@ def assign(car, folder, entries, kind, allowed=frozenset(VARIANTS)):
         k = attributes(car, folder, e, allowed, kind)
         if k is None: continue
         own = e.get("idiom", "universal") != "universal"; slot = tuple(sorted((a, v) for a, v in {SCALE: 1, **k}.items() if a != IDIOM and v))
-        if (slot, own, k[IDIOM]) in seen: continue  # the first entry keeps the slot
+        if (slot, own, k[IDIOM]) in seen: car.chances.add(folder); continue  # an entry without a scale and one with 1x: the first one stays
         seen[slot, own, k[IDIOM]] = e; out.append((k, e, own, slot))
     done = []
     for k, e, own, slot in out:
@@ -472,7 +478,9 @@ def assign(car, folder, entries, kind, allowed=frozenset(VARIANTS)):
         if own or not car.targets <= have: done.append((k, e))
     if car.plat.name == "tv" and kind == "image set": done = [(k, e) for k, e in done if e.get("display-gamut") is None or (k.get(SCALE), e["display-gamut"]) in ((1, "sRGB"), (2, "display-P3"), (None, "sRGB"), (None, "display-P3"))]  # the 1x Apple TV shows sRGB, the 2x one P3: the other slots are unassigned children
     dirs = {k.get(DIR, 0) for k, _ in done}
-    if 0 in dirs and len(dirs) > 1: refuse(folder, f"{kind} {os.path.basename(folder)}: entries with and without a language direction (actool keeps one of them at random)")
+    if 0 in dirs and len(dirs) > 1:
+        bare = lambda k: tuple(sorted((a, v) for a, v in k.items() if a != DIR and v)); plain = {bare(k) for k, _ in done if not k.get(DIR)}; done = [(k, e) for k, e in done if not k.get(DIR) or bare(k) not in plain]; car.chances.add(folder)
+        if kind != "image set" or any(k.get(DIR) for k, _ in done): refuse(folder, f"{kind} {os.path.basename(folder)}: entries with and without a language direction")
     return done
 
 RESIZE = {("3-part-horizontal", "tile"): 20, ("3-part-horizontal", "fill"): 20, ("3-part-horizontal", "stretch"): 21, ("3-part-vertical", "tile"): 23, ("3-part-vertical", "fill"): 23, ("3-part-vertical", "stretch"): 24, ("9-part", "tile"): 30, ("9-part", "fill"): 30, ("9-part", "stretch"): 31}
@@ -533,6 +541,7 @@ def image_bitmaps(car, folder, done, base, flags, colour=False):
         _, _, rows, fmt, opaque = stored(w, h, px); rows = stored_rows(px, w, h, False) if colour and fmt == W.GA8 else rows; rest = slices(w, h) if slices else None, rect, lay
         if not own or (plain(k), False) not in slots: out.append(Bmp(at, fn, flags, w, h, rows, fmt, opaque, *rest, turn=turn)); car.note(at)
         deep = fmt == W.GA8 and px.deep  # a grey 16-bit image has a second rendition with all its bits, in the display-P3 slot
+        if px.deep and (deep or own) and unsure(px): car.inexact.add(path)
         if deep and deep[1] == 4 and not opaque and any(a != b or b != c for a, b, c in zip(*(deep[0][i::4] for i in range(3)))): car.inexact.add(path)
         if own or (space or deep) and (plain(k), True) not in slots:
             if space and fmt == W.GA8: refuse(folder, f"grey image '{fn}' with a Display P3 profile")
@@ -617,7 +626,7 @@ def dataset(car, folder, name):
         car.add(key, csi(1000, "CoreStructuredImage", 0, 0, 0, 100, b"ATAD", W.tlv(1004, struct.pack("<If", 0, 1.0)) + W.tlv(1005, struct.pack("<II", len(t), 0) + t) + W.tlv(1006, struct.pack("<I", 1)), b"DWAR" + struct.pack("<II", 0, len(data)) + data))
 
 # ---- sprite atlases ----
-SPRITE_AREA = 2048 * 2048 * .85  # the pixels of the images at which a sheet of a sprite atlas is full, at every scale (3564000 takes another image, 3566000 does not)
+SPRITE_AREA = 2048 * 2048 * .85  # the pixels of the images at which a sheet of a sprite atlas is full, at every scale (3564000 takes another image, 3566000 does not); an image of more pixels stands alone, but when all of them have more they share one sheet
 def spriteatlas(car, folder, name, prefix):
     """A sprite atlas: its members on sheets of their own (one per scale and variant, in colour also for grey images) and a layout 1005 rendition that names them."""
     c = contents(folder); props = c.get("properties") or {}
@@ -635,8 +644,13 @@ def spriteatlas(car, folder, name, prefix):
     car.add({SCALE: 1, IDENT: ident, ELEM: 9, PART: ATLAS}, W.csi(1005, "CoreStructuredImage", 0, 0, 0, 100, b"", W.tlv(1004, bytes(8)) + W.tlv(1006, struct.pack("<I", 1)) + W.tlv(1013, struct.pack("<II", len(names), 0) + b"".join(struct.pack("<I", len(n.encode())) + n.encode() for n in names)), b""))
     for at, all_ in groups.items():
         base = {**dict(at), IDENT: ident, ELEM: 9, PART: SHEET}; scale = base[SCALE]; all_.sort(key=lambda b: (-b.w * b.h, car.order(b.key)))
-        for dim, part in enumerate(W.atlas_partition([(b.w, b.h) for b in all_], scale, SPRITE_AREA)):
-            ms = [all_[i] for i in part]; key = {**base, **({DIM1: dim} if dim else {})}; n = len(ms); parts = b""
+        small = [b for b in all_ if b.w * b.h < SPRITE_AREA]
+        for b in all_ if small else []:
+            if b.w * b.h >= SPRITE_AREA: car.alone(b)
+        all_ = small or all_
+        cuts = W.atlas_partition([(b.w, b.h) for b in all_], scale, SPRITE_AREA) if small else [range(len(all_))]
+        for dim, cut in enumerate(sorted(range(len(cuts)), key=str)):  # numbered in the order of their numbers as text, as in Car.pack (lc-ios, 11 sheets)
+            ms = [all_[i] for i in cuts[cut]]; key = {**base, **({DIM1: dim} if dim else {})}; n = len(ms); parts = b""
             for b in sorted(ms, key=lambda b: car.order(b.key)):
                 link = b"".join(struct.pack("<HH", a, b.key[a]) for a in LINK_ORDER if b.key.get(a)) + bytes(4); parts += bytes(24) + struct.pack("<fI", 1.0, len(link)) + link
             blocks = W.tlv(1012, struct.pack("<II", n, 0) + parts) + W.tlv(1020, struct.pack("<II", n, 0) + (bytes(8) + b"\1" + bytes(4)) * n) + W.tlv(1021, struct.pack("<II", n, 0) + bytes(20 * n)) + (W.tlv(1022, struct.pack("<II", n, 0) + bytes(12 * n)) if W.XCODE == 27 else b"")  # Xcode 26 has no block 1022 (Mac captures c664)
@@ -694,7 +708,9 @@ def appicon(car, folder, name):
         if maccar._appicon(cat, folder, name) is False: return None
     else: W.appicon(cat, folder, name)
     if folder.endswith(".icon"): car.inexact.add(folder)  # the flattened icons: IconServices draws glass, light and shadow, which iconcar.py only comes near to
-    adopt(car, CAT_KEYS, {n: {ELEM: e, PART: p, IDENT: i} for n, (e, p, i) in cat.facets.items()}, cat.rend, [t for b in cat.bitmaps for t in icon_bitmap(*b)]); return cat
+    bitmaps = [t for b in cat.bitmaps for t in icon_bitmap(*b)]
+    if any(unsure(b.icon) for _, b in bitmaps if b.fmt == GA16): car.inexact.add(folder)
+    adopt(car, CAT_KEYS, {n: {ELEM: e, PART: p, IDENT: i} for n, (e, p, i) in cat.facets.items()}, cat.rend, bitmaps); return cat
 
 def tv_stack(car, collect):
     """collect(cat, notes): fills a tvcar.Cat with the image stacks and Top Shelf images of a brand asset; its bitmaps and the flattened pictures that only take room go to the car."""

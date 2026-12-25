@@ -76,11 +76,11 @@ class T(unittest.TestCase):
                 shutil.rmtree(c)
 
     def test_actool_strict_mode_refuses_a_doubtful_drawing(self):
-        """The curves of this symbol can differ from actool's drawing by one level: a note, or a refusal with INIX_ACTOOL_STRICT=1."""
+        """The curves of this symbol can differ from actool's drawing in single pixels: a note, or a refusal with INIX_ACTOOL_STRICT=1."""
         c = self.cat("Symbol-Custom.symbolset")
         for strict, code, kind in (("", 0, "note"), ("1", 1, "error")):
             out = os.path.join(self.t, "s" + strict); rc, _, err = run("actool", c, "--compile", out, "--platform", "iphoneos", env={"INIX_VIRAPTOR_ACTOOL": "/nonexistent", "INIX_ACTOOL_STRICT": strict})
-            self.assertEqual(rc, code, err); self.assertIn(kind + ": the drawing can differ", err); self.assertEqual(os.path.exists(os.path.join(out, "Assets.car")), not strict)
+            self.assertEqual(rc, code, err); self.assertIn(kind + ": the picture can differ", err); self.assertEqual(os.path.exists(os.path.join(out, "Assets.car")), not strict)
 
     def test_actool_missing_app_icon(self):
         """actool reports a missing app icon of iOS as an error and still writes the car (mo-u65lcr: live run y-noicon-ios)."""

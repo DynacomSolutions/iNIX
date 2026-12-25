@@ -123,7 +123,9 @@ def refusals(work, x):
     r = actool(cat("pdf", lambda d: setfile(d, "imageset", "v", {"images": [{"filename": "a.pdf", "idiom": "universal"}]})), "--compile", os.path.join(work, "pdf-o"), *ios, x=x)
     expect(r.returncode == 1 and 'The file "a.pdf" for the image set "v" does not exist.' in r.stdout and 'app icon set, or icon stack named  "AppIcon"' in r.stdout and not os.path.exists(os.path.join(work, "pdf-o", "Assets.car")), f"{x} a PDF that is not there and an icon that no catalogue has")
     compiled("hc", lambda d: setfile(d, "imageset", "v", {"images": [im("a", appearances=[{"appearance": "contrast", "value": "high"}])]}, a=px))
-    run("nine", lambda d: setfile(d, "appiconset", "AppIcon", {"images": [{"filename": "a.png", "idiom": "mac", "size": "16x16", "scale": "1x"}]}, a=px), mac + ("--app-icon", "AppIcon"), "0 of the 10 sizes")  # the 8x8 image is the wrong size for 16x16@1x (4.INIX-669)
+    # the 8x8 image is the wrong size for 16x16@1x (4.INIX-669): actool warns twice and compiles nothing (mo-u65lcr)
+    r = actool(cat("nine", lambda d: setfile(d, "appiconset", "AppIcon", {"images": [{"filename": "a.png", "idiom": "mac", "size": "16x16", "scale": "1x"}]}, a=px)), "--compile", os.path.join(work, "nine-o"), *mac, "--app-icon", "AppIcon", x=x)
+    expect(r.returncode == 0 and r.stdout.count("AppIcon.appiconset/a.png is 8x8 but should be 16x16.") == 2 and not os.listdir(os.path.join(work, "nine-o")), f"{x} a Mac icon of the wrong size: {r.stderr[-200:]}")
     run("sys", lambda d: setfile(d, "colorset", "v", {"colors": [{"color": {"reference": "labelColor"}, "idiom": "universal"}]}), ios, "unsupported system colour")  # labelColor without its platform
     PAIR = {"images": [im("a"), im("a", appearances=[{"appearance": "luminosity", "value": "dark"}])]}  # a dark pair sends the set to maccar.py
     def chunk(t, body):
