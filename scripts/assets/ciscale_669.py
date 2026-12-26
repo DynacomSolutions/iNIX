@@ -225,7 +225,21 @@ def _f32_outward(lo, hi, varying):
     return lo32.astype(np.float64), hi32.astype(np.float64)
 
 
+BAND = 128  # the lines that _halve works on at a time
+
+
 def _halve(x, axis, bounds=None, fr=None):
+    """_halve_lines() in bands of lines, which do not depend on each other: a 1024 pixel icon needs a quarter of the memory."""
+    band = lambda a, i: a[i:i + BAND] if axis else a[:, i:i + BAND]
+    shape = list(x.shape); shape[axis] = shape[axis] // 2 - 6
+    out = [np.empty(shape) for _ in range(1 if bounds is None else 3)]
+    for i in range(0, x.shape[1 - axis], BAND):
+        got = _halve_lines(band(x, i), axis, bounds and tuple(band(b, i) for b in bounds), fr)
+        for a, part in zip(out, (got,) if bounds is None else (got[0], *got[1])): band(a, i)[...] = part
+    return out[0] if bounds is None else (out[0], tuple(out[1:]))
+
+
+def _halve_lines(x, axis, bounds=None, fr=None):
     """Halve along one padded axis, with optional lower and upper input bounds.
 
     Core Image sums symmetric fetches in f32. It then multiplies the centre
@@ -364,12 +378,23 @@ def write(o):
     return np.concatenate([_unpremultiply(p, a8), a8], -1).astype(np.uint8)
 
 
+def enlarge(x, t):
+    """A square premultiplied linear image drawn at a larger size t: Lanczos-3 with repeated edges. NOT compared with Core Image; icnsmac.py names every icon that comes from here."""
+    n = x.shape[0]; c = (np.arange(t) + 0.5) * n / t - 0.5; q = np.floor(c)[:, None] + np.arange(-2, 4); k = np.sinc(c[:, None] - q) * np.sinc((c[:, None] - q) / 3); k /= k.sum(1, keepdims=True); q = np.clip(q, 0, n - 1).astype(int)
+    for _ in range(2): x = np.einsum("tk,tkyc->ytc", k, x[q])
+    a = np.clip(x[..., 3:], 0, 1); return np.concatenate([np.clip(x[..., :3], 0, a), a], -1)
+
+
 def source_slot(present, pt, sc):
-    """The slot actool scales from for a missing (or wrong-size) slot: the next larger point
-    size at the same scale that is present, else 512@2x. present: set of (pt, sc)."""
-    for p in (16, 32, 128, 256, 512):
-        if p > pt and (p, sc) in present: return p, sc
-    return (512, 2) if (512, 2) in present else None
+    """The slot actool scales from for a missing (or wrong-size) slot, or None. present: set of (pt, sc). The next larger point size at the same scale; without one, a 2x slot takes what the 1x slot of its size has or
+    takes, if there is any 1x icon. After that the largest smaller size at the same scale; a 1x slot without any 1x icon takes the 2x icon of its size or the next larger one (mo-u65lcr: 17 sets in selftest_scaler_718.py)."""
+    at = lambda s: sorted(p for p, q in present if q == s)
+    for p in at(sc):
+        if p > pt: return p, sc
+    if sc == 2 and at(1): return (pt, 1) if (pt, 1) in present else source_slot(present, pt, 1)
+    small = [p for p in at(sc) if p < pt]
+    if small: return small[-1], sc
+    return (next((p for p in at(2) if p >= pt), at(2)[-1]), 2) if sc == 1 and at(2) else None
 
 
 if __name__ == "__main__":

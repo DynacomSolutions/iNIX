@@ -16,11 +16,11 @@ def fx(name): return open(os.path.join(FX, name), "rb").read()
 def chunk(k, d): return struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d))
 
 
-def png(w, h, ctype=2, pixel=None):
-    """A solid-colour 8-bit PNG (RGB, or RGBA with the given pixel)."""
+def png(w, h, ctype=2, pixel=None, extra=b""):
+    """A solid-colour 8-bit PNG (RGB, or RGBA with the given pixel). extra: chunks before the image data."""
     px = pixel or bytes((200, 40, 90, 255)[:3 if ctype == 2 else 4])
     raw = (b"\0" + px * w) * h
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, ctype, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, ctype, 0, 0, 0)) + extra + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
 
 
 # (idiom, point size, scale): the legacy iOS set 5.INIX-560 accepts (mobile_car path), and the Tauri template set, whose ipad 20 pt 1x and 83.5 pt entries force the viraptor fall-back
@@ -42,8 +42,8 @@ print("/* com.apple.actool.compilation-results */"); [print(x) for x in res]
 """
 
 
-def catalogue(root, slots, real60=None, real76=None):
-    """An Assets.xcassets with an AppIcon.appiconset of `slots`; the iphone 60 pt 2x and ipad 76 pt 2x files are real60 and real76, the others solid colours."""
+def catalogue(root, slots, real60=None, real76=None, refused=False):
+    """An Assets.xcassets with an AppIcon.appiconset of `slots`; the iphone 60 pt 2x and ipad 76 pt 2x files are real60 and real76, the others solid colours. refused: with an image set that the car writers refuse (gAMA 1.0)."""
     cat = os.path.join(root, "Assets.xcassets"); d = os.path.join(cat, "AppIcon.appiconset"); os.makedirs(d); images = []
     for idiom, pt, sc in slots:
         fn = f"{idiom}-{pt}@{sc}x.png"; px = int(round(pt * sc))
@@ -51,6 +51,9 @@ def catalogue(root, slots, real60=None, real76=None):
         open(os.path.join(d, fn), "wb").write(data); images.append({"size": f"{pt}x{pt}", "idiom": idiom, "filename": fn, "scale": f"{sc}x"})
     json.dump({"images": images, "info": {"version": 1, "author": "xcode"}}, open(os.path.join(d, "Contents.json"), "w"))
     json.dump({"info": {"version": 1, "author": "xcode"}}, open(os.path.join(cat, "Contents.json"), "w"))
+    if refused:
+        d = os.path.join(cat, "Linear.imageset"); os.makedirs(d); open(os.path.join(d, "a.png"), "wb").write(png(4, 4, extra=chunk(b"gAMA", struct.pack(">I", 100000))))
+        json.dump({"images": [{"idiom": "universal", "filename": "a.png"}], "info": {"version": 1, "author": "xcode"}}, open(os.path.join(d, "Contents.json"), "w"))
     return cat
 
 
@@ -84,7 +87,7 @@ class T(unittest.TestCase):
     def loose(self, slots, real60, real76, platform, compress, viraptor):
         """Run the stand-in on a fresh catalogue; the two loose files and the stderr."""
         self.n += 1; root = os.path.join(self.tmp, str(self.n)); os.makedirs(root); out = os.path.join(root, "out")
-        r = run(catalogue(root, slots, real60, real76), out, platform, compress, viraptor, human=viraptor != "/nonexistent")
+        r = run(catalogue(root, slots, real60, real76, viraptor != "/nonexistent"), out, platform, compress, viraptor, human=viraptor != "/nonexistent")
         self.assertEqual(r.returncode, 0, r.stderr); self.assertTrue(os.path.isfile(os.path.join(out, "Assets.car")), r.stderr)
         return [open(os.path.join(out, f), "rb").read() for f in ("AppIcon60x60@2x.png", "AppIcon76x76@2x~ipad.png")], r.stderr
 
@@ -99,6 +102,7 @@ class T(unittest.TestCase):
         self.assertEqual(self.loose(TAURI_SLOTS, fx(T60), fx(T76), "iphonesimulator", True, fake)[0], plain)  # iphonesimulator was not compared: plain on purpose
 
     def test_b2_mobile_car_path(self):
+        got, err = self.loose(TAURI_SLOTS, fx(T60), fx(T76), "iphoneos", True, "/nonexistent"); self.assertEqual(got, [fx(X60), fx(X76)]); self.assertNotIn("falling back", err)  # mo-u65lcr: the chunks of these files are ignored, as actool does
         s60, s76 = png(120, 120), png(152, 152)
         got, err = self.loose(SLOTS, s60, s76, "iphoneos", True, "/nonexistent"); self.assertNotIn("falling back", err)
         self.assertEqual(got, [cgbi.cgbi(s60), cgbi.cgbi(s76)]); self.assertNotEqual(got, [s60, s76])

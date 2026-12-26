@@ -106,15 +106,15 @@ def _numpy():
     except ImportError: return None
     return numpy
 
-def band_stream(rows, w, grey=False):
+def band_stream(rows, w, grey=False, wide=False):
     """The decoded stream of one band: rows is a list of w * 4 byte BGRA rows (premultiplied). grey (7.INIX-473): rows of w * 2 bytes, grey and alpha, the same stream with one value per pixel, no lifting
-    (so 3 w h + h bytes before the padding). numpy gives the same bytes many times faster when it is present."""
+    (so 3 w h + h bytes before the padding). wide (mo-u65lcr): rows of w * 4 little-endian 16 bit words, red, green and blue in 512ths and the alpha byte, for the 2 1 10 20 form. numpy gives the same bytes many times faster when it is present."""
     np = _numpy()
-    return band_stream_py(rows, w, grey) if np is None else band_stream_np(np, rows, w, grey)
+    return band_stream_py(rows, w, grey, wide) if np is None else band_stream_np(np, rows, w, grey, wide)
 
-def band_stream_np(np, rows, w, grey=False):
+def band_stream_np(np, rows, w, grey=False, wide=False):
     """band_stream_py for all rows of the band at once. ufunc.accumulate adds float32 values strictly one after the other, so each row cost is the exact float32 sum of row_cost."""
-    h, k = len(rows), 1 if grey else 3; px = np.frombuffer(b"".join(rows), np.uint8).reshape(h, w, 2 if grey else 4); v = px.astype(np.int32)
+    h, k = len(rows), 1 if grey else 3; px = np.frombuffer(b"".join(rows), "<i2" if wide else np.uint8).reshape(h, w, 2 if grey else 4); v = px.astype(np.int32)
     half = lambda x: (x + (x < 0)) >> 1  # int(x / 2): rounds towards zero
     if grey: cur = v[:, :, :1]
     else:
@@ -130,12 +130,13 @@ def band_stream_np(np, rows, w, grey=False):
         cost[i] = np.add.accumulate(L, 1, np.float32)[:, -1]
     cost[2:, 0] = np.inf  # the first row has no row above to predict from
     best = cost.argmin(0); pick = np.stack(codes)[best, np.arange(h)]  # argmin takes the first of equal costs, in the order above
-    body = px[:, :, -1].tobytes() + bytes(order[i] for i in best) + (pick >> 8).astype(np.uint8).tobytes() + (pick & 255).astype(np.uint8).tobytes()
+    body = px[:, :, -1].astype(np.uint8).tobytes() + bytes(order[i] for i in best) + (pick >> 8).astype(np.uint8).tobytes() + (pick & 255).astype(np.uint8).tobytes()
     return body + bytes(-len(body) % 16)
 
-def band_stream_py(rows, w, grey=False):
+def band_stream_py(rows, w, grey=False, wide=False):
     """band_stream with the standard library only: the reference for band_stream_np."""
     h, k = len(rows), 1 if grey else 3; zero = [0] * (k * w)
+    if wide: rows = [struct.unpack(f"<{4 * w}h", r) for r in rows]
     flat = [_row_flat(r, w, grey) for r in rows]
     modes, hi, lo = bytearray(h), bytearray(), bytearray()
     for y in range(h):
@@ -155,7 +156,7 @@ def band_stream_py(rows, w, grey=False):
             if best is None or cost < best[0]: best = (cost, mode, codes)
             if not cost: break  # nothing beats a row of zero codes (costs are never negative)
         modes[y] = best[1]; hi += bytes(map(_HI.__getitem__, best[2])); lo += bytes(map(_LO.__getitem__, best[2]))
-    body = b"".join(r[1::2] if grey else r[3::4] for r in rows) + bytes(modes) + hi + lo
+    body = b"".join(bytes(r[1::2] if grey else r[3::4]) for r in rows) + bytes(modes) + hi + lo
     return body + bytes(-len(body) % 16)
 
 _DEC = [-(c >> 1) if c & 1 else c >> 1 for c in range(1 << 16)]  # the signed residual of a 16 bit code (high byte << 8 | low byte)

@@ -433,12 +433,12 @@ def check_png_validation():
         source = png(1, 1, lambda _x, _y: samples, ctype=ctype, extra=(palette, palette))
         expect_png_error(source, "duplicate PNG PLTE", f"duplicate palette, type {ctype}")
 
-    for ctype, depths in ((0, (1, 4)), (2, (4,)), (3, (4, 16)), (4, (4,)), (5, (8,)), (6, (24,))):
+    for ctype, depths in ((0, (1, 4)), (2, (4,)), (3, (4, 16)), (4, (4,)), (5, (8,)), (6, (24,))):  # 1 to 4 bits of grey: read since mo-u65lcr, but not with gAMA 1.0
         for depth in depths:
             header = chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, depth, ctype, 0, 0, 0))
             source = flat(1, 1, (0, 0, 0, 255))
             source = source[:8] + header + chunk(*GAMA[0]) + source[gamma_header:]
-            expect_png_error(source, f"bit depth {depth}, colour type {ctype}", "unsupported header")
+            expect_png_error(source, "missing PNG PLTE chunk" if (ctype, depth) == (3, 4) else f"bit depth {depth}, colour type {ctype}", "unsupported header")
 
     source = png(1, 1, lambda _x, _y: (1, 2, 3), ctype=2, depth=16, extra=GAMA)
     prefix = source[:gamma_end]
@@ -625,7 +625,46 @@ def check_byte_boundary_rounding():
            "overshoot/undershoot write bytes mismatch")
 
 
+# Mac icon sets with sizes missing: the icons of the set, then the icon that Apple's actool 25098 took for ic13 (128@2), ic11 (16@2), ic04 (16@1) and ic07 (128@1) (mo-u65lcr). Each icon had pixels of its own.
+SOURCES = """
+    32@2 128@1: 128@1 32@2 128@1 128@1
+    32@2 256@1: 256@1 32@2 256@1 256@1
+    16@2 512@2: 512@2 16@2 16@2 512@2
+    16@2 512@1: 512@1 16@2 512@1 512@1
+    32@1 512@2: 512@2 512@2 32@1 32@1
+    128@1 256@2: 256@2 256@2 128@1 128@1
+    128@2: 128@2 128@2 128@2 128@2
+    16@1 512@2: 512@2 512@2 16@1 16@1
+    32@1: 32@1 32@1 32@1 32@1
+    32@2: 32@2 32@2 32@2 32@2
+    256@2 512@1: 256@2 256@2 512@1 512@1
+    256@1 512@2: 512@2 512@2 256@1 256@1
+    16@2 32@1: 32@1 16@2 32@1 32@1
+    32@1 32@2 256@1: 256@1 32@2 32@1 256@1
+    16@1 32@1 512@2: 512@2 512@2 16@1 32@1
+    16@2 32@2: 32@2 16@2 16@2 32@2
+    16@1 32@1: 32@1 16@1 16@1 32@1
+"""
+
+
+def check_source_slots():
+    slot = lambda t: tuple(map(int, t.split("@")))
+    for line in SOURCES.strip().splitlines():
+        have, took = ([slot(t) for t in part.split()] for part in line.split(":"))
+        for (_, pt, sc, _), want in zip(icnscat.SLOTS, took):
+            got = (pt, sc) if (pt, sc) in have else C.source_slot(set(have), pt, sc)
+            expect(got == want, f"icons {have}: {pt} pt at {sc}x is made from {got}, not from {want}")
+    with tempfile.TemporaryDirectory() as folder:
+        cat = os.path.join(folder, "Assets.xcassets"); mac_set(cat, {(256, 1): flat(256, 256, (10, 120, 200, 255))})
+        entry = icnsmac.compile_catalogues([cat], "AppIcon"); size = struct.unpack(">I", entry[12:16])[0]
+        expect(entry[8:12] == b"ic13" and entry[16:8 + size] == icnscat.png_libpng(256, 256, [bytes((10, 120, 200, 255)) * 256] * 256), "an icon of the size of the entry is not scaled")
+        cat = os.path.join(folder, "Small.xcassets"); mac_set(cat, {(128, 1): flat(128, 128, (10, 120, 200, 255))})
+        try: icnsmac.compile_catalogues([cat], "AppIcon"); expect(False, "an enlarged entry is refused")
+        except icnscat.IcnsError as exc: expect("actool enlarges" in str(exc) and "add an icon of 256x256 pixels" in str(exc), f"unexpected error {exc}")
+
+
 check_recorded_midpoint_renders()
+check_source_slots()
 check_subnormal_fetch_bounds()
 check_scaled_subnormal_cancellation()
 check_unscaled_entries()

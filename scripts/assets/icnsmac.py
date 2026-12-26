@@ -11,7 +11,7 @@ linear) has its colour channels mapped by GAMA_LINEAR, measured for all 256 leve
 checked as for the car (watchcar.colour_check); the interlaced or 1, 2 and 4-bit forms are refused. 10.INIX-696 (c696, Xcode 26 and 27) adds the unscaled 16-bit grey,
 grey-alpha and RGB forms, tRNS on grey and RGB and gAMA 1.0 on every 8-bit form (decode_mac_png); Row 10.395 adds unscaled 16-bit RGB and RGBA with gAMA 1.0 alone.
 """
-import concurrent.futures, json, os, struct, sys, zlib
+import concurrent.futures, os, struct, sys, zlib
 from bisect import bisect_right
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import icnscat
@@ -86,11 +86,12 @@ def unfilter(raw, h, stride, bpp):
 
 
 PNG_CHANNELS = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
+PNG_DEPTHS = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8), 4: (8, 16), 6: (8, 16)}
 PNG_SINGLE_CHUNKS = {b"IHDR", b"gAMA", b"PLTE", b"tRNS"}
 
 
-def _png_chunks(png):
-    """Check PNG chunks for the mac icon reader and planner."""
+def _png_chunks(png, any_form=False):
+    """Check PNG chunks for the mac icon reader and planner. any_form: also the interlaced forms and those of 1, 2 and 4 bits."""
     if png[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError("not a PNG file")
     p, chunks, idat, idat_done = 8, {}, [], False
@@ -136,7 +137,7 @@ def _png_chunks(png):
     w, h, depth, ctype, compression, filtering, interlace = header
     if not (0 < w <= 0x7fffffff and 0 < h <= 0x7fffffff):
         raise ValueError("invalid PNG dimensions")
-    if depth not in (8, 16) or ctype not in PNG_CHANNELS or interlace or (ctype == 3 and depth != 8):
+    if depth not in (PNG_DEPTHS.get(ctype, ()) if any_form else (8,) if ctype == 3 else (8, 16)) or ctype not in PNG_CHANNELS or interlace > any_form:
         raise ValueError(f"unsupported PNG (bit depth {depth}, colour type {ctype}, interlace {interlace})")
     if compression or filtering:
         raise ValueError("unsupported PNG compression or filtering method")
@@ -173,10 +174,12 @@ def _rgba_samples(header, chunks, idat):
     """10.INIX-696: (width, height, max sample, [RGBA samples per row]) of a grey, grey-alpha, RGB or RGBA PNG at 8 or 16 bits, a tRNS colour giving alpha 0
     (else the maximum). Palette PNGs are left to icnscat.decode_png."""
     w, h, depth, ctype, *_ = header
+    if w <= 0 or h <= 0 or w * h > icnscat.W.MAX_PIXELS:
+        raise ValueError(f"PNG image {w}x{h} exceeds pixel limit")
     nch = PNG_CHANNELS[ctype]
     bpp = nch * depth // 8
     stride = w * bpp
-    data = zlib.decompress(b"".join(idat))
+    data = icnscat.W.zlib_decompress(b"".join(idat), max_bytes=h * (stride + 1) + 1, path="png")
     if len(data) != h * (stride + 1):
         raise ValueError("PNG data has the wrong length")
     raw = unfilter(data, h, stride, bpp)
@@ -198,13 +201,30 @@ def _rgba_samples(header, chunks, idat):
     return w, h, mx, rows
 
 
+def _turned(png, w, h, rows, n=4):
+    """(width, height, rows of n items per pixel) with the orientation of the file applied: actool turns the picture for the icns, and keeps the pixels and the orientation apart in the car (mo-u65lcr)."""
+    o = icnscat.W.orientation(png)
+    if o == 1: return w, h, rows
+    px = [[r[i:i + n] for i in range(0, n * w, n)] for r in rows]
+    if o > 4: px = [list(c) for c in zip(*px)]; w, h = h, w  # 5 to 8 swap the axes first
+    if o in (2, 3, 6, 7): px = [r[::-1] for r in px]
+    if o in (3, 4, 7, 8): px = px[::-1]
+    join = (lambda r: b"".join(r)) if isinstance(rows[0], (bytes, bytearray)) else (lambda r: [v for p in r for v in p]); return w, h, [join(r) for r in px]
+
+
 def decode_mac_png(png):
     """(width, height, RGBA rows) as actool reads a mac icon PNG for the icns: icnscat.decode_png, plus the 16-bit and gAMA 1.0 forms (module docstring).
     10.INIX-696 (c696 f_*, ic13 unscaled, Xcode 26 and 27): 16-bit grey, grey-alpha and RGB become 8-bit as (v + 128) // 257 too; a tRNS colour on grey or RGB
     (8 or 16-bit) gives alpha 0; gAMA 1.0 alone maps the colour through the measured table for the sample depth."""
-    header, ch, idat = _png_chunks(png)
-    w, h, depth, ctype, *_ = header
+    header, ch, idat = _png_chunks(png, True)
+    w, h, depth, ctype, *_, interlace = header
     linear = _linear_gamma(ch)
+    if interlace or depth < 8:  # mo-u65lcr (nx-a, nx-b, nx-c): the pixels are those of the plain forms
+        if linear: raise ValueError(f"unsupported PNG (bit depth {depth}, colour type {ctype}, interlace {interlace}) with gAMA 1.0")
+        import unicar
+        w, h, px = unicar.png_pixels(png, "png")
+        if px.deep: v, n = px.deep; v = [(x + 128) // 257 for x in v]; px = bytes(x for i in range(0, len(v), n) for x in ((v[i:i + 3] if n > 2 else v[i:i + 1] * 3) + (v[i + n - 1:i + n] if n in (2, 4) else [255])))
+        return _turned(png, w, h, [bytes(px[y * w * 4:(y + 1) * w * 4]) for y in range(h)])
     icnscat.W.colour_check(png, "png", allow_linear_gamma=linear)
     if linear and ((depth == 16 and ctype not in (2, 6)) or (b"tRNS" in ch and ctype in (0, 2))):
         raise ValueError(f"PNG with gAMA 1.0 at bit depth {depth}, colour type {ctype}{' with tRNS' if b'tRNS' in ch else ''}: "
@@ -212,12 +232,12 @@ def decode_mac_png(png):
     if depth == 16 or (b"tRNS" in ch and ctype in (0, 2)):
         w, h, mx, rows = _rgba_samples(header, ch, idat)
         if linear and depth == 16:
-            return w, h, [_gamma16_row(r) for r in rows]
+            return _turned(png, w, h, [_gamma16_row(r) for r in rows])
         rows = [bytes(((v + 128) // 257 if mx == 65535 else v) for v in r) for r in rows]
     else:
         w, h, rows = icnscat.decode_png(png)
     if linear: rows = [bytes(GAMA_LINEAR[x] if i % 4 != 3 else x for i, x in enumerate(r)) for r in rows]
-    return w, h, rows
+    return _turned(png, w, h, rows)
 
 
 MAC_SLOTS = ((16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2), (512, 1), (512, 2))
@@ -226,12 +246,11 @@ SCALE_MAX = 1024  # 10.INIX-672: the largest source actool's scaled entries were
 # 2 channels outside the error bound with one offset for every chain length).
 
 
-def _png_head(path):
+def _png_head(folder, fn):
     """(width, height, bit depth, gAMA 1.0 alone, colour type, tRNS present)."""
-    with open(path, "rb") as file:
-        header, chunks, _ = _png_chunks(file.read())
-    w, h, depth, ctype, *_ = header
-    return w, h, depth, _linear_gamma(chunks), ctype, b"tRNS" in chunks
+    header, chunks, _ = _png_chunks(icnscat.W.read_file(folder, fn), True)
+    w, h, depth, ctype, *_, interlace = header
+    return w, h, depth, _linear_gamma(chunks) or bool(interlace) and "interlaced", ctype, b"tRNS" in chunks
 
 
 # 10.INIX-683 (c683, Xcode 26 and 27): the source forms whose decode before the scale was matched with actool: (colour type, tRNS, bit depth, gAMA 1.0 alone)
@@ -255,8 +274,7 @@ SCALE_FORMS = {(6, False, 8, False): ("table", SCALE_MAX), (2, False, 8, False):
 def _source(folder, fn):
     """(the premultiplied linear half image Core Image scales for a mac icon PNG of a SCALE_FORMS form, its error bound) (10.INIX-683, 10.INIX-696)."""
     import numpy as np, ciscale_669
-    with open(os.path.join(folder, fn), "rb") as file:
-        png = file.read()
+    png = icnscat.W.read_file(folder, fn)
     header, chunks, idat = _png_chunks(png)
     w, h, depth, ctype, *_ = header
     linear = _linear_gamma(chunks)
@@ -271,35 +289,40 @@ def _source(folder, fn):
         return ciscale_669.decode(np.frombuffer(b"".join(rows), np.uint8).reshape(h, w, 4), mode != "table", bound=True, ci_curve=mode == "exact")
     icnscat.W.colour_check(png, "png", allow_linear_gamma=linear)
     if ctype == 3:  # palette with tRNS and gAMA 1.0: the palette samples, linear
-        w, h, rows = icnscat.decode_png(png); k = np.frombuffer(b"".join(rows), np.uint8).reshape(h, w, 4) / 255
+        w, h, rows = _turned(png, *icnscat.decode_png(png)); k = np.frombuffer(b"".join(rows), np.uint8).reshape(h, w, 4) / 255
     else:
-        w, h, mx, rows = _rgba_samples(header, chunks, idat); k = np.array(rows, np.float64).reshape(h, w, 4) / mx
+        w, h, mx, rows = _rgba_samples(header, chunks, idat); w, h, rows = _turned(png, w, h, rows); k = np.array(rows, np.float64).reshape(h, w, 4) / mx
     if mode == "deep":  # 10.INIX-718: Core Image's measured 16-bit curve (ciscale_669.curve16), exact
         return ciscale_669.decode_exact(ciscale_669.curve16()[np.array(rows, np.int64).reshape(h, w, 4)[..., :3]], k[..., 3], bound=True)
     return ciscale_669.decode_exact(k[..., :3], k[..., 3], bound=True)
 
 
-def plan(folder):
-    """4.INIX-669: ({(points, scale): (file, file to scale from or None)} for the four icns slots, [(points, scale, file, width, height)] of the wrong-size images) of a mac
-    app icon set with sizes missing or wrong, or IcnsError for what was not compared with actool (Xcode 26.0 and 27.0, c569 m_no16 and m_wrong).
-    A missing or wrong-size slot takes the next larger point size at its scale that is present (ciscale_669.source_slot); actool scales it with Core Image's Lanczos
-    (ciscale_669), reproduced byte for byte for 2x stages (chained, 10.INIX-672) from a source of at most SCALE_MAX pixels only, so every other case is refused."""
-    import ciscale_669
-    try: imgs = json.load(open(os.path.join(folder, "Contents.json"))).get("images", [])
-    except (OSError, ValueError) as e: raise IcnsError(folder, f"cannot read Contents.json: {e}")
+def sizes(folder):
+    """({(points, scale)} of the icons of the right size, [(points, scale, file, width, height)] of the others, {(points, scale): (file, _png_head)}) of a mac app icon set."""
+    imgs = icnscat.icon_entries(folder)
     present, wrong, files = set(), [], {}
     for e in imgs:
         if e.get("idiom") != "mac" or not e.get("filename"): continue
         try: pt, sc = int(e["size"].split("x")[0]), int(e["scale"][0])
         except (KeyError, ValueError, IndexError): continue
         try:
-            head = _png_head(os.path.join(folder, e["filename"]))
-        except (OSError, ValueError) as exc:
+            head = _png_head(folder, e["filename"])
+        except (OSError, ValueError, icnscat.W.CarError) as exc:
             raise IcnsError(folder, f"image '{e['filename']}': {exc}") from exc
         files[(pt, sc)] = (e["filename"], head)
         if head[:2] == (pt * sc, pt * sc): present.add((pt, sc))
         else: wrong.append((pt, sc, e["filename"], head[0], head[1]))
-    if len(wrong) > 1: raise IcnsError(folder, f"unsupported mac app icon with {len(wrong)} images of the wrong size: actool was compared with one (INIX-669)")
+    return present, wrong, files
+
+
+def plan(folder, doubts=None):
+    """4.INIX-669: ({(points, scale): (file, file to scale from or None)} for the four icns slots, [(points, scale, file, width, height)] of the wrong-size images) of a mac
+    app icon set with sizes missing or wrong, or IcnsError for what was not compared with actool (Xcode 26.0 and 27.0, c569 m_no16 and m_wrong).
+    A missing or wrong-size slot takes the icon of another slot (ciscale_669.source_slot); actool scales it with Core Image's Lanczos (ciscale_669), reproduced byte for byte for 2x stages (chained, 10.INIX-672) from a
+    source of at most SCALE_MAX pixels only, so every other case is refused. actool also enlarges a small icon when the set has no larger one for the slot: that was not compared with a Mac, so it is refused too.
+    With a list as doubts nothing is refused here: _scaled() writes such an entry as well as it can and says so (mo-u65lcr). Images of the wrong size are left out, however many there are (nw-two, nw-part, nw-all)."""
+    import ciscale_669
+    present, wrong, files = sizes(folder)
     out = {}
     for kind, pts, sc, px in icnscat.SLOTS:
         if (pts, sc) in present: out[(pts, sc)] = (files[(pts, sc)][0], None); continue
@@ -307,7 +330,9 @@ def plan(folder):
         if not src: raise IcnsError(folder, f"no mac icon to scale into {kind} ({pts} pt at {sc}x)")
         fn, (w, h, depth, linear, ctype, trns) = files[src]
         form = SCALE_FORMS.get((ctype, trns, depth, linear))
-        if not form or w != h or w <= px or w % px or (w // px) & (w // px - 1) or w > form[1]:
+        if doubts is not None: out[(pts, sc)] = (fn, fn); continue
+        if w == h < px: raise IcnsError(folder, f"unsupported mac app icon: actool enlarges '{fn}' ({w}x{h}) for {kind} ({pts} pt at {sc}x), which was not compared with a Mac: add an icon of {px}x{px} pixels (mo-u65lcr)")
+        if not form or w != h or w % px or (w // px) & (w // px - 1) or w > form[1]:
             raise IcnsError(folder, f"unsupported mac app icon: {kind} ({pts} pt at {sc}x) would be scaled from '{fn}' ({w}x{h}, {depth}-bit, colour type {ctype}"
                                     f"{', tRNS' if trns else ''}{', gAMA 1.0' if linear else ''}); actool's Core Image scaling is reproduced only by 2x steps from a square "
                                     f"source of a verified form ({f'at most {form[1]} pixels for this one' if form else 'no verified actool scaling rule for this form'}; "
@@ -316,71 +341,92 @@ def plan(folder):
     return out, wrong
 
 
-def warnings(doc, folder):
-    """4.INIX-669: the document warnings actool prints for a wrong-size mac icon: one line, three times (c569 m_wrong, Xcode 26.0 and 27.0)."""
-    rel = os.path.relpath(folder, doc).replace(os.sep, "/"); name = os.path.basename(folder)
-    return "".join(f"{doc}:./{rel}/[][mac][{pt}x{pt}][][][{sc}x][][][][]: warning: {name}/{fn} is {w}x{h} but should be {pt * sc}x{pt * sc}.\n" * 3 for pt, sc, fn, w, h in plan(folder)[1]) if os.path.isdir(folder) else ""
-
-
 def _slots_given(folder):
-    try: imgs = json.load(open(os.path.join(folder, "Contents.json"))).get("images", [])
-    except (OSError, ValueError): return []
+    try: imgs = icnscat.icon_entries(folder)
+    except IcnsError: return []
     return [(int(e["size"].split("x")[0]), int(e["scale"][0])) for e in imgs if e.get("idiom") == "mac" and e.get("filename") and e.get("size") and e.get("scale")]
 
 
-def _scaled(folder, fn, px):
+def _doubtful(folder, fn, px, doubts):
+    """The rows of an entry that was not compared with a Mac, and what can differ, for doubts: an enlarged icon, a PNG form without a measured scaling rule, or rounding that is not certain."""
+    import numpy as np, ciscale_669 as C
+    path = icnscat.W.safe_path(folder, fn); form = ""
+    try: src, d0 = _source(folder, fn)
+    except ValueError:
+        w, h, rows = decode_mac_png(icnscat.W.read_file(folder, fn))
+        src, d0 = C.decode(np.frombuffer(b"".join(rows), np.uint8).reshape(h, w, 4), True, bound=True, ci_curve=True); form = " from a PNG form whose scaling was not compared with actool"
+    if len(src) < px: doubts.append((path, f"actool enlarges this icon to {px}x{px} pixels, and the picture here is not the same: add an icon of that size")); return [r.tobytes() for r in C.write(C.enlarge(src, px))]
+    o, bounds = C.scale_bounded(src, px, d0); unsure = int((~C.certain(*bounds)).sum())
+    doubts.append((path, f"the icon of {px}x{px} pixels is scaled{form}; it can differ" if form else f"the icon of {px}x{px} pixels that is scaled from this file can differ from actool's by one level in {unsure} pixels")); return [r.tobytes() for r in C.write(o)]
+
+
+def _scaled(folder, fn, px, doubts=None):
+    """The RGBA rows of a scaled entry. doubts: a list for what was not compared with a Mac; without it that raises IcnsError."""
+    try: return _certain(folder, fn, px)
+    except IcnsError:
+        if doubts is None: raise
+        try: import numpy, ciscale_669
+        except ImportError: raise IcnsError(folder, f"scaling '{fn}' to {px}x{px} needs numpy (INIX_PYDEPS, scripts/ci/numpy-requirements.txt; INIX-669)")
+        try: return _doubtful(folder, fn, px, doubts)
+        except (OSError, ValueError, zlib.error, icnscat.W.CarError) as ex: raise IcnsError(folder, f"image '{fn}': {ex}")
+
+
+def _certain(folder, fn, px):
     try: import numpy as np, ciscale_669
     except ImportError: raise IcnsError(folder, f"scaling '{fn}' to {px}x{px} needs numpy (INIX_PYDEPS, scripts/ci/numpy-requirements.txt; INIX-669)")
     try: src, d0 = _source(folder, fn)
     except (OSError, ValueError, zlib.error, icnscat.W.CarError) as ex: raise IcnsError(folder, f"image '{fn}': {ex}")
     h, w = src.shape[:2]
-    if w != h or w <= px or w % px or (w // px) & (w // px - 1): raise IcnsError(folder, f"image '{fn}' is {w}x{h} pixels, only 2x steps to {px}x{px} are modelled (INIX-669, INIX-672)")
+    if w != h or w < px or w % px or (w // px) & (w // px - 1): raise IcnsError(folder, f"image '{fn}' is {w}x{h} pixels, only 2x steps to {px}x{px} are modelled (INIX-669, INIX-672)")
     o, bounds = ciscale_669.scale_bounded(src, px, d0)
     if not ciscale_669.certain(*bounds).all():
         raise IcnsError(folder, f"cannot reproduce Core Image's rounding for '{fn}' scaled to {px}x{px} with certainty (INIX-669)")
-    out = ciscale_669.write(o)
-    return [r.tobytes() for r in out]  # already through the 8-bit premultiply and unpremultiply
+    out = [r.tobytes() for r in ciscale_669.write(o)]  # already through the 8-bit premultiply and unpremultiply
+    if w == px:  # nothing to scale: the pixels must be the same with and without Core Image, because it is not known whether actool calls it (they are for every opaque pixel)
+        plain = [through_premultiply(r) for r in decode_mac_png(icnscat.W.read_file(folder, fn))[2]]
+        if any(bytes(a) != bytes(b) for a, b in zip(out, plain)): raise IcnsError(folder, f"cannot tell how actool rounds the translucent pixels of '{fn}' in an entry of the same size (mo-u65lcr)")
+    return out
 
 
-def compile_catalogues(docs, app_icon):
-    """AppIcon.icns bytes for the .appiconset named app_icon, or None when the catalogue has no such set. Raises IcnsError."""
-    for doc in docs:
-        folder = os.path.join(doc, app_icon + ".appiconset")
-        if not os.path.isdir(folder): continue
-        try: imgs = json.load(open(os.path.join(folder, "Contents.json"))).get("images", [])
-        except (OSError, ValueError) as e: raise IcnsError(folder, f"cannot read Contents.json: {e}")
-        icons = {(e.get("size"), e.get("scale")): e.get("filename") for e in imgs if e.get("idiom") == "mac" and e.get("filename")}
-        scale = {}
-        if set(_slots_given(folder)) != set(MAC_SLOTS):
-            scale = {k: v[1] for k, v in plan(folder)[0].items() if v[1]}  # 4.INIX-669
-        else:
-            planned, wrong = plan(folder)
-            if wrong:
-                scale = {k: v[1] for k, v in planned.items() if v[1]}
-        out = []
-        # 13.INIX-905: the scaled entries are independent, so two threads run them (numpy drops the GIL in its array loops). The smallest entries cost most (the
-        # longest chain of stages, the widest padding), so they start first. Each result is read in slot order, so the first error raised is the one a serial run raises.
-        # Two workers keep the peak memory near the 4.5 GB of the two largest stages.
-        jobs = sorted(((px, scale[(pts, sc)]) for _, pts, sc, px in icnscat.SLOTS if (pts, sc) in scale))
-        pool = concurrent.futures.ThreadPoolExecutor(max_workers=SCALE_WORKERS) if len(jobs) > 1 else None
-        futures = {job: pool.submit(_scaled, folder, job[1], job[0]) for job in jobs} if pool else {}
-        try:
-            return _entries(folder, icons, scale, futures)
-        finally:
-            if pool: pool.shutdown(wait=True, cancel_futures=True)
-    return None
+def compile_catalogues(docs, app_icon, doubts=None):
+    """compile_set() of the .appiconset named app_icon at the top of one of the catalogues, or None when they have no such set."""
+    return next((compile_set(icnscat.W.safe_path(d, app_icon + ".appiconset"), doubts) for d in docs if icnscat.W.safe_isdir(d, app_icon + ".appiconset")), None)
+
+def compile_set(folder, doubts=None):
+    """AppIcon.icns bytes for an app icon set. Raises IcnsError. doubts: a list that takes (file, what can differ) for each entry that was not compared with a Mac; without it such an entry raises IcnsError too."""
+    imgs = icnscat.icon_entries(folder)
+    icons = {(e.get("size"), e.get("scale")): e.get("filename") for e in imgs if e.get("idiom") == "mac" and e.get("filename")}
+    scale = {}
+    if set(_slots_given(folder)) != set(MAC_SLOTS):
+        scale = {k: v[1] for k, v in plan(folder, doubts)[0].items() if v[1]}  # 4.INIX-669
+    else:
+        planned, wrong = plan(folder, doubts)
+        if wrong:
+            scale = {k: v[1] for k, v in planned.items() if v[1]}
+    out = []
+    # 13.INIX-905: the scaled entries are independent, so two threads run them (numpy drops the GIL in its array loops). The smallest entries cost most (the
+    # longest chain of stages, the widest padding), so they start first. Each result is read in slot order, so the first error raised is the one a serial run raises.
+    # Two workers keep the peak memory near the 4.5 GB of the two largest stages.
+    jobs = sorted(((px, scale[(pts, sc)]) for _, pts, sc, px in icnscat.SLOTS if (pts, sc) in scale))
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=SCALE_WORKERS) if len(jobs) > 1 else None
+    futures = {job: pool.submit(_scaled, folder, job[1], job[0], doubts) for job in jobs} if pool else {}
+    try:
+        return _entries(folder, icons, scale, futures, doubts)
+    finally:
+        if doubts: doubts.sort()
+        if pool: pool.shutdown(wait=True, cancel_futures=True)
 
 
-def _entries(folder, icons, scale, futures):
+def _entries(folder, icons, scale, futures, doubts):
     out = []
     for kind, pts, sc, px in icnscat.SLOTS:
         if (pts, sc) in scale:
             job = (px, scale[(pts, sc)])
-            rows = futures[job].result() if job in futures else _scaled(folder, scale[(pts, sc)], px)
+            rows = futures[job].result() if job in futures else _scaled(folder, scale[(pts, sc)], px, doubts)
             out.append(icnscat.entry(kind, icnscat.argb16(rows)[:ARGB_CUT] if kind == "ic04" else icnscat.png_libpng(px, px, rows))); continue
         fn = icons.get((f"{pts}x{pts}", f"{sc}x"))
         if not fn: raise IcnsError(folder, f"no mac icon for {kind} ({pts} pt at {sc}x)")
-        try: w, h, rows = decode_mac_png(open(os.path.join(folder, fn), "rb").read())
+        try: w, h, rows = decode_mac_png(icnscat.W.read_file(folder, fn))
         except (OSError, ValueError, zlib.error, icnscat.W.CarError) as ex: raise IcnsError(folder, f"image '{fn}': {ex}")
         if (w, h) != (px, px): raise IcnsError(folder, f"image '{fn}' is {w}x{h} pixels, the entry needs {px}x{px}")
         rows = [through_premultiply(r) for r in rows]

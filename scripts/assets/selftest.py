@@ -105,20 +105,28 @@ class WatchCar(unittest.TestCase):
         d = self.fixture_copy(cat, edit)
         with self.assertRaises(watchcar.CarError) as e: watchcar.compile_catalogues([d], **kw)
         self.assertIn(want, str(e.exception)); self.assertIn(": error: ", str(e.exception))
-    def test_missing_marketing_icon_is_rejected(self): self.fails("watchos-icons.xcassets", lambda d: None, "required 1024x1024 watch-marketing icon", app_icon="AppIcon-Legacy-NoMarketing")
+    def left_out(self, edit, i=0):
+        """The car of the legacy watch icon set after edit(folder, its Contents.json) is the one without the entry i."""
+        cars, name = [], "AppIcon-Legacy-Full"
+        for change in (edit, lambda d, c: c["images"].pop(i)):
+            def apply(d, change=change):
+                p = f"{d}/{name}.appiconset/Contents.json"; c = json.load(open(p)); change(f"{d}/{name}.appiconset", c); json.dump(c, open(p, "w"))
+            cars.append(watchcar.compile_catalogues([self.fixture_copy("watchos-icons.xcassets", apply)], app_icon=name)[0])
+        self.assertEqual(*cars); self.assertNotEqual(cars[0], compile_watch("watchos-icons.xcassets", app_icon=name)[0])
+    def test_missing_marketing_icon_is_left_out(self):  # mo-u65lcr: actool writes the car and warns about the App Store icon
+        data, partial = compile_watch("watchos-icons.xcassets", app_icon="AppIcon-Legacy-NoMarketing"); self.assertEqual(partial, {"CFBundleIcons": {"CFBundlePrimaryIcon": {"CFBundleIconName": "AppIcon-Legacy-NoMarketing"}}})
+        b = car.Bom(data); sizes = {struct.unpack("<II", b.block(v)[12:20]) for _, v in b.tree("RENDITIONS")}; self.assertIn((172, 172), sizes); self.assertNotIn((1024, 1024), sizes)
     def test_missing_single_size_image_is_rejected(self):
-        self.fails("watchos.xcassets", lambda d: os.remove(f"{d}/AppIcon.appiconset/i.png"), "image 'i.png' is missing", app_icon="AppIcon")
-    def test_wrong_pixel_size_is_rejected(self):
-        self.fails("watchos.xcassets", lambda d: open(f"{d}/AppIcon.appiconset/i.png", "wb").write(make_fixtures.png(512, 512, (1, 2, 3, 255))), "is 512x512 pixels, the entry needs 1024x1024", app_icon="AppIcon")
-        self.fails("watchos-icons.xcassets", lambda d: open(f"{d}/AppIcon-Legacy-Full.appiconset/quickLook-38mm-172.png", "wb").write(make_fixtures.png(100, 100, (1, 2, 3, 255))), "the entry needs 172x172", app_icon="AppIcon-Legacy-Full")
+        self.fails("watchos.xcassets", lambda d: os.remove(f"{d}/AppIcon.appiconset/i.png"), "the required 1024x1024 icon has no image", app_icon="AppIcon")
+    def test_an_image_of_the_wrong_size_does_not_count(self):
+        self.fails("watchos.xcassets", lambda d: open(f"{d}/AppIcon.appiconset/i.png", "wb").write(make_fixtures.png(512, 512, (1, 2, 3, 255))), "the required 1024x1024 icon has no image", app_icon="AppIcon")
+        images = json.load(open(f"{FX}/watchos-icons.xcassets/AppIcon-Legacy-Full.appiconset/Contents.json"))["images"]; i = next(i for i, e in enumerate(images) if e.get("filename") == "quickLook-38mm-172.png")
+        self.left_out(lambda d, c: open(f"{d}/quickLook-38mm-172.png", "wb").write(make_fixtures.png(100, 100, (1, 2, 3, 255))), i)  # mo-u65lcr: actool warns and goes on
     def test_unsupported_complication_family_is_rejected(self):
         def edit(d):
             p = f"{d}/Complication-Circular.complicationset/Contents.json"; c = json.load(open(p)); c["assets"][0]["role"] = "graphic-extra-large"; json.dump(c, open(p, "w"))
         self.fails("watchos-icons.xcassets", edit, "unsupported complication family 'graphic-extra-large'", comp="Complication-Circular")
-    def test_unlisted_icon_size_is_rejected(self):
-        def edit(d):
-            p = f"{d}/AppIcon-Legacy-Full.appiconset/Contents.json"; c = json.load(open(p)); c["images"][0]["subtype"] = "46mm"; json.dump(c, open(p, "w"))
-        self.fails("watchos-icons.xcassets", edit, "unsupported watch icon entry", app_icon="AppIcon-Legacy-Full")
+    def test_an_icon_for_an_unknown_watch_is_left_out(self): self.left_out(lambda d, c: c["images"][0].update(subtype="46mm"))  # mo-u65lcr: an unassigned child, as in the size sweeps of 4.INIX-185
     def test_subtype_bitmapkeys_bits_equal_actool_for_each_41_45_49mm_subset(self):  # 4.INIX-378: one- and two-slot sets, measured alone
         want = {"41": 0x800001, "45": 0x1000001, "49": 0x10000001, "41-45": 0x1800001, "41-49": 0x10800001, "45-49": 0x11000001}
         sub = {"41": 430, "45": 484, "49": 502}
@@ -139,11 +147,8 @@ class WatchCar(unittest.TestCase):
             if True:  # 4.INIX-513: all 11 slot-set cars byte for byte in both modes (the 40mm appLauncher alone has bit 13 in the descriptor)
                 for n in sorted(x for x in os.listdir(ORACLE) if x.startswith(("s378-", "s403-"))):
                     data, _ = watchcar.compile_catalogues([f"{d}/{n}.xcassets"], app_icon="AppIcon"); self.assertEqual(data, rb(f"{ORACLE}/{n}/car/Assets.car"), n)
-    def test_slots_actool_has_no_slot_for_are_rejected(self):  # 4.INIX-185: longLook, 41mm quickLook and 49mm notificationCenter were unassigned in actool size sweeps
-        for role, sub in (("longLook", "45mm"), ("quickLook", "41mm"), ("notificationCenter", "49mm")):
-            def edit(d, role=role, sub=sub):
-                p = f"{d}/AppIcon-Legacy-Full.appiconset/Contents.json"; c = json.load(open(p)); c["images"][0].update(role=role, subtype=sub); json.dump(c, open(p, "w"))
-            self.fails("watchos-icons.xcassets", edit, "unsupported watch icon entry", app_icon="AppIcon-Legacy-Full")
+    def test_icons_without_a_slot_are_left_out(self):  # 4.INIX-185: longLook, 41mm quickLook and 49mm notificationCenter were unassigned in actool size sweeps; mo-u65lcr: so are other sizes and scales (mc-odd-watch)
+        for change in ({"role": "longLook", "subtype": "45mm"}, {"role": "quickLook", "subtype": "41mm"}, {"role": "notificationCenter", "subtype": "49mm"}, {"size": "25x25"}, {"scale": "3x"}): self.left_out(lambda d, c: c["images"][0].update(change))
     def test_unsupported_asset_types_and_missing_selection_are_rejected(self):
         self.fails("watchos.xcassets", lambda d: shutil.copytree(f"{FX}/ios.xcassets/Colour-SRGB.colorset", f"{d}/C.colorset"), "unsupported asset type '.colorset'")
         self.fails("watchos.xcassets", lambda d: None, "app icon 'Nope' not found", app_icon="Nope")
@@ -151,10 +156,10 @@ class WatchCar(unittest.TestCase):
     def test_bad_png_is_rejected(self):
         self.fails("watchos.xcassets", lambda d: open(f"{d}/AppIcon.appiconset/i.png", "wb").write(b"not a png"), "not a PNG", app_icon="AppIcon")
         self.fails("watchos.xcassets", lambda d: open(f"{d}/AppIcon.appiconset/i.png", "wb").write(make_fixtures.png(1024, 1024, (1, 2, 3, 255))[:300]), "error", app_icon="AppIcon")
-    def test_dark_and_tinted_single_icons_are_rejected(self):
+    def test_a_dark_single_icon_has_no_slot(self):  # mo-u65lcr: an unassigned child for actool, and this set has no other icon (id-look-watch)
         def edit(d):
             p = f"{d}/AppIcon.appiconset/Contents.json"; c = json.load(open(p)); c["images"][0]["appearances"] = [{"appearance": "luminosity", "value": "dark"}]; json.dump(c, open(p, "w"))
-        self.fails("watchos.xcassets", edit, "unsupported single-size watch icon", app_icon="AppIcon")
+        self.fails("watchos.xcassets", edit, "app icon holds no sized watch icon", app_icon="AppIcon")
 
 class Release643(unittest.TestCase):
     """9.INIX-643: Apple's Xcode 27.1 actool (25098, run under dxrun) writes the Xcode 27.0 car with only the release named in the authoring string;

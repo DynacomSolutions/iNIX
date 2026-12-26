@@ -9,7 +9,7 @@ Measured with examples/asset-fixtures-608 (scripts/assets/make_fixtures_608.py, 
   * a 10-size mac app icon set (16, 32, 128, 256 and 512 pt at 1x and 2x): one layout 1010 multi-size rendition and one bitmap per slot at dimension2 1 to 5;
   * colour sets as catalystcar.py (sRGB, display-P3, grey; dark variant);
   * 16-bit RGBA app icon PNGs (11.INIX-668): actool's 127 x 127 ordered dither, then the 8-bit premultiplication (_png16, dither668.bin, docs/research/inix-668-deep-dither.md);
-  * PNG colour chunks: actool ignores the sRGB chunk, the sRGB IEC61966-2.1 profile with its gAMA and cHRM, 72 dpi pHYs, text chunks and a dimensions-only eXIf (m05-icc, m08-chunks); others are refused (watchcar.colour_check).
+  * PNG chunks: actool ignores all of them but a colour profile and a gAMA that is not that of sRGB, which are refused (watchcar.colour_check; m05-icc, m08-chunks).
 It reuses the writers of watchcar.py (BOM, deepmap2 and LZFSE payloads, the atlas packer, the allocation order) and the colour reading of catalystcar.py.
 Refused: anything the oracle did not cover (other icon sizes or idioms, high contrast, vectors, other image formats, texture sets, symbol sets, data sets, namespaces).
 """
@@ -19,7 +19,7 @@ import watchcar as W
 from watchcar import CarError
 
 APPEARANCES = (("NSAppearanceNameDarkAqua", 1), ("NSAppearanceNameSystem", 0))
-MAC_SLOTS = {(16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2), (512, 1), (512, 2)}
+MAC_SLOTS = W.MAC_SLOTS
 DARK = [{"appearance": "luminosity", "value": "dark"}]
 # the tuple of watchcar.Cat.finish: (appearance, localization, scale, idiom, subtype, dimension2, dimension1, identifier, element, part)
 POS = {7: 0, 13: 1, 12: 2, 15: 3, 16: 4, 9: 5, 8: 6, 17: 7, 1: 8, 2: 9}
@@ -35,9 +35,10 @@ def _icon_png(folder, e, want):
     (11.INIX-667: c569 m_gama and m_gama14, the same pixels and bytes as actool's car on Xcode 26.0 and 27.0). Other gAMA forms stay refused by watchcar.colour_check."""
     import icnsmac
     fn = e.get("filename")
-    try:
-        with open(os.path.join(folder, fn), "rb") as f: data = f.read()
-    except (OSError, TypeError): raise CarError(folder, f"image '{fn}' is missing")
+    try: data = W.read_file(folder, fn)
+    except CarError as x:
+        if "is missing" in x.msg: raise CarError(folder, f"image '{fn}' is missing")
+        raise
     p, ch, hdr = 8, {}, None
     while p + 8 <= len(data):
         n, t = struct.unpack(">I4s", data[p:p + 8]); ch.setdefault(t, data[p + 8:p + 8 + n]); p += 12 + n
@@ -85,10 +86,11 @@ def _png16(folder, e, want, slot):
     """A 16-bit RGBA mac icon PNG as actool stores it (11.INIX-668, fitted from black-box oracle probes on Xcode 26.0 and 27.0):
     each channel v becomes (v + n(x, y)) // 257 with the dither tile n, then the 8-bit premultiplication of watchcar.premul_rows. None for an 8-bit PNG.
     Refused: other 16-bit forms, the 512 pt @2x slot and near-grey images (actool stores those as GA8 + GA16 renditions, not measured further)."""
-    fn = e.get("filename"); path = os.path.join(folder, fn or "")
-    try:
-        with open(path, "rb") as f: data = f.read()
-    except (OSError, TypeError): raise CarError(folder, f"image '{fn}' is missing")
+    fn = e.get("filename")
+    try: path = W.safe_path(folder, fn); data = W.read_file(folder, fn)
+    except CarError as x:
+        if "is missing" in x.msg: raise CarError(folder, f"image '{fn}' is missing")
+        raise
     if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR" or data[24] != 16: return None
     import zlib
     w, h, depth, ctype, _, _, inter = struct.unpack(">IIBBBBB", data[16:29])
@@ -100,11 +102,12 @@ def _png16(folder, e, want, slot):
         if t == b"IDAT": idat += data[p + 8:p + 8 + n]
         elif t == b"tRNS": raise CarError(path, "tRNS in a 16-bit PNG is not compared with actool (INIX-668)")
         p += 12 + n
+    if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS: raise CarError(path, f"PNG dimensions {w}x{h} exceed pixel limit")
     if want and (w, h) != want: raise CarError(folder, f"image '{fn}' is {w}x{h} pixels, the entry needs {want[0]}x{want[1]}")
     if slot == (512, 2): raise CarError(path, "a 16-bit PNG in the 512 pt @2x slot: actool adds a 16-bit rendition there, not compared (INIX-668)")
-    try: raw = zlib.decompress(idat)
-    except zlib.error as x: raise CarError(path, f"PNG data is damaged ({x})")
-    if len(raw) != h * (w * 8 + 1): raise CarError(path, "PNG data has the wrong length")
+    need = h * (w * 8 + 1)
+    raw = W.zlib_decompress(idat, need, path)
+    if len(raw) != need: raise CarError(path, "PNG data has the wrong length")
     import icnsmac
     px = icnsmac.unfilter(raw, h, w * 8, 8)
     v = struct.unpack(f">{w * h * 4}H", px)
@@ -122,23 +125,24 @@ def _png16(folder, e, want, slot):
 
 
 def _appicon(cat, folder, name):
-    imgs = W.load(os.path.join(folder, "Contents.json")).get("images", []); rows = {}
+    imgs, rows = W.icon_entries(folder, "mac"), {}
     for e in imgs:
         if set(e) - {"filename", "idiom", "scale", "size"} or e.get("idiom") != "mac": raise CarError(folder, f"unsupported app icon entry {e}: only the mac idiom per-size set was compared with the macOS actool")
         pt, k = int(W.pts(e.get("size", "0x0"))[0]), int(e.get("scale", "1x")[0])
         if (pt, k) not in MAC_SLOTS or (pt, k) in rows: raise CarError(folder, f"unsupported mac icon slot {e.get('size')} at {e.get('scale')}")
         if e.get("filename"): rows[(pt, k)] = e
-    for (pt, k), e in list(rows.items()):  # 4.INIX-669: a wrong-size image is left out of the car (actool warns and scales another into the icns)
-        if W.png_size(folder, e) != (pt * k, pt * k): del rows[(pt, k)]
-    if set(rows) != MAC_SLOTS:  # 4.INIX-669: the car holds the present images only, when the icns entries actool scales are reproduced (icnsmac.plan)
+    if not imgs and not getattr(cat, "deep", False): raise CarError(folder, "an app icon set without an entry for the Mac: only the mac idiom per-size set was compared with the macOS actool")
+    # 4.INIX-669: icon_entries() leaves out an image of the wrong size, as actool does, which warns and scales another one into the icns
+    if set(rows) != MAC_SLOTS and not getattr(cat, "deep", False):  # 4.INIX-669: the car holds the present images only, when the icns entries actool scales are reproduced (icnsmac.plan)
         import icnsmac
         try: icnsmac.plan(folder)
         except icnsmac.IcnsError as e: raise CarError(folder, f"unsupported mac app icon with {len(rows)} of the 10 sizes: {e.msg}")
+    if not rows and getattr(cat, "deep", False): return False  # nw-one, nw-all: only warnings
     if not rows: raise CarError(folder, "a mac app icon set with no image of the right size")
     sizes = sorted({pt for pt, _ in rows}); idx = {s: i + 1 for i, s in enumerate(sizes)}
     ident = cat.facet(name, 220, 6, 1, 1, (1 << (len(sizes) + 1)) - 1)
     for (pt, k), e in sorted(rows.items()):
-        w, h, rgba = _png16(folder, e, (pt * k, pt * k), (pt, k)) or _icon_png(folder, e, (pt * k, pt * k))
+        w, h, rgba = (None if getattr(cat, "deep", False) else _png16(folder, e, (pt * k, pt * k), (pt, k))) or _icon_png(folder, e, (pt * k, pt * k))  # deep: unicar.py writes every 16-bit form (mo-u65lcr)
         cat.bitmap((0, 0, k, 0, 0, idx[pt], ident, 85, 220), e["filename"], 0, w, h, k * 100, rgba)
     cat.add((0, 0, 1, 0, 0, 0, ident, 85, 218), W.multisize_csi(name, [(s, s, idx[s]) for s in sizes]))
     cat.dim2 = True
@@ -203,7 +207,7 @@ def write_car(cat, mdt):
     W.stamp(hdr, meta, W.CAT_COREUI, W.CAT_CAR, W.CAT_AUTHOR, W.CAT_THEME, False)
     struct.pack_into("<III", hdr, 424, 2, 1, 1)
     for off, s in ((260, mdt), (516, "macosx")): meta[off:off + len(s)] = s.encode()
-    facets = sorted(cat.facets.items(), key=lambda t: t[0].encode())
+    facets = sorted(((W.file_spelling(n), f) for n, f in cat.facets.items()), key=lambda t: t[0].encode())
     fval = lambda f: struct.pack("<HHH", 0, 0, 3) + struct.pack("<HHHHHH", 1, f[0], 2, f[1], 17, f[2])
     appear = [(n.encode(), struct.pack("<H", v)) for n, v in APPEARANCES] if cat.dark else []  # a macOS car without a dark rendition has no appearance table (m02-icon, as texturecar.py)
     B = [("CARHEADER", bytes(hdr)), ("RENDITIONS", None), (None, None), ("FACETKEYS", None), (None, None)] + ([("APPEARANCEKEYS", None), (None, None)] if appear else [])

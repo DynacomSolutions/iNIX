@@ -30,7 +30,7 @@ from watchcar import CarError, rendition_pairs, name_hash, png_decode, pixels_bg
 KEYFORMAT = (7, 13, 12, 15, 16, 8, 17, 1, 2)  # appearance, localization, scale, idiom, subtype, dimension1, identifier, element, part
 IDIOM_UNIVERSAL, IDIOM_TV, IDIOM_MARKETING = 0, 3, 6
 PART_IMAGE, PART_FLATTENED, PART_RADIOSITY = 181, 208, 209
-STACK_SIZES = {"400x240": IDIOM_TV, "1280x768": IDIOM_MARKETING}
+STACK_SIZES = ("400x240", "1280x768")  # the icon for the Home Screen and the one for the App Store
 SHELF = {"top-shelf-image": (1920, 720), "top-shelf-image-wide": (2320, 720)}
 
 def u(n): return struct.pack("<I", n)
@@ -86,7 +86,7 @@ class Cat:
                 k = b[0]
                 if i in placed:
                     d1, x, y = placed[i]
-                    self.rend.append((k, member_csi(b[1], 16, b[2], b[3], b[4], x, y, {7: k[0], 13: k[1], 1: 9, 2: 181, 8: d1, 12: k[2], 15: k[3], 16: k[4]}, GA8 if b[5].gray else b"BGRA")))
+                    self.rend.append((k, member_csi(b[1], 16, b[2], b[3], b[4], x, y, {7: k[0], 13: k[1], 1: 9, 2: 181, 8: d1, 12: k[2], 15: k[3], 16: k[4]}, GA8 if b[5].gray else b"BGRA", turn=getattr(b[5], "turn", 1))))
                 else: self.rend.append((k, bitmap_csi(b[1], 16, b[2], b[3], b[4], b[5], b[5].gray, False if b[5].layer and not b[5].gray else None)))  # 7.INIX-470: the version word of a layer above the Back layer is 0, as in the visionOS stacks (7.INIX-445)
             for d1, name, W, H, scale, pix, stride, pal in sheets:
                 g = name.endswith(".1-gamut0")  # ZZZZPackedAsset-S.O.G-gamut0: grey class
@@ -112,7 +112,8 @@ def one_idiom(folder, entries, what):
 def images(folder, idioms=("tv",)):
     """The entries of an imageset as {scale: filename}; idiom tv (or the given idioms) at 1x and 2x only."""
     c = load(os.path.join(folder, "Contents.json")); out = {}
-    for e in c.get("images", []):
+    for e in W.slotted(c.get("images", [])):
+        if (e.get("idiom"), e.get("scale")) == ("tv", "3x"): continue  # an unassigned child (mb-lay-tv)
         if set(e) - {"filename", "idiom", "scale"} or e.get("idiom") not in idioms or e.get("scale") not in ("1x", "2x"):
             raise CarError(folder, f"unsupported image set entry {e}: only idiom {' or '.join(idioms)} at scale 1x and 2x was measured against actool")
         if e.get("filename"):
@@ -121,15 +122,13 @@ def images(folder, idioms=("tv",)):
     if not out: raise CarError(folder, "image set holds no image")
     return out
 
-def imageset(cat, folder, name, idiom=IDIOM_TV, scales=(1, 2), layer=False, top=False):
+def imageset(cat, folder, name, idiom=IDIOM_TV, top=False):
     """top: a top-level image set, whose entries may also be universal (7.INIX-664)."""
     if top: idiom = one_idiom(folder, load(os.path.join(folder, "Contents.json")).get("images", []), "image set")
     ident = cat.facet(name); out = {}
     for s, fn in sorted(images(folder, tuple(IDIOMS) if top else ("tv",)).items()):
-        if s in scales:
-            w, h, rgba = out[s] = read_png(folder, {"filename": fn}, folder)
-            rgba = Rgba(rgba); rgba.gray = is_gray(rgba); rgba.layer = layer  # layer: a stack layer above the back one packs as translucent (7.INIX-240); actool stores grey-valued images, layer images included, as GA8 (7.INIX-240: v_valid L2, Top Shelf, Poster)
-            cat.bitmaps.append(((0, 0, s, idiom, 0, 0, ident, 85, PART_IMAGE), fn, w, h, s * 100, rgba))
+        w, h, rgba = out[s] = read_png(folder, {"filename": fn}, folder); rgba.gray = is_gray(rgba); rgba.layer = False
+        cat.bitmaps.append(((0, 0, s, idiom, 0, 0, ident, 85, PART_IMAGE), fn, w, h, s * 100, rgba))
     return out
 
 def colorset(cat, folder, name):
@@ -149,67 +148,143 @@ def dataset(cat, folder, name):
     if set(e) - {"filename", "idiom", "universal-type-identifier"} or not fn or not uti or e.get("idiom") not in IDIOMS:
         raise CarError(folder, "unsupported data set: one tv or universal entry with a filename and a universal-type-identifier was compared with actool (INIX-664)")
     if (len(uti.encode()) + 1) % 4: raise CarError(folder, f"unsupported data set type identifier '{uti}': only identifiers whose NUL-terminated length is a multiple of 4 were measured (public.json; INIX-664), the padding of others is unknown")
-    try: data = open(os.path.join(folder, fn), "rb").read()
-    except OSError as x: raise CarError(folder, f"cannot read {fn}: {x}")
+    data = W.read_file(folder, fn)
     t = tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1005, struct.pack("<II", len(uti.encode()) + 1, 0) + uti.encode() + b"\0") + tlv(1006, u(1))
     h = bytearray(csi(1000, "CoreStructuredImage", 0, 0, 0, 100, b"ATAD", t, b"DWAR" + struct.pack("<II", 0, len(data)) + data)); h[28:32] = u(0)  # a DATA rendition has no colour space
     cat.add(1, IDIOMS[e["idiom"]], cat.facet(name), PART_IMAGE, bytes(h))
 
-def imagestack(cat, ident, folder, label, size, diag):
-    """Layer images, the stack itself (layout 1002) and the flattened images. Returns nothing; ident() gives the shared app icon identifier (a facet made only when the stack is written).
-    size None: a top-level stack (7.INIX-664, c664 t240_I_664stack), stored like the tvOS app icon stack (idiom tv, 1x and 2x) on a canvas of its back layer's size."""
-    if size is None:
-        c = load(os.path.join(folder, "Contents.json")); back = [l.get("filename") for l in c.get("layers", [])][-1:]
-        bs = os.path.join(folder, back[0] or "", "Content.imageset") if back else ""
-        if not os.path.isdir(bs) or 1 not in images(bs): raise CarError(folder, "unsupported image stack: the back layer needs a 1x image, which sets the canvas of a stack outside a brand asset (INIX-664)")
-        size = "%dx%d" % read_png(bs, {"filename": images(bs)[1]}, bs)[:2]
-    cw, ch = map(int, size.split("x")); idiom = STACK_SIZES.get(size, IDIOM_TV) if not label.startswith("top:") else IDIOM_TV; scales = (1, 2) if idiom == IDIOM_TV else (1,)
-    c = load(os.path.join(folder, "Contents.json")); names = [l.get("filename") for l in c.get("layers", [])]
-    if not names: raise CarError(folder, "image stack holds no layer")
-    stack = os.path.splitext(os.path.basename(folder))[0]; layers = []  # back to front
-    for fn in reversed(names):
-        lf = os.path.join(folder, fn or "")
-        if not os.path.isdir(lf) or not lf.endswith(".imagestacklayer"): raise CarError(folder, f"layer '{fn}' must be an .imagestacklayer folder")
-        cs = os.path.join(lf, "Content.imageset")
-        if not os.path.isdir(cs) or not any(e.get("filename") for e in load(os.path.join(cs, "Contents.json")).get("images", [])): continue  # a layer without content is skipped
-        lname = os.path.splitext(fn)[0]; layers.append((lname, imageset(cat, cs, f"{stack}/{lname}/Content", idiom, scales, bool(layers))))
-    if not layers: raise CarError(folder, "image stack has no layer with content")
-    have = set.intersection(*(set(d) for _, d in layers)) & set(scales)
-    if 1 not in have: raise CarError(folder, "every layer needs a 1x image (a layer with 2x only is unmeasured: 7.INIX-664 c664 t240_L_664two2x)")
-    if len(layers) == 1: return  # 7.INIX-664 (c664 t240_L_664one): a stack of one layer with content keeps its layer images only: no stack, flattened or blurred rendition and no facet of its own
-    ident = ident()
-    lname, back = layers[0]; bw, bh = back[1][:2]  # the back layer, which actool requires to fill the canvas
-    if (bw, bh) != (cw, ch): diag.append(f"{label}: error: The last image stack layer with content, “{lname}”, must exactly fill the image stack. Its current frame is {{{{{(cw - bw) // 2}, {(ch - bh) // 2}}}, {{{bw}, {bh}}}}} while the image stack's size is {{{cw}, {ch}}}.")
-    fw, fh = (cw, ch) if idiom == IDIOM_TV else (bw, bh)  # 7.INIX-430: actool flattens the App Store stack to its back layer's size, the tvOS stack to the canvas; 4.INIX-504: the layer frames and the stack rendition header use that size too
-    recs = b"".join(u(0) + struct.pack("<2i2I", (fw - d[1][0]) // 2, (fh - d[1][1]) // 2, d[1][0], d[1][1]) + struct.pack("<If", 0, 1.0) + u(16)
-                    + struct.pack("<HHHHHH", 1, 85, 2, 181, 17, name_hash(f"{stack}/{n}/Content")) + b"\0" * 4 for n, d in layers)
+def layer_folders(folder):
+    """The layers of an image stack as [(name, its Content.imageset or None)], the back layer first."""
+    out = []
+    for l in reversed([l for l in load(os.path.join(folder, "Contents.json")).get("layers") or [] if isinstance(l, dict)]):
+        n = str(l.get("filename"))
+        if not n.endswith(".imagestacklayer") or not W.safe_isdir(folder, n): raise CarError(folder, f"layer '{n}' must be an .imagestacklayer folder")
+        at = os.path.join(W.safe_path(folder, n), "Content.imageset")
+        out.append((n[:-len(".imagestacklayer")], at if os.path.isfile(os.path.join(at, "Contents.json")) else None))
+    return out
+
+def canvas_size(folder):
+    """The size in points that an image stack states (canvasSize), or None."""
+    c = (load(os.path.join(folder, "Contents.json")).get("properties") or {}).get("canvasSize")
+    if not c: return None
+    w, h = c["width"], c["height"]
+    if not isinstance(w, (int, float)) or not isinstance(h, (int, float)) or w <= 0 or h <= 0 or w > 0xffff or h > 0xffff or w * h * 4 > W.MAX_PIXELS:
+        raise CarError(folder, f"image stack canvasSize {w}x{h} exceeds pixel limit")
+    return w, h
+
+def layer_frame(folder, w, h):
+    """The frame (x, y, width, height) in points of a layer that states one (frame-size, frame-center), or None. w, h: the size of its picture."""
+    p = load(os.path.join(folder, "Contents.json")).get("properties") or {} if os.path.isfile(os.path.join(folder, "Contents.json")) else {}; size, mid = p.get("frame-size"), p.get("frame-center")
+    if size is None and mid is None: return None
+    size, mid = size or {"width": w, "height": h}, mid or {}
+    if (size["width"], size["height"]) != (w, h) or not mid: raise CarError(folder, f"unsupported layer frame {p} for a picture of {w}x{h} points (not compared with actool, mo-u65lcr)")
+    return tuple(int(v) for v in (mid["x"] - w / 2, mid["y"] - h / 2, w, h))
+
+def imagestack(cat, ident, name, layers, canvas=None, store=False, diag=None, label=None):
+    """The pictures of the layers, the stack itself (layout 1002) and its flattened and blurred pictures.
+    name: what stands before the names of the layers in the car. layers: [(name, {(idiom, scale): (file, width, height, pixels)}, frame or None)] with a picture each, the back layer first. canvas: the size in points, that of the
+    back layer when it is None. store: the icon for the App Store, which is flattened to the size of its back layer (7.INIX-430). ident(): the identifier of the stack, asked for only when the stack is written.
+    Returns True when a flattened picture has a layer at 2x that has only a 1x picture (f2-part-tv): actool scales it with another filter."""
+    for i, (n, pics, _) in enumerate(layers):
+        at = cat.facet(f"{name}/{n}/Content")
+        for (idiom, s), (fn, w, h, rgba) in sorted(pics.items(), key=lambda t: (t[0][1], t[0][0])):
+            rgba.gray = is_gray(rgba); rgba.layer = i > 0  # a layer above the back one packs as translucent (7.INIX-240); actool stores grey-valued images, layer images included, as GA8 (7.INIX-240: v_valid L2, Top Shelf, Poster)
+            cat.bitmaps.append(((0, 0, s, idiom, 0, 0, at, 85, PART_IMAGE), fn, w, h, s * 100, rgba))
+    if len(layers) < 2: return False  # 7.INIX-664 (c664 t240_L_664one): a stack of one layer with content keeps its layer images only: no stack, flattened or blurred rendition and no facet of its own
+    have = set.intersection(*(set(p) for _, p, _ in layers)); grown = {(i, 2) for i, s in have if s == 1 and (i, 2) not in have and any((i, 2) in p for _, p, _ in layers)}
+    def points(pics):
+        s, w, h = min((s, w, h) for (_, s), (_, w, h, _) in pics.items())
+        if w % s or h % s: raise CarError(name, f"unsupported layer picture of {w}x{h} pixels at {s}x: not whole points (not compared with actool, mo-u65lcr)")
+        return w // s, h // s
+    if not have: raise CarError(name, "unsupported image stack: its layers have no idiom and scale in common (not compared with actool, mo-u65lcr)")
+    ident = ident(); lname, back, _ = layers[0]; bw, bh = points(back); cw, ch = canvas or (bw, bh)
+    if diag is not None and (bw, bh) != (cw, ch): diag.append(f"{label}: error: " + unfilled(lname, bw, bh, cw, ch))
+    fw, fh = (bw, bh) if store else (cw, ch)  # 7.INIX-430: actool flattens the App Store stack to its back layer's size, the tvOS stack to the canvas; 4.INIX-504: the layer frames and the stack rendition header use that size too
+    frames = [f or ((fw - w) // 2, (fh - h) // 2, w, h) for (_, p, f) in layers for w, h in [points(p)]]
+    recs = b"".join(u(0) + struct.pack("<2i2I", *f) + struct.pack("<If", 0, 1.0) + u(16) + struct.pack("<HHHHHH", 1, 85, 2, 181, 17, cat.facets[f"{name}/{n}/Content"][1]) + b"\0" * 4 for (n, _, _), f in zip(layers, frames))
     n = len(layers)
     t = (tlv(1012, struct.pack("<II", n, 0) + recs) + tlv(1020, struct.pack("<II", n, 0) + (b"\0" * 8 + b"\1" + b"\0" * 4) * n) + tlv(1021, struct.pack("<II", n, 0) + b"\0" * 20 * n) + W.stack_tail(n)
          + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1005, struct.pack("<II", 20, 0) + b"public.layeredimage\0") + tlv(1006, u(1)))
     h = bytearray(csi(1002, "Contents.json", 0, fw, fh, 100, b"ATAD", t, b"DWAR" + b"\0" * 8)); h[28:32] = u(0)  # a DATA rendition has no colour space
-    cat.add(1, IDIOM_UNIVERSAL if idiom == IDIOM_TV else idiom, ident, PART_IMAGE, bytes(h))
-    for s in sorted(have):
-        px = composite(fw * s, fh * s, [((fw - d[1][0]) // 2 * s, (fh - d[1][1]) // 2 * s, d[s][0], d[s][1], d[s][2]) for _, d in layers])  # offsets are whole points, then scaled
-        pix, stride = pixels_bgra(px, fw * s, fh * s)
-        ph_ = max(fh * s, min(max((fh - d[1][1]) // 2 * s + d[s][1] for _, d in layers), fh * s + 2 * radiosity239.margin(s)))  # 7.INIX-430: the blurred image sees layer rows below the flattened image, up to the plane height
+    cat.add(1, IDIOM_MARKETING if store else IDIOM_UNIVERSAL, ident, PART_IMAGE, bytes(h))
+    for idiom, s in sorted(have | grown):
+        pics = [(p[idiom, s] if (idiom, s) in p else twice(p[idiom, 1]), f) for (_, p, _), f in zip(layers, frames)]; draw = lambda rows: composite(fw * s, rows, [(f[0] * s, f[1] * s, *pic[1:]) for pic, f in pics])  # offsets are whole points, then scaled
+        px = draw(fh * s); pix, stride = pixels_bgra(px, fw * s, fh * s)
+        ph_ = max(fh * s, min(max(f[1] * s + pic[2] for pic, f in pics), fh * s + 2 * radiosity239.margin(s)))  # 7.INIX-430: the blurred image sees layer rows below the flattened image, up to the plane height
         rpix, rstride, pic = pix, stride, None
-        if ph_ > fh * s:
-            rpix, rstride = pixels_bgra(composite(fw * s, ph_, [((fw - d[1][0]) // 2 * s, (fh - d[1][1]) // 2 * s, d[s][0], d[s][1], d[s][2]) for _, d in layers]), fw * s, ph_); pic = (fw * s, ph_)
+        if ph_ > fh * s: rpix, rstride = pixels_bgra(draw(ph_), fw * s, ph_); pic = (fw * s, ph_)
         t = tlv(1001, struct.pack("<5I", 1, 0, 0, 0, 0)) + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, u(1)) + tlv(1007, u(stride))
         cat.add(s, idiom, ident, PART_FLATTENED, csi(0, f"ZZZZFlattenedImage-{s}.1.0-gamut0", 0, fw * s, fh * s, s * 100, b"BGRA", t, mlec_flat(pix, fh * s, fw * s, stride)))
         rp, pw, ph = radiosity239.payload(rpix, rstride, fw * s, fh * s, s, pic)  # the blurred companion of the flattened image (7.INIX-239)
         fl = Rgba(px); fl.gray = False; fl.layer = False
-        rc = Rgba(bytes(pw * ph * 4)); rc.gray = False; rc.layer = False; rc.draw = (fw * s, fh * s, fl)  # the slot of the blurred image is as big as that image, the flattened image is drawn at its origin
+        rc = Rgba(bytes(pw * ph * 4)); rc.gray = False; rc.layer = False; rc.draw = fl.draw = pics[-1][0][1:]  # both images take room on a sheet; actool paints the front layer at the origin of each (u-tvicon-tv: a front layer that is smaller than the stack)
         cat.phantoms.append(((0, 0, s, idiom, 0, 0, ident, 85, PART_FLATTENED), f"ZZZZFlattenedImage-{s}.1.0-gamut0", fw * s, fh * s, fl)); cat.phantoms.append(((0, 0, s, idiom, 0, 0, ident, 85, PART_RADIOSITY), f"ZZZZRadiosityImage-{s}.0.0", pw, ph, rc))
         t = tlv(1001, struct.pack("<5I", 1, 0, 0, 0, 0)) + tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1006, u(1)) + tlv(1007, u((pw * 4 + 31) // 32 * 32))  # 7.INIX-664 (c664 t240_I_664stack, 380 px): row bytes round up to 32, as for the flattened image
         cat.add(s, idiom, ident, PART_RADIOSITY, csi(0, f"ZZZZRadiosityImage-{s}.0.0", 0, pw, ph, s * 100, b"BGRA", t, rp))
+    return bool(grown)
+
+def twice(pic):
+    """A picture (file, width, height, pixels) at two times its size."""
+    fn, w, h, px = pic; rows = [b"".join(px[i:i + 4] * 2 for i in range(4 * w * y, 4 * w * (y + 1), 4)) for y in range(h)]; return fn, 2 * w, 2 * h, Rgba(b"".join(r * 2 for r in rows))
+
+def unfilled(layer, bw, bh, cw, ch): return f"The last image stack layer with content, “{layer}”, must exactly fill the image stack. Its current frame is {{{{{(cw - bw) // 2}, {(ch - bh) // 2}}}, {{{bw}, {bh}}}}} while the image stack's size is {{{cw}, {ch}}}."
+
+def listed_size(folder):
+    """The size that a brand asset states for an image stack in its folder, None for another stack."""
+    brand, n = os.path.split(folder)
+    if not brand.endswith(".brandassets") or not os.path.isfile(os.path.join(brand, "Contents.json")): return None
+    size = next((a.get("size") for a in load(os.path.join(brand, "Contents.json")).get("assets") or [] if isinstance(a, dict) and a.get("filename") == n and a.get("role") == "primary-app-icon"), None); return tuple(map(int, size.split("x"))) if size in STACK_SIZES else None
+
+def faults(folder, name, fits):
+    """What actool says about an image stack: (when it looks at all sets, when it looks at those of the platform). fits(entry): whether an image entry is for the platform and its target devices."""
+    every, own, layers, size = [], [], layer_folders(folder), listed_size(folder); store = size == (1280, 768); usable = 0; back = None
+    for n, at in layers:
+        es = [e for e in (load(os.path.join(at, "Contents.json")).get("images") or [] if at else []) if isinstance(e, dict) and e.get("filename") and W.safe_isfile(at, str(e["filename"]))]; usable += any(map(fits, es))
+        if es and back is None: back = n, at, min(es, key=lambda e: str(e.get("scale") or "1x"))
+    if len(layers) < 2: every.append(f"The image stack “{name}” must have at least 2 layers.")
+    if len(layers) > 5: every.append(f"The image stack “{name}” may not have more than 5 layers."); own.append(every[-1])
+    if back and (want := size or canvas_size(folder)) and (got := W.png_size(back[1], back[2])):
+        (w, h), s = got, int(str(back[2].get("scale") or "1x")[0])
+        if (w // s, h // s) != want: every.append(unfilled(back[0], w // s, h // s, *want)); own.extend(every[-1:] * (not store and usable > 1))
+    if back and len(layers) > 1 and usable < 2 and not store: own.append(f'The image stack "{name}" must have at least 2 layers with applicable content. Although it has {len(layers)} layers, {"only 1 has" if usable else "none have"} applicable content.')
+    return every, own
+
+def shelf_lines(folder, name, rows, at):
+    """What actool says about the Top Shelf images of a brand asset: those of another size, and those with a transparent pixel (the most transparent one is named, as for a visionOS icon). at: the path of the brand asset in the lines."""
+    out = []
+    for a in rows:
+        n, role = str(a.get("filename")), a.get("role")
+        if role not in SHELF or not n.endswith(".imageset") or not W.safe_isdir(folder, n): continue
+        sub = W.safe_path(folder, n)
+        if not os.path.isfile(os.path.join(sub, "Contents.json")): continue
+        stem = n[:-len(".imageset")]
+        for e in load(os.path.join(sub, "Contents.json")).get("images") or []:
+            raw_fn = str(e.get("filename")) if isinstance(e, dict) and e.get("filename") else ""; fn = raw_fn.lower()
+            if not fn.endswith((".png", ".jpg", ".jpeg")) or not W.safe_isfile(sub, raw_fn) or not str(e.get("idiom")).startswith("tv") or e.get("scale") == "3x": continue
+            path = W.safe_path(sub, raw_fn); data = W.read_file(sub, raw_fn)
+            size = W.png_size(sub, e) if fn.endswith(".png") else W.jpeg_size(path, data)
+            if not size: continue
+            s = int(str(e.get("scale") or "1x")[0]); want = SHELF[role][0] * s, SHELF[role][1] * s
+            if size != want: out.append(f"{at}{n}/[{e['idiom']}][][][{e.get('scale') or ''}][][][][][][][][][][]: warning: {stem}/{e['filename']} is {size[0]}x{size[1]} but should be {want[0]}x{want[1]}.")
+            if not fn.endswith(".png") or data[25] in (0, 2) and b"tRNS" not in data[:data.find(b"IDAT")]: continue  # it has no transparent pixel
+            alpha = read_png(sub, e, sub)[2][3::4]; low = min(alpha)
+            if low < 255: y, x = divmod(alpha.index(low), size[0]); out.append(f'{at[:-1]}: warning: The top shelf image "{stem}" in "{name}" must be a fully opaque bitmap: The pixel at position ({x}, {y}) has an alpha value of {low}.')
+    return out
+
+def own_stack(cat, ident, folder, canvas=None, store=False, diag=None, label=None):
+    """imagestack() of a folder whose layers have images for the idiom tv at 1x and 2x, as this module compiles them on its own."""
+    idiom = IDIOM_MARKETING if store else IDIOM_TV; layers = []
+    for n, at in layer_folders(folder):
+        if at and any(e.get("filename") for e in load(os.path.join(at, "Contents.json")).get("images", [])): layers.append((n, {(idiom, s): (fn, *read_png(at, {"filename": fn}, at)) for s, fn in images(at).items() if s == 1 or not store}, None))
+    if not layers: raise CarError(folder, "image stack has no layer with content")
+    imagestack(cat, ident, os.path.splitext(os.path.basename(folder))[0], layers, canvas, store, diag, label)
 
 def brand(cat, folder, docname, diag):
     c = load(os.path.join(folder, "Contents.json")); stacks, shelf = {}, []
     for a in c.get("assets", []):
         fn, role, size = a.get("filename", ""), a.get("role"), a.get("size")
-        p = os.path.join(folder, fn)
-        if set(a) - {"filename", "idiom", "role", "size"} or a.get("idiom") != "tv" or not os.path.isdir(p): raise CarError(folder, f"unsupported brand asset entry {a}")
+        if set(a) - {"filename", "idiom", "role", "size"} or a.get("idiom") != "tv" or not W.safe_isdir(folder, fn): raise CarError(folder, f"unsupported brand asset entry {a}")
+        p = W.safe_path(folder, fn)
         if role == "primary-app-icon" and fn.endswith(".imagestack") and size in STACK_SIZES: stacks[size] = p
         elif role in SHELF and fn.endswith(".imageset"): shelf.append((role, p, size))
         else: raise CarError(folder, f"unsupported brand asset '{fn}' (role {role}, size {size}): primary-app-icon image stacks of 400x240 or 1280x768 and the two Top Shelf roles are supported")
@@ -217,13 +292,20 @@ def brand(cat, folder, docname, diag):
     if stacks:
         name = os.path.splitext(os.path.basename(stacks["400x240"]))[0]  # the app icon takes the name of the tvOS stack
         ident = lambda: cat.facet(name)
-        for size, p in sorted(stacks.items()): imagestack(cat, ident, p, f"{docname}:./{os.path.basename(folder)}/{os.path.basename(p)}", size, diag)
+        for size, p in sorted(stacks.items()): own_stack(cat, ident, p, tuple(map(int, size.split("x"))), size == "1280x768", diag, f"{docname}:./{os.path.basename(folder)}/{os.path.basename(p)}")
     for role, p, size in shelf:
         stem = os.path.splitext(os.path.basename(p))[0]
         for s, (w, h, _) in imageset(cat, p, stem, IDIOM_TV).items():
             fn = images(p)[s]; ew, eh = SHELF[role][0] * s, SHELF[role][1] * s
             if (w, h) != (ew, eh): diag.append(f"{docname}:./{os.path.basename(folder)}/{os.path.basename(p)}/[tv][][][{s}x]: warning: {stem}/{fn} is {w}x{h} but should be {ew}x{eh}.")
     return {"stack": name if stacks else None, "shelf": {r: os.path.splitext(os.path.basename(p))[0] for r, p, _ in shelf}}
+
+def brand_plist(b):
+    """The partial Info.plist keys of a brand asset, from what brand() returned."""
+    partial = {}
+    if b["stack"]: partial["CFBundleIcons"] = {"CFBundlePrimaryIcon": b["stack"]}  # 7.INIX-664 (c664 t240_S_664shelf, t240_L_664large): no stack, no CFBundleIcons  # --app-icon names the brand assets; actool writes the name of its tvOS stack (oracle partial.plist)
+    if b["shelf"]: partial["TVTopShelfImage"] = {k: v for k, v in (("TVTopShelfPrimaryImage", b["shelf"].get("top-shelf-image")), ("TVTopShelfPrimaryImageWide", b["shelf"].get("top-shelf-image-wide"))) if v}
+    return partial
 
 def compile_catalogues(docs, mdt="17.0", app_icon=None):
     """Return (Assets.car bytes or None, partial Info.plist dict, diagnostics). Raises CarError."""
@@ -236,7 +318,7 @@ def compile_catalogues(docs, mdt="17.0", app_icon=None):
             elif ext == ".colorset": colorset(cat, p, prefix + stem)
             elif ext == ".dataset": dataset(cat, p, prefix + stem)
             elif ext == ".brandassets" and top: found[stem] = brand(cat, p, doc, diag)
-            elif ext == ".imagestack" and top: imagestack(cat, lambda: cat.facet(stem), p, f"top:{doc}:./{n}", None, diag)
+            elif ext == ".imagestack" and top: own_stack(cat, lambda: cat.facet(stem), p, None, False, diag, f"{doc}:./{n}")
             elif not ext and top and os.path.isfile(os.path.join(p, "Contents.json")):  # 7.INIX-664 (c664 t240_I_664group, t240_I_664ns): a group folder, one level deep; provides-namespace prefixes the names of its assets
                 ns = load(os.path.join(p, "Contents.json")).get("properties", {}).get("provides-namespace") is True
                 walk(p, n + "/" if ns else "", False)
@@ -248,8 +330,7 @@ def compile_catalogues(docs, mdt="17.0", app_icon=None):
     if app_icon:
         b = found.get(app_icon)
         if b is None: raise CarError(docs[0], f"app icon '{app_icon}' not found in the catalogue")
-        if b["stack"]: partial["CFBundleIcons"] = {"CFBundlePrimaryIcon": b["stack"]}  # 7.INIX-664 (c664 t240_S_664shelf, t240_L_664large): no stack, no CFBundleIcons  # --app-icon names the brand assets; actool writes the name of its tvOS stack (oracle partial.plist)
-        if b["shelf"]: partial["TVTopShelfImage"] = {k: v for k, v in (("TVTopShelfPrimaryImage", b["shelf"].get("top-shelf-image")), ("TVTopShelfPrimaryImageWide", b["shelf"].get("top-shelf-image-wide"))) if v}
+        partial = brand_plist(b)
     return (write_car(cat, mdt) if cat.rend or cat.bitmaps else None), partial, diag  # 7.INIX-664: a car of bitmaps only (c664 t240_L_664one, t240_S_664shelf)
 
 def write_car(cat, mdt):
@@ -264,7 +345,7 @@ def write_car(cat, mdt):
     W.stamp(hdr, meta, COREUI, f"@(#)PROGRAM:CoreUI  PROJECT:CoreUI-{COREUI}", W.X26_AUTHOR, W.X26_THEME_TV_VISION)
     struct.pack_into("<III", hdr, 424, 2, 1, 2)
     for off, s in ((260, mdt), (516, "atv")): meta[off:off + len(s)] = s.encode()
-    facets = sorted(cat.facets.items(), key=lambda t: t[0].encode())
+    facets = sorted(((W.file_spelling(n), f) for n, f in cat.facets.items()), key=lambda t: t[0].encode())
     fval = lambda f: struct.pack("<HHH", 0, 0, 3) + struct.pack("<HHHHHH", 1, 85, 2, f[0], 17, f[1])
     appear = [(b"UIAppearanceAny", struct.pack("<H", 0))]
     B = [("CARHEADER", bytes(hdr)), ("RENDITIONS", None), (None, None), ("FACETKEYS", None), (None, None), ("APPEARANCEKEYS", None), (None, None)]

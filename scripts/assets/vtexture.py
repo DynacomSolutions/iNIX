@@ -24,66 +24,46 @@ from operator import add, mul, sub
 FLT_MAX = 3.4028234663852886e38
 W2 = struct.unpack("<f", struct.pack("<f", math.sqrt(2.0)))[0]  # float32 sqrt 2, 1.41421354
 KSCALE = 0.039788735772973836  # 1 / (8 pi) as a double
+_ZERO = b"\1" + bytes(255)  # bytes.translate: 1 for a zero byte
 EPS = 5e-4  # share of a level within which the double precision blur is re-summed
 
 def f32(x): return struct.unpack("<f", struct.pack("<f", x))[0]
 
-def distance_field(alpha, n=1024):
-    """alpha: n*n bytes. Returns array('f') of n*n float32."""
-    if len(alpha) != n * n: raise ValueError(f"alpha plane needs {n * n} bytes, got {len(alpha)}")
-    N = n; size = N * N; BIG = 1e29
+def distance_field(alpha, n=1024, h=None):
+    """alpha: h rows of n bytes (h: n when it is not given). Returns array('f') of n*h float32."""
+    h = h or n
+    if len(alpha) != n * h: raise ValueError(f"alpha plane needs {n * h} bytes, got {len(alpha)}")
+    INF = math.inf; f32s = lambda it: array.array("f", it).tolist(); kinds = lambda r: r.translate(_ZERO); clear = b"\1" * (n + 2)
     edge_value = [f32(0.5 - f32(1.0 - f32(a / 255.0))) for a in range(256)]  # float32 chain of the C reference
-    zero = [a == 0 for a in alpha]
-    cls = bytearray(size)  # 0 outside, 1 edge, 2 inside
-    f = array.array("f", [0.0]) * size
-    for y in range(N):
-        r0 = y * N
-        up = zero[r0 - N:r0] if y else [True] * N
-        mid = zero[r0:r0 + N]
-        dn = zero[r0 + N:r0 + 2 * N] if y < N - 1 else [True] * N
-        for x in range(N):
-            i = r0 + x; a = alpha[i]
-            if a == 0: f[i] = -FLT_MAX; continue
-            lo = x - 1 if x else 0; hi = x + 2 if x < N - 1 else N
-            if (not x or x == N - 1 or True in up[lo:hi] or True in mid[lo:hi] or True in dn[lo:hi]): cls[i] = 1; f[i] = edge_value[a]
-            else: cls[i] = 2; f[i] = FLT_MAX
-    t = array.array("f", [0.0])
-    def inside(i, q, w):  # f[i] = min(f[i], f[q] + w) for an inside pixel i; edge pixels count, outside pixels do not
-        if cls[q] == 0: return
-        v = f[q]
-        if v > BIG: return
-        t[0] = v + w; c = t[0]
-        if c < f[i]: f[i] = c
-    def outside(i, q, w):  # f[i] = max(f[i], f[q] - w) for an outside pixel i
-        if cls[q] == 2: return
-        v = f[q]
-        if v < -BIG: return
-        t[0] = v - w; c = t[0]
-        if c > f[i]: f[i] = c
-    # forward: rows 1..N-1, columns 1..N-2 from W, NW, N, NE; then columns N-2..0 from E
-    for y in range(1, N):
-        r0 = y * N
-        for x in range(1, N - 1):
-            i = r0 + x; k = cls[i]
-            if k == 1: continue
-            op = inside if k == 2 else outside
-            op(i, i - 1, 1.0); op(i, i - N - 1, W2); op(i, i - N, 1.0); op(i, i - N + 1, W2)
-        for x in range(N - 2, -1, -1):
-            i = r0 + x; k = cls[i]
-            if k == 1: continue
-            (inside if k == 2 else outside)(i, i + 1, 1.0)
-    # backward: rows N-2..0, columns N-2..0 from E, SE, S, SW (flat indexes, so SW of column 0 is column N-1 of the same row); then columns 1..N-1 from W
-    for y in range(N - 2, -1, -1):
-        r0 = y * N
-        for x in range(N - 2, -1, -1):
-            i = r0 + x; k = cls[i]
-            if k == 1: continue
-            op = inside if k == 2 else outside
-            op(i, i + 1, 1.0); op(i, i + N + 1, W2); op(i, i + N, 1.0); op(i, i + N - 1, W2)
-        for x in range(1, N):
-            i = r0 + x; k = cls[i]
-            if k == 1: continue
-            (inside if k == 2 else outside)(i, i - 1, 1.0)
+    # mo-u65lcr: each row has two lists instead of one row of the field: near (inside and edge pixels, infinity elsewhere) and far (the same for outside pixels, with the sign changed), so that both sweeps are minima
+    pad = [clear] + [b"\1" + kinds(alpha[y * n:(y + 1) * n]) + b"\1" for y in range(h)] + [clear]; cls, near, far = [], [], []
+    for y in range(h):
+        r = alpha[y * n:(y + 1) * n]; z = [int.from_bytes(q, "little") for q in pad[y:y + 3]]; o = z[0] | z[1] | z[2]; hit = (o | o >> 8 | o >> 16).to_bytes(n + 2, "little")[:n]  # a zero (or off-image) pixel among the nine
+        k = bytes(0 if not a else 1 if h else 2 for a, h in zip(r, hit)); cls.append(k)
+        near.append([edge_value[a] if c == 1 else INF for a, c in zip(r, k)]); far.append([-edge_value[a] if c == 1 else INF for a, c in zip(r, k)])
+    def sweep(rows, kind, y, step):
+        """Row y of a pass (step 1: downwards, -1: upwards): from the three neighbours in the row before it, then along the row and back."""
+        r, q, mine = rows[y], rows[y - step], [c == kind for c in cls[y]]
+        if True not in mine: return
+        def walk(xs, d):
+            for x in xs:
+                if mine[x]:
+                    v = r[x + d] + 1.0
+                    if v < r[x]:
+                        v = f32(v)
+                        if v < r[x]: r[x] = v
+        c = f32s(map(min, [min(a, b) + W2 for a, b in zip([INF] + q[:-1], q[1:] + [INF])], [v + 1.0 for v in q]))
+        for x in range(step > 0, n - 1):
+            if mine[x] and c[x] < r[x]: r[x] = c[x]
+        if step > 0: walk(range(1, n - 1), -1); walk(range(n - 2, -1, -1), 1); return
+        walk(range(n - 2, -1, -1), 1)
+        if mine[0] and r[n - 1] < INF: r[0] = min(r[0], f32(r[n - 1] + W2))  # flat indexes: the south-west neighbour of column 0 is the last pixel of its own row
+        walk(range(1, n), -1)
+    # forward: rows 1..h-1, columns 1..n-2 from W, NW, N, NE; then columns n-2..0 from E. backward: rows h-2..0, columns n-2..0 from E, SE, S, SW; then columns 1..n-1 from W
+    for ys, step in ((range(1, h), 1), (range(h - 2, -1, -1), -1)):
+        for y in ys: sweep(near, 2, y, step); sweep(far, 0, y, step)
+    f = array.array("f")
+    for k, p, q in zip(cls, near, far): f.extend([(a if a < INF else FLT_MAX) if c else (-b if b < INF else -FLT_MAX) for c, a, b in zip(k, p, q)])
     return f
 
 def _rsqrte(x):
@@ -111,14 +91,14 @@ def _rsqrt(x):
 def _pick(b, f):  # the one-sided difference of smaller magnitude (backward b = s[x] - s[x-1], forward f = s[x+1] - s[x]); the other one when it is zero
     return (b if b else f) if abs(b) < abs(f) else (f if f else b)
 
-def _unit_gradient(sdf, N):
+def _unit_gradient(sdf, N, H):
     """re::CAEdgeBevelProcessing::computeSDFGradient: minus the one-sided gradient scaled by an approximate float32 rsqrt of its squared length; zero in the first two and the last row and column. Lists of float32 values."""
-    rows = [sdf[y * N:(y + 1) * N] for y in range(N)]; zero = [0.0] * N; ux = []; uy = []
+    rows = [sdf[y * N:(y + 1) * N] for y in range(H)]; zero = [0.0] * N; ux = []; uy = []
     def f32s(it): return array.array("f", it)  # one rounding of the exact double result is the float32 operation
-    for y in range(N):
+    for y in range(H):
         r = rows[y]
         gx = [0.0] * 2 + [_pick(b, f) for b, f in zip(f32s(map(sub, r[2:N - 1], r[1:N - 2])), f32s(map(sub, r[3:N], r[2:N - 1])))] + [0.0]
-        gy = [_pick(b, f) for b, f in zip(f32s(map(sub, r, rows[y - 1])), f32s(map(sub, rows[y + 1], r)))] if 2 <= y < N - 1 else zero
+        gy = [_pick(b, f) for b, f in zip(f32s(map(sub, r, rows[y - 1])), f32s(map(sub, rows[y + 1], r)))] if 2 <= y < H - 1 else zero
         l = f32s(map(add, f32s(map(mul, gx, gx)), f32s(map(mul, gy, gy))))
         rs = [_rsqrt(v) if v > 0 else 0.0 for v in l]
         ux.append(f32s(-g * q for g, q in zip(gx, rs)).tolist()); uy.append(f32s(-g * q for g, q in zip(gy, rs)).tolist())
@@ -129,11 +109,12 @@ KERNEL = [[f32(f32(math.exp(-((i - 6) ** 2 + (j - 6) ** 2) / 8)) * KSCALE) for j
 
 def _dot(u, N, y, x):
     """vImageConvolve_PlanarF's float32 sum for one pixel: four accumulators by kernel column modulo 4, each a chain of fused multiply-adds in kernel row order, then (a0 + a1) + (a2 + a3)
-    (found with the summation probes of scripts/assets/vimage389.c; the products are exact in double, so one rounding per step). Taps outside the image are zero and leave the sums alone."""
-    ch = [0.0] * 4
-    for i in range(max(0, 6 - y), min(13, N + 6 - y)):
+    (found with the summation probes of scripts/assets/vimage389.c; the products are exact in double, so one rounding per step). Taps outside the image are zero and leave the sums alone.
+    mo-u65lcr: the six columns at the left and at the right border have one chain for all taps (mb-lay-vision, a layer that fills its image)."""
+    ch = [0.0] * 4; lanes = 3 if 6 <= x < N - 6 else 0
+    for i in range(max(0, 6 - y), min(13, len(u) + 6 - y)):
         row = u[y + i - 6]; kr = KERNEL[i]
-        for j in range(max(0, 6 - x), min(13, N + 6 - x)): ch[j & 3] = f32(ch[j & 3] + kr[j] * row[x + j - 6])
+        for j in range(max(0, 6 - x), min(13, N + 6 - x)): ch[j & lanes] = f32(ch[j & lanes] + kr[j] * row[x + j - 6])
     return f32(f32(ch[0] + ch[1]) + f32(ch[2] + ch[3]))
 
 def _levels(u, N):
@@ -144,11 +125,11 @@ def _levels(u, N):
         p = Z + r + Z; acc = [_G[0] * v for v in r]
         for j in range(1, 7): acc = [a + _G[j] * (l + q) for a, l, q in zip(acc, p[6 - j:6 - j + N], p[6 + j:6 + j + N])]
         h.append(acc)
-    zero = [0.0] * N; out = bytearray(N * N); scale = 128 * KSCALE
-    for y in range(N):
+    H = len(u); zero = [0.0] * N; out = bytearray(N * H); scale = 128 * KSCALE
+    for y in range(H):
         acc = [_G[0] * v for v in h[y]]
         for j in range(1, 7):
-            up = h[y - j] if y - j >= 0 else zero; dn = h[y + j] if y + j < N else zero
+            up = h[y - j] if y - j >= 0 else zero; dn = h[y + j] if y + j < H else zero
             acc = [a + _G[j] * (p + q) for a, p, q in zip(acc, up, dn)]
         for x, v in enumerate(acc):
             v *= scale; k = int(v)
@@ -156,10 +137,10 @@ def _levels(u, N):
             out[y * N + x] = k & 255  # fcvtzs, then a byte store; |value| < 128
     return out
 
-def normal_field(sdf, n=1024):
-    """sdf: array('f') of n*n. Returns bytes of n*n*2 signed bytes (x, y interleaved)."""
-    out = bytearray(n * n * 2)
-    for comp, u in enumerate(_unit_gradient(sdf, n)): out[comp::2] = _levels(u, n)
+def normal_field(sdf, n=1024, h=None):
+    """sdf: array('f') of h rows of n values (h: n when it is not given). Returns bytes of n*h*2 signed bytes (x, y interleaved)."""
+    h = h or n; out = bytearray(n * h * 2)
+    for comp, u in enumerate(_unit_gradient(sdf, n, h)): out[comp::2] = _levels(u, n)
     return bytes(out)
 
 def sdf_bytes(sdf):
@@ -184,7 +165,7 @@ def self_test():
     # FRSQRTE of the Arm ARM (1.0 gives 0.998046875) and the Newton refined float32 rsqrt used for the unit gradient
     assert _rsqrte(1.0) == 0.998046875 and _rsqrt(4.0) == 0.5 and _rsqrt(1.0) == 1.0 and all(abs(_rsqrt(v) * math.sqrt(v) - 1) < 2e-7 for v in (0.5, 2.0, 3.0, 1e-6, 12345.5))
     # a unit impulse convolves to the taps (the 13 x 13 window is symmetric); three impulses sharing a column class are summed in the taps
-    imp = [[0.0] * 16 for _ in range(16)]; imp[8][8] = 1.0; assert _dot(imp, 16, 8, 8) == KERNEL[6][6] and _dot(imp, 16, 5, 7) == KERNEL[9][7] and _dot(imp, 16, 8, 0) == 0.0
+    imp = [[0.0] * 16 for _ in range(16)]; imp[8][8] = 1.0; assert _dot(imp, 16, 8, 8) == KERNEL[6][6] and _dot(imp, 16, 5, 7) == KERNEL[9][7] and _dot(imp, 16, 8, 3) == KERNEL[6][11] and _dot(imp, 16, 8, 0) == 0.0
     # sdf_bytes is little endian float32
     assert sdf_bytes(array.array("f", [1.0, -FLT_MAX])) == struct.pack("<ff", 1.0, -FLT_MAX)
     # a layer of the wrong size is refused

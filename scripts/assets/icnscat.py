@@ -13,12 +13,18 @@ as far as measured (about 95 percent of the interior channels equal on noise, no
 pixels; that is stated by `compare()` of the self-test, not hidden.
 shortcut: the size of the ipad icons and the marketing icon is taken from the PNG, any square size; non-square or interlaced or 16-bit PNGs are refused.
 """
-import json, math, os, struct, sys, zlib
+import math, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import watchcar as W
 
 class IcnsError(Exception):
     def __init__(self, path, msg): super().__init__(f"{path}: error: {msg}"); self.path, self.msg = path, msg
+
+
+def icon_entries(folder, plat=None):
+    """The entries of an app icon set, without the files that are missing; plat: see watchcar.icon_entries."""
+    try: return W.icon_entries(folder, plat)
+    except W.CarError as e: raise IcnsError(folder, str(e).split(": error: ")[-1])
 
 
 SLOTS = (("ic13", 128, 2, 256), ("ic11", 16, 2, 32), ("ic04", 16, 1, 16), ("ic07", 128, 1, 128))  # file order of Xcode's icns: type, points, scale, pixels
@@ -213,14 +219,14 @@ def flatten(w, h, rows):
     return out
 
 
-def render(slot_px, src):
-    """One entry: the RGBA rows of the template with the source scaled into the body square."""
+def render(slot_px, src, near=False):
+    """One entry: the RGBA rows of the template with the source scaled into the body square. near: a source that has to be scaled is taken too (scale())."""
     x0, size, A, F = template()[slot_px]
     w, h, rows = src; assert w == h, "square icons only"
     flat = flatten(w, h, rows)
     if all(px == flat[0][0] for r in flat for px in r): body = [[flat[0][0]] * size for _ in range(size)]  # one colour: nothing to scale
     elif w == size: body = flat
-    elif os.environ.get("INIX_ICNS_APPROXIMATE") == "1": body = scale(w, rows, size)
+    elif near or os.environ.get("INIX_ICNS_APPROXIMATE") == "1": body = scale(w, rows, size)
     else: raise IcnsError("icns", f"a {w} px source scaled to {size} px: Apple's resampler is not reproduced byte for byte (4.INIX-547, docs/research/inix-547-reflection-and-icns.md), so the entry is refused; INIX_ICNS_APPROXIMATE=1 writes the near-equal pixels instead")
     out = []
     for y in range(slot_px):
@@ -235,30 +241,33 @@ def render(slot_px, src):
 
 
 # ---- the catalogue ----
-def compile_catalogues(docs, app_icon):
-    """AppIcon.icns bytes for the .appiconset named app_icon, or None when the catalogue has no such set. Raises IcnsError."""
-    for doc in docs:
-        folder = os.path.join(doc, app_icon + ".appiconset")
-        if not os.path.isdir(folder): continue
-        try: imgs = json.load(open(os.path.join(folder, "Contents.json"))).get("images", [])
-        except (OSError, ValueError) as e: raise IcnsError(folder, f"cannot read Contents.json: {e}")
-        icons, market = [], None
-        for e in imgs:
-            fn = e.get("filename")
-            if not fn or e.get("idiom") not in ("ipad", "ios-marketing"): continue
-            try: im = decode_png(open(os.path.join(folder, fn), "rb").read())
-            except (OSError, ValueError) as ex: raise IcnsError(folder, f"image '{fn}': {ex}")
-            if im[0] != im[1]: raise IcnsError(folder, f"image '{fn}' is not square: {im[0]}x{im[1]}")
-            if e["idiom"] == "ios-marketing": market = im
-            else: icons.append((W.pts(e["size"])[0], int(e["scale"][0]), im))
-        out = []
-        for kind, pts, sc, px in SLOTS:
-            src = pick(icons, pts, sc, market)
-            if src is None: raise IcnsError(folder, f"no icon for {kind} ({pts} pt at {sc}x), no marketing icon and no ipad icon of that scale: not compared with the Catalyst actool")
-            rows = render(px, src)
-            out.append(entry(kind, argb16(rows) if kind == "ic04" else png_libpng(px, px, rows)))
-        return icns_file(out)
-    return None
+def compile_catalogues(docs, app_icon, doubts=None):
+    """compile_set() of the .appiconset named app_icon at the top of one of the catalogues, or None when they have no such set."""
+    return next((compile_set(W.safe_path(d, app_icon + ".appiconset"), doubts) for d in docs if W.safe_isdir(d, app_icon + ".appiconset")), None)
+
+def compile_set(folder, doubts=None):
+    """AppIcon.icns bytes for an app icon set. Raises IcnsError. doubts: a list that takes (file, what can differ) for each picture that has to be scaled; without it such a picture raises IcnsError."""
+    imgs = icon_entries(folder, "ios")
+    icons, market, files = [], None, {}
+    for e in imgs:
+        fn = e.get("filename")
+        if not fn or e.get("appearances") or e.get("idiom") not in ("ipad", "ios-marketing", "universal"): continue  # universal: one icon for all sizes, which the car holds as an iPad icon of 1024 pt (n4-cat-named)
+        try: p = W.safe_path(folder, fn); im = decode_png(W.read_file(folder, fn))
+        except (OSError, ValueError, W.CarError) as ex: raise IcnsError(folder, f"image '{fn}': {ex}")
+        if im[0] != im[1]: raise IcnsError(folder, f"image '{fn}' is not square: {im[0]}x{im[1]}")
+        files[id(im)] = p
+        if e["idiom"] == "ios-marketing": market = im
+        else: icons.append((W.pts(e["size"])[0], int(e.get("scale", "1x")[0]), im))
+    out = []
+    for kind, pts, sc, px in SLOTS:
+        src = pick(icons, pts, sc, market)
+        if src is None: raise IcnsError(folder, f"no icon for {kind} ({pts} pt at {sc}x), no marketing icon and no ipad icon of that scale: not compared with the Catalyst actool")
+        try: rows = render(px, src)
+        except IcnsError:
+            if doubts is None: raise
+            rows = render(px, src, True); doubts.append((files[id(src)], f"the icon of {px}x{px} pixels that is scaled from this file can differ from actool's by one level in single pixels"))
+        out.append(entry(kind, argb16(rows) if kind == "ic04" else png_libpng(px, px, rows)))
+    return icns_file(out)
 
 
 # ---- 4.INIX-569: the AppIcon.icns of a macOS app (`actool --platform macosx --app-icon NAME`) ----
@@ -269,20 +278,22 @@ def mac_icns(docs, app_icon):
     """AppIcon.icns bytes for the mac .appiconset named app_icon (None when there is none). The four entries copy the straight RGBA pixels of the 128 pt and
     16 pt images at 2x and 1x (examples/asset-oracle*/c552/i_macos, c569/m_*); encoders as for Mac Catalyst. Raises IcnsError for what was not compared."""
     for doc in docs:
-        folder = os.path.join(doc, app_icon + ".appiconset")
-        if not os.path.isdir(folder): continue
-        try: imgs = json.load(open(os.path.join(folder, "Contents.json"))).get("images", [])
-        except (OSError, ValueError) as e: raise IcnsError(folder, f"cannot read Contents.json: {e}")
+        if not W.safe_isdir(doc, app_icon + ".appiconset"): continue
+        folder = W.safe_path(doc, app_icon + ".appiconset")
+        imgs = icon_entries(folder)
         slots = {}
         for e in imgs:
             if e.get("idiom") != "mac" or not e.get("filename"): continue
             pt, sc = int(W.pts(e.get("size", "0x0"))[0]), int(e.get("scale", "1x")[0])
-            slots[(pt, sc)] = os.path.join(folder, e["filename"])
+            try: slots[(pt, sc)] = (W.safe_path(folder, e["filename"]), e["filename"])
+            except W.CarError as ex: raise IcnsError(folder, ex.msg)
         out = []
         for kind, pt, sc in MAC_SLOTS:
-            path = slots.get((pt, sc))
-            if path is None: raise IcnsError(folder, f"no image in the {pt} pt {sc}x slot: the source actool takes for {kind} then was not compared (INIX-569)")
-            data = open(path, "rb").read()
+            slot = slots.get((pt, sc))
+            if slot is None: raise IcnsError(folder, f"no image in the {pt} pt {sc}x slot: the source actool takes for {kind} then was not compared (INIX-569)")
+            path, fn = slot
+            try: data = W.read_file(folder, fn)
+            except W.CarError as ex: raise IcnsError(folder, ex.msg)
             check_plain_png(data, path)
             w, h, rows = decode_png(data)
             if (w, h) != (pt * sc, pt * sc): raise IcnsError(folder, f"image '{os.path.basename(path)}' is {w}x{h} pixels, the {pt} pt {sc}x slot needs {pt * sc}x{pt * sc}: actool's scaling was not compared (INIX-569)")
