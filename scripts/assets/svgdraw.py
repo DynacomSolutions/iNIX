@@ -172,7 +172,7 @@ class Shape:
         is one pixel wide and counts for as much as its width, unless the matrix stretches it (s7-ios strsc)."""
         if not s.stroke: return V.transform([p for p, _ in s.path], s.m), s.evenodd, 1
         path, m, width, even = s.pen(scale); cap, join, limit, dashes = s.stroke[1:5]; a, b = m[:2]
-        if dashes and len(path) * (side_by_side := width * len(dashes) / sum(dashes) / 2) > 1 << 18: raise ValueError(f"{len(path)} dashes, {side_by_side:.0f} of them within one width of the stroke")  # the time for a slanted line grows with both: about six seconds here
+        if dashes and len(path) * (side_by_side := width * len(dashes) / sum(dashes) / 2) > 1 << {"butt": 18, "square": 16, "round": 14}[cap]: raise ValueError(f"{len(path)} dashes, {side_by_side:.0f} of them within one width of the stroke")  # the time for a slanted line grows with both: about six seconds at each limit
         size = scale * math.hypot(a, b) if even else 0; part = min(1, width * size) if size else 1; width = max(width, 1 / size) if size and part else width
         return V.transform(vstroke.bar(path, width, cap) or vstroke.outline(path, width, cap, join, limit), m), False, part
     def hairs(s, scale):

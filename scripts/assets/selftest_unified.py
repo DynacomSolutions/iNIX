@@ -591,6 +591,7 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
            "svg-damaged": (one("a.svg", svg('<path d="M1 1L1e999 4L3 7Z"/>')), "ios", DAMAGED), "pdf-damaged": (one("a.pdf", pdf("9 J 1 1 m 5 5 l S", 9, 9)), "mac", DAMAGED), "svg-wide": (one("a.svg", SVG.format(70000, 1, "70000 1", "").encode()), "tv", "more than 65535 pixels on one side"),
            "svg-endless": (one("a.svg", SVG.format("1e999", 1, "9 9", "").encode()), "watch", DAMAGED),
            "svg-dashes": (one("a.svg", svg('<path d="M1 1L8 8" stroke="red" stroke-width="3" stroke-dasharray=".001"/>')), "ios", DAMAGED),
+           "svg-dashes-round": (one("a.svg", svg('<path d="M1 1L8 8" stroke="red" stroke-width="3" stroke-linecap="round" stroke-dasharray=".02"/>')), "ios", DAMAGED),
            "launch-two": (lambda: {f"{at}/{n}": d for at in "AB" for n, d in {"Contents.json": js({"info": INFO}), **launch()}.items()}, "tv", "second launch image set"),
            "nestedicon": (lambda: {**iconset("AppIcon", [("a.png", 60, 2, {"idiom": "iphone"})]), "I/Contents.json": js({"info": INFO, "properties": {"provides-namespace": True}}), **{f"I/{n}": d for n, d in iconset("AppIcon", [("b.png", 76, 2, {"idiom": "ipad"})]).items()}}, "ios", 'The app icon set "I/AppIcon" must be a top level object'),
            "symbol-damaged": (glyphs(Regular_M=slab(more=' class="a"'), style=".a{foo:b]]&gt;c}"), "ios", DAMAGED),  # the end of a CDATA section, which the text of a document cannot have
