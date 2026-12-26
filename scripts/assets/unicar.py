@@ -183,6 +183,7 @@ class Car:
         if (f := s.facets.get(name)) and elem == f[ELEM] == 85 and part and f.get(PART): f.update({PART: IMAGE if IMAGE in (part, f[PART]) else part, **dict(after)}); return f[IDENT]  # sets of two kinds share a name (dm-*); for an image and a data file write() finds one key twice, as actool does
         if name in s.facets: raise CarError(name, "two assets have this name")
         if ident in taken:
+            if len(taken) == 0xFFFF: raise CarError(name, "the catalogue has more assets than there are CoreUI name identifiers")
             ident = second_hash(name)
             while not ident or ident in taken: ident = ident + 1 & 0xFFFF  # the next free number (ti-ids)
         s.facets[name] = {ELEM: elem, **({PART: part} if part else {}), IDENT: ident, **dict(after)}; return ident
@@ -1080,7 +1081,7 @@ def symbol_sets(docs, platform, devices=None, icon=None, comp=None):
     def go(roots, store=False, skip=(), names={}):
         for p, prefix, doc, stem, ext in each_set(roots, skip):
             if ext in (".brandassets", ".complicationset"):
-                if (name := stem if ext in BARE else prefix + stem) in met: continue  # the run compiles the first of one name (tb-*, tc-*)
+                if (name := (ext, stem if ext in BARE else prefix + stem)) in met: continue  # the run compiles the first of one name (tb-*, tc-*)
                 met.add(name)
             if ext == ".imageset": one(doc, p, prefix + names.get(os.path.basename(p), stem), "image", "images", "filename", frozenset(VARIANTS), store)
             elif ext == ".symbolset": one(doc, p, prefix + stem, "symbol", "symbols", "filename", frozenset(VARIANTS))

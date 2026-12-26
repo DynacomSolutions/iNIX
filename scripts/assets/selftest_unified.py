@@ -670,7 +670,7 @@ def namesakes():
 def places():
     """What is wrong with the choice between two sets of one name, in two folders or in two catalogues. The first by its path inside the catalogue is in the car, then the one of the first catalogue by name. The order on the command line does not
     count, nor do the folders of the catalogues, unless these have one name (qq-*, qr-*). The index of the symbols names the set that is in the car (qs-*), and the images of the brand asset that is in the car (tb-dirs)."""
-    import actool
+    import actool, unicar
     def indexed(options, out):
         with contextlib.redirect_stdout(io.StringIO()): code = actool.main([*options, "--compile", out, "--generate-asset-symbol-index", os.path.join(out, "i.plist")])
         return None if code else [os.path.join(e["catalogPath"], e["relativePath"][2:]) for e in plistlib.load(open(os.path.join(out, "i.plist"), "rb"))["images"]]
@@ -691,6 +691,12 @@ def places():
     with tempfile.TemporaryDirectory(prefix="unified-") as tmp:
         got = indexed([cat := write(os.path.join(tmp, "In.xcassets"), doublesets()), *arguments("doublesets", "tv")], tmp)
         if not got or not all(p.startswith(os.path.join(cat, "A", "AppIcon.brandassets", "")) for p in got): bad.append(f"two brand assets: the index of the symbols has {got}")
+        got = indexed([write(os.path.join(tmp, "Watch.xcassets"), {**complications(), "Comp.brandassets/Contents.json": js({"info": INFO, "assets": []})}), *arguments("complications", "watch")], tmp)
+        if not got: bad.append("a brand asset with the name of the complication set hides the symbols of its images")
+    car = unicar.Car(unicar.PLATS["ios"], "17.0"); car.facets = {str(i): {unicar.IDENT: i} for i in range(1, 1 << 16)}
+    try: bad.append(f"no identifier is free, but the car has {car.facet('One')}")
+    except unicar.CarError as e:
+        if "identifiers" not in e.msg: bad.append(f"no identifier is free: {e.msg}")
     return "; ".join(bad)
 
 def iconfolder():
