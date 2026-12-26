@@ -248,7 +248,7 @@ def render(j, folder, appearance, wide=False, inset=False):
 def svg_picture(p, path):
     """(width, height, straight RGBA) of an SVG layer at the size it has in the picture (vectorcar.py draws it, mo-u65lcr)."""
     import svgdraw, vectorcar
-    w, h = max(1, p["w"]), max(1, p["h"]); out = bytearray()
+    w, h = svgdraw.sized(path, max(1, p["w"]), max(1, p["h"])); out = bytearray()
     with svgdraw.reading(path): doc = svgdraw.document(p["svg"], path); page = vectorcar.render(doc, w / doc.width, w, h)
     for r in page.rows:
         for i in range(0, 4 * w, 4): a = r[i + 3]; out += bytes((min(255, (r[i + 2] * 255 + a // 2) // a), min(255, (r[i + 1] * 255 + a // 2) // a), min(255, (r[i] * 255 + a // 2) // a), a)) if a else b"\0\0\0\0"
@@ -298,10 +298,15 @@ def svg_size(data, where):
     raise CarError(where, "SVG without width, height or viewBox")
 
 def placed(g, l, folder):
-    name = l.get("image-name"); path = os.path.join(folder, "Assets", name or "")
-    if not name or not os.path.isfile(path): raise CarError(folder, f"layer image '{name}' is missing")
-    if name.lower().endswith(".svg"): raw = open(path, "rb").read(); w, h = svg_size(raw, path); rgba = None
-    elif name.lower().endswith(".png"): w, h, rgba = W.png_decode(open(path, "rb").read(), path); raw = None
+    name = l.get("image-name")
+    if not name: raise CarError(folder, f"layer image '{name}' is missing")
+    assets = os.path.join(folder, "Assets"); path = W.safe_path(assets, name, root=folder)
+    try: blob = W.read_file(assets, name, root=folder)
+    except CarError as e:
+        if "is missing" in e.msg: raise CarError(folder, f"layer image '{name}' is missing")
+        raise
+    if name.lower().endswith(".svg"): raw = blob; w, h = svg_size(raw, path); rgba = None
+    elif name.lower().endswith(".png"): w, h, rgba = W.png_decode(blob, path); raw = None
     else: raise CarError(folder, f"layer image '{name}': only PNG and SVG were measured")
     s = 1.0; tx = ty = 0.0
     for pos in (g.get("position"), l.get("position")):  # group and layer translations add; scales: only the layer scale was measured
@@ -310,6 +315,7 @@ def placed(g, l, folder):
     if gs != 1 and (tx or ty): raise CarError(folder, "a group scale together with a translation was not measured")
     s = gs * (l.get("position") or {}).get("scale", 1)  # the group scale multiplies the layer sizes (probe group-scale2: 32 px layer at 2x gives 64 px)
     sw, sh = round(w * s), round(h * s)
+    if sw <= 0 or sh <= 0 or sw > 0xffff or sh > 0xffff or sw * sh > W.MAX_PIXELS: raise CarError(folder, f"layer image '{name}' scaled size {sw}x{sh} exceeds pixel limit")
     return {"png": (w, h, rgba), "svg": raw, "name": name, "stem": os.path.splitext(name)[0], "w": sw, "h": sh, "x": round((1024 - sw) / 2 + tx), "y": round((1024 - sh) / 2 + ty)}
 
 def blend_id(mode, folder):

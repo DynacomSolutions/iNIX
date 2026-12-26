@@ -48,13 +48,21 @@ def rules(where, root):
     out = {}
     for e in root.iter():
         if name(e) != "style": continue
-        text = re.sub(r"/\*.*?\*/", "", "".join(e.itertext()), flags=re.S)
-        for sels, body in re.findall(r"([^{}]+)\{([^}]*)\}", text):
+        text = re.sub(r"/\*.*?\*/", "", "".join(e.itertext()), flags=re.S); pos, n = 0, len(text)
+        while pos < n:
+            i = text.find("{", pos)
+            if i < 0:
+                if text[pos:].strip(): S.bad(where, "style sheet")
+                break
+            sels = text[pos:i]
+            if "}" in sels: S.bad(where, "style sheet")
+            j = text.find("}", i + 1)
+            if j < 0: S.bad(where, "style sheet")
+            body = text[i + 1:j]; pos = j + 1
             for sel in sels.split(","):
                 m = re.fullmatch(r"\s*([.#]?)([\w:.-]+)\s*", sel)
                 if not m: S.bad(where, f"style rule '{sel.strip()}'")
                 out.setdefault((m[1], m[2].lower() if m[1] == "." else m[2]), {}).update(S.declarations(body))
-        if re.sub(r"[^{}]+\{[^}]*\}", "", text).strip(): S.bad(where, "style sheet")
     return out
 
 def path_text(where, d):

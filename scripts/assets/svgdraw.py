@@ -7,8 +7,8 @@ How exact the pixels are: vraster.py."""
 import contextlib, math, os, re, struct, sys, zlib
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
-import vraster as V, vstroke
-from watchcar import CarError
+import vraster as V, vstroke, watchcar as W
+CarError = W.CarError
 SVG, XLINK = "{http://www.w3.org/2000/svg}", "{http://www.w3.org/1999/xlink}"
 NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 NAMES = {n: tuple(int(v[i:i + 2], 16) for i in (0, 2, 4)) for n, v in (p.split(":") for p in """aliceblue:f0f8ff antiquewhite:faebd7 aqua:00ffff aquamarine:7fffd4 azure:f0ffff beige:f5f5dc bisque:ffe4c4 black:000000 blanchedalmond:ffebcd blue:0000ff
@@ -39,6 +39,7 @@ def reading(where):
 def sized(where, w, h):
     """The size of a picture in pixels. A car has 16 bits for the width of a packed picture."""
     if max(w, h) > 0xffff: raise CarError(where, f"unsupported picture of {w} x {h} pixels: it has more than 65535 pixels on one side")
+    if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS: raise CarError(where, f"unsupported picture of {w} x {h} pixels: exceeds pixel limit")
     return w, h
 
 def bad(where, msg): raise CarError(where, f"unsupported SVG: {msg} (mo-u65lcr)")
@@ -52,10 +53,17 @@ def mul(m, n):
     """The matrix that applies n first, then m."""
     a, b, c, d, e, f = m; g, h, i, j, k, l = n; return a * g + c * h, b * g + d * h, a * i + c * j, b * i + d * j, a * k + c * l + e, b * k + d * l + f
 
+_WS_COMMA = re.compile(r"[\s,]*")
+_TRANSFORM_FN = re.compile(r"(\w+)\s*\(([^)]*)\)")
+
 def matrix(where, text):
-    m, at = (1, 0, 0, 1, 0, 0), 0
-    for t in re.finditer(r"\s*,?\s*(\w+)\s*\(([^)]*)\)", text or ""):
-        if t.start() != at: break
+    m, text = (1, 0, 0, 1, 0, 0), text or ""
+    at, end = 0, len(text)
+    while True:
+        at = _WS_COMMA.match(text, at).end()
+        if at >= end: break
+        t = _TRANSFORM_FN.match(text, at)
+        if not t: bad(where, f"transform '{text[:80]}'")
         at = t.end(); v = [float(x) for x in re.findall(NUM, t[2])]; n = len(v); k = t[1]
         if k == "matrix" and n == 6: s = tuple(v)
         elif k == "translate" and n in (1, 2): s = (1, 0, 0, 1, v[0], v[1] if n > 1 else 0)
@@ -67,7 +75,6 @@ def matrix(where, text):
         elif k == "skewY" and n == 1: s = (1, math.tan(math.radians(v[0])), 0, 1, 0, 0)
         else: bad(where, f"transform '{t[0].strip()}'")
         m = mul(m, s)
-    if (text or "")[at:].strip(): bad(where, f"transform '{text}'")
     return m
 
 UNKNOWN = "unknown"
@@ -143,13 +150,21 @@ def path_data(where, d, raw=False):
 
 def styles(where, text):
     """[(selector kind, name, {property: value})] of a style sheet of single class, id and tag selectors."""
-    out = []; text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    for m in re.finditer(r"\s*([^{}]+)\{([^}]*)\}", text):
-        for sel in m[1].split(","):
+    out = []; text = re.sub(r"/\*.*?\*/", "", text, flags=re.S); pos, n = 0, len(text)
+    while pos < n:
+        i = text.find("{", pos)
+        if i < 0:
+            if text[pos:].strip(): bad(where, "style sheet")
+            break
+        sels = text[pos:i]
+        if "}" in sels: bad(where, "style sheet")
+        j = text.find("}", i + 1)
+        if j < 0: bad(where, "style sheet")
+        body = text[i + 1:j]; pos = j + 1
+        for sel in sels.split(","):
             s = re.fullmatch(r"\s*([.#]?)([\w-]+)\s*", sel)
             if not s: bad(where, f"style rule '{sel.strip()}'")
-            out.append((s[1], s[2], declarations(m[2])))
-    if re.sub(r"\s*([^{}]+)\{([^}]*)\}", "", text).strip(): bad(where, "style sheet")
+            out.append((s[1], s[2], declarations(body)))
     return sorted(out, key=lambda r: {"": 0, ".": 1, "#": 2}[r[0]])
 
 def declarations(text): return {k.strip().lower(): v.split("!")[0].strip() for k, _, v in (p.partition(":") for p in (text or "").split(";")) if v.strip()}
@@ -199,7 +214,7 @@ def document(data, where):
     if vb and (len(vb) != 4 or vb[2] <= 0 or vb[3] <= 0): bad(where, f"viewBox '{root.get('viewBox')}'")
     w = number(where, root.get("width"), "width", vb[2] if vb else None) if root.get("width") else None; h = number(where, root.get("height"), "height", vb[3] if vb else None) if root.get("height") else None
     if vb: w, h = vb[2] if w is None else w, vb[3] if h is None else h  # a side that is not given is the viewBox's
-    top = Group(); boxless = w is None or h is None; m = (1, 0, 0, 1, 0, 0) if boxless or not vb else fit(where, vb, w, h, root.get("preserveAspectRatio")); walk(where, root, m, dict(DEFAULT), top, ids, rules, 0, True)
+    top = Group(); boxless = w is None or h is None; m = (1, 0, 0, 1, 0, 0) if boxless or not vb else fit(where, vb, w, h, root.get("preserveAspectRatio")); walk(where, root, m, dict(DEFAULT), top, ids, rules, 0, True, budget=[10000])
     if boxless: w, h = bounds(top)  # a document without a size and a viewBox is as large as its drawing reaches
     if w <= 0 or h <= 0: bad(where, "document without a size")
     return Document(w, h, top)
@@ -222,15 +237,18 @@ def fit(where, vb, w, h, par):
     if not a or len(t) > 1 and t[1] != "meet": bad(where, f"preserveAspectRatio '{par}'")
     s = min(sx, sy); k = {"Min": 0, "Mid": .5, "Max": 1}; return s, 0, 0, s, (w - vb[2] * s) * k[a[1]] - vb[0] * s, (h - vb[3] * s) * k[a[2]] - vb[1] * s
 
-def clipped(where, value, m, out, start, ids, rules):
+def clipped(where, value, m, out, start, ids, rules, budget=None):
     """Cuts what was added to `out` since `start` with the shapes of a clipPath element. One path is exact; the union of several is drawn as one path, which is right when they do not overlap. m: the space around the clipped element,
     whose own transform does not move the clip path (fo9-ios). actool passes over a transform of the clipPath, over clip paths on it and on its shapes, and over groups in it; without a shape it cuts nothing (fo9-ios, fo10-ios)."""
     ref = re.fullmatch(r"url\(\s*['\"]?#([^'\")]+)['\"]?\s*\)", value); ref = ids.get(ref[1]) if ref else None
     if ref is None or name(ref) != "clipPath": bad(where, f"clip-path '{value}'")
     if ref.get("clipPathUnits", "userSpaceOnUse") != "userSpaceOnUse" or ref.get("style") or ref.get("class"): bad(where, "clipPath with other units or a style")
-    def target(c): return target(ids.get((c.get("href") or c.get(XLINK + "href") or "").lstrip("#"), c)) if name(c) == "use" and ids.get((c.get("href") or c.get(XLINK + "href") or "").lstrip("#")) not in (None, c) else c
+    def target(c, seen=()):
+        if name(c) != "use" or id(c) in seen: return c
+        nxt = ids.get((c.get("href") or c.get(XLINK + "href") or "").lstrip("#"))
+        return target(nxt, seen + (id(c),)) if nxt not in (None, c) else c
     got = Group(); shapes = [c for c in ref if name(target(c)) in SHAPES + DRAWN + ("svg",)]
-    for c in shapes: walk(where, c, m, {**DEFAULT, "fill-rule": "clip"}, got, ids, [(k, n, {p: v for p, v in d.items() if p != "clip-path"}) for k, n, d in rules], 1, False, {"clip-path": "none"})
+    for c in shapes: walk(where, c, m, {**DEFAULT, "fill-rule": "clip"}, got, ids, [(k, n, {p: v for p, v in d.items() if p != "clip-path"}) for k, n, d in rules], 1, False, {"clip-path": "none"}, budget)
     if not shapes: return
     if not got: bad(where, "clipPath whose shapes are empty")
     if any(isinstance(s, Group) or s.stroke or s.clip for s in got) or len({s.evenodd for s in got}) > 1 or len(got) > 1 and got[0].evenodd or len({s.m for s in got}) > 1: bad(where, "clipPath with several kinds of shapes")
@@ -248,13 +266,16 @@ def paint(where, name_, own, st, ids):
     ref = re.match(r"\s*url\(\s*['\"]?#([^'\")]+)['\"]?\s*\)", own[name_]); got = UNKNOWN if ref and ref[1] not in ids else colour(where, own[name_], st["color"])
     return st["@" + name_] if got == UNKNOWN else got and (*got[:3], got[3] * st["%" + name_])
 
-def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}):
+def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budget=None):
     """Adds what an element draws to out. actool draws hidden elements too (display, visibility), and a symbol outside defs like a group (fo7-ios).
     stated: what the use element of this target states: every property and the transform take the place of what the target states, and the clip path lies in the space around it (fo4-ios to fo6-ios)."""
     tag = name(e)
     if tag in DRAWN: bad(where, f"element '{tag}'")
     if tag not in SHAPES + ("svg", "g", "symbol", "use"): return
     if depth > 40: bad(where, "use elements that refer to each other")
+    if budget is not None:
+        budget[0] -= 1
+        if budget[0] < 0: bad(where, "SVG exceeds element expansion limit")
     own = {p: e.get(p) for p in PROPS + UNDRAWN if e.get(p) is not None}; cls = (e.get("class") or "").split()
     for k, n, d in rules:
         if k == "" and n == tag or k == "." and n in cls or k == "#" and n == e.get("id"): own.update(d)
@@ -274,20 +295,20 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}):
             if min(vb[2:]) <= 0: bad(where, f"viewBox '{box}'")
             if turn is None and ref.get("transform"): bad(where, "symbol element with a viewBox and a transform")
             turn = mul(turn or (1, 0, 0, 1, 0, 0), fit(where, vb, *size, ref.get("preserveAspectRatio")))
-        return walk(where, ref, m, style, out, ids, rules, depth + 1, False, {**{k: v for k, v in own.items() if k != "transform"}, **({"transform": turn} if turn else {})})
+        return walk(where, ref, m, style, out, ids, rules, depth + 1, False, {**{k: v for k, v in own.items() if k != "transform"}, **({"transform": turn} if turn else {})}, budget)
     around, m = m, mul(m, turn) if turn else m
     st = dict(style); st.update({p: v for p, v in own.items() if p in INHERIT and v != "inherit"}); st.update({"%" + p: st["%" + p] * max(0.0, min(1.0, number(where, own[p + "-opacity"], p + "-opacity"))) for p in PAINTS if own.get(p + "-opacity", "inherit") != "inherit"}); st.update({"@" + p: paint(where, p, own, st, ids) for p in PAINTS})
     if own.get("clip-path") not in (None, "none"):
         start = len(out); plain = [d if "clip-path" not in d else {k: v for k, v in d.items() if k != "clip-path"} for _, _, d in rules]; f = ET.Element(e.tag, {k: v for k, v in e.attrib.items() if k not in ("transform", "clip-path")}); f[:] = list(e); f.text = e.text
         if "style" in f.attrib: f.set("style", ";".join(f"{k}:{v}" for k, v in declarations(f.get("style")).items() if k != "clip-path"))
-        walk(where, f, m, style, out, ids, [(k, n, d) for (k, n, _), d in zip(rules, plain)], depth, root, {k: v for k, v in stated.items() if k not in ("clip-path", "transform")}); return clipped(where, own["clip-path"], around, out, start, ids, rules)
+        walk(where, f, m, style, out, ids, [(k, n, d) for (k, n, _), d in zip(rules, plain)], depth, root, {k: v for k, v in stated.items() if k not in ("clip-path", "transform")}, budget); return clipped(where, own["clip-path"], around, out, start, ids, rules, budget)
     op = max(0.0, min(1.0, number(where, own.get("opacity", "1"), "opacity", 1.0))); st["%opacity"] *= op
     if op < 1: op = st["%opacity"]  # an element that states an opacity is drawn with those of the elements around it once more, besides their own effect (fo8-ios, fo10-ios)
     if op == 0: return
     if op < 1: g = Group(); g.opacity = op; g.plain = tag in SHAPES; out.append(g); out = g
     if tag in ("svg", "g", "symbol"):
         if tag == "svg" and not root: bad(where, "nested svg element")
-        for c in e: walk(where, c, m, st, out, ids, rules, depth, False)
+        for c in e: walk(where, c, m, st, out, ids, rules, depth, False, budget=budget)
         return
     num = lambda k, d="0": number(where, e.get(k, d), k); path = None
     if tag == "path": path = path_data(where, e.get("d") or "")

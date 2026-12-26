@@ -158,14 +158,20 @@ def layer_folders(folder):
     """The layers of an image stack as [(name, its Content.imageset or None)], the back layer first."""
     out = []
     for l in reversed([l for l in load(os.path.join(folder, "Contents.json")).get("layers") or [] if isinstance(l, dict)]):
-        n = str(l.get("filename")); at = os.path.join(folder, n, "Content.imageset")
-        if not n.endswith(".imagestacklayer") or not os.path.isdir(os.path.join(folder, n)): raise CarError(folder, f"layer '{n}' must be an .imagestacklayer folder")
+        n = str(l.get("filename"))
+        if not n.endswith(".imagestacklayer") or not W.safe_isdir(folder, n): raise CarError(folder, f"layer '{n}' must be an .imagestacklayer folder")
+        at = os.path.join(W.safe_path(folder, n), "Content.imageset")
         out.append((n[:-len(".imagestacklayer")], at if os.path.isfile(os.path.join(at, "Contents.json")) else None))
     return out
 
 def canvas_size(folder):
     """The size in points that an image stack states (canvasSize), or None."""
-    c = (load(os.path.join(folder, "Contents.json")).get("properties") or {}).get("canvasSize"); return c and (c["width"], c["height"])
+    c = (load(os.path.join(folder, "Contents.json")).get("properties") or {}).get("canvasSize")
+    if not c: return None
+    w, h = c["width"], c["height"]
+    if not isinstance(w, (int, float)) or not isinstance(h, (int, float)) or w <= 0 or h <= 0 or w > 0xffff or h > 0xffff or w * h * 4 > W.MAX_PIXELS:
+        raise CarError(folder, f"image stack canvasSize {w}x{h} exceeds pixel limit")
+    return w, h
 
 def layer_frame(folder, w, h):
     """The frame (x, y, width, height) in points of a layer that states one (frame-size, frame-center), or None. w, h: the size of its picture."""
@@ -248,13 +254,15 @@ def shelf_lines(folder, name, rows, at):
     """What actool says about the Top Shelf images of a brand asset: those of another size, and those with a transparent pixel (the most transparent one is named, as for a visionOS icon). at: the path of the brand asset in the lines."""
     out = []
     for a in rows:
-        n, role = str(a.get("filename")), a.get("role"); sub = os.path.join(folder, n)
-        if role not in SHELF or not n.endswith(".imageset") or not os.path.isfile(os.path.join(sub, "Contents.json")): continue
+        n, role = str(a.get("filename")), a.get("role")
+        if role not in SHELF or not n.endswith(".imageset") or not W.safe_isdir(folder, n): continue
+        sub = W.safe_path(folder, n)
+        if not os.path.isfile(os.path.join(sub, "Contents.json")): continue
         stem = n[:-len(".imageset")]
         for e in load(os.path.join(sub, "Contents.json")).get("images") or []:
-            fn = str(e.get("filename")).lower() if isinstance(e, dict) else ""; path = os.path.join(sub, str(e["filename"])) if fn.endswith((".png", ".jpg", ".jpeg")) else ""
-            if not os.path.isfile(path) or not str(e.get("idiom")).startswith("tv") or e.get("scale") == "3x": continue
-            with open(path, "rb") as f: data = f.read()
+            raw_fn = str(e.get("filename")) if isinstance(e, dict) and e.get("filename") else ""; fn = raw_fn.lower()
+            if not fn.endswith((".png", ".jpg", ".jpeg")) or not W.safe_isfile(sub, raw_fn) or not str(e.get("idiom")).startswith("tv") or e.get("scale") == "3x": continue
+            path = W.safe_path(sub, raw_fn); data = W.read_file(sub, raw_fn)
             size = W.png_size(sub, e) if fn.endswith(".png") else W.jpeg_size(path, data)
             if not size: continue
             s = int(str(e.get("scale") or "1x")[0]); want = SHELF[role][0] * s, SHELF[role][1] * s

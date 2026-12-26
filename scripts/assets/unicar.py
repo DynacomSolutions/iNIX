@@ -312,10 +312,12 @@ def png_samples(data, path):
     if depth in (8, 16) and not inter and (trns is None or ctype == 3): return W.png_decode(data, path)
     ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(ctype)
     if ch is None or depth not in (1, 2, 4, 8, 16) or ctype == 3 and not plte: raise CarError(path, f"damaged PNG header (bit depth {depth}, colour type {ctype})")
-    try: raw = zlib.decompress(idat)
-    except zlib.error as e: raise CarError(path, f"PNG data is damaged ({e})")
-    bpp = max(1, ch * depth // 8); pos, grid = 0, [None] * (w * h)
+    if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS: raise CarError(path, f"PNG dimensions {w}x{h} exceed pixel limit")
     passes = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)] if inter else [(0, 0, 1, 1)]
+    need = sum(ph * (((pw * ch * depth + 7) // 8) + 1) for x0, y0, dx, dy in passes for pw, ph in [((w - x0 + dx - 1) // dx, (h - y0 + dy - 1) // dy)] if pw > 0 and ph > 0)
+    raw = W.zlib_decompress(idat, need, path)
+    if len(raw) < need: raise CarError(path, "PNG data has the wrong length")
+    bpp = max(1, ch * depth // 8); pos, grid = 0, [None] * (w * h)
     for x0, y0, dx, dy in passes:
         pw, ph = (w - x0 + dx - 1) // dx, (h - y0 + dy - 1) // dy; stride = (pw * ch * depth + 7) // 8; prev = bytearray(stride)
         if not pw or not ph: continue
@@ -353,9 +355,7 @@ def png_samples(data, path):
     return w, h, px
 
 def read(folder, fn):
-    try:
-        with open(os.path.join(folder, fn), "rb") as f: return f.read()
-    except (OSError, TypeError): raise CarError(folder, f"file '{fn}' is missing")
+    return W.read_file(folder, fn)
 
 def p3_profile(data, path):
     """The Display P3 profile of a PNG file as a pdfdraw.Space, None for a file without one. Other profiles are left to watchcar.colour_check."""
@@ -365,7 +365,7 @@ def p3_profile(data, path):
         n, t = struct.unpack(">I4s", data[p:p + 8])
         if t == b"IDAT": return None
         if t == b"iCCP":
-            try: s = pdfdraw.Space(3, zlib.decompress(data[p + 8:p + 8 + n].split(b"\0", 1)[1][1:])).read(path)
+            try: s = pdfdraw.Space(3, W.zlib_decompress(data[p + 8:p + 8 + n].split(b"\0", 1)[1][1:], 1024 * 1024, path)).read(path)
             except (CarError, zlib.error, IndexError, struct.error): return None
             want = ((1.22494, -.04206, -.01964), (-.22494, 1.04206, -.07864), (0, 0, 1.09827)); same = s.curves and all(abs(a - b) < .004 for u, v in zip(s.m, want) for a, b in zip(u, v))
             return s if same and all(abs(f(x / 16) - pdfdraw.srgb_linear(x / 16)) < .002 for f in s.curves for x in range(17)) else None
@@ -437,18 +437,32 @@ def below(folder, prefix):
 def catalogues(docs):
     """The asset catalogues of a run, without its Icon Composer bundles, in the order in which actool reads them: by name, those of one name by path. The order on the command line does not count (qq-*, qr-path, qr-same*)."""
     return sorted((d for d in docs if not d.rstrip("/").endswith(".icon")), key=lambda d: (os.path.basename(d.rstrip("/")), os.path.abspath(d)))
-def each_set(roots, skip=()):
+def each_set(roots, skip=(), _seen=None):
     """(folder, prefix for its name, catalogue, name, type) of each set and plain folder, but for those in skip. roots: [(folder, prefix, catalogue)] of one place in each catalogue that has it. actool reads the catalogues as one
     tree, sorted by the path inside them as a text, "Icons 2/a" before "Icons/a" and "R/a" before "a". Of the sets with one name the first is in the car (qr-*)."""
+    if _seen is None: _seen = {os.path.realpath(r) for r, _, _ in roots}
     rows = []
     for i, (root, prefix, doc) in enumerate(roots):
+        doc_real = os.path.realpath(doc)
         for n in os.listdir(root):
             p = os.path.join(root, n); stem, ext = split(n)
-            if n in skip or not os.path.isdir(p) or ext in LABELS and not os.path.isfile(os.path.join(p, "Contents.json")): continue  # it passes over a set without a description (js-none, js-nocol)
+            if n in skip or not os.path.isdir(p): continue
+            if os.path.islink(p):
+                rp = os.path.realpath(p)
+                try: inside = os.path.commonpath([doc_real, rp]) == doc_real
+                except ValueError: inside = False
+                if not inside or rp in _seen: raise CarError(p, "symlink loop or path outside asset catalogue")
+            if ext in LABELS and not os.path.isfile(os.path.join(p, "Contents.json")): continue  # it passes over a set without a description (js-none, js-nocol)
             rows.append((n if ext else n + "/", i, p, prefix, doc, stem, ext))
     for n, same in itertools.groupby(sorted(rows), key=lambda t: t[0]):
         same = [t[2:] for t in same]; yield from same
-        if n.endswith("/"): yield from each_set([(p, below(p, prefix), doc) for p, prefix, doc, _, _ in same])
+        if n.endswith("/"):
+            next_roots = []
+            for p, prefix, doc, _, _ in same:
+                rp = os.path.realpath(p)
+                if rp in _seen: raise CarError(p, "symlink loop in asset catalogue")
+                _seen.add(rp); next_roots.append((p, below(p, prefix), doc))
+            yield from each_set(next_roots, _seen=_seen)
 def full_name(doc, folder):
     """The name of a set with the prefix of the folders above it."""
     at, prefix = doc, ""
@@ -474,7 +488,13 @@ def winners(entries, ext):
 def filed(folder, entries, ext, types=None):
     """The entries that have their slot and a file on the disk, for an image with one of its types. actool warns about the others and goes on: remarks() has the lines."""
     es = [e for e in entries or [] if isinstance(e, dict)]; has = winners(es, ext); return [e for i, e in enumerate(es) if i in has and on_disk(folder, e, types)]
-def on_disk(folder, e, types=None): return bool(e.get("filename")) and os.path.exists(os.path.join(folder, str(e["filename"]))) and (types is None or os.path.splitext(str(e["filename"]))[1].lower() in types)
+def on_disk(folder, e, types=None):
+    fn = e.get("filename")
+    if not fn: return False
+    fn = str(fn)
+    if types is not None and os.path.splitext(fn)[1].lower() not in types: return False
+    W.safe_path(folder, fn)
+    return W.safe_isfile(folder, fn)
 IMAGE_TYPES = (".png", ".jpg", ".jpeg", ".jpe", ".pdf", ".svg", ".heic", ".heif")  # in another case a file of these types is compiled with a warning; a file of another type is not (90 names on iOS and macOS)
 
 def appearance(car, folder, e):
@@ -934,7 +954,8 @@ def icon_text(e, tag="2d"):
 
 def png_size(path):
     """(width, height) of a PNG file, None for another file."""
-    with open(path, "rb") as f: d = f.read(24)
+    try: d = W.read_file(os.path.dirname(path), os.path.basename(path), head=24)
+    except (CarError, OSError): return None
     return struct.unpack(">II", d[16:24]) if d[:8] == b"\x89PNG\r\n\x1a\n" and len(d) == 24 else None
 
 OLD_ICONS = {("ipad", "76x76", "1x"): "76x76@1x app icons only apply to iPad apps targeting releases of iOS prior to 10.0.",
@@ -1006,7 +1027,7 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
             except CarError: continue
             if ext == ".dataset": es = [{"idiom": "universal", **e} for e in es]
             icons = ext == ".appiconset"; has = W.slot_winners(es, W.icon_slot) if icons else winners(es, ext); every, types = [], FILE_TYPES.get(ext, IMAGE_TYPES); suffix = lambda fn: os.path.splitext(str(fn))[1]
-            empty = lambda e: not e.get("color" if key == "colors" else "filename"); there = lambda e: not empty(e) and (key == "colors" or e["filename"] in files)
+            empty = lambda e: not e.get("color" if key == "colors" else "filename"); there = lambda e: not empty(e) and (key == "colors" or e["filename"] in files and W.safe_isfile(root, e["filename"]))
             for i, e in enumerate(es):
                 if icons: lost = i not in has or bool(e.get("unassigned")); t = icon_text(e, "1d" if lost and e.get("idiom") else "2d"); odd = lost or not W.icon_slotted(e); every.append((t, odd, t, odd))
                 else: every.append(look(e, ext, i not in has))

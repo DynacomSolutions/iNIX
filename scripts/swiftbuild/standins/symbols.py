@@ -401,7 +401,7 @@ def key_name(key):
 
 
 def _lit(s):
-    return s.replace("\\", "\\\\").replace('"', '\\"').replace("\t", "\\t").replace("\n", "\\n")
+    return s.replace("\\", "\\\\").replace('"', '\\"').replace("\t", "\\t").replace("\n", "\\n").replace("\r", "\\r")
 
 
 def string_symbols(table, cat):

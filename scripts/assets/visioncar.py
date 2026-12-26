@@ -168,8 +168,9 @@ def stack_csi(idents, sizes):
 
 def layer_image(stack, layer):
     """-> (image set name, file name, w, h, RGBA)"""
-    folder = os.path.join(stack, layer + ".solidimagestacklayer")
-    if not os.path.isdir(folder): raise CarError(stack, f"layer '{layer}' not found ({layer}.solidimagestacklayer)")
+    ln = layer + ".solidimagestacklayer"
+    if not W.safe_isdir(stack, ln): raise CarError(stack, f"layer '{layer}' not found ({ln})")
+    folder = W.safe_path(stack, ln)
     sets = sorted(n for n in os.listdir(folder) if n.endswith(".imageset"))
     if len(sets) != 1: raise CarError(folder, f"layer needs exactly one .imageset, found {len(sets)}")
     sub = os.path.join(folder, sets[0]); imgs = [e for e in W.slotted(W.load(os.path.join(sub, "Contents.json")).get("images", [])) if e.get("filename")]
@@ -204,7 +205,9 @@ def faults(path, name):
 
 def layer_file(path, name):
     """(image set folder, entry, (width, height)) of the first image of a layer, or None."""
-    for folder, _, files in os.walk(os.path.join(path, name + ".solidimagestacklayer")):
+    ln = name + ".solidimagestacklayer"
+    if not W.safe_isdir(path, ln): return None
+    for folder, _, files in os.walk(W.safe_path(path, ln)):
         if folder.endswith(".imageset") and "Contents.json" in files:
             for e in W.slotted(W.load(os.path.join(folder, "Contents.json")).get("images", [])):
                 if size := W.png_size(folder, e): return folder, e, size

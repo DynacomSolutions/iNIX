@@ -35,9 +35,10 @@ def _icon_png(folder, e, want):
     (11.INIX-667: c569 m_gama and m_gama14, the same pixels and bytes as actool's car on Xcode 26.0 and 27.0). Other gAMA forms stay refused by watchcar.colour_check."""
     import icnsmac
     fn = e.get("filename")
-    try:
-        with open(os.path.join(folder, fn), "rb") as f: data = f.read()
-    except (OSError, TypeError): raise CarError(folder, f"image '{fn}' is missing")
+    try: data = W.read_file(folder, fn)
+    except CarError as x:
+        if "is missing" in x.msg: raise CarError(folder, f"image '{fn}' is missing")
+        raise
     p, ch, hdr = 8, {}, None
     while p + 8 <= len(data):
         n, t = struct.unpack(">I4s", data[p:p + 8]); ch.setdefault(t, data[p + 8:p + 8 + n]); p += 12 + n
@@ -85,10 +86,11 @@ def _png16(folder, e, want, slot):
     """A 16-bit RGBA mac icon PNG as actool stores it (11.INIX-668, fitted from black-box oracle probes on Xcode 26.0 and 27.0):
     each channel v becomes (v + n(x, y)) // 257 with the dither tile n, then the 8-bit premultiplication of watchcar.premul_rows. None for an 8-bit PNG.
     Refused: other 16-bit forms, the 512 pt @2x slot and near-grey images (actool stores those as GA8 + GA16 renditions, not measured further)."""
-    fn = e.get("filename"); path = os.path.join(folder, fn or "")
-    try:
-        with open(path, "rb") as f: data = f.read()
-    except (OSError, TypeError): raise CarError(folder, f"image '{fn}' is missing")
+    fn = e.get("filename")
+    try: path = W.safe_path(folder, fn); data = W.read_file(folder, fn)
+    except CarError as x:
+        if "is missing" in x.msg: raise CarError(folder, f"image '{fn}' is missing")
+        raise
     if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR" or data[24] != 16: return None
     import zlib
     w, h, depth, ctype, _, _, inter = struct.unpack(">IIBBBBB", data[16:29])
@@ -100,11 +102,12 @@ def _png16(folder, e, want, slot):
         if t == b"IDAT": idat += data[p + 8:p + 8 + n]
         elif t == b"tRNS": raise CarError(path, "tRNS in a 16-bit PNG is not compared with actool (INIX-668)")
         p += 12 + n
+    if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS: raise CarError(path, f"PNG dimensions {w}x{h} exceed pixel limit")
     if want and (w, h) != want: raise CarError(folder, f"image '{fn}' is {w}x{h} pixels, the entry needs {want[0]}x{want[1]}")
     if slot == (512, 2): raise CarError(path, "a 16-bit PNG in the 512 pt @2x slot: actool adds a 16-bit rendition there, not compared (INIX-668)")
-    try: raw = zlib.decompress(idat)
-    except zlib.error as x: raise CarError(path, f"PNG data is damaged ({x})")
-    if len(raw) != h * (w * 8 + 1): raise CarError(path, "PNG data has the wrong length")
+    need = h * (w * 8 + 1)
+    raw = W.zlib_decompress(idat, need, path)
+    if len(raw) != need: raise CarError(path, "PNG data has the wrong length")
     import icnsmac
     px = icnsmac.unfilter(raw, h, w * 8, 8)
     v = struct.unpack(f">{w * h * 4}H", px)

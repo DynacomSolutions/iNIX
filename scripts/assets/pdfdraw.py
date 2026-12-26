@@ -97,13 +97,18 @@ class File:
                 while True:
                     a = x.value()
                     if a == "trailer": break
-                    for k in range(a, a + x.value()):
+                    if not isinstance(a, int): raise CarError(s.where, "damaged cross-reference table")
+                    cnt = x.value()
+                    if not isinstance(cnt, int) or cnt < 0 or cnt > (len(s.b) - x.i) // 10 + 1: raise CarError(s.where, "damaged cross-reference table")
+                    for k in range(a, a + cnt):
                         off, _, kind = x.value(), x.value(), x.value()
+                        if off is None or kind is None: raise CarError(s.where, "damaged cross-reference table")
                         if kind == "n": s.at.setdefault(k, off)
                 d = x.value(); todo += [d[k] for k in ("XRefStm", "Prev") if k in d]
             else:
-                st = s.object(i); d = st.d; w = d["W"]; raw = s.data(st); idx = d.get("Index") or [0, d["Size"]]; p = 0; f = lambda n: int.from_bytes(raw[p:p + n], "big")
+                st = s.object(i); d = st.d; w = d["W"]; raw = s.data(st); idx = d.get("Index") or [0, d["Size"]]; p = 0; row_w = sum(w); f = lambda n: int.from_bytes(raw[p:p + n], "big")
                 for a, n in zip(idx[::2], idx[1::2]):
+                    if n < 0 or row_w and p + n * row_w > len(raw): raise CarError(s.where, "damaged cross-reference stream")
                     for k in range(a, a + n):
                         kind = f(w[0]) if w[0] else 1; p += w[0]; v = f(w[1]); p += w[1]; g = f(w[2]); p += w[2]
                         if kind == 1: s.at.setdefault(k, v)
@@ -130,12 +135,12 @@ class File:
     def data(s, st):
         """The decoded bytes of a stream."""
         fs, ps = s.get(st.d.get("Filter")) or [], s.get(st.d.get("DecodeParms")) or []; raw = st.raw
-        for i, f in enumerate(fs if isinstance(fs, list) else [fs]):
+        flist = fs if isinstance(fs, list) else [fs]
+        if len(flist) > 8: bad(s.where, "too many stream filters")
+        for i, f in enumerate(flist):
             f = s.get(f); p = s.get(ps[i]) if isinstance(ps, list) and i < len(ps) else ps if isinstance(ps, dict) else {}
             if f in ("FlateDecode", "Fl"):
-                d = zlib.decompressobj()
-                try: raw = d.decompress(raw)
-                except zlib.error as e: raise CarError(s.where, f"PDF stream is damaged ({e})")
+                raw = W.zlib_decompress(raw, max_bytes=32 * 1024 * 1024, path=s.where)
                 if p and s.get(p.get("Predictor", 1)) > 1: raw = s.unpredict(raw, p)
             elif f in ("ASCIIHexDecode", "AHx"): h = re.sub(rb"[^0-9A-Fa-f]", b"", raw.split(b">")[0]); raw = bytes.fromhex((h + b"0" * (len(h) % 2)).decode())
             elif f in ("ASCII85Decode", "A85"): import base64; raw = base64.a85decode(b"<~" + raw.strip().removeprefix(b"<~").removesuffix(b"~>") + b"~>", adobe=True)
@@ -403,7 +408,7 @@ class Page:
         x0, y0, x1, y1 = s.box
         if x1 <= x0 or y1 <= y0: bad(where, "page without a size")
         s.flip = (1, 0, 0, -1, -x0, y1); s.sheet = ((x0, y0), (x1 - x0, y1 - y0)); c = get(page.get("Contents")); s.raw = b"\n".join(f.data(get(v)) for v in (c if isinstance(c, list) else [page["Contents"]] if c else [])); s.res = get(inherited.get("Resources")) or {}
-        s.top, s.notes, s.pending, s.spaces = S.Group(), set(), [], {}
+        s.top, s.notes, s.pending, s.spaces, s.forms = S.Group(), set(), [], {}, 0
     def play(s, content, form):
         """Runs the page (form None) or a transparency group."""
         if form is None: s.items, s.bounds = s.top, None; s.run(content, s.raw, s.res, State(None), 0); return
@@ -498,6 +503,8 @@ class Page:
             elif o in ("sc", "scn", "SC", "SCN"): k = "fill" if o[0] == "s" else "stroke"; setattr(g, k, (getattr(g, k)[0], tuple(map(clamp, a)), 1))
             elif o in ("g", "G", "rg", "RG"): sp = s.space(Name("DeviceGray" if o in "gG" else "DeviceRGB"), res); setattr(g, "fill" if o.islower() else "stroke", (sp, tuple(map(clamp, a)), 1))
             elif o == "Do":
+                s.forms += 1
+                if s.forms > 4096: bad(s.where, "PDF exceeds form expansion limit")
                 st = named("XObject", a[0]); kind = get(st.d.get("Subtype"))
                 if kind != "Form": bad(s.where, "image" if kind == "Image" else f"XObject {kind}")
                 n = g.copy(); own = get(st.d.get("Resources")) or res

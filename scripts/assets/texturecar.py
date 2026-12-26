@@ -59,11 +59,11 @@ def png_decode(data, path="png"):
     w, h, depth, ctype, _, _, inter = hdr
     ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(ctype)
     if depth not in (8, 16) or ch is None or inter or (ctype == 3 and depth != 8): raise CarError(path, f"unsupported PNG (bit depth {depth}, colour type {ctype}, interlace {inter})")
+    if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS: raise CarError(path, f"PNG dimensions {w}x{h} exceed pixel limit")
     if ctype == 3 and not plte: raise CarError(path, "palette PNG without PLTE")
-    try: raw = zlib.decompress(idat)
-    except zlib.error as e: raise CarError(path, f"PNG data is damaged ({e})")
-    bps = depth // 8; stride = w * ch * bps
-    if len(raw) != h * (stride + 1): raise CarError(path, "PNG data has the wrong length")
+    bps = depth // 8; stride = w * ch * bps; need = h * (stride + 1)
+    raw = W.zlib_decompress(idat, need, path)
+    if len(raw) != need: raise CarError(path, "PNG data has the wrong length")
     out, prev, bpp = bytearray(), bytearray(stride), ch * bps
     for y in range(h):
         f = raw[y * (stride + 1)]; row = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
@@ -352,7 +352,7 @@ def mip_files(folder):
     those of an unknown level and the images without an entry are unassigned children (zy-ts*, zy-tw1, zy-tw4, zy-tw6)."""
     es = [e for e in U.contents(folder).get("levels") or [] if isinstance(e, dict)]; has = U.winners(es, ".mipmapset"); name = os.path.basename(folder)[:-len(".mipmapset")]; files, said, lost = {}, [], []
     for i, e in enumerate(es):
-        fn, label = e.get("filename"), str(e.get("mipmap-level")); known = LEVEL.fullmatch(label); at = f"[{label if known else ''}]"; there = fn and os.path.exists(os.path.join(folder, fn)); ext = os.path.splitext(str(fn))[1]
+        fn, label = e.get("filename"), str(e.get("mipmap-level")); known = LEVEL.fullmatch(label); at = f"[{label if known else ''}]"; there = bool(fn) and W.safe_isfile(folder, fn); ext = os.path.splitext(str(fn))[1]
         if not known or i not in has: at += f"[{'2d' if i in has else '1d'}][{fn or '(null)'}]"; lost.append(at)
         elif there and ext.lower() in U.IMAGE_TYPES: files[0 if label == "base" else int(label[13:])] = fn
         if fn and not there: said.append(f'{at}: warning: The file "{fn}" for the image set "{name}" does not exist.')
@@ -371,7 +371,8 @@ def mipmap_sets(car, folder):
     own = [i for i in W.slot_winners(es, lambda e: (e.get("idiom"), bool(e.get("unassigned")))) if es[i].get("idiom") and not es[i].get("unassigned")]; names = [es[i]["filename"] for i in own]; own = {i for i in own if names.count(es[i]["filename"]) == 1}
     spare = [e["filename"] for i, e in enumerate(es) if i not in own] + [n for n in os.listdir(folder) if n.endswith(".mipmapset") and n not in {e["filename"] for e in es}]
     for e in (es[i] for i in sorted(own)):
-        files = mip_files(os.path.join(folder, e["filename"]))[0] if os.path.isfile(os.path.join(folder, e["filename"], "Contents.json")) else {}
+        mip_dir = W.safe_path(folder, e["filename"]) if W.safe_isdir(folder, e["filename"]) else None
+        files = mip_files(mip_dir)[0] if mip_dir and os.path.isfile(os.path.join(mip_dir, "Contents.json")) else {}
         if 0 in files: found.append({"idiom": e["idiom"], "filename": (e, files)})  # one without a base is not compiled (zy-tw3, zy-tw4, zy-tw5)
     return [(k, *e["filename"]) for k, e in U.assign(car, folder, found, "texture set", frozenset())], sorted(spare)
 
@@ -385,9 +386,9 @@ def remarks(car, folder, at):
         unknown += [f':.: warning: Unknown mipmap-level value "{v}"' for v in (e.get("mipmap-level") for e in U.contents(p).get("levels") or [] if isinstance(e, dict)) if v and not LEVEL.fullmatch(str(v))]
     return every, own, unknown
 
-def picture(path):
+def picture(folder, fn):
     """A level: (width, height, RGBA, gAMA linear, file name, grey source, 8 bit RGBA source, 16 bit samples)."""
-    with open(path, "rb") as f: w, h, rgba, lin, gray, rgba8, wide = png_decode(f.read(), path)
+    path = W.safe_path(folder, fn); w, h, rgba, lin, gray, rgba8, wide = png_decode(W.read_file(folder, fn), path)
     return w, h, rgba, lin, os.path.basename(path), gray, rgba8, wide
 
 def textureset(car, folder, name):
@@ -401,7 +402,8 @@ def textureset(car, folder, name):
     if origin not in (None, "top-left", "bottom-left"): raise CarError(folder, f"unsupported texture origin '{origin}'")
     classes = (0,) if plat.mac or plat.name == "watch" and W.XCODE != 27 else (0, 1, 2)
     for at, e, files in mipmap_sets(car, folder)[0]:
-        given = {lv: picture(os.path.join(folder, e["filename"], fn)) for lv, fn in files.items()}; base = given.pop(0); linear = "pixel-format" in e
+        mip_dir = W.safe_path(folder, e["filename"])
+        given = {lv: picture(mip_dir, fn) for lv, fn in files.items()}; base = given.pop(0); linear = "pixel-format" in e
         levels = build_levels(Tex(interp, linear, origin == "bottom-left", len(classes) > 1 and (interp == "data" or plat.name != "tv")), base, given)
         if len(levels) > 15: raise CarError(folder, "texture too large")
         if given and max(given) >= len(levels): raise CarError(os.path.join(folder, e["filename"]), f"mip level {max(given)} of a texture with {len(levels)} levels (actool stops with an exception)")  # zy-tsdeep-ios

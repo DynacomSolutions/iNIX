@@ -19,7 +19,7 @@ index plane LZFSE-compressed with FSE ('bvx2') blocks, or raw LZVN below 4096 by
 Differences from actool, all in how the bytes are chosen and not in the rendition keys: the compressor is not Apple's (same format, other match choices), the palette order and the
 switch from deepmap2 to the other payload kinds follow what was measured in the committed oracle cars (see deepmap2), and the header strings name this writer. Loading by CoreUI was not tested.
 """
-import hashlib, json, math, operator, os, plistlib, re, struct, sys, unicodedata, zlib
+import hashlib, json, math, operator, os, plistlib, re, stat, struct, sys, unicodedata, zlib
 from collections import Counter
 from itertools import accumulate, repeat
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
@@ -27,6 +27,75 @@ import colourdm2, jpegfile, lzfse
 
 class CarError(Exception):
     def __init__(self, path, msg): super().__init__(f"{path}: error: {msg}"); self.path, self.msg = path, msg
+
+MAX_FILE_BYTES = 256 * 1024 * 1024
+MAX_PIXELS = 32 * 1024 * 1024
+MAX_DECOMPRESSED = 128 * 1024 * 1024
+
+def _catalogue_root(folder):
+    cur = os.path.abspath(folder)
+    while True:
+        if cur.lower().endswith((".xcassets", ".icon")): return cur
+        parent = os.path.dirname(cur)
+        if parent == cur: return os.path.abspath(folder)
+        cur = parent
+
+def safe_path(folder, fn, root=None):
+    """Resolve relative path `fn` under `folder`, refusing absolute paths, `..`, NULs and symlinks escaping the catalogue root."""
+    if not isinstance(fn, str) or not fn or "\0" in fn: raise CarError(folder, f"invalid path '{fn}'")
+    if os.path.isabs(fn) or fn.startswith(("/", "\\")): raise CarError(folder, f"path '{fn}' leaves the asset catalogue")
+    parts = [p for seg in fn.replace("\\", "/").split("/") for p in (seg,) if p]
+    if ".." in parts: raise CarError(folder, f"path '{fn}' leaves the asset catalogue")
+    base = os.path.realpath(root or _catalogue_root(folder))
+    target = os.path.realpath(os.path.join(folder, fn))
+    try: common = os.path.commonpath([base, target])
+    except ValueError: raise CarError(folder, f"path '{fn}' leaves the asset catalogue")
+    if common != base: raise CarError(folder, f"path '{fn}' leaves the asset catalogue")
+    return target
+
+def read_file(folder, fn, root=None, limit=MAX_FILE_BYTES, head=None):
+    """Read a regular file inside the asset catalogue, refusing devices, FIFOs, symlinks outside the catalogue and oversized files."""
+    path = safe_path(folder, fn, root=root)
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+    try: fd = os.open(path, flags)
+    except OSError: raise CarError(folder, f"file '{fn}' is missing")
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode): raise CarError(folder, f"file '{fn}' is not a regular file")
+        if head is None and st.st_size > limit: raise CarError(folder, f"file '{fn}' exceeds size limit")
+        with os.fdopen(fd, "rb") as f:
+            fd = -1
+            if head is not None: return f.read(head)
+            data = f.read(limit + 1)
+            if len(data) > limit: raise CarError(folder, f"file '{fn}' exceeds size limit")
+            return data
+    except CarError: raise
+    except OSError: raise CarError(folder, f"file '{fn}' is missing")
+    finally:
+        if fd >= 0: os.close(fd)
+
+def safe_isfile(folder, fn, root=None):
+    try:
+        p = safe_path(folder, fn, root=root)
+        return stat.S_ISREG(os.stat(p).st_mode)
+    except (CarError, OSError): return False
+
+def safe_isdir(folder, fn, root=None):
+    try:
+        p = safe_path(folder, fn, root=root)
+        return stat.S_ISDIR(os.stat(p).st_mode)
+    except (CarError, OSError): return False
+
+def zlib_decompress(data, max_bytes=MAX_DECOMPRESSED, path="zlib"):
+    """Bounded zlib decompression that refuses bombs exceeding `max_bytes`."""
+    d = zlib.decompressobj()
+    try:
+        out = d.decompress(data, max_bytes + 1)
+        if len(out) > max_bytes or d.unconsumed_tail: raise CarError(path, f"compressed stream exceeds {max_bytes} bytes")
+        tail = d.flush(max_bytes - len(out) + 1)
+        if len(out) + len(tail) > max_bytes: raise CarError(path, f"compressed stream exceeds {max_bytes} bytes")
+        return out + tail
+    except zlib.error as e: raise CarError(path, f"compressed stream is damaged ({e})")
 
 # ---- constants measured from actool output (docs/research/inix-141-watch-icons.md section 3) ----
 COREUI, STORAGE = 969, 17
@@ -268,11 +337,11 @@ def png_decode(data, path="png"):
     w, h, depth, ctype, _, _, inter = hdr
     ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(ctype)
     if depth not in (8, 16) or ch is None or inter or depth == 16 and ctype == 3: raise CarError(path, f"unsupported PNG (bit depth {depth}, colour type {ctype}, interlace {inter}); grey, RGB, RGBA of 8 or 16 bits and 8-bit palettes only")
+    if w <= 0 or h <= 0 or w * h > MAX_PIXELS: raise CarError(path, f"PNG dimensions {w}x{h} exceed pixel limit")
     if ctype == 3 and not plte: raise CarError(path, "palette PNG without PLTE")
-    try: raw = zlib.decompress(idat)
-    except zlib.error as e: raise CarError(path, f"PNG data is damaged ({e})")
-    bpp = ch * depth // 8; stride = w * bpp
-    if len(raw) != h * (stride + 1): raise CarError(path, "PNG data has the wrong length")
+    bpp = ch * depth // 8; stride = w * bpp; need = h * (stride + 1)
+    raw = zlib_decompress(idat, need, path)
+    if len(raw) != need: raise CarError(path, "PNG data has the wrong length")
     out, prev = bytearray(), bytearray(stride)
     for y in range(h):  # 13.INIX-630: whole-row forms of the filters (the same bytes as the per byte loop: sums mod 256, Paeth from the bytes already unfiltered)
         f = raw[y * (stride + 1)]; row = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
@@ -885,13 +954,32 @@ def mistyped(c):
                 if n == "appearances" and not all(isinstance(a, dict) and all(isinstance(v, str) for v in a.values()) for a in x): return f"'appearances' in '{k}' has an entry of the wrong type"
                 if n == "filename" and "\0" in x: return f"a file name in '{k}' has a NUL character"
 
-LAST_COMMA = re.compile(r"""("(?:[^"\\]|\\.)*")|,(?=\s*[}\]])""")
+def _strip_trailing_commas(text):
+    """Remove trailing commas before `}` or `]` outside JSON strings in O(n) time."""
+    out, i, n, in_str, esc = [], 0, len(text), False, False
+    while i < n:
+        c = text[i]
+        if in_str:
+            out.append(c)
+            if esc: esc = False
+            elif c == "\\": esc = True
+            elif c == '"': in_str = False
+        elif c == '"': in_str = True; out.append(c)
+        elif c == ",":
+            j = i + 1
+            while j < n and text[j] in " \t\r\n": j += 1
+            if j < n and text[j] in "}]": i += 1; continue
+            out.append(c)
+        else: out.append(c)
+        i += 1
+    return "".join(out)
+
 def parsed(data):
     """A JSON file as actool reads it: in UTF-8 or UTF-16, with or without a byte order mark, also with a comma behind the last entry (js-*, jt-*)."""
     def constant(v): raise ValueError(f"{v} is not valid JSON")
     try: return json.loads(data, parse_constant=constant)
     except json.JSONDecodeError as e:
-        try: return json.loads(LAST_COMMA.sub(lambda m: m[1] or "", data.decode(json.detect_encoding(data))), parse_constant=constant)
+        try: return json.loads(_strip_trailing_commas(data.decode(json.detect_encoding(data))), parse_constant=constant)
         except json.JSONDecodeError: raise e from None
 
 def load(path):
@@ -918,8 +1006,8 @@ def colour_check(data, path, *, allow_linear_gamma=False):
         n, t = struct.unpack(">I4s", data[p:p + 8]); ch.setdefault(t, data[p + 8:p + 8 + n]); p += 12 + n
     why = None
     if b"iCCP" in ch:
-        try: prof = zlib.decompress(ch[b"iCCP"].split(b"\0", 1)[1][1:])
-        except (zlib.error, IndexError): prof = b""
+        try: prof = zlib_decompress(ch[b"iCCP"].split(b"\0", 1)[1][1:], 1024 * 1024, path)
+        except (CarError, zlib.error, IndexError): prof = b""
         if hashlib.sha256(prof).hexdigest() != SRGB_ICC: why = "an ICC profile other than sRGB IEC61966-2.1"
     elif b"gAMA" in ch and b"sRGB" not in ch:
         gamma, = struct.unpack(">I", ch[b"gAMA"].rjust(4, b"\0")[:4]); chrm = struct.unpack(">8I", ch[b"cHRM"]) if len(ch.get(b"cHRM", b"")) == 32 else SRGB_CHRM
@@ -931,10 +1019,11 @@ def colour_check(data, path, *, allow_linear_gamma=False):
 
 def png_size(folder, entry):
     """(width, height) from the IHDR of the entry's PNG, or None."""
-    try:
-        with open(os.path.join(folder, entry.get("filename")), "rb") as f: d = f.read(24)
-    except (OSError, TypeError): return None
-    return struct.unpack(">II", d[16:24]) if d[:8] == b"\x89PNG\r\n\x1a\n" else None
+    fn = entry.get("filename")
+    if not fn: return None
+    try: d = read_file(folder, fn, head=24)
+    except (CarError, OSError, TypeError): return None
+    return struct.unpack(">II", d[16:24]) if d[:8] == b"\x89PNG\r\n\x1a\n" and len(d) == 24 else None
 
 
 ICON_IDIOMS = {"ios": {"iphone", "ipad", "ios-marketing", "car"}, "mac": {"mac"}, "watch": {"watch", "watch-marketing"}}; ICON_PLATFORMS = {"ios": "ios", "mac": "macos", "watch": "watchos"}
@@ -980,7 +1069,7 @@ def slotted(entries):
 def icon_entries(folder, plat=None):
     """The entries of an app icon set, one for each slot. One whose file is not there counts as an empty slot: actool warns about it and goes on (mo-u65lcr, zv-gone1-ios, zv-gone3-ios, zv-gone-mac).
     plat ("ios", "mac" or "watch"): the entries for this platform, because Xcode's template for a multiplatform app has one set for all of them (u-mixicon-*); an image of the wrong size counts as an empty slot too (wz-*)."""
-    got = [{k: v for k, v in e.items() if k != "filename" or os.path.exists(os.path.join(folder, str(v)))} for e in slotted(load(os.path.join(folder, "Contents.json")).get("images", [])) if icon_slotted(e)]
+    got = [{k: v for k, v in e.items() if k != "filename" or safe_isfile(folder, str(v))} for e in slotted(load(os.path.join(folder, "Contents.json")).get("images", [])) if icon_slotted(e)]
     return [{k: v for k, v in e.items() if k != "filename"} if wrong_size(folder, e) else e for e in got if icon_fits(e, plat)] if plat else got
 
 def orientation(png):
@@ -995,9 +1084,10 @@ def orientation(png):
 PNG_READER = [None]  # unicar.py sets its reader, which also takes Adam7, tRNS without a palette and fewer than 8 bits
 def read_png(folder, entry, path, want=None):
     fn = entry.get("filename")
-    try:
-        with open(os.path.join(folder, fn), "rb") as f: data = f.read()
-    except (OSError, TypeError): raise CarError(folder, f"image '{fn}' is missing")
+    try: data = read_file(folder, fn)
+    except CarError as e:
+        if "is missing" in e.msg: raise CarError(folder, f"image '{fn}' is missing")
+        raise
     if not fn.lower().endswith(".png"): raise CarError(folder, f"unsupported image format of '{fn}'")  # the name decides, not the content: actool leaves an unknown type out with a warning (zz-ext2-ios)
     if COLOUR_CHECK[0]: colour_check(data, os.path.join(folder, fn))
     w, h, rgba = (PNG_READER[0] or png_decode)(data, os.path.join(folder, fn))

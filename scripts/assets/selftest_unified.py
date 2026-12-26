@@ -726,6 +726,75 @@ def padnames():
         got.append([[n.removeprefix("AppIcon") for n in p[k]["CFBundlePrimaryIcon"].get("CFBundleIconFiles", ())] for k in ("CFBundleIcons", "CFBundleIcons~ipad")])
     return "" if got == want else f"{got}, not {want}"
 
+def security():
+    """Regression tests for catalogue path containment, regular-file checks, parser DoS/ReDoS bounds, pixel/decompression caps, CR escaping and symlink loops (mo-u65lcr)."""
+    import actool, symbols, time, zlib
+    bad = []
+    def run_cat(files, plat="iphoneos", extra=(), setup=None):
+        with tempfile.TemporaryDirectory(prefix="sec-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            cat = write(os.path.join(tmp, "A.xcassets"), {"Contents.json": js({"info": INFO}), **files})
+            if setup: setup(tmp, cat)
+            out = os.path.join(tmp, "out"); os.mkdir(out)
+            t0 = time.monotonic()
+            code = actool.main([cat, "--compile", out, "--platform", plat, "--minimum-deployment-target", "15.0", *extra])
+            dt = time.monotonic() - t0
+            car = open(os.path.join(out, "Assets.car"), "rb").read() if os.path.exists(os.path.join(out, "Assets.car")) else None
+            return code, car, err.getvalue(), dt
+    def pdf_doc(content, extra=b"", res=b"", box=b"0 0 8 8", flt=b""):
+        return b"%%PDF-1.4\n1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n2 0 obj\n<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[%s]/Resources<<%s>>/Contents 4 0 R>>\nendobj\n4 0 obj\n<<%s/Length %d>>\nstream\n%s\nendstream\nendobj\n%strailer\n<</Root 1 0 R>>\n" % (box, res, flt, len(content), content, extra)
+    ch = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    raw_png = lambda h, d: b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", h) + ch(b"IDAT", d) + ch(b"IEND", b"")
+    svg_doc = lambda b, a='width="8" height="8"': f'<svg xmlns="http://www.w3.org/2000/svg" {a}>{b}</svg>'.encode()
+    # F1 & F4: path traversal, symlink escape, and device-file reads
+    for tag, fn in (("abs", "/etc/hosts"), ("rel", "../../../outside.txt"), ("devzero", "/dev/zero")):
+        code, car, _, _ = run_cat({"D.dataset/Contents.json": js({"data": [{"idiom": "universal", "filename": fn}], "info": INFO})},
+                                  setup=lambda tmp, cat: open(os.path.join(tmp, "outside.txt"), "w").write("SECRET-OUTSIDE"))
+        if code == 0 or car is not None: bad.append(f"dataset {tag} accepted (rc={code})")
+    code, car, _, _ = run_cat({"D.dataset/Contents.json": js({"data": [{"idiom": "universal", "filename": "x.txt"}], "info": INFO})},
+                              setup=lambda tmp, cat: (open(os.path.join(tmp, "outside.txt"), "w").write("SECRET-OUTSIDE"), os.symlink(os.path.join(tmp, "outside.txt"), os.path.join(cat, "D.dataset", "x.txt"))))
+    if code == 0 or car is not None: bad.append(f"dataset symlink escape accepted (rc={code})")
+    with tempfile.TemporaryDirectory(prefix="sec-icon-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        open(os.path.join(tmp, "outside.svg"), "wb").write(svg_doc('<rect width="1" height="1"/>'))
+        icon = os.path.join(tmp, "My.icon"); os.makedirs(os.path.join(icon, "Assets")); out = os.path.join(tmp, "out"); os.mkdir(out)
+        open(os.path.join(icon, "icon.json"), "wb").write(js({"fill": {"solid": "srgb:0.2,0.4,0.6,1.0"}, "groups": [{"layers": [{"image-name": "../../outside.svg"}]}]}))
+        if actool.main([icon, "--compile", out, "--platform", "iphoneos", "--minimum-deployment-target", "17.0", "--app-icon", "My"]) == 0: bad.append("icon traversal accepted")
+        open(os.path.join(icon, "Assets", "a.svg"), "wb").write(svg_doc('<rect width="1024" height="1024"/>', 'width="1024" height="1024"'))
+        open(os.path.join(icon, "icon.json"), "wb").write(js({"fill": {"solid": "srgb:0.2,0.4,0.6,1.0"}, "groups": [{"layers": [{"image-name": "a.svg", "position": {"scale": 5000, "translation-in-points": [0, 0]}}]}]}))
+        if actool.main([icon, "--compile", out, "--platform", "iphoneos", "--minimum-deployment-target", "17.0", "--app-icon", "My"]) == 0: bad.append("icon scale 5000 accepted")
+    # F2: ReDoS / exponential expansion / quadratic loops
+    img_cat = lambda fn, blob: {"I.imageset/Contents.json": js({"images": [{"idiom": "universal", "filename": fn}], "info": INFO}), f"I.imageset/{fn}": blob}
+    for tag, files, must_fail in (
+        ("svg-transform-spaces", img_cat("a.svg", svg_doc(f'<rect width="1" height="1" transform="{" " * 6000}"/>')), False),
+        ("svg-style-spaces", img_cat("a.svg", svg_doc(f'<style>{" " * 6000}</style><rect width="1" height="1"/>')), False),
+        ("svg-use-bomb", img_cat("a.svg", svg_doc('<defs><g id="a0"><path d="M0 0h1v1z"/></g>' + "".join(f'<g id="a{i}"><use href="#a{i - 1}"/><use href="#a{i - 1}"/></g>' for i in range(1, 39)) + '</defs><use href="#a38"/>')), True),
+        ("pdf-form-bomb", img_cat("a.pdf", pdf_doc(b"/F Do", b"".join(b"%d 0 obj\n<</Subtype/Form/BBox[0 0 8 8]/Resources<</XObject<</F %d 0 R>>>>/Length %d>>\nstream\n%s\nendstream\nendobj\n" % (5 + i, 6 + i, len(c), c) for i in range(19) for c in [b"/F Do " * 8 if i < 18 else b"0 g 1 1 2 2 re f"]), b"/XObject<</F 5 0 R>>")), True),
+        ("pdf-xref-huge", img_cat("a.pdf", (lambda b: b + b"xref\n0 99999999999\ntrailer\n<</Root 1 0 R>>\nstartxref\n%d\n%%%%EOF" % len(b))(pdf_doc(b"0 g 1 1 2 2 re f"))), False),
+        ("jpeg-exif-repeat", img_cat("a.jpg", (lambda seg: b"\xff\xd8" + seg(0xe1, b"Exif\0\0II*\0" + struct.pack("<IH", 8, 5000) + b"".join(struct.pack("<HHII", 0x8769, 4, 1, 8) for _ in range(5000)) + bytes(4)) + seg(0xc0, struct.pack(">BHHB", 8, 8, 8, 3) + bytes(9)) + b"\xff\xda\0\2scan")(lambda m, b: bytes((0xff, m)) + struct.pack(">H", len(b) + 2) + b)), False),
+        ("json-redos", {"I.imageset/Contents.json": ('{"images":[],}"' + '\\"' * 50000).encode()}, True),
+    ):
+        code, _, _, dt = run_cat(files)
+        if dt > 5.0: bad.append(f"{tag} took {dt:.2f}s")
+        if must_fail and code == 0: bad.append(f"{tag} accepted")
+    # F3 & F6: oversized allocations & decompression bombs
+    z_bomb = (lambda c: b"".join(c.compress(bytes(1 << 20)) for _ in range(64)) + c.flush())(zlib.compressobj(9))
+    for tag, files, plat in (
+        ("svg-huge", img_cat("a.svg", svg_doc('<rect width="1" height="1"/>', 'width="21000" height="21000"')), "iphoneos"),
+        ("pdf-box-huge", img_cat("a.pdf", pdf_doc(b"0 g 1 1 2 2 re f", box=b"0 0 21000 21000")), "iphoneos"),
+        ("pdf-flate-bomb", img_cat("a.pdf", pdf_doc(zlib.compress(z_bomb, 9), flt=b"/Filter[/FlateDecode/FlateDecode]")), "iphoneos"),
+        ("png-1bit-huge", img_cat("a.png", raw_png(struct.pack(">IIBBBBB", 60000, 60000, 1, 0, 0, 0, 0), zlib.compress(b"\0"))), "iphoneos"),
+        ("png-zlib-bomb", img_cat("a.png", raw_png(struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0), z_bomb)), "iphoneos"),
+        ("tv-canvas-huge", {"S.imagestack/Contents.json": js({"info": INFO, "layers": [{"filename": "F.imagestacklayer"}, {"filename": "B.imagestacklayer"}], "properties": {"canvasSize": {"width": 40000, "height": 40000}}}),
+                            "S.imagestack/F.imagestacklayer/Contents.json": js({"info": INFO}), "S.imagestack/B.imagestacklayer/Contents.json": js({"info": INFO})}, "appletvos"),
+    ):
+        code, car, _, _ = run_cat(files, plat=plat)
+        if code == 0 or car is not None: bad.append(f"{tag} accepted (rc={code})")
+    # F5: CR escaping in symbols._lit
+    if "\r" in symbols._lit("a\rb") or symbols._lit("a\rb") != "a\\rb": bad.append("symbols._lit did not escape CR")
+    # F7: symlink loop in catalogue
+    code, car, _, dt = run_cat({}, setup=lambda tmp, cat: (os.makedirs(os.path.join(cat, "G")), os.symlink(".", os.path.join(cat, "G", "a"))))
+    if code == 0 or car is not None or dt > 5.0: bad.append(f"symlink loop rc={code} dt={dt:.2f}s")
+    return "; ".join(bad)
+
 def installed():
     """The files that the installed stand-in needs and that STANDIN_FILES of make_developer_dir.py leaves out (selftest_vendor_action.py keeps the list for consumers equal to it). A needed file is a module that a needed file
     imports outside its self-tests, or a data file whose name stands in it."""
@@ -763,7 +832,7 @@ def main(argv):
             except Exception as e: car, other, err = None, None, repr(e)
             bad = ["no digest of Apple's car"] if want is None else [t for t, a, b in (("Assets.car", car, want[0]), ("exit code, Info.plist or stdout", other, want[1])) if a != b]; fails += bool(bad); print(f"{name}: " + ("equal to actool" if not bad else f"FAIL {', '.join(bad)} differs from actool: {car} {other} {err}"))
         lacks = installed() if not argv else []; fails += len(lacks); print("\n".join("installed stand-in: FAIL STANDIN_FILES lacks " + l for l in lacks) or "installed stand-in: every file is on the list")
-        for text, check in (("one name for an image set and a symbol set", namesakes), ("one name in two places", places), ("an icon set in a folder", iconfolder), ("the names of the icon files", padnames)) if not argv else ():
+        for text, check in (("one name for an image set and a symbol set", namesakes), ("one name in two places", places), ("an icon set in a folder", iconfolder), ("the names of the icon files", padnames), ("security regressions", security)) if not argv else ():
             bad = ex.submit(check).result(); fails += bool(bad); print(f"{text}: " + (f"FAIL {bad}" if bad else "ok"))
         for (k, strict), f in no.items():
             code, none, err = f.result(); must = k in REFUSED or strict; ok = bool(code) == none == must and (REFUSED.get(k) or NOTED[k])[2] in err; fails += not ok

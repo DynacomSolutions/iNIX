@@ -30,7 +30,7 @@ def segments(data):
 class Exif:
     """The tags that actool keeps: {tag: (type, count, value)} of the first image and of its Exif part, the thumbnail and the orientation."""
     def __init__(s, body=None):
-        s.tiff, s.exif, s.thumb, s.turn, s.exact = {}, {}, None, None, True
+        s.tiff, s.exif, s.thumb, s.turn, s.exact, s._seen, s._exif_done = {}, {}, None, None, True, set(), False
         if body is None: return
         s.t = t = body[6:]; s.e = {b"MM": ">", b"II": "<"}.get(t[:2])
         try:
@@ -42,14 +42,17 @@ class Exif:
         except (struct.error, TypeError): s.tiff, s.exif, s.thumb = {}, {}, None
 
     def read(s, at, tags, out):
+        if at in s._seen or at < 0: return 0
+        s._seen.add(at)
         t, e = s.t, s.e; n, = struct.unpack_from(e + "H", t, at)
+        if n > (len(t) - at) // 12 + 1: raise struct.error
         for i in range(n):
             tag, kind, count = struct.unpack_from(e + "HHI", t, at + 2 + 12 * i); z = WIDTHS.get(kind, 1); size = z * count * (2 if kind in (5, 10) else 1); p = at + 10 + 12 * i
             if size > 4: p, = struct.unpack_from(e + "I", t, p)
             v = t[p:p + size]
             if len(v) < size: raise struct.error
             if e == "<" and z > 1: v = b"".join(v[i:i + z][::-1] for i in range(0, size, z))
-            if tag == EXIF_IFD and tags is TIFF_TAGS: s.read(struct.unpack(">I", v)[0], EXIF_TAGS, s.exif)
+            if tag == EXIF_IFD and tags is TIFF_TAGS and not s._exif_done: s._exif_done = True; s.read(struct.unpack(">I", v)[0], EXIF_TAGS, s.exif)
             if tag == ORIENTATION and tags is TIFF_TAGS and v: s.turn = turned(int.from_bytes(v[:z], "big"))
             if tag in CHANGED and tags is TIFF_TAGS: s.exact = False
             if tag in tags: s.keep(out, tag, kind, count, v)

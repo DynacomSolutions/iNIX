@@ -26,7 +26,9 @@ def runs(line):
 
 class Page:
     """A premultiplied BGRA bitmap, top row first."""
-    def __init__(s, w, h, frame=None): s.w, s.h, s.rows, s.exact, s.masks, s.frame = w, h, [bytearray(4 * w) for _ in range(h)], True, {}, frame  # frame: the clip box of vraster.coverage
+    def __init__(s, w, h, frame=None):
+        if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS: raise CarError(".", f"unsupported picture of {w} x {h} pixels: exceeds pixel limit")
+        s.w, s.h, s.rows, s.exact, s.masks, s.frame = w, h, [bytearray(4 * w) for _ in range(h)], True, {}, frame  # frame: the clip box of vraster.coverage
     def cut(s):
         """Does the clip box end inside a pixel?"""
         return s.frame is not None and any(set(f) - {0, 255} for f in V.framed(s.w, s.h, s.frame))
