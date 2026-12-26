@@ -260,13 +260,31 @@ def fit(where, vb, w, h, par):
 def clipped(where, value, m, out, start, ids, rules, budget=None):
     """Cuts what was added to `out` since `start` with the shapes of a clipPath element. One path is exact; the union of several is drawn as one path, which is right when they do not overlap. m: the space around the clipped element,
     whose own transform does not move the clip path (fo9-ios). actool passes over a transform of the clipPath, over clip paths on it and on its shapes, and over groups in it; without a shape it cuts nothing (fo9-ios, fo10-ios)."""
-    ref = re.fullmatch(r"url\(\s*['\"]?#([^'\")]+)['\"]?\s*\)", value); ref = ids.get(ref[1]) if ref else None
+    ref = None
+    if value.startswith("url(") and value.endswith(")"):
+        inner = value[4:-1].strip()
+        if len(inner) >= 2 and inner[0] in "'\"" and inner[-1] in "'\"": inner = inner[1:-1]
+        elif inner and inner[0] in "'\"": inner = inner[1:]
+        elif inner and inner[-1] in "'\"": inner = inner[:-1]
+        if inner.startswith("#") and len(inner) > 1 and not any(ch in inner for ch in "'\")"):
+            ref = ids.get(inner[1:])
     if ref is None or name(ref) != "clipPath": bad(where, f"clip-path '{value}'")
     if ref.get("clipPathUnits", "userSpaceOnUse") != "userSpaceOnUse" or ref.get("style") or ref.get("class"): bad(where, "clipPath with other units or a style")
-    def target(c, seen=()):
-        if name(c) != "use" or id(c) in seen: return c
-        nxt = ids.get((c.get("href") or c.get(XLINK + "href") or "").lstrip("#"))
-        return target(nxt, seen + (id(c),)) if nxt not in (None, c) else c
+    resolved = {}
+    def target(c):
+        cur, seen, trail = c, set(), []
+        while name(cur) == "use" and id(cur) not in seen:
+            if id(cur) in resolved:
+                cur = resolved[id(cur)]; break
+            seen.add(id(cur)); trail.append(id(cur))
+            if budget is not None:
+                budget[0] -= 1
+                if budget[0] < 0: raise W.SecurityError(where, "SVG exceeds element expansion limit")
+            nxt = ids.get((cur.get("href") or cur.get(XLINK + "href") or "").lstrip("#"))
+            if nxt in (None, cur): break
+            cur = nxt
+        for tid in trail: resolved[tid] = cur
+        return cur
     if budget is not None:
         budget[0] -= len(ref)
         if budget[0] < 0: raise W.SecurityError(where, "SVG exceeds element expansion limit")
@@ -305,7 +323,7 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
     if budget is not None:
         budget[0] -= 1
         if budget[0] < 0: raise W.SecurityError(where, "SVG exceeds element expansion limit")
-        budget[1] -= sum(len(v) for v in e.attrib.values()) // 4
+        budget[1] -= sum(len(v) for k, v in e.attrib.items() if k not in ("d", "points")) // 4
         if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds attribute expansion limit")
     tag = name(e)
     if tag in DRAWN: bad(where, f"element '{tag}'")
@@ -320,7 +338,7 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
     for k, n, d in rules:
         if k == "" and n == tag or k == "." and n in cls or k == "#" and n == e.get("id"):
             if budget is not None:
-                budget[1] -= len(d)
+                budget[1] -= len(d) + sum(len(v) for v in d.values()) // 4
                 if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
             own.update(d)
     own.update(declarations(e.get("style"))); own = {**{p: v for p, v in own.items() if not (p in OPACITIES and v.strip().endswith("%"))}, **stated}  # a percentage says nothing (fpv of fo2-ios)
@@ -345,7 +363,11 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
             turn = mul(turn or (1, 0, 0, 1, 0, 0), fit(where, vb, *size, ref.get("preserveAspectRatio")))
         return walk(where, ref, m, style, out, ids, rules, depth + 1, False, {**{k: v for k, v in own.items() if k != "transform"}, **({"transform": turn} if turn else {})}, budget)
     around, m = m, mul(m, turn) if turn else m
-    st = dict(style); st.update({p: v for p, v in own.items() if p in INHERIT and v != "inherit"}); st.update({"%" + p: st["%" + p] * max(0.0, min(1.0, number(where, own[p + "-opacity"], p + "-opacity"))) for p in PAINTS if own.get(p + "-opacity", "inherit") != "inherit"}); st.update({"@" + p: paint(where, p, own, st, ids) for p in PAINTS})
+    st = dict(style); st.update({p: v for p, v in own.items() if p in INHERIT and v != "inherit"}); st.update({"%" + p: st["%" + p] * max(0.0, min(1.0, number(where, own[p + "-opacity"], p + "-opacity"))) for p in PAINTS if own.get(p + "-opacity", "inherit") != "inherit"})
+    if budget is not None and any(p in own for p in PAINTS) and isinstance(st.get("color"), str):
+        budget[1] -= len(st["color"]) // 4
+        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
+    st.update({"@" + p: paint(where, p, own, st, ids) for p in PAINTS})
     if own.get("clip-path") not in (None, "none"):
         start = len(out); plain = [d if "clip-path" not in d else {k: v for k, v in d.items() if k != "clip-path"} for _, _, d in rules]; f = ET.Element(e.tag, {k: v for k, v in e.attrib.items() if k not in ("transform", "clip-path")}); f[:] = list(e); f.text = e.text
         if "style" in f.attrib: f.set("style", ";".join(f"{k}:{v}" for k, v in declarations(f.get("style")).items() if k != "clip-path"))
@@ -392,6 +414,9 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds path segment limit")
     f, k = st["@fill"], st["@stroke"]
     if f and tag != "line": out.append(Shape(path, m, (st["clip-rule"] if st["fill-rule"] == "clip" else st["fill-rule"]) == "evenodd", f))
+    if budget is not None:
+        budget[1] -= sum(len(st[p]) for p in ("stroke-width", "stroke-miterlimit", "stroke-dashoffset") if isinstance(st.get(p), str)) // 4
+        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
     width = number(where, st["stroke-width"], "stroke-width")
     if k and width > 0:
         da = st["stroke-dasharray"]
