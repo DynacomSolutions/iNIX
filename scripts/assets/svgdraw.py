@@ -35,7 +35,7 @@ DEFAULT = {"@fill": (0, 0, 0, 1.0), "@stroke": None, "%fill": 1.0, "%stroke": 1.
 def reading(where):
     """Around the readers and the drawing of a file: a damaged file shows as an error of Python somewhere in them, which becomes an error that names the file."""
     try: yield
-    except (ArithmeticError, AttributeError, LookupError, MemoryError, RecursionError, TypeError, ValueError, struct.error, zlib.error) as e: raise CarError(where, f"unsupported or damaged drawing ({type(e).__name__}: {str(e)[:200]})") from e
+    except (ArithmeticError, AttributeError, LookupError, MemoryError, RecursionError, TypeError, ValueError, ET.ParseError, struct.error, zlib.error) as e: raise CarError(where, f"unsupported or damaged drawing ({type(e).__name__}: {str(e)[:200]})") from e
 def sized(where, w, h):
     """The size of a picture in pixels. A car has 16 bits for the width of a packed picture."""
     if max(w, h) > 0xffff: raise CarError(where, f"unsupported picture of {w} x {h} pixels: it has more than 65535 pixels on one side")
@@ -171,7 +171,8 @@ class Shape:
         """(subpaths in points, even-odd rule, part of the coverage that counts) for a bitmap with `scale` pixels to the point. A stroke of less than a pixel
         is one pixel wide and counts for as much as its width, unless the matrix stretches it (s7-ios strsc)."""
         if not s.stroke: return V.transform([p for p, _ in s.path], s.m), s.evenodd, 1
-        path, m, width, even = s.pen(scale); cap, join, limit = s.stroke[1:4]; a, b = m[:2]
+        path, m, width, even = s.pen(scale); cap, join, limit, dashes = s.stroke[1:5]; a, b = m[:2]
+        if dashes and len(path) * (side_by_side := width * len(dashes) / sum(dashes) / 2) > 1 << 18: raise ValueError(f"{len(path)} dashes, {side_by_side:.0f} of them within one width of the stroke")  # the time for a slanted line grows with both: about six seconds here
         size = scale * math.hypot(a, b) if even else 0; part = min(1, width * size) if size else 1; width = max(width, 1 / size) if size and part else width
         return V.transform(vstroke.bar(path, width, cap) or vstroke.outline(path, width, cap, join, limit), m), False, part
     def hairs(s, scale):

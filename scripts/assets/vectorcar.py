@@ -74,7 +74,7 @@ def draw(items, page, m, scale):
     """Draws svgdraw items; m maps the document's points to pixels with y up, scale is its size."""
     for it in items:
         if isinstance(it, svgdraw.Group):
-            page.exact &= it.plain or not page.cut()  # actool cuts the layer of a group with the clip box once more (fg-ios)
+            page.exact &= it.plain and len(it) == 1 or not page.cut()  # actool cuts the layer of a group with the clip box once more (fg-ios); a shape with a fill and a stroke is such a layer too
             if len(it) == 1 and not isinstance(it[0], svgdraw.Group) and not it.layer: draw([it[0].faded(it.opacity)], page, m, scale)
             else: p = Page(page.w, page.h, page.frame); draw(it, p, m, scale); page.lay(p, it.opacity)
         else:
