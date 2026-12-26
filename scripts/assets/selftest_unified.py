@@ -885,6 +885,25 @@ def security():
     grp_page = vectorcar.render(grp_doc, 1, 8, 8)
     opaque = sum(1 for row in grp_page.rows for a in row[3::4] if a == 255)
     if opaque != 28: bad.append(f"pdf-group-clip opaque={opaque}, expected 28")
+    # mo-5p7xe5: Page.masks total cached bytes must stay bounded by MAX_MASK_BYTES
+    old_cap = vectorcar.MAX_MASK_BYTES
+    try:
+        vectorcar.MAX_MASK_BYTES = 80
+        mp = vectorcar.Page(16, 16)
+        clips = [((((0, i), ((16, i),), ((16, i + 4),), ((0, i + 4),)),), False) for i in range(0, 12, 2)]
+        for c in clips:
+            m = mp.mask((c,))
+            if not m: bad.append("mask-cap returned empty mask")
+            if mp.mask_bytes[0] > vectorcar.MAX_MASK_BYTES: bad.append(f"mask-cap exceeded: {mp.mask_bytes[0]}")
+            actual = sum(sum(len(line) for line in mm.values()) for mm in mp.masks.values())
+            if actual != mp.mask_bytes[0]: bad.append(f"mask-cap accounting mismatch: {actual} != {mp.mask_bytes[0]}")
+        if len(mp.masks) >= len(clips): bad.append("mask-cap did not evict older masks")
+        vectorcar.MAX_MASK_BYTES = 16
+        big_m = mp.mask((clips[0],))
+        if not big_m: bad.append("mask-cap dropped oversized mask result")
+        if mp.masks or mp.mask_bytes[0] != 0: bad.append("mask-cap cached oversized mask")
+    finally:
+        vectorcar.MAX_MASK_BYTES = old_cap
     return "; ".join(bad)
 
 def installed():

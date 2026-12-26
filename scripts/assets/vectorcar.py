@@ -24,11 +24,14 @@ def runs(line):
     """(start, length, value) of the runs of one coverage other than 0."""
     return ((m.start(), m.end() - m.start(), line[m.start()]) for m in RUN.finditer(line))
 
+MAX_MASK_BYTES = 64 * 1024 * 1024  # cap total cached clip mask bytes per page (mo-5p7xe5)
+
+
 class Page:
     """A premultiplied BGRA bitmap, top row first."""
     def __init__(s, w, h, frame=None):
         if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS: raise CarError(".", f"unsupported picture of {w} x {h} pixels: exceeds pixel limit")
-        s.w, s.h, s.rows, s.exact, s.masks, s.frame = w, h, [bytearray(4 * w) for _ in range(h)], True, {}, frame  # frame: the clip box of vraster.coverage
+        s.w, s.h, s.rows, s.exact, s.masks, s.mask_bytes, s.frame = w, h, [bytearray(4 * w) for _ in range(h)], True, {}, [0], frame  # frame: the clip box of vraster.coverage
     def cut(s):
         """Does the clip box end inside a pixel?"""
         return s.frame is not None and any(set(f) - {0, 255} for f in V.framed(s.w, s.h, s.frame))
@@ -42,7 +45,15 @@ class Page:
                 subs, evenodd = clip[j]
                 c, exact = V.coverage([list(q) for q in subs], s.w, s.h, evenodd); s.exact &= exact
                 m = c if m is None else {y: product(m[y], c[y]) for y in m.keys() & c.keys()}
-            s.masks[clip] = m
+            size = sum(len(line) for line in m.values())
+            while s.masks and s.mask_bytes[0] + size > MAX_MASK_BYTES:
+                old_k = next(iter(s.masks))
+                old_m = s.masks.pop(old_k)
+                s.mask_bytes[0] -= sum(len(line) for line in old_m.values())
+            if size <= MAX_MASK_BYTES:
+                s.masks[clip] = m
+                s.mask_bytes[0] += size
+            return m
         return s.masks[clip]
     def fill(s, subs, evenodd, colour, clip=(), part=1):
         """Source over of a colour (r, g, b, alpha) through the coverage of an outline in pixels, y up."""
@@ -82,7 +93,7 @@ def draw(items, page, m, scale, clips=None):
         if isinstance(it, svgdraw.Group):
             page.exact &= it.plain and len(it) == 1 or not page.cut()  # actool cuts the layer of a group with the clip box once more (fg-ios); a shape with a fill and a stroke is such a layer too
             if len(it) == 1 and not isinstance(it[0], svgdraw.Group) and not it.layer: draw([it[0].faded(it.opacity)], page, m, scale, clips)
-            else: p = Page(page.w, page.h, page.frame); p.masks = page.masks; draw(it, p, m, scale, clips); page.lay(p, it.opacity)
+            else: p = Page(page.w, page.h, page.frame); p.masks = page.masks; p.mask_bytes = page.mask_bytes; draw(it, p, m, scale, clips); page.lay(p, it.opacity)
         else:
             clip = []
             for path, n, eo in it.clip:
