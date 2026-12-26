@@ -250,6 +250,11 @@ def sameicon():
     blank = {"AppIcon.appiconset/Contents.json": js({"info": INFO, "images": [{**look(), "size": "1024x1024"}, {"idiom": "mac", "size": "16x16", "scale": "1x"}]})}; every = ("any.png", 1024, 0, look()), ("watch.png", 1024, 0, look(platform="watchos")); mac = [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)]
     return {f"{folder}/{n}": d for folder, files in (("A", blank), ("B", iconset("AppIcon", [*mac, *every])), ("C", iconset("AppIcon", [*every, *mac[:2]]))) for n, d in {"Contents.json": js({"info": INFO}), **files}.items()}
 
+def spareicon():
+    """Icon sets of one name in two folders, one for iPhone and one for iPad: the icon of the run, an alternate icon and one that the run leaves out. The lines about sizes speak of the set in "Icons 2", which is before the one in "Icons"."""
+    sets = ("Icons", "phone.png", 60, "iphone"), ("Icons 2", "pad.png", 76, "ipad")
+    return {f"{at}/{f}": d for at, fn, pt, idiom in sets for n in ("AppIcon", "Alt", "Spare") for f, d in {"Contents.json": js({"info": INFO}), **iconset(n, [(fn, pt, 2, {"idiom": idiom})])}.items()}
+
 def phoneicon():
     """An icon with one image for all sizes and its dark and tinted variants, and an alternate icon, for the iPhone alone."""
     return {**iconset("AppIcon", [("any.png", 1024, 0, look()), ("dark.png", 1024, 0, look("dark")), ("tinted.png", 1024, 0, look("tinted"))]), **iconset("Alt", [("alt.png", 1024, 0, look())])}
@@ -274,6 +279,18 @@ def complications():
         folder = role.title().replace("-", " ") + ".imageset"; families.append({"filename": folder, "idiom": "watch", "role": role}); widths = [(None, sizes[1]), ("<=145", sizes[0] or (20, 20)), (">161", sizes[1]), (">183", sizes[2] if i else (60, 60))]
         f[f"Comp.complicationset/{folder}/Contents.json"] = js(imageset([image(f"{j}.png", "2x", "watch", **({"screen_width": w} if w else {})) for j, (w, _) in enumerate(widths)])); f.update({f"Comp.complicationset/{folder}/{j}.png": ramp(*size, i * 5 + j) for j, (_, size) in enumerate(widths)})
     return {**f, "Comp.complicationset/Contents.json": js({"info": INFO, "assets": families})}
+
+def doublesets():
+    """A complication set and a brand asset in each of two folders, with one name: the run compiles the first. The images of a complication go by the name of their role, not by that of their folder, and one is not in the list. The names of three
+    colour sets have the identifiers of others, the first and the second one."""
+    f = {f"{n}.colorset/Contents.json": js({"info": INFO, "colors": [{"idiom": "universal", "color": {"color-space": "srgb", "components": {"red": f"0.{i + 1:02}0", "green": "0.500", "blue": "0.250", "alpha": "1.000"}}}]})
+         for i, n in enumerate("afzzhhd dxdmhrc zbshcpj anmpsth dlwxbsl evvktrj zvmmsmq abcmdpl ztbwhyc".split())}
+    for i, (at, shelf) in enumerate((("A", "AntShelf"), ("B", "BeeShelf"))):
+        roles = [{"filename": f"S{j}.imageset", "idiom": "watch", "role": r} for j, r in enumerate(("modular", "graphic-large-rectangular"))]; put = lambda n, fn, d, scale, idiom: f.update({f"{at}/{n}.imageset/Contents.json": js(imageset([image(fn, scale, idiom)])), f"{at}/{n}.imageset/{fn}": d})
+        f.update({f"{at}/{n}": d for n, d in tvicon().items() if n.startswith("AppIcon.brandassets/")}); brand = json.loads(f[f"{at}/AppIcon.brandassets/Contents.json"]); brand["assets"].append({"filename": f"{shelf}.imageset", "idiom": "tv", "role": "top-shelf-image", "size": "1920x720"})
+        f.update({f"{at}/Contents.json": js({"info": INFO}), f"{at}/AppIcon.brandassets/Contents.json": js(brand), f"{at}/Comp.complicationset/Contents.json": js({"info": INFO, "assets": roles[i:]})}); put(f"AppIcon.brandassets/{shelf}", "a.png", flat(1920, 720, (90 * i, 60, 70)), "1x", "tv")
+        for j, n in enumerate(("S0", "S1", "Zebra")[i:]): put(f"Comp.complicationset/{n}", "b.png", ramp(20 + j, 20, 3 * i + j), "2x", "watch")
+    return f
 
 def edge():
     """The rules that the other catalogues do not reach: icons of less than 4096 bytes without a second one of their kind, one of them noise; Mac icons of the wrong size; a data file of an unknown type; an entry for CarPlay in a
@@ -389,7 +406,7 @@ def macidiom():
     return f
 
 CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "symbolsizes": (symbolsizes, ("ios", "mac", "watch")), "symbollayers": (symbollayers, ("ios", "mac")), "paints": (paints, ("ios", "mac")), "data": (data, ALL), "colours": (colours, ALL), "numbers": (numbers, ("ios",)), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)), "tvicon": (tvicon, ("tv",)), "templateicon": (templateicon, ("tv",)), "everyicon": (everyicon, ("ios", "watch")),
-              "tiny": (tiny, ALL), "names": (names, ALL), "assetnames": (assetnames, ALL), "resources": (assetnames, ("ios",)), "frameworks": (assetnames, ("ios", "mac")), "forms": (forms, ("ios",)), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sameicon": (sameicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "macidiom": (macidiom, ("catalyst",)), "families": (macidiom, ("ios", "tv", "catalyst")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
+              "tiny": (tiny, ALL), "names": (names, ALL), "assetnames": (assetnames, ALL), "resources": (assetnames, ("ios",)), "frameworks": (assetnames, ("ios", "mac")), "forms": (forms, ("ios",)), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sameicon": (sameicon, ("ios", "mac", "watch", "catalyst")), "spareicon": (spareicon, ("ios",)), "doublesets": (doublesets, ("ios", "tv", "watch")), "doublenames": (doublesets, ("watch",)), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "macidiom": (macidiom, ("catalyst",)), "families": (macidiom, ("ios", "tv", "catalyst")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
 
 def write(folder, files):
     for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
@@ -399,14 +416,14 @@ def write(folder, files):
 
 def symbolfiles(kind, folder):
     """The options that make a run write its symbol files there; such a run writes no car and no partial Info.plist. Without the extensions the Swift file has the resources alone, for one framework it has that one."""
-    if kind not in ("assetnames", "resources", "families", "frameworks"): return []
+    if kind not in ("assetnames", "resources", "families", "frameworks", "doublenames"): return []
     a = ["--generate-swift-asset-symbols", "a.swift", "--generate-objc-asset-symbols", "a.h", "--generate-asset-symbol-index", "a.plist"]; a[1::2] = [os.path.join(folder, n) for n in a[1::2]]
     return a + ["--bundle-identifier", "com.example.app"] + (["--generate-swift-asset-symbol-extensions", "NO"] if kind == "resources" else ["--generate-asset-symbol-framework-support", "UIKit"] if kind == "frameworks" else [])
 
 def arguments(kind, plat):
     """The options of actool for a case, besides the catalogue and the output files."""
     name, mdt, devices = PLATFORMS[plat]; devices = {"phoneicon": ("iphone",), "macidiom": ("ipad", "mac"), "resources": (), "families": ("iphone", "ipad", "tv", "watch", "mac", "vision"), "device-mac": ("iphone", "mac"), "device-odd": ("tv", "foo")}.get(kind, devices); a = ["--platform", name, "--minimum-deployment-target", mdt] + [x for d in devices for x in ("--target-device", d)]
-    return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind == "launch" else []) + (["--app-icon", "AppIcon"] if kind in ("stack", "stacks") or kind.endswith("icon") or kind == "edge" and plat in ("ios", "mac") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else []) + ([x for n in ("Night", "Small", "Other") for x in ("--alternate-app-icon", n)] if kind == "tvicon" else []) + (["--complication", "Comp"] if (kind, plat) == ("complications", "watch") else [])
+    return a + (["--ui-framework-family", "uikit"] if plat == "catalyst" else []) + (["--launch-image", "LaunchImage"] if kind.startswith("launch") else []) + (["--app-icon", "AppIcon"] if kind in ("stack", "stacks") or kind.endswith("icon") or kind == "edge" and plat in ("ios", "mac") or (kind, plat) == ("doublesets", "tv") else []) + (["--include-all-app-icons"] if kind == "phoneicon" else []) + ([x for n in ("Night", "Small", "Other") for x in ("--alternate-app-icon", n)] if kind == "tvicon" else []) + (["--alternate-app-icon", "Alt"] if kind == "spareicon" else []) + (["--complication", "Comp"] if kind in ("complications", "doublesets", "doublenames") and plat == "watch" else [])
 
 # ---- what Apple's actool wrote ----
 EXPECTED = {
@@ -540,7 +557,12 @@ EXPECTED = {
     "symbollayers-ios": ('9704227a1d2c9fac', 'b2b61c266f3cd838', (0,)),
     "symbollayers-mac": ('3679869f6199a91d', 'b2b61c266f3cd838', None),
     "paints-ios": ('fec6b471de9fd548', 'b2b61c266f3cd838', (0,)),
-    "paints-mac": ('3899a8d0891d312b', 'b2b61c266f3cd838', None)}  # case: Assets.car, the rest, the order of the appearance values
+    "paints-mac": ('3899a8d0891d312b', 'b2b61c266f3cd838', None),
+    "spareicon-ios": ('230c5adef88ca071', '3a5c13ed76da9968', (0,)),
+    "doublesets-ios": ('867dabd77bab9713', '745564808f46b6a6', (0,)),
+    "doublesets-tv": ('ee9b69e8a3678255', '0d3ff97b9465cefa', (0,)),
+    "doublesets-watch": ('ba75487788b90b0e', '2819df43fa40cca7', (0,)),
+    "doublenames-watch": (None, '984e7d44bc286649', None)}  # case: Assets.car, the rest, the order of the appearance values
 
 def one(fn, data): return lambda: {"One.imageset/Contents.json": js(imageset([image(fn)])), f"One.imageset/{fn}": data}
 def svg(body): return SVG.format(8, 8, "8 8", body).encode()
@@ -569,6 +591,8 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
            "svg-damaged": (one("a.svg", svg('<path d="M1 1L1e999 4L3 7Z"/>')), "ios", DAMAGED), "pdf-damaged": (one("a.pdf", pdf("9 J 1 1 m 5 5 l S", 9, 9)), "mac", DAMAGED), "svg-wide": (one("a.svg", SVG.format(70000, 1, "70000 1", "").encode()), "tv", "more than 65535 pixels on one side"),
            "svg-endless": (one("a.svg", SVG.format("1e999", 1, "9 9", "").encode()), "watch", DAMAGED),
            "svg-dashes": (one("a.svg", svg('<path d="M1 1L8 8" stroke="red" stroke-width="3" stroke-dasharray=".001"/>')), "ios", DAMAGED),
+           "launch-two": (lambda: {f"{at}/{n}": d for at in "AB" for n, d in {"Contents.json": js({"info": INFO}), **launch()}.items()}, "tv", "second launch image set"),
+           "nestedicon": (lambda: {**iconset("AppIcon", [("a.png", 60, 2, {"idiom": "iphone"})]), "I/Contents.json": js({"info": INFO, "properties": {"provides-namespace": True}}), **{f"I/{n}": d for n, d in iconset("AppIcon", [("b.png", 76, 2, {"idiom": "ipad"})]).items()}}, "ios", 'The app icon set "I/AppIcon" must be a top level object'),
            "symbol-damaged": (glyphs(Regular_M=slab(more=' class="a"'), style=".a{foo:b]]&gt;c}"), "ios", DAMAGED),  # the end of a CDATA section, which the text of a document cannot have
            "json-type": (lambda: {"One.imageset/Contents.json": js(imageset([{**image("a.png"), "scale": None}])), "One.imageset/a.png": flat(4, 4, (1, 2, 3))}, "mac", "'scale' in 'images' has a value of the wrong type"),
            "json-late": (lambda: {**one("a.png", flat(4, 4, (1, 2, 3)))(), "Comp.complicationset/Contents.json": js({"info": INFO, "assets": [{"idiom": "watch", "role": 5, "filename": "Circular.imageset"}]}),
@@ -644,8 +668,11 @@ def namesakes():
 
 def places():
     """What is wrong with the choice between two sets of one name, in two folders or in two catalogues. The first by its path inside the catalogue is in the car, then the one of the first catalogue by name. The order on the command line does not
-    count, nor do the folders of the catalogues, unless these have one name (qq-*, qr-*)."""
+    count, nor do the folders of the catalogues, unless these have one name (qq-*, qr-*). The index of the symbols names the set that is in the car (qs-*), and the images of the brand asset that is in the car (tb-dirs)."""
     import actool
+    def indexed(options, out):
+        with contextlib.redirect_stdout(io.StringIO()): code = actool.main([*options, "--compile", out, "--generate-asset-symbol-index", os.path.join(out, "i.plist")])
+        return None if code else [os.path.join(e["catalogPath"], e["relativePath"][2:]) for e in plistlib.load(open(os.path.join(out, "i.plist"), "rb"))["images"]]
     bad = []; TEXT = {"filename": "d.txt", "idiom": "universal", "universal-type-identifier": "public.plain-text"}
     for case in ((("In", "Icons 2/"), ("In", "Icons/")), (("B", "R/"), ("A", "")), (("B", "Icons/"), ("A", "Icons/z/")), (("y/Art", ""), ("x/Zed", "")), (("x/Same", ""), ("y/Same", ""))):  # (catalogue, folder), the set that wins first
         with tempfile.TemporaryDirectory(prefix="unified-") as tmp:
@@ -658,6 +685,11 @@ def places():
                 with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err: code = actool.main([*way, "--compile", out, *arguments("images", "ios")])
                 car = b"" if code else open(os.path.join(out, "Assets.car"), "rb").read(); got = [[i for i in (0, 1) if t % i in car] for t in (b"place%d.png", b"text %d")]
                 if got != [[0], [0]]: bad.append(f"{case}: exit {code}, image and data of the places {got} {err.getvalue()[-200:]}")
+                got = indexed([*way, *arguments("images", "ios")], tempfile.mkdtemp(dir=tmp)); want = [os.path.join(tmp, case[0][0] + ".xcassets", case[0][1] + "a.imageset")]
+                if got != want: bad.append(f"{case}: the index of the symbols has {got}")
+    with tempfile.TemporaryDirectory(prefix="unified-") as tmp:
+        got = indexed([cat := write(os.path.join(tmp, "In.xcassets"), doublesets()), *arguments("doublesets", "tv")], tmp)
+        if not got or not all(p.startswith(os.path.join(cat, "A", "AppIcon.brandassets", "")) for p in got): bad.append(f"two brand assets: the index of the symbols has {got}")
     return "; ".join(bad)
 
 def iconfolder():

@@ -163,7 +163,7 @@ class Car:
     def __init__(s, plat, mdt, devices=None):
         s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], set(), set()
         s.unfit, s.icon_set, s.mac_icon, s.stacks, s.lossy, s.redone, s.recoded, s.skipped = None, None, False, {}, set(), {}, set(), []  # the catalogue whose app icon set has nothing for the platform; the folder of the app icon set in the car; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression; {PDF file: why its copy in the car can differ}; texture sets with ASTC pictures; Icon Composer bundles that the car is without
-        s.named = set(); odd = [d for d in devices or () if d not in DEVICE_IDIOMS]
+        s.named, s.nested = set(), {}; odd = [d for d in devices or () if d not in DEVICE_IDIOMS]
         if odd: raise CarError(".", f"unknown target device '{odd[0]}'")
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else {2} if plat.thin else set() if plat.name == "tv" else set(plat.idioms.values())  # without a device, a car for tvOS has the universal images only (nv-tv)
         s.targets = own & set(plat.idioms.values()); s.abroad = {d for d in devices or () if not DEVICE_IDIOMS[d] & s.targets}  # abroad: the devices of other platforms that the run names
@@ -182,8 +182,9 @@ class Car:
         ident = W.name_hash(name); taken = {f[IDENT] for f in s.facets.values()}
         if (f := s.facets.get(name)) and elem == f[ELEM] == 85 and part and f.get(PART): f.update({PART: IMAGE if IMAGE in (part, f[PART]) else part, **dict(after)}); return f[IDENT]  # sets of two kinds share a name (dm-*); for an image and a data file write() finds one key twice, as actool does
         if name in s.facets: raise CarError(name, "two assets have this name")
-        if ident in taken: ident = second_hash(name)
-        if ident in taken: raise CarError(name, "two assets share both CoreUI name identifiers")
+        if ident in taken:
+            ident = second_hash(name)
+            while not ident or ident in taken: ident = ident + 1 & 0xFFFF  # the next free number (ti-ids)
         s.facets[name] = {ELEM: elem, **({PART: part} if part else {}), IDENT: ident, **dict(after)}; return ident
 
     def again(s, ext, name):
@@ -423,7 +424,7 @@ def pixels(car, folder, fn):
     return got
 
 # ---- catalogue entries ----
-def contents(folder): return W.load(os.path.join(folder, "Contents.json"))  # actool does not look at a key that it does not know (js-extra)
+def contents(folder): return W.load(os.path.join(folder, "Contents.json"))  # actool does not look at a top-level key that it does not know (js-extra)
 TYPES = {".appiconset", ".arobject", ".arreferenceimage", ".arresourcegroup", ".brandassets", ".colorset", ".complicationset", ".cubetextureset", ".dataset", ".gcdashboardimage", ".gcleaderboard", ".gcleaderboardset", ".icon", ".iconset",
          ".imageset", ".imagestack", ".imagestacklayer", ".launchimage", ".mipmapset", ".solidimagestack", ".solidimagestacklayer", ".spriteatlas", ".sticker", ".stickerpack", ".stickersequence", ".stickersiconset", ".symbolset", ".textureset"}
 def split(folder):
@@ -728,7 +729,9 @@ def launchimage(car, folder, name):
         if slot not in (("1x", "9.0"), ("2x", "11.0")): continue  # an unassigned child
         s = int(slot[0][0]); w, h, rows, fmt, opaque = pixels(car, folder, e["filename"])
         if (w, h) != (1920 * s, 1080 * s): continue  # actool leaves it out; remarks() has the warning
-        if ident is None: ident = car.facet(name)
+        if ident is None:
+            if car.launch: refuse(folder, "second launch image set of a run")
+            ident = car.facet(name)
         car.alone(Bmp({SCALE: s, IDIOM: 3, IDENT: ident, ELEM: 85, PART: IMAGE}, e["filename"], 0, w, h, rows, fmt, opaque))
         car.launch.append({"UILaunchImageMinimumOSVersion": slot[1], "UILaunchImageName": name, "UILaunchImageOrientation": "Landscape", "UILaunchImageSize": "{1920, 1080}"})
 
@@ -868,10 +871,13 @@ def complication_lines(folder, es, every, at, compiled, low):
             rep.append(f'{tag}The image rep {image} in the watch complication set "{os.path.splitext(os.path.basename(group))[0]}" should be {want[0]} x {want[1]} pixels.')
     return size + rep, own if compiled else []
 
+def role_names(folder):
+    """{image set: its name in the car} for a complication set: that of its role, whatever the folder is called, or that of the folder when the list leaves it out (tr-*, sc-odd)."""
+    roles = {a.get("filename"): a.get("role") for a in contents(folder).get("assets") or [] if isinstance(a, dict)}
+    return {n: roles[n].replace("-", " ").title() if roles.get(n) in COMPLICATIONS else n[:-len(".imageset")] for n in sorted(os.listdir(folder)) if n.endswith(".imageset") and os.path.isdir(os.path.join(folder, n))}
 def complicationset(car, folder, name):
     """The complication set that the run names: every image set in its folder, also one that its list leaves out (sc-odd)."""
-    for n in sorted(os.listdir(folder)):
-        if n.endswith(".imageset") and os.path.isdir(os.path.join(folder, n)): imageset(car, os.path.join(folder, n), f"{name}/{n[:-len('.imageset')]}")
+    for n, title in role_names(folder).items(): imageset(car, os.path.join(folder, n), f"{name}/{title}")
 
 # ---- the catalogue ----
 ICON_KINDS = {".appiconset": ("ios", "watch", "mac"), ".icon": ("ios", "mac"), ".brandassets": ("tv",), ".solidimagestack": ("vision",)}
@@ -901,6 +907,7 @@ def walk(car, roots, icons, launch, skip=()):
             if stem == launch: launchimage(car, p, prefix + stem)
         elif ext in ICON_KINDS or ext == ".complicationset":
             have, name = icons.setdefault(ext, {}), stem if ext in BARE else prefix + stem
+            if ext == ".appiconset" and prefix: car.nested.setdefault(stem, (p, prefix + stem))
             if name not in have or ext == ".appiconset" and not iconic(car, have[name][0]) and iconic(car, p): have[name] = p, prefix + stem  # a set without an image for the platform is passed over (de-*, df-*)
         elif ext == ".imagestack" and car.plat.name == "tv":
             import tvcar
@@ -961,11 +968,16 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
         tag = "2d" if not (again or e.get("unassigned")) else "1d" if idiom else "3d"; odd |= tag != "2d"
         text = lambda i: "".join(f"[{v or ''}]" for v in [*fields(i), tag, "(null)" if ext == ".colorset" else e.get("filename") or "(null)"]); seen = not (idiom == "tv" != plat or idiom == "watch" != plat and not ios); blank = idiom == "vision" != plat or idiom == "tv-marketing" and plat != "tv" or idiom == "watch-marketing" and plat != "watch" and not ios
         return text(idiom), odd, text("" if blank else idiom), (odd or blank or idiom == "car" and plat != "ios" and ext != ".symbolset") if seen else None
+    sets = {}  # {(type, name): the app icon sets, brand assets and complication sets that have it, in the order of walk()}
+    for p, prefix, _, stem, ext in each_set([(d, "", d) for d in catalogues(docs)]) if not symbols else ():
+        if ext in (".appiconset", ".brandassets", ".complicationset"): sets.setdefault((ext, stem if ext in BARE else prefix + stem), []).append(p)
+    compiled = {k: next((p for p in ps if k[0] != ".appiconset" or len(ps) == 1 or iconic(car, p)), ps[0]) for k, ps in sets.items()}  # the one of them that walk() takes
+    asked = {"tv": (".brandassets", icon), "watch": (".complicationset", comp)}.get(plat) if car.targets else None  # the set of the run that holds other sets
     for doc in docs:
         for root, dirs, files in os.walk(doc):
             dirs.sort(); name, ext = split(root); label, key = LABELS.get(ext, (None, None)); at = f"{doc}:./{os.path.relpath(root, doc).replace(os.sep, '/')}/"
             group = next((q for q in ancestors(doc, root) if q.endswith((".brandassets", ".complicationset"))), None)  # the brand asset or the complication set that this set belongs to
-            built = group is None or (plat == "tv" and bool(car.targets) and os.path.basename(group) == f"{icon}.brandassets" if group.endswith(".brandassets") else plat == "watch" and comp is not None and full_name(doc, group) == comp)  # does the run compile it?
+            built = group is None or group == compiled.get(asked)  # does the run compile it?
             if ext in (".brandassets", ".complicationset") and "Contents.json" in files:
                 try: rows = [a for a in contents(root).get("assets") or [] if isinstance(a, dict)]
                 except CarError: continue
@@ -1002,7 +1014,7 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
             fits = lambda e, odd: not odd and any(W.icon_fits(e, k) for k in ICON_FORMS[plat]) if icons else e.get("idiom") in own and not (e["idiom"] != "universal" and odd)
             here = built and any(i in has and fits(e, odd) and usable(e) for i, (e, (_, odd, _, _)) in enumerate(zip(es, every)))  # a set without an entry and a file for the platform is passed over
             if ext in NAMED and here and not packed_layer(root): names.setdefault((ext, full_name(doc, root)), []).append(at[:-1])
-            if icons and here: here = names[ext, full_name(doc, root)][0] == at[:-1]  # of the sets with one name, the platform pass looks at the one that is compiled (dp-ios, dx-*)
+            if icons and here: here = compiled.get((ext, name)) == root  # of the sets with one name, the platform pass looks at the one that is compiled (dp-ios, dx-*, tn-*)
             taken = [e for e, (_, odd, _, _) in zip(es, every) if icons and not odd and usable(e)]
             if icons and name == icon and plat == "ios" and here:
                 have = {(e.get("idiom"), e.get("size"), e.get("scale")) for e in taken}; needs = [(d, n, f"{n}@2x app icon is required for {k} apps targeting iOS {v} and later") for d, k, n, v in (("iphone", "iPhone", "60x60", "7.0"), ("ipad", "iPad", "76x76", "7.0"), ("ipad", "iPad", "83.5x83.5", "9.0")) if d in (devices or ("iphone", "ipad"))]
@@ -1039,6 +1051,8 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
                     lines += [f"{at}{t[:t.rindex('[2d]')] if '[2d]' in t and not odd else t}: warning: {what}" for t, odd, what in said]
                     if bad: lines.append(f"{at}{min(bad)}: warning: The {label} \"{name}\" has {'an unassigned child' if len(bad) == 1 else f'{len(bad)} unassigned children'}.")
             if atlas and (contents(root).get("properties") or {}).get("template-rendering-intent") == "template": flat += [f"{at}{t[:t.rindex('[2d]')]}: warning: Template rendering is not supported in texture atlases." for t, odd, e in seen if odd is False and usable(e)]
+    for p in sets.get(asked, ())[1:]:  # the first one is compiled and gets no line (tb-*, tc-*)
+        kind = "brand asset collection" if plat == "tv" else "watch complication set"; doc = next(d for d in docs if p.startswith(os.path.join(d, ""))); flat.append(f'{doc}:./{os.path.relpath(p, doc)}: warning: The {kind} name "{asked[1]}" is used by multiple {kind}s.')
     flat += [f'{at}: warning: The {NAMED[ext]} name "{n}" is used by multiple {NAMED[ext]}s.' for (ext, n), all_ in names.items() if len(all_) > 1 for at in all_ * (1 if ext != ".appiconset" else 2 if n == icon else alternates is True or n in alternates)]  # icon sets: two times for the app icon, once for another icon of the run (di-*, da-ios, do-ios)
     return wrong[0] + ([] if symbols else wrong[1]) + wrong[0], passes[0] + unknown + ([] if symbols else flat + passes[1]) + passes[0], [] if symbols else notices
 
@@ -1049,7 +1063,7 @@ def symbol_sets(docs, platform, devices=None, icon=None, comp=None):
     images have symbols, also those that the list in the set leaves out (st-odd, sw-odd); those of other brand assets and complication sets have none (st-all, sw-none). actool takes the App Store stack from a temporary catalogue with a random name: its
     images have no prefix and count as thinnable, and without a stack for the Home Screen they have no symbols (st-nest, st-large). Here the index has the place of the stack in the project."""
     if platform not in PLATFORM: raise CarError(docs[0], f"unsupported platform '{platform}'")
-    car, out = Car(PLATS[PLATFORM[platform]], "0", devices), []; asked = car.targets - {4, 6} | car.abroad if devices else set(); kin = {"iphone", "ipad", "mac"} if car.plat.name == "ios" else set()
+    car, out, met = Car(PLATS[PLATFORM[platform]], "0", devices), [], set(); asked = car.targets - {4, 6} | car.abroad if devices else set(); kin = {"iphone", "ipad", "mac"} if car.plat.name == "ios" else set()
     TYPES = {"image": IMAGE_TYPES, "symbol": (".svg",)}
     def one(doc, p, name, kind, key, holds, allowed, store=False):
         es = contents(p).get(key, []); got, also = set(), set()
@@ -1063,9 +1077,12 @@ def symbol_sets(docs, platform, devices=None, icon=None, comp=None):
             elif e.get("idiom") in car.abroad: (got if e["idiom"] in kin and (kind, e["idiom"]) != ("symbol", "mac") else also).add(e["idiom"])  # a symbol set has no slot for the Mac (u-families-ios)
             elif kind == "symbol" and e.get("idiom") == "mac": also.add(7)  # it has no slot in the car of Mac Catalyst and counts here (nd-mboth)
         if got and not car.again(split(p)[1], name): out.append((kind, name, doc, "./" + os.path.relpath(p, doc).replace(os.sep, "/"), store or None not in got and not asked <= got | also))
-    def go(roots, store=False, skip=()):
+    def go(roots, store=False, skip=(), names={}):
         for p, prefix, doc, stem, ext in each_set(roots, skip):
-            if ext == ".imageset": one(doc, p, prefix + stem, "image", "images", "filename", frozenset(VARIANTS), store)
+            if ext in (".brandassets", ".complicationset"):
+                if (name := stem if ext in BARE else prefix + stem) in met: continue  # the run compiles the first of one name (tb-*, tc-*)
+                met.add(name)
+            if ext == ".imageset": one(doc, p, prefix + names.get(os.path.basename(p), stem), "image", "images", "filename", frozenset(VARIANTS), store)
             elif ext == ".symbolset": one(doc, p, prefix + stem, "symbol", "symbols", "filename", frozenset(VARIANTS))
             elif ext == ".colorset": one(doc, p, prefix + stem, "color", "colors", "color", frozenset({"display-gamut"}))
             elif ext == ".spriteatlas": go([(p, below(p, prefix), doc)], skip=[f for f in os.listdir(p) if not f.endswith(".imageset")])  # it passes over a folder in an atlas (sy-atl)
@@ -1073,7 +1090,7 @@ def symbol_sets(docs, platform, devices=None, icon=None, comp=None):
             elif ext == ".brandassets" and stem == icon and car.plat.name == "tv":
                 stacks = {a.get("size"): str(a.get("filename")) for a in contents(p).get("assets") or [] if isinstance(a, dict) and a.get("role") == "primary-app-icon"}; big = stacks.get("1280x768"); go([(p, prefix, doc)], skip=(big,))
                 if big and "400x240" in stacks: go([(os.path.join(p, big), os.path.splitext(big)[0] + "/", doc)], True)
-            elif ext == ".complicationset" and prefix + stem == comp and car.plat.name == "watch": go([(p, prefix + stem + "/", doc)])
+            elif ext == ".complicationset" and prefix + stem == comp and car.plat.name == "watch": go([(p, prefix + stem + "/", doc)], names=role_names(p))
             elif ext and ext not in SYMBOLLESS: refuse(p, f"asset type '{ext}' in a symbol run")
     go([(d, "", d) for d in map(os.path.abspath, catalogues(docs))]); return out
 
@@ -1103,7 +1120,7 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
             for n in sorted(set(sets) - {app_icon, *others}): solid_stack(car, *sets[n])
         for n in [app_icon] * bool(app_icon) + (others[:] if name != "tv" else []):
             p, full = sets[n]
-            if name == "ios" and full != n and not p.endswith(".icon"): raise CarError(p, f'The app icon set "{full}" must be a top level object in the asset catalog.')  # actool ends without a word (ns-ios, ns-alt-ios)
+            if name == "ios" and n in car.nested and not p.endswith(".icon"): raise CarError(car.nested[n][0], f'The app icon set "{car.nested[n][1]}" must be a top level object in the asset catalog.')  # actool ends without a word, also when another set of this name is at the top (ns-ios, ns-alt-ios, tn-mix)
             if name == "tv": partial.update(brandasset(car, p, full))
             elif name == "vision":
                 size = solid_stack(car, p, n)

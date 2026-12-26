@@ -548,8 +548,9 @@ def symbol_run(o, docs, platform, one):
             # 4.INIX-618 (c569 y_no_*, Xcode 26.0 and 27.0): with extensions NO a thinnable set has no symbol, unlike YES (its thinnableName form)
             text = (symbols.asset_symbols_swift_ext if ext == "YES" else symbols.asset_symbols_swift)(list(dict.fromkeys((k, n) for k, n, _ in kept)), form, mdt, frozenset((k, n) for k, n, t in kept if t), libs=symbols.frameworks(o.get("--generate-asset-symbol-framework-support") or ()))
             files.append((sw, text.encode()))
-        if objc: files.append((objc, symbols.asset_symbols_objc([(k, n) for k, n, *_ in sets], one("--bundle-identifier")).encode()))
-        if index: files.append((index, symbols.asset_symbols_index([s[:4] for s in sets])))
+        own = [n[:n.rfind("/") + 1] + os.path.splitext(os.path.basename(r))[0] for _, n, _, r, _ in sets]  # the names of the folders: the image of a complication has another one in the car (tr-roless)
+        if objc: files.append((objc, symbols.asset_symbols_objc([(k, n, f) for (k, n, *_), f in zip(sets, own)], one("--bundle-identifier")).encode()))
+        if index: files.append((index, symbols.asset_symbols_index([(k, f, d, r) for (k, _, d, r, _), f in zip(sets, own)])))
     except symbols.Unsupported as e: bad(f"{e} (INIX-122)")
     for path, data in files:  # after the last check: a run with an error leaves no file
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)

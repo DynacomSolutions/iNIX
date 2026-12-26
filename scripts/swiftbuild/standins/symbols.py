@@ -273,18 +273,19 @@ def objc_symbol(name, kind):
 
 
 def _sorted_nfd(resources, kind):
-    """Order used by Xcode 26.0 and 27.0 for GeneratedAssetSymbols.h and GeneratedAssetSymbols-Index.plist."""
-    return sorted((r for r in resources if r[0] == kind), key=_leaf_order)
+    """Order used by Xcode 26.0 and 27.0 for GeneratedAssetSymbols.h and GeneratedAssetSymbols-Index.plist: that of the folders (tr-roless)."""
+    return sorted((r for r in resources if r[0] == kind), key=lambda r: _leaf_order((kind, r[-1])))
 
 
 def asset_symbols_objc(resources, bundle_id=None):
-    """Native writer for `--generate-objc-asset-symbols`. resources: [(kind 'image'|'color'|'symbol', 'ns/leaf name')]. A symbol set is an image resource, listed after the images (mo-u65lcr, actool 25098)."""
+    """Native writer for `--generate-objc-asset-symbols`. resources: [(kind 'image'|'color'|'symbol', 'ns/leaf name')], with the name of the folder as a third member where it can be another one. A symbol set is an
+    image resource, listed after the images (mo-u65lcr, actool 25098)."""
     out = OBJC_HEADER
-    if bundle_id and any(k == "color" for k, _ in resources):
+    if bundle_id and any(k == "color" for k, *_ in resources):
         out += f'/// The resource bundle ID.\nstatic NSString * const ACBundleID AC_SWIFT_PRIVATE = @"{_lit(bundle_id)}";\n\n'
     for kind in ("color", "image"):
         seen = set()
-        for _, full in _sorted_nfd(resources, kind) + (_sorted_nfd(resources, "symbol") if kind == "image" else []):
+        for _, full, *_ in _sorted_nfd(resources, kind) + (_sorted_nfd(resources, "symbol") if kind == "image" else []):
             sym = objc_symbol(full, kind); name = _quoted(full); said = f'#warning The "{name}" {kind} asset name '
             if sym is None: out += said + EMPTY + "\n\n"; continue
             if sym in seen: out += said + f'resolves to the symbol "{sym}" which already exists. Try renaming the asset.\n\n'
