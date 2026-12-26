@@ -245,6 +245,11 @@ def mixicon():
     """One icon set for all platforms, as Xcode's template for a multiplatform app has it."""
     return iconset("AppIcon", [("any.png", 1024, 0, look()), ("dark.png", 1024, 0, look("dark")), ("tinted.png", 1024, 0, look("tinted")), ("watch.png", 1024, 0, look(platform="watchos"))] + [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)])
 
+def sameicon():
+    """Icon sets of one name in three folders: the first has no image, like Xcode's empty template, and is passed over; the second is the icon, and actool warns about it and the third."""
+    blank = {"AppIcon.appiconset/Contents.json": js({"info": INFO, "images": [{**look(), "size": "1024x1024"}, {"idiom": "mac", "size": "16x16", "scale": "1x"}]})}; every = ("any.png", 1024, 0, look()), ("watch.png", 1024, 0, look(platform="watchos")); mac = [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)]
+    return {f"{folder}/{n}": d for folder, files in (("A", blank), ("B", iconset("AppIcon", [*mac, *every])), ("C", iconset("AppIcon", [*every, *mac[:2]]))) for n, d in {"Contents.json": js({"info": INFO}), **files}.items()}
+
 def phoneicon():
     """An icon with one image for all sizes and its dark and tinted variants, and an alternate icon, for the iPhone alone."""
     return {**iconset("AppIcon", [("any.png", 1024, 0, look()), ("dark.png", 1024, 0, look("dark")), ("tinted.png", 1024, 0, look("tinted"))]), **iconset("Alt", [("alt.png", 1024, 0, look())])}
@@ -384,7 +389,7 @@ def macidiom():
     return f
 
 CATALOGUES = {"images": (images, ALL), "svg": (vector, ALL), "pdf": (pdfs, ALL), "symbols": (symbols, ALL), "symbolsizes": (symbolsizes, ("ios", "mac", "watch")), "symbollayers": (symbollayers, ("ios", "mac")), "paints": (paints, ("ios", "mac")), "data": (data, ALL), "colours": (colours, ALL), "numbers": (numbers, ("ios",)), "syscolours": (syscolours, ALL), "atlas": (atlas, ALL), "variants": (variants, ALL), "deep": (deep, ALL), "launch": (launch, ("tv",)), "stack": (stack, ("vision",)), "stacks": (stacks, ("vision",)), "tvicon": (tvicon, ("tv",)), "templateicon": (templateicon, ("tv",)), "everyicon": (everyicon, ("ios", "watch")),
-              "tiny": (tiny, ALL), "names": (names, ALL), "assetnames": (assetnames, ALL), "resources": (assetnames, ("ios",)), "frameworks": (assetnames, ("ios", "mac")), "forms": (forms, ("ios",)), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "macidiom": (macidiom, ("catalyst",)), "families": (macidiom, ("ios", "tv", "catalyst")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
+              "tiny": (tiny, ALL), "names": (names, ALL), "assetnames": (assetnames, ALL), "resources": (assetnames, ("ios",)), "frameworks": (assetnames, ("ios", "mac")), "forms": (forms, ("ios",)), "photos": (photos, ALL), "phoneicon": (phoneicon, ("ios",)), "mixicon": (mixicon, ("ios", "mac", "watch", "catalyst")), "sameicon": (sameicon, ("ios", "mac", "watch", "catalyst")), "sizedicon": (sizedicon, ("ios",)), "watchicon": (watchicon, ("watch",)), "macicon": (macicon, ("mac",)), "complications": (complications, ("ios", "watch")), "macidiom": (macidiom, ("catalyst",)), "families": (macidiom, ("ios", "tv", "catalyst")), "edge": (edge, ALL), "textures": (textures, ("mac",)), "gameicon": (gameicon, ("mac", "catalyst")), "texslots": (texslots, ("mac",))}
 
 def write(folder, files):
     for n, d in {"Contents.json": js({"info": INFO}), **files}.items():
@@ -499,6 +504,10 @@ EXPECTED = {
     "tiny-vision": ("270cfc85c6a6dbc7", "b2b61c266f3cd838", (0,)),
     "tiny-catalyst": ("87a225ca8b6b0fcf", "b2b61c266f3cd838", (0,)),
     "phoneicon-ios": ("1807244f9af65ed0", "e403abcaa7f2b387", (0, 10, 1)),
+    "sameicon-ios": ('07936e4feea25935', '5e34aa020e1001be', (0,)),
+    "sameicon-mac": ('fe4c52ed45e4b264', 'b02ab5314d5bde75', None),
+    "sameicon-watch": ('f597b0984a0a7928', 'd82a1695e4b3f2fa', (0,)),
+    "sameicon-catalyst": ('6ae868b672d85994', 'b02ab5314d5bde75', (0,)),
     "sizedicon-ios": ("a472c1fd4d411e8d", "54d1773ba4367687", (0,)),
     "watchicon-watch": ("9ca9db4123271be5", "50ba3b0f4cab3a78", (0,)),
     "macicon-mac": ("d968b8ae55358968", "9eeff196bb5f3e5a", None),
@@ -633,14 +642,20 @@ def namesakes():
     return "" if (code, got) == (0, [1, 0, 1]) else f"exit {code}, members and warnings {got}: {err.getvalue()[-300:]}"
 
 def iconfolder():
-    """What is wrong with the icon of a macOS app whose set is in a folder of the catalogue: the car, the icon file and the names have to be those of a set at the top (ns-mac)."""
+    """What is wrong with the icon of an app for the Mac whose set is in a folder of the catalogue: the icon file has to be that of a set at the top, and in a plain folder the names too. In a folder with a namespace the same holds for macOS (ns-mac);
+    Mac Catalyst has the error of iOS."""
     import actool
-    made = iconset("AppIcon", [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)]); got = []
-    for folder in "", "Icons/":
-        with tempfile.TemporaryDirectory(prefix="unified-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
-            cat = write(os.path.join(tmp, "in.xcassets"), {**{folder + n: d for n, d in made.items()}, folder + "Contents.json": js({"info": INFO})}); out = os.path.join(tmp, "out"); os.mkdir(out)
-            code = actool.main([cat, "--compile", out, *arguments("mixicon", "mac"), "--output-partial-info-plist", os.path.join(tmp, "p.plist")]); got.append((code, err.getvalue().replace(tmp, ""), {n: hashlib.sha256(open(os.path.join(tmp, n), "rb").read()).hexdigest()[:16] for n in ["p.plist", *("out/" + f for f in sorted(os.listdir(out)) if f != "Assets.car")]}))
-    return "" if got[0] == got[1] and "out/AppIcon.icns" in got[0][2] else f"at the top {got[0]}, in a folder {got[1]}"
+    made = iconset("AppIcon", [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)]); bad = []
+    for plat in "mac", "catalyst":
+        got = []
+        for folder, props in ("", {}), ("Icons/", {}), ("Icons/", {"properties": {"provides-namespace": True}}):
+            with tempfile.TemporaryDirectory(prefix="unified-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                cat = write(os.path.join(tmp, "in.xcassets"), {**{folder + n: d for n, d in made.items()}, folder + "Contents.json": js({"info": INFO, **props})}); out = os.path.join(tmp, "out"); os.mkdir(out)
+                code = actool.main([cat, "--compile", out, *arguments("mixicon", plat), "--output-partial-info-plist", os.path.join(tmp, "p.plist")]); files = {n: hashlib.sha256(open(os.path.join(tmp, n), "rb").read()).hexdigest()[:16] for n in ["p.plist", *("out/" + f for f in sorted(os.listdir(out)) if f != "Assets.car")] if os.path.exists(os.path.join(tmp, n))}
+            got.append((code, err.getvalue().replace(tmp, ""), files))
+        (_, _, top), _, (code, says, named) = got; icon = "out/AppIcon.icns"
+        if got[0] != got[1] or icon not in top or (named.get(icon) != top[icon] if plat == "mac" else code != 1 or "must be a top level object" not in says): bad.append(f"{plat}: at the top {got[0]}, in a folder {got[1]}, in a folder with a namespace {got[2]}")
+    return "; ".join(bad)
 
 def padnames():
     """What is wrong with the names of the icon files in the partial Info.plist: actool lists names for the iPad only when there is a file for the iPad, and the names of the other files come first (l-phone, sl-look3-ios)."""

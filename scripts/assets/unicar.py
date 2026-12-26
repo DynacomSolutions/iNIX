@@ -861,9 +861,13 @@ def complicationset(car, folder, name):
 # ---- the catalogue ----
 ICON_KINDS = {".appiconset": ("ios", "watch", "mac"), ".icon": ("ios", "mac"), ".brandassets": ("tv",), ".solidimagestack": ("vision",)}
 BARE = (".appiconset", ".brandassets", ".launchimage")  # the kinds that a run names without the prefix of their folder
-NAMED = {".imageset": "image set", ".colorset": "color set", ".dataset": "data set", ".symbolset": "symbol image set"}  # of these kinds, the first set with a name is compiled
+NAMED = {".appiconset": "app icon set", ".imageset": "image set", ".colorset": "color set", ".dataset": "data set", ".symbolset": "symbol image set"}  # of these kinds, the first set with a name is compiled
 IGNORED = (".stickersiconset", ".iconset")
 SYMBOLLESS = {*ICON_KINDS, *IGNORED, ".solidimagestack", ".imagestack", ".complicationset", ".launchimage", ".dataset", ".textureset"}  # sets that get no symbol
+
+def iconic(car, folder):
+    """Whether an app icon set has an image that this platform can use."""
+    return any(e.get("filename") for k in ICON_FORMS["catalyst" if car.plat.thin else car.plat.name] for e in W.icon_entries(folder, k))
 
 def walk(car, root, prefix, icons, launch, skip=()):
     """Adds the assets of a folder, but for those in skip; icons: {kind: {name: (folder, name with its prefix)}} of the sets that an option has to name."""
@@ -882,7 +886,9 @@ def walk(car, root, prefix, icons, launch, skip=()):
         elif ext == ".spriteatlas": spriteatlas(car, p, stem, prefix)
         elif ext == ".launchimage":
             if stem == launch: launchimage(car, p, prefix + stem)
-        elif ext in ICON_KINDS or ext == ".complicationset": icons.setdefault(ext, {}).setdefault(stem if ext in BARE else prefix + stem, (p, prefix + stem))
+        elif ext in ICON_KINDS or ext == ".complicationset":
+            have, name = icons.setdefault(ext, {}), stem if ext in BARE else prefix + stem
+            if name not in have or ext == ".appiconset" and not iconic(car, have[name][0]) and iconic(car, p): have[name] = p, prefix + stem  # a set without an image for the platform is passed over (de-*, df-*)
         elif ext == ".imagestack" and car.plat.name == "tv":
             import tvcar
             layers = stack_layers(car, p); car.stacks[prefix + stem] = canvas = tvcar.canvas_size(p) or stack_points(layers)
@@ -984,6 +990,7 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
             fits = lambda e, odd: not odd and any(W.icon_fits(e, k) for k in ICON_FORMS[plat]) if icons else e.get("idiom") in own and not (e["idiom"] != "universal" and odd)
             here = built and any(i in has and fits(e, odd) and usable(e) for i, (e, (_, odd, _, _)) in enumerate(zip(es, every)))  # a set without an entry and a file for the platform is passed over
             if ext in NAMED and here and not packed_layer(root): names.setdefault((ext, full_name(doc, root)), []).append(at[:-1])
+            if icons and here: here = names[ext, full_name(doc, root)][0] == at[:-1]  # of the sets with one name, the platform pass looks at the one that is compiled (dp-ios, dx-*)
             taken = [e for e, (_, odd, _, _) in zip(es, every) if icons and not odd and usable(e)]
             if icons and name == icon and plat == "ios" and here:
                 have = {(e.get("idiom"), e.get("size"), e.get("scale")) for e in taken}; needs = [(d, n, f"{n}@2x app icon is required for {k} apps targeting iOS {v} and later") for d, k, n, v in (("iphone", "iPhone", "60x60", "7.0"), ("ipad", "iPad", "76x76", "7.0"), ("ipad", "iPad", "83.5x83.5", "9.0")) if d in (devices or ("iphone", "ipad"))]
@@ -1020,7 +1027,7 @@ def remarks(docs, platform, symbols=False, launch=None, icon=None, devices=None,
                     lines += [f"{at}{t[:t.rindex('[2d]')] if '[2d]' in t and not odd else t}: warning: {what}" for t, odd, what in said]
                     if bad: lines.append(f"{at}{min(bad)}: warning: The {label} \"{name}\" has {'an unassigned child' if len(bad) == 1 else f'{len(bad)} unassigned children'}.")
             if atlas and (contents(root).get("properties") or {}).get("template-rendering-intent") == "template": flat += [f"{at}{t[:t.rindex('[2d]')]}: warning: Template rendering is not supported in texture atlases." for t, odd, e in seen if odd is False and usable(e)]
-    flat += [f'{at}: warning: The {NAMED[ext]} name "{n}" is used by multiple {NAMED[ext]}s.' for (ext, n), all_ in names.items() if len(all_) > 1 for at in all_]
+    flat += [f'{at}: warning: The {NAMED[ext]} name "{n}" is used by multiple {NAMED[ext]}s.' for (ext, n), all_ in names.items() if len(all_) > 1 for at in all_ * (1 if ext != ".appiconset" else 2 if n == icon else alternates is True or n in alternates)]  # icon sets: two times for the app icon, once for another icon of the run (di-*, da-ios, do-ios)
     return wrong[0] + ([] if symbols else wrong[1]) + wrong[0], passes[0] + unknown + ([] if symbols else flat + passes[1]) + passes[0], [] if symbols else notices
 
 def symbol_sets(docs, platform, devices=None, icon=None, comp=None):
@@ -1095,7 +1102,7 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
                 size = solid_stack(car, p, n)
                 if n == app_icon: partial["CFBundleIcons"] = {"CFBundlePrimaryIcon": n}
                 if n == app_icon and size != (1024, 1024): car.notes.append(f"{os.path.dirname(p)}:./{os.path.basename(p)}: warning: The visionOS App Icon \"{n}\" can not be used because it does not have the required size {{512, 512}}. This will be an error in a future Xcode.")  # u-stack-vision, b-stk-100, vs-rect
-            elif not p.endswith(".icon") and not any(e.get("filename") for k in ICON_FORMS[PLATFORM[platform]] for e in W.icon_entries(p, k)):  # no image of the right size for the platform: no icon and no keys
+            elif not p.endswith(".icon") and not iconic(car, p):  # no image of the right size for the platform: no icon and no keys
                 # An error of the run when it is the app icon of iOS or watchOS, unless the set is empty (mk-other-*, wz-one-ios, wz-watch-watch; mk-bare-*, mk-gone-ios). The plist does not name an alternate icon (ma-all-ios, ma-alt-ios).
                 if n != app_icon: others.remove(n)
                 elif name != "mac" and not car.plat.thin and any(e.get("filename") for e in W.icon_entries(p)): car.unfit = os.path.dirname(p)
