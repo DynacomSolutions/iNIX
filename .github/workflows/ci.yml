@@ -45,6 +45,10 @@ jobs:
         run: |
           python3 -I scripts/ci/selftest_install_sh.py
           python3 -I scripts/ci/selftest_public_ci.py
+          python3 -I scripts/texture-native/ci_oracle.py --check-expect
+          python3 -I scripts/texture-native/ci_oracle.py --self-test
+          python3 -I scripts/hfsdmg/udif_info.py --self-test
+          python3 -I scripts/darwinuser/vmrtsim772.py selftest
 
       - name: Run the OSS hygiene check
         run: python3 -I scripts/ci/check_oss_hygiene.py --tree --strict --public-ci
