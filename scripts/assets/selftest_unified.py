@@ -867,6 +867,8 @@ def security():
         ("svg-clippath-href-bomb", img_cat("a.svg", svg_doc('<defs><clipPath id="c"><use href="' + '#' * 100000 + 'x"/></clipPath><rect id="r" width="1" height="1" clip-path="url(#c)"/></defs>' + '<use href="#r"/>' * 20)), True),
         ("svg-clippath-shape-children", img_cat("a.svg", svg_doc('<defs><clipPath id="c"/><rect id="r" width="1" height="1" clip-path="url(#c)">' + '<a/>' * 2000 + '</rect></defs>' + '<use href="#r"/>' * 50)), False),
         ("svg-clippath-render-reuse", img_cat("a.svg", svg_doc('<defs><clipPath id="c"><path d="M0 0' + 'L8 8 0 8' * 500 + '"/></clipPath></defs><g clip-path="url(#c)">' + '<rect width="1" height="1"/>' * 500 + '</g>')), False),
+        ("svg-clippath-layers-reuse", img_cat("a.svg", svg_doc('<defs><clipPath id="c"><path d="M0 0' + 'L8 8 0 8' * 2000 + '"/></clipPath></defs><g clip-path="url(#c)">' + '<g opacity=".5"><rect width="1" height="1"/><rect width="1" height="1"/></g>' * 200 + '</g>')), False),
+        ("pdf-clippath-render-reuse", img_cat("a.pdf", pdf_doc(zlib.compress(b"0 0 m " + b"8 8 l 0 8 l " * 3000 + b"h W n " + b"0 0 1 1 re f " * 1000, 9), flt=b"/Filter/FlateDecode")), False),
         ("svg-paint-url-redos", img_cat("a.svg", svg_doc(f'<rect width="1" height="1" fill="url(#{" " * 16000}x"/>')), True),
         ("pdf-nested-array-bomb", img_cat("a.pdf", pdf_doc(zlib.compress(b"[" + b"1 " * 600000 + b"]", 9), flt=b"/Filter/FlateDecode")), True),
         ("pdf-a85-z-bomb", img_cat("a.pdf", pdf_doc(zlib.compress(b"z" * (9 << 20), 9), flt=b"/Filter[/FlateDecode/ASCII85Decode]")), True),

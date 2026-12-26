@@ -79,7 +79,7 @@ def draw(items, page, m, scale, clips=None):
         if isinstance(it, svgdraw.Group):
             page.exact &= it.plain and len(it) == 1 or not page.cut()  # actool cuts the layer of a group with the clip box once more (fg-ios); a shape with a fill and a stroke is such a layer too
             if len(it) == 1 and not isinstance(it[0], svgdraw.Group) and not it.layer: draw([it[0].faded(it.opacity)], page, m, scale, clips)
-            else: p = Page(page.w, page.h, page.frame); draw(it, p, m, scale, clips); page.lay(p, it.opacity)
+            else: p = Page(page.w, page.h, page.frame); p.masks = page.masks; draw(it, p, m, scale, clips); page.lay(p, it.opacity)
         else:
             clip = []
             for path, n, eo in it.clip:

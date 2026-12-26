@@ -310,11 +310,11 @@ def subpaths(ops):
 
 class Clip:
     """What painting is cut to: rectangles are cut with each other, other paths are kept in their order."""
-    def __init__(s, rect=None, paths=()): s.rect, s.paths = rect, paths
+    def __init__(s, rect=None, paths=(), subs=()): s.rect, s.paths, s.subs, s._rect_sub = rect, paths, subs, None
     def cut(s, ops, evenodd):
         r = rectangle(ops)
-        if not r: return Clip(s.rect, (*s.paths, (ops, evenodd)))
-        return Clip(r if s.rect is None else meet(s.rect, r), s.paths)
+        if not r: return Clip(s.rect, (*s.paths, (ops, evenodd)), (*s.subs, (subpaths(ops), evenodd)))
+        return Clip(r if s.rect is None else meet(s.rect, r), s.paths, s.subs)
 
 def meet(a, b):
     x0, y0 = max(a[0][0], b[0][0]), max(a[0][1], b[0][1]); x1, y1 = min(a[0][0] + a[1][0], b[0][0] + b[1][0]), min(a[0][1] + a[1][1], b[0][1] + b[1][1]); return ((x0, y0), (x1 - x0, y1 - y0)) if x1 > x0 and y1 > y0 else ((0, 0), (0, 0))
@@ -481,8 +481,10 @@ class Page:
         if not ops or all(o[0] in "mh" for o in ops): return
         content.paint(g, ops, how); s.grow(content, ops, g, how); path = subpaths(ops); m = S.mul(s.flip, g.ctm); clip = []
         if g.clip:
-            clip = [(subpaths(o), s.flip, eo) for o, eo in g.clip.paths]
-            if g.clip.rect and (g.clip.rect[0][0] > s.box[0] or g.clip.rect[0][1] > s.box[1] or g.clip.rect[0][0] + g.clip.rect[1][0] < s.box[2] or g.clip.rect[0][1] + g.clip.rect[1][1] < s.box[3]): clip.append((subpaths([("re", *g.clip.rect)]), s.flip, False))
+            clip = [(p, s.flip, eo) for p, eo in g.clip.subs]
+            if g.clip.rect and (g.clip.rect[0][0] > s.box[0] or g.clip.rect[0][1] > s.box[1] or g.clip.rect[0][0] + g.clip.rect[1][0] < s.box[2] or g.clip.rect[0][1] + g.clip.rect[1][1] < s.box[3]):
+                if g.clip._rect_sub is None: g.clip._rect_sub = subpaths([("re", *g.clip.rect)])
+                clip.append((g.clip._rect_sub, s.flip, False))
         for k, (space, comps, _), alpha in (("f", g.fill, g.ca), ("s", g.stroke, g.CA)):
             if how[0] not in ("fB", "SB")[k == "s"]: continue
             s.notes |= set() if space.exact else {"it has colours of a profile other than sRGB: its pictures can differ too, and actool adds pictures in Display P3 when the profile has more colours than sRGB"}; colour = (*(255 * v for v in space.rgb(comps)), alpha); stroke = None
