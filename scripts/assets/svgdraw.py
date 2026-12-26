@@ -165,7 +165,7 @@ def strip_css_comments(text):
 
 def styles(where, text):
     """[(selector kind, name, {property: value})] of a style sheet of single class, id and tag selectors."""
-    out = []; text = strip_css_comments(text); pos, n = 0, len(text)
+    out, cost = [], 0; text = strip_css_comments(text); pos, n = 0, len(text); known = frozenset(PROPS + UNDRAWN)
     while pos < n:
         i = text.find("{", pos)
         if i < 0:
@@ -176,10 +176,15 @@ def styles(where, text):
         j = text.find("}", i + 1)
         if j < 0: bad(where, "style sheet")
         body = text[i + 1:j]; pos = j + 1
-        for sel in sels.split(","):
+        raw_decl = declarations(body)
+        decl = {k: v for k, v in raw_decl.items() if k in known}
+        sel_list = sels.split(",")
+        cost += len(sel_list) * max(1, len(raw_decl))
+        if cost > 50000: raise W.SecurityError(where, "SVG exceeds style rule limit")
+        for sel in sel_list:
             s = re.fullmatch(r"\s*([.#]?)([\w-]+)\s*", sel)
             if not s: bad(where, f"style rule '{sel.strip()}'")
-            out.append((s[1], s[2], declarations(body)))
+            out.append((s[1], s[2], decl))
     return sorted(out, key=lambda r: {"": 0, ".": 1, "#": 2}[r[0]])
 
 def declarations(text): return {k.strip().lower(): v.split("!")[0].strip() for k, _, v in (p.partition(":") for p in (text or "").split(";")) if v.strip()}
@@ -262,9 +267,16 @@ def clipped(where, value, m, out, start, ids, rules, budget=None):
         if name(c) != "use" or id(c) in seen: return c
         nxt = ids.get((c.get("href") or c.get(XLINK + "href") or "").lstrip("#"))
         return target(nxt, seen + (id(c),)) if nxt not in (None, c) else c
+    if budget is not None:
+        budget[0] -= len(ref)
+        if budget[0] < 0: raise W.SecurityError(where, "SVG exceeds element expansion limit")
     got = Group(); shapes = [c for c in ref if name(target(c)) in SHAPES + DRAWN + ("svg",)]
-    for c in shapes: walk(where, c, m, {**DEFAULT, "fill-rule": "clip"}, got, ids, [(k, n, {p: v for p, v in d.items() if p != "clip-path"}) for k, n, d in rules], 1, False, {"clip-path": "none"}, budget)
     if not shapes: return
+    if budget is not None:
+        budget[1] -= len(rules)
+        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
+    clip_rules = [(k, n, {p: v for p, v in d.items() if p != "clip-path"}) for k, n, d in rules]
+    for c in shapes: walk(where, c, m, {**DEFAULT, "fill-rule": "clip"}, got, ids, clip_rules, 1, False, {"clip-path": "none"}, budget)
     if not got: bad(where, "clipPath whose shapes are empty")
     if any(isinstance(s, Group) or s.stroke or s.clip for s in got) or len({s.evenodd for s in got}) > 1 or len(got) > 1 and got[0].evenodd or len({s.m for s in got}) > 1: bad(where, "clipPath with several kinds of shapes")
     cut = ([q for s in got for q in s.path], got[0].m, got[0].evenodd)
@@ -290,32 +302,31 @@ def paint(where, name_, own, st, ids):
 def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budget=None):
     """Adds what an element draws to out. actool draws hidden elements too (display, visibility), and a symbol outside defs like a group (fo7-ios).
     stated: what the use element of this target states: every property and the transform take the place of what the target states, and the clip path lies in the space around it (fo4-ios to fo6-ios)."""
+    if budget is not None:
+        budget[0] -= 1
+        if budget[0] < 0: raise W.SecurityError(where, "SVG exceeds element expansion limit")
+        budget[1] -= sum(len(v) for v in e.attrib.values()) // 4
+        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds attribute expansion limit")
     tag = name(e)
     if tag in DRAWN: bad(where, f"element '{tag}'")
     if tag not in SHAPES + ("svg", "g", "symbol", "use"): return
     if depth > 40: bad(where, "use elements that refer to each other")
-    if budget is not None:
-        budget[0] -= 1
-        if budget[0] < 0: raise W.SecurityError(where, "SVG exceeds element expansion limit")
     own = {p: e.get(p) for p in PROPS + UNDRAWN if e.get(p) is not None}
     cls_attr = e.get("class") or ""
     if budget is not None:
-        budget[1] -= len(rules) + len(cls_attr) // 4
+        budget[1] -= len(rules)
         if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
     cls = set(cls_attr.split())
     for k, n, d in rules:
-        if k == "" and n == tag or k == "." and n in cls or k == "#" and n == e.get("id"): own.update(d)
-    style_attr = e.get("style")
-    if style_attr and budget is not None:
-        budget[1] -= len(style_attr) // 4
-        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
-    own.update(declarations(style_attr)); own = {**{p: v for p, v in own.items() if not (p in OPACITIES and v.strip().endswith("%"))}, **stated}  # a percentage says nothing (fpv of fo2-ios)
+        if k == "" and n == tag or k == "." and n in cls or k == "#" and n == e.get("id"):
+            if budget is not None:
+                budget[1] -= len(d)
+                if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
+            own.update(d)
+    own.update(declarations(e.get("style"))); own = {**{p: v for p, v in own.items() if not (p in OPACITIES and v.strip().endswith("%"))}, **stated}  # a percentage says nothing (fpv of fo2-ios)
     for p in UNDRAWN:
         if own.get(p) not in (None, "none", "normal"): bad(where, f"{p} '{own[p]}'")
     tr_attr = e.get("transform")
-    if "transform" not in stated and tr_attr and not root and budget is not None:
-        budget[1] -= len(tr_attr) // 4
-        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds transform expansion limit")
     turn = stated["transform"] if "transform" in stated else matrix(where, tr_attr) if tr_attr and not root else None
     if tag == "use":
         ref = ids.get((e.get("href") or e.get(XLINK + "href") or "").lstrip("#"))
@@ -324,6 +335,9 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         if e.get("x") is not None or e.get("y") is not None: turn = (1, 0, 0, 1, number(where, e.get("x") or "0", "x"), number(where, e.get("y") or "0", "y"))  # a place takes the place of every transform, also "0"
         if name(ref) != "symbol" and any(size): bad(where, "use element with a size whose target is no symbol")  # actool scales the target (rect of fo5-ios)
         if box:
+            if budget is not None:
+                budget[1] -= len(box) // 4
+                if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds attribute expansion limit")
             vb = [float(v) for v in re.findall(NUM, box)]
             if len(vb) != 4 or not all(size): bad(where, "symbol element whose size is not given by its use element")
             if min(vb[2:]) <= 0: bad(where, f"viewBox '{box}'")
