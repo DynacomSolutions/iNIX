@@ -69,7 +69,7 @@ def run(xcode, ref, names):
                     a = open(os.path.join(mine, f), "rb").read()
                     b = norm_runner(open(os.path.join(theirs, f.replace("Assets.car", "car/Assets.car") if f.endswith("Assets.car") else f), "rb").read(), work.encode())
                     if a == b: continue
-                    if not f.endswith(".car") and loose(a, b, catalogue): chance = True
+                    if os.path.basename(f).startswith("GeneratedAssetSymbols") and loose(a, b, catalogue): chance = True
                     else: bad.append(f)
                 ok = not bad and int(open(os.path.join(theirs, "exit.txt")).read()) == 0
                 res[(n, r)] = ("equal-order" if ok and chance else "equal" if ok else "WRONG", f"differs {bad}" if bad else "")
