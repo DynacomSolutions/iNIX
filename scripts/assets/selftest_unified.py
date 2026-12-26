@@ -642,6 +642,24 @@ def namesakes():
         got = [open(os.path.join(tmp, f)).read().count(s) if os.path.exists(os.path.join(tmp, f)) else None for f, s in (("a.swift", '(name: "One"'), ("a.swift", "#warning"), ("a.h", "#warning"))]
     return "" if (code, got) == (0, [1, 0, 1]) else f"exit {code}, members and warnings {got}: {err.getvalue()[-300:]}"
 
+def places():
+    """What is wrong with the choice between two sets of one name, in two folders or in two catalogues. The first by its path inside the catalogue is in the car, then the one of the first catalogue by name. The order on the command line does not
+    count, nor do the folders of the catalogues, unless these have one name (qq-*, qr-*)."""
+    import actool
+    bad = []; TEXT = {"filename": "d.txt", "idiom": "universal", "universal-type-identifier": "public.plain-text"}
+    for case in ((("In", "Icons 2/"), ("In", "Icons/")), (("B", "R/"), ("A", "")), (("B", "Icons/"), ("A", "Icons/z/")), (("y/Art", ""), ("x/Zed", "")), (("x/Same", ""), ("y/Same", ""))):  # (catalogue, folder), the set that wins first
+        with tempfile.TemporaryDirectory(prefix="unified-") as tmp:
+            cats = {}
+            for i, (cat, at) in enumerate(case):
+                cats.setdefault(cat, {}).update({f"{at}a.imageset/Contents.json": js(imageset([image(f"place{i}.png", "2x")])), f"{at}a.imageset/place{i}.png": flat(4, 4, (90 * i, 2, 3)), f"{at}d.dataset/Contents.json": js({"info": INFO, "data": [TEXT]}), f"{at}d.dataset/d.txt": b"text %d" % i})
+            docs = [write(os.path.join(tmp, cat + ".xcassets"), files) for cat, files in cats.items()]
+            for way in (docs, docs[::-1]):
+                out = tempfile.mkdtemp(dir=tmp)
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err: code = actool.main([*way, "--compile", out, *arguments("images", "ios")])
+                car = b"" if code else open(os.path.join(out, "Assets.car"), "rb").read(); got = [[i for i in (0, 1) if t % i in car] for t in (b"place%d.png", b"text %d")]
+                if got != [[0], [0]]: bad.append(f"{case}: exit {code}, image and data of the places {got} {err.getvalue()[-200:]}")
+    return "; ".join(bad)
+
 def iconfolder():
     """What is wrong with the icon of an app for the Mac whose set is in a folder of the catalogue: the icon file has to be that of a set at the top, and in a plain folder the names too. In a folder with a namespace the same holds for macOS (ns-mac);
     Mac Catalyst has the error of iOS."""
@@ -706,7 +724,7 @@ def main(argv):
             except Exception as e: car, other, err = None, None, repr(e)
             bad = ["no digest of Apple's car"] if want is None else [t for t, a, b in (("Assets.car", car, want[0]), ("exit code, Info.plist or stdout", other, want[1])) if a != b]; fails += bool(bad); print(f"{name}: " + ("equal to actool" if not bad else f"FAIL {', '.join(bad)} differs from actool: {car} {other} {err}"))
         lacks = installed() if not argv else []; fails += len(lacks); print("\n".join("installed stand-in: FAIL STANDIN_FILES lacks " + l for l in lacks) or "installed stand-in: every file is on the list")
-        for text, check in (("one name for an image set and a symbol set", namesakes), ("an icon set in a folder", iconfolder), ("the names of the icon files", padnames)) if not argv else ():
+        for text, check in (("one name for an image set and a symbol set", namesakes), ("one name in two places", places), ("an icon set in a folder", iconfolder), ("the names of the icon files", padnames)) if not argv else ():
             bad = ex.submit(check).result(); fails += bool(bad); print(f"{text}: " + (f"FAIL {bad}" if bad else "ok"))
         for (k, strict), f in no.items():
             code, none, err = f.result(); must = k in REFUSED or strict; ok = bool(code) == none == must and (REFUSED.get(k) or NOTED[k])[2] in err; fails += not ok

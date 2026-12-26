@@ -11,7 +11,7 @@ complications come from the older writers and share the sheets of the car, textu
 actool chooses one thing at random: the order of the value blocks behind APPEARANCEKEYS differs between runs of one command on one catalogue. This writer uses the order of the values; APPEARANCE_ORDER lets a test
 ask for the order of the car it compares with.
 """
-import math, os, struct, sys
+import itertools, math, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python3 -I does not put the script directory on the path
 import colourdm2, jpegfile, watchcar as W
 CarError = W.CarError
@@ -432,6 +432,21 @@ def split(folder):
 def below(folder, prefix):
     """The prefix for the names of the sets in a folder: longer by its own name when it provides a namespace."""
     own = os.path.isfile(os.path.join(folder, "Contents.json")) and (contents(folder).get("properties") or {}).get("provides-namespace"); return f"{prefix}{split(folder)[0]}/" if own else prefix
+def catalogues(docs):
+    """The asset catalogues of a run, without its Icon Composer bundles, in the order in which actool reads them: by name, those of one name by path. The order on the command line does not count (qq-*, qr-path, qr-same*)."""
+    return sorted((d for d in docs if not d.rstrip("/").endswith(".icon")), key=lambda d: (os.path.basename(d.rstrip("/")), os.path.abspath(d)))
+def each_set(roots, skip=()):
+    """(folder, prefix for its name, catalogue, name, type) of each set and plain folder, but for those in skip. roots: [(folder, prefix, catalogue)] of one place in each catalogue that has it. actool reads the catalogues as one
+    tree, sorted by the path inside them as a text, "Icons 2/a" before "Icons/a" and "R/a" before "a". Of the sets with one name the first is in the car (qr-*)."""
+    rows = []
+    for i, (root, prefix, doc) in enumerate(roots):
+        for n in os.listdir(root):
+            p = os.path.join(root, n); stem, ext = split(n)
+            if n in skip or not os.path.isdir(p) or ext in LABELS and not os.path.isfile(os.path.join(p, "Contents.json")): continue  # it passes over a set without a description (js-none, js-nocol)
+            rows.append((n if ext else n + "/", i, p, prefix, doc, stem, ext))
+    for n, same in itertools.groupby(sorted(rows), key=lambda t: t[0]):
+        same = [t[2:] for t in same]; yield from same
+        if n.endswith("/"): yield from each_set([(p, below(p, prefix), doc) for p, prefix, doc, _, _ in same])
 def full_name(doc, folder):
     """The name of a set with the prefix of the folders above it."""
     at, prefix = doc, ""
@@ -806,7 +821,7 @@ def brandasset(car, folder, name):
         if shop: tvcar.imagestack(cat, ident, store, shop, (1280, 768), True)
         if tvcar.imagestack(cat, ident, prefix + home, front, (400, 240)): car.inexact.add(path(home))
     if front: tv_stack(car, both)
-    walk(car, folder, prefix, {}, None, {f"{n}.imagestack" for n in (home, store) if n}); car.stacks = stacks  # its stacks are no alternate icons
+    walk(car, [(folder, prefix, folder)], {}, None, {f"{n}.imagestack" for n in (home, store) if n}); car.stacks = stacks  # its stacks are no alternate icons
     shelf = {k: prefix + n for k, role in (("TVTopShelfPrimaryImage", "top-shelf-image"), ("TVTopShelfPrimaryImageWide", "top-shelf-image-wide")) if (n := listed(role, ".imageset")) and prefix + n in car.facets}
     return {**({"CFBundleIcons": {"CFBundlePrimaryIcon": prefix + home}} if front else {}), **({"TVTopShelfImage": shelf} if shelf else {})}
 
@@ -869,11 +884,9 @@ def iconic(car, folder):
     """Whether an app icon set has an image that this platform can use."""
     return any(e.get("filename") for k in ICON_FORMS["catalyst" if car.plat.thin else car.plat.name] for e in W.icon_entries(folder, k))
 
-def walk(car, root, prefix, icons, launch, skip=()):
-    """Adds the assets of a folder, but for those in skip; icons: {kind: {name: (folder, name with its prefix)}} of the sets that an option has to name."""
-    for n in sorted(os.listdir(root)):
-        p = os.path.join(root, n); stem, ext = split(n)
-        if n in skip or not os.path.isdir(p) or ext in LABELS and not os.path.isfile(os.path.join(p, "Contents.json")): continue  # it passes over a set without a description (js-none, js-nocol)
+def walk(car, roots, icons, launch, skip=()):
+    """Adds the assets of folders, but for those in skip (see each_set()); icons: {kind: {name: (folder, name with its prefix)}} of the sets that an option has to name."""
+    for p, prefix, _, stem, ext in each_set(roots, skip):
         if ext == ".imageset": imageset(car, p, prefix + stem)
         elif ext == ".colorset": colorset(car, p, prefix + stem)
         elif ext == ".dataset": dataset(car, p, prefix + stem)
@@ -898,8 +911,7 @@ def walk(car, root, prefix, icons, launch, skip=()):
             for layer, at in tvcar.layer_folders(p):
                 if at: imageset(car, at, f"{prefix}{stem}/{layer}/Content")
         elif ext == "":
-            if "." in n and os.path.isfile(os.path.join(p, "Contents.json")) and any(isinstance(v, list) and v for v in contents(p).values()): refuse(p, f"asset type of '{n}'")  # a type that this module does not know
-            walk(car, p, below(p, prefix), icons, launch)
+            if "." in stem and os.path.isfile(os.path.join(p, "Contents.json")) and any(isinstance(v, list) and v for v in contents(p).values()): refuse(p, f"asset type of '{stem}'")  # a type that this module does not know
         elif not any(f != "Contents.json" for _, _, fs in os.walk(p) for f in fs) and ext in IGNORED: pass  # Xcode's empty templates
         else: refuse(p, f"asset type '{ext}'")
 
@@ -1051,24 +1063,19 @@ def symbol_sets(docs, platform, devices=None, icon=None, comp=None):
             elif e.get("idiom") in car.abroad: (got if e["idiom"] in kin and (kind, e["idiom"]) != ("symbol", "mac") else also).add(e["idiom"])  # a symbol set has no slot for the Mac (u-families-ios)
             elif kind == "symbol" and e.get("idiom") == "mac": also.add(7)  # it has no slot in the car of Mac Catalyst and counts here (nd-mboth)
         if got and not car.again(split(p)[1], name): out.append((kind, name, doc, "./" + os.path.relpath(p, doc).replace(os.sep, "/"), store or None not in got and not asked <= got | also))
-    def go(doc, root, prefix, store=False, skip=()):
-        for n in sorted(os.listdir(root)):
-            p = os.path.join(root, n); stem, ext = split(n)
-            if n in skip or not os.path.isdir(p) or ext in LABELS and not os.path.isfile(os.path.join(p, "Contents.json")): continue
+    def go(roots, store=False, skip=()):
+        for p, prefix, doc, stem, ext in each_set(roots, skip):
             if ext == ".imageset": one(doc, p, prefix + stem, "image", "images", "filename", frozenset(VARIANTS), store)
             elif ext == ".symbolset": one(doc, p, prefix + stem, "symbol", "symbols", "filename", frozenset(VARIANTS))
             elif ext == ".colorset": one(doc, p, prefix + stem, "color", "colors", "color", frozenset({"display-gamut"}))
-            elif ext == "": go(doc, p, below(p, prefix))
-            elif ext == ".spriteatlas": go(doc, p, below(p, prefix), skip=[f for f in os.listdir(p) if not f.endswith(".imageset")])  # it passes over a folder in an atlas (sy-atl)
-            elif ext in {"vision": (".solidimagestack", ".solidimagestacklayer"), "tv": (".imagestack", ".imagestacklayer")}.get(car.plat.name, ()): go(doc, p, prefix + stem + "/", store)
+            elif ext == ".spriteatlas": go([(p, below(p, prefix), doc)], skip=[f for f in os.listdir(p) if not f.endswith(".imageset")])  # it passes over a folder in an atlas (sy-atl)
+            elif ext in {"vision": (".solidimagestack", ".solidimagestacklayer"), "tv": (".imagestack", ".imagestacklayer")}.get(car.plat.name, ()): go([(p, prefix + stem + "/", doc)], store)
             elif ext == ".brandassets" and stem == icon and car.plat.name == "tv":
-                stacks = {a.get("size"): str(a.get("filename")) for a in contents(p).get("assets") or [] if isinstance(a, dict) and a.get("role") == "primary-app-icon"}; big = stacks.get("1280x768"); go(doc, p, prefix, skip=(big,))
-                if big and "400x240" in stacks: go(doc, os.path.join(p, big), os.path.splitext(big)[0] + "/", True)
-            elif ext == ".complicationset" and prefix + stem == comp and car.plat.name == "watch": go(doc, p, prefix + stem + "/")
-            elif ext not in SYMBOLLESS: refuse(p, f"asset type '{ext}' in a symbol run")
-    for d in docs:
-        if not d.rstrip("/").endswith(".icon"): go(os.path.abspath(d), os.path.abspath(d), "")
-    return out
+                stacks = {a.get("size"): str(a.get("filename")) for a in contents(p).get("assets") or [] if isinstance(a, dict) and a.get("role") == "primary-app-icon"}; big = stacks.get("1280x768"); go([(p, prefix, doc)], skip=(big,))
+                if big and "400x240" in stacks: go([(os.path.join(p, big), os.path.splitext(big)[0] + "/", doc)], True)
+            elif ext == ".complicationset" and prefix + stem == comp and car.plat.name == "watch": go([(p, prefix + stem + "/", doc)])
+            elif ext and ext not in SYMBOLLESS: refuse(p, f"asset type '{ext}' in a symbol run")
+    go([(d, "", d) for d in map(os.path.abspath, catalogues(docs))]); return out
 
 def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=None, comp=None, alternates=(), standalone="default"):
     """(Assets.car bytes or None when nothing is compiled, partial Info.plist dict, Car: its notes, doubts() and loose files). docs may hold Icon Composer bundles. alternates: names of further app icons, True for
@@ -1082,7 +1089,7 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
             if not os.path.isdir(d): raise CarError(d, "asset catalogue not found")
             stem, ext = os.path.splitext(os.path.basename(d.rstrip("/")))
             if ext == ".icon": icons.setdefault(ext, {}).setdefault(stem, (d, stem))
-            else: walk(car, d, "", icons, launch)
+        walk(car, [(d, "", d) for d in catalogues(docs)], icons, launch)
         sets = {n: p for ext, on in ICON_KINDS.items() if name in on for n, p in icons.get(ext, {}).items()}; bundles = icons.get(".icon", {})
         if name in ("tv", "watch"):  # actool also draws the bundles for these two, with a renderer that needs a Mac (icb-tv, ica-watch*); it leaves them alone for visionOS (icb-vision)
             car.skipped = sorted(p for p, _ in bundles.values())
