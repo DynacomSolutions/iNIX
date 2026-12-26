@@ -226,10 +226,14 @@ def document(data, where):
     try: root = ET.fromstring(data)
     except (ET.ParseError, ValueError) as e: raise CarError(where, f"not an SVG document: {e}")
     if root.tag not in (SVG + "svg", "svg"): raise CarError(where, "not an SVG document")
-    ids, rules = {}, []
-    for e in root.iter():
+    ids, rules, stack = {}, [], [(root, False)]
+    while stack:
+        e, in_style = stack.pop()
         if e.get("id"): ids.setdefault(e.get("id"), e)
-        if name(e) == "style": rules += styles(where, "".join(e.itertext()))
+        is_style = name(e) == "style"
+        if is_style and in_style: raise W.SecurityError(where, "SVG has nested style elements")
+        if is_style: rules += styles(where, "".join(e.itertext()))
+        for c in reversed(e): stack.append((c, in_style or is_style))
     vb = [float(v) for v in re.findall(NUM, root.get("viewBox") or "")]
     if vb and (len(vb) != 4 or vb[2] <= 0 or vb[3] <= 0): bad(where, f"viewBox '{root.get('viewBox')}'")
     w = number(where, root.get("width"), "width", vb[2] if vb else None) if root.get("width") else None; h = number(where, root.get("height"), "height", vb[3] if vb else None) if root.get("height") else None
@@ -280,7 +284,11 @@ def clipped(where, value, m, out, start, ids, rules, budget=None):
             if budget is not None:
                 budget[0] -= 1
                 if budget[0] < 0: raise W.SecurityError(where, "SVG exceeds element expansion limit")
-            nxt = ids.get((cur.get("href") or cur.get(XLINK + "href") or "").lstrip("#"))
+            href = cur.get("href") or cur.get(XLINK + "href") or ""
+            if budget is not None:
+                budget[1] -= len(href) // 4
+                if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds attribute expansion limit")
+            nxt = ids.get(href.lstrip("#"))
             if nxt in (None, cur): break
             cur = nxt
         for tid in trail: resolved[tid] = cur
@@ -369,7 +377,10 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
     st.update({"@" + p: paint(where, p, own, st, ids) for p in PAINTS})
     if own.get("clip-path") not in (None, "none"):
-        start = len(out); plain = [d if "clip-path" not in d else {k: v for k, v in d.items() if k != "clip-path"} for _, _, d in rules]; f = ET.Element(e.tag, {k: v for k, v in e.attrib.items() if k not in ("transform", "clip-path")}); f[:] = list(e); f.text = e.text
+        start = len(out); plain = [d if "clip-path" not in d else {k: v for k, v in d.items() if k != "clip-path"} for _, _, d in rules]; f = ET.Element(e.tag, {k: v for k, v in e.attrib.items() if k not in ("transform", "clip-path")}); f.text = e.text
+        if tag in ("svg", "g", "symbol"):
+            if budget is not None and len(e) > budget[0]: raise W.SecurityError(where, "SVG exceeds element expansion limit")
+            f[:] = list(e)
         if "style" in f.attrib: f.set("style", ";".join(f"{k}:{v}" for k, v in declarations(f.get("style")).items() if k != "clip-path"))
         walk(where, f, m, style, out, ids, [(k, n, d) for (k, n, _), d in zip(rules, plain)], depth, root, {k: v for k, v in stated.items() if k not in ("clip-path", "transform")}, budget); return clipped(where, own["clip-path"], around, out, start, ids, rules, budget)
     op = max(0.0, min(1.0, number(where, own.get("opacity", "1"), "opacity", 1.0))); st["%opacity"] *= op

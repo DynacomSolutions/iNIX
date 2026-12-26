@@ -72,15 +72,21 @@ class Page:
             for a, b in set(pairs): t = [k[v] for v in a.to_bytes(4, sys.byteorder)]; keep = MUL[255 - t[3]]; new[a, b] = bytes(min(255, u + keep[v]) for u, v in zip(t, b.to_bytes(4, sys.byteorder))) if t[3] else b.to_bytes(4, sys.byteorder)
             row[:] = b"".join(map(new.__getitem__, pairs))
 
-def draw(items, page, m, scale):
+def draw(items, page, m, scale, clips=None):
     """Draws svgdraw items; m maps the document's points to pixels with y up, scale is its size."""
+    if clips is None: clips = {}
     for it in items:
         if isinstance(it, svgdraw.Group):
             page.exact &= it.plain and len(it) == 1 or not page.cut()  # actool cuts the layer of a group with the clip box once more (fg-ios); a shape with a fill and a stroke is such a layer too
-            if len(it) == 1 and not isinstance(it[0], svgdraw.Group) and not it.layer: draw([it[0].faded(it.opacity)], page, m, scale)
-            else: p = Page(page.w, page.h, page.frame); draw(it, p, m, scale); page.lay(p, it.opacity)
+            if len(it) == 1 and not isinstance(it[0], svgdraw.Group) and not it.layer: draw([it[0].faded(it.opacity)], page, m, scale, clips)
+            else: p = Page(page.w, page.h, page.frame); draw(it, p, m, scale, clips); page.lay(p, it.opacity)
         else:
-            clip = tuple((tuple(map(tuple, V.transform([s for s, _ in path], S.mul(m, n)))), eo) for path, n, eo in it.clip); hairs = it.hairs(scale)
+            clip = []
+            for path, n, eo in it.clip:
+                ck = (id(path), n, eo, m)
+                if ck not in clips: clips[ck] = (tuple(map(tuple, V.transform([s for s, _ in path], S.mul(m, n)))), eo)
+                clip.append(clips[ck])
+            clip = tuple(clip); hairs = it.hairs(scale)
             if hairs: cov, exact = vstroke.hairs([(V.point(p, m), V.point(q, m), ends) for p, q, ends in hairs[0]], *hairs[1:], page.w, page.h, page.frame); page.exact &= exact; page.paint(cov, it.colour, clip)
             else:
                 subs, evenodd, part = it.outline(scale)
