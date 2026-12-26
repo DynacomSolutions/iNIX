@@ -297,17 +297,26 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
     if budget is not None:
         budget[0] -= 1
         if budget[0] < 0: raise W.SecurityError(where, "SVG exceeds element expansion limit")
-    own = {p: e.get(p) for p in PROPS + UNDRAWN if e.get(p) is not None}; cls = (e.get("class") or "").split()
+    own = {p: e.get(p) for p in PROPS + UNDRAWN if e.get(p) is not None}
+    cls_attr = e.get("class") or ""
+    if budget is not None:
+        budget[1] -= len(rules) + len(cls_attr) // 4
+        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
+    cls = set(cls_attr.split())
     for k, n, d in rules:
         if k == "" and n == tag or k == "." and n in cls or k == "#" and n == e.get("id"): own.update(d)
     style_attr = e.get("style")
     if style_attr and budget is not None:
-        budget[1] -= len(style_attr) // 8
+        budget[1] -= len(style_attr) // 4
         if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
     own.update(declarations(style_attr)); own = {**{p: v for p, v in own.items() if not (p in OPACITIES and v.strip().endswith("%"))}, **stated}  # a percentage says nothing (fpv of fo2-ios)
     for p in UNDRAWN:
         if own.get(p) not in (None, "none", "normal"): bad(where, f"{p} '{own[p]}'")
-    turn = stated["transform"] if "transform" in stated else matrix(where, e.get("transform")) if e.get("transform") and not root else None
+    tr_attr = e.get("transform")
+    if "transform" not in stated and tr_attr and not root and budget is not None:
+        budget[1] -= len(tr_attr) // 4
+        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds transform expansion limit")
+    turn = stated["transform"] if "transform" in stated else matrix(where, tr_attr) if tr_attr and not root else None
     if tag == "use":
         ref = ids.get((e.get("href") or e.get(XLINK + "href") or "").lstrip("#"))
         if ref is None: bad(where, "use element without a target in the document")
@@ -371,7 +380,11 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
     if f and tag != "line": out.append(Shape(path, m, (st["clip-rule"] if st["fill-rule"] == "clip" else st["fill-rule"]) == "evenodd", f))
     width = number(where, st["stroke-width"], "stroke-width")
     if k and width > 0:
-        dashes = [] if st["stroke-dasharray"] == "none" else [number(where, v, "stroke-dasharray") for v in re.split(r"[\s,]+", st["stroke-dasharray"].strip())]
+        da = st["stroke-dasharray"]
+        if da != "none" and budget is not None:
+            budget[1] -= len(da) // 4
+            if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds stroke-dasharray expansion limit")
+        dashes = [] if da == "none" else [number(where, v, "stroke-dasharray") for v in re.split(r"[\s,]+", da.strip())]
         if dashes and (min(dashes) < 0 or not sum(dashes)): dashes = []
         if dashes and any(len(s) != 1 for p, _ in path for s in p[1:]): bad(where, "dashes along a curve")
         if st["stroke-linecap"] not in ("butt", "round", "square") or st["stroke-linejoin"] not in ("miter", "round", "bevel"): bad(where, f"stroke-linecap '{st['stroke-linecap']}' or stroke-linejoin '{st['stroke-linejoin']}'")
