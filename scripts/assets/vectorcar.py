@@ -42,7 +42,7 @@ class Page:
                 subs, evenodd = clip[j]
                 c, exact = V.coverage([list(q) for q in subs], s.w, s.h, evenodd); s.exact &= exact
                 m = c if m is None else {y: product(m[y], c[y]) for y in m.keys() & c.keys()}
-                s.masks[clip[:j + 1]] = m
+            s.masks[clip] = m
         return s.masks[clip]
     def fill(s, subs, evenodd, colour, clip=(), part=1):
         """Source over of a colour (r, g, b, alpha) through the coverage of an outline in pixels, y up."""
