@@ -869,6 +869,8 @@ def security():
         ("svg-clippath-render-reuse", img_cat("a.svg", svg_doc('<defs><clipPath id="c"><path d="M0 0' + 'L8 8 0 8' * 500 + '"/></clipPath></defs><g clip-path="url(#c)">' + '<rect width="1" height="1"/>' * 500 + '</g>')), False),
         ("svg-clippath-layers-reuse", img_cat("a.svg", svg_doc('<defs><clipPath id="c"><path d="M0 0' + 'L8 8 0 8' * 2000 + '"/></clipPath></defs><g clip-path="url(#c)">' + '<g opacity=".5"><rect width="1" height="1"/><rect width="1" height="1"/></g>' * 200 + '</g>')), False),
         ("pdf-clippath-render-reuse", img_cat("a.pdf", pdf_doc(zlib.compress(b"0 0 m " + b"8 8 l 0 8 l " * 3000 + b"h W n " + b"0 0 1 1 re f " * 1000, 9), flt=b"/Filter/FlateDecode")), False),
+        ("pdf-clippath-sync-bomb", img_cat("a.pdf", pdf_doc(zlib.compress(b"0 0 m " + b"8 8 l 0 8 l " * 3000 + b"h W n " + b"".join(f"q 0 0 {i % 7 + 1} 8 re W n 0 0 1 1 re f Q ".encode() for i in range(100)), 9), flt=b"/Filter/FlateDecode")), True),
+        ("pdf-clippath-accum", img_cat("a.pdf", pdf_doc(zlib.compress(b"0 0 m 8 8 l 0 8 l h W n 0 0 1 1 re f " * 300, 9), flt=b"/Filter/FlateDecode")), False),
         ("svg-paint-url-redos", img_cat("a.svg", svg_doc(f'<rect width="1" height="1" fill="url(#{" " * 16000}x"/>')), True),
         ("pdf-nested-array-bomb", img_cat("a.pdf", pdf_doc(zlib.compress(b"[" + b"1 " * 600000 + b"]", 9), flt=b"/Filter/FlateDecode")), True),
         ("pdf-a85-z-bomb", img_cat("a.pdf", pdf_doc(zlib.compress(b"z" * (9 << 20), 9), flt=b"/Filter[/FlateDecode/ASCII85Decode]")), True),
@@ -876,6 +878,13 @@ def security():
         code, _, _, dt = run_cat(files)
         if dt > 2.0: bad.append(f"{tag} took {dt:.2f}s")
         if must_fail and code == 0: bad.append(f"{tag} accepted")
+    # Transparency group under a non-rectangular PDF clip must preserve the outer clip in rendered pixels
+    import pdfdraw, vectorcar
+    grp_pdf = b"%PDF-1.4\n1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n2 0 obj\n<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 8 8]/Resources<</XObject<</F 5 0 R>>>>/Contents 4 0 R>>\nendobj\n4 0 obj\n<</Length 32>>\nstream\n0 0 m 8 0 l 0 8 l h W n /F Do\nendstream\nendobj\n5 0 obj\n<</Subtype/Form/BBox[0 0 8 8]/Group<</S/Transparency/CS/DeviceRGB>>/Length 20>>\nstream\n1 0 0 rg 0 0 8 8 re f\nendstream\nendobj\ntrailer\n<</Root 1 0 R>>\n"
+    grp_doc, _ = pdfdraw.document(grp_pdf, "t")
+    grp_page = vectorcar.render(grp_doc, 1, 8, 8)
+    opaque = sum(1 for row in grp_page.rows for a in row[3::4] if a == 255)
+    if opaque != 28: bad.append(f"pdf-group-clip opaque={opaque}, expected 28")
     return "; ".join(bad)
 
 def installed():

@@ -35,11 +35,14 @@ class Page:
     def mask(s, clip):
         """The coverage left by all clip paths: {row: coverages}. clip: ((subpaths in pixels, even-odd rule), ...)."""
         if clip not in s.masks:
-            m = None
-            for subs, evenodd in clip:
+            i = len(clip) - 1
+            while i > 0 and clip[:i] not in s.masks: i -= 1
+            m = s.masks[clip[:i]] if i else None
+            for j in range(i, len(clip)):
+                subs, evenodd = clip[j]
                 c, exact = V.coverage([list(q) for q in subs], s.w, s.h, evenodd); s.exact &= exact
                 m = c if m is None else {y: product(m[y], c[y]) for y in m.keys() & c.keys()}
-            s.masks[clip] = m
+                s.masks[clip[:j + 1]] = m
         return s.masks[clip]
     def fill(s, subs, evenodd, colour, clip=(), part=1):
         """Source over of a colour (r, g, b, alpha) through the coverage of an outline in pixels, y up."""

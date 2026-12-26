@@ -355,7 +355,10 @@ class Content:
         if clip is s.clip: return
         s.out += ["Q", "q"]; s.clip = clip; s.fresh()
         if clip:
-            for ops, evenodd in clip.paths: s.out += [*spelled(ops), "W*" if evenodd else "W", "n"]
+            for ops, evenodd in clip.paths:
+                s.w.clip_ops += len(ops)
+                if s.w.clip_ops > 200000: raise W.SecurityError(s.w.where, "PDF exceeds clip path output limit")
+                s.out += [*spelled(ops), "W*" if evenodd else "W", "n"]
             if clip.rect: s.out += [*spelled([("re", *clip.rect)]), "W", "n"]
     def opacity(s, k, v):
         if v != s.alpha[k]: s.alpha[k] = v; s.out += ["/" + s.w.state(s, "ca" if k == "f" else "CA", v), "gs"]
@@ -387,7 +390,7 @@ class Content:
         return d + [">>"]
 
 class Writer:
-    def __init__(s, box): s.box, s.count, s.names, s.gs, s.forms, s.notes = box, 4, {}, {}, [], set(); s.page = Content(s)
+    def __init__(s, box, where="."): s.box, s.where, s.count, s.clip_ops, s.names, s.gs, s.forms, s.notes = box, where, 4, 0, {}, {}, [], set(); s.page = Content(s)
     def space(s, content, space):
         if space.key not in s.names:
             s.count += 1; s.names[space.key] = (f"Cs{len(s.names) + 1}", s.count, space)
@@ -554,12 +557,12 @@ class Page:
                 if (get(st.d.get("Group")) or {}).get("S") == "Transparency":
                     if depth: s.notes.add("a transparency group holds another one")
                     sub = S.Group(); sub.opacity = g.ca; sub.layer = True; s.items.append(sub); s.grow(content, [("re", *(n.clip.rect or s.sheet))], State(None), "f") if depth else None
-                    content.form(g.clip, g.ca); n.clip = Clip(s.sheet, ()).cut([("re", *n.clip.rect)], False) if n.clip.rect else Clip(s.sheet); n.clip.paths = (g.clip or Clip()).paths + tuple(p for p in (n.clip.paths or ())); n.ca = n.CA = 1; s.pending.append((st, (n, own), sub, depth + 1))
+                    content.form(g.clip, g.ca); n.clip = Clip(s.sheet, ()).cut([("re", *n.clip.rect)], False) if n.clip.rect else Clip(s.sheet); n.clip.paths = (g.clip or Clip()).paths + tuple(p for p in (n.clip.paths or ())); n.clip.subs = (g.clip or Clip()).subs + n.clip.subs; n.ca = n.CA = 1; s.pending.append((st, (n, own), sub, depth + 1))
                 else: s.run(content, s.f.data(st), own, n, depth + 1)
 
 def document(data, where):
     """(svgdraw.Document, the PDF file that actool keeps). notes of the document: why that file can differ from actool's; vectorcar.load() hands them to the stand-in."""
-    p = Page(File(data, where), where); w = Writer(p.box); out = w.file(p.play); doc = S.Document(p.box[2] - p.box[0], p.box[3] - p.box[1], p.top, True)
+    p = Page(File(data, where), where); w = Writer(p.box, where); out = w.file(p.play); doc = S.Document(p.box[2] - p.box[0], p.box[3] - p.box[1], p.top, True)
     doc.notes = sorted(p.notes | w.notes | (set() if ZLIB() else {"this Python packs streams in another way than zlib level 1"})); return doc, out
 
 def self_test():
