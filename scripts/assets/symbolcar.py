@@ -48,7 +48,7 @@ def rules(where, root):
     out = {}
     for e in root.iter():
         if name(e) != "style": continue
-        text = re.sub(r"/\*.*?\*/", "", "".join(e.itertext()), flags=re.S); pos, n = 0, len(text)
+        text = S.strip_css_comments("".join(e.itertext())); pos, n = 0, len(text)
         while pos < n:
             i = text.find("{", pos)
             if i < 0:

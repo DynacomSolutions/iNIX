@@ -28,6 +28,9 @@ import colourdm2, jpegfile, lzfse
 class CarError(Exception):
     def __init__(self, path, msg): super().__init__(f"{path}: error: {msg}"); self.path, self.msg = path, msg
 
+class SecurityError(CarError):
+    """Raised on path confinement, non-regular file, or resource-limit refusals (must never fall back to external tools)."""
+
 MAX_FILE_BYTES = 256 * 1024 * 1024
 MAX_PIXELS = 32 * 1024 * 1024
 MAX_DECOMPRESSED = 128 * 1024 * 1024
@@ -42,15 +45,15 @@ def _catalogue_root(folder):
 
 def safe_path(folder, fn, root=None):
     """Resolve relative path `fn` under `folder`, refusing absolute paths, `..`, NULs and symlinks escaping the catalogue root."""
-    if not isinstance(fn, str) or not fn or "\0" in fn: raise CarError(folder, f"invalid path '{fn}'")
-    if os.path.isabs(fn) or fn.startswith(("/", "\\")): raise CarError(folder, f"path '{fn}' leaves the asset catalogue")
+    if not isinstance(fn, str) or not fn or "\0" in fn: raise SecurityError(folder, f"invalid path '{fn}'")
+    if os.path.isabs(fn) or fn.startswith(("/", "\\")): raise SecurityError(folder, f"path '{fn}' leaves the asset catalogue")
     parts = [p for seg in fn.replace("\\", "/").split("/") for p in (seg,) if p]
-    if ".." in parts: raise CarError(folder, f"path '{fn}' leaves the asset catalogue")
+    if ".." in parts: raise SecurityError(folder, f"path '{fn}' leaves the asset catalogue")
     base = os.path.realpath(root or _catalogue_root(folder))
     target = os.path.realpath(os.path.join(folder, fn))
     try: common = os.path.commonpath([base, target])
-    except ValueError: raise CarError(folder, f"path '{fn}' leaves the asset catalogue")
-    if common != base: raise CarError(folder, f"path '{fn}' leaves the asset catalogue")
+    except ValueError: raise SecurityError(folder, f"path '{fn}' leaves the asset catalogue")
+    if common != base: raise SecurityError(folder, f"path '{fn}' leaves the asset catalogue")
     return target
 
 def read_file(folder, fn, root=None, limit=MAX_FILE_BYTES, head=None):
@@ -61,13 +64,13 @@ def read_file(folder, fn, root=None, limit=MAX_FILE_BYTES, head=None):
     except OSError: raise CarError(folder, f"file '{fn}' is missing")
     try:
         st = os.fstat(fd)
-        if not stat.S_ISREG(st.st_mode): raise CarError(folder, f"file '{fn}' is not a regular file")
-        if head is None and st.st_size > limit: raise CarError(folder, f"file '{fn}' exceeds size limit")
+        if not stat.S_ISREG(st.st_mode): raise SecurityError(folder, f"file '{fn}' is not a regular file")
+        if head is None and st.st_size > limit: raise SecurityError(folder, f"file '{fn}' exceeds size limit")
         with os.fdopen(fd, "rb") as f:
             fd = -1
             if head is not None: return f.read(head)
             data = f.read(limit + 1)
-            if len(data) > limit: raise CarError(folder, f"file '{fn}' exceeds size limit")
+            if len(data) > limit: raise SecurityError(folder, f"file '{fn}' exceeds size limit")
             return data
     except CarError: raise
     except OSError: raise CarError(folder, f"file '{fn}' is missing")
@@ -91,9 +94,9 @@ def zlib_decompress(data, max_bytes=MAX_DECOMPRESSED, path="zlib"):
     d = zlib.decompressobj()
     try:
         out = d.decompress(data, max_bytes + 1)
-        if len(out) > max_bytes or d.unconsumed_tail: raise CarError(path, f"compressed stream exceeds {max_bytes} bytes")
+        if len(out) > max_bytes or d.unconsumed_tail: raise SecurityError(path, f"compressed stream exceeds {max_bytes} bytes")
         tail = d.flush(max_bytes - len(out) + 1)
-        if len(out) + len(tail) > max_bytes: raise CarError(path, f"compressed stream exceeds {max_bytes} bytes")
+        if len(out) + len(tail) > max_bytes: raise SecurityError(path, f"compressed stream exceeds {max_bytes} bytes")
         return out + tail
     except zlib.error as e: raise CarError(path, f"compressed stream is damaged ({e})")
 

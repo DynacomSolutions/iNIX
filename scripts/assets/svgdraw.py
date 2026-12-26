@@ -39,15 +39,18 @@ def reading(where):
 def sized(where, w, h):
     """The size of a picture in pixels. A car has 16 bits for the width of a packed picture."""
     if max(w, h) > 0xffff: raise CarError(where, f"unsupported picture of {w} x {h} pixels: it has more than 65535 pixels on one side")
-    if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS: raise CarError(where, f"unsupported picture of {w} x {h} pixels: exceeds pixel limit")
+    if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS: raise W.SecurityError(where, f"unsupported picture of {w} x {h} pixels: exceeds pixel limit")
     return w, h
 
 def bad(where, msg): raise CarError(where, f"unsupported SVG: {msg} (mo-u65lcr)")
 
 def number(where, v, name, percent=None):
-    m = re.fullmatch(rf"\s*({NUM})\s*(px|pt|%)?\s*", v or "")
-    if not m or m[2] == "%" and percent is None: bad(where, f"{name} '{v}'")
-    return float(m[1]) * percent / 100 if m[2] == "%" else float(m[1])  # mm, cm and in are refused: actool's drawing of them did not follow the size it stores
+    t = (v or "").strip()
+    unit = "px" if t.endswith("px") else "pt" if t.endswith("pt") else "%" if t.endswith("%") else ""
+    if unit: t = t[:-len(unit)].rstrip()
+    m = re.fullmatch(NUM, t)
+    if not m or unit == "%" and percent is None: bad(where, f"{name} '{v}'")
+    return float(t) * percent / 100 if unit == "%" else float(t)  # mm, cm and in are refused: actool's drawing of them did not follow the size it stores
 
 def mul(m, n):
     """The matrix that applies n first, then m."""
@@ -148,9 +151,21 @@ def path_data(where, d, raw=False):
         elif up == "A": at = (v[5] + ox, v[6] + oy)
     return out
 
+def strip_css_comments(text):
+    """Remove /* ... */ comments in linear O(n) time without regex backtracking."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        j = text.find("/*", i)
+        if j < 0: out.append(text[i:]); break
+        out.append(text[i:j])
+        k = text.find("*/", j + 2)
+        if k < 0: out.append(text[j:]); break
+        i = k + 2
+    return "".join(out)
+
 def styles(where, text):
     """[(selector kind, name, {property: value})] of a style sheet of single class, id and tag selectors."""
-    out = []; text = re.sub(r"/\*.*?\*/", "", text, flags=re.S); pos, n = 0, len(text)
+    out = []; text = strip_css_comments(text); pos, n = 0, len(text)
     while pos < n:
         i = text.find("{", pos)
         if i < 0:
@@ -214,7 +229,7 @@ def document(data, where):
     if vb and (len(vb) != 4 or vb[2] <= 0 or vb[3] <= 0): bad(where, f"viewBox '{root.get('viewBox')}'")
     w = number(where, root.get("width"), "width", vb[2] if vb else None) if root.get("width") else None; h = number(where, root.get("height"), "height", vb[3] if vb else None) if root.get("height") else None
     if vb: w, h = vb[2] if w is None else w, vb[3] if h is None else h  # a side that is not given is the viewBox's
-    top = Group(); boxless = w is None or h is None; m = (1, 0, 0, 1, 0, 0) if boxless or not vb else fit(where, vb, w, h, root.get("preserveAspectRatio")); walk(where, root, m, dict(DEFAULT), top, ids, rules, 0, True, budget=[10000])
+    top = Group(); boxless = w is None or h is None; m = (1, 0, 0, 1, 0, 0) if boxless or not vb else fit(where, vb, w, h, root.get("preserveAspectRatio")); walk(where, root, m, dict(DEFAULT), top, ids, rules, 0, True, budget=[10000, 200000])
     if boxless: w, h = bounds(top)  # a document without a size and a viewBox is as large as its drawing reaches
     if w <= 0 or h <= 0: bad(where, "document without a size")
     return Document(w, h, top)
@@ -275,7 +290,7 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
     if depth > 40: bad(where, "use elements that refer to each other")
     if budget is not None:
         budget[0] -= 1
-        if budget[0] < 0: bad(where, "SVG exceeds element expansion limit")
+        if budget[0] < 0: raise W.SecurityError(where, "SVG exceeds element expansion limit")
     own = {p: e.get(p) for p in PROPS + UNDRAWN if e.get(p) is not None}; cls = (e.get("class") or "").split()
     for k, n, d in rules:
         if k == "" and n == tag or k == "." and n in cls or k == "#" and n == e.get("id"): own.update(d)
@@ -312,6 +327,9 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         return
     num = lambda k, d="0": number(where, e.get(k, d), k); path = None
     if tag == "path": path = path_data(where, e.get("d") or "")
+    if path and budget is not None:
+        budget[1] -= sum(len(sub) for sub, _ in path)
+        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds path segment limit")
     elif tag == "rect":
         x, y, w, h = num("x"), num("y"), num("width"), num("height"); rx, ry = e.get("rx"), e.get("ry")
         if w <= 0 or h <= 0: return

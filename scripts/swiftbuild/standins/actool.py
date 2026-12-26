@@ -51,9 +51,10 @@ class Gate:
     def bad(self, path, msg): self.errors.append((path, msg))
 
     def walk(self, root, prefix=""):
+        import watchcar
         for name in sorted(os.listdir(root)):
-            p = os.path.join(root, name)
-            if not os.path.isdir(p): continue
+            if not watchcar.safe_isdir(root, name): continue
+            p = watchcar.safe_path(root, name)
             stem, ext = os.path.splitext(name)
             if ext == "":
                 try:
@@ -77,6 +78,10 @@ class Gate:
         n, ok = os.path.basename(p), True
         for e in c.get("images", []):
             fn = e.get("filename", "")
+            if fn:
+                import watchcar
+                try: watchcar.safe_path(p, fn)
+                except watchcar.CarError as ex: ok = False; self.bad(p, ex.msg); continue
             if e.get("appearances") == DARK and not self.uikit and fn:  # 4.INIX-608: compared for macOS (maccar.py) and with a single-size iOS icon (watchcar.py), see main
                 self.dark.append(p); e = {k: v for k, v in e.items() if k != "appearances"}
             if set(e) - IMG_KEYS: why = f"attribute {sorted(set(e) - IMG_KEYS)} (variants other than scale and idiom are not verified against actool)"
@@ -482,6 +487,7 @@ def unified_car(o, docs, platform, one):
         files = {**({"Assets.car": car} if car else {}), **got.loose}
         if got.icon_set and platform == "macosx":  # the file has the name of the icon (n4-cat-named, 4.INIX-569 m_named: Mac Icon.icns); an Icon Composer bundle is no set and brought its own file (ic-cat)
             scaled = []; files[icon + ".icns"] = (icnscat if plat == "catalyst" and not got.mac_icon else icnsmac).compile_set(got.icon_set, scaled); doubts += [(p, "note", t) for p, t in scaled]
+    except unicar.W.SecurityError: raise
     except (unicar.CarError, icnsmac.IcnsError, icnscat.IcnsError) as e: print(e, file=sys.stderr); return None
     doubts += [(p, "note", t) for p, t in got.doubts()]
     for path, kind, text in doubts: print(f"{path}: {'error' if strict else kind}: {text}" + (" (refused: INIX_ACTOOL_STRICT=1)" if strict else ""), file=sys.stderr)
@@ -489,6 +495,7 @@ def unified_car(o, docs, platform, one):
     if got.unfit: SAID["errors"] += f'{got.unfit + ": " if len(docs) == 1 else ""}error: The stickers icon set, app icon set, or icon stack named "{icon}" did not have any applicable content.\n'
     if got.notes: said = WARNINGS + "".join(n + "\n" for n in got.notes) + said.removeprefix(WARNINGS)
     try: return deliver(o, docs, platform, one, files, {**partial, **keys}, said, copies)
+    except unicar.W.SecurityError: raise
     except unicar.CarError as e: print(e, file=sys.stderr); return None
 
 
@@ -525,9 +532,11 @@ def viraptor_car(o, docs, platform, one, g):
 
 def attempt(writer, *a):
     """(exit code or None, what it said on stderr) of a writer that can refuse."""
+    import watchcar
     err = io.StringIO()
     with contextlib.redirect_stderr(err):
         try: rc = writer(*a)
+        except watchcar.SecurityError as e: print(e, file=sys.stderr); rc = 1
         except SystemExit: rc = None  # die()
     return rc, err.getvalue()
 

@@ -805,6 +805,42 @@ def security():
                              "AppIcon.appiconset/a.png": raw_png(struct.pack(">IIBBBBB", 16, 16, 16, 6, 0, 0, 0), z_bomb)},
                             plat="macosx", extra=["--app-icon", "AppIcon"])
     if code == 0: bad.append("mac appicon 16-bit zlib bomb accepted")
+    # B1: confinement refusal must NOT fall back to INIX_VIRAPTOR_ACTOOL
+    with tempfile.TemporaryDirectory(prefix="sec-vir-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        fake = os.path.join(tmp, "fake_viraptor.sh")
+        marker = os.path.join(tmp, "invoked")
+        open(fake, "w").write(f"#!/bin/sh\ntouch {marker!r}\nexit 0\n")
+        os.chmod(fake, 0o755)
+        open(os.path.join(tmp, "outside.png"), "wb").write(raw_png(struct.pack(">IIBBBBB", 8, 8, 8, 6, 0, 0, 0), zlib.compress(b"\0")))
+        cat = write(os.path.join(tmp, "A.xcassets"), {"Contents.json": js({"info": INFO}),
+                                                       "I.imageset/Contents.json": js({"images": [{"idiom": "universal", "filename": "../../outside.png"}], "info": INFO})})
+        out = os.path.join(tmp, "out"); os.mkdir(out)
+        old_v = os.environ.get("INIX_VIRAPTOR_ACTOOL"); old_s = os.environ.get("INIX_ACTOOL_STRICT")
+        try:
+            os.environ["INIX_VIRAPTOR_ACTOOL"] = fake; os.environ.pop("INIX_ACTOOL_STRICT", None)
+            rc = actool.main([cat, "--compile", out, "--platform", "iphoneos", "--minimum-deployment-target", "15.0"])
+        finally:
+            if old_v is None: os.environ.pop("INIX_VIRAPTOR_ACTOOL", None)
+            else: os.environ["INIX_VIRAPTOR_ACTOOL"] = old_v
+            if old_s is not None: os.environ["INIX_ACTOOL_STRICT"] = old_s
+        if rc == 0 or os.path.exists(marker): bad.append(f"viraptor fallback triggered on confinement refusal (rc={rc})")
+    # B2/S1/S2/S3: PDF W[1 0 0] xref, repeated /Contents, CSS unclosed /*, SVG number ReDoS, SVG <use> path-segment bomb
+    for tag, files, must_fail in (
+        ("pdf-xrefstm-w1", img_cat("a.pdf", (lambda b: b + b"5 0 obj\n<</Type/XRef/W[1 0 0]/Index[0 2000000]/Size 2000000/Root 1 0 R/Filter/FlateDecode/Length %d>>\nstream\n%s\nendstream\nendobj\nstartxref\n%d\n%%%%EOF" % (len(zlib.compress(b"\0" * 2000000)), zlib.compress(b"\0" * 2000000), len(b)))(pdf_doc(b"0 g 1 1 2 2 re f"))), True),
+        ("svg-css-comment-redos", img_cat("a.svg", svg_doc(f'<style>{"/* " * 8000}</style><rect width="1" height="1"/>')), False),
+        ("svg-num-redos", img_cat("a.svg", svg_doc(f'<rect width="1{" " * 20000}x" height="1"/>')), False),
+        ("svg-use-seg-bomb", img_cat("a.svg", svg_doc('<defs><path id="p" d="M0 0' + 'L1 1' * 2000 + '"/></defs>' + '<use href="#p"/>' * 200)), True),
+    ):
+        code, _, _, dt = run_cat(files)
+        if dt > 5.0: bad.append(f"{tag} took {dt:.2f}s")
+        if must_fail and code == 0: bad.append(f"{tag} accepted")
+    # R1: passing the same catalogue twice with a plain folder must NOT report symlink loop
+    with tempfile.TemporaryDirectory(prefix="sec-dup-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+        cat = write(os.path.join(tmp, "A.xcassets"), {"Contents.json": js({"info": INFO}), "G/Contents.json": js({"info": INFO}),
+                                                       "G/C.colorset/Contents.json": js({"colors": [{"idiom": "universal", "color": {"color-space": "srgb", "components": {"red": "1", "green": "0", "blue": "0", "alpha": "1"}}}], "info": INFO})})
+        out = os.path.join(tmp, "out"); os.mkdir(out)
+        rc = actool.main([cat, cat, "--compile", out, "--platform", "iphoneos", "--minimum-deployment-target", "15.0"])
+        if rc != 0 or "symlink loop" in err.getvalue(): bad.append(f"duplicate catalogue with folder failed (rc={rc})")
     return "; ".join(bad)
 
 def installed():

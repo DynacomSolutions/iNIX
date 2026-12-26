@@ -312,12 +312,61 @@ def png_samples(data, path):
     if depth in (8, 16) and not inter and (trns is None or ctype == 3): return W.png_decode(data, path)
     ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(ctype)
     if ch is None or depth not in (1, 2, 4, 8, 16) or ctype == 3 and not plte: raise CarError(path, f"damaged PNG header (bit depth {depth}, colour type {ctype})")
-    if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS: raise CarError(path, f"PNG dimensions {w}x{h} exceed pixel limit")
+    if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS: raise W.SecurityError(path, f"PNG dimensions {w}x{h} exceed pixel limit")
     passes = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)] if inter else [(0, 0, 1, 1)]
     need = sum(ph * (((pw * ch * depth + 7) // 8) + 1) for x0, y0, dx, dy in passes for pw, ph in [((w - x0 + dx - 1) // dx, (h - y0 + dy - 1) // dy)] if pw > 0 and ph > 0)
     raw = W.zlib_decompress(idat, need, path)
     if len(raw) < need: raise CarError(path, "PNG data has the wrong length")
-    bpp = max(1, ch * depth // 8); pos, grid = 0, [None] * (w * h)
+    bpp = max(1, ch * depth // 8); pos = 0
+    if depth < 16:
+        top = (1 << depth) - 1; lut = bytes(v * 255 // top for v in range(top + 1))
+        out = bytearray(w * h * 4); key = struct.unpack(f">{len(trns) // 2}H", trns) if trns and ctype != 3 else None
+        if ctype == 3:
+            plen = len(plte) // 3
+            pal_rgba = [plte[3 * i:3 * i + 3] + bytes((trns[i] if trns and i < len(trns) else 255,)) for i in range(plen)]
+        mask = (1 << depth) - 1; per_byte = 8 // depth
+        for x0, y0, dx, dy in passes:
+            pw, ph = (w - x0 + dx - 1) // dx, (h - y0 + dy - 1) // dy; stride = (pw * ch * depth + 7) // 8; prev = bytearray(stride)
+            if not pw or not ph: continue
+            if len(raw) < pos + ph * (stride + 1): raise CarError(path, "PNG data has the wrong length")
+            for y in range(ph):
+                f = raw[pos]; row = bytearray(raw[pos + 1:pos + 1 + stride]); pos += stride + 1
+                for i in range(stride if f else 0):
+                    a = row[i - bpp] if i >= bpp else 0; b = prev[i]; c = prev[i - bpp] if i >= bpp else 0
+                    if f == 1: v = a
+                    elif f == 2: v = b
+                    elif f == 3: v = (a + b) // 2
+                    elif f == 4: pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c); v = a if pa <= pb and pa <= pc else b if pb <= pc else c
+                    else: raise CarError(path, f"PNG filter {f}")
+                    row[i] = (row[i] + v) & 255
+                prev = row
+                vals = row if depth == 8 else [row[i // per_byte] >> (8 - depth - (i % per_byte) * depth) & mask for i in range(pw * ch)]
+                row_off = (y0 + y * dy) * w
+                if ctype == 3:
+                    for x in range(pw):
+                        idx = vals[x]
+                        if idx >= plen: raise CarError(path, "palette index outside PLTE")
+                        d = (row_off + x0 + x * dx) * 4; out[d:d + 4] = pal_rgba[idx]
+                elif ch == 1:
+                    k0 = key[0] if key is not None else -1
+                    for x in range(pw):
+                        v0 = vals[x]; c8 = lut[v0]; d = (row_off + x0 + x * dx) * 4
+                        out[d] = c8; out[d + 1] = c8; out[d + 2] = c8; out[d + 3] = 0 if v0 == k0 else 255
+                elif ch == 2:
+                    for x in range(pw):
+                        c8, a8 = lut[vals[2 * x]], lut[vals[2 * x + 1]]; d = (row_off + x0 + x * dx) * 4
+                        out[d] = c8; out[d + 1] = c8; out[d + 2] = c8; out[d + 3] = a8
+                elif ch == 3:
+                    for x in range(pw):
+                        r, g, b_ = vals[3 * x], vals[3 * x + 1], vals[3 * x + 2]; d = (row_off + x0 + x * dx) * 4
+                        out[d] = lut[r]; out[d + 1] = lut[g]; out[d + 2] = lut[b_]; out[d + 3] = 0 if key == (r, g, b_) else 255
+                else:
+                    for x in range(pw):
+                        d = (row_off + x0 + x * dx) * 4
+                        out[d] = lut[vals[4 * x]]; out[d + 1] = lut[vals[4 * x + 1]]; out[d + 2] = lut[vals[4 * x + 2]]; out[d + 3] = lut[vals[4 * x + 3]]
+        px = W.Rgba(out); px.gray = ctype in (0, 4); px.alpha = ctype in (4, 6) or trns is not None
+        return w, h, px
+    grid = [None] * (w * h)
     for x0, y0, dx, dy in passes:
         pw, ph = (w - x0 + dx - 1) // dx, (h - y0 + dy - 1) // dy; stride = (pw * ch * depth + 7) // 8; prev = bytearray(stride)
         if not pw or not ph: continue
@@ -333,25 +382,16 @@ def png_samples(data, path):
                 else: raise CarError(path, f"PNG filter {f}")
                 row[i] = (row[i] + v) & 255
             prev = row
-            if depth == 16: vals = struct.unpack(f">{pw * ch}H", row)
-            elif depth == 8: vals = row
-            else: vals = [row[i * depth // 8] >> 8 - depth - i * depth % 8 & (1 << depth) - 1 for i in range(pw * ch)]
+            vals = struct.unpack(f">{pw * ch}H", row)
             for x in range(pw): grid[(y0 + y * dy) * w + x0 + x * dx] = tuple(vals[x * ch:x * ch + ch])
-    top = (1 << depth) - 1; to8 = (lambda v: v) if depth == 16 else (lambda v: v * 255 // top); out = bytearray(); key = struct.unpack(f">{len(trns) // 2}H", trns) if trns and ctype != 3 else None
-    small = None
-    if depth == 16:
-        flat = [x for v in grid for x in v]; low8 = W.reduce16(flat, w, h, ch); small = iter(zip(*[iter(low8)] * ch))
-        if ch > 2 and key is None: W.deep_grey(flat, ch, low8)
+    out = bytearray(); key = struct.unpack(f">{len(trns) // 2}H", trns) if trns and ctype != 3 else None
+    flat = [x for v in grid for x in v]; low8 = W.reduce16(flat, w, h, ch); small = iter(zip(*[iter(low8)] * ch))
+    if ch > 2 and key is None: W.deep_grey(flat, ch, low8)
     for v in grid:
-        if small: low = next(small)
-        else: low = v
-        if ctype == 3:
-            i, = v
-            if 3 * i + 3 > len(plte): raise CarError(path, "palette index outside PLTE")
-            out += plte[3 * i:3 * i + 3] + bytes((trns[i] if trns and i < len(trns) else 255,))
-        else: c = [to8(x) for x in (low if ch > 2 else low[:1] * 3)]; out += bytes(c[:3]) + bytes((to8(low[-1]) if ch in (2, 4) else 0 if key == v else 255,))
+        low = next(small)
+        c = list(low if ch > 2 else low[:1] * 3); out += bytes(c[:3]) + bytes((low[-1] if ch in (2, 4) else 0 if key == v else 255,))
     px = W.Rgba(out); px.gray = ctype in (0, 4); px.alpha = ctype in (4, 6) or trns is not None
-    if depth == 16: px.deep = [x for v in grid for x in (v if key is None else (*v, 65535 * (v != key)))], ch + (key is not None)
+    px.deep = [x for v in grid for x in (v if key is None else (*v, 65535 * (v != key)))], ch + (key is not None)
     return w, h, px
 
 def read(folder, fn):
@@ -437,12 +477,12 @@ def below(folder, prefix):
 def catalogues(docs):
     """The asset catalogues of a run, without its Icon Composer bundles, in the order in which actool reads them: by name, those of one name by path. The order on the command line does not count (qq-*, qr-path, qr-same*)."""
     return sorted((d for d in docs if not d.rstrip("/").endswith(".icon")), key=lambda d: (os.path.basename(d.rstrip("/")), os.path.abspath(d)))
-def each_set(roots, skip=(), _seen=None):
+def each_set(roots, skip=(), _ancestors=None):
     """(folder, prefix for its name, catalogue, name, type) of each set and plain folder, but for those in skip. roots: [(folder, prefix, catalogue)] of one place in each catalogue that has it. actool reads the catalogues as one
     tree, sorted by the path inside them as a text, "Icons 2/a" before "Icons/a" and "R/a" before "a". Of the sets with one name the first is in the car (qr-*)."""
-    if _seen is None: _seen = {os.path.realpath(r) for r, _, _ in roots}
+    if _ancestors is None: _ancestors = [frozenset((os.path.realpath(r),)) for r, _, _ in roots]
     rows = []
-    for i, (root, prefix, doc) in enumerate(roots):
+    for i, ((root, prefix, doc), anc) in enumerate(zip(roots, _ancestors)):
         doc_real = os.path.realpath(doc)
         for n in os.listdir(root):
             p = os.path.join(root, n); stem, ext = split(n)
@@ -451,18 +491,20 @@ def each_set(roots, skip=(), _seen=None):
                 rp = os.path.realpath(p)
                 try: inside = os.path.commonpath([doc_real, rp]) == doc_real
                 except ValueError: inside = False
-                if not inside or rp in _seen: raise CarError(p, "symlink loop or path outside asset catalogue")
+                if not inside or rp in anc: raise W.SecurityError(p, "symlink loop or path outside asset catalogue")
             if ext in LABELS and not os.path.isfile(os.path.join(p, "Contents.json")): continue  # it passes over a set without a description (js-none, js-nocol)
-            rows.append((n if ext else n + "/", i, p, prefix, doc, stem, ext))
+            rows.append((n if ext else n + "/", i, p, prefix, doc, stem, ext, anc))
     for n, same in itertools.groupby(sorted(rows), key=lambda t: t[0]):
-        same = [t[2:] for t in same]; yield from same
+        same = list(same)
+        for t in same: yield t[2:7]
         if n.endswith("/"):
-            next_roots = []
-            for p, prefix, doc, _, _ in same:
+            next_roots, next_anc = [], []
+            for t in same:
+                p, prefix, doc, anc = t[2], t[3], t[4], t[7]
                 rp = os.path.realpath(p)
-                if rp in _seen: raise CarError(p, "symlink loop in asset catalogue")
-                _seen.add(rp); next_roots.append((p, below(p, prefix), doc))
-            yield from each_set(next_roots, _seen=_seen)
+                if rp in anc: raise W.SecurityError(p, "symlink loop in asset catalogue")
+                next_roots.append((p, below(p, prefix), doc)); next_anc.append(anc | {rp})
+            yield from each_set(next_roots, _ancestors=next_anc)
 def full_name(doc, folder):
     """The name of a set with the prefix of the folders above it."""
     at, prefix = doc, ""

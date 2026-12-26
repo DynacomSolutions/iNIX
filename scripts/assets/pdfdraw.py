@@ -72,9 +72,10 @@ class Lexer:
 class File:
     """The objects of a PDF file. A file whose cross-reference table is damaged is searched for its objects."""
     def __init__(s, data, where):
-        s.b, s.where, s.at, s.done, s.trailer = data, where, {}, {}, {}
+        s.b, s.where, s.at, s.done, s.trailer, s._packs, s._decoded_bytes = data, where, {}, {}, {}, {}, 0
         if b"%PDF-" not in data[:1024]: raise CarError(where, "not a PDF document")
         try: s.tables(); ok = isinstance(s.get(s.get(s.trailer.get("Root"))["Pages"]), dict)
+        except W.SecurityError: raise
         except (CarError, KeyError, ValueError, TypeError, IndexError, AttributeError, struct.error, zlib.error): ok = False
         if not ok:
             s.at, s.done, s.trailer = {int(m[1]): m.start() for m in OBJ.finditer(data)}, {}, {}
@@ -88,7 +89,7 @@ class File:
             if not isinstance(s.get(s.trailer.get("Root")), dict): raise CarError(where, "the PDF document has no catalogue")
         if "Encrypt" in s.trailer: bad(where, "encrypted document")
     def tables(s):
-        m = re.compile(rb"startxref[\0\t\n\f\r ]*(\d+)").findall(s.b); todo, seen = [int(m[-1])], set()
+        m = re.compile(rb"startxref[\0\t\n\f\r ]*(\d+)").findall(s.b); todo, seen, total_xref = [int(m[-1])], set(), 0
         while todo:
             i = todo.pop(0)
             if i in seen: continue
@@ -100,6 +101,8 @@ class File:
                     if not isinstance(a, int): raise CarError(s.where, "damaged cross-reference table")
                     cnt = x.value()
                     if not isinstance(cnt, int) or cnt < 0 or cnt > (len(s.b) - x.i) // 10 + 1: raise CarError(s.where, "damaged cross-reference table")
+                    total_xref += cnt
+                    if total_xref > 100000: raise W.SecurityError(s.where, "PDF exceeds cross-reference entry limit")
                     for k in range(a, a + cnt):
                         off, _, kind = x.value(), x.value(), x.value()
                         if off is None or kind is None: raise CarError(s.where, "damaged cross-reference table")
@@ -113,6 +116,8 @@ class File:
                 f = lambda n: int.from_bytes(raw[p:p + n], "big")
                 for a, n in zip(idx[::2], idx[1::2]):
                     if not isinstance(a, int) or not isinstance(n, int) or n < 0 or p + n * row_w > len(raw): raise CarError(s.where, "damaged cross-reference stream")
+                    total_xref += n
+                    if total_xref > 100000: raise W.SecurityError(s.where, "PDF exceeds cross-reference entry limit")
                     for k in range(a, a + n):
                         kind = f(w[0]) if w[0] else 1; p += w[0]; v = f(w[1]); p += w[1]; g = f(w[2]); p += w[2]
                         if kind == 1: s.at.setdefault(k, v)
@@ -129,9 +134,11 @@ class File:
         return Stream(v, s.b[j:j + n])
     def pack(s, n):
         """The numbers and the objects of an object stream."""
+        if n in s._packs: return s._packs[n]
         st = s.get(Ref(n)); raw = s.data(st); cnt, first = s.get(st.d["N"]), s.get(st.d["First"])
         if not isinstance(cnt, int) or cnt < 0 or cnt > len(raw) // 2 + 1 or not isinstance(first, int) or first < 0 or first > len(raw): raise CarError(s.where, "damaged object stream")
-        x = Lexer(raw, 0, s.where); h = [x.value() for _ in range(2 * cnt)]; return h[::2], [Lexer(raw, first + o, s.where) for o in h[1::2]]
+        x = Lexer(raw, 0, s.where); h = [x.value() for _ in range(2 * cnt)]; res = h[::2], [Lexer(raw, first + o, s.where) for o in h[1::2]]
+        s._packs[n] = res; return res
     def get(s, v):
         for _ in range(20):
             if not isinstance(v, Ref): return v
@@ -151,6 +158,8 @@ class File:
             elif f in ("ASCIIHexDecode", "AHx"): h = re.sub(rb"[^0-9A-Fa-f]", b"", raw.split(b">")[0]); raw = bytes.fromhex((h + b"0" * (len(h) % 2)).decode())
             elif f in ("ASCII85Decode", "A85"): import base64; raw = base64.a85decode(b"<~" + raw.strip().removeprefix(b"<~").removesuffix(b"~>") + b"~>", adobe=True)
             else: bad(s.where, f"stream filter {f}")
+        s._decoded_bytes += len(raw)
+        if s._decoded_bytes > 32 * 1024 * 1024: raise W.SecurityError(s.where, "PDF exceeds decoded stream size limit")
         return raw
     def unpredict(s, raw, p):
         kind, n, bpc, ch = s.get(p["Predictor"]), s.get(p.get("Columns", 1)), s.get(p.get("BitsPerComponent", 8)), s.get(p.get("Colors", 1))
@@ -158,14 +167,14 @@ class File:
         w, bpp = (n * bpc * ch + 7) // 8, max(1, bpc * ch // 8)
         if w > len(raw) + 1 or w > 16 * 1024 * 1024: bad(s.where, "invalid predictor width")
         if kind < 10: bad(s.where, "TIFF predictor")
-        out, prev = b"", bytes(w)
+        out, prev = bytearray(), bytes(w)
         for i in range(0, len(raw), w + 1):
             f, row = raw[i], bytearray(raw[i + 1:i + 1 + w])
             for j in range(len(row)):
                 a, b, c = row[j - bpp] if j >= bpp else 0, prev[j], prev[j - bpp] if j >= bpp else 0; pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
                 row[j] = row[j] + (0, a, b, (a + b) // 2, a if pa <= pb and pa <= pc else b if pb <= pc else c)[f if f < 5 else 0] & 255
-            out += row; prev = row
-        return out
+            out.extend(row); prev = row
+        return bytes(out)
 
 # ---- colour ----
 def srgb_profile():
@@ -417,7 +426,7 @@ class Page:
         x0, y0, x1, y1 = s.box
         if x1 <= x0 or y1 <= y0: bad(where, "page without a size")
         s.flip = (1, 0, 0, -1, -x0, y1); s.sheet = ((x0, y0), (x1 - x0, y1 - y0)); c = get(page.get("Contents")); s.raw = b"\n".join(f.data(get(v)) for v in (c if isinstance(c, list) else [page["Contents"]] if c else [])); s.res = get(inherited.get("Resources")) or {}
-        s.top, s.notes, s.pending, s.spaces, s.forms = S.Group(), set(), [], {}, 0
+        s.top, s.notes, s.pending, s.spaces, s.forms, s.ops = S.Group(), set(), [], {}, 0, 0
     def play(s, content, form):
         """Runs the page (form None) or a transparency group."""
         if form is None: s.items, s.bounds = s.top, None; s.run(content, s.raw, s.res, State(None), 0); return
@@ -476,6 +485,8 @@ class Page:
                 if isinstance(o, int) and not -1 << 31 <= o < 1 << 31: bad(s.where, f"integer {o} of more than 32 bits (CoreGraphics stops there and leaves the page empty)")
                 args.append(o); continue
             if o in UNDRAWN: bad(s.where, UNDRAWN[o])
+            s.ops += 1
+            if s.ops > 200000: raise W.SecurityError(s.where, "PDF exceeds operator limit")
             if o in ("sc", "scn", "SC", "SCN"): need = (g.fill if o[0] == "s" else g.stroke)[0].n
             elif o in COUNT: need = COUNT[o]
             else: bad(s.where, f"operator '{o}'")
@@ -513,7 +524,7 @@ class Page:
             elif o in ("g", "G", "rg", "RG"): sp = s.space(Name("DeviceGray" if o in "gG" else "DeviceRGB"), res); setattr(g, "fill" if o.islower() else "stroke", (sp, tuple(map(clamp, a)), 1))
             elif o == "Do":
                 s.forms += 1
-                if s.forms > 4096: bad(s.where, "PDF exceeds form expansion limit")
+                if s.forms > 4096: raise W.SecurityError(s.where, "PDF exceeds form expansion limit")
                 st = named("XObject", a[0]); kind = get(st.d.get("Subtype"))
                 if kind != "Form": bad(s.where, "image" if kind == "Image" else f"XObject {kind}")
                 n = g.copy(); own = get(st.d.get("Resources")) or res
