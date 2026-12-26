@@ -834,13 +834,29 @@ def security():
         code, _, _, dt = run_cat(files)
         if dt > 5.0: bad.append(f"{tag} took {dt:.2f}s")
         if must_fail and code == 0: bad.append(f"{tag} accepted")
-    # R1: passing the same catalogue twice with a plain folder must NOT report symlink loop
+    # R1: passing the same catalogue twice with a plain folder must NOT report symlink loop,
+    # while a symlink DAG fan-out inside one catalogue MUST be refused immediately
     with tempfile.TemporaryDirectory(prefix="sec-dup-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
         cat = write(os.path.join(tmp, "A.xcassets"), {"Contents.json": js({"info": INFO}), "G/Contents.json": js({"info": INFO}),
                                                        "G/C.colorset/Contents.json": js({"colors": [{"idiom": "universal", "color": {"color-space": "srgb", "components": {"red": "1", "green": "0", "blue": "0", "alpha": "1"}}}], "info": INFO})})
         out = os.path.join(tmp, "out"); os.mkdir(out)
         rc = actool.main([cat, cat, "--compile", out, "--platform", "iphoneos", "--minimum-deployment-target", "15.0"])
         if rc != 0 or "symlink loop" in err.getvalue(): bad.append(f"duplicate catalogue with folder failed (rc={rc})")
+    def mk_dag(tmp, cat):
+        for i in range(12):
+            g = os.path.join(cat, f"L{i}"); os.makedirs(g, exist_ok=True); open(os.path.join(g, "Contents.json"), "wb").write(js({"info": INFO}))
+            if i + 1 < 12:
+                for k in ("a", "b"): os.symlink(f"../L{i + 1}", os.path.join(g, k))
+    code, _, _, dt = run_cat({}, setup=mk_dag)
+    if code == 0 or dt > 2.0: bad.append(f"symlink DAG fan-out rc={code} dt={dt:.2f}s")
+    # S3: polygon <use> segment bomb & paint url() ReDoS
+    for tag, files, must_fail in (
+        ("svg-poly-use-bomb", img_cat("a.svg", svg_doc('<defs><polygon id="p" points="' + '0 0 1 1 ' * 5000 + '"/></defs>' + '<use href="#p"/>' * 50)), True),
+        ("svg-paint-url-redos", img_cat("a.svg", svg_doc(f'<rect width="1" height="1" fill="url(#{" " * 16000}x"/>')), True),
+    ):
+        code, _, _, dt = run_cat(files)
+        if dt > 2.0: bad.append(f"{tag} took {dt:.2f}s")
+        if must_fail and code == 0: bad.append(f"{tag} accepted")
     return "; ".join(bad)
 
 def installed():

@@ -50,18 +50,23 @@ class Gate:
 
     def bad(self, path, msg): self.errors.append((path, msg))
 
-    def walk(self, root, prefix=""):
+    def walk(self, root, prefix="", _seen=None, _doc=None):
         import watchcar
+        doc = _doc or root
+        if _seen is None: _seen = {os.path.realpath(root)}
         for name in sorted(os.listdir(root)):
-            if not watchcar.safe_isdir(root, name): continue
-            p = watchcar.safe_path(root, name)
+            raw_p = os.path.join(root, name)
+            if not os.path.isdir(raw_p): continue
+            p = watchcar.safe_path(root, name, root=doc)
+            rp = os.path.realpath(p)
+            if rp in _seen: raise watchcar.SecurityError(raw_p, "symlink loop in asset catalogue")
+            _seen.add(rp)
             stem, ext = os.path.splitext(name)
             if ext == "":
                 try:
-                    import watchcar
                     ns = prefix + (stem + "/" if watchcar.load(os.path.join(p, "Contents.json"))["properties"]["provides-namespace"] else "")
                 except (OSError, KeyError, ValueError, TypeError, watchcar.CarError): ns = prefix
-                self.walk(p, ns)
+                self.walk(p, ns, _seen, doc)
             elif ext == ".imageset": self.imageset(p, prefix + stem)
             elif ext == ".colorset": self.colorset(p, prefix + stem)
             elif ext == ".appiconset": self.appiconset(p)
@@ -80,8 +85,7 @@ class Gate:
             fn = e.get("filename", "")
             if fn:
                 import watchcar
-                try: watchcar.safe_path(p, fn)
-                except watchcar.CarError as ex: ok = False; self.bad(p, ex.msg); continue
+                watchcar.safe_path(p, fn)
             if e.get("appearances") == DARK and not self.uikit and fn:  # 4.INIX-608: compared for macOS (maccar.py) and with a single-size iOS icon (watchcar.py), see main
                 self.dark.append(p); e = {k: v for k, v in e.items() if k != "appearances"}
             if set(e) - IMG_KEYS: why = f"attribute {sorted(set(e) - IMG_KEYS)} (variants other than scale and idiom are not verified against actool)"
@@ -112,8 +116,12 @@ class Gate:
         if ok: self.assets.append(("color", name))
 
     def appiconset(self, p):
+        import watchcar
         c = self.contents(p)
         if c is None: return
+        for e in c.get("images", []):
+            fn = e.get("filename", "") if isinstance(e, dict) else ""
+            if fn: watchcar.safe_path(p, fn)
         if self.platform == "macosx" and not self.uikit:
             imgs = c.get("images", [])
             if not any(e.get("filename") for e in imgs): return
@@ -530,6 +538,35 @@ def viraptor_car(o, docs, platform, one, g):
         if doc != docs[0]: shutil.rmtree(os.path.dirname(doc), ignore_errors=True)
 
 
+def guard_catalogues(docs):
+    """Verify every directory and referenced filename inside every input catalogue stays confined before any external fallback."""
+    import watchcar
+    def walk_refs(folder, obj, doc):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                if k in ("filename", "image-name") and isinstance(v, str) and v: watchcar.safe_path(folder, v, root=doc)
+                else: walk_refs(folder, v, doc)
+        elif isinstance(obj, list):
+            for item in obj: walk_refs(folder, item, doc)
+    for d in docs:
+        seen = {os.path.realpath(d)}
+        stack = [d]
+        while stack:
+            cur = stack.pop()
+            for name in sorted(os.listdir(cur)):
+                raw_p = os.path.join(cur, name)
+                if os.path.islink(raw_p): watchcar.safe_path(cur, name, root=d)
+                if os.path.isdir(raw_p):
+                    p = watchcar.safe_path(cur, name, root=d)
+                    rp = os.path.realpath(p)
+                    if rp in seen: raise watchcar.SecurityError(raw_p, "symlink loop in asset catalogue")
+                    seen.add(rp); stack.append(p)
+                elif name == "Contents.json":
+                    try: walk_refs(cur, watchcar.load(raw_p), d)
+                    except watchcar.SecurityError: raise
+                    except watchcar.CarError: pass
+
+
 def attempt(writer, *a):
     """(exit code or None, what it said on stderr) of a writer that can refuse."""
     import watchcar
@@ -619,8 +656,13 @@ def main(argv):
     except unicar.CarError as e: die(e.path, e.msg)
     rc, said = attempt(unified_car, o, docs, platform, one)
     if rc is None and platform in PLATFORMS and not (uikit or any(d.rstrip("/").endswith(".icon") for d in docs)) and os.environ.get("INIX_VIRAPTOR_ACTOOL") and os.environ.get("INIX_ACTOOL_STRICT") != "1":
-        g = Gate(platform)
-        for d in docs: g.walk(d)
+        import watchcar
+        try:
+            guard_catalogues(docs)
+            g = Gate(platform)
+            for d in docs: g.walk(d)
+        except watchcar.SecurityError as e:
+            print(e, file=sys.stderr); return 1
         if not (g.single or g.mac or g.dark or g.errors):
             print(f"{docs[0]}: warning: {said.strip().splitlines()[-1]}; falling back to viraptor/actool, whose Assets.car is not byte-equal to actool's", file=sys.stderr); return viraptor_car(o, docs, platform, one, g)
     sys.stderr.write(said); return 1 if rc is None else rc

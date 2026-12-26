@@ -133,16 +133,20 @@ class File:
         if not isinstance(n, int) or not re.compile(rb"[\0\t\n\f\r ]*endstream").match(s.b, j + n): n = s.b.index(b"endstream", j) - j
         return Stream(v, s.b[j:j + n])
     def pack(s, n):
-        """The numbers and the objects of an object stream."""
+        """The numbers, raw bytes, first offset and member offsets of an object stream."""
         if n in s._packs: return s._packs[n]
         st = s.get(Ref(n)); raw = s.data(st); cnt, first = s.get(st.d["N"]), s.get(st.d["First"])
         if not isinstance(cnt, int) or cnt < 0 or cnt > len(raw) // 2 + 1 or not isinstance(first, int) or first < 0 or first > len(raw): raise CarError(s.where, "damaged object stream")
-        x = Lexer(raw, 0, s.where); h = [x.value() for _ in range(2 * cnt)]; res = h[::2], [Lexer(raw, first + o, s.where) for o in h[1::2]]
+        x = Lexer(raw, 0, s.where); h = [x.value() for _ in range(2 * cnt)]; res = (h[::2], raw, first, h[1::2])
         s._packs[n] = res; return res
     def get(s, v):
         for _ in range(20):
             if not isinstance(v, Ref): return v
-            if v not in s.done: e = s.at.get(int(v)); s.done[v] = None if e is None else s.object(e, int(v)) if isinstance(e, int) else s.pack(e[0])[1][e[1]].value()
+            if v not in s.done:
+                e = s.at.get(int(v))
+                if e is None: s.done[v] = None
+                elif isinstance(e, int): s.done[v] = s.object(e, int(v))
+                else: _, raw, first, offs = s.pack(e[0]); s.done[v] = Lexer(raw, first + offs[e[1]], s.where).value()
             v = s.done[v]
         bad(s.where, "reference loop")
     def data(s, st):
@@ -150,16 +154,21 @@ class File:
         fs, ps = s.get(st.d.get("Filter")) or [], s.get(st.d.get("DecodeParms")) or []; raw = st.raw
         flist = fs if isinstance(fs, list) else [fs]
         if len(flist) > 8: bad(s.where, "too many stream filters")
+        if not flist:
+            s._decoded_bytes += len(raw)
+            if s._decoded_bytes > 32 * 1024 * 1024: raise W.SecurityError(s.where, "PDF exceeds decoded stream size limit")
         for i, f in enumerate(flist):
             f = s.get(f); p = s.get(ps[i]) if isinstance(ps, list) and i < len(ps) else ps if isinstance(ps, dict) else {}
             if f in ("FlateDecode", "Fl"):
                 raw = W.zlib_decompress(raw, max_bytes=32 * 1024 * 1024, path=s.where)
                 if p and s.get(p.get("Predictor", 1)) > 1: raw = s.unpredict(raw, p)
-            elif f in ("ASCIIHexDecode", "AHx"): h = re.sub(rb"[^0-9A-Fa-f]", b"", raw.split(b">")[0]); raw = bytes.fromhex((h + b"0" * (len(h) % 2)).decode())
+            elif f in ("ASCIIHexDecode", "AHx"):
+                h = raw.split(b">", 1)[0].translate(None, bytes(b for b in range(256) if b not in b"0123456789ABCDEFabcdef"))
+                raw = bytes.fromhex((h + b"0" * (len(h) % 2)).decode("ascii"))
             elif f in ("ASCII85Decode", "A85"): import base64; raw = base64.a85decode(b"<~" + raw.strip().removeprefix(b"<~").removesuffix(b"~>") + b"~>", adobe=True)
             else: bad(s.where, f"stream filter {f}")
-        s._decoded_bytes += len(raw)
-        if s._decoded_bytes > 32 * 1024 * 1024: raise W.SecurityError(s.where, "PDF exceeds decoded stream size limit")
+            s._decoded_bytes += len(raw)
+            if s._decoded_bytes > 32 * 1024 * 1024: raise W.SecurityError(s.where, "PDF exceeds decoded stream size limit")
         return raw
     def unpredict(s, raw, p):
         kind, n, bpc, ch = s.get(p["Predictor"]), s.get(p.get("Columns", 1)), s.get(p.get("BitsPerComponent", 8)), s.get(p.get("Colors", 1))
@@ -425,7 +434,9 @@ class Page:
         if c: s.box = max(s.box[0], c[0]), max(s.box[1], c[1]), min(s.box[2], c[2]), min(s.box[3], c[3])
         x0, y0, x1, y1 = s.box
         if x1 <= x0 or y1 <= y0: bad(where, "page without a size")
-        s.flip = (1, 0, 0, -1, -x0, y1); s.sheet = ((x0, y0), (x1 - x0, y1 - y0)); c = get(page.get("Contents")); s.raw = b"\n".join(f.data(get(v)) for v in (c if isinstance(c, list) else [page["Contents"]] if c else [])); s.res = get(inherited.get("Resources")) or {}
+        s.flip = (1, 0, 0, -1, -x0, y1); s.sheet = ((x0, y0), (x1 - x0, y1 - y0)); c = get(page.get("Contents"))
+        if isinstance(c, list) and len(c) > 4096: raise W.SecurityError(where, "PDF exceeds content stream reference limit")
+        s.raw = b"\n".join(f.data(get(v)) for v in (c if isinstance(c, list) else [page["Contents"]] if c else [])); s.res = get(inherited.get("Resources")) or {}
         s.top, s.notes, s.pending, s.spaces, s.forms, s.ops = S.Group(), set(), [], {}, 0, 0
     def play(s, content, form):
         """Runs the page (form None) or a transparency group."""
@@ -481,12 +492,12 @@ class Page:
         while True:
             o = x.value()
             if o is None: break
+            s.ops += 1
+            if s.ops > 500000: raise W.SecurityError(s.where, "PDF exceeds operator limit")
             if not isinstance(o, Op):
                 if isinstance(o, int) and not -1 << 31 <= o < 1 << 31: bad(s.where, f"integer {o} of more than 32 bits (CoreGraphics stops there and leaves the page empty)")
                 args.append(o); continue
             if o in UNDRAWN: bad(s.where, UNDRAWN[o])
-            s.ops += 1
-            if s.ops > 200000: raise W.SecurityError(s.where, "PDF exceeds operator limit")
             if o in ("sc", "scn", "SC", "SCN"): need = (g.fill if o[0] == "s" else g.stroke)[0].n
             elif o in COUNT: need = COUNT[o]
             else: bad(s.where, f"operator '{o}'")

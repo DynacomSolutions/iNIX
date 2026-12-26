@@ -477,12 +477,12 @@ def below(folder, prefix):
 def catalogues(docs):
     """The asset catalogues of a run, without its Icon Composer bundles, in the order in which actool reads them: by name, those of one name by path. The order on the command line does not count (qq-*, qr-path, qr-same*)."""
     return sorted((d for d in docs if not d.rstrip("/").endswith(".icon")), key=lambda d: (os.path.basename(d.rstrip("/")), os.path.abspath(d)))
-def each_set(roots, skip=(), _ancestors=None):
+def each_set(roots, skip=(), _seen=None):
     """(folder, prefix for its name, catalogue, name, type) of each set and plain folder, but for those in skip. roots: [(folder, prefix, catalogue)] of one place in each catalogue that has it. actool reads the catalogues as one
     tree, sorted by the path inside them as a text, "Icons 2/a" before "Icons/a" and "R/a" before "a". Of the sets with one name the first is in the car (qr-*)."""
-    if _ancestors is None: _ancestors = [frozenset((os.path.realpath(r),)) for r, _, _ in roots]
+    if _seen is None: _seen = [{os.path.realpath(r)} for r, _, _ in roots]
     rows = []
-    for i, ((root, prefix, doc), anc) in enumerate(zip(roots, _ancestors)):
+    for i, ((root, prefix, doc), seen) in enumerate(zip(roots, _seen)):
         doc_real = os.path.realpath(doc)
         for n in os.listdir(root):
             p = os.path.join(root, n); stem, ext = split(n)
@@ -491,20 +491,21 @@ def each_set(roots, skip=(), _ancestors=None):
                 rp = os.path.realpath(p)
                 try: inside = os.path.commonpath([doc_real, rp]) == doc_real
                 except ValueError: inside = False
-                if not inside or rp in anc: raise W.SecurityError(p, "symlink loop or path outside asset catalogue")
+                if not inside or rp in seen: raise W.SecurityError(p, "symlink loop or path outside asset catalogue")
             if ext in LABELS and not os.path.isfile(os.path.join(p, "Contents.json")): continue  # it passes over a set without a description (js-none, js-nocol)
-            rows.append((n if ext else n + "/", i, p, prefix, doc, stem, ext, anc))
+            rows.append((n if ext else n + "/", i, p, prefix, doc, stem, ext, seen))
     for n, same in itertools.groupby(sorted(rows), key=lambda t: t[0]):
         same = list(same)
         for t in same: yield t[2:7]
         if n.endswith("/"):
-            next_roots, next_anc = [], []
+            next_roots, next_seen = [], []
             for t in same:
-                p, prefix, doc, anc = t[2], t[3], t[4], t[7]
+                p, prefix, doc, seen = t[2], t[3], t[4], t[7]
                 rp = os.path.realpath(p)
-                if rp in anc: raise W.SecurityError(p, "symlink loop in asset catalogue")
-                next_roots.append((p, below(p, prefix), doc)); next_anc.append(anc | {rp})
-            yield from each_set(next_roots, _ancestors=next_anc)
+                if rp in seen: raise W.SecurityError(p, "symlink loop in asset catalogue")
+                seen.add(rp)
+                next_roots.append((p, below(p, prefix), doc)); next_seen.append(seen)
+            yield from each_set(next_roots, _seen=next_seen)
 def full_name(doc, folder):
     """The name of a set with the prefix of the folders above it."""
     at, prefix = doc, ""

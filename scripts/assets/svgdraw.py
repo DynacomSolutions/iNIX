@@ -278,7 +278,13 @@ def paint(where, name_, own, st, ids):
     """The paint of an element: actool takes the opacity into a paint where the paint is stated. An element that states only the opacity keeps the paint of its parent as it is, and so does one whose paint is unknown (fo1-ios, fo2-ios).
     The opacity is the product of the element's own and those of the elements around it (fo3-ios)."""
     if name_ not in own: return st["@" + name_]
-    ref = re.match(r"\s*url\(\s*['\"]?#([^'\")]+)['\"]?\s*\)", own[name_]); got = UNKNOWN if ref and ref[1] not in ids else colour(where, own[name_], st["color"])
+    t = own[name_].lstrip(); ref = None
+    if t.startswith("url(") and ")" in t:
+        inner = t[4:t.index(")")].strip()
+        if len(inner) >= 2 and inner[0] in "'\"" and inner[-1] in "'\"": inner = inner[1:-1]
+        elif inner and inner[0] in "'\"": inner = inner[1:]
+        if inner.startswith("#") and len(inner) > 1 and "'" not in inner and '"' not in inner: ref = inner[1:]
+    got = UNKNOWN if ref is not None and ref not in ids else colour(where, own[name_], st["color"])
     return st["@" + name_] if got == UNKNOWN else got and (*got[:3], got[3] * st["%" + name_])
 
 def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budget=None):
@@ -327,9 +333,6 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         return
     num = lambda k, d="0": number(where, e.get(k, d), k); path = None
     if tag == "path": path = path_data(where, e.get("d") or "")
-    if path and budget is not None:
-        budget[1] -= sum(len(sub) for sub, _ in path)
-        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds path segment limit")
     elif tag == "rect":
         x, y, w, h = num("x"), num("y"), num("width"), num("height"); rx, ry = e.get("rx"), e.get("ry")
         if w <= 0 or h <= 0: return
@@ -348,6 +351,9 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         if len(p) < 2: return
         path = [[[p[0]] + [(q,) for q in p[1:]], tag == "polygon"]]
     if not path: return
+    if budget is not None:
+        budget[1] -= sum(len(sub) for sub, _ in path)
+        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds path segment limit")
     f, k = st["@fill"], st["@stroke"]
     if f and tag != "line": out.append(Shape(path, m, (st["clip-rule"] if st["fill-rule"] == "clip" else st["fill-rule"]) == "evenodd", f))
     width = number(where, st["stroke-width"], "stroke-width")
