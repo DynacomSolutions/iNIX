@@ -904,6 +904,28 @@ def security():
         if mp.masks or mp.mask_bytes[0] != 0: bad.append("mask-cap cached oversized mask")
     finally:
         vectorcar.MAX_MASK_BYTES = old_cap
+    # mo-c8kw1s: icnsmac must compile a full 10-size mac icon set without numpy, and report 'needs numpy' when sizes are missing
+    import icnsmac
+    saved_np = sys.modules.get("numpy", ...); sys.modules["numpy"] = None
+    try:
+        with tempfile.TemporaryDirectory(prefix="sec-icns-") as tmp:
+            cat = write(os.path.join(tmp, "M.xcassets"), CATALOGUES["macicon"][0]())
+            icon_dir = os.path.join(cat, "AppIcon.appiconset")
+            if not icnsmac.compile_set(icon_dir).startswith(b"icns"): bad.append("macicon failed without numpy")
+            partial = os.path.join(tmp, "P.appiconset"); os.makedirs(partial)
+            data = json.load(open(os.path.join(icon_dir, "Contents.json")))
+            data["images"] = [e for e in data["images"] if e.get("size") == "16x16" and e.get("scale") == "1x"]
+            open(os.path.join(partial, "Contents.json"), "w").write(json.dumps(data))
+            fn = data["images"][0]["filename"]
+            open(os.path.join(partial, fn), "wb").write(open(os.path.join(icon_dir, fn), "rb").read())
+            try:
+                icnsmac.compile_set(partial, doubts=[])
+                bad.append("partial macicon unexpectedly compiled without numpy")
+            except icnsmac.IcnsError as e:
+                if "needs numpy" not in str(e): bad.append(f"partial macicon error missing 'needs numpy': {e}")
+    finally:
+        if saved_np is ...: sys.modules.pop("numpy", None)
+        else: sys.modules["numpy"] = saved_np
     return "; ".join(bad)
 
 def installed():
