@@ -567,6 +567,7 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
            "symbol-points": (glyphs(Ultralight_S=slab() + slab(9), Regular_S=slab(61), Black_S=slab(62) + slab(9)), "mac", "do not have the same points"),
            "symbol-margins": (unguided("Regular-M", glyphs(Regular_M=slab())), "ios", "missing margin guides"),
            "svg-damaged": (one("a.svg", svg('<path d="M1 1L1e999 4L3 7Z"/>')), "ios", DAMAGED), "pdf-damaged": (one("a.pdf", pdf("9 J 1 1 m 5 5 l S", 9, 9)), "mac", DAMAGED), "svg-wide": (one("a.svg", SVG.format(70000, 1, "70000 1", "").encode()), "tv", "more than 65535 pixels on one side"),
+           "svg-endless": (one("a.svg", SVG.format("1e999", 1, "9 9", "").encode()), "watch", DAMAGED),
            "svg-dashes": (one("a.svg", svg('<path d="M1 1L8 8" stroke="red" stroke-width="3" stroke-dasharray=".001"/>')), "ios", DAMAGED),
            "symbol-damaged": (glyphs(Regular_M=slab(more=' class="a"'), style=".a{foo:b]]&gt;c}"), "ios", DAMAGED),  # the end of a CDATA section, which the text of a document cannot have
            "json-type": (lambda: {"One.imageset/Contents.json": js(imageset([{**image("a.png"), "scale": None}])), "One.imageset/a.png": flat(4, 4, (1, 2, 3))}, "mac", "'scale' in 'images' has a value of the wrong type"),

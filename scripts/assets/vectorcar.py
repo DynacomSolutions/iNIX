@@ -126,9 +126,10 @@ def bitmaps(car, folder, done, base, flags, keep):
         for s in car.plat.vector_scales:
             if s in taken: continue
             own = s if s in files else min(files) if min(files) < 2 else max(files)  # the file for "Any" scale or 1x, else the one for the highest scale
-            e, doc, _, _ = files[own]; per = s / (own or 1); w, h = (max(1, up(doc.width * s)), max(1, up(doc.height * s))) if doc.pdf else (math.ceil(doc.width * s - 1e-9), math.ceil(doc.height * s - 1e-9)); fn = e["filename"]  # a file for 2x fills the bitmap all the same
-            with S.reading(os.path.join(folder, fn)): page = render(doc, s, *S.sized(os.path.join(folder, fn), w, h))
-            if not page.exact: car.inexact.add(os.path.join(folder, fn))
+            e, doc, _, _ = files[own]; per = s / (own or 1); fn = e["filename"]; path = os.path.join(folder, fn)
+            with S.reading(path):
+                w, h = (max(1, up(doc.width * s)), max(1, up(doc.height * s))) if doc.pdf else (math.ceil(doc.width * s - 1e-9), math.ceil(doc.height * s - 1e-9)); page = render(doc, s, *S.sized(path, w, h))  # a file for 2x fills the bitmap all the same
+            if not page.exact: car.inexact.add(path)
             rows, fmt = stored(page); n = U.BYTES[fmt]; lay, rect, box = 12, None, struct.pack("<5I", 1, 0, h - min(h, up(doc.height * per)), min(w, up(doc.width * per)), min(h, up(doc.height * per)))
             place = w, h
             if e.get("resizing"):
