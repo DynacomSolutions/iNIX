@@ -106,9 +106,13 @@ class File:
                         if kind == "n": s.at.setdefault(k, off)
                 d = x.value(); todo += [d[k] for k in ("XRefStm", "Prev") if k in d]
             else:
-                st = s.object(i); d = st.d; w = d["W"]; raw = s.data(st); idx = d.get("Index") or [0, d["Size"]]; p = 0; row_w = sum(w); f = lambda n: int.from_bytes(raw[p:p + n], "big")
+                st = s.object(i); d = st.d; w = d["W"]; raw = s.data(st); idx = d.get("Index") or [0, d["Size"]]; p = 0
+                if not isinstance(w, list) or len(w) != 3 or any(not isinstance(x, int) or x < 0 for x in w): raise CarError(s.where, "damaged cross-reference stream")
+                row_w = sum(w)
+                if row_w <= 0 or not isinstance(idx, list) or len(idx) % 2: raise CarError(s.where, "damaged cross-reference stream")
+                f = lambda n: int.from_bytes(raw[p:p + n], "big")
                 for a, n in zip(idx[::2], idx[1::2]):
-                    if n < 0 or row_w and p + n * row_w > len(raw): raise CarError(s.where, "damaged cross-reference stream")
+                    if not isinstance(a, int) or not isinstance(n, int) or n < 0 or p + n * row_w > len(raw): raise CarError(s.where, "damaged cross-reference stream")
                     for k in range(a, a + n):
                         kind = f(w[0]) if w[0] else 1; p += w[0]; v = f(w[1]); p += w[1]; g = f(w[2]); p += w[2]
                         if kind == 1: s.at.setdefault(k, v)
@@ -125,7 +129,9 @@ class File:
         return Stream(v, s.b[j:j + n])
     def pack(s, n):
         """The numbers and the objects of an object stream."""
-        st = s.get(Ref(n)); raw = s.data(st); x = Lexer(raw, 0, s.where); h = [x.value() for _ in range(2 * s.get(st.d["N"]))]; return h[::2], [Lexer(raw, s.get(st.d["First"]) + o, s.where) for o in h[1::2]]
+        st = s.get(Ref(n)); raw = s.data(st); cnt, first = s.get(st.d["N"]), s.get(st.d["First"])
+        if not isinstance(cnt, int) or cnt < 0 or cnt > len(raw) // 2 + 1 or not isinstance(first, int) or first < 0 or first > len(raw): raise CarError(s.where, "damaged object stream")
+        x = Lexer(raw, 0, s.where); h = [x.value() for _ in range(2 * cnt)]; return h[::2], [Lexer(raw, first + o, s.where) for o in h[1::2]]
     def get(s, v):
         for _ in range(20):
             if not isinstance(v, Ref): return v
@@ -147,7 +153,10 @@ class File:
             else: bad(s.where, f"stream filter {f}")
         return raw
     def unpredict(s, raw, p):
-        kind, n, bpc, ch = s.get(p["Predictor"]), s.get(p.get("Columns", 1)), s.get(p.get("BitsPerComponent", 8)), s.get(p.get("Colors", 1)); w, bpp = (n * bpc * ch + 7) // 8, max(1, bpc * ch // 8)
+        kind, n, bpc, ch = s.get(p["Predictor"]), s.get(p.get("Columns", 1)), s.get(p.get("BitsPerComponent", 8)), s.get(p.get("Colors", 1))
+        if not all(isinstance(v, int) and v > 0 for v in (n, bpc, ch)): bad(s.where, "invalid predictor parameters")
+        w, bpp = (n * bpc * ch + 7) // 8, max(1, bpc * ch // 8)
+        if w > len(raw) + 1 or w > 16 * 1024 * 1024: bad(s.where, "invalid predictor width")
         if kind < 10: bad(s.where, "TIFF predictor")
         out, prev = b"", bytes(w)
         for i in range(0, len(raw), w + 1):

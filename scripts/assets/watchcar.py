@@ -983,8 +983,7 @@ def parsed(data):
         except json.JSONDecodeError: raise e from None
 
 def load(path):
-    try:
-        with open(path, "rb") as f: c = parsed(f.read())
+    try: c = parsed(read_file(os.path.dirname(path), os.path.basename(path)))
     except (OSError, ValueError) as e: raise CarError(os.path.dirname(path), f"cannot read {os.path.basename(path)}: {e}")
     odd = mistyped(c)
     if odd: raise CarError(os.path.dirname(path), f"{os.path.basename(path)}: {odd}")
@@ -1169,10 +1168,8 @@ def slicing_csi(name, flags, w, h, scale_pct, rgba):
 
 def add_image_560(cat, setname, folder, entry, scale, ident_name, ios_set=None):
     if cat.ios and str(entry.get("filename")).lower().endswith((".jpg", ".jpeg")):
-        path = os.path.join(folder, entry["filename"])
-        try:
-            with open(path, "rb") as f: data = f.read()
-        except OSError: raise CarError(folder, f"image '{entry.get('filename')}' is missing")
+        path = safe_path(folder, entry["filename"])
+        data = read_file(folder, entry["filename"])
         w, h = jpeg_size(path, data); marker, imask, flags, idiom, ap = ios_set
         ident = cat.facets[ident_name][2] if ident_name in cat.facets else cat.facet(ident_name, 181, marker, imask, 1, 1)
         cat.add((ap, 0, scale, idiom, 0, 0, ident, 85, 181), jpeg_csi(entry["filename"], flags, w, h, scale * 100, data)); return
@@ -1395,7 +1392,7 @@ def sized_appicon(cat, folder, name, imgs):
     import iconscale
     for e in filter(store_icon, slots.values()):
         try:
-            with open(os.path.join(folder, e["filename"]), "rb") as f: cat.loose.update(iconscale.loose_files(name, f.read(), f.name))
+            p = safe_path(folder, e["filename"]); cat.loose.update(iconscale.loose_files(name, read_file(folder, e["filename"]), p))
         except iconscale.ScaleError as x: raise CarError(folder, f"{x} (4.INIX-635)")
         break
     loose_icons(cat, folder, name, [e for _, e in sorted(slots.items(), key=lambda t: t[0][0])])
@@ -1405,7 +1402,7 @@ def loose_icons(cat, folder, name, entries):
     for e in entries:
         key = e["idiom"], e["size"], e.get("scale", "1x")
         if key in (("iphone", "60x60", "2x"), ("ipad", "76x76", "2x")) or cat.every_file and key[0] in ("iphone", "ipad", "universal", "watch") and not store_icon(e):
-            with open(os.path.join(folder, e["filename"]), "rb") as f: cat.loose[f"{name}{key[1]}{'' if key[2] == '1x' else '@' + key[2]}{'~ipad' * (key[0] == 'ipad')}.png"] = f.read()
+            cat.loose[f"{name}{key[1]}{'' if key[2] == '1x' else '@' + key[2]}{'~ipad' * (key[0] == 'ipad')}.png"] = read_file(folder, e["filename"])
     cat.icon_files = bool(cat.loose)
 def ios_appicon_608(cat, folder, name, e): return sized_appicon(cat, folder, name, icon_entries(folder, "ios"))
 
@@ -1436,8 +1433,9 @@ def complication(cat, folder, name):
         role = a.get("role")
         if role not in COMPLICATION_ROLES: raise CarError(folder, f"unsupported complication family '{role}'; supported: {', '.join(COMPLICATION_ROLES)}")
         if a.get("idiom") != "watch" or role in seen: raise CarError(folder, f"complication family '{role}' must appear once with idiom watch")
-        seen.add(role); sub = os.path.join(folder, a.get("filename", ""))
-        if not os.path.isdir(sub) or not sub.endswith(".imageset"): raise CarError(folder, f"complication '{role}' needs an .imageset ('{a.get('filename')}')")
+        seen.add(role); fn = a.get("filename", "")
+        if not fn.endswith(".imageset") or not safe_isdir(folder, fn): raise CarError(folder, f"complication '{role}' needs an .imageset ('{a.get('filename')}')")
+        sub = safe_path(folder, fn)
         imageset(cat, sub, f"{name}/{os.path.splitext(a['filename'])[0]}")
 
 def icon_composer(cat, folder, name):

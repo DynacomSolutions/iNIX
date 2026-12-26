@@ -41,7 +41,7 @@ def parse_colour(s, where):
     return sp, tuple(round(x, 3) for x in c)  # actool keeps three decimals
 
 def load_icon(folder):
-    try: j = json.load(open(os.path.join(folder, "icon.json")))
+    try: j = json.loads(W.read_file(folder, "icon.json", root=folder))
     except (OSError, ValueError) as e: raise CarError(folder, f"cannot read icon.json: {e}")
     def chk(d, kind, w):
         if bad := set(d) - KNOWN[kind]: raise CarError(w, f"unsupported {kind} key {sorted(bad)} in icon.json: only the keys that the oracle probes covered are compiled (docs/research/inix-503-icon-composer.md)")
@@ -372,7 +372,7 @@ def compile_icon(cat, folder, name, flats=None, names=None, flat=True, form="ios
     finally: IDIOMS[0] = ("iOS", "square")
 
 def _compile_icon(cat, folder, name, flats, names, flat, form):
-    apps = MAC_APP if form == "mac" else APP; j = load_icon(folder); seed = hashlib.sha256(open(os.path.join(folder, "icon.json"), "rb").read()).digest()
+    apps = MAC_APP if form == "mac" else APP; j = load_icon(folder); seed = hashlib.sha256(W.read_file(folder, "icon.json", root=folder)).digest()
     A = Assets(); A.colours.append((6, (1.0, 1.0)))  # Color-1: extended grey white, the fill of an icon without one
     fl, fv = resolve(j, "fill", "light", folder); dv = dark_fill(j, folder)
     light = A.fill(fill_spec(fv, folder)); dark = A.fill(fill_spec(dv if dv is not None else "system-dark", folder))  # a dark element makes the dark fill; else the system dark gradient

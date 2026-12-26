@@ -56,8 +56,10 @@ class Gate:
             if not os.path.isdir(p): continue
             stem, ext = os.path.splitext(name)
             if ext == "":
-                try: ns = prefix + (stem + "/" if json.load(open(os.path.join(p, "Contents.json")))["properties"]["provides-namespace"] else "")
-                except (OSError, KeyError, ValueError, TypeError): ns = prefix
+                try:
+                    import watchcar
+                    ns = prefix + (stem + "/" if watchcar.load(os.path.join(p, "Contents.json"))["properties"]["provides-namespace"] else "")
+                except (OSError, KeyError, ValueError, TypeError, watchcar.CarError): ns = prefix
                 self.walk(p, ns)
             elif ext == ".imageset": self.imageset(p, prefix + stem)
             elif ext == ".colorset": self.colorset(p, prefix + stem)
@@ -278,8 +280,10 @@ def image_free(docs):
                 sets[stem] = ext; LAUNCH_DIRS[stem] = p; continue
             for r, _, fs in os.walk(p):
                 if any(f != "Contents.json" for f in fs): return None
-                try: c = json.load(open(os.path.join(r, "Contents.json")))
-                except (OSError, ValueError): return None
+                try:
+                    import watchcar
+                    c = watchcar.load(os.path.join(r, "Contents.json"))
+                except (OSError, ValueError, watchcar.CarError): return None
                 if not isinstance(c, dict) or not isinstance(c.get("images", []), list) or any(not isinstance(e, dict) or "filename" in e for e in c.get("images", [])): return None  # a slot that names a file (even a missing one)
                 if ext == ".complicationset" and r != p and not r.endswith(".imageset"): return None  # a complication set holds image sets only
                 if ext not in (".brandassets", ".complicationset") and r != p: return None
@@ -331,7 +335,10 @@ def launch_images(folder, name, devices):
         if ext == "to-status-bar" and (idiom, sc, ori) in full6: continue  # actool drops it beside its full-screen image (c569 l_ios6) and copies it under that name when alone (l_ios6_part)
         part, named, w, h = LAUNCH6_SLOTS[(idiom, sub)] if msv is None else LAUNCH_SLOTS[(idiom, sub, msv)]
         if ext == "to-status-bar": w, h = (w, h - 20) if ori == "portrait" else (w - 20, h)  # 768 x 1004 points (portrait), 1024 x 748 (landscape)
-        src = os.path.join(folder, e["filename"]); data = open(src, "rb").read() if os.path.isfile(src) else b""
+        try:
+            src = watchcar.safe_path(folder, e["filename"])
+            data = watchcar.read_file(folder, e["filename"]) if watchcar.safe_isfile(folder, e["filename"]) else b""
+        except watchcar.CarError as ex: die(folder, ex.msg)
         if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR": die(folder, f"launch image '{e['filename']}' is not a PNG file (INIX-569)")
         pw, ph = struct.unpack(">II", data[16:24]); k = int(sc[0])
         want = (w * k, h * k) if ori == "portrait" else (h * k, w * k)
@@ -430,9 +437,11 @@ def launch_set(o, docs, platform):
     """The name of the iOS launch image set with images that --launch-image names beside other asset sets (c569 l_logo), noted in LAUNCH_DIRS. Any other launch image set gives no file and no warning (mo-u65lcr, y-odd-ios)."""
     if platform not in ("iphoneos", "iphonesimulator") or "--launch-image" not in o: return None
     name = o["--launch-image"][-1]; LAUNCH_DIRS.clear()
+    import watchcar
     for doc in docs:
-        p = os.path.join(doc, name + ".launchimage")
-        if os.path.isdir(p) and any(f != "Contents.json" for _, _, fs in os.walk(p) for f in fs): LAUNCH_DIRS[name] = p
+        if not watchcar.safe_isdir(doc, name + ".launchimage"): continue
+        p = watchcar.safe_path(doc, name + ".launchimage")
+        if any(f != "Contents.json" for _, _, fs in os.walk(p) for f in fs): LAUNCH_DIRS[name] = p
     return name if LAUNCH_DIRS else None
 
 
@@ -525,7 +534,14 @@ def attempt(writer, *a):
 
 def tagged(docs):
     """The first folder whose Contents.json has on-demand resource tags, or None."""
-    return next((r for d in docs for r, _, fs in os.walk(d) if "Contents.json" in fs and "on-demand-resource-tags" in open(os.path.join(r, "Contents.json"), errors="replace").read()), None)
+    import watchcar
+    for d in docs:
+        for r, _, fs in os.walk(d):
+            if "Contents.json" not in fs: continue
+            try:
+                if b"on-demand-resource-tags" in watchcar.read_file(r, "Contents.json", root=d): return r
+            except watchcar.CarError: continue
+    return None
 
 
 def symbol_run(o, docs, platform, one):

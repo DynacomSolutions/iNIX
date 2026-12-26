@@ -836,7 +836,7 @@ def brandasset(car, folder, name):
     icon for the App Store on a canvas of its own size and stores it with the icon for the Home Screen: its layers have no prefix (sb-nest), and without the other icon it is left out (sb-large)."""
     import tvcar
     rows = [a for a in contents(folder).get("assets") or [] if isinstance(a, dict)]; prefix = name[:name.rfind("/") + 1]; stacks = dict(car.stacks)
-    def listed(role, ext, size=None): return next((n[:-len(ext)] for n in (str(a.get("filename")) for a in rows if a.get("role") == role and a.get("idiom") == "tv" and size in (None, a.get("size"))) if n.endswith(ext) and os.path.isdir(os.path.join(folder, n))), None)
+    def listed(role, ext, size=None): return next((n[:-len(ext)] for n in (str(a.get("filename")) for a in rows if a.get("role") == role and a.get("idiom") == "tv" and size in (None, a.get("size"))) if n.endswith(ext) and W.safe_isdir(folder, n)), None)
     home, store = (listed("primary-app-icon", ".imagestack", s) for s in ("400x240", "1280x768")); path = lambda n: os.path.join(folder, n + ".imagestack")
     front, shop = (n and stack_layers(car, path(n), n == store) for n in (home, store))
     if home and shop and not front: raise CarError(folder, "unsupported brand asset: the icon for the App Store has pictures, the one for the Home Screen has none (actool writes it without a name, pf-storeonly)")
@@ -884,7 +884,7 @@ def complication_lines(folder, es, every, at, compiled, low):
     group, name = os.path.split(folder); role = next((a.get("role") for a in contents(group).get("assets") or [] if isinstance(a, dict) and a.get("filename") == name), None); size, rep, own = [], [], []
     if role not in COMPLICATIONS: return [], []
     for e, (t, odd, _, _) in zip(es, every):
-        path = os.path.join(folder, e["filename"]); got = None if odd or e.get("idiom") != "watch" or not os.path.isfile(path) else png_size(path); width = e.get("screen-width"); want = COMPLICATIONS[role][0 if width == "<=145" else 2 if width == ">183" else 1]
+        got = None if odd or e.get("idiom") != "watch" or not W.safe_isfile(folder, e["filename"]) else png_size(W.safe_path(folder, e["filename"])); width = e.get("screen-width"); want = COMPLICATIONS[role][0 if width == "<=145" else 2 if width == ">183" else 1]
         tag, image = f"{at}{t[:t.rindex('[2d]')]}: warning: " if got else "", f'"{name[:-len(".imageset")]}/{e["filename"]}"'
         if got and COMPLICATIONS[role][0] is None and width in ("<=145", ">145"): own += [] if low else [f"{tag}The image rep {image} is not applicable to this complication and should be removed when deploying to watchOS 7.0 or later."]
         elif got and got != want:

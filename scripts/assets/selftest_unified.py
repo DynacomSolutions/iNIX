@@ -736,7 +736,8 @@ def security():
             if setup: setup(tmp, cat)
             out = os.path.join(tmp, "out"); os.mkdir(out)
             t0 = time.monotonic()
-            code = actool.main([cat, "--compile", out, "--platform", plat, "--minimum-deployment-target", "15.0", *extra])
+            try: code = actool.main([cat, "--compile", out, "--platform", plat, "--minimum-deployment-target", "15.0", *extra])
+            except SystemExit as e: code = e.code if isinstance(e.code, int) else 1
             dt = time.monotonic() - t0
             car = open(os.path.join(out, "Assets.car"), "rb").read() if os.path.exists(os.path.join(out, "Assets.car")) else None
             return code, car, err.getvalue(), dt
@@ -769,6 +770,7 @@ def security():
         ("svg-use-bomb", img_cat("a.svg", svg_doc('<defs><g id="a0"><path d="M0 0h1v1z"/></g>' + "".join(f'<g id="a{i}"><use href="#a{i - 1}"/><use href="#a{i - 1}"/></g>' for i in range(1, 39)) + '</defs><use href="#a38"/>')), True),
         ("pdf-form-bomb", img_cat("a.pdf", pdf_doc(b"/F Do", b"".join(b"%d 0 obj\n<</Subtype/Form/BBox[0 0 8 8]/Resources<</XObject<</F %d 0 R>>>>/Length %d>>\nstream\n%s\nendstream\nendobj\n" % (5 + i, 6 + i, len(c), c) for i in range(19) for c in [b"/F Do " * 8 if i < 18 else b"0 g 1 1 2 2 re f"]), b"/XObject<</F 5 0 R>>")), True),
         ("pdf-xref-huge", img_cat("a.pdf", (lambda b: b + b"xref\n0 99999999999\ntrailer\n<</Root 1 0 R>>\nstartxref\n%d\n%%%%EOF" % len(b))(pdf_doc(b"0 g 1 1 2 2 re f"))), False),
+        ("pdf-xrefstm-zero-w", img_cat("a.pdf", (lambda b: b + b"5 0 obj\n<</Type/XRef/W[0 0 0]/Index[0 99999999999]/Size 99999999999/Root 1 0 R/Length 0>>\nstream\n\nendstream\nendobj\nstartxref\n%d\n%%%%EOF" % len(b))(pdf_doc(b"0 g 1 1 2 2 re f"))), False),
         ("jpeg-exif-repeat", img_cat("a.jpg", (lambda seg: b"\xff\xd8" + seg(0xe1, b"Exif\0\0II*\0" + struct.pack("<IH", 8, 5000) + b"".join(struct.pack("<HHII", 0x8769, 4, 1, 8) for _ in range(5000)) + bytes(4)) + seg(0xc0, struct.pack(">BHHB", 8, 8, 8, 3) + bytes(9)) + b"\xff\xda\0\2scan")(lambda m, b: bytes((0xff, m)) + struct.pack(">H", len(b) + 2) + b)), False),
         ("json-redos", {"I.imageset/Contents.json": ('{"images":[],}"' + '\\"' * 50000).encode()}, True),
     ):
@@ -793,6 +795,16 @@ def security():
     # F7: symlink loop in catalogue
     code, car, _, dt = run_cat({}, setup=lambda tmp, cat: (os.makedirs(os.path.join(cat, "G")), os.symlink(".", os.path.join(cat, "G", "a"))))
     if code == 0 or car is not None or dt > 5.0: bad.append(f"symlink loop rc={code} dt={dt:.2f}s")
+    # F1/F6 in launchimage and icnsmac
+    code, _, _, _ = run_cat({"Launch.launchimage/Contents.json": js({"images": [{"idiom": "iphone", "orientation": "portrait", "extent": "full-screen", "scale": "2x", "minimum-system-version": "7.0", "filename": "../../../outside.png"}], "info": INFO}),
+                             "Launch.launchimage/x.png": b""},
+                            extra=["--launch-image", "Launch", "--target-device", "iphone"],
+                            setup=lambda tmp, cat: open(os.path.join(tmp, "outside.png"), "wb").write(raw_png(struct.pack(">IIBBBBB", 640, 960, 8, 6, 0, 0, 0), zlib.compress(b"\0"))))
+    if code == 0: bad.append("launchimage traversal accepted")
+    code, _, _, _ = run_cat({"AppIcon.appiconset/Contents.json": js({"images": [{"idiom": "mac", "size": "16x16", "scale": "1x", "filename": "a.png"}], "info": INFO}),
+                             "AppIcon.appiconset/a.png": raw_png(struct.pack(">IIBBBBB", 16, 16, 16, 6, 0, 0, 0), z_bomb)},
+                            plat="macosx", extra=["--app-icon", "AppIcon"])
+    if code == 0: bad.append("mac appicon 16-bit zlib bomb accepted")
     return "; ".join(bad)
 
 def installed():

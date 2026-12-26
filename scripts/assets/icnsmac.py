@@ -174,10 +174,12 @@ def _rgba_samples(header, chunks, idat):
     """10.INIX-696: (width, height, max sample, [RGBA samples per row]) of a grey, grey-alpha, RGB or RGBA PNG at 8 or 16 bits, a tRNS colour giving alpha 0
     (else the maximum). Palette PNGs are left to icnscat.decode_png."""
     w, h, depth, ctype, *_ = header
+    if w <= 0 or h <= 0 or w * h > icnscat.W.MAX_PIXELS:
+        raise ValueError(f"PNG image {w}x{h} exceeds pixel limit")
     nch = PNG_CHANNELS[ctype]
     bpp = nch * depth // 8
     stride = w * bpp
-    data = zlib.decompress(b"".join(idat))
+    data = icnscat.W.zlib_decompress(b"".join(idat), max_bytes=h * (stride + 1) + 1, path="png")
     if len(data) != h * (stride + 1):
         raise ValueError("PNG data has the wrong length")
     raw = unfilter(data, h, stride, bpp)
@@ -244,10 +246,9 @@ SCALE_MAX = 1024  # 10.INIX-672: the largest source actool's scaled entries were
 # 2 channels outside the error bound with one offset for every chain length).
 
 
-def _png_head(path):
+def _png_head(folder, fn):
     """(width, height, bit depth, gAMA 1.0 alone, colour type, tRNS present)."""
-    with open(path, "rb") as file:
-        header, chunks, _ = _png_chunks(file.read(), True)
+    header, chunks, _ = _png_chunks(icnscat.W.read_file(folder, fn), True)
     w, h, depth, ctype, *_, interlace = header
     return w, h, depth, _linear_gamma(chunks) or bool(interlace) and "interlaced", ctype, b"tRNS" in chunks
 
@@ -273,8 +274,7 @@ SCALE_FORMS = {(6, False, 8, False): ("table", SCALE_MAX), (2, False, 8, False):
 def _source(folder, fn):
     """(the premultiplied linear half image Core Image scales for a mac icon PNG of a SCALE_FORMS form, its error bound) (10.INIX-683, 10.INIX-696)."""
     import numpy as np, ciscale_669
-    with open(os.path.join(folder, fn), "rb") as file:
-        png = file.read()
+    png = icnscat.W.read_file(folder, fn)
     header, chunks, idat = _png_chunks(png)
     w, h, depth, ctype, *_ = header
     linear = _linear_gamma(chunks)
@@ -306,8 +306,8 @@ def sizes(folder):
         try: pt, sc = int(e["size"].split("x")[0]), int(e["scale"][0])
         except (KeyError, ValueError, IndexError): continue
         try:
-            head = _png_head(os.path.join(folder, e["filename"]))
-        except (OSError, ValueError) as exc:
+            head = _png_head(folder, e["filename"])
+        except (OSError, ValueError, icnscat.W.CarError) as exc:
             raise IcnsError(folder, f"image '{e['filename']}': {exc}") from exc
         files[(pt, sc)] = (e["filename"], head)
         if head[:2] == (pt * sc, pt * sc): present.add((pt, sc))
@@ -350,10 +350,10 @@ def _slots_given(folder):
 def _doubtful(folder, fn, px, doubts):
     """The rows of an entry that was not compared with a Mac, and what can differ, for doubts: an enlarged icon, a PNG form without a measured scaling rule, or rounding that is not certain."""
     import numpy as np, ciscale_669 as C
-    path = os.path.join(folder, fn); form = ""
+    path = icnscat.W.safe_path(folder, fn); form = ""
     try: src, d0 = _source(folder, fn)
     except ValueError:
-        with open(path, "rb") as file: w, h, rows = decode_mac_png(file.read())
+        w, h, rows = decode_mac_png(icnscat.W.read_file(folder, fn))
         src, d0 = C.decode(np.frombuffer(b"".join(rows), np.uint8).reshape(h, w, 4), True, bound=True, ci_curve=True); form = " from a PNG form whose scaling was not compared with actool"
     if len(src) < px: doubts.append((path, f"actool enlarges this icon to {px}x{px} pixels, and the picture here is not the same: add an icon of that size")); return [r.tobytes() for r in C.write(C.enlarge(src, px))]
     o, bounds = C.scale_bounded(src, px, d0); unsure = int((~C.certain(*bounds)).sum())
@@ -383,14 +383,14 @@ def _certain(folder, fn, px):
         raise IcnsError(folder, f"cannot reproduce Core Image's rounding for '{fn}' scaled to {px}x{px} with certainty (INIX-669)")
     out = [r.tobytes() for r in ciscale_669.write(o)]  # already through the 8-bit premultiply and unpremultiply
     if w == px:  # nothing to scale: the pixels must be the same with and without Core Image, because it is not known whether actool calls it (they are for every opaque pixel)
-        with open(os.path.join(folder, fn), "rb") as file: plain = [through_premultiply(r) for r in decode_mac_png(file.read())[2]]
+        plain = [through_premultiply(r) for r in decode_mac_png(icnscat.W.read_file(folder, fn))[2]]
         if any(bytes(a) != bytes(b) for a, b in zip(out, plain)): raise IcnsError(folder, f"cannot tell how actool rounds the translucent pixels of '{fn}' in an entry of the same size (mo-u65lcr)")
     return out
 
 
 def compile_catalogues(docs, app_icon, doubts=None):
     """compile_set() of the .appiconset named app_icon at the top of one of the catalogues, or None when they have no such set."""
-    return next((compile_set(f, doubts) for f in (os.path.join(d, app_icon + ".appiconset") for d in docs) if os.path.isdir(f)), None)
+    return next((compile_set(icnscat.W.safe_path(d, app_icon + ".appiconset"), doubts) for d in docs if icnscat.W.safe_isdir(d, app_icon + ".appiconset")), None)
 
 def compile_set(folder, doubts=None):
     """AppIcon.icns bytes for an app icon set. Raises IcnsError. doubts: a list that takes (file, what can differ) for each entry that was not compared with a Mac; without it such an entry raises IcnsError too."""
@@ -426,7 +426,7 @@ def _entries(folder, icons, scale, futures, doubts):
             out.append(icnscat.entry(kind, icnscat.argb16(rows)[:ARGB_CUT] if kind == "ic04" else icnscat.png_libpng(px, px, rows))); continue
         fn = icons.get((f"{pts}x{pts}", f"{sc}x"))
         if not fn: raise IcnsError(folder, f"no mac icon for {kind} ({pts} pt at {sc}x)")
-        try: w, h, rows = decode_mac_png(open(os.path.join(folder, fn), "rb").read())
+        try: w, h, rows = decode_mac_png(icnscat.W.read_file(folder, fn))
         except (OSError, ValueError, zlib.error, icnscat.W.CarError) as ex: raise IcnsError(folder, f"image '{fn}': {ex}")
         if (w, h) != (px, px): raise IcnsError(folder, f"image '{fn}' is {w}x{h} pixels, the entry needs {px}x{px}")
         rows = [through_premultiply(r) for r in rows]

@@ -148,8 +148,7 @@ def dataset(cat, folder, name):
     if set(e) - {"filename", "idiom", "universal-type-identifier"} or not fn or not uti or e.get("idiom") not in IDIOMS:
         raise CarError(folder, "unsupported data set: one tv or universal entry with a filename and a universal-type-identifier was compared with actool (INIX-664)")
     if (len(uti.encode()) + 1) % 4: raise CarError(folder, f"unsupported data set type identifier '{uti}': only identifiers whose NUL-terminated length is a multiple of 4 were measured (public.json; INIX-664), the padding of others is unknown")
-    try: data = open(os.path.join(folder, fn), "rb").read()
-    except OSError as x: raise CarError(folder, f"cannot read {fn}: {x}")
+    data = W.read_file(folder, fn)
     t = tlv(1004, struct.pack("<If", 0, 1.0)) + tlv(1005, struct.pack("<II", len(uti.encode()) + 1, 0) + uti.encode() + b"\0") + tlv(1006, u(1))
     h = bytearray(csi(1000, "CoreStructuredImage", 0, 0, 0, 100, b"ATAD", t, b"DWAR" + struct.pack("<II", 0, len(data)) + data)); h[28:32] = u(0)  # a DATA rendition has no colour space
     cat.add(1, IDIOMS[e["idiom"]], cat.facet(name), PART_IMAGE, bytes(h))
@@ -240,7 +239,7 @@ def faults(folder, name, fits):
     """What actool says about an image stack: (when it looks at all sets, when it looks at those of the platform). fits(entry): whether an image entry is for the platform and its target devices."""
     every, own, layers, size = [], [], layer_folders(folder), listed_size(folder); store = size == (1280, 768); usable = 0; back = None
     for n, at in layers:
-        es = [e for e in (load(os.path.join(at, "Contents.json")).get("images") or [] if at else []) if isinstance(e, dict) and e.get("filename") and os.path.isfile(os.path.join(at, str(e["filename"])))]; usable += any(map(fits, es))
+        es = [e for e in (load(os.path.join(at, "Contents.json")).get("images") or [] if at else []) if isinstance(e, dict) and e.get("filename") and W.safe_isfile(at, str(e["filename"]))]; usable += any(map(fits, es))
         if es and back is None: back = n, at, min(es, key=lambda e: str(e.get("scale") or "1x"))
     if len(layers) < 2: every.append(f"The image stack “{name}” must have at least 2 layers.")
     if len(layers) > 5: every.append(f"The image stack “{name}” may not have more than 5 layers."); own.append(every[-1])
@@ -284,8 +283,8 @@ def brand(cat, folder, docname, diag):
     c = load(os.path.join(folder, "Contents.json")); stacks, shelf = {}, []
     for a in c.get("assets", []):
         fn, role, size = a.get("filename", ""), a.get("role"), a.get("size")
-        p = os.path.join(folder, fn)
-        if set(a) - {"filename", "idiom", "role", "size"} or a.get("idiom") != "tv" or not os.path.isdir(p): raise CarError(folder, f"unsupported brand asset entry {a}")
+        if set(a) - {"filename", "idiom", "role", "size"} or a.get("idiom") != "tv" or not W.safe_isdir(folder, fn): raise CarError(folder, f"unsupported brand asset entry {a}")
+        p = W.safe_path(folder, fn)
         if role == "primary-app-icon" and fn.endswith(".imagestack") and size in STACK_SIZES: stacks[size] = p
         elif role in SHELF and fn.endswith(".imageset"): shelf.append((role, p, size))
         else: raise CarError(folder, f"unsupported brand asset '{fn}' (role {role}, size {size}): primary-app-icon image stacks of 400x240 or 1280x768 and the two Top Shelf roles are supported")
