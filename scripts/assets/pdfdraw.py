@@ -30,10 +30,15 @@ def number(t):
     if not m or not (m[2] or m[3]): return None
     n = len(m[3] or b""); v = int(m[2] + (m[3] or b"")) * 10.0 ** -n if 0 < n <= 8 else float(m[2] + b"." + m[3] + b"0") if n else int(m[2]); return -v if m[1] == b"-" else v
 
+_NON_HEX = bytes(b for b in range(256) if b not in b"0123456789ABCDEFabcdef")
+
 class Lexer:
-    def __init__(s, b, i, where): s.b, s.i, s.where = b, i, where
+    def __init__(s, b, i, where, budget=None): s.b, s.i, s.where, s.budget = b, i, where, budget
     def value(s):
         """The next object, Op for a keyword and None at the end."""
+        if s.budget is not None:
+            s.budget[0] -= 1
+            if s.budget[0] < 0: raise W.SecurityError(s.where, "PDF exceeds token limit")
         s.i = GAP.match(s.b, s.i).end(); b, i = s.b, s.i; c = b[i:i + 1]
         if not c: return None
         if c == b"/": m = NAME.match(b, i); s.i = m.end(); return Name(re.sub(rb"#([0-9A-Fa-f]{2})", lambda h: bytes((int(h[1], 16),)), m[1]).decode("latin1"))
@@ -51,7 +56,7 @@ class Lexer:
                 if isinstance(v, Op) and v == "]": return out
                 if v is None or isinstance(v, Op) and v not in ("null",): bad(s.where, "damaged array")
                 out.append(v)
-        if c == b"<": j = b.index(b">", i); h = re.sub(rb"[^0-9A-Fa-f]", b"", b[i:j]); s.i = j + 1; return bytes.fromhex((h + b"0" * (len(h) % 2)).decode())
+        if c == b"<": j = b.index(b">", i); h = b[i:j].translate(None, _NON_HEX); s.i = j + 1; return bytes.fromhex((h + b"0" * (len(h) % 2)).decode("ascii"))
         if c == b"(":
             out, depth, i = bytearray(), 1, i + 1
             while depth:
@@ -72,14 +77,14 @@ class Lexer:
 class File:
     """The objects of a PDF file. A file whose cross-reference table is damaged is searched for its objects."""
     def __init__(s, data, where):
-        s.b, s.where, s.at, s.done, s.trailer, s._packs, s._decoded_bytes = data, where, {}, {}, {}, {}, 0
+        s.b, s.where, s.at, s.done, s.trailer, s._packs, s._decoded_bytes, s._tokens = data, where, {}, {}, {}, {}, 0, [500000]
         if b"%PDF-" not in data[:1024]: raise CarError(where, "not a PDF document")
         try: s.tables(); ok = isinstance(s.get(s.get(s.trailer.get("Root"))["Pages"]), dict)
         except W.SecurityError: raise
         except (CarError, KeyError, ValueError, TypeError, IndexError, AttributeError, struct.error, zlib.error): ok = False
         if not ok:
             s.at, s.done, s.trailer = {int(m[1]): m.start() for m in OBJ.finditer(data)}, {}, {}
-            for m in re.finditer(rb"trailer[\0\t\n\f\r ]*(?=<<)", data): s.trailer.update(Lexer(data, m.end(), where).value())
+            for m in re.finditer(rb"trailer[\0\t\n\f\r ]*(?=<<)", data): s.trailer.update(Lexer(data, m.end(), where, s._tokens).value())
             for n in list(s.at):
                 o = s.get(Ref(n))
                 if isinstance(o, Stream) and o.d.get("Type") == "ObjStm": s.at.update({k: (n, i) for i, k in enumerate(s.pack(n)[0]) if k not in s.at})
@@ -93,7 +98,7 @@ class File:
         while todo:
             i = todo.pop(0)
             if i in seen: continue
-            seen.add(i); x = Lexer(s.b, i, s.where); t = x.value()
+            seen.add(i); x = Lexer(s.b, i, s.where, s._tokens); t = x.value()
             if t == "xref":
                 while True:
                     a = x.value()
@@ -127,7 +132,7 @@ class File:
     def object(s, i, want=None):
         m = OBJ.match(s.b, i)
         if not m or want is not None and int(m[1]) != want: raise CarError(s.where, "damaged cross-reference table")
-        x = Lexer(s.b, m.end(), s.where); v = x.value(); j = GAP.match(s.b, x.i).end()
+        x = Lexer(s.b, m.end(), s.where, s._tokens); v = x.value(); j = GAP.match(s.b, x.i).end()
         if not isinstance(v, dict) or s.b[j:j + 6] != b"stream": return v
         j += 6; j += 2 if s.b[j:j + 2] == b"\r\n" else 1; n = s.get(v.get("Length"))
         if not isinstance(n, int) or not re.compile(rb"[\0\t\n\f\r ]*endstream").match(s.b, j + n): n = s.b.index(b"endstream", j) - j
@@ -137,7 +142,7 @@ class File:
         if n in s._packs: return s._packs[n]
         st = s.get(Ref(n)); raw = s.data(st); cnt, first = s.get(st.d["N"]), s.get(st.d["First"])
         if not isinstance(cnt, int) or cnt < 0 or cnt > len(raw) // 2 + 1 or not isinstance(first, int) or first < 0 or first > len(raw): raise CarError(s.where, "damaged object stream")
-        x = Lexer(raw, 0, s.where); h = [x.value() for _ in range(2 * cnt)]; res = (h[::2], raw, first, h[1::2])
+        x = Lexer(raw, 0, s.where, s._tokens); h = [x.value() for _ in range(2 * cnt)]; res = (h[::2], raw, first, h[1::2])
         s._packs[n] = res; return res
     def get(s, v):
         for _ in range(20):
@@ -146,7 +151,7 @@ class File:
                 e = s.at.get(int(v))
                 if e is None: s.done[v] = None
                 elif isinstance(e, int): s.done[v] = s.object(e, int(v))
-                else: _, raw, first, offs = s.pack(e[0]); s.done[v] = Lexer(raw, first + offs[e[1]], s.where).value()
+                else: _, raw, first, offs = s.pack(e[0]); s.done[v] = Lexer(raw, first + offs[e[1]], s.where, s._tokens).value()
             v = s.done[v]
         bad(s.where, "reference loop")
     def data(s, st):
@@ -163,9 +168,12 @@ class File:
                 raw = W.zlib_decompress(raw, max_bytes=32 * 1024 * 1024, path=s.where)
                 if p and s.get(p.get("Predictor", 1)) > 1: raw = s.unpredict(raw, p)
             elif f in ("ASCIIHexDecode", "AHx"):
-                h = raw.split(b">", 1)[0].translate(None, bytes(b for b in range(256) if b not in b"0123456789ABCDEFabcdef"))
+                h = raw.split(b">", 1)[0].translate(None, _NON_HEX)
                 raw = bytes.fromhex((h + b"0" * (len(h) % 2)).decode("ascii"))
-            elif f in ("ASCII85Decode", "A85"): import base64; raw = base64.a85decode(b"<~" + raw.strip().removeprefix(b"<~").removesuffix(b"~>") + b"~>", adobe=True)
+            elif f in ("ASCII85Decode", "A85"):
+                est = len(raw) + 3 * raw.count(b"z")
+                if est > 32 * 1024 * 1024 or s._decoded_bytes + est > 32 * 1024 * 1024: raise W.SecurityError(s.where, "PDF exceeds decoded stream size limit")
+                import base64; raw = base64.a85decode(b"<~" + raw.strip().removeprefix(b"<~").removesuffix(b"~>") + b"~>", adobe=True)
             else: bad(s.where, f"stream filter {f}")
             s._decoded_bytes += len(raw)
             if s._decoded_bytes > 32 * 1024 * 1024: raise W.SecurityError(s.where, "PDF exceeds decoded stream size limit")
@@ -484,7 +492,7 @@ class Page:
             s.items.append(S.Shape(path, m, how.endswith("*") and k == "f", colour, stroke, clip))
     def run(s, content, raw, res, g, depth):
         if depth > 20: bad(s.where, "forms that draw each other")
-        x, args, stack, path, at, start, cut = Lexer(raw, 0, s.where), [], [], [], None, None, None; get = s.f.get; clamp = lambda v: max(0, min(1, v))
+        x, args, stack, path, at, start, cut = Lexer(raw, 0, s.where, s.f._tokens), [], [], [], None, None, None; get = s.f.get; clamp = lambda v: max(0, min(1, v))
         def named(kind, n):
             v = get((get(res.get(kind)) or {}).get(n))
             if v is None: raise CarError(s.where, f"the PDF page names the {kind} /{n}, which it does not have")

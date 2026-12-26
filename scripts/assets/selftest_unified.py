@@ -849,10 +849,13 @@ def security():
                 for k in ("a", "b"): os.symlink(f"../L{i + 1}", os.path.join(g, k))
     code, _, _, dt = run_cat({}, setup=mk_dag)
     if code == 0 or dt > 2.0: bad.append(f"symlink DAG fan-out rc={code} dt={dt:.2f}s")
-    # S3: polygon <use> segment bomb & paint url() ReDoS
+    # S3: polygon <use> segment bomb, empty-draw polygon whitespace bomb & paint url() ReDoS
     for tag, files, must_fail in (
         ("svg-poly-use-bomb", img_cat("a.svg", svg_doc('<defs><polygon id="p" points="' + '0 0 1 1 ' * 5000 + '"/></defs>' + '<use href="#p"/>' * 50)), True),
+        ("svg-poly-space-bomb", img_cat("a.svg", svg_doc('<defs><polygon id="p" points="' + ' ' * 200000 + '1"/></defs>' + '<use href="#p"/>' * 20)), True),
         ("svg-paint-url-redos", img_cat("a.svg", svg_doc(f'<rect width="1" height="1" fill="url(#{" " * 16000}x"/>')), True),
+        ("pdf-nested-array-bomb", img_cat("a.pdf", pdf_doc(zlib.compress(b"[" + b"1 " * 600000 + b"]", 9), flt=b"/Filter/FlateDecode")), True),
+        ("pdf-a85-z-bomb", img_cat("a.pdf", pdf_doc(zlib.compress(b"z" * (9 << 20), 9), flt=b"/Filter[/FlateDecode/ASCII85Decode]")), True),
     ):
         code, _, _, dt = run_cat(files)
         if dt > 2.0: bad.append(f"{tag} took {dt:.2f}s")

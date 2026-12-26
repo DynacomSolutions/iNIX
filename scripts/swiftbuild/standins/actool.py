@@ -146,7 +146,8 @@ def merged(docs):
     d = tempfile.mkdtemp(prefix="actool-merge-"); m = os.path.join(d, os.path.basename(docs[0].rstrip("/")) if len(docs) == 1 else "Merged.xcassets"); os.mkdir(m)
     for doc in docs:
         for n in os.listdir(doc):
-            if n != "Contents.json": shutil.copytree(os.path.join(doc, n), os.path.join(m, n), symlinks=True, dirs_exist_ok=True)
+            src = os.path.join(doc, n)
+            if n != "Contents.json" and os.path.isdir(src): shutil.copytree(src, os.path.join(m, n), symlinks=False, dirs_exist_ok=True)
     json.dump({"info": {"author": "xcode", "version": 1}}, open(os.path.join(m, "Contents.json"), "w"))
     return m
 
@@ -509,8 +510,10 @@ def unified_car(o, docs, platform, one):
 
 def viraptor_car(o, docs, platform, one, g):
     """The last resort for iOS and macOS outside strict mode: viraptor/actool, whose Assets.car has Apple's keys and layouts but not its bytes."""
+    import watchcar
     doc = docs[0] if len(docs) == 1 else merged(docs); out = one("--compile")
     try:
+        guard_catalogues([doc])
         os.makedirs(out, exist_ok=True); cmd = [doc, "--output-format", "human-readable-text"]
         for k in ("--compile", "--platform", "--minimum-deployment-target", "--app-icon", "--accent-color", "--widget-background-color", "--standalone-icon-behavior",
                   "--development-region", "--include-partial-info-plist-localizations", "--output-partial-info-plist", "--export-dependency-info", "--target-device",
@@ -664,7 +667,9 @@ def main(argv):
         except watchcar.SecurityError as e:
             print(e, file=sys.stderr); return 1
         if not (g.single or g.mac or g.dark or g.errors):
-            print(f"{docs[0]}: warning: {said.strip().splitlines()[-1]}; falling back to viraptor/actool, whose Assets.car is not byte-equal to actool's", file=sys.stderr); return viraptor_car(o, docs, platform, one, g)
+            print(f"{docs[0]}: warning: {said.strip().splitlines()[-1]}; falling back to viraptor/actool, whose Assets.car is not byte-equal to actool's", file=sys.stderr)
+            try: return viraptor_car(o, docs, platform, one, g)
+            except watchcar.SecurityError as e: print(e, file=sys.stderr); return 1
     sys.stderr.write(said); return 1 if rc is None else rc
 
 

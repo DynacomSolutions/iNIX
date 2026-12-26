@@ -300,7 +300,11 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
     own = {p: e.get(p) for p in PROPS + UNDRAWN if e.get(p) is not None}; cls = (e.get("class") or "").split()
     for k, n, d in rules:
         if k == "" and n == tag or k == "." and n in cls or k == "#" and n == e.get("id"): own.update(d)
-    own.update(declarations(e.get("style"))); own = {**{p: v for p, v in own.items() if not (p in OPACITIES and v.strip().endswith("%"))}, **stated}  # a percentage says nothing (fpv of fo2-ios)
+    style_attr = e.get("style")
+    if style_attr and budget is not None:
+        budget[1] -= len(style_attr) // 8
+        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
+    own.update(declarations(style_attr)); own = {**{p: v for p, v in own.items() if not (p in OPACITIES and v.strip().endswith("%"))}, **stated}  # a percentage says nothing (fpv of fo2-ios)
     for p in UNDRAWN:
         if own.get(p) not in (None, "none", "normal"): bad(where, f"{p} '{own[p]}'")
     turn = stated["transform"] if "transform" in stated else matrix(where, e.get("transform")) if e.get("transform") and not root else None
@@ -332,7 +336,12 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         for c in e: walk(where, c, m, st, out, ids, rules, depth, False, budget=budget)
         return
     num = lambda k, d="0": number(where, e.get(k, d), k); path = None
-    if tag == "path": path = path_data(where, e.get("d") or "")
+    if tag == "path":
+        d_attr = e.get("d") or ""
+        if budget is not None:
+            budget[1] -= max(1, len(d_attr) // 4)
+            if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds path segment limit")
+        path = path_data(where, d_attr)
     elif tag == "rect":
         x, y, w, h = num("x"), num("y"), num("width"), num("height"); rx, ry = e.get("rx"), e.get("ry")
         if w <= 0 or h <= 0: return
@@ -347,7 +356,11 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         path = [[s, True] for s in V.ellipse(num("cx"), num("cy"), rx, ry)]
     elif tag == "line": path = [[[(num("x1"), num("y1")), ((num("x2"), num("y2")),)], False]]
     elif tag in ("polygon", "polyline"):
-        v = [float(x) for x in re.findall(NUM, e.get("points") or "")]; p = list(zip(v[::2], v[1::2]))
+        pts_attr = e.get("points") or ""
+        if budget is not None:
+            budget[1] -= max(1, len(pts_attr) // 4)
+            if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds path segment limit")
+        v = [float(x) for x in re.findall(NUM, pts_attr)]; p = list(zip(v[::2], v[1::2]))
         if len(p) < 2: return
         path = [[[p[0]] + [(q,) for q in p[1:]], tag == "polygon"]]
     if not path: return
