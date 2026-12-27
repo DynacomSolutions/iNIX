@@ -71,8 +71,8 @@ _C16 = []
 
 def curve16():
     """10.INIX-718: Core Image's f32 sRGB curve for the 65536 16-bit levels, read from its identity renders of 512 and 1024 px 16-bit grey sources
-    (make_oracle_718.py, every level present, one value each; the two renders and Xcode 26 and 27 agree): f32 steps from the correctly rounded value,
-    -11 to +7 (curve16_718.bin, zlib-compressed int8)."""
+    (make_oracle_718.py, every level present, one value each; the two renders agree): f32 steps from the correctly rounded value,
+    -14 to +5 on macOS 26.7.3 / Xcode 26.6 arm64 (curve16_718.bin, zlib-compressed int8; earlier Xcode 26.0/27.0 agreed in the linear region <= 2650 and at 65535 and differed by -13 to +8 f32 steps above 2650)."""
     if not _C16:
         k = np.arange(65536) / 65535; ref = np.where(k <= 0.04045, k / 12.92, ((k + 0.055) / 1.055) ** 2.4).astype(np.float32)
         st = np.frombuffer(zlib.decompress(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "curve16_718.bin"), "rb").read()), np.int8)

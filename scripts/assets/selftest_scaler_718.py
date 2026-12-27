@@ -12,9 +12,9 @@ from unittest.mock import patch
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import ciscale_669 as C  # imports numpy (INIX_PYDEPS)
 import numpy as np
-import icnscat, icnsmac, maccar
+import icnscat, icnsmac, maccar, unicar
 from make_fixture_718 import pair_midpoints, render_fetch
-from make_oracle_569 import chunk, flat, png
+from make_oracle_569 import MAC_SLOTS, chunk, flat, png
 from make_oracle_683 import mac_set
 from make_oracle_696 import GAMA, src_png
 
@@ -663,6 +663,68 @@ def check_source_slots():
         except icnscat.IcnsError as exc: expect("actool enlarges" in str(exc) and "add an icon of 256x256 pixels" in str(exc), f"unexpected error {exc}")
 
 
+def check_macos26_16bit_ci_decode():
+    # macOS 26.7.3 (25G342) / Xcode 26.6 (17F113, arm64) Core Image float identity renders
+    # (make_oracle_718.py). Verify curve16() invariants and exact uncompressed rgbaf digests.
+    curve = C.curve16().astype(np.float32)
+    expect(curve.shape == (65536,) and curve[0] == 0.0 and curve[65535] == 1.0,
+           "curve16 endpoints changed")
+    expect(bool(np.all(np.diff(curve) >= 0)), "curve16 is not monotonic")
+    lin_ref = (np.arange(2651, dtype=np.float64) / 65535.0 / 12.92).astype(np.float32)
+    lin_ulps = np.abs(curve[:2651].view(np.int32).astype(np.int64) - lin_ref.view(np.int32).astype(np.int64))
+    expect(int(lin_ulps.max()) <= 1, "curve16 linear region (0..2650) exceeds 1 f32 ULP from k / 12.92")
+
+    for name, form, seed, px, digest in (
+        ("dec-s_rgba16-256-2", "rgba16", 7, 512, "e133ef822a0db9b3070bf2e1e8b129d8cb92fba63a1388c12c214efa5cfd2259"),
+        ("dec-s_grey16-256-2", "grey16", 7, 512, "14c28ee9bc8ceb9364d2e1a7b7fc960408eacf9be73921e6806065ce05a0baff"),
+        ("dec-s_greya16-256-2", "greya16", 7, 512, "f43482dd9ea9e9cebbdf50f95be3850d8ce388655483d623a6b8a618164e8d80"),
+        ("dec-s_rgb16-256-2", "rgb16", 7, 512, "23b9673fc7111b49a2c9698bc308e8f55cf78344d72566b0365b25757faaa272"),
+        ("dec-c_grey16-512-2", "grey16", 9, 1024, "fcf9f3a15a0b9903c3823c74e924d45430d08d760d71248c79d542b9229d1566"),
+    ):
+        source = src_png(form, seed, px)
+        w, h, _mx, rows = icnsmac._rgba_samples(*icnsmac._png_chunks(source))
+        samples = np.array(rows, dtype=np.int64).reshape(h, w, 4)
+        alpha = (samples[..., 3:4] / 65535.0).astype(np.float32)
+        colour = (curve[samples[..., :3]] * alpha).astype(np.float32)
+        rgbaf = np.concatenate((colour, alpha), axis=-1).astype("<f4").tobytes()
+        expect(hashlib.sha256(rgbaf).hexdigest() == digest,
+               f"{name}: Core Image 16-bit decode differs from macOS 26.7.3 oracle")
+
+
+def check_macos26_u_cases():
+    # macOS 26.7.3 / Xcode 26.6 AppIcon.icns digests for all four make_oracle_718.py u_* sets.
+    with tempfile.TemporaryDirectory(prefix="scaler718-", dir=os.environ.get("INIX_TEST_TMPDIR")) as folder:
+        for form, size, digest in (
+            ("rgba16", 132925, "83b87aae3a275a93f68f7d755d1a0208aaf98d7f0da6d06f16ee0abee980f11b"),
+            ("grey16", 12819, "6e91bd52222a326f1657116ed7e3e252903ade96e05c45269e6ace006322cb21"),
+            ("greya16", 87479, "124797ee71915be1797ad0ce2f95cc4a67d7676490d9fec26a4f06d99eaf4cb2"),
+            ("rgb16", 18250, "5e20179472e57b2de98b38aa4e9783ff41df18b6a584d34c2e7e1700ab160b47"),
+        ):
+            slots = {sl: src_png(form, j, sl[0] * sl[1]) for j, sl in enumerate(MAC_SLOTS)}
+            cat = os.path.join(folder, f"u_{form}", "Assets.xcassets")
+            mac_set(cat, slots)
+            icns = icnsmac.compile_catalogues([cat], "AppIcon")
+            expect(len(icns) == size and hashlib.sha256(icns).hexdigest() == digest,
+                   f"u_{form}: AppIcon.icns differs from macOS 26.7.3 oracle")
+
+    # GA16 premultiply near-tie guard (distance 5.34e-4, between 2^-11 and 2^-10) is scoped to GA16 (ch=2);
+    # RGBA16 (ch=4) keeps the 2^-11 bound so Display P3 pixel (1274, 0, 0, 52957) still passes.
+    px = icnscat.W.Rgba(bytes((1274 >> 8, 1274 >> 8, 1274 >> 8, 52957 >> 8)))
+    px.deep = ([1274, 52957], 2)
+    expect(unicar.unsure(px), "unicar.unsure missed GA16 half-float premultiply near-tie")
+    px_rgba = icnscat.W.Rgba(bytes((1274 >> 8, 0, 0, 52957 >> 8)))
+    px_rgba.deep = ([1274, 0, 0, 52957], 4)
+    expect(not unicar.unsure(px_rgba), "unicar.unsure over-refused RGBA16 pixel outside 2^-11 tie guard")
+
+    # Cross-macOS-version 16-bit curve drift: 32x32 grey split (48860 / 8224) scaled to 16x16
+    # differs at col 7 (186 vs 185) between Xcode 26.0/27.0 and macOS 26.7.3; strict mode must refuse it.
+    g = np.full((32, 32), 48860, dtype=np.int64)
+    g[:, 16:] = 8224
+    src, d0 = C.decode_exact(C.curve16()[np.stack([g, g, g], -1)], np.ones((32, 32), dtype=np.float64), bound=True, eps=C.CURVE_EPS)
+    _o, bounds = C.scale_bounded(src, 16, d0)
+    expect(not C.certain(*bounds)[:, 7].any(), "CURVE_EPS must flag cross-version 16-bit curve drift at col 7")
+
+
 check_recorded_midpoint_renders()
 check_source_slots()
 check_subnormal_fetch_bounds()
@@ -674,6 +736,8 @@ check_transparent_key_precision()
 check_write_bounds()
 check_byte_boundary_rounding()
 check_recorded_byte_changing_writes()
+check_macos26_16bit_ci_decode()
+check_macos26_u_cases()
 
 print(f"{len(recs)} fetches, {ties} ties with bits dropped, {len(subnormal_fetches)} subnormal midpoints, "
       f"{wrong} wrong, {outside} outside the bound, {unsure} uncertain outside subnormal midpoints")
