@@ -1976,13 +1976,44 @@ def springboard_guard_test():
         tap = os.path.join(base, "oslog_tap.dylib")
         surf = os.path.join(base, "libinix_iosurface.dylib")
 
-        # Path resolution: explicit env var, empty/missing disable, and missing default.
+        # Path resolution: explicit env var, relative path normalization, empty/missing disable, and invalid characters.
         if springboard_guard_path({SPRINGBOARD_GUARD_ENV: guard}) != guard:
             bad.append("explicit INIX_SPRINGBOARD_GUARD not returned")
+        old_cwd = os.getcwd()
+        try:
+            os.chdir(base)
+            if springboard_guard_path({SPRINGBOARD_GUARD_ENV: SPRINGBOARD_GUARD_NAME}) != guard:
+                bad.append("relative INIX_SPRINGBOARD_GUARD was not resolved to absolute path")
+        finally:
+            os.chdir(old_cwd)
+        for bad_name, bad_val in (
+            ("colon", os.path.join(base, "a:b.dylib")),
+            ("nul", base + "/a\x00b.dylib"),
+            ("newline", base + "/a\nb.dylib"),
+        ):
+            try:
+                springboard_guard_path({SPRINGBOARD_GUARD_ENV: bad_val})
+                bad.append("%s INIX_SPRINGBOARD_GUARD should be rejected" % bad_name)
+            except ValueError:
+                pass
+        colon_dir = os.path.join(base, "dir:colon")
+        os.makedirs(colon_dir)
+        colon_guard = os.path.join(colon_dir, SPRINGBOARD_GUARD_NAME)
+        open(colon_guard, "wb").close()
+        try:
+            springboard_guard_path({SPRINGBOARD_GUARD_ENV: colon_guard})
+            bad.append("existing guard path with colon should be rejected")
+        except ValueError:
+            pass
         if springboard_guard_path({SPRINGBOARD_GUARD_ENV: ""}) is not None:
             bad.append("empty INIX_SPRINGBOARD_GUARD should disable guard")
         if springboard_guard_path({SPRINGBOARD_GUARD_ENV: os.path.join(base, "missing.dylib")}) is not None:
             bad.append("missing INIX_SPRINGBOARD_GUARD should return None")
+
+        # Non-springboard boots keep caller entries untouched.
+        raw_non_sb = ["%s:%s::%s" % (surf, tap, tap)]
+        if springboard_guard_inserts(SPRINGBOARD_LABEL, raw_non_sb, False, {SPRINGBOARD_GUARD_ENV: guard}) != raw_non_sb:
+            bad.append("non-springboard boot should not normalize unrelated entries")
 
         # Colon flattening and deduplication.
         if merge_dyld_inserts([surf], ["%s:%s::%s" % (surf, tap, tap)]) != [surf, tap]:
@@ -2560,21 +2591,43 @@ def merge_dyld_inserts(*groups):
     return out
 
 
+def validate_dyld_insert_path(path, label):
+    """Reject paths that cannot be represented safely in colon-separated DYLD_INSERT_LIBRARIES."""
+    if any(ch in path for ch in (":", "\x00", "\n")):
+        raise ValueError("%s contains unsupported character for DYLD_INSERT_LIBRARIES: %r" % (label, path))
+
+
 def springboard_guard_path(environ=None):
-    """Path to the compiled SpringBoard BKHIDUISensorService guard dylib, if configured or present beside simlaunch.py."""
+    """Absolute path to the compiled SpringBoard BKHIDUISensorService guard dylib, if configured or installed beside simlaunch.py or in ../lib."""
     src = os.environ if environ is None else environ
     if SPRINGBOARD_GUARD_ENV in src:
         val = src[SPRINGBOARD_GUARD_ENV]
-        return val if val and os.path.isfile(val) else None
-    cand = os.path.join(HERE, SPRINGBOARD_GUARD_NAME)
-    return cand if os.path.isfile(cand) else None
+        if not val:
+            return None
+        validate_dyld_insert_path(val, SPRINGBOARD_GUARD_ENV)
+        resolved = os.path.abspath(val)
+        validate_dyld_insert_path(resolved, SPRINGBOARD_GUARD_ENV)
+        return resolved if os.path.isfile(resolved) else None
+    here_real = os.path.dirname(os.path.realpath(__file__))
+    candidates = [
+        os.path.join(HERE, SPRINGBOARD_GUARD_NAME),
+        os.path.join(os.path.dirname(here_real), "lib", SPRINGBOARD_GUARD_NAME),
+    ]
+    if here_real != HERE:
+        candidates.insert(1, os.path.join(here_real, SPRINGBOARD_GUARD_NAME))
+    for cand in candidates:
+        resolved = os.path.abspath(cand)
+        if os.path.isfile(resolved):
+            validate_dyld_insert_path(resolved, SPRINGBOARD_GUARD_NAME)
+            return resolved
+    return None
 
 
 def springboard_guard_inserts(label, more, springboard, environ=None, job_label=None):
     """Append the SpringBoard BKHID guard dylib on --springboard boots when present and not already inserted."""
-    merged = merge_dyld_inserts(more)
     if not springboard or SPRINGBOARD_LABEL not in (label, job_label):
-        return merged
+        return list(more)
+    merged = merge_dyld_inserts(more)
     guard = springboard_guard_path(environ)
     if not guard:
         return merged
@@ -2881,7 +2934,10 @@ def main(argv):
     # 14.INIX-807, 14.INIX-817: the iNIX IOSurface stand-in (and optional softmtl GPU stand-in when INIX_SOFTMTL is set) go into every job and the app, first in DYLD_INSERT_LIBRARIES
     surf = sim_standin_inserts()
     def inserts(more):
-        merged = merge_dyld_inserts(surf, more)
+        if springboard:
+            merged = merge_dyld_inserts(surf, more)
+        else:
+            merged = surf + more
         return ["DYLD_INSERT_LIBRARIES=" + ":".join(merged)] if merged else []
     app_ins, app_words = [], []
     for k, v in os.environ.items():
@@ -2926,7 +2982,10 @@ def main(argv):
                     extra[i] = key + "=" + backboard_frame_dir
                     break
         more = [w[22:] for w in extra if w.startswith("DYLD_INSERT_LIBRARIES=")]
-        more = springboard_guard_inserts(label, more, springboard, job_label=job_label)
+        try:
+            more = springboard_guard_inserts(label, more, springboard, job_label=job_label)
+        except ValueError as ex:
+            die(2, str(ex))
         job_env_words = [w for w in extra if not w.startswith("DYLD_INSERT_LIBRARIES=")]
         job_env_words += jobset_env(cat, job_label, job_env_words)
         job_env_words += springboard_daemon_env_defaults(job_label, job_env_words, springboard, voiceover_groups=voiceover_groups)
