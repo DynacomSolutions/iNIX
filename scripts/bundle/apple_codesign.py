@@ -69,21 +69,40 @@ class Image:
     def __init__(self, data):
         if data[:4] not in THIN: raise Refuse("not a Mach-O image")
         wide = self.wide = data[:4] == THIN[0]  # the header has 32 bytes, else 28; the sizes in a segment have 8 bytes, else 4
+        at = self.at = 32 if wide else 28
+        if len(data) < at: raise Refuse("truncated Mach-O header")
         self.filetype, self.ncmds, self.cmdsize = struct.unpack_from("<3I", data, 12); self.sig = self.sig_at = self.linkedit = None; self.text = (0, 0)
-        self.platform = self.minos = self.sdk = 0; self.first = len(data); self.info = None; at = self.at = 32 if wide else 28
+        self.platform = self.minos = self.sdk = 0; self.first = len(data); self.info = None
+        cmds_end = at + self.cmdsize
+        if cmds_end > len(data): raise Refuse("truncated load commands")
         for i in range(self.ncmds):
+            if at + 8 > cmds_end: raise Refuse("load command extends past sizeofcmds")
             cmd, size = struct.unpack_from("<II", data, at)
+            if size < 8: raise Refuse("load command size is smaller than 8 bytes")
+            if at + size > cmds_end: raise Refuse("load command extends past sizeofcmds")
             if cmd == (LC_SEGMENT_64 if wide else LC_SEGMENT):
+                seg_hdr = 72 if wide else 56
+                if size < seg_hdr: raise Refuse("truncated segment command")
                 name = data[at + 8:at + 24].rstrip(b"\0"); vma, vms, off, fsz = struct.unpack_from("<4Q" if wide else "<4I", data, at + 24)
                 if name == b"__LINKEDIT": self.linkedit = (at, vms, off, fsz)
                 if name == b"__TEXT": self.text = (off, fsz)
-                for k in range(struct.unpack_from("<I", data, at + (64 if wide else 48))[0]):
-                    s = at + (72 + 80 * k if wide else 56 + 68 * k); sz, so = struct.unpack_from("<QI", data, s + 40) if wide else struct.unpack_from("<II", data, s + 36)
+                nsects, sect_sz = struct.unpack_from("<I", data, at + (64 if wide else 48))[0], 80 if wide else 68
+                if seg_hdr + nsects * sect_sz > size: raise Refuse("segment sections extend past load command")
+                for k in range(nsects):
+                    s = at + seg_hdr + sect_sz * k; sz, so = struct.unpack_from("<QI", data, s + 40) if wide else struct.unpack_from("<II", data, s + 36)
                     if so: self.first = min(self.first, so)
-                    if data[s:s + 16].rstrip(b"\0") == b"__info_plist": self.info = data[so:so + sz]
-            elif cmd == LC_CODE_SIGNATURE: self.sig_at, self.sig = at, struct.unpack_from("<II", data, at + 8); self.sig_last = i == self.ncmds - 1
-            elif cmd == LC_BUILD_VERSION: self.platform, self.minos, self.sdk = struct.unpack_from("<3I", data, at + 8)
-            elif cmd in LC_VERSION_MIN: self.platform = LC_VERSION_MIN[cmd]; self.minos, self.sdk = struct.unpack_from("<II", data, at + 8)
+                    if data[s:s + 16].rstrip(b"\0") == b"__info_plist":
+                        if so + sz > len(data): raise Refuse("__info_plist section extends past end of file")
+                        self.info = data[so:so + sz]
+            elif cmd == LC_CODE_SIGNATURE:
+                if size < 16: raise Refuse("truncated LC_CODE_SIGNATURE command")
+                self.sig_at, self.sig = at, struct.unpack_from("<II", data, at + 8); self.sig_last = i == self.ncmds - 1
+            elif cmd == LC_BUILD_VERSION:
+                if size < 24: raise Refuse("truncated LC_BUILD_VERSION command")
+                self.platform, self.minos, self.sdk = struct.unpack_from("<3I", data, at + 8)
+            elif cmd in LC_VERSION_MIN:
+                if size < 16: raise Refuse("truncated LC_VERSION_MIN command")
+                self.platform = LC_VERSION_MIN[cmd]; self.minos, self.sdk = struct.unpack_from("<II", data, at + 8)
             at += size
         self.end = at
         if self.linkedit is None: raise Refuse("the image has no __LINKEDIT segment")
@@ -466,6 +485,23 @@ def self_test():
         ok("a universal file: each slice is signed as if alone, at its alignment", [i[3] for i in x] == [sign(i[3], "dev.inix.a", S, T, "TEAM000001", b"I", b"R", ent) for i in slices(fat)] and
            not any(struct.unpack_from(">I", one, 16 + 20 * i)[0] % 0x4000 for i in range(2)) and rebuild(one, b"I", b"R")[1]["file"])
         refused("another file", lambda: sign(bytes(100), "a", S, T), "not a Mach-O"); refused("an unsigned file has nothing to rebuild", lambda: rebuild(img), "not signed")
+        # malformed Mach-O headers and load commands must refuse cleanly instead of looping or reading out of bounds
+        def bad_macho(magic, cmds, ncmds=None, sizeofcmds=None, pad=b""):
+            hdr = struct.pack("<7I", magic, 0x100000C, 0, 2, len(cmds) if ncmds is None else ncmds, sum(map(len, cmds)) if sizeofcmds is None else sizeofcmds, 0) + (bytes(4) if magic == 0xFEEDFACF else b"")
+            return hdr + b"".join(cmds) + pad
+        refused("truncated 64-bit Mach-O header", lambda: Image(THIN[0] + bytes(12)), "truncated Mach-O header")
+        refused("truncated 32-bit Mach-O header", lambda: Image(THIN[1] + bytes(12)), "truncated Mach-O header")
+        refused("load commands extending past file", lambda: Image(bad_macho(0xFEEDFACF, [], ncmds=0, sizeofcmds=64)), "truncated load commands")
+        refused("cmdsize 0 load command (DoS)", lambda: Image(bad_macho(0xFEEDFACF, [struct.pack("<II", 0x99, 0)])), "smaller than 8 bytes")
+        refused("cmdsize < 8 load command", lambda: Image(bad_macho(0xFEEDFACF, [struct.pack("<II", 0x99, 4)])), "smaller than 8 bytes")
+        refused("load command walking past sizeofcmds", lambda: Image(bad_macho(0xFEEDFACF, [struct.pack("<II", 0x99, 16)], sizeofcmds=8)), "past sizeofcmds")
+        refused("ncmds exceeding sizeofcmds", lambda: Image(bad_macho(0xFEEDFACF, [], ncmds=0xFFFFFFFF, sizeofcmds=0)), "past sizeofcmds")
+        refused("truncated LC_SEGMENT_64 command", lambda: Image(bad_macho(0xFEEDFACF, [struct.pack("<II", LC_SEGMENT_64, 16) + bytes(8)])), "truncated segment command")
+        refused("truncated LC_SEGMENT command", lambda: Image(bad_macho(0xFEEDFACE, [struct.pack("<II", LC_SEGMENT, 16) + bytes(8)])), "truncated segment command")
+        refused("segment sections past load command", lambda: Image(bad_macho(0xFEEDFACF, [struct.pack("<II16s4Q4I", LC_SEGMENT_64, 72, b"__LINKEDIT", 0, 0, 0, 0, 1, 1, 1, 0)])), "sections extend past load command")
+        refused("truncated LC_CODE_SIGNATURE command", lambda: Image(bad_macho(0xFEEDFACF, [struct.pack("<II", LC_CODE_SIGNATURE, 12) + bytes(4)])), "truncated LC_CODE_SIGNATURE")
+        refused("truncated LC_BUILD_VERSION command", lambda: Image(bad_macho(0xFEEDFACF, [struct.pack("<II", LC_BUILD_VERSION, 16) + bytes(8)])), "truncated LC_BUILD_VERSION")
+        refused("truncated LC_VERSION_MIN command", lambda: Image(bad_macho(0xFEEDFACF, [struct.pack("<II", 0x25, 12) + bytes(4)])), "truncated LC_VERSION_MIN")
         b = P("A.app"); os.makedirs(P("A.app/en.lproj")); os.makedirs(P("A.app/Frameworks/F.framework"))
         for n, v in (("Info.plist", plistlib.dumps({"CFBundleExecutable": "A", "CFBundleIdentifier": "dev.inix.a"})), ("A", img), ("PkgInfo", b"APPL????"), ("en.lproj/a.strings", b"s"), (".DS_Store", b"d"),
                      ("Frameworks/F.framework/F", linked_image(filetype=6)), ("Frameworks/F.framework/Info.plist", plistlib.dumps({"CFBundleExecutable": "F", "CFBundleIdentifier": "dev.inix.f"}))):
