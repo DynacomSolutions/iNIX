@@ -1168,7 +1168,7 @@ jobs:
               print("ERROR unexpected physical size \(physical.width)x\(physical.height)")
               exit(1)
           }
-          let paramSize = map.parameterBufferSizeAndAlign.size
+          let paramSize = map.parameterDataSizeAndAlign.size
           guard let parameters = dev.makeBuffer(length: paramSize, options: .storageModeShared) else {
               print("ERROR parameter buffer creation failed")
               exit(1)
