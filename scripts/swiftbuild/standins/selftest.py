@@ -358,6 +358,17 @@ class T(unittest.TestCase):
             xib2nib._rect_frac(None)
         self.assertIn("missing rect number attribute", str(cm.exception))
 
+        # Combined B1/B2: subnormal/float-noise y in a visionOS storyboard produces an exact intermediate Fraction
+        # with a 33-digit denominator during screen()'s two-pass resize; internal exact_vals must preserve it.
+        src = open(os.path.join(REPO, "examples/ib-fixtures/uikit27/view-size-clip-768x1024.storyboard")).read()
+        mod = src.replace('id="k2"><rect key="frame" x="33.5" y="41"', 'id="k2"><rect key="frame" x="33.5" y="5.6843418860808015e-14"')
+        self.assertNotEqual(mod, src)
+        p_sb = os.path.join(self.t, "exact-resize.storyboard"); open(p_sb, "w").write(mod)
+        out_dir = os.path.join(self.t, "exact-resize-out"); os.makedirs(out_dir)
+        rc, _, err = run("ibtool", "--platform", "xros", "--minimum-deployment-target", "2.0", "--module", "M", p_sb, "--compilation-directory", out_dir)
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(len(os.listdir(os.path.join(out_dir, "exact-resize.storyboardc"))), 3)
+
     def test_ibtool_storyboard_two_steps(self):  # 3.INIX-537: the --compilation-directory / --link form Swift Build uses
         rc, _, err = run("ibtool", "--module", "M", "--output-partial-info-plist", self.t + "/pp", "--output-format", "human-readable-text",
                          os.path.join(REPO, "examples/ib-fixtures/ios/LaunchScreen.storyboard"), "--compilation-directory", self.t + "/c")

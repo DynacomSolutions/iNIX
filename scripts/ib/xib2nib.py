@@ -5251,27 +5251,43 @@ def screen(v, device, board, always=False):
     The default canvas (600 x 600) stands in below 17.0 for a device that Interface Builder does not know. visionOS puts every view on the canvas first, where no
     size falls below zero, and takes a storyboard's on to its device. always: the subviews follow whatever autoresizesSubviews says."""
     early = older_than(17); size = design(device)[0] if board or early else None; follow = size is not None and (board or early and not VISION[0])
-    if VISION[0] or (early or board and SIX[0]) and size is None: resize(v, *((1920.0, 1080.0) if TV[0] else (600.0, 600.0)), True, follow and (always or v.get("autoresizesSubviews") != "NO"))
-    if follow: resize(v, *size, always)
+    exact_vals = {}
+    if VISION[0] or (early or board and SIX[0]) and size is None: resize(v, *((1920.0, 1080.0) if TV[0] else (600.0, 600.0)), True, follow and (always or v.get("autoresizesSubviews") != "NO"), exact_vals=exact_vals)
+    if follow: resize(v, *size, always, exact_vals=exact_vals)
 
 
-def resize(v, w, h, always=False, exact=False):
+def _read_rect_frac(r, attr, exact_vals=None):
+    if exact_vals is not None:
+        v = exact_vals.get((id(r), attr))
+        if v is not None: return v
+    return _rect_frac(r.get(attr))
+
+
+def resize(v, w, h, always=False, exact=False, exact_vals=None):
     """Give a view a new size at its place. Its subviews without constraints follow by their autoresizing masks, unless it says autoresizesSubviews="NO";
     they follow a change to the default canvas always. An exact step is on the way to another size: it rounds nothing."""
-    r = v.find("rect[@key='frame']"); old = _rect_frac(r.get("width")), _rect_frac(r.get("height"))
+    r = v.find("rect[@key='frame']"); old = _read_rect_frac(r, "width", exact_vals), _read_rect_frac(r, "height", exact_vals)
     if old == (w, h): return
+    if exact_vals is not None:
+        if exact:
+            exact_vals[(id(r), "width")] = Fraction(w)
+            exact_vals[(id(r), "height")] = Fraction(h)
+        else:
+            exact_vals.pop((id(r), "width"), None)
+            exact_vals.pop((id(r), "height"), None)
     r.set("width", str(w)); r.set("height", str(h))
-    if always or v.get("autoresizesSubviews") != "NO": autoresize(v, old, (w, h), exact)
+    if always or v.get("autoresizesSubviews") != "NO": autoresize(v, old, (w, h), exact, exact_vals=exact_vals)
 
 
-def autoresize(v, old, new, exact=False):
+def autoresize(v, old, new, exact=False, exact_vals=None):
     """Move and size the subviews of a view whose size changed: the flexible parts share the difference in proportion to their size (32 probes)."""
+    if exact_vals is None: exact_vals = {}
     old, new = [Fraction(q) for q in old], [Fraction(q) for q in new]
     for k in v.findall("subviews/*"):
         r, m = k.find("rect[@key='frame']"), k.find("autoresizingMask"); yes = lambda n: m is not None and m.get(n) == "YES"
         if r is None: continue
         if v.get("id") in INSET: INSET.add(k.get("id"))
-        x, y, w, h = (_rect_frac(r.get(n)) for n in ("x", "y", "width", "height"))
+        x, y, w, h = (_read_rect_frac(r, n, exact_vals) for n in ("x", "y", "width", "height"))
 
         def axis(at, size, was, now, low, mid, high):
             parts = [(low, at), (mid, size), (high, was - at - size)]; tot, n, d = sum(p for f_, p in parts if f_), sum(f_ for f_, _ in parts), now - was
@@ -5281,7 +5297,13 @@ def autoresize(v, old, new, exact=False):
             return (at, size) if exact else (math.floor(at), math.floor(at + size) - math.floor(at))
         x, w = axis(x, w, old[0], new[0], yes("flexibleMinX"), yes("widthSizable"), yes("flexibleMaxX")); y, h = axis(y, h, old[1], new[1], yes("flexibleMinY"), yes("heightSizable"), yes("flexibleMaxY"))
         number = str if exact else lambda q: repr(float(q))
-        r.set("x", number(x)); r.set("y", number(y)); resize(k, *((w, h) if exact else (float(w), float(h))), exact=exact)
+        if exact:
+            exact_vals[(id(r), "x")] = x
+            exact_vals[(id(r), "y")] = y
+        else:
+            exact_vals.pop((id(r), "x"), None)
+            exact_vals.pop((id(r), "y"), None)
+        r.set("x", number(x)); r.set("y", number(y)); resize(k, *((w, h) if exact else (float(w), float(h))), exact=exact, exact_vals=exact_vals)
 
 
 def proto_order(kv):

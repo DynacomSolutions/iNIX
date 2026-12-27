@@ -885,23 +885,31 @@ def security():
     grp_page = vectorcar.render(grp_doc, 1, 8, 8)
     opaque = sum(1 for row in grp_page.rows for a in row[3::4] if a == 255)
     if opaque != 28: bad.append(f"pdf-group-clip opaque={opaque}, expected 28")
-    # mo-5p7xe5: Page.masks total cached bytes must stay bounded by MAX_MASK_BYTES
+    # mo-5p7xe5: Page.masks total cached bytes must stay bounded by MAX_MASK_BYTES and evict LRU
     old_cap = vectorcar.MAX_MASK_BYTES
     try:
-        vectorcar.MAX_MASK_BYTES = 80
+        vectorcar.MAX_MASK_BYTES = 2000  # fits 2 entries (~880 bytes each), forces eviction on 3rd
         mp = vectorcar.Page(16, 16)
         clips = [((((0, i), ((16, i),), ((16, i + 4),), ((0, i + 4),)),), False) for i in range(0, 12, 2)]
+        k0, k1, k2 = (clips[0],), (clips[1],), (clips[2],)
+        if not mp.mask(k0) or not mp.mask(k1): bad.append("mask-cap returned empty mask")
+        if len(mp.masks) != 2: bad.append(f"mask-cap expected 2 cached entries, got {len(mp.masks)}")
+        mp.mask(k0)  # hit k0 so k1 becomes LRU
+        mp.mask(k2)  # must evict k1, keeping k0 and k2
+        if k1 in mp.masks: bad.append("mask-cap did not evict LRU entry")
+        if k0 not in mp.masks or k2 not in mp.masks: bad.append("mask-cap evicted recently used or newest entry")
         for c in clips:
             m = mp.mask((c,))
             if not m: bad.append("mask-cap returned empty mask")
             if mp.mask_bytes[0] > vectorcar.MAX_MASK_BYTES: bad.append(f"mask-cap exceeded: {mp.mask_bytes[0]}")
-            actual = sum(sum(len(line) for line in mm.values()) for mm in mp.masks.values())
+            actual = sum(vectorcar._mask_cost(mm) for mm in mp.masks.values())
             if actual != mp.mask_bytes[0]: bad.append(f"mask-cap accounting mismatch: {actual} != {mp.mask_bytes[0]}")
         if len(mp.masks) >= len(clips): bad.append("mask-cap did not evict older masks")
         vectorcar.MAX_MASK_BYTES = 16
-        big_m = mp.mask((clips[0],))
+        mp2 = vectorcar.Page(16, 16)
+        big_m = mp2.mask((clips[0],))
         if not big_m: bad.append("mask-cap dropped oversized mask result")
-        if mp.masks or mp.mask_bytes[0] != 0: bad.append("mask-cap cached oversized mask")
+        if mp2.masks or mp2.mask_bytes[0] != 0: bad.append("mask-cap cached oversized mask")
     finally:
         vectorcar.MAX_MASK_BYTES = old_cap
     # mo-c8kw1s: icnsmac must compile a full 10-size mac icon set without numpy, and report 'needs numpy' when sizes are missing
