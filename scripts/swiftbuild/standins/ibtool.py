@@ -13,7 +13,7 @@ A storyboard compiles directly (`--compile OUT.storyboardc IN.storyboard`, 3.INI
 then `--link DEST DIR/IN.storyboardc`, 3.INIX-537). A compiler rejects what was not measured against ibtool with `IN: error: ...`, and nothing is ever written for such an input, so a missing
 .nib cannot hide behind a successful exit status. --flatten NO is rejected explicitly.
 """
-import os, plistlib, sys
+import os, plistlib, struct, sys
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "../../ib")]
 from common import die, parse_args, VERSION_XML
@@ -39,7 +39,7 @@ def compile_watch(src, out, one):
     controller), the deprecation warning and an empty partial plist."""
     import watchsb
     try: data = watchsb.compile_storyboard(open(src, encoding="utf-8").read(), one("--module"))
-    except (ValueError, KeyError, SyntaxError, AttributeError, OSError) as e:
+    except (ValueError, KeyError, SyntaxError, AttributeError, OSError, RecursionError, OverflowError, ZeroDivisionError, struct.error) as e:
         die(src, f"cannot compile this WatchKit storyboard with the Linux ibtool stand-in (scripts/ib/watchsb.py): {type(e).__name__}: {e}")
     os.makedirs(out, exist_ok=True)
     for name, b in data.items(): open(os.path.join(out, name), "wb").write(b)
@@ -130,7 +130,7 @@ def main(argv):
         try:
             files = compile_mac(src, one) if mac else compile_uikit(xib2nib.compile_storyboard, src, one)
             xib2nib.write_storyboardc(files, out)
-        except (ValueError, KeyError, SyntaxError, AttributeError, OSError, RecursionError, OverflowError, ZeroDivisionError) as e:
+        except (ValueError, KeyError, SyntaxError, AttributeError, OSError, RecursionError, OverflowError, ZeroDivisionError, struct.error) as e:
             die(src, f"cannot compile this storyboard with the Linux ibtool stand-in: {type(e).__name__}: {e}")
         return report(src, out, one, mac_warnings() if mac else ())
     if os.path.splitext(src)[1] != ".xib": die(src, f"unsupported document '{os.path.basename(src)}': only .xib and .storyboard files are compiled (INIX-078)")
@@ -138,7 +138,7 @@ def main(argv):
     try:
         files = compile_mac(src, one) if mac else compile_uikit(xib2nib.xib_files, src, one)
         xib2nib.write_storyboardc(files, out)  # one nib, or a folder of two for a target below iOS 14
-    except (ValueError, KeyError, SyntaxError, AttributeError, OSError, RecursionError, OverflowError, ZeroDivisionError) as e:
+    except (ValueError, KeyError, SyntaxError, AttributeError, OSError, RecursionError, OverflowError, ZeroDivisionError, struct.error) as e:
         die(src, f"cannot compile this document with the Linux ibtool stand-in: {type(e).__name__}: {e}")
     return report(src, out, one)
 

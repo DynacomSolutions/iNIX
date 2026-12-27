@@ -10,7 +10,7 @@ XIB top-level objects (4.INIX-608): a view (optionally with one tap recogniser),
 reusable view (examples/ib-fixtures/ios608, Xcode 26.0 and 27.0 references in docs/research/artifacts/inix-608-ibxib).
 macOS lives in macnib.py. Usage: xib2nib.py <input.xib|storyboard> <output.nib|.storyboardc>
 """
-import base64, binascii, collections, functools, math, os, struct, sys, time, plistlib, unicodedata, xml.etree.ElementTree as ET
+import base64, binascii, collections, functools, math, os, re, struct, sys, time, plistlib, unicodedata, xml.etree.ElementTree as ET
 from fractions import Fraction
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cfplist, nibarchive as nib
@@ -550,6 +550,31 @@ SINCE7 = {"stepper": (0, -4), "slider": (0, 6), "switch": (-28, 4), "progressVie
 SIX = [False]  # the document shows the frames of iOS 6: without a <device> a storyboard's views come on the default canvas (six3)
 
 
+def _rect_frac(text):
+    """Parse a UIKit rect/inset numeric attribute into a Fraction with bounded length/exponent/range (mo-da3j1v)."""
+    need(text is not None, "missing rect number attribute")
+    s = str(text).strip()
+    need(bool(s) and len(s) <= 64, f"invalid rect number: {text!r}")
+    if "/" in s:
+        parts = s.split("/")
+        need(len(parts) == 2 and all(p and len(p) <= 32 for p in parts), f"invalid rect number: {text!r}")
+        num_s, den_s = parts[0].strip(), parts[1].strip()
+        need(bool(num_s) and bool(den_s) and re.fullmatch(r"[+-]?[0-9]+", num_s) and re.fullmatch(r"[0-9]+", den_s), f"invalid rect number: {text!r}")
+        num, den = int(num_s), int(den_s)
+        need(den > 0, f"zero rect number denominator: {text!r}")
+        f = Fraction(num, den)
+        need(f == 0 or abs(f) <= 10**9, f"rect number out of range: {text!r}")
+        return f
+    parts = s.lower().split("e")
+    need(len(parts) <= 2, f"invalid rect number: {text!r}")
+    if len(parts) == 2:
+        exp = int(parts[1])
+        need(-400 <= exp <= 12, f"rect number exponent out of range: {text!r}")
+    val = float(s)
+    need(math.isfinite(val) and (val == 0.0 or abs(val) <= 1e9), f"rect number out of range: {text!r}")
+    return Fraction(s)
+
+
 def modern(root):
     """A document that shows the frames of iOS 6 (variant="6xAndEarlier"): ibtool writes those of iOS 7. A view follows the whole change of its superview's size, and
     then a control gets its new size and every view its own inset (38 probes, one public document). A document with Auto Layout keeps its frames."""
@@ -560,7 +585,7 @@ def modern(root):
     def go(v, over):
         r, m = v.find("rect[@key='frame']"), v.find("autoresizingMask"); need(r is not None, f"a <{v.tag}> without a frame in a document that shows the frames of iOS 6 was not measured"); kind = v.get({"button": "buttonType", "segmentedControl": "segmentControlStyle"}.get(v.tag, ""))
         more = SINCE7.get((v.tag, kind) if kind else v.tag); need(more is not None, f"the size of a <{v.tag}> in a document that shows the frames of iOS 6 was not measured"); yes = lambda n: m is not None and m.get(n) == "YES"
-        (x, y, w, h), i = (Fraction(r.get(k)) for k in ("x", "y", "width", "height")), v.find("inset[@key='insetFor6xAndEarlier']"); was = (w, h); a, b, c, d = (Fraction(i.get(k)) if i is not None else 0 for k in ("minX", "minY", "maxX", "maxY"))
+        (x, y, w, h), i = (_rect_frac(r.get(k)) for k in ("x", "y", "width", "height")), v.find("inset[@key='insetFor6xAndEarlier']"); was = (w, h); a, b, c, d = (_rect_frac(i.get(k)) if i is not None else 0 for k in ("minX", "minY", "maxX", "maxY"))
         need(more == (0, 0) or not over or over[0] == over[1] or not any(map(yes, ("widthSizable", "heightSizable", "flexibleMinX", "flexibleMinY"))), f"a <{v.tag}> that follows its superview in a document that shows the frames of iOS 6 was not measured")
 
         def axis(at, size, old, new, low, mid, high):
@@ -5226,27 +5251,43 @@ def screen(v, device, board, always=False):
     The default canvas (600 x 600) stands in below 17.0 for a device that Interface Builder does not know. visionOS puts every view on the canvas first, where no
     size falls below zero, and takes a storyboard's on to its device. always: the subviews follow whatever autoresizesSubviews says."""
     early = older_than(17); size = design(device)[0] if board or early else None; follow = size is not None and (board or early and not VISION[0])
-    if VISION[0] or (early or board and SIX[0]) and size is None: resize(v, *((1920.0, 1080.0) if TV[0] else (600.0, 600.0)), True, follow and (always or v.get("autoresizesSubviews") != "NO"))
-    if follow: resize(v, *size, always)
+    exact_vals = {}
+    if VISION[0] or (early or board and SIX[0]) and size is None: resize(v, *((1920.0, 1080.0) if TV[0] else (600.0, 600.0)), True, follow and (always or v.get("autoresizesSubviews") != "NO"), exact_vals=exact_vals)
+    if follow: resize(v, *size, always, exact_vals=exact_vals)
 
 
-def resize(v, w, h, always=False, exact=False):
+def _read_rect_frac(r, attr, exact_vals=None):
+    if exact_vals is not None:
+        v = exact_vals.get((id(r), attr))
+        if v is not None: return v
+    return _rect_frac(r.get(attr))
+
+
+def resize(v, w, h, always=False, exact=False, exact_vals=None):
     """Give a view a new size at its place. Its subviews without constraints follow by their autoresizing masks, unless it says autoresizesSubviews="NO";
     they follow a change to the default canvas always. An exact step is on the way to another size: it rounds nothing."""
-    r = v.find("rect[@key='frame']"); old = Fraction(r.get("width")), Fraction(r.get("height"))
+    r = v.find("rect[@key='frame']"); old = _read_rect_frac(r, "width", exact_vals), _read_rect_frac(r, "height", exact_vals)
     if old == (w, h): return
+    if exact_vals is not None:
+        if exact:
+            exact_vals[(id(r), "width")] = Fraction(w)
+            exact_vals[(id(r), "height")] = Fraction(h)
+        else:
+            exact_vals.pop((id(r), "width"), None)
+            exact_vals.pop((id(r), "height"), None)
     r.set("width", str(w)); r.set("height", str(h))
-    if always or v.get("autoresizesSubviews") != "NO": autoresize(v, old, (w, h), exact)
+    if always or v.get("autoresizesSubviews") != "NO": autoresize(v, old, (w, h), exact, exact_vals=exact_vals)
 
 
-def autoresize(v, old, new, exact=False):
+def autoresize(v, old, new, exact=False, exact_vals=None):
     """Move and size the subviews of a view whose size changed: the flexible parts share the difference in proportion to their size (32 probes)."""
+    if exact_vals is None: exact_vals = {}
     old, new = [Fraction(q) for q in old], [Fraction(q) for q in new]
     for k in v.findall("subviews/*"):
         r, m = k.find("rect[@key='frame']"), k.find("autoresizingMask"); yes = lambda n: m is not None and m.get(n) == "YES"
         if r is None: continue
         if v.get("id") in INSET: INSET.add(k.get("id"))
-        x, y, w, h = (Fraction(r.get(n)) for n in ("x", "y", "width", "height"))
+        x, y, w, h = (_read_rect_frac(r, n, exact_vals) for n in ("x", "y", "width", "height"))
 
         def axis(at, size, was, now, low, mid, high):
             parts = [(low, at), (mid, size), (high, was - at - size)]; tot, n, d = sum(p for f_, p in parts if f_), sum(f_ for f_, _ in parts), now - was
@@ -5256,7 +5297,13 @@ def autoresize(v, old, new, exact=False):
             return (at, size) if exact else (math.floor(at), math.floor(at + size) - math.floor(at))
         x, w = axis(x, w, old[0], new[0], yes("flexibleMinX"), yes("widthSizable"), yes("flexibleMaxX")); y, h = axis(y, h, old[1], new[1], yes("flexibleMinY"), yes("heightSizable"), yes("flexibleMaxY"))
         number = str if exact else lambda q: repr(float(q))
-        r.set("x", number(x)); r.set("y", number(y)); resize(k, *((w, h) if exact else (float(w), float(h))), exact=exact)
+        if exact:
+            exact_vals[(id(r), "x")] = x
+            exact_vals[(id(r), "y")] = y
+        else:
+            exact_vals.pop((id(r), "x"), None)
+            exact_vals.pop((id(r), "y"), None)
+        r.set("x", number(x)); r.set("y", number(y)); resize(k, *((w, h) if exact else (float(w), float(h))), exact=exact, exact_vals=exact_vals)
 
 
 def proto_order(kv):

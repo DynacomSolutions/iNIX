@@ -315,18 +315,28 @@ def sizes(folder):
     return present, wrong, files
 
 
+def _source_slot(present, pt, sc):
+    """The slot actool scales from for a missing (or wrong-size) slot, or None. Mirrors ciscale_669.source_slot without importing numpy (mo-c8kw1s)."""
+    at = lambda s: sorted(p for p, q in present if q == s)
+    for p in at(sc):
+        if p > pt: return p, sc
+    if sc == 2 and at(1): return (pt, 1) if (pt, 1) in present else _source_slot(present, pt, 1)
+    small = [p for p in at(sc) if p < pt]
+    if small: return small[-1], sc
+    return (next((p for p in at(2) if p >= pt), at(2)[-1]), 2) if sc == 1 and at(2) else None
+
+
 def plan(folder, doubts=None):
     """4.INIX-669: ({(points, scale): (file, file to scale from or None)} for the four icns slots, [(points, scale, file, width, height)] of the wrong-size images) of a mac
     app icon set with sizes missing or wrong, or IcnsError for what was not compared with actool (Xcode 26.0 and 27.0, c569 m_no16 and m_wrong).
     A missing or wrong-size slot takes the icon of another slot (ciscale_669.source_slot); actool scales it with Core Image's Lanczos (ciscale_669), reproduced byte for byte for 2x stages (chained, 10.INIX-672) from a
     source of at most SCALE_MAX pixels only, so every other case is refused. actool also enlarges a small icon when the set has no larger one for the slot: that was not compared with a Mac, so it is refused too.
     With a list as doubts nothing is refused here: _scaled() writes such an entry as well as it can and says so (mo-u65lcr). Images of the wrong size are left out, however many there are (nw-two, nw-part, nw-all)."""
-    import ciscale_669
     present, wrong, files = sizes(folder)
     out = {}
     for kind, pts, sc, px in icnscat.SLOTS:
         if (pts, sc) in present: out[(pts, sc)] = (files[(pts, sc)][0], None); continue
-        src = ciscale_669.source_slot(present, pts, sc)
+        src = _source_slot(present, pts, sc)
         if not src: raise IcnsError(folder, f"no mac icon to scale into {kind} ({pts} pt at {sc}x)")
         fn, (w, h, depth, linear, ctype, trns) = files[src]
         form = SCALE_FORMS.get((ctype, trns, depth, linear))
