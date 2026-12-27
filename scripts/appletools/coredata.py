@@ -27,10 +27,6 @@ elif XCODE_RELEASE not in ("", "26"):
     raise SystemExit("INIX_COREDATA_XCODE must be 26, 27, or 27.1: no other Xcode release has been compared")
 IS_XCODE_27 = XCODE_RELEASE in ("27", "27.1")
 IS_XCODE_27_1 = XCODE_RELEASE == "27.1"
-if os.environ.get("INIX_COREDATA_TOOL_VERSION"):
-    TOOL_VERSION = float(os.environ["INIX_COREDATA_TOOL_VERSION"])
-if os.environ.get("INIX_COREDATA_XCODE_VERSION"):
-    XCODE_VERSION = int(os.environ["INIX_COREDATA_XCODE_VERSION"])
 DELETE_RULE = {"No Action": 0, "Nullify": 1, "Cascade": 2, "Deny": 3}  # NSDeleteRule values from the public header
 CHAIN = {
     "NSMutableDictionary": ["NSMutableDictionary", "NSDictionary", "NSObject"], "NSMutableArray": ["NSMutableArray", "NSArray", "NSObject"],

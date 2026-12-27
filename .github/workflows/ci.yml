@@ -281,6 +281,9 @@ jobs:
           apple_dir, inix_dir, xcode_rel = sys.argv[1:4]
           apple_files = sorted(os.listdir(apple_dir))
           inix_files = sorted(os.listdir(inix_dir))
+          if not apple_files:
+              print(f"ERROR: empty output directory: {apple_dir}", file=sys.stderr)
+              sys.exit(1)
           if apple_files != inix_files:
               print(f"ERROR: file list mismatch: apple={apple_files} inix={inix_files}", file=sys.stderr)
               sys.exit(1)
@@ -326,6 +329,9 @@ jobs:
           apple_dir, inix_dir, xcode_rel = sys.argv[1:4]
           apple_files = sorted(os.listdir(apple_dir))
           inix_files = sorted(os.listdir(inix_dir))
+          if not apple_files:
+              print(f"ERROR: empty output directory: {apple_dir}", file=sys.stderr)
+              sys.exit(1)
           if apple_files != inix_files:
               print(f"ERROR: file list mismatch: apple={apple_files} inix={inix_files}", file=sys.stderr)
               sys.exit(1)

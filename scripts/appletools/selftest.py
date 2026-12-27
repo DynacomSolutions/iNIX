@@ -139,6 +139,36 @@ class Xcode27(unittest.TestCase):
             r = subprocess.run([sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {HERE!r}); import coredata, coreml"], env={**os.environ, var: "28"}, capture_output=True, text=True)
             self.assertNotEqual(r.returncode, 0, var)
 
+    def test_xcode27_1_version_and_fetch_index_behaviour(self):
+        import subprocess
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24000" '
+            'systemVersion="25A" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">'
+            '<entity name="Item" representedClassName="Item" syncable="YES">'
+            '<attribute name="indexedAttr" optional="YES" attributeType="String" indexed="YES"/>'
+            '<attribute name="fetchIdxAttr" optional="YES" attributeType="String"/>'
+            '<fetchIndex name="byFetchIdx"><fetchIndexElement property="fetchIdxAttr" type="Binary" order="ascending"/></fetchIndex>'
+            '</entity></model>'
+        )
+        code = (
+            f"import os, plistlib, sys, tempfile\n"
+            f"sys.path.insert(0, {HERE!r})\n"
+            "import coredata\n"
+            "assert coredata.TOOL_VERSION == 25249.0 and coredata.XCODE_VERSION == 270100 and coredata.IS_XCODE_27 and coredata.IS_XCODE_27_1\n"
+            "with tempfile.TemporaryDirectory() as d:\n"
+            "    p_in = os.path.join(d, 'contents')\n"
+            f"    open(p_in, 'w', encoding='utf-8').write({xml!r})\n"
+            "    b, _ = coredata.compile_model(p_in)\n"
+            "p = plistlib.loads(b)\n"
+            "objs = p['$objects']\n"
+            "attrs = {objs[o['NSPropertyName']]: o for o in objs if isinstance(o, dict) and 'NSPropertyName' in o and objs[o['$class']].get('$classname') == 'NSAttributeDescription'}\n"
+            "assert attrs['indexedAttr'].get('NSIsIndexed') is True, attrs['indexedAttr']\n"
+            "assert 'NSIsIndexed' not in attrs['fetchIdxAttr'], attrs['fetchIdxAttr']\n"
+        )
+        r = subprocess.run([sys.executable, "-I", "-c", code], env={**os.environ, "INIX_COREDATA_XCODE": "27.1"}, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
 
 class Metal(unittest.TestCase):
     LIBS = {"macosx": "shader-macosx", "iphoneos": "shader-iphoneos"}

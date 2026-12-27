@@ -164,7 +164,7 @@ def main(argv):
     if len(pos) != 2: die("momc", "usage: momc [--action compile|generate] [--dry-run] [options] MODEL DESTINATION (4.INIX-608 stand-in)")
     src, dest = pos[0].rstrip("/") or pos[0], pos[1]
     if not src.endswith((".xcdatamodeld", ".xcdatamodel")) or not os.path.isdir(src): die(src, "not a .xcdatamodeld or .xcdatamodel directory")
-    x27 = os.environ.get("INIX_COREDATA_XCODE") == "27"
+    x27 = coredata.IS_XCODE_27
     action = (o.get("--action") or ["compile"])[-1]
     module = (o.get("--module") or [None])[-1]
     try:
