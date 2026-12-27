@@ -49,6 +49,10 @@ jobs:
           python3 -I scripts/texture-native/ci_oracle.py --self-test
           python3 -I scripts/hfsdmg/udif_info.py --self-test
           python3 -I scripts/darwinuser/vmrtsim772.py selftest
+          python3 -I scripts/bundle/apple_codesign.py --self-test
+          python3 -I scripts/assets/selftest_unified.py
+          python3 -I scripts/ib/selftest_uikit.py
+          python3 -I scripts/darwinuser/simlaunch.py --self-test
 
       - name: Run the OSS hygiene check
         run: python3 -I scripts/ci/check_oss_hygiene.py --tree --strict --public-ci
