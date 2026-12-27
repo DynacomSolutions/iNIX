@@ -10,7 +10,7 @@ XIB top-level objects (4.INIX-608): a view (optionally with one tap recogniser),
 reusable view (examples/ib-fixtures/ios608, Xcode 26.0 and 27.0 references in docs/research/artifacts/inix-608-ibxib).
 macOS lives in macnib.py. Usage: xib2nib.py <input.xib|storyboard> <output.nib|.storyboardc>
 """
-import base64, binascii, collections, functools, math, os, struct, sys, time, plistlib, unicodedata, xml.etree.ElementTree as ET
+import base64, binascii, collections, functools, math, os, re, struct, sys, time, plistlib, unicodedata, xml.etree.ElementTree as ET
 from fractions import Fraction
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cfplist, nibarchive as nib
@@ -551,16 +551,27 @@ SIX = [False]  # the document shows the frames of iOS 6: without a <device> a st
 
 
 def _rect_frac(text):
-    """Parse a UIKit rect/inset numeric attribute into a Fraction with the same exponent/range bound as aklayout._frac (mo-da3j1v)."""
+    """Parse a UIKit rect/inset numeric attribute into a Fraction with bounded length/exponent/range (mo-da3j1v)."""
+    need(text is not None, "missing rect number attribute")
     s = str(text).strip()
     need(bool(s) and len(s) <= 64, f"invalid rect number: {text!r}")
+    if "/" in s:
+        parts = s.split("/")
+        need(len(parts) == 2 and all(p and len(p) <= 32 for p in parts), f"invalid rect number: {text!r}")
+        num_s, den_s = parts[0].strip(), parts[1].strip()
+        need(bool(num_s) and bool(den_s) and re.fullmatch(r"[+-]?[0-9]+", num_s) and re.fullmatch(r"[0-9]+", den_s), f"invalid rect number: {text!r}")
+        num, den = int(num_s), int(den_s)
+        need(den > 0, f"zero rect number denominator: {text!r}")
+        f = Fraction(num, den)
+        need(f == 0 or abs(f) <= 10**9, f"rect number out of range: {text!r}")
+        return f
     parts = s.lower().split("e")
     need(len(parts) <= 2, f"invalid rect number: {text!r}")
     if len(parts) == 2:
         exp = int(parts[1])
-        need(-12 <= exp <= 12, f"rect number exponent out of range: {text!r}")
+        need(-400 <= exp <= 12, f"rect number exponent out of range: {text!r}")
     val = float(s)
-    need(math.isfinite(val) and (val == 0.0 or 1e-9 <= abs(val) <= 1e9), f"rect number out of range: {text!r}")
+    need(math.isfinite(val) and (val == 0.0 or abs(val) <= 1e9), f"rect number out of range: {text!r}")
     return Fraction(s)
 
 

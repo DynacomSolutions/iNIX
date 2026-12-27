@@ -345,6 +345,19 @@ class T(unittest.TestCase):
         self.assertIn("error:", stderr.getvalue()); self.assertIn("RecursionError", stderr.getvalue())
         self.assertNotIn("Traceback", stderr.getvalue())
 
+    def test_rect_frac_bounds_and_fractions(self):  # mo-da3j1v: B1/B2/N3 regression checks
+        from fractions import Fraction
+        sys.path.insert(0, os.path.join(REPO, "scripts/ib")); import xib2nib
+        self.assertEqual(xib2nib._rect_frac("166/3"), Fraction(166, 3))
+        self.assertEqual(xib2nib._rect_frac("5.6843418860808015e-14"), Fraction("5.6843418860808015e-14"))
+        self.assertEqual(xib2nib._rect_frac("0"), Fraction(0))
+        for bad in ("1e99999999", "1e-99999999", "nan", "inf", "-inf", "1/0", "1/00", "9" * 40 + "/1", None, ""):
+            with self.assertRaises(ValueError, msg=f"expected refusal for {bad!r}"):
+                xib2nib._rect_frac(bad)
+        with self.assertRaises(ValueError) as cm:
+            xib2nib._rect_frac(None)
+        self.assertIn("missing rect number attribute", str(cm.exception))
+
     def test_ibtool_storyboard_two_steps(self):  # 3.INIX-537: the --compilation-directory / --link form Swift Build uses
         rc, _, err = run("ibtool", "--module", "M", "--output-partial-info-plist", self.t + "/pp", "--output-format", "human-readable-text",
                          os.path.join(REPO, "examples/ib-fixtures/ios/LaunchScreen.storyboard"), "--compilation-directory", self.t + "/c")

@@ -25,6 +25,12 @@ def runs(line):
     return ((m.start(), m.end() - m.start(), line[m.start()]) for m in RUN.finditer(line))
 
 MAX_MASK_BYTES = 64 * 1024 * 1024  # cap total cached clip mask bytes per page (mo-5p7xe5)
+_MASK_ENTRY_OVERHEAD = 256  # approximate dict entry + key/metadata overhead
+_MASK_ROW_OVERHEAD = 140  # approximate Python dict row slot + int key + bytes object header
+
+
+def _mask_cost(m):
+    return _MASK_ENTRY_OVERHEAD + sum(_MASK_ROW_OVERHEAD + len(line) for line in m.values())
 
 
 class Page:
@@ -37,24 +43,26 @@ class Page:
         return s.frame is not None and any(set(f) - {0, 255} for f in V.framed(s.w, s.h, s.frame))
     def mask(s, clip):
         """The coverage left by all clip paths: {row: coverages}. clip: ((subpaths in pixels, even-odd rule), ...)."""
-        if clip not in s.masks:
-            i = len(clip) - 1
-            while i > 0 and clip[:i] not in s.masks: i -= 1
-            m = s.masks[clip[:i]] if i else None
-            for j in range(i, len(clip)):
-                subs, evenodd = clip[j]
-                c, exact = V.coverage([list(q) for q in subs], s.w, s.h, evenodd); s.exact &= exact
-                m = c if m is None else {y: product(m[y], c[y]) for y in m.keys() & c.keys()}
-            size = sum(len(line) for line in m.values())
-            while s.masks and s.mask_bytes[0] + size > MAX_MASK_BYTES:
-                old_k = next(iter(s.masks))
-                old_m = s.masks.pop(old_k)
-                s.mask_bytes[0] -= sum(len(line) for line in old_m.values())
-            if size <= MAX_MASK_BYTES:
-                s.masks[clip] = m
-                s.mask_bytes[0] += size
+        m = s.masks.get(clip)
+        if m is not None:
+            s.masks[clip] = s.masks.pop(clip)  # LRU: move hit to end
             return m
-        return s.masks[clip]
+        i = len(clip) - 1
+        while i > 0 and clip[:i] not in s.masks: i -= 1
+        m = s.masks[clip[:i]] if i else None
+        for j in range(i, len(clip)):
+            subs, evenodd = clip[j]
+            c, exact = V.coverage([list(q) for q in subs], s.w, s.h, evenodd); s.exact &= exact
+            m = c if m is None else {y: product(m[y], c[y]) for y in m.keys() & c.keys()}
+        size = _mask_cost(m)
+        while s.masks and s.mask_bytes[0] + size > MAX_MASK_BYTES:
+            old_k = next(iter(s.masks))
+            old_m = s.masks.pop(old_k)
+            s.mask_bytes[0] -= _mask_cost(old_m)
+        if size <= MAX_MASK_BYTES:
+            s.masks[clip] = m
+            s.mask_bytes[0] += size
+        return m
     def fill(s, subs, evenodd, colour, clip=(), part=1):
         """Source over of a colour (r, g, b, alpha) through the coverage of an outline in pixels, y up."""
         cov, exact = V.coverage(subs, s.w, s.h, evenodd, frame=s.frame); s.exact &= exact
