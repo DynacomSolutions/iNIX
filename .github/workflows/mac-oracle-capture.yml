@@ -16,9 +16,9 @@ on:
         description: 'GitHub-hosted macOS runner image'
         required: true
         type: choice
-        default: macos-27
+        default: xcode-27
         options:
-          - macos-27
+          - xcode-27
           - macos-26
 
 permissions:

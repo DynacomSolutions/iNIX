@@ -125,7 +125,7 @@ jobs:
 
   macos-parity:
     name: Live macOS 27 byte-for-byte parity
-    runs-on: macos-27
+    runs-on: xcode-27
     timeout-minutes: 25
     permissions:
       contents: read
