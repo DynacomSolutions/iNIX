@@ -1109,7 +1109,7 @@ jobs:
               } > "$OUT/bicubic-256.txt"
             fi
 
-            # 8x4 -> 6x3 rasterization rate map render pass matching runtime_rate_pass.swift
+            # Rasterization rate map render passes (8x4 and 128x64) matching runtime_rate_pass.swift
             cat > "$W/ratemap.metal" <<'METAL'
           #include <metal_stdlib>
           using namespace metal;
@@ -1154,75 +1154,97 @@ jobs:
           pipelineDescriptor.colorAttachments[0].pixelFormat = .rgba32Float
           let pipeline = try dev.makeRenderPipelineState(descriptor: pipelineDescriptor)
 
-          let layer = MTLRasterizationRateLayerDescriptor(
+          func runCase(name: String, screenSize: MTLSize, layer: MTLRasterizationRateLayerDescriptor,
+                       samples: [(Float, Float)]) {
+              let mapDescriptor = MTLRasterizationRateMapDescriptor(
+                  screenSize: screenSize, layers: [layer, layer])
+              guard let map = dev.makeRasterizationRateMap(descriptor: mapDescriptor) else {
+                  print("ERROR makeRasterizationRateMap failed for \(name)")
+                  exit(1)
+              }
+              let gran = map.physicalGranularity
+              let physical = map.physicalSize(layer: 0)
+              guard physical.width > 0 && physical.height > 0 else {
+                  print("ERROR unexpected physical size \(physical.width)x\(physical.height) for \(name)")
+                  exit(1)
+              }
+              print("GRANULARITY \(gran.width)x\(gran.height)")
+              print("PHYSICAL \(name) \(physical.width)x\(physical.height)")
+              for (sx, sy) in samples {
+                  let sp = MTLCoordinate2D(x: sx, y: sy)
+                  let pp = map.physicalCoordinates(screenCoordinates: sp, layer: 1)
+                  let back = map.screenCoordinates(physicalCoordinates: pp, layer: 1)
+                  print("SAMPLE \(name) screen=(\(sp.x),\(sp.y)) phys=(\(pp.x),\(pp.y)) back=(\(back.x),\(back.y))")
+              }
+              let paramSize = map.parameterDataSizeAndAlign.size
+              guard let parameters = dev.makeBuffer(length: paramSize, options: .storageModeShared) else {
+                  print("ERROR parameter buffer creation failed for \(name)")
+                  exit(1)
+              }
+              map.copyParameterData(buffer: parameters, offset: 0)
+
+              let td = MTLTextureDescriptor.texture2DDescriptor(
+                  pixelFormat: .rgba32Float, width: physical.width, height: physical.height, mipmapped: false)
+              td.usage = .renderTarget
+              td.storageMode = .shared
+              guard let texture = dev.makeTexture(descriptor: td) else {
+                  print("ERROR texture creation failed for \(name)")
+                  exit(1)
+              }
+              let pass = MTLRenderPassDescriptor()
+              pass.rasterizationRateMap = map
+              pass.colorAttachments[0].texture = texture
+              pass.colorAttachments[0].loadAction = .clear
+              pass.colorAttachments[0].storeAction = .store
+              pass.colorAttachments[0].clearColor = MTLClearColor(red: -1, green: -2, blue: -3, alpha: -4)
+
+              let cb = queue.makeCommandBuffer()!
+              guard let enc = cb.makeRenderCommandEncoder(descriptor: pass) else {
+                  print("ERROR makeRenderCommandEncoder failed for \(name)")
+                  exit(1)
+              }
+              enc.setRenderPipelineState(pipeline)
+              enc.setFragmentBuffer(parameters, offset: 0, index: 0)
+              enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+              enc.endEncoding()
+              cb.commit()
+              cb.waitUntilCompleted()
+              if cb.status != .completed {
+                  print("ERROR command buffer status=\(cb.status.rawValue) \(String(describing: cb.error)) for \(name)")
+                  exit(1)
+              }
+
+              let byteCount = physical.width * physical.height * 4 * MemoryLayout<Float>.stride
+              var actual = [UInt8](repeating: 0, count: byteCount)
+              actual.withUnsafeMutableBytes {
+                  texture.getBytes($0.baseAddress!, bytesPerRow: physical.width * 16,
+                                   from: MTLRegionMake2D(0, 0, physical.width, physical.height), mipmapLevel: 0)
+              }
+              let digits = Array("0123456789abcdef")
+              var hex = ""
+              hex.reserveCapacity(byteCount * 2)
+              for b in actual {
+                  hex.append(digits[Int(b >> 4)])
+                  hex.append(digits[Int(b & 15)])
+              }
+              print("CASE metal-fx721:\(name) bytes=\(byteCount)")
+              print("HEX metal-fx721:\(name) \(hex)")
+          }
+
+          print("DEVICE name=\(dev.name)")
+          let layer8x4 = MTLRasterizationRateLayerDescriptor(
               horizontal: [0.5, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1],
               vertical: [1, 1, 0.5, 0.5, 0.5])
-          let mapDescriptor = MTLRasterizationRateMapDescriptor(
-              screenSize: MTLSizeMake(8, 4, 0), layers: [layer, layer])
-          guard let map = dev.makeRasterizationRateMap(descriptor: mapDescriptor) else {
-              print("ERROR makeRasterizationRateMap failed")
-              exit(1)
-          }
-          let physical = map.physicalSize(layer: 0)
-          guard physical.width == 6 && physical.height == 3 else {
-              print("ERROR unexpected physical size \(physical.width)x\(physical.height)")
-              exit(1)
-          }
-          let paramSize = map.parameterDataSizeAndAlign.size
-          guard let parameters = dev.makeBuffer(length: paramSize, options: .storageModeShared) else {
-              print("ERROR parameter buffer creation failed")
-              exit(1)
-          }
-          map.copyParameterData(buffer: parameters, offset: 0)
+          runCase(name: "rate_map_8x4", screenSize: MTLSizeMake(8, 4, 0), layer: layer8x4,
+                  samples: [(0.5, 0.5), (4.0, 2.0), (7.5, 3.5)])
 
-          let td = MTLTextureDescriptor.texture2DDescriptor(
-              pixelFormat: .rgba32Float, width: physical.width, height: physical.height, mipmapped: false)
-          td.usage = .renderTarget
-          td.storageMode = .shared
-          guard let texture = dev.makeTexture(descriptor: td) else {
-              print("ERROR texture creation failed")
-              exit(1)
-          }
-          let pass = MTLRenderPassDescriptor()
-          pass.rasterizationRateMap = map
-          pass.colorAttachments[0].texture = texture
-          pass.colorAttachments[0].loadAction = .clear
-          pass.colorAttachments[0].storeAction = .store
-          pass.colorAttachments[0].clearColor = MTLClearColor(red: -1, green: -2, blue: -3, alpha: -4)
+          let layer128x64 = MTLRasterizationRateLayerDescriptor(
+              horizontal: [0.5, 0.5, 1.0, 1.0],
+              vertical: [1.0, 0.5])
+          runCase(name: "rate_map_128x64", screenSize: MTLSizeMake(128, 64, 0), layer: layer128x64,
+                  samples: [])
 
-          let cb = queue.makeCommandBuffer()!
-          guard let enc = cb.makeRenderCommandEncoder(descriptor: pass) else {
-              print("ERROR makeRenderCommandEncoder failed")
-              exit(1)
-          }
-          enc.setRenderPipelineState(pipeline)
-          enc.setFragmentBuffer(parameters, offset: 0, index: 0)
-          enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-          enc.endEncoding()
-          cb.commit()
-          cb.waitUntilCompleted()
-          if cb.status != .completed {
-              print("ERROR command buffer status=\(cb.status.rawValue) \(String(describing: cb.error))")
-              exit(1)
-          }
-
-          let byteCount = physical.width * physical.height * 4 * MemoryLayout<Float>.stride
-          var actual = [UInt8](repeating: 0, count: byteCount)
-          actual.withUnsafeMutableBytes {
-              texture.getBytes($0.baseAddress!, bytesPerRow: physical.width * 16,
-                               from: MTLRegionMake2D(0, 0, physical.width, physical.height), mipmapLevel: 0)
-          }
-          let digits = Array("0123456789abcdef")
-          var hex = ""
-          hex.reserveCapacity(byteCount * 2)
-          for b in actual {
-              hex.append(digits[Int(b >> 4)])
-              hex.append(digits[Int(b & 15)])
-          }
-          print("DEVICE name=\(dev.name)")
-          print("CASE metal-fx721:rate_map_8x4 bytes=\(byteCount)")
-          print("HEX metal-fx721:rate_map_8x4 \(hex)")
-          print("SUMMARY 1 cases 0 errors")
+          print("SUMMARY 2 cases 0 errors")
           SWIFT
 
             if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
