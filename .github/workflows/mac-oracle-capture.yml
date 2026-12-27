@@ -11,6 +11,8 @@ on:
         options:
           - scaler-718
           - export-archive
+          - webkit-snap
+          - blur-793
           - all
       runner:
         description: 'GitHub-hosted macOS runner image'
@@ -318,6 +320,234 @@ jobs:
               }, fh, indent=2, sort_keys=True)
               fh.write("\n")
           print(f"export-archive: recorded {len(all_files)} output files")
+          PY
+
+      - name: Capture webkit-snap oracle fixture (mo-da9k2t)
+        if: inputs.suite == 'webkit-snap' || inputs.suite == 'all'
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          set -euo pipefail
+          W="$RUNNER_TEMP/inix-webkit-snap"
+          OUT="$RUNNER_TEMP/mac-oracle-out/webkit-snap"
+          rm -rf "$W" "$OUT"
+          mkdir -p "$W/site" "$OUT"
+
+          xcrun clang -fobjc-arc -framework Foundation -framework AppKit -framework WebKit \
+            -o "$W/wkpage-mac" docs/research/artifacts/inix-render-plan/wkpage.m
+
+          cat > "$W/site/page.html" <<'HTML'
+          <!doctype html><html><head><meta charset="utf-8"><title>iNIX page</title></head>
+          <body style="margin:0;background:#f00"><div id="o">-</div>
+          <script>document.getElementById('o').textContent = String(6 * 7);</script></body></html>
+          HTML
+
+          WK749_SNAP=require "$W/wkpage-mac" "$W/site/page.html" "$OUT/wk749-mac.png" 2>&1 | tee "$OUT/transcript.txt"
+          test -s "$OUT/wk749-mac.png"
+          python3 -I scripts/darwinuser/wk749_snap.py "$OUT/wk749-mac.png" | tee "$OUT/validate.txt"
+
+          python3 -I - "$OUT" <<'PY'
+          import hashlib, json, os, sys
+
+          out_dir = sys.argv[1]
+
+          def file_info(path):
+              h = hashlib.sha256()
+              size = 0
+              with open(path, "rb") as fh:
+                  for chunk in iter(lambda: fh.read(65536), b""):
+                      h.update(chunk)
+                      size += len(chunk)
+              return {"sha256": h.hexdigest(), "size": size}
+
+          files = {}
+          for root, _, names in os.walk(out_dir):
+              for name in sorted(names):
+                  p = os.path.join(root, name)
+                  if os.path.islink(p):
+                      continue
+                  files[os.path.relpath(p, out_dir)] = file_info(p)
+
+          with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as fh:
+              json.dump({
+                  "schema": "inix-webkit-snap-oracle-1",
+                  "issue": "mo-da9k2t",
+                  "files": files,
+              }, fh, indent=2, sort_keys=True)
+              fh.write("\n")
+          print(f"webkit-snap: recorded {len(files)} output files")
+          PY
+
+      - name: Capture blur-793 iOS Simulator oracle fixture (mo-39nkfp)
+        if: inputs.suite == 'blur-793' || inputs.suite == 'all'
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          set -euo pipefail
+          W="$RUNNER_TEMP/inix-blur-793"
+          OUT="$RUNNER_TEMP/mac-oracle-out/blur-793"
+          APP="$W/BlurProbe793.app"
+          BID="uk.co.dynacom.inix.blurprobe793"
+          rm -rf "$W" "$OUT"
+          mkdir -p "$APP" "$OUT"
+
+          SIM_SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          SIM_SDK_VER="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+          cp scripts/darwinuser/fixtures/blurprobe793-Info.plist "$APP/Info.plist"
+          xcrun clang --target=arm64-apple-ios16.0-simulator -isysroot "$SIM_SDK" \
+            -fobjc-arc -Wall -Wextra -Werror \
+            -framework UIKit -framework Foundation -framework CoreGraphics \
+            -o "$APP/BlurProbe793" scripts/darwinuser/fixtures/blurprobe793.m
+          codesign --force --sign - "$APP"
+
+          DEVICE_JSON="$W/devices.json"
+          xcrun simctl list devices available -j > "$DEVICE_JSON"
+          PICK="$(python3 -I - "$DEVICE_JSON" <<'PY'
+          import json, re, sys
+
+          data = json.load(open(sys.argv[1], "r", encoding="utf-8"))
+          ios = []
+          for rt, devs in data.get("devices", {}).items():
+              if "iOS-" not in rt:
+                  continue
+              nums = tuple(int(x) for x in re.findall(r"\d+", rt))
+              for d in devs:
+                  if not d.get("isAvailable"):
+                      continue
+                  name = d.get("name", "")
+                  if name.startswith("iPhone"):
+                      ios.append((nums, rt, name, d["udid"]))
+
+          if not ios:
+              sys.stderr.write("blur-793: no available iPhone simulator found\n")
+              sys.exit(1)
+
+          def rank(item):
+              nums, _rt, name, _udid = item
+              if name == "iPhone 17 Pro":
+                  pref = 0
+              elif name == "iPhone 16 Pro":
+                  pref = 1
+              else:
+                  pref = 2
+              return (pref, tuple(-n for n in nums), name)
+
+          ios.sort(key=rank)
+          _nums, rt, name, udid = ios[0]
+          print(f"{udid}\t{name}\t{rt}")
+          PY
+          )"
+          IFS=$'\t' read -r SIM_UDID SIM_NAME SIM_RUNTIME <<< "$PICK"
+          echo "Selected simulator: $SIM_NAME ($SIM_UDID) [$SIM_RUNTIME]"
+
+          cleanup_sim() {
+            xcrun simctl shutdown "$SIM_UDID" >/dev/null 2>&1 || true
+          }
+          trap cleanup_sim EXIT
+
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl install "$SIM_UDID" "$APP"
+          xcrun simctl launch "$SIM_UDID" "$BID" > "$OUT/launch.txt" 2>&1
+          sleep 5
+          xcrun simctl io booted screenshot --type=png "$OUT/blur793-mac.png"
+          test -s "$OUT/blur793-mac.png"
+          cleanup_sim
+          trap - EXIT
+
+          {
+            echo "udid=$SIM_UDID"
+            echo "device_name=$SIM_NAME"
+            echo "runtime=$SIM_RUNTIME"
+            echo "bundle_id=$BID"
+            echo "iphonesimulator_sdk=$SIM_SDK_VER"
+            sips -g pixelWidth -g pixelHeight "$OUT/blur793-mac.png"
+          } | tee "$OUT/device.txt"
+
+          python3 -I - "$OUT" "$SIM_UDID" "$SIM_NAME" "$SIM_RUNTIME" "$SIM_SDK_VER" "$BID" <<'PY'
+          import hashlib, json, os, sys
+
+          out_dir, udid, name, runtime, sdk_ver, bid = sys.argv[1:7]
+          png_path = os.path.join(out_dir, "blur793-mac.png")
+
+          sys.path.insert(0, os.path.join(os.getcwd(), "scripts", "darwinuser"))
+          import imgcmp
+
+          def file_info(path):
+              h = hashlib.sha256()
+              size = 0
+              with open(path, "rb") as fh:
+                  for chunk in iter(lambda: fh.read(65536), b""):
+                      h.update(chunk)
+                      size += len(chunk)
+              return {"sha256": h.hexdigest(), "size": size}
+
+          w, h, rgba = imgcmp.read_png(png_path)
+          mid_y = h // 2
+          left_x = max(8, w // 10)
+          right_x = min(w - 9, (w * 9) // 10)
+
+          def px(x, y):
+              o = (y * w + x) * 4
+              return [rgba[o], rgba[o + 1], rgba[o + 2]]
+
+          bx0 = (w * 30) // 100
+          bx1 = (w * 70) // 100
+          scan = [px(x, mid_y) for x in range(bx0, bx1 + 1)]
+          distinct_rgb = len({tuple(c) for c in scan})
+          intermediate = sum(1 for c in scan if abs(c[0] - c[2]) < 180)
+          diffs = [c[0] - c[2] for c in scan]
+          max_step = max((abs(diffs[i + 1] - diffs[i]) for i in range(len(diffs) - 1)), default=0)
+
+          metrics = {
+              "device": {
+                  "udid": udid,
+                  "name": name,
+                  "runtime": runtime,
+                  "iphonesimulator_sdk": sdk_ver,
+                  "bundle_id": bid,
+              },
+              "image": {
+                  "width": w,
+                  "height": h,
+                  "mid_y": mid_y,
+                  "left_x": left_x,
+                  "right_x": right_x,
+                  "left_rgb": px(left_x, mid_y),
+                  "right_rgb": px(right_x, mid_y),
+                  "blur_x_range": [bx0, bx1],
+                  "blur_left_rgb": scan[0],
+                  "blur_right_rgb": scan[-1],
+                  "distinct_rgb": distinct_rgb,
+                  "intermediate": intermediate,
+                  "max_step": max_step,
+              },
+          }
+          with open(os.path.join(out_dir, "metrics.json"), "w", encoding="utf-8") as fh:
+              json.dump(metrics, fh, indent=2, sort_keys=True)
+              fh.write("\n")
+
+          files = {}
+          for root, _, names in os.walk(out_dir):
+              for fname in sorted(names):
+                  p = os.path.join(root, fname)
+                  if os.path.islink(p):
+                      continue
+                  files[os.path.relpath(p, out_dir)] = file_info(p)
+
+          with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as fh:
+              json.dump({
+                  "schema": "inix-blur-793-oracle-1",
+                  "issue": "mo-39nkfp",
+                  "files": files,
+              }, fh, indent=2, sort_keys=True)
+              fh.write("\n")
+
+          print(
+              f"blur-793: png={w}x{h} left={metrics['image']['left_rgb']} "
+              f"right={metrics['image']['right_rgb']} distinct_rgb={distinct_rgb} "
+              f"intermediate={intermediate} max_step={max_step} files={len(files)}"
+          )
           PY
 
       - name: Upload oracle capture artifact
