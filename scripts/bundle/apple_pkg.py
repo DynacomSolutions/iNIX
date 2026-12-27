@@ -337,13 +337,13 @@ def host_architectures(exe):
     names = {s[0].split(".")[0].replace("arm64e", "arm64") for s in slices(exe)}; return ",".join(a for a in ("arm64", "x86_64") if a in names) or "arm64,x86_64"
 
 
-def write(app, out, product=True, version=None, when=None, location="/Applications", generator=GENERATOR):
+def write(app, out, product=True, version=None, when=None, location="/Applications", generator=GENERATOR, relocate=None):
     """Pack the macOS APP for LOCATION. product: as `productbuild --component` (what the Mac App Store reads), else one component as `pkgbuild --component`. Unsigned.
     when: one time for everything; default SOURCE_DATE_EPOCH, else 2025-01-01."""
     app = app.rstrip("/"); name = os.path.basename(app); when = int(when if when is not None else os.environ.get("SOURCE_DATE_EPOCH") or archive.EPOCH)
     with open(os.path.join(app, "Contents/Info.plist"), "rb") as f: info = plistlib.load(f)
     entries = scan(app, when); body, book = payload(entries), bom(entries); counts = sizes(entries)
-    pi = package_info(name, info, counts, location, generator, product, version); parts = [Node(2, "Bom", book, facts(when)), Node(3, "Payload", body, facts(when), packed=False), Node(4, "PackageInfo", pi)]
+    pi = package_info(name, info, counts, location, generator, product, version, relocate=relocate); parts = [Node(2, "Bom", book, facts(when)), Node(3, "Payload", body, facts(when), packed=False), Node(4, "PackageInfo", pi)]
     if product:
         folder = Node(1, info["CFBundleIdentifier"] + ".pkg", facts=facts(0, 0o700, birth=None)); folder.kids = parts
         tops = [folder, Node(5, "Distribution", distribution(name, info, counts[1], host_architectures(os.path.join(app, "Contents/MacOS", info.get("CFBundleExecutable", ""))), location))]
@@ -459,6 +459,11 @@ def self_test():
         else: print("skip known bytes of the package: this Python has another zlib")
         for product in (True, False):
             write(app, out, product, when=1700000001); same, note = verify(out); ok(same, f"verify builds our own {'product' if product else 'component'} again: {note}")
+        # macOS 27 productbuild emits empty <relocate/> in PackageInfo; verify round-trip reproduces it byte for byte
+        write(app, out, product=True, when=1700000001, relocate=False)
+        pi27 = archive.xar_read(read())[c + "PackageInfo"].decode()
+        ok("<relocate/>" in pi27 and "<relocate><bundle" not in pi27, "package_info(product=True, relocate=False) emits empty <relocate/>")
+        same, note = verify(out); ok(same, "verify builds macOS 27 product package (<relocate/>) again: " + note)
         raw = bytearray(read()); raw[-1] ^= 1
         with open(out, "wb") as f: f.write(raw)
         try: same = verify(out)[0]

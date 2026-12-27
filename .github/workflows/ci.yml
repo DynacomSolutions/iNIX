@@ -191,14 +191,15 @@ jobs:
           python3 -I scripts/bundle/pkg_oracle.py --self-test
           python3 -I scripts/bundle/apple_pkg.py --self-test
 
-      - name: Check live Xcode 27 actool compile smoke and asset parity
+      - name: Check live Xcode 27 actool byte-for-byte parity
         run: |
           set -euo pipefail
           WORK="$RUNNER_TEMP/inix-macos27-actool"
           CAT="$WORK/Assets.xcassets"
           OUT_APPLE="$WORK/apple"
+          OUT_INIX="$WORK/inix"
           rm -rf "$WORK"
-          mkdir -p "$CAT/AccentColor.colorset" "$OUT_APPLE"
+          mkdir -p "$CAT/AccentColor.colorset" "$OUT_APPLE" "$OUT_INIX"
 
           cat > "$CAT/Contents.json" <<'EOF'
           { "info": { "author": "xcode", "version": 1 } }
@@ -225,10 +226,26 @@ jobs:
             --output-format human-readable-text \
             --notices --warnings --errors
           test -f "$OUT_APPLE/Assets.car"
-          python3 -I - "$OUT_APPLE/Assets.car" <<'PY'
-          import hashlib, os, sys
-          p = sys.argv[1]
-          data = open(p, "rb").read()
-          assert data[:8] == b"BOMStore", f"unexpected header: {data[:8]!r}"
-          print(f"actool macOS 27 Assets.car: {len(data)} bytes sha256={hashlib.sha256(data).hexdigest()}")
+
+          XCODE_REL=$(xcodebuild -version | awk '/^Xcode / { print $2 }')
+          test -n "$XCODE_REL"
+          INIX_ACTOOL_XCODE_RELEASE="$XCODE_REL" python3 -I scripts/assets/maccar.py \
+            --compile "$OUT_INIX" \
+            --minimum-deployment-target 15.0 \
+            --xcode 27 \
+            "$CAT"
+          test -f "$OUT_INIX/Assets.car"
+
+          if ! cmp -s "$OUT_APPLE/Assets.car" "$OUT_INIX/Assets.car"; then
+            python3 -I scripts/assets/car.py compare --deep "$OUT_APPLE/Assets.car" "$OUT_INIX/Assets.car" || true
+            echo "ERROR: iNIX maccar.py Assets.car differs from live Xcode $XCODE_REL actool" >&2
+            exit 1
+          fi
+          python3 -I - "$OUT_APPLE/Assets.car" "$OUT_INIX/Assets.car" <<'PY'
+          import hashlib, sys
+          apple_b = open(sys.argv[1], "rb").read()
+          inix_b = open(sys.argv[2], "rb").read()
+          assert apple_b[:8] == b"BOMStore", f"unexpected header: {apple_b[:8]!r}"
+          assert apple_b == inix_b, "byte mismatch"
+          print(f"actool vs maccar.py macOS 27 Assets.car BYTE-IDENTICAL: {len(apple_b)} bytes sha256={hashlib.sha256(apple_b).hexdigest()}")
           PY
