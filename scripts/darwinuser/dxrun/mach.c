@@ -77,6 +77,7 @@ enum {
     BK_HELLO = 1, BK_ATTACH = 2, BK_EXPORT = 3, BK_ADOPT = 4, BK_SEND = 5, BK_DESTROY = 6,
     BK_RELEASE = 7, BK_ARM = 8, BK_FORWARD = 9, BK_FLUSHED = 10, BK_GIFT = 11, /* 10.INIX-659 */
     BK_IDENTIFY = 12, BK_FORWARD_FROM = 13, BK_MEMPUT = 14, BK_MEMGET = 15, /* 10.INIX-670 */
+    BK_PORT_DESTROYED = 16, /* mo-76p7c2 */
     BK_DELIVER = 64, BK_DEAD = 65, BK_MOVED = 66, BK_NOSENDERS = 67, BK_DELIVER_FROM = 68
 };
 struct dx_port {
@@ -92,7 +93,7 @@ struct dx_port {
     u32 exc_refs; /* send rights held by exception actions, outside guest urefs */
     /* 10.INIX-659: notification requests, each the name of a send-once right this space holds for it (mach_port_request_notification).
      * dnreq is the entry's one request slot (dead-name, or send-possible when spreq); nsreq and pdreq belong to the receive right. */
-    u32 nsreq, dnreq, pdreq; int spreq;
+    u32 nsreq, dnreq, pdreq; int spreq; u8 pd_bk; /* pd_bk: pdreq registered with machbroker (mo-76p7c2) */
     /* mo-4zvmmv: how many of sorefs belong to pending notification requests. xnu keeps such a right in the kernel, never in the space, so no call of
      * the program drops, moves or sees it. Without the count, two ports that watch each other for MACH_NOTIFY_DEAD_NAME (the ring buffer pairs of the
      * visionOS runtime's wakeboardd) lost their requests when the program gave back a send right with mach_port_deallocate: the request's right went
@@ -139,7 +140,7 @@ static u32 special[12];  /* task special ports by TASK_*_PORT number, 10.INIX-65
 static u32 registered[3]; /* mach_ports_register (TASK_PORT_REGISTER_MAX) */
 #define boot_name special[4]
 static void bk_init(void);
-static void bk_destroy(struct dx_port *p);
+static int bk_destroy(struct dx_port *p);
 static long bk_call(u32 op, const void *p1, u32 n1, const void *p2, u32 n2, void *resp, u32 rcap);
 static int bk_send(u32 op, u32 *hdr, u8 *buf, u32 size, u32 dd, u32 rd);
 static int bk_inline, bk_pump(i64 ns);
@@ -149,6 +150,8 @@ static void bk_flush(void);
 static void defer_rel(struct dx_port *p, u32 ns, u32 nso);
 static void defer_ns(u32 name, int firezero);
 static void defer_so(u32 name);
+static void defer_pd(u32 name);
+static void bk_clear_pd(struct dx_port *p);
 static void kdeliver(u32 to, u32 *m, u32 size);
 static void qmsg_release(struct qmsg *m);
 static void kreply(u32 rport, struct qmsg *q);
@@ -498,6 +501,8 @@ static int drop_recv(u32 name, struct dx_port *p)
 {
     if (p->pdreq) {
         u32 n = p->pdreq; p->pdreq = 0;
+        if (p->pd_bk && p->gid) bk_clear_pd(p);
+        p->pd_bk = 0;
         struct dx_port *np = lookup(n);
         if (np && n != name && np->kind == P_NORMAL) {
             u32 m[10] = { MSGH_COMPLEX | (MT_MOVE_SEND_ONCE << 8), 40, 0, n, 0, N_PORT_DESTROYED, 1, name, 0, (u32)MT_MOVE_RECEIVE << 16 };
@@ -508,7 +513,7 @@ static int drop_recv(u32 name, struct dx_port *p)
     }
     p = lookup(name);
     if (!p) return 0;
-    bk_destroy(p);
+    int preserved = bk_destroy(p);
     p->recv = 0;
     if (p->timer_armed) { p->timer_armed = 0; p->timer_deadline = 0; dx_mktimer_cancel(name); }
     /* 12.INIX-677: the no-senders request can be a send-once right for this same port (trustdFileHelper's listener), and its
@@ -516,6 +521,12 @@ static int drop_recv(u32 name, struct dx_port *p)
     if (p->nsreq) { u32 n = p->nsreq; p->nsreq = 0; note_sendonce(n); p = lookup(name); if (!p) return 0; }
     drain_queue(p);
     while (p->npsets) leave_set(p, name, p->psets[0]);
+    if (preserved) {
+        if (p->srefs || p->sorefs || p->exc_refs) { p->remote = 1; p->grants = p->srefs || p->exc_refs ? 1 : 0; }
+        else { port_set_gid(p, 0); entry_free(name, p); }
+        return 0;
+    }
+    port_set_gid(p, 0);
     if (p->srefs || p->sorefs || p->exc_refs) { p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = p->kso = 0; dead_fire(name, p); }
     else entry_free(name, p);
     return 0;
@@ -555,6 +566,7 @@ static void destroy_port(u32 name)
     exc_thread_clear(p);
     if (!bk_why) bk_why = "destroy_port";
     bk_destroy(p);
+    port_set_gid(p, 0);
     bk_why = NULL;
     if (p->recv && p->nsreq) { u32 n = p->nsreq; p->nsreq = 0; note_sendonce(n); p = lookup(name); if (!p) return; }
     if (p->timer_armed) { p->timer_armed = 0; p->timer_deadline = 0; dx_mktimer_cancel(name); }
@@ -1015,7 +1027,7 @@ static int req_notify(u32 name, u32 msgid, u32 sync, u32 notify, u32 poly, u32 *
         if (!p->recv) r = KERN_INVALID_RIGHT;
         else if (msgid == N_PORT_DESTROYED) {
             if (p->pdreq) r = KERN_FAILURE; /* ipc_allow_register_pd_notification: one registration */
-            else { TAKE(); p->pdreq = notify; }
+            else { TAKE(); p->pdreq = notify; p->pd_bk = 0; if (p->gid) defer_pd(name); }
         } else {
             TAKE();
             *previous = req_handback(p->nsreq); p->nsreq = notify;
@@ -3350,9 +3362,10 @@ static int find_gid(u64 gid)
 /* ---- deferred broker work (10.INIX-659) ----
  * Releases, no-senders arming and send-once notifications found while a message is being built or a right is being dropped run after the
  * operation, in order: a send right that leaves in a message is counted in transit by the SEND before its RELEASE reaches the broker. */
-enum { D_REL, D_NS, D_SO };
+enum { D_REL, D_NS, D_SO, D_PD };
 struct dfr { int kind; u32 name; u64 gid; u32 a, b; };
 static struct dfr *dq; static int ndq, capdq, flushing;
+static int bk_register_pd(struct dx_port *p);
 static void defer_push(int kind, u32 name, u64 gid, u32 a, u32 b)
 {
     if (ndq == capdq) { capdq = capdq ? capdq * 2 : 16; dq = dx_realloc(dq, capdq * sizeof *dq); }
@@ -3361,6 +3374,7 @@ static void defer_push(int kind, u32 name, u64 gid, u32 a, u32 b)
 static void defer_rel(struct dx_port *p, u32 ns, u32 nso) { if (p->gid && bk_req >= 0) defer_push(D_REL, 0, p->gid, ns, nso); }
 static void defer_ns(u32 name, int firezero) { struct dx_port *p = lookup(name); defer_push(D_NS, name, p ? p->gid : 0, (u32)firezero, 0); }
 static void defer_so(u32 name) { defer_push(D_SO, name, 0, 0, 0); }
+static void defer_pd(u32 name) { struct dx_port *p = lookup(name); defer_push(D_PD, name, p ? p->gid : 0, 0, 0); }
 static void bk_flush(void)
 {
     if (flushing) return;
@@ -3369,6 +3383,7 @@ static void bk_flush(void)
         struct dfr d = dq[i];
         if (d.kind == D_REL) { u8 r[16]; memcpy(r, &d.gid, 8); memcpy(r + 8, &d.a, 4); memcpy(r + 12, &d.b, 4); bk_call(BK_RELEASE, r, 16, NULL, 0, NULL, 0); }
         else if (d.kind == D_SO) { struct dx_port *p = lookup(d.name); if (p) note_sendonce(d.name); }
+        else if (d.kind == D_PD) { struct dx_port *p = lookup(d.name); if (p && p->recv && p->pdreq && !p->pd_bk && p->gid && p->gid == d.gid) bk_register_pd(p); }
         else {
             struct dx_port *p = lookup(d.name);
             if (p && (p->kind == P_MEMENTRY || p->kind == P_FILEPORT)) { /* 10.INIX-860: mementry_dropped, fileport_dropped */
@@ -3471,17 +3486,51 @@ static void bk_record_dealloc(struct bkctx *c, u64 addr, u64 len)
     bk_put(&c->deallocs, &d, sizeof d);
 }
 
+static int bk_ensure_gid(u32 name, u64 *gid)
+{
+    struct dx_port *p = lookup(name);
+    if (!p || p->kind != P_NORMAL) return MACH_SEND_INVALID_RIGHT;
+    if (!p->gid) {
+        if (!p->recv) return MACH_SEND_INVALID_RIGHT;
+        u8 r[16];
+        if (bk_call(BK_EXPORT, NULL, 0, NULL, 0, r, sizeof r) != 0) return MACH_SEND_INVALID_DEST;
+        p = lookup(name);
+        if (!p) return MACH_SEND_INVALID_RIGHT;
+        port_set_gid(p, *(u64 *)(r + 8));
+    }
+    *gid = p->gid;
+    return KERN_SUCCESS;
+}
+
+static void bk_clear_pd(struct dx_port *p)
+{
+    if (!p || !p->pd_bk || !p->gid || bk_req < 0) return;
+    u64 req[2] = { p->gid, 0 };
+    bk_call(BK_PORT_DESTROYED, req, 16, NULL, 0, NULL, 0);
+    p->pd_bk = 0;
+}
+
+static int bk_register_pd(struct dx_port *p)
+{
+    if (!p || !p->gid || !p->pdreq || p->pd_bk || bk_req < 0) return 0;
+    u64 ng = 0;
+    if (bk_ensure_gid(p->pdreq, &ng) != 0 || !ng) return -1;
+    u64 req[2] = { p->gid, ng };
+    long st = bk_call(BK_PORT_DESTROYED, req, 16, NULL, 0, NULL, 0);
+    if (st == 0) { p->pd_bk = 1; return 0; }
+    DX_TRACE(1, "dxrun: BK_PORT_DESTROYED gid %lu -> %lu failed: %ld\n", p->gid, ng, st);
+    return -1;
+}
+
 static void bk_detach_recv(u32 name, struct dx_port *p, u32 flags)
 {
     p->recv = 0; p->remote = 1; p->grants = flags & 1;
     /* the no-senders request does not travel with it here: it is destroyed, its send-once right notified.
-     * 10.INIX-699: a port-destroyed request stays with the port in xnu (ipc_port_destroy honours it for a port in transit too, which
-     * is what the notification is for), so it is not notified now. dxrun cannot yet hand the right back from another process, so the
-     * send-once right stays held here, unused: the notification never comes, but no false MACH_NOTIFY_SEND_ONCE is sent either.
-     * libdispatch arms one on the receive right a libxpc connection sends in its first message ('w00t'); backboardd crashed in
-     * _dispatch_mach_invoke on the send-once notification it got instead. */
+     * mo-76p7c2: a port-destroyed request is registered with machbroker (BK_PORT_DESTROYED) before the receive right leaves,
+     * so the receive right returns to the backup port when the new owner destroys it or exits. */
     if (p->nsreq) { defer_so(p->nsreq); p->nsreq = 0; }
-    p->pdreq = 0;
+    if (p->pdreq && !p->pd_bk) defer_so(p->pdreq);
+    p->pdreq = 0; p->pd_bk = 0;
     while (p->npsets) leave_set(p, name, p->psets[0]);
 }
 
@@ -3569,6 +3618,7 @@ static int bk_export_ctx(u32 name, u32 disp, u64 *gid, u32 *flags, struct bkctx 
         break;
     case MT_MOVE_RECEIVE:
         if (!p->recv) return MACH_SEND_INVALID_RIGHT;
+        if (p->pdreq && !p->pd_bk && bk_req >= 0) bk_register_pd(p);
         *flags = ((p->srefs || p->exc_refs) ? 1 : 0) | p->sorefs << 1;
         if (!c) bk_detach_recv(name, p, *flags);
         break;
@@ -3747,13 +3797,18 @@ static int bk_send(u32 op, u32 *hdr, u8 *buf, u32 size, u32 dd, u32 rd)
     return kr;
 }
 
-/* the receive right of an exported port is gone (ipc held) */
-static void bk_destroy(struct dx_port *p)
+/* the receive right of an exported port is gone (ipc held).
+ * Returns 1 if the broker kept the port alive via a registered MACH_NOTIFY_PORT_DESTROYED backup port (mo-76p7c2). */
+static int bk_destroy(struct dx_port *p)
 {
-    if (!p->gid || p->remote || !p->recv) return;
-    u64 g = p->gid; port_set_gid(p, 0);
+    if (!p->gid || p->remote || !p->recv) return 0;
+    u64 g = p->gid;
     DX_TRACE(1, "dxrun: receive right 0x%x (gid %lu) destroyed: %s\n", mkname((int)(p - ports)), g, bk_why ? bk_why : "other");
-    bk_call(BK_DESTROY, &g, 8, NULL, 0, NULL, 0);
+    u32 reply[2] = { 0, 0 };
+    if (bk_call(BK_DESTROY, &g, 8, NULL, 0, reply, sizeof reply) == 0 && (reply[1] & 1)) {
+        return 1;
+    }
+    return 0;
 }
 
 static void bk_deliver(u8 *pl, u32 n, u32 spid, u32 sver)
@@ -3809,7 +3864,15 @@ static void bk_deliver(u8 *pl, u32 n, u32 spid, u32 sver)
     }
 #undef BKN
     if (kobj && ksrv_name && lookup(ksrv_name)) enqueue(lookup(ksrv_name), q); /* for the server thread: h[3] names the object */
-    else if (p && p->recv && !p->remote) enqueue(p, q);
+    else if (p && p->recv && !p->remote) {
+        /* mo-76p7c2: a kernel-generated MACH_NOTIFY_PORT_DESTROYED consumes the kso send-once right held for it */
+        if (h[5] == N_PORT_DESTROYED && spid == 0 && sver == 0 &&
+            (h[0] & MSGH_COMPLEX) && ((h[0] >> 8) & 0x1f) == MT_MOVE_SEND_ONCE && p->kso > 0) {
+            p->kso--;
+            if (p->sorefs) p->sorefs--;
+        }
+        enqueue(p, q);
+    }
     else { /* no receive right here and none to forward to: destroyed with its rights (ipc_kmsg_destroy) */
         DX_TRACE(1, "dxrun: message for gid %lu, which has no receive right here; destroyed\n", dest);
         qmsg_release(q); dx_free(q);
