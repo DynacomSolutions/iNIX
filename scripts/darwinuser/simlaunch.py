@@ -1961,7 +1961,99 @@ def springboard_boot_p7_test():
         sys.exit(1)
 
 
+def terminate_broker(bk):
+    """Stop the broker process group without unlinking the socket path (the broker owns unlink by dev/ino)."""
+    if bk is None:
+        return
+    try:
+        os.killpg(bk.pid, signal.SIGTERM)
+        bk.wait(5)
+    except (OSError, subprocess.TimeoutExpired):
+        try:
+            os.killpg(bk.pid, signal.SIGKILL)
+            bk.wait(2)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+
+
+def join_relays(relays):
+    """Join only relay threads that are alive so a signal during spawn never raises on an unstarted thread."""
+    for t in relays:
+        if t.is_alive():
+            t.join(5)
+
+
+def halt_socket_ownership_test():
+    """mo-9691yn: stopping launch A's broker must not unlink a newer broker's socket on the same path."""
+    import socket as _socket
+    base = tempfile.mkdtemp(prefix="simlaunch-sockown.")
+    bk_a = bk_b = None
+    try:
+        sock_path = os.path.join(base, "b.sock")
+        broker_code = (
+            "import os, signal, socket, sys\n"
+            "path = sys.argv[1]\n"
+            "try: os.unlink(path)\n"
+            "except FileNotFoundError: pass\n"
+            "s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n"
+            "s.bind(path); s.listen(1)\n"
+            "st = os.lstat(path)\n"
+            "print('%d:%d' % (st.st_dev, st.st_ino), flush=True)\n"
+            "def bye(*_):\n"
+            "    try:\n"
+            "        cur = os.lstat(path)\n"
+            "        if (cur.st_dev, cur.st_ino) == (st.st_dev, st.st_ino):\n"
+            "            os.unlink(path)\n"
+            "    except FileNotFoundError:\n"
+            "        pass\n"
+            "    s.close(); sys.exit(0)\n"
+            "signal.signal(signal.SIGTERM, bye)\n"
+            "while True:\n"
+            "    try:\n"
+            "        c, _ = s.accept(); c.close()\n"
+            "    except OSError:\n"
+            "        break\n"
+        )
+        bk_a = subprocess.Popen(["python3", "-I", "-c", broker_code, sock_path],
+                                stdout=subprocess.PIPE, start_new_session=True)
+        id_a = bk_a.stdout.readline().decode().strip()
+        assert id_a, "broker A did not report socket identity"
+
+        bk_b = subprocess.Popen(["python3", "-I", "-c", broker_code, sock_path],
+                                stdout=subprocess.PIPE, start_new_session=True)
+        id_b = bk_b.stdout.readline().decode().strip()
+        assert id_b and id_b != id_a, "broker B did not replace socket (%r vs %r)" % (id_a, id_b)
+
+        # Simulate halt() stopping launch A's broker (and also joining an unstarted relay thread).
+        unstarted = threading.Thread(target=lambda: None, daemon=True)
+        join_relays([unstarted])
+        terminate_broker(bk_a)
+        bk_a = None
+
+        assert os.path.exists(sock_path), "launch A halt removed launch B's live socket"
+        cur = os.lstat(sock_path)
+        assert "%d:%d" % (cur.st_dev, cur.st_ino) == id_b, "socket identity changed after launch A halt"
+        c = _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM)
+        try:
+            c.settimeout(2)
+            c.connect(sock_path)
+        finally:
+            c.close()
+
+        terminate_broker(bk_b)
+        bk_b = None
+        assert not os.path.exists(sock_path), "owning broker B did not unlink its socket on SIGTERM"
+    finally:
+        for proc in (bk_a, bk_b):
+            if proc is not None and proc.poll() is None:
+                try: os.killpg(proc.pid, signal.SIGKILL); proc.wait(2)
+                except OSError: pass
+        shutil.rmtree(base, ignore_errors=True)
+    print("simlaunch self-test: ok (halt preserves newer broker socket and skips unstarted relays)")
+
+
 def self_test():
+    halt_socket_ownership_test()
     ws_test()
     wait_log_test()
     ff_test()
@@ -3025,9 +3117,12 @@ def main(argv):
         pr = subprocess.Popen([to, "-k", "5", str(device_limit)] + inner, env=env, cwd="/", stdin=subprocess.DEVNULL, start_new_session=True,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         seen = threading.Event()
-        relays = [threading.Thread(target=relay, args=(f, d, want, seen), daemon=True)
-                  for f, d in ((pr.stdout, sys.stdout.buffer), (pr.stderr, sys.stderr.buffer))]
-        for t in relays: t.start()
+        new_relays = [threading.Thread(target=relay, args=(f, d, want, seen), daemon=True)
+                      for f, d in ((pr.stdout, sys.stdout.buffer), (pr.stderr, sys.stderr.buffer))]
+        relays = new_relays
+        for t in new_relays:
+            if halted: break
+            t.start()
 
     def halt(evidence, suffix=""):
         """Stop the device, its jobs and its broker; with evidence, keep the process list before the kill and the device logs after it."""
@@ -3050,13 +3145,8 @@ def main(argv):
             except subprocess.TimeoutExpired: pass
             try: reap(victims)  # the device's jobs live in their own sessions: the group kill missed them (cfprefsd stayed after every launch)
             except Exception: pass
-        for t in relays: t.join(5)  # the app's last lines, before this command's own
-        if bk is not None:
-            try: os.killpg(bk.pid, signal.SIGTERM); bk.wait(5)
-            except (OSError, subprocess.TimeoutExpired):
-                try: os.killpg(bk.pid, signal.SIGKILL); bk.wait(2)
-                except (OSError, subprocess.TimeoutExpired): pass
-        if os.path.exists(sock): os.unlink(sock)
+        join_relays(relays)  # the app's last lines, before this command's own
+        terminate_broker(bk)
         if ev:
             try: evidence_logs(ev, logs)
             except Exception: pass

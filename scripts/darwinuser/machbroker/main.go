@@ -66,7 +66,7 @@ func main() {
 	}
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
-	go func() { <-sig; l.Close() }()
+	go func() { <-sig; cleanup(); l.Close() }()
 	if err := b.Serve(l); err != nil {
 		cleanup()
 		fmt.Fprintln(os.Stderr, "machbroker:", err)

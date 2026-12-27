@@ -44,6 +44,10 @@ func TestOldBrokerDoesNotUnlinkNewerSocket(t *testing.T) {
 		}
 	}()
 	waitForSocket(t, sock)
+	oldDev, oldIno, ok := socketIdentity(sock)
+	if !ok {
+		t.Fatal("failed to stat initial socket")
+	}
 
 	newCmd := exec.Command(bin, "-socket", "b.sock")
 	newCmd.Dir = dir
@@ -58,10 +62,6 @@ func TestOldBrokerDoesNotUnlinkNewerSocket(t *testing.T) {
 	}()
 
 	// Wait until the socket inode changes to the new broker's socket.
-	oldDev, oldIno, ok := socketIdentity(sock)
-	if !ok {
-		t.Fatal("failed to stat initial socket")
-	}
 	deadline := time.Now().Add(5 * time.Second)
 	replaced := false
 	for time.Now().Before(deadline) {
