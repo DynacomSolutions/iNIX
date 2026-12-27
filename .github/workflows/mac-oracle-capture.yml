@@ -658,25 +658,6 @@ jobs:
           xcrun simctl bootstatus "$SIM_UDID" -b
           xcrun simctl install "$SIM_UDID" "$APP"
 
-          SIMCTL_CHILD_INIX_TOUCHPROBE_GESTURES=1 \
-            xcrun simctl launch --console-pty "$SIM_UDID" "$BID" > "$OUT/touchprobe.txt" 2>&1 &
-          TP_PID=$!
-
-          READY=0
-          for _ in $(seq 1 60); do
-            if grep -q "touchprobe: scene connected" "$OUT/touchprobe.txt" 2>/dev/null; then
-              READY=1
-              break
-            fi
-            sleep 1
-          done
-          if [ "$READY" -ne 1 ]; then
-            echo "wheel-units: touchprobe did not report scene connected within 60s" >&2
-            cat "$OUT/touchprobe.txt" >&2 || true
-            exit 1
-          fi
-          sleep 2
-
           : > "$OUT/hidsend.txt"
           : > "$W/markers.tsv"
           run_scroll_case() {
@@ -686,24 +667,62 @@ jobs:
             local dy="$4"
             local dz="$5"
             local a1="$6"
-            local before_line after_line rc=0
-            before_line="$(wc -l < "$OUT/touchprobe.txt" | tr -d ' ')"
-            {
-              echo "=== CASE $label (arg0=$a0 dx=$dx dy=$dy dz=$dz arg1=$a1) ==="
-              perl -e 'alarm shift; exec @ARGV' 60 \
-                "$W/hidsend" "$SIM_UDID" "$DEV" \
-                window on scrollx IndigoHIDMessageForScrollEvent "$a0" "$dx" "$dy" "$dz" "$a1" 1 \
-                sleep 2 window off || rc=$?
-              echo "=== CASE $label exit=$rc ==="
-            } >> "$OUT/hidsend.txt" 2>&1
-            after_line="$(wc -l < "$OUT/touchprobe.txt" | tr -d ' ')"
+            local tp_log="$OUT/touchprobe-$label.txt"
+            local rc=0 probe_ready=0 probe_alive=0
+
+            xcrun simctl terminate "$SIM_UDID" "$BID" >/dev/null 2>&1 || true
+            : > "$tp_log"
+            SIMCTL_CHILD_INIX_TOUCHPROBE_GESTURES=1 \
+              xcrun simctl launch --console-pty "$SIM_UDID" "$BID" > "$tp_log" 2>&1 &
+            TP_PID=$!
+
+            for _ in $(seq 1 60); do
+              if grep -q "touchprobe: scene connected" "$tp_log" 2>/dev/null; then
+                probe_ready=1
+                break
+              fi
+              if ! kill -0 "$TP_PID" >/dev/null 2>&1; then
+                break
+              fi
+              sleep 1
+            done
+
+            if [ "$probe_ready" -eq 1 ]; then
+              sleep 2
+              {
+                echo "=== CASE $label (arg0=$a0 dx=$dx dy=$dy dz=$dz arg1=$a1) ==="
+                perl -e 'alarm shift; exec @ARGV' 60 \
+                  "$W/hidsend" "$SIM_UDID" "$DEV" \
+                  window on scrollx IndigoHIDMessageForScrollEvent "$a0" "$dx" "$dy" "$dz" "$a1" 1 \
+                  sleep 2 window off || rc=$?
+                echo "=== CASE $label exit=$rc ==="
+              } >> "$OUT/hidsend.txt" 2>&1
+              if kill -0 "$TP_PID" >/dev/null 2>&1; then
+                probe_alive=1
+              fi
+            else
+              rc=125
+              {
+                echo "=== CASE $label (arg0=$a0 dx=$dx dy=$dy dz=$dz arg1=$a1) ==="
+                echo "wheel-units: touchprobe did not report scene connected within 60s"
+                echo "=== CASE $label exit=$rc ==="
+              } >> "$OUT/hidsend.txt" 2>&1
+            fi
+
+            xcrun simctl terminate "$SIM_UDID" "$BID" >/dev/null 2>&1 || true
+            if [ -n "$TP_PID" ]; then
+              kill "$TP_PID" >/dev/null 2>&1 || true
+              wait "$TP_PID" >/dev/null 2>&1 || true
+              TP_PID=""
+            fi
+
             printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
-              "$label" "$a0" "$dx" "$dy" "$dz" "$a1" "$before_line" "$after_line" "$rc" >> "$W/markers.tsv"
+              "$label" "$a0" "$dx" "$dy" "$dz" "$a1" "$rc" "$probe_ready" "$probe_alive" >> "$W/markers.tsv"
           }
 
-          run_scroll_case "lines" "0x32" "0" "-40" "0" "0"
-          run_scroll_case "pixels" "0x32" "0" "-40" "0" "1"
-          run_scroll_case "dx_dz" "0x32" "3" "-40" "0.5" "0"
+          run_scroll_case "lines" "0x00" "0" "-40" "0" "1"
+          run_scroll_case "pixels" "0x04" "0" "-40" "0" "1"
+          run_scroll_case "dx_dz" "0x00" "3" "-40" "0.5" "1"
 
           cleanup_sim
           trap - EXIT
@@ -714,7 +733,6 @@ jobs:
           import hashlib, json, os, re, sys
 
           out_dir, markers_path, dt_id, dt_name, rt_id, rt_name, sdk_ver, bid, simkit = sys.argv[1:10]
-          tp_path = os.path.join(out_dir, "touchprobe.txt")
           hs_path = os.path.join(out_dir, "hidsend.txt")
 
           def file_info(path):
@@ -726,41 +744,29 @@ jobs:
                       size += len(chunk)
               return {"sha256": h.hexdigest(), "size": size}
 
-          tp_lines = open(tp_path, "r", encoding="utf-8", errors="replace").read().splitlines()
           hs_text = open(hs_path, "r", encoding="utf-8", errors="replace").read()
 
           scroll_re = re.compile(r"touchprobe: gesture scroll (-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:\s+(\d+))?")
           baseline_re = re.compile(r"touchprobe: gesture scroll baseline (-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)")
-
-          baseline = None
-          for line in tp_lines:
-              m = baseline_re.search(line)
-              if m:
-                  baseline = [float(m.group(1)), float(m.group(2))]
-                  break
-
-          def last_offset(lines, fallback):
-              cur = fallback
-              for line in lines:
-                  m = scroll_re.search(line)
-                  if m:
-                      cur = [float(m.group(1)), float(m.group(2))]
-              return cur
+          sent_ok_re = re.compile(r"hidsend: sent scrollx .* error none")
 
           cases = []
+          failures = []
           with open(markers_path, "r", encoding="utf-8") as fh:
               for raw in fh:
                   raw = raw.strip()
                   if not raw:
                       continue
-                  label, a0, dx, dy, dz, a1, before_s, after_s, rc_s = raw.split("\t")
-                  before_n = int(before_s)
-                  after_n = int(after_s)
-                  before_slice = tp_lines[:before_n]
-                  case_slice = tp_lines[before_n:after_n]
-                  before_off = last_offset(before_slice, baseline)
+                  label, a0, dx, dy, dz, a1, rc_s, ready_s, alive_s = raw.split("\t")
+                  tp_log = os.path.join(out_dir, f"touchprobe-{label}.txt")
+                  tp_lines = open(tp_log, "r", encoding="utf-8", errors="replace").read().splitlines() if os.path.exists(tp_log) else []
+                  baseline = None
                   events = []
-                  for line in case_slice:
+                  for line in tp_lines:
+                      if baseline is None:
+                          mb = baseline_re.search(line)
+                          if mb:
+                              baseline = [float(mb.group(1)), float(mb.group(2))]
                       m = scroll_re.search(line)
                       if m:
                           events.append({
@@ -768,26 +774,47 @@ jobs:
                               "y": float(m.group(2)),
                               "timestamp_ns": int(m.group(3)) if m.group(3) else None,
                           })
-                  after_off = [events[-1]["x"], events[-1]["y"]] if events else before_off
+                  after_off = [events[-1]["x"], events[-1]["y"]] if events else None
                   delta = None
-                  if before_off is not None and after_off is not None:
-                      delta = [round(after_off[0] - before_off[0], 6), round(after_off[1] - before_off[1], 6)]
+                  if baseline is not None and after_off is not None:
+                      delta = [round(after_off[0] - baseline[0], 6), round(after_off[1] - baseline[1], 6)]
+
                   m_sec = re.search(rf"=== CASE {re.escape(label)} .*?===\n(.*?)=== CASE {re.escape(label)} exit=", hs_text, re.S)
-                  hex_lines = []
-                  if m_sec:
-                      for hl in m_sec.group(1).splitlines():
-                          if hl.startswith("hidsend:   "):
-                              hex_lines.append(hl.strip())
+                  sec_body = m_sec.group(1) if m_sec else ""
+                  hex_lines = [hl.strip() for hl in sec_body.splitlines() if hl.startswith("hidsend:   ")]
+                  sent_ok = bool(sent_ok_re.search(sec_body))
+                  hidsend_exit = int(rc_s)
+                  probe_ready = (ready_s == "1")
+                  probe_alive = (alive_s == "1")
+
+                  case_errors = []
+                  if not probe_ready:
+                      case_errors.append("probe_not_ready")
+                  if hidsend_exit != 0:
+                      case_errors.append(f"hidsend_exit={hidsend_exit}")
+                  if not sent_ok:
+                      case_errors.append("missing_sent_error_none")
+                  if not probe_alive:
+                      case_errors.append("probe_dead")
+                  if not events:
+                      case_errors.append("no_scroll_events")
+                  if case_errors:
+                      failures.append(f"{label}: {','.join(case_errors)}")
+
                   cases.append({
                       "case": label,
                       "args": {"arg0": a0, "dx": float(dx), "dy": float(dy), "dz": float(dz), "arg1": int(a1)},
-                      "hidsend_exit": int(rc_s),
-                      "touchprobe_line_range": [before_n + 1, after_n],
-                      "before_offset": before_off,
+                      "hidsend_exit": hidsend_exit,
+                      "sent_ok": sent_ok,
+                      "probe_ready": probe_ready,
+                      "probe_alive": probe_alive,
+                      "touchprobe_log": f"touchprobe-{label}.txt",
+                      "baseline_offset": baseline,
                       "after_offset": after_off,
                       "delta": delta,
                       "scroll_events": events,
                       "hidsend_hex_lines": hex_lines,
+                      "errors": case_errors,
                   })
 
           summary = {
@@ -802,7 +829,8 @@ jobs:
                   "bundle_id": bid,
                   "simkit": simkit,
               },
-              "baseline_offset": baseline,
+              "ok": not failures,
+              "failures": failures,
               "cases": cases,
           }
           with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as fh:
@@ -821,13 +849,21 @@ jobs:
               json.dump({
                   "schema": "inix-wheel-units-oracle-1",
                   "issue": "mo-aw1ujp",
+                  "ok": not failures,
+                  "failures": failures,
                   "files": files,
               }, fh, indent=2, sort_keys=True)
               fh.write("\n")
 
-          print(f"wheel-units: baseline={baseline} cases={len(cases)} files={len(files)}")
+          print(f"wheel-units: ok={not failures} cases={len(cases)} files={len(files)}")
           for c in cases:
-              print(f"wheel-units: case={c['case']} rc={c['hidsend_exit']} delta={c['delta']} events={len(c['scroll_events'])}")
+              print(
+                  f"wheel-units: case={c['case']} rc={c['hidsend_exit']} sent_ok={c['sent_ok']} "
+                  f"alive={c['probe_alive']} delta={c['delta']} events={len(c['scroll_events'])}"
+              )
+          if failures:
+              sys.stderr.write("wheel-units: FAILED: " + "; ".join(failures) + "\n")
+              sys.exit(1)
           PY
 
       - name: Capture metal-fx721 Metal oracle fixture (mo-5cp9ua, mo-u6p0k0)
@@ -894,6 +930,11 @@ jobs:
           PY
           )"
 
+          FX721_STATUS="skipped_no_metal"
+          FX721_RC=0
+          BICUBIC_STATUS="skipped_no_metal"
+          BICUBIC_RC=0
+
           if [ "$METAL_AVAILABLE" = "1" ]; then
             if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
               xcodebuild -downloadComponent MetalToolchain 2>&1 | tail -n 10 || true
@@ -933,15 +974,25 @@ jobs:
           print(f"metal-fx721: selected {sum(l.startswith('case ') for l in keep)} cases (fx_arity_a6, fx_arity_b6)")
           PY
 
-                "$W/metalcorpus611" "$W/plan-a6-b6.txt" "$W/libs" > "$OUT/fx721-a6-b6.txt" 2>&1 || true
+                FX721_RC=0
+                perl -e 'alarm shift; exec @ARGV' 300 \
+                  "$W/metalcorpus611" "$W/plan-a6-b6.txt" "$W/libs" > "$OUT/fx721-a6-b6.txt" 2>&1 || FX721_RC=$?
+                if [ "$FX721_RC" -eq 0 ]; then
+                  FX721_STATUS="ran"
+                else
+                  FX721_STATUS="failed"
+                fi
               else
+                FX721_STATUS="skipped_no_toolchain"
                 echo "metal-fx721: metal toolchain unavailable; skipped fx_arity_a6/b6" > "$OUT/fx721-a6-b6.txt"
               fi
             else
+              FX721_STATUS="skipped_missing_sources"
               echo "metal-fx721: fx721 sources not found; skipped fx_arity_a6/b6" > "$OUT/fx721-a6-b6.txt"
             fi
 
             # 256-phase 1D bicubic impulse shader (t in [0..255]/256, half-precision)
+            # Four horizontal taps at (5,7), (6,7), (7,7), (8,7) map to RGBA channels 0..3.
             cat > "$W/bicubic256.metal" <<'METAL'
           #include <metal_stdlib>
           using namespace metal;
@@ -978,7 +1029,7 @@ jobs:
               exit(1)
           }
           var px = [UInt8](repeating: 0, count: side * side * 8)
-          for (c, x, y) in [(0, 7, 7), (1, 8, 7), (2, 7, 8), (3, 8, 8)] {
+          for (c, x, y) in [(0, 5, 7), (1, 6, 7), (2, 7, 7), (3, 8, 7)] {
               let at = (y * side + x) * 8 + c * 2
               px[at] = 0x00
               px[at + 1] = 0x3C // half 1.0
@@ -1018,12 +1069,24 @@ jobs:
           print("SUMMARY 1 cases 0 errors")
           SWIFT
 
-            if xcrun -sdk macosx metal -std=metal3.1 -mmacosx-version-min=14.0 -o "$W/libs/bicubic256.metallib" "$W/bicubic256.metal" > "$W/bicubic-compile.log" 2>&1; then
+            if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
+              BICUBIC_STATUS="skipped_no_toolchain"
+              echo "SKIP bicubic_1d_256_h: metal toolchain unavailable" > "$OUT/bicubic-256.txt"
+            elif xcrun -sdk macosx metal -std=metal3.1 -mmacosx-version-min=14.0 -o "$W/libs/bicubic256.metallib" "$W/bicubic256.metal" > "$W/bicubic-compile.log" 2>&1; then
               xcrun -sdk macosx swiftc -swift-version 5 -O -o "$W/run_bicubic256" "$W/run_bicubic256.swift"
-              "$W/run_bicubic256" "$W/libs/bicubic256.metallib" > "$OUT/bicubic-256.txt" 2>&1 || true
+              BICUBIC_RC=0
+              perl -e 'alarm shift; exec @ARGV' 300 \
+                "$W/run_bicubic256" "$W/libs/bicubic256.metallib" > "$OUT/bicubic-256.txt" 2>&1 || BICUBIC_RC=$?
+              if [ "$BICUBIC_RC" -eq 0 ]; then
+                BICUBIC_STATUS="ran"
+              else
+                BICUBIC_STATUS="failed"
+              fi
             else
+              BICUBIC_STATUS="compile_failed"
+              BICUBIC_RC=1
               {
-                echo "SKIP bicubic_1d_256_h: filter::bicubic unsupported by Metal toolchain or device"
+                echo "FAIL bicubic_1d_256_h: metal shader compile failed"
                 cat "$W/bicubic-compile.log"
               } > "$OUT/bicubic-256.txt"
             fi
@@ -1031,10 +1094,12 @@ jobs:
             echo "metal-fx721: no Metal device available on runner; recorded device.json and exiting cleanly"
           fi
 
-          python3 -I - "$OUT" <<'PY'
-          import hashlib, json, os, sys
+          python3 -I - "$OUT" "$METAL_AVAILABLE" "$FX721_STATUS" "$FX721_RC" "$BICUBIC_STATUS" "$BICUBIC_RC" <<'PY'
+          import hashlib, json, os, re, sys
 
-          out_dir = sys.argv[1]
+          out_dir, metal_avail_s, fx_status, fx_rc_s, bic_status, bic_rc_s = sys.argv[1:7]
+          metal_avail = (metal_avail_s == "1")
+          summary_re = re.compile(r"^SUMMARY\s+(\d+)\s+cases\s+(\d+)\s+errors\b", re.M)
 
           def file_info(path):
               h = hashlib.sha256()
@@ -1044,6 +1109,43 @@ jobs:
                       h.update(chunk)
                       size += len(chunk)
               return {"sha256": h.hexdigest(), "size": size}
+
+          def parse_run(name, filename, status, rc_s):
+              rc = int(rc_s)
+              path = os.path.join(out_dir, filename)
+              cases, errors = None, None
+              if os.path.exists(path):
+                  txt = open(path, "r", encoding="utf-8", errors="replace").read()
+                  m = summary_re.search(txt)
+                  if m:
+                      cases, errors = int(m.group(1)), int(m.group(2))
+              ok = True
+              reason = None
+              if metal_avail:
+                  if status in ("failed", "compile_failed") or rc != 0:
+                      ok = False
+                      reason = f"{name}: status={status} rc={rc}"
+                  elif status == "ran" and (cases is None or errors is None or errors > 0):
+                      ok = False
+                      reason = f"{name}: summary_cases={cases} summary_errors={errors}"
+              return {
+                  "status": status,
+                  "exit_code": rc,
+                  "summary_cases": cases,
+                  "summary_errors": errors,
+                  "ok": ok,
+              }, reason
+
+          runs = {}
+          failures = []
+          for name, fname, st, rcs in (
+              ("fx721", "fx721-a6-b6.txt", fx_status, fx_rc_s),
+              ("bicubic256", "bicubic-256.txt", bic_status, bic_rc_s),
+          ):
+              info, reason = parse_run(name, fname, st, rcs)
+              runs[name] = info
+              if reason:
+                  failures.append(reason)
 
           files = {}
           for root, _, names in os.walk(out_dir):
@@ -1057,13 +1159,21 @@ jobs:
               json.dump({
                   "schema": "inix-metal-fx721-oracle-1",
                   "issues": ["mo-5cp9ua", "mo-u6p0k0"],
+                  "metal_available": metal_avail,
+                  "ok": not failures,
+                  "failures": failures,
+                  "runs": runs,
                   "files": files,
               }, fh, indent=2, sort_keys=True)
               fh.write("\n")
-          print(f"metal-fx721: recorded {len(files)} output files")
+          print(f"metal-fx721: metal_available={metal_avail} ok={not failures} files={len(files)}")
+          if failures:
+              sys.stderr.write("metal-fx721: FAILED: " + "; ".join(failures) + "\n")
+              sys.exit(1)
           PY
 
       - name: Upload oracle capture artifact
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs.runner }}-oracle-${{ inputs.suite }}
