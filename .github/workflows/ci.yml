@@ -317,7 +317,7 @@ jobs:
           xcrun momc --sdkroot "$SDK" --iphoneos-deployment-target 17.0 "$SRC" "$OUT_APPLE/"
           test -d "$OUT_APPLE/Flat.momd"
 
-          INIX_COREDATA_XCODE=27 python3 -I scripts/appletools/coredata.py compile "$SRC" "$OUT_INIX/Flat.momd"
+          INIX_COREDATA_XCODE="$XCODE_REL" python3 -I scripts/appletools/coredata.py compile "$SRC" "$OUT_INIX/Flat.momd"
           test -d "$OUT_INIX/Flat.momd"
 
           python3 -I - "$OUT_APPLE/Flat.momd" "$OUT_INIX/Flat.momd" "$XCODE_REL" <<'PY'

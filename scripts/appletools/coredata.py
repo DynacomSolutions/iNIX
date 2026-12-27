@@ -18,10 +18,19 @@ import xml.etree.ElementTree as ET
 
 UID = plistlib.UID
 TOOL_VERSION, XCODE_VERSION = 24299.0, 260000  # what the Xcode 26.0 momc wrote; they change with the Xcode release
-if os.environ.get("INIX_COREDATA_XCODE") == "27":  # Xcode 27.0 momc (4.INIX-519): only these two numbers differ in the .mom, and .omo, VersionInfo.plist are unchanged
+XCODE_RELEASE = os.environ.get("INIX_COREDATA_XCODE", "")
+if XCODE_RELEASE == "27":  # Xcode 27.0 momc (4.INIX-519): only these two numbers differ in the .mom, and .omo, VersionInfo.plist are unchanged
     TOOL_VERSION, XCODE_VERSION = 25249.0, 270000
-elif os.environ.get("INIX_COREDATA_XCODE") not in (None, "", "26"):
-    raise SystemExit("INIX_COREDATA_XCODE must be 26 or 27: no other Xcode release has been compared")
+elif XCODE_RELEASE == "27.1":  # Xcode 27.1 momc (mo-0qz0na): CDMCompilerXcodeVersion advances to 270100; single-element fetchIndex omits NSIsIndexed
+    TOOL_VERSION, XCODE_VERSION = 25249.0, 270100
+elif XCODE_RELEASE not in ("", "26"):
+    raise SystemExit("INIX_COREDATA_XCODE must be 26, 27, or 27.1: no other Xcode release has been compared")
+IS_XCODE_27 = XCODE_RELEASE in ("27", "27.1")
+IS_XCODE_27_1 = XCODE_RELEASE == "27.1"
+if os.environ.get("INIX_COREDATA_TOOL_VERSION"):
+    TOOL_VERSION = float(os.environ["INIX_COREDATA_TOOL_VERSION"])
+if os.environ.get("INIX_COREDATA_XCODE_VERSION"):
+    XCODE_VERSION = int(os.environ["INIX_COREDATA_XCODE_VERSION"])
 DELETE_RULE = {"No Action": 0, "Nullify": 1, "Cascade": 2, "Deny": 3}  # NSDeleteRule values from the public header
 CHAIN = {
     "NSMutableDictionary": ["NSMutableDictionary", "NSDictionary", "NSObject"], "NSMutableArray": ["NSMutableArray", "NSArray", "NSObject"],
@@ -310,8 +319,9 @@ def compile_model(xml_path, module=None):
     props_of, empty_info = {}, D("NSDictionary")
     for n, e in m["ents"].items():
         props = []
-        # a single-element fetch index or indexed="YES" marks the attribute indexed; indexed="YES" also creates the index `by<Name>Index`
-        single = {els[0][0] for _, els in e["indexes"] if len(els) == 1}
+        # a single-element fetch index or indexed="YES" marks the attribute indexed (Xcode 26.0 / 27.0);
+        # Xcode 27.1 momc omits NSIsIndexed for a standalone single-element <fetchIndex>.
+        single = set() if IS_XCODE_27_1 else {els[0][0] for _, els in e["indexes"] if len(els) == 1}
         for a in e["attrs"].values():
             f = attribute_obj(a, objs[n])
             if a["indexed"] or a["name"] in single: f["NSIsIndexed"] = True
@@ -1549,7 +1559,7 @@ def omo_bytes(m, hashes, archive_string):
 FLATTENED = {(("Base", None), ("Group", None), ("Leaf", "Base"), ("Twig", "Leaf")): {"Base": ["Base", "Leaf", "Twig"], "Leaf": ["Twig", "Leaf"]}}
 
 
-if os.environ.get("INIX_COREDATA_XCODE") == "27":  # 4.INIX-519: Xcode 27.0's momc hands the same hierarchy out with Leaf before Twig under Leaf (Structure 2.omo; Base is unchanged)
+if IS_XCODE_27:  # 4.INIX-519: Xcode 27.x's momc hands the same hierarchy out with Leaf before Twig under Leaf (Structure 2.omo; Base is unchanged)
     FLATTENED = {k: {**v, "Leaf": ["Leaf", "Twig"]} for k, v in FLATTENED.items()}
 
 
