@@ -76,6 +76,16 @@ jobs:
           python3 -I scripts/signing/selftest.py
           python3 -I scripts/l10n/selftest.py
           python3 -I scripts/appletools/selftest.py General540
+          python3 -I scripts/bundle/pkg_oracle.py --self-test
+          python3 -I scripts/bundle/apple_pkg.py --self-test
+          python3 -I scripts/bundle/selftest.py
+          python3 -I scripts/bundle/selftest165.py
+          python3 -I scripts/bundle/selftest247.py
+          python3 -I scripts/asc-upload/owner_prepare.py --self-test
+          python3 -I scripts/asc-upload/owner_upload.py --self-test
+          python3 -I scripts/asc-upload/owner_devid.py --self-test
+          python3 -I scripts/asc-upload/owner_notarise.py --self-test
+          python3 -I scripts/asc-upload/validate.py --self-test
 
       - name: Run the OSS hygiene check
         run: python3 -I scripts/ci/check_oss_hygiene.py --tree --strict --public-ci
@@ -109,3 +119,116 @@ jobs:
         run: |
           python3 -I scripts/ib/selftest.py
           python3 -I scripts/assets/selftest_unified.py
+          python3 -I scripts/bundle/selftest124.py
+          python3 -I scripts/asc-upload/build_artefacts.py --self-test
+          python3 -I scripts/distribute/selftest.py
+
+  macos-parity:
+    name: Live macOS 27 byte-for-byte parity
+    runs-on: macos-27
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Print macOS and Xcode versions
+        run: |
+          set -euo pipefail
+          sw_vers
+          xcodebuild -version
+          xcode-select -p
+          xcrun --sdk iphoneos --show-sdk-version
+          python3 --version
+
+      - name: Run live macOS 27 pkgbuild and productbuild parity check
+        run: |
+          set -euo pipefail
+          export COPYFILE_DISABLE=1
+          WORK="$RUNNER_TEMP/inix-macos27-pkg"
+          APP="$WORK/ParityApp.app"
+          rm -rf "$WORK"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+
+          cat > "$WORK/main.c" <<'EOF'
+          int main(void) { return 0; }
+          EOF
+          xcrun clang -arch arm64 -mmacosx-version-min=15.0 -o "$APP/Contents/MacOS/ParityApp" "$WORK/main.c"
+          chmod 0755 "$APP/Contents/MacOS/ParityApp"
+
+          cat > "$APP/Contents/Info.plist" <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleIdentifier</key>
+            <string>dev.inix.parity</string>
+            <key>CFBundleName</key>
+            <string>ParityApp</string>
+            <key>CFBundleExecutable</key>
+            <string>ParityApp</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>CFBundleShortVersionString</key>
+            <string>1.0</string>
+            <key>CFBundleVersion</key>
+            <string>1</string>
+            <key>LSMinimumSystemVersion</key>
+            <string>15.0</string>
+          </dict>
+          </plist>
+          EOF
+
+          pkgbuild --component "$APP" --install-location /Applications "$WORK/component.pkg"
+          productbuild --component "$APP" /Applications "$WORK/product.pkg"
+
+          python3 -I scripts/bundle/apple_pkg.py verify "$WORK/component.pkg" "$WORK/product.pkg"
+
+      - name: Run offline package and oracle self-tests on macOS 27
+        run: |
+          set -euo pipefail
+          python3 -I scripts/bundle/pkg_oracle.py --self-test
+          python3 -I scripts/bundle/apple_pkg.py --self-test
+
+      - name: Check live Xcode 27 actool compile smoke and asset parity
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/inix-macos27-actool"
+          CAT="$WORK/Assets.xcassets"
+          OUT_APPLE="$WORK/apple"
+          rm -rf "$WORK"
+          mkdir -p "$CAT/AccentColor.colorset" "$OUT_APPLE"
+
+          cat > "$CAT/Contents.json" <<'EOF'
+          { "info": { "author": "xcode", "version": 1 } }
+          EOF
+          cat > "$CAT/AccentColor.colorset/Contents.json" <<'EOF'
+          {
+            "colors": [
+              {
+                "color": {
+                  "color-space": "srgb",
+                  "components": { "alpha": "1.000", "blue": "0.800", "green": "0.400", "red": "0.200" }
+                },
+                "idiom": "universal"
+              }
+            ],
+            "info": { "author": "xcode", "version": 1 }
+          }
+          EOF
+
+          xcrun actool "$CAT" \
+            --compile "$OUT_APPLE" \
+            --platform macosx \
+            --minimum-deployment-target 15.0 \
+            --output-format human-readable-text \
+            --notices --warnings --errors
+          test -f "$OUT_APPLE/Assets.car"
+          python3 -I - "$OUT_APPLE/Assets.car" <<'PY'
+          import hashlib, os, sys
+          p = sys.argv[1]
+          data = open(p, "rb").read()
+          assert data[:4] == b"BOMStore", f"unexpected header: {data[:8]!r}"
+          print(f"actool macOS 27 Assets.car: {len(data)} bytes sha256={hashlib.sha256(data).hexdigest()}")
+          PY
