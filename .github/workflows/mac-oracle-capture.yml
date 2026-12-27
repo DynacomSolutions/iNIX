@@ -13,6 +13,8 @@ on:
           - export-archive
           - webkit-snap
           - blur-793
+          - wheel-units
+          - metal-fx721
           - all
       runner:
         description: 'GitHub-hosted macOS runner image'
@@ -548,6 +550,517 @@ jobs:
               f"right={metrics['image']['right_rgb']} distinct_rgb={distinct_rgb} "
               f"intermediate={intermediate} max_step={max_step} files={len(files)}"
           )
+          PY
+
+      - name: Capture wheel-units iOS Simulator oracle fixture (mo-aw1ujp)
+        if: inputs.suite == 'wheel-units' || inputs.suite == 'all'
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          set -euo pipefail
+          W="$RUNNER_TEMP/inix-wheel-units"
+          OUT="$RUNNER_TEMP/mac-oracle-out/wheel-units"
+          APP="$W/TouchProbe.app"
+          BID="uk.co.dynacom.inix.touchprobe"
+          rm -rf "$W" "$OUT"
+          mkdir -p "$APP" "$OUT" "$W/tap"
+
+          DEV="$(xcode-select -p)"
+          SIM_SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          SIM_SDK_VER="$(xcrun --sdk iphonesimulator --show-sdk-version)"
+          XC="$(cd "$DEV/../.." && pwd)"
+          SK="$(find "$XC" -path "*SimulatorKit.framework/SimulatorKit" -not -path "*Versions/*" 2>/dev/null | head -n 1 || true)"
+          if [ -z "$SK" ]; then
+            SK="$(find "$XC" -path "*SimulatorKit.framework/Versions/A/SimulatorKit" 2>/dev/null | head -n 1 || true)"
+          fi
+          if [ -z "$SK" ]; then
+            echo "wheel-units: SimulatorKit.framework not found under $XC" >&2
+            exit 1
+          fi
+          export SIMKIT="$SK"
+          export INIX_TAP_DIR="$W/tap"
+
+          xcrun clang -O1 -fobjc-arc -framework Foundation -framework CoreGraphics \
+            -o "$W/hidsend" scripts/darwinuser/fixtures/hidsend937.m
+
+          cp scripts/darwinuser/fixtures/touchprobe-Info.plist "$APP/Info.plist"
+          xcrun clang --target=arm64-apple-ios16.0-simulator -isysroot "$SIM_SDK" \
+            -fobjc-arc -framework UIKit -framework Foundation -framework CoreGraphics \
+            -o "$APP/TouchProbe" scripts/darwinuser/fixtures/touchprobe.m
+          codesign --force --sign - "$APP"
+
+          RUNTIMES_JSON="$W/runtimes.json"
+          DEVTYPES_JSON="$W/devicetypes.json"
+          xcrun simctl list runtimes available -j > "$RUNTIMES_JSON"
+          xcrun simctl list devicetypes -j > "$DEVTYPES_JSON"
+
+          PICK="$(python3 -I - "$RUNTIMES_JSON" "$DEVTYPES_JSON" <<'PY'
+          import json, re, sys
+
+          runtimes = json.load(open(sys.argv[1], "r", encoding="utf-8")).get("runtimes", [])
+          devtypes = json.load(open(sys.argv[2], "r", encoding="utf-8")).get("devicetypes", [])
+
+          ios_rts = []
+          for rt in runtimes:
+              ident = rt.get("identifier", "")
+              if not rt.get("isAvailable") or "SimRuntime.iOS-" not in ident:
+                  continue
+              nums = tuple(int(x) for x in re.findall(r"\d+", rt.get("version", ident)))
+              ios_rts.append((nums, ident, rt.get("name", ident)))
+          if not ios_rts:
+              sys.stderr.write("wheel-units: no available iOS simulator runtime found\n")
+              sys.exit(1)
+          ios_rts.sort(key=lambda item: (tuple(-n for n in item[0]), item[1]))
+          _rt_nums, rt_id, rt_name = ios_rts[0]
+
+          iphones = []
+          for dt in devtypes:
+              name = dt.get("name", "")
+              ident = dt.get("identifier", "")
+              if not name.startswith("iPhone"):
+                  continue
+              if name == "iPhone 17 Pro":
+                  pref = 0
+              elif name == "iPhone 16 Pro":
+                  pref = 1
+              else:
+                  pref = 2
+              iphones.append((pref, name, ident))
+          if not iphones:
+              sys.stderr.write("wheel-units: no iPhone simulator device type found\n")
+              sys.exit(1)
+          iphones.sort(key=lambda item: (item[0], item[1]))
+          _pref, dt_name, dt_id = iphones[0]
+          print(f"{dt_id}\t{dt_name}\t{rt_id}\t{rt_name}")
+          PY
+          )"
+          IFS=$'\t' read -r SIM_DEVTYPE SIM_DEVTYPE_NAME SIM_RUNTIME SIM_RUNTIME_NAME <<< "$PICK"
+          echo "Selected simulator spec: $SIM_DEVTYPE_NAME ($SIM_DEVTYPE) on $SIM_RUNTIME_NAME ($SIM_RUNTIME)"
+
+          SIM_UDID=""
+          TP_PID=""
+          cleanup_sim() {
+            if [ -n "$TP_PID" ]; then
+              kill "$TP_PID" >/dev/null 2>&1 || true
+              wait "$TP_PID" >/dev/null 2>&1 || true
+            fi
+            if [ -n "$SIM_UDID" ]; then
+              xcrun simctl terminate "$SIM_UDID" "$BID" >/dev/null 2>&1 || true
+              xcrun simctl shutdown "$SIM_UDID" >/dev/null 2>&1 || true
+              xcrun simctl delete "$SIM_UDID" >/dev/null 2>&1 || true
+            fi
+          }
+          trap cleanup_sim EXIT
+
+          SIM_UDID="$(xcrun simctl create inix-wheel-units "$SIM_DEVTYPE" "$SIM_RUNTIME")"
+          echo "Created simulator: $SIM_UDID"
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl install "$SIM_UDID" "$APP"
+
+          SIMCTL_CHILD_INIX_TOUCHPROBE_GESTURES=1 \
+            xcrun simctl launch --console-pty "$SIM_UDID" "$BID" > "$OUT/touchprobe.txt" 2>&1 &
+          TP_PID=$!
+
+          READY=0
+          for _ in $(seq 1 60); do
+            if grep -q "touchprobe: scene connected" "$OUT/touchprobe.txt" 2>/dev/null; then
+              READY=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$READY" -ne 1 ]; then
+            echo "wheel-units: touchprobe did not report scene connected within 60s" >&2
+            cat "$OUT/touchprobe.txt" >&2 || true
+            exit 1
+          fi
+          sleep 2
+
+          : > "$OUT/hidsend.txt"
+          : > "$W/markers.tsv"
+          run_scroll_case() {
+            local label="$1"
+            local a0="$2"
+            local dx="$3"
+            local dy="$4"
+            local dz="$5"
+            local a1="$6"
+            local before_line after_line rc=0
+            before_line="$(wc -l < "$OUT/touchprobe.txt" | tr -d ' ')"
+            {
+              echo "=== CASE $label (arg0=$a0 dx=$dx dy=$dy dz=$dz arg1=$a1) ==="
+              perl -e 'alarm shift; exec @ARGV' 60 \
+                "$W/hidsend" "$SIM_UDID" "$DEV" \
+                window on scrollx IndigoHIDMessageForScrollEvent "$a0" "$dx" "$dy" "$dz" "$a1" 1 \
+                sleep 2 window off || rc=$?
+              echo "=== CASE $label exit=$rc ==="
+            } >> "$OUT/hidsend.txt" 2>&1
+            after_line="$(wc -l < "$OUT/touchprobe.txt" | tr -d ' ')"
+            printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
+              "$label" "$a0" "$dx" "$dy" "$dz" "$a1" "$before_line" "$after_line" "$rc" >> "$W/markers.tsv"
+          }
+
+          run_scroll_case "lines" "0x32" "0" "-40" "0" "0"
+          run_scroll_case "pixels" "0x32" "0" "-40" "0" "1"
+          run_scroll_case "dx_dz" "0x32" "3" "-40" "0.5" "0"
+
+          cleanup_sim
+          trap - EXIT
+          SIM_UDID=""
+          TP_PID=""
+
+          python3 -I - "$OUT" "$W/markers.tsv" "$SIM_DEVTYPE" "$SIM_DEVTYPE_NAME" "$SIM_RUNTIME" "$SIM_RUNTIME_NAME" "$SIM_SDK_VER" "$BID" "$SK" <<'PY'
+          import hashlib, json, os, re, sys
+
+          out_dir, markers_path, dt_id, dt_name, rt_id, rt_name, sdk_ver, bid, simkit = sys.argv[1:10]
+          tp_path = os.path.join(out_dir, "touchprobe.txt")
+          hs_path = os.path.join(out_dir, "hidsend.txt")
+
+          def file_info(path):
+              h = hashlib.sha256()
+              size = 0
+              with open(path, "rb") as fh:
+                  for chunk in iter(lambda: fh.read(65536), b""):
+                      h.update(chunk)
+                      size += len(chunk)
+              return {"sha256": h.hexdigest(), "size": size}
+
+          tp_lines = open(tp_path, "r", encoding="utf-8", errors="replace").read().splitlines()
+          hs_text = open(hs_path, "r", encoding="utf-8", errors="replace").read()
+
+          scroll_re = re.compile(r"touchprobe: gesture scroll (-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:\s+(\d+))?")
+          baseline_re = re.compile(r"touchprobe: gesture scroll baseline (-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)")
+
+          baseline = None
+          for line in tp_lines:
+              m = baseline_re.search(line)
+              if m:
+                  baseline = [float(m.group(1)), float(m.group(2))]
+                  break
+
+          def last_offset(lines, fallback):
+              cur = fallback
+              for line in lines:
+                  m = scroll_re.search(line)
+                  if m:
+                      cur = [float(m.group(1)), float(m.group(2))]
+              return cur
+
+          cases = []
+          with open(markers_path, "r", encoding="utf-8") as fh:
+              for raw in fh:
+                  raw = raw.strip()
+                  if not raw:
+                      continue
+                  label, a0, dx, dy, dz, a1, before_s, after_s, rc_s = raw.split("\t")
+                  before_n = int(before_s)
+                  after_n = int(after_s)
+                  before_slice = tp_lines[:before_n]
+                  case_slice = tp_lines[before_n:after_n]
+                  before_off = last_offset(before_slice, baseline)
+                  events = []
+                  for line in case_slice:
+                      m = scroll_re.search(line)
+                      if m:
+                          events.append({
+                              "x": float(m.group(1)),
+                              "y": float(m.group(2)),
+                              "timestamp_ns": int(m.group(3)) if m.group(3) else None,
+                          })
+                  after_off = [events[-1]["x"], events[-1]["y"]] if events else before_off
+                  delta = None
+                  if before_off is not None and after_off is not None:
+                      delta = [round(after_off[0] - before_off[0], 6), round(after_off[1] - before_off[1], 6)]
+                  m_sec = re.search(rf"=== CASE {re.escape(label)} .*?===\n(.*?)=== CASE {re.escape(label)} exit=", hs_text, re.S)
+                  hex_lines = []
+                  if m_sec:
+                      for hl in m_sec.group(1).splitlines():
+                          if hl.startswith("hidsend:   "):
+                              hex_lines.append(hl.strip())
+                  cases.append({
+                      "case": label,
+                      "args": {"arg0": a0, "dx": float(dx), "dy": float(dy), "dz": float(dz), "arg1": int(a1)},
+                      "hidsend_exit": int(rc_s),
+                      "touchprobe_line_range": [before_n + 1, after_n],
+                      "before_offset": before_off,
+                      "after_offset": after_off,
+                      "delta": delta,
+                      "scroll_events": events,
+                      "hidsend_hex_lines": hex_lines,
+                  })
+
+          summary = {
+              "schema": "inix-wheel-units-oracle-1",
+              "issue": "mo-aw1ujp",
+              "device": {
+                  "device_type": dt_id,
+                  "device_type_name": dt_name,
+                  "runtime": rt_id,
+                  "runtime_name": rt_name,
+                  "iphonesimulator_sdk": sdk_ver,
+                  "bundle_id": bid,
+                  "simkit": simkit,
+              },
+              "baseline_offset": baseline,
+              "cases": cases,
+          }
+          with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as fh:
+              json.dump(summary, fh, indent=2, sort_keys=True)
+              fh.write("\n")
+
+          files = {}
+          for root, _, names in os.walk(out_dir):
+              for fname in sorted(names):
+                  p = os.path.join(root, fname)
+                  if os.path.islink(p):
+                      continue
+                  files[os.path.relpath(p, out_dir)] = file_info(p)
+
+          with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as fh:
+              json.dump({
+                  "schema": "inix-wheel-units-oracle-1",
+                  "issue": "mo-aw1ujp",
+                  "files": files,
+              }, fh, indent=2, sort_keys=True)
+              fh.write("\n")
+
+          print(f"wheel-units: baseline={baseline} cases={len(cases)} files={len(files)}")
+          for c in cases:
+              print(f"wheel-units: case={c['case']} rc={c['hidsend_exit']} delta={c['delta']} events={len(c['scroll_events'])}")
+          PY
+
+      - name: Capture metal-fx721 Metal oracle fixture (mo-5cp9ua, mo-u6p0k0)
+        if: inputs.suite == 'metal-fx721' || inputs.suite == 'all'
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          set -euo pipefail
+          W="$RUNNER_TEMP/inix-metal-fx721"
+          OUT="$RUNNER_TEMP/mac-oracle-out/metal-fx721"
+          rm -rf "$W" "$OUT"
+          mkdir -p "$W/libs" "$OUT"
+
+          cat > "$W/metal_probe.swift" <<'SWIFT'
+          import Foundation
+          import Metal
+
+          var devicesOut: [[String: Any]] = []
+          for dev in MTLCopyAllDevices() {
+              devicesOut.append([
+                  "name": dev.name,
+                  "supports_family_apple7": dev.supportsFamily(.apple7),
+                  "supports_rasterization_rate_map_2_layers": dev.supportsRasterizationRateMap(layerCount: 2),
+                  "is_low_power": dev.isLowPower,
+                  "is_removable": dev.isRemovable,
+                  "has_unified_memory": dev.hasUnifiedMemory,
+                  "registry_id": dev.registryID,
+              ])
+          }
+
+          let def = MTLCreateSystemDefaultDevice()
+          let available = (def != nil)
+          var payload: [String: Any] = [
+              "schema": "inix-metal-fx721-device-1",
+              "metal_available": available,
+              "device_count": devicesOut.count,
+              "devices": devicesOut,
+          ]
+          if let d = def {
+              payload["default_device"] = [
+                  "name": d.name,
+                  "supports_family_apple7": d.supportsFamily(.apple7),
+                  "supports_rasterization_rate_map_2_layers": d.supportsRasterizationRateMap(layerCount: 2),
+                  "is_low_power": d.isLowPower,
+                  "is_removable": d.isRemovable,
+                  "has_unified_memory": d.hasUnifiedMemory,
+                  "registry_id": d.registryID,
+              ]
+          }
+
+          let data = try JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys])
+          let outPath = CommandLine.arguments[1]
+          try data.write(to: URL(fileURLWithPath: outPath))
+          print("metal_available=\(available) device_count=\(devicesOut.count)")
+          SWIFT
+
+          xcrun -sdk macosx swiftc -swift-version 5 -O -o "$W/metal_probe" "$W/metal_probe.swift"
+          "$W/metal_probe" "$OUT/device.json"
+
+          METAL_AVAILABLE="$(python3 -I - "$OUT/device.json" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1], "r", encoding="utf-8"))
+          print("1" if data.get("metal_available") else "0")
+          PY
+          )"
+
+          if [ "$METAL_AVAILABLE" = "1" ]; then
+            if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
+              xcodebuild -downloadComponent MetalToolchain 2>&1 | tail -n 10 || true
+            fi
+            METAL_VER="$(xcrun -sdk macosx metal --version 2>&1 | head -n 1 || echo "unavailable")"
+            echo "metal_toolchain=$METAL_VER"
+
+            SRC_DIR="examples/vm-runtime-fixtures/src"
+            PLAN_SRC="docs/research/artifacts/inix-721/plan.txt"
+            if [ -f "$SRC_DIR/fx721a.metal" ] && [ -f "$SRC_DIR/fx721b.metal" ] && [ -f "$SRC_DIR/metalcorpus611.swift" ] && [ -f "$PLAN_SRC" ]; then
+              if xcrun -sdk macosx metal --version >/dev/null 2>&1; then
+                xcrun -sdk macosx swiftc -swift-version 5 -O -o "$W/metalcorpus611" "$SRC_DIR/metalcorpus611.swift"
+                xcrun -sdk macosx metal -std=metal3.1 -mmacosx-version-min=14.0 -c -o "$W/fx721a.air" "$SRC_DIR/fx721a.metal"
+                xcrun -sdk macosx metal -std=metal3.1 -mmacosx-version-min=14.0 -c -o "$W/fx721b.air" "$SRC_DIR/fx721b.metal"
+                xcrun -sdk macosx metal -mmacosx-version-min=14.0 -o "$W/libs/fx721.metallib" "$W/fx721a.air" "$W/fx721b.air"
+
+                python3 -I - "$PLAN_SRC" "$W/plan-a6-b6.txt" <<'PY'
+          import sys
+
+          src, dst = sys.argv[1], sys.argv[2]
+          want = {"fx721@macosx:fx_arity_a6", "fx721@macosx:fx_arity_b6"}
+          keep, cur, case_id = [], [], None
+          with open(src, "r", encoding="utf-8") as fh:
+              for line in fh:
+                  if line.startswith("case "):
+                      case_id = line.split()[1]
+                      cur = [line]
+                  elif case_id and line.startswith("end"):
+                      cur.append(line)
+                      if case_id in want:
+                          keep.extend(cur)
+                      case_id = None
+                  elif case_id:
+                      cur.append(line)
+          with open(dst, "w", encoding="utf-8") as out:
+              out.writelines(keep)
+          print(f"metal-fx721: selected {sum(l.startswith('case ') for l in keep)} cases (fx_arity_a6, fx_arity_b6)")
+          PY
+
+                "$W/metalcorpus611" "$W/plan-a6-b6.txt" "$W/libs" > "$OUT/fx721-a6-b6.txt" 2>&1 || true
+              else
+                echo "metal-fx721: metal toolchain unavailable; skipped fx_arity_a6/b6" > "$OUT/fx721-a6-b6.txt"
+              fi
+            else
+              echo "metal-fx721: fx721 sources not found; skipped fx_arity_a6/b6" > "$OUT/fx721-a6-b6.txt"
+            fi
+
+            # 256-phase 1D bicubic impulse shader (t in [0..255]/256, half-precision)
+            cat > "$W/bicubic256.metal" <<'METAL'
+          #include <metal_stdlib>
+          using namespace metal;
+          kernel void fx_bicubic_1d_256_h(texture2d<half> t [[texture(0)]], device half4 *o [[buffer(0)]], uint i [[thread_position_in_grid]]) {
+              constexpr sampler s(address::clamp_to_edge, filter::bicubic);
+              float u = 6.0f + float(i) / 256.0f;
+              float v = 7.0f;
+              o[i] = t.sample(s, float2((u + 0.5f) / 16.0f, (v + 0.5f) / 16.0f));
+          }
+          METAL
+
+            cat > "$W/run_bicubic256.swift" <<'SWIFT'
+          import Foundation
+          import Metal
+
+          guard let dev = MTLCreateSystemDefaultDevice(),
+                let queue = dev.makeCommandQueue() else {
+              print("ERROR no Metal device")
+              exit(1)
+          }
+          let libURL = URL(fileURLWithPath: CommandLine.arguments[1])
+          let lib = try dev.makeLibrary(URL: libURL)
+          guard let fn = lib.makeFunction(name: "fx_bicubic_1d_256_h") else {
+              print("ERROR missing function fx_bicubic_1d_256_h")
+              exit(1)
+          }
+          let pso = try dev.makeComputePipelineState(function: fn)
+          let side = 16
+          let td = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: side, height: side, mipmapped: false)
+          td.usage = [.shaderRead]
+          td.storageMode = .shared
+          guard let tex = dev.makeTexture(descriptor: td) else {
+              print("ERROR texture creation failed")
+              exit(1)
+          }
+          var px = [UInt8](repeating: 0, count: side * side * 8)
+          for (c, x, y) in [(0, 7, 7), (1, 8, 7), (2, 7, 8), (3, 8, 8)] {
+              let at = (y * side + x) * 8 + c * 2
+              px[at] = 0x00
+              px[at + 1] = 0x3C // half 1.0
+          }
+          tex.replace(region: MTLRegionMake2D(0, 0, side, side), mipmapLevel: 0, withBytes: &px, bytesPerRow: side * 8)
+          let count = 256
+          let byteCount = count * 8
+          guard let buf = dev.makeBuffer(length: byteCount, options: .storageModeShared) else {
+              print("ERROR buffer creation failed")
+              exit(1)
+          }
+          let cb = queue.makeCommandBuffer()!
+          let enc = cb.makeComputeCommandEncoder()!
+          enc.setComputePipelineState(pso)
+          enc.setTexture(tex, index: 0)
+          enc.setBuffer(buf, offset: 0, index: 0)
+          enc.dispatchThreads(MTLSize(width: count, height: 1, depth: 1), threadsPerThreadgroup: MTLSize(width: 64, height: 1, depth: 1))
+          enc.endEncoding()
+          cb.commit()
+          cb.waitUntilCompleted()
+          if cb.status != .completed {
+              print("ERROR command buffer status=\(cb.status.rawValue) \(String(describing: cb.error))")
+              exit(1)
+          }
+          let p = buf.contents()
+          let digits = Array("0123456789abcdef")
+          var hex = ""
+          hex.reserveCapacity(byteCount * 2)
+          for i in 0..<byteCount {
+              let b = p.load(fromByteOffset: i, as: UInt8.self)
+              hex.append(digits[Int(b >> 4)])
+              hex.append(digits[Int(b & 15)])
+          }
+          print("DEVICE name=\(dev.name)")
+          print("CASE metal-fx721:bicubic_1d_256_h bytes=\(byteCount)")
+          print("HEX metal-fx721:bicubic_1d_256_h \(hex)")
+          print("SUMMARY 1 cases 0 errors")
+          SWIFT
+
+            if xcrun -sdk macosx metal -std=metal3.1 -mmacosx-version-min=14.0 -o "$W/libs/bicubic256.metallib" "$W/bicubic256.metal" > "$W/bicubic-compile.log" 2>&1; then
+              xcrun -sdk macosx swiftc -swift-version 5 -O -o "$W/run_bicubic256" "$W/run_bicubic256.swift"
+              "$W/run_bicubic256" "$W/libs/bicubic256.metallib" > "$OUT/bicubic-256.txt" 2>&1 || true
+            else
+              {
+                echo "SKIP bicubic_1d_256_h: filter::bicubic unsupported by Metal toolchain or device"
+                cat "$W/bicubic-compile.log"
+              } > "$OUT/bicubic-256.txt"
+            fi
+          else
+            echo "metal-fx721: no Metal device available on runner; recorded device.json and exiting cleanly"
+          fi
+
+          python3 -I - "$OUT" <<'PY'
+          import hashlib, json, os, sys
+
+          out_dir = sys.argv[1]
+
+          def file_info(path):
+              h = hashlib.sha256()
+              size = 0
+              with open(path, "rb") as fh:
+                  for chunk in iter(lambda: fh.read(65536), b""):
+                      h.update(chunk)
+                      size += len(chunk)
+              return {"sha256": h.hexdigest(), "size": size}
+
+          files = {}
+          for root, _, names in os.walk(out_dir):
+              for fname in sorted(names):
+                  p = os.path.join(root, fname)
+                  if os.path.islink(p):
+                      continue
+                  files[os.path.relpath(p, out_dir)] = file_info(p)
+
+          with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as fh:
+              json.dump({
+                  "schema": "inix-metal-fx721-oracle-1",
+                  "issues": ["mo-5cp9ua", "mo-u6p0k0"],
+                  "files": files,
+              }, fh, indent=2, sort_keys=True)
+              fh.write("\n")
+          print(f"metal-fx721: recorded {len(files)} output files")
           PY
 
       - name: Upload oracle capture artifact
