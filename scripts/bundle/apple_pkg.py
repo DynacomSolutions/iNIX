@@ -232,14 +232,14 @@ def three(version):
     return ".".join(((re.match(r"\d+(?:\.\d+)*", version) or [""])[0].split(".") + ["0", "0", "0"])[:3]) if re.match(r"\d", version) else "0.0.0"
 
 
-def package_info(app, info, counts, location="/Applications", generator=GENERATOR, product=True, version=None):
+def package_info(app, info, counts, location="/Applications", generator=GENERATOR, product=True, version=None, relocate=None):
     i = attr(info["CFBundleIdentifier"]); lines = [f'        <bundle id="{i}"/>']; block = lambda tag, full=True: [f"    <{tag}>", *lines, f"    </{tag}>"] if full else [f"    <{tag}/>"]
     return "\n".join(['<?xml version="1.0" encoding="utf-8"?>',
         f'<pkg-info overwrite-permissions="true" relocatable="false" identifier="{i}" postinstall-action="none" version="{attr(version or three(info["CFBundleShortVersionString"]))}" format-version="2" '
         f'generator-version="{attr(generator)}" install-location="{attr(location)}" auth="root"' + (' preserve-xattr="true">' if product else ">"),
         '    <payload numberOfFiles="%d" installKBytes="%d"/>' % counts,
         f'    <bundle path="./{attr(app)}" id="{i}" CFBundleShortVersionString="{attr(info["CFBundleShortVersionString"])}" CFBundleVersion="{attr(info["CFBundleVersion"])}"/>',
-        *block("bundle-version"), *block("upgrade-bundle"), *block("update-bundle", False), *block("atomic-update-bundle", False), *block("strict-identifier"), *block("relocate", product), "</pkg-info>"]).encode()
+        *block("bundle-version"), *block("upgrade-bundle"), *block("update-bundle", False), *block("atomic-update-bundle", False), *block("strict-identifier"), *block("relocate", product if relocate is None else relocate), "</pkg-info>"]).encode()
 
 
 def distribution(app, info, kbytes, hosts, location="/Applications"):
@@ -386,7 +386,7 @@ def verify(path):
         app = next((e.path[2:] for e in entries if re.fullmatch(r"\./[^/]+\.app", e.path)), None); plist = next((e for e in entries if e.path == f"./{app}/Contents/Info.plist"), None); taken.append("PackageInfo")
         if component and plist:
             info = plistlib.loads(plist.data); product = "preserve-xattr" in pi; made.append(taken.pop()); version = None if product else re.search(r'none" version="([^"]*)"', pi)[1]
-            part["PackageInfo"].data = package_info(app, info, counts, location[1], generator, product, version); d = next((t for t in tops if t.name == "Distribution"), None)
+            part["PackageInfo"].data = package_info(app, info, counts, location[1], generator, product, version, relocate="<relocate>" in pi); d = next((t for t in tops if t.name == "Distribution"), None)
             if product and d:
                 exe = next(e.data for e in entries if e.path == f"./{app}/Contents/MacOS/{info['CFBundleExecutable']}"); names = {CPU.get((c, s & 0xFF), "").replace("arm64e", "arm64") for c, s, _ in macho_slices(exe)}
                 d.data = distribution(app, info, counts[1], ",".join(a for a in ("arm64", "x86_64") if a in names), location[1]); made.append("Distribution")
