@@ -107,8 +107,8 @@
      "pr:523"
     ],
     "basis": "simulator",
-    "limits": "VoiceOver moveIn/moveOut and the accessibility audit work with the Groups style (#523); fresh-boot moveForward needs retries; Swift Testing @Test executes on the iOS 27.0 simulator",
-    "no_owner": "fresh-boot VoiceOver retry cause has no row; it does not block tests"
+    "limits": "VoiceOver moveIn/moveOut and the accessibility audit work with the Groups style (#523); fresh-boot moveForward needs retries (VoiceOver queries a newly foregrounded app for accessibility elements for only a few seconds, and stays silent until the screen changes if the app is still loading its accessibility code); Swift Testing @Test executes on the iOS 27.0 simulator",
+    "no_owner": "fresh-boot VoiceOver retry cause is tracked in mo-4cfe12, not as a TASKS.md row; it does not block tests"
    },
    "distribute": {
     "state": "demonstrated",
