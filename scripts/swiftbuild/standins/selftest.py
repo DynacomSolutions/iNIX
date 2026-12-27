@@ -303,6 +303,61 @@ class T(unittest.TestCase):
         self.assertEqual(rc, 1); self.assertIn("platform", err)
         self.assertEqual(run("ibtool", "--link", self.t + "/x", "y")[0], 1)
 
+    def test_ibtool_hardening_followups(self):  # mo-da3j1v: bounded rect Fraction parsing, RecursionError in compile_watch, struct.error in ibtool
+        huge = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="24100" targetRuntime="iOS.CocoaTouch" variant="6xAndEarlier">'
+            '<dependencies><deployment identifier="iOS"/></dependencies>'
+            '<objects><placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File\'s Owner"/>'
+            '<placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>'
+            '<view contentMode="scaleToFill" id="v1"><rect key="frame" x="0" y="0" width="1e99999999" height="100"/></view>'
+            '</objects></document>'
+        )
+        p_huge = os.path.join(self.t, "huge.xib"); open(p_huge, "w").write(huge)
+        rc, _, err = run("ibtool", "--platform", "iphoneos", "--compile", self.t + "/huge.nib", p_huge)
+        self.assertEqual(rc, 1); self.assertIn("error:", err); self.assertNotIn("Traceback", err)
+        self.assertIn("out of range", err)
+
+        pri = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="24100" targetRuntime="iOS.CocoaTouch" useAutolayout="YES">'
+            '<dependencies><deployment identifier="iOS"/></dependencies>'
+            '<objects><placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File\'s Owner"/>'
+            '<placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>'
+            '<view contentMode="scaleToFill" id="v1"><rect key="frame" x="0" y="0" width="100" height="100"/>'
+            '<constraints><constraint firstAttribute="width" constant="50" priority="1e308" id="c1"/></constraints></view>'
+            '</objects></document>'
+        )
+        p_pri = os.path.join(self.t, "pri.xib"); open(p_pri, "w").write(pri)
+        rc, _, err = run("ibtool", "--platform", "iphoneos", "--compile", self.t + "/pri.nib", p_pri)
+        self.assertEqual(rc, 1); self.assertIn("error:", err); self.assertNotIn("Traceback", err)
+
+        # Direct compile_watch RecursionError -> clean die() message (no Python traceback)
+        import io, contextlib, unittest.mock
+        sys.path.insert(0, HERE); import ibtool, watchsb
+        p_w = os.path.join(self.t, "w.storyboard")
+        open(p_w, "w").write('<document type="com.apple.InterfaceBuilder.WatchKit.Storyboard"/>')
+        stderr = io.StringIO()
+        with unittest.mock.patch.object(watchsb, "compile_storyboard", side_effect=RecursionError("deep")), contextlib.redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as cm:
+                ibtool.compile_watch(p_w, self.t + "/w.storyboardc", lambda k: None)
+        self.assertEqual(cm.exception.code, 1)
+        self.assertIn("error:", stderr.getvalue()); self.assertIn("RecursionError", stderr.getvalue())
+        self.assertNotIn("Traceback", stderr.getvalue())
+
+    def test_rect_frac_bounds_and_fractions(self):  # mo-da3j1v: B1/B2/N3 regression checks
+        from fractions import Fraction
+        sys.path.insert(0, os.path.join(REPO, "scripts/ib")); import xib2nib
+        self.assertEqual(xib2nib._rect_frac("166/3"), Fraction(166, 3))
+        self.assertEqual(xib2nib._rect_frac("5.6843418860808015e-14"), Fraction("5.6843418860808015e-14"))
+        self.assertEqual(xib2nib._rect_frac("0"), Fraction(0))
+        for bad in ("1e99999999", "1e-99999999", "nan", "inf", "-inf", "1/0", "1/00", "9" * 40 + "/1", None, ""):
+            with self.assertRaises(ValueError, msg=f"expected refusal for {bad!r}"):
+                xib2nib._rect_frac(bad)
+        with self.assertRaises(ValueError) as cm:
+            xib2nib._rect_frac(None)
+        self.assertIn("missing rect number attribute", str(cm.exception))
+
     def test_ibtool_storyboard_two_steps(self):  # 3.INIX-537: the --compilation-directory / --link form Swift Build uses
         rc, _, err = run("ibtool", "--module", "M", "--output-partial-info-plist", self.t + "/pp", "--output-format", "human-readable-text",
                          os.path.join(REPO, "examples/ib-fixtures/ios/LaunchScreen.storyboard"), "--compilation-directory", self.t + "/c")

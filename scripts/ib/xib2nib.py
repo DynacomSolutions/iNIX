@@ -10,7 +10,7 @@ XIB top-level objects (4.INIX-608): a view (optionally with one tap recogniser),
 reusable view (examples/ib-fixtures/ios608, Xcode 26.0 and 27.0 references in docs/research/artifacts/inix-608-ibxib).
 macOS lives in macnib.py. Usage: xib2nib.py <input.xib|storyboard> <output.nib|.storyboardc>
 """
-import base64, binascii, collections, functools, math, os, struct, sys, time, plistlib, unicodedata, xml.etree.ElementTree as ET
+import base64, binascii, collections, functools, math, os, re, struct, sys, time, plistlib, unicodedata, xml.etree.ElementTree as ET
 from fractions import Fraction
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cfplist, nibarchive as nib
@@ -550,6 +550,31 @@ SINCE7 = {"stepper": (0, -4), "slider": (0, 6), "switch": (-28, 4), "progressVie
 SIX = [False]  # the document shows the frames of iOS 6: without a <device> a storyboard's views come on the default canvas (six3)
 
 
+def _rect_frac(text):
+    """Parse a UIKit rect/inset numeric attribute into a Fraction with bounded length/exponent/range (mo-da3j1v)."""
+    need(text is not None, "missing rect number attribute")
+    s = str(text).strip()
+    need(bool(s) and len(s) <= 64, f"invalid rect number: {text!r}")
+    if "/" in s:
+        parts = s.split("/")
+        need(len(parts) == 2 and all(p and len(p) <= 32 for p in parts), f"invalid rect number: {text!r}")
+        num_s, den_s = parts[0].strip(), parts[1].strip()
+        need(bool(num_s) and bool(den_s) and re.fullmatch(r"[+-]?[0-9]+", num_s) and re.fullmatch(r"[0-9]+", den_s), f"invalid rect number: {text!r}")
+        num, den = int(num_s), int(den_s)
+        need(den > 0, f"zero rect number denominator: {text!r}")
+        f = Fraction(num, den)
+        need(f == 0 or abs(f) <= 10**9, f"rect number out of range: {text!r}")
+        return f
+    parts = s.lower().split("e")
+    need(len(parts) <= 2, f"invalid rect number: {text!r}")
+    if len(parts) == 2:
+        exp = int(parts[1])
+        need(-400 <= exp <= 12, f"rect number exponent out of range: {text!r}")
+    val = float(s)
+    need(math.isfinite(val) and (val == 0.0 or abs(val) <= 1e9), f"rect number out of range: {text!r}")
+    return Fraction(s)
+
+
 def modern(root):
     """A document that shows the frames of iOS 6 (variant="6xAndEarlier"): ibtool writes those of iOS 7. A view follows the whole change of its superview's size, and
     then a control gets its new size and every view its own inset (38 probes, one public document). A document with Auto Layout keeps its frames."""
@@ -560,7 +585,7 @@ def modern(root):
     def go(v, over):
         r, m = v.find("rect[@key='frame']"), v.find("autoresizingMask"); need(r is not None, f"a <{v.tag}> without a frame in a document that shows the frames of iOS 6 was not measured"); kind = v.get({"button": "buttonType", "segmentedControl": "segmentControlStyle"}.get(v.tag, ""))
         more = SINCE7.get((v.tag, kind) if kind else v.tag); need(more is not None, f"the size of a <{v.tag}> in a document that shows the frames of iOS 6 was not measured"); yes = lambda n: m is not None and m.get(n) == "YES"
-        (x, y, w, h), i = (Fraction(r.get(k)) for k in ("x", "y", "width", "height")), v.find("inset[@key='insetFor6xAndEarlier']"); was = (w, h); a, b, c, d = (Fraction(i.get(k)) if i is not None else 0 for k in ("minX", "minY", "maxX", "maxY"))
+        (x, y, w, h), i = (_rect_frac(r.get(k)) for k in ("x", "y", "width", "height")), v.find("inset[@key='insetFor6xAndEarlier']"); was = (w, h); a, b, c, d = (_rect_frac(i.get(k)) if i is not None else 0 for k in ("minX", "minY", "maxX", "maxY"))
         need(more == (0, 0) or not over or over[0] == over[1] or not any(map(yes, ("widthSizable", "heightSizable", "flexibleMinX", "flexibleMinY"))), f"a <{v.tag}> that follows its superview in a document that shows the frames of iOS 6 was not measured")
 
         def axis(at, size, old, new, low, mid, high):
@@ -5233,7 +5258,7 @@ def screen(v, device, board, always=False):
 def resize(v, w, h, always=False, exact=False):
     """Give a view a new size at its place. Its subviews without constraints follow by their autoresizing masks, unless it says autoresizesSubviews="NO";
     they follow a change to the default canvas always. An exact step is on the way to another size: it rounds nothing."""
-    r = v.find("rect[@key='frame']"); old = Fraction(r.get("width")), Fraction(r.get("height"))
+    r = v.find("rect[@key='frame']"); old = _rect_frac(r.get("width")), _rect_frac(r.get("height"))
     if old == (w, h): return
     r.set("width", str(w)); r.set("height", str(h))
     if always or v.get("autoresizesSubviews") != "NO": autoresize(v, old, (w, h), exact)
@@ -5246,7 +5271,7 @@ def autoresize(v, old, new, exact=False):
         r, m = k.find("rect[@key='frame']"), k.find("autoresizingMask"); yes = lambda n: m is not None and m.get(n) == "YES"
         if r is None: continue
         if v.get("id") in INSET: INSET.add(k.get("id"))
-        x, y, w, h = (Fraction(r.get(n)) for n in ("x", "y", "width", "height"))
+        x, y, w, h = (_rect_frac(r.get(n)) for n in ("x", "y", "width", "height"))
 
         def axis(at, size, was, now, low, mid, high):
             parts = [(low, at), (mid, size), (high, was - at - size)]; tot, n, d = sum(p for f_, p in parts if f_), sum(f_ for f_, _ in parts), now - was
