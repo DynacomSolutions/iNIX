@@ -46,6 +46,8 @@ const (
 	opPortDestroyed = 16 // u64 gid, u64 notify_gid (0 clears): owner registers a backup port to receive gid's receive right on destroy/exit
 	opDeliverFrom   = 68 // u32 pid, u32 pidversion, then a DELIVER payload: pushed instead of DELIVER to a task that asked (identifyFrom)
 
+	destroyPreserved = 1 // reply flag on opDestroy when receive right returned to backup port (mo-76p7c2)
+
 	opDeliver   = 64
 	opDead      = 65
 	opMoved     = 66 // u64 gid: pushed to the old owner after the last message it will get for a receive right it moved
@@ -372,7 +374,8 @@ func (b *Broker) requests(t *task, c net.Conn, r *bufio.Reader) {
 			if len(p) < 8 {
 				return
 			}
-			resp = putReply1(&buf, op, b.destroy(t, le.Uint64(p)))
+			st, flag := b.destroy(t, le.Uint64(p))
+			resp = putReply2(&buf, op, st, flag)
 		case opRelease:
 			if len(p) < 16 {
 				return
@@ -551,7 +554,10 @@ func (b *Broker) setPortDestroyed(t *task, gid, notifyGID uint64) uint32 {
 		return kernInvalidRight
 	}
 	if notifyGID == 0 {
-		p.pdDest = nil
+		if old := p.pdDest; old != nil {
+			p.pdDest = nil
+			b.notifySendOnce(old)
+		}
 		return kernSuccess
 	}
 	if p.pdDest != nil {
@@ -560,6 +566,12 @@ func (b *Broker) setPortDestroyed(t *task, gid, notifyGID uint64) uint32 {
 	np := b.ports[notifyGID]
 	if np == nil || np.dead || np == p {
 		return kernInvalidArgument
+	}
+	if np.owner != t {
+		if np.sos[t] == 0 {
+			return kernInvalidRight
+		}
+		dec(np.sos, t, 1)
 	}
 	p.pdDest = np
 	return kernSuccess
@@ -590,8 +602,13 @@ func (b *Broker) returnPortDestroyed(p *port, oldOwner *task) bool {
 			m.flushed = true
 		}
 	}
-	mv := &move{from: oldOwner, flushed: true}
-	p.moves = append(p.moves, mv)
+	if oldOwner == nil && len(p.moves) > 0 {
+		// Redirect the abandoned trailing move instead of appending behind an undeliverable move (to == nil).
+		tail := p.moves[len(p.moves)-1]
+		tail.flushed = true
+	} else {
+		p.moves = append(p.moves, &move{from: oldOwner, flushed: true})
+	}
 	b.route(np, qmsg{pl: portDestroyedNote(np.gid, p.gid)})
 	return true
 }
@@ -815,7 +832,7 @@ func (b *Broker) advance(p *port) {
 		p.moves = p.moves[1:]
 		if len(p.moves) > 0 {
 			n := p.moves[0]
-			if n.from.gone || !n.from.forwards {
+			if n.from == nil || n.flushed || n.from.gone || !n.from.forwards {
 				n.flushed = true
 			} else {
 				n.from.push(frame(opMoved, u64s(p.gid)))
@@ -873,13 +890,14 @@ func (b *Broker) drop(pl []byte) {
 	}
 }
 
-// destroy: the owner gave up the receive right; every holder gets a dead name.
-func (b *Broker) destroy(t *task, gid uint64) uint32 {
+// destroy: the owner gave up the receive right; every holder gets a dead name unless a backup port reclaims it.
+// Returns status and destroyPreserved when the receive right was handed back to its backup port.
+func (b *Broker) destroy(t *task, gid uint64) (uint32, uint32) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	p := b.ports[gid]
 	if p == nil || p.owner != t {
-		return machSendInvalidRight
+		return machSendInvalidRight, 0
 	}
 	// 10.INIX-860: a memory entry's owner destroys it when no other task holds a send right (dxrun, after NOSENDERS): no task can name it,
 	// so its record and snapshot go now, not when the last task that once held it exits (backboardd lives for the session)
@@ -890,10 +908,10 @@ func (b *Broker) destroy(t *task, gid uint64) uint32 {
 		p.holders = map[*task]bool{}
 	}
 	if p.snapshot == nil && b.returnPortDestroyed(p, t) {
-		return kernSuccess
+		return kernSuccess, destroyPreserved
 	}
 	b.kill(p)
-	return kernSuccess
+	return kernSuccess, 0
 }
 
 // kill marks p dead, destroys what waited for it and tells its holders; b.mu is held.

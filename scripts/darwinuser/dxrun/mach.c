@@ -140,7 +140,7 @@ static u32 special[12];  /* task special ports by TASK_*_PORT number, 10.INIX-65
 static u32 registered[3]; /* mach_ports_register (TASK_PORT_REGISTER_MAX) */
 #define boot_name special[4]
 static void bk_init(void);
-static void bk_destroy(struct dx_port *p);
+static int bk_destroy(struct dx_port *p);
 static long bk_call(u32 op, const void *p1, u32 n1, const void *p2, u32 n2, void *resp, u32 rcap);
 static int bk_send(u32 op, u32 *hdr, u8 *buf, u32 size, u32 dd, u32 rd);
 static int bk_inline, bk_pump(i64 ns);
@@ -513,7 +513,7 @@ static int drop_recv(u32 name, struct dx_port *p)
     }
     p = lookup(name);
     if (!p) return 0;
-    bk_destroy(p);
+    int preserved = bk_destroy(p);
     p->recv = 0;
     if (p->timer_armed) { p->timer_armed = 0; p->timer_deadline = 0; dx_mktimer_cancel(name); }
     /* 12.INIX-677: the no-senders request can be a send-once right for this same port (trustdFileHelper's listener), and its
@@ -521,6 +521,12 @@ static int drop_recv(u32 name, struct dx_port *p)
     if (p->nsreq) { u32 n = p->nsreq; p->nsreq = 0; note_sendonce(n); p = lookup(name); if (!p) return 0; }
     drain_queue(p);
     while (p->npsets) leave_set(p, name, p->psets[0]);
+    if (preserved) {
+        if (p->srefs || p->sorefs || p->exc_refs) { p->remote = 1; p->grants = p->srefs || p->exc_refs ? 1 : 0; }
+        else { port_set_gid(p, 0); entry_free(name, p); }
+        return 0;
+    }
+    port_set_gid(p, 0);
     if (p->srefs || p->sorefs || p->exc_refs) { p->kind = P_DEAD; p->srefs += p->sorefs; p->sorefs = p->kso = 0; dead_fire(name, p); }
     else entry_free(name, p);
     return 0;
@@ -560,6 +566,7 @@ static void destroy_port(u32 name)
     exc_thread_clear(p);
     if (!bk_why) bk_why = "destroy_port";
     bk_destroy(p);
+    port_set_gid(p, 0);
     bk_why = NULL;
     if (p->recv && p->nsreq) { u32 n = p->nsreq; p->nsreq = 0; note_sendonce(n); p = lookup(name); if (!p) return; }
     if (p->timer_armed) { p->timer_armed = 0; p->timer_deadline = 0; dx_mktimer_cancel(name); }
@@ -3522,6 +3529,7 @@ static void bk_detach_recv(u32 name, struct dx_port *p, u32 flags)
      * mo-76p7c2: a port-destroyed request is registered with machbroker (BK_PORT_DESTROYED) before the receive right leaves,
      * so the receive right returns to the backup port when the new owner destroys it or exits. */
     if (p->nsreq) { defer_so(p->nsreq); p->nsreq = 0; }
+    if (p->pdreq && !p->pd_bk) defer_so(p->pdreq);
     p->pdreq = 0; p->pd_bk = 0;
     while (p->npsets) leave_set(p, name, p->psets[0]);
 }
@@ -3789,13 +3797,18 @@ static int bk_send(u32 op, u32 *hdr, u8 *buf, u32 size, u32 dd, u32 rd)
     return kr;
 }
 
-/* the receive right of an exported port is gone (ipc held) */
-static void bk_destroy(struct dx_port *p)
+/* the receive right of an exported port is gone (ipc held).
+ * Returns 1 if the broker kept the port alive via a registered MACH_NOTIFY_PORT_DESTROYED backup port (mo-76p7c2). */
+static int bk_destroy(struct dx_port *p)
 {
-    if (!p->gid || p->remote || !p->recv) return;
-    u64 g = p->gid; port_set_gid(p, 0);
+    if (!p->gid || p->remote || !p->recv) return 0;
+    u64 g = p->gid;
     DX_TRACE(1, "dxrun: receive right 0x%x (gid %lu) destroyed: %s\n", mkname((int)(p - ports)), g, bk_why ? bk_why : "other");
-    bk_call(BK_DESTROY, &g, 8, NULL, 0, NULL, 0);
+    u32 reply[2] = { 0, 0 };
+    if (bk_call(BK_DESTROY, &g, 8, NULL, 0, reply, sizeof reply) == 0 && (reply[1] & 1)) {
+        return 1;
+    }
+    return 0;
 }
 
 static void bk_deliver(u8 *pl, u32 n, u32 spid, u32 sver)
@@ -3853,7 +3866,11 @@ static void bk_deliver(u8 *pl, u32 n, u32 spid, u32 sver)
     if (kobj && ksrv_name && lookup(ksrv_name)) enqueue(lookup(ksrv_name), q); /* for the server thread: h[3] names the object */
     else if (p && p->recv && !p->remote) {
         /* mo-76p7c2: a kernel-generated MACH_NOTIFY_PORT_DESTROYED consumes the kso send-once right held for it */
-        if (h[5] == N_PORT_DESTROYED && spid == 0 && sver == 0 && p->kso > 0) { p->kso--; if (p->sorefs) p->sorefs--; }
+        if (h[5] == N_PORT_DESTROYED && spid == 0 && sver == 0 &&
+            (h[0] & MSGH_COMPLEX) && ((h[0] >> 8) & 0x1f) == MT_MOVE_SEND_ONCE && p->kso > 0) {
+            p->kso--;
+            if (p->sorefs) p->sorefs--;
+        }
         enqueue(p, q);
     }
     else { /* no receive right here and none to forward to: destroyed with its rights (ipc_kmsg_destroy) */

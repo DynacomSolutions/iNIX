@@ -378,19 +378,43 @@ static void handle_port_destroyed(mach_msg_header_t *h)
         return;
     }
     mach_msg_port_descriptor_t *pd = (mach_msg_port_descriptor_t *)(bd + 1);
+    if (pd->type != MACH_MSG_PORT_DESCRIPTOR || pd->disposition != MACH_MSG_TYPE_PORT_RECEIVE) {
+        mach_msg_destroy(h);
+        return;
+    }
     mach_port_t p = pd->name;
-    if (p == MACH_PORT_NULL) return;
+    if (p == MACH_PORT_NULL) {
+        mach_msg_destroy(h);
+        return;
+    }
     for (int e = 0; e < nreg; e++) {
         if (reg[e].port == p) {
-            reg[e].moved = 0;
-            reg[e].cpid = 0;
-            reg[e].pd_armed = 0;
-            fprintf(stderr, "lshost: reclaimed receive right for \"%s\" (port 0x%x)\n", reg[e].name, p);
+            mach_port_type_t pt = 0;
+            if (mach_port_type(mach_task_self(), p, &pt) == KERN_SUCCESS && (pt & MACH_PORT_TYPE_RECEIVE)) {
+                reg[e].moved = 0;
+                reg[e].cpid = 0;
+                reg[e].pd_armed = 0;
+                fprintf(stderr, "lshost: reclaimed receive right for \"%s\" (port 0x%x)\n", reg[e].name, p);
+            } else {
+                fprintf(stderr, "lshost: ignoring stale port-destroyed for \"%s\" (port 0x%x, type 0x%x)\n", reg[e].name, p, pt);
+            }
             return;
         }
     }
     fprintf(stderr, "lshost: reclaimed untracked receive right 0x%x, destroying\n", p);
     mach_port_mod_refs(mach_task_self(), p, MACH_PORT_RIGHT_RECEIVE, -1);
+}
+
+static void drain_port_destroyed(void)
+{
+    if (g_pd_port == MACH_PORT_NULL) return;
+    union { mach_msg_header_t h; char b[4096]; } m;
+    for (;;) {
+        memset(&m, 0, sizeof m.h);
+        kern_return_t kr = mach_msg(&m.h, MACH_RCV_MSG | MACH_RCV_TIMEOUT | MACH_RCV_LARGE, 0, sizeof m, g_pd_port, 0, MACH_PORT_NULL);
+        if (kr != KERN_SUCCESS) break;
+        handle_port_destroyed(&m.h);
+    }
 }
 
 static void reset_dead_service(int e)
@@ -545,8 +569,8 @@ static void reply_socket_fd(mach_port_t reply, unsigned rid, int rfd, int wfd, u
 /* a reply carrying one port right: a complex message with one port descriptor, then
  * {"rec_execcnt": requester pidversion, "req_pid": requester pid, "port": that right} as launchd sends it
  * (10.INIX-670: libxpc asserts and invalidates the connection when the two uint64 keys are missing) */
-static void reply_port(mach_port_t reply, unsigned rid, mach_port_t port, mach_msg_type_name_t disp, unsigned vtype,
-                       unsigned rpid, unsigned rver)
+static kern_return_t reply_port(mach_port_t reply, unsigned rid, mach_port_t port, mach_msg_type_name_t disp, unsigned vtype,
+                                unsigned rpid, unsigned rver)
 {
     struct { mach_msg_header_t h; mach_msg_body_t bd; mach_msg_port_descriptor_t d; unsigned char x[512]; } m;
     memset(&m, 0, sizeof m);
@@ -561,7 +585,7 @@ static void reply_port(mach_port_t reply, unsigned rid, mach_port_t port, mach_m
     wkey(&w, k ? k : "port"); w32(&w, vtype);
     if (getenv("LSHOST_ERR")) { w.b[lenat + 4]++; wkey(&w, "error"); w32(&w, (unsigned)strtoul(getenv("LSHOST_ERR"), NULL, 0)); w32(&w, 0); w32(&w, 0); }
     unsigned len = w.n - lenat - 4; memcpy(w.b + lenat, &len, 4);
-    if (w.over || w.n > sizeof m.x) { fprintf(stderr, "lshost: reply to a look-up too large (%u bytes, over %d): not sent\n", w.n, w.over); return; }
+    if (w.over || w.n > sizeof m.x) { fprintf(stderr, "lshost: reply to a look-up too large (%u bytes, over %d): not sent\n", w.n, w.over); return KERN_FAILURE; }
     memcpy(m.x, w.b, w.n);
     m.h.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_MOVE_SEND_ONCE, 0) | MACH_MSGH_BITS_COMPLEX;
     m.h.msgh_size = (mach_msg_size_t)(sizeof m.h + sizeof m.bd + sizeof m.d + w.n);
@@ -570,6 +594,7 @@ static void reply_port(mach_port_t reply, unsigned rid, mach_port_t port, mach_m
     m.d.name = port; m.d.disposition = disp; m.d.type = MACH_MSG_PORT_DESCRIPTOR;
     kern_return_t kr = mach_msg(&m.h, MACH_SEND_MSG, m.h.msgh_size, 0, MACH_PORT_NULL, 0, MACH_PORT_NULL);
     if (kr) fprintf(stderr, "lshost: reply failed 0x%x\n", kr);
+    return kr;
 }
 
 /* launchd's answer to a look-up of a name it does not know (macOS 26.5): a simple message with
@@ -1105,9 +1130,11 @@ static void ljob_names_reset(pid_t pid)
             fprintf(stderr, "lshost: %s: its job (pid %d) has exited, awaiting receive right return (port 0x%x)\n", reg[e].name, pid, reg[e].port);
             continue;
         }
+        mach_port_t oldp = reg[e].port;
         mach_port_t p = MACH_PORT_NULL;
         mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &p);
         mach_port_insert_right(mach_task_self(), p, p, MACH_MSG_TYPE_MAKE_SEND);
+        if (oldp != MACH_PORT_NULL) mach_port_deallocate(mach_task_self(), oldp);
         fprintf(stderr, "lshost: %s: its job (pid %d) has exited, a new port (old send rights are dead names)\n", reg[e].name, pid);
         reg[e].port = p; reg[e].moved = 0; reg[e].cpid = 0; reg[e].pd_armed = 0;
     }
@@ -3233,12 +3260,15 @@ static int serve_one(void)
         mach_msg_destroy(&m.h);
         return 1;
     }
+    if (e >= 0 && (id == ROUTINE_CHECKIN || id == ROUTINE_CHECKIN_DOMAIN)) drain_port_destroyed();
     if (e >= 0 && (id == ROUTINE_CHECKIN || id == ROUTINE_CHECKIN_DOMAIN) && !reg[e].moved && checkin_allowed(name, rpid)) { /* the service gets the receive right; we keep a send right */
         fprintf(stderr, "lshost: check-in \"%s\"\n", name);
         if (!reg[e].pd_armed) register_pd(e); /* mo-76p7c2 */
-        reg[e].moved = 1; reg[e].cpid = rpid; ncheckin++;
-        if (getenv("LSHOST_AFTER_NAME") && !strcmp(name, getenv("LSHOST_AFTER_NAME"))) after_name_seen = 1;
-        reply_port(m.h.msgh_remote_port, getenv("LSHOST_ECHO") ? REPLY_ID | (id & 0xffffff) : REPLY_ID, reg[e].port, MACH_MSG_TYPE_MOVE_RECEIVE, 0x15000, rpid, rver);
+        kern_return_t rkr = reply_port(m.h.msgh_remote_port, getenv("LSHOST_ECHO") ? REPLY_ID | (id & 0xffffff) : REPLY_ID, reg[e].port, MACH_MSG_TYPE_MOVE_RECEIVE, 0x15000, rpid, rver);
+        if (rkr == KERN_SUCCESS) {
+            reg[e].moved = 1; reg[e].cpid = rpid; ncheckin++;
+            if (getenv("LSHOST_AFTER_NAME") && !strcmp(name, getenv("LSHOST_AFTER_NAME"))) after_name_seen = 1;
+        }
         if (strstr(name, "iohideventsystem")) {  /* 14.INIX-936 diagnosis: the right lshost keeps right after the receive right left */
             mach_port_type_t pt = 0; kern_return_t tk = mach_port_type(mach_task_self(), reg[e].port, &pt);
             fprintf(stderr, "lshost: 936 check-in of \"%s\" by pid %u: port 0x%x type kr 0x%x 0x%x\n", name, rpid, reg[e].port, tk, pt);
@@ -3418,9 +3448,9 @@ int main(int argc, char **argv)
     mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &g_boot);
     mach_port_insert_right(mach_task_self(), g_boot, g_boot, MACH_MSG_TYPE_MAKE_SEND);
     mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_PORT_SET, &g_set);
-    mach_port_insert_member(mach_task_self(), g_boot, g_set);
     mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &g_pd_port);
     mach_port_insert_member(mach_task_self(), g_pd_port, g_set);
+    mach_port_insert_member(mach_task_self(), g_boot, g_set);
     kern_return_t kr = task_set_special_port(mach_task_self(), TASK_BOOTSTRAP_PORT, g_boot);
     if (kr) { fprintf(stderr, "lshost: task_set_special_port 0x%x\n", kr); return 1; }
     xsvc_load();
