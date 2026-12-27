@@ -93,7 +93,7 @@ extern int lshost_fa_destroy(posix_spawn_file_actions_t *) __asm("_posix_spawn_f
 #endif
 
 extern char **environ;
-static mach_port_t g_boot, g_set; /* g_set: the bootstrap port and the sink ports (LSHOST_SINK), 10.INIX-694 */
+static mach_port_t g_boot, g_set, g_pd_port; /* g_set: the bootstrap port, g_pd_port and the sink ports (LSHOST_SINK), 10.INIX-694, mo-76p7c2 */
 
 /* the request and reply ids, as the requests show them: 0x40000000 marks an xpc_pipe routine, the low bits name it */
 #define ROUTINE_LOOKUP  0x40000324  /* {handle, flags, name, type 1, lookup-handle}: a client wants a send right */
@@ -137,6 +137,7 @@ static struct {
     unsigned scope_pid;  /* zero for services in the global namespace */
     int loaded_job;  /* index in lj, or -1 */
     unsigned char nonlaunching;  /* cached _ExperimentalNonLaunching match */
+    unsigned char pd_armed;      /* mo-76p7c2: MACH_NOTIFY_PORT_DESTROYED registered on g_pd_port */
 } reg[MAXSVC];
 static int nreg, ncheckin, after_name_seen;
 static int g_ind_e = -1;  /* 14.INIX-812: the entry of IndigoHIDRegistrationPort (LSHOST_INDIGO) */
@@ -347,6 +348,51 @@ static int register_scoped_service(const char *name, unsigned pid)
 /* only the host HID service has the ResetAtClose behaviour: every other service keeps the launchd stand-in's earlier rules, so that
  * the LaunchServices and WindowServer lanes (ws821) see no change from 14.INIX-936 */
 static int is_hid_service(const char *n) { return n && !strcmp(n, "com.apple.iohideventsystem"); }
+static int register_pd(int e)
+{
+    if (e < 0 || reg[e].port == MACH_PORT_NULL || g_pd_port == MACH_PORT_NULL) return 0;
+    if (is_sink(reg[e].name)) return 0;
+    mach_port_t prev = MACH_PORT_NULL;
+    kern_return_t kr = mach_port_request_notification(
+        mach_task_self(), reg[e].port, MACH_NOTIFY_PORT_DESTROYED, 0,
+        g_pd_port, MACH_MSG_TYPE_MAKE_SEND_ONCE, &prev);
+    if (prev != MACH_PORT_NULL) mach_port_deallocate(mach_task_self(), prev);
+    if (kr != KERN_SUCCESS) {
+        fprintf(stderr, "lshost: port-destroyed request for \"%s\" (0x%x) failed: 0x%x\n", reg[e].name, reg[e].port, kr);
+        return 0;
+    }
+    reg[e].pd_armed = 1;
+    return 1;
+}
+
+static void handle_port_destroyed(mach_msg_header_t *h)
+{
+    if (h->msgh_id != MACH_NOTIFY_PORT_DESTROYED || !(h->msgh_bits & MACH_MSGH_BITS_COMPLEX) ||
+        h->msgh_size < sizeof(mach_msg_header_t) + sizeof(mach_msg_body_t) + sizeof(mach_msg_port_descriptor_t)) {
+        mach_msg_destroy(h);
+        return;
+    }
+    mach_msg_body_t *bd = (mach_msg_body_t *)(h + 1);
+    if (bd->msgh_descriptor_count < 1) {
+        mach_msg_destroy(h);
+        return;
+    }
+    mach_msg_port_descriptor_t *pd = (mach_msg_port_descriptor_t *)(bd + 1);
+    mach_port_t p = pd->name;
+    if (p == MACH_PORT_NULL) return;
+    for (int e = 0; e < nreg; e++) {
+        if (reg[e].port == p) {
+            reg[e].moved = 0;
+            reg[e].cpid = 0;
+            reg[e].pd_armed = 0;
+            fprintf(stderr, "lshost: reclaimed receive right for \"%s\" (port 0x%x)\n", reg[e].name, p);
+            return;
+        }
+    }
+    fprintf(stderr, "lshost: reclaimed untracked receive right 0x%x, destroying\n", p);
+    mach_port_mod_refs(mach_task_self(), p, MACH_PORT_RIGHT_RECEIVE, -1);
+}
+
 static void reset_dead_service(int e)
 {
     if (!hid_live() || e < 0 || !reg[e].moved || is_sink(reg[e].name) || !is_hid_service(reg[e].name)) return;
@@ -365,6 +411,7 @@ static void reset_dead_service(int e)
     reg[e].port = p;
     reg[e].moved = 0;
     reg[e].cpid = 0;
+    reg[e].pd_armed = 0;
     fprintf(stderr, "lshost: reset dead service \"%s\" (old 0x%x -> new 0x%x)\n", reg[e].name, oldp, p);
 }
 
@@ -1044,11 +1091,25 @@ static void ljob_names_reset(pid_t pid)
 {
     for (int e = 0; e < nreg; e++) {
         if (!reg[e].moved || reg[e].cpid != (unsigned)pid || reg[e].loaded_job < 0) continue;
+        /* mo-76p7c2: if the receive right returned via MACH_NOTIFY_PORT_DESTROYED, keep the existing port so client send rights stay valid. */
+        mach_port_type_t pt = 0;
+        if (reg[e].port != MACH_PORT_NULL &&
+            mach_port_type(mach_task_self(), reg[e].port, &pt) == KERN_SUCCESS &&
+            (pt & MACH_PORT_TYPE_RECEIVE)) {
+            reg[e].moved = 0; reg[e].cpid = 0; reg[e].pd_armed = 0;
+            fprintf(stderr, "lshost: %s: its job (pid %d) has exited, receive right preserved (port 0x%x)\n", reg[e].name, pid, reg[e].port);
+            continue;
+        }
+        /* Wait for the in-flight port-destroyed notification instead of replacing a live service port. */
+        if (reg[e].pd_armed && reg[e].port != MACH_PORT_NULL && !port_is_dead(reg[e].port)) {
+            fprintf(stderr, "lshost: %s: its job (pid %d) has exited, awaiting receive right return (port 0x%x)\n", reg[e].name, pid, reg[e].port);
+            continue;
+        }
         mach_port_t p = MACH_PORT_NULL;
         mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &p);
         mach_port_insert_right(mach_task_self(), p, p, MACH_MSG_TYPE_MAKE_SEND);
         fprintf(stderr, "lshost: %s: its job (pid %d) has exited, a new port (old send rights are dead names)\n", reg[e].name, pid);
-        reg[e].port = p; reg[e].moved = 0; reg[e].cpid = 0;
+        reg[e].port = p; reg[e].moved = 0; reg[e].cpid = 0; reg[e].pd_armed = 0;
     }
 }
 
@@ -2992,6 +3053,7 @@ static int serve_one(void)
     /* a sink's message: kept unanswered. Destroying it would answer its reply right with a send-once notification, the sender's connection
      * would fail, and its next log message would look the name up again. */
     if (m.h.msgh_local_port != g_boot) {
+        if (g_pd_port != MACH_PORT_NULL && m.h.msgh_local_port == g_pd_port) { handle_port_destroyed(&m.h); return 1; } /* mo-76p7c2 */
         if (g_ind_e >= 0 && m.h.msgh_local_port == reg[g_ind_e].port) { indigo_register(&m.h); return 1; }  /* 14.INIX-812 */
         for (int e = 0; !hid_live() && e < nreg; e++) if (reg[e].port == m.h.msgh_local_port &&
             !strcmp(reg[e].name, "com.apple.iohideventsystem") && m.h.msgh_id == 70000) {
@@ -3173,6 +3235,7 @@ static int serve_one(void)
     }
     if (e >= 0 && (id == ROUTINE_CHECKIN || id == ROUTINE_CHECKIN_DOMAIN) && !reg[e].moved && checkin_allowed(name, rpid)) { /* the service gets the receive right; we keep a send right */
         fprintf(stderr, "lshost: check-in \"%s\"\n", name);
+        if (!reg[e].pd_armed) register_pd(e); /* mo-76p7c2 */
         reg[e].moved = 1; reg[e].cpid = rpid; ncheckin++;
         if (getenv("LSHOST_AFTER_NAME") && !strcmp(name, getenv("LSHOST_AFTER_NAME"))) after_name_seen = 1;
         reply_port(m.h.msgh_remote_port, getenv("LSHOST_ECHO") ? REPLY_ID | (id & 0xffffff) : REPLY_ID, reg[e].port, MACH_MSG_TYPE_MOVE_RECEIVE, 0x15000, rpid, rver);
@@ -3356,6 +3419,8 @@ int main(int argc, char **argv)
     mach_port_insert_right(mach_task_self(), g_boot, g_boot, MACH_MSG_TYPE_MAKE_SEND);
     mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_PORT_SET, &g_set);
     mach_port_insert_member(mach_task_self(), g_boot, g_set);
+    mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &g_pd_port);
+    mach_port_insert_member(mach_task_self(), g_pd_port, g_set);
     kern_return_t kr = task_set_special_port(mach_task_self(), TASK_BOOTSTRAP_PORT, g_boot);
     if (kr) { fprintf(stderr, "lshost: task_set_special_port 0x%x\n", kr); return 1; }
     xsvc_load();
