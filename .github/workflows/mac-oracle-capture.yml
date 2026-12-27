@@ -1083,14 +1083,22 @@ jobs:
               echo "SKIP bicubic_1d_256_h: metal toolchain unavailable" > "$OUT/bicubic-256.txt"
             elif xcrun -sdk macosx metal -std=metal3.1 -mmacosx-version-min=14.0 -o "$W/libs/bicubic256.metallib" "$W/bicubic256.metal" > "$W/bicubic-compile.log" 2>&1; then
               cp "$W/libs/bicubic256.metallib" "$OUT/bicubic256.metallib"
-              xcrun -sdk macosx swiftc -swift-version 5 -O -o "$W/run_bicubic256" "$W/run_bicubic256.swift"
-              BICUBIC_RC=0
-              perl -e 'alarm shift; exec @ARGV' 300 \
-                "$W/run_bicubic256" "$W/libs/bicubic256.metallib" > "$OUT/bicubic-256.txt" 2>&1 || BICUBIC_RC=$?
-              if [ "$BICUBIC_RC" -eq 0 ]; then
-                BICUBIC_STATUS="ran"
+              if xcrun -sdk macosx swiftc -swift-version 5 -O -o "$W/run_bicubic256" "$W/run_bicubic256.swift" > "$W/bicubic-swift-compile.log" 2>&1; then
+                BICUBIC_RC=0
+                perl -e 'alarm shift; exec @ARGV' 300 \
+                  "$W/run_bicubic256" "$W/libs/bicubic256.metallib" > "$OUT/bicubic-256.txt" 2>&1 || BICUBIC_RC=$?
+                if [ "$BICUBIC_RC" -eq 0 ]; then
+                  BICUBIC_STATUS="ran"
+                else
+                  BICUBIC_STATUS="failed"
+                fi
               else
-                BICUBIC_STATUS="failed"
+                BICUBIC_STATUS="compile_failed"
+                BICUBIC_RC=1
+                {
+                  echo "FAIL bicubic_1d_256_h: swift runner compile failed"
+                  cat "$W/bicubic-swift-compile.log"
+                } > "$OUT/bicubic-256.txt"
               fi
             else
               BICUBIC_STATUS="compile_failed"
@@ -1222,14 +1230,22 @@ jobs:
               echo "SKIP rate_map_8x4: metal toolchain unavailable" > "$OUT/rate-map.txt"
             elif xcrun -sdk macosx metal -std=metal3.1 -mmacosx-version-min=14.0 -o "$W/libs/ratemap.metallib" "$W/ratemap.metal" > "$W/ratemap-compile.log" 2>&1; then
               cp "$W/libs/ratemap.metallib" "$OUT/ratemap.metallib"
-              xcrun -sdk macosx swiftc -swift-version 5 -O -o "$W/run_ratemap" "$W/run_ratemap.swift"
-              RATEMAP_RC=0
-              perl -e 'alarm shift; exec @ARGV' 300 \
-                "$W/run_ratemap" "$W/libs/ratemap.metallib" > "$OUT/rate-map.txt" 2>&1 || RATEMAP_RC=$?
-              if [ "$RATEMAP_RC" -eq 0 ]; then
-                RATEMAP_STATUS="ran"
+              if xcrun -sdk macosx swiftc -swift-version 5 -O -o "$W/run_ratemap" "$W/run_ratemap.swift" > "$W/ratemap-swift-compile.log" 2>&1; then
+                RATEMAP_RC=0
+                perl -e 'alarm shift; exec @ARGV' 300 \
+                  "$W/run_ratemap" "$W/libs/ratemap.metallib" > "$OUT/rate-map.txt" 2>&1 || RATEMAP_RC=$?
+                if [ "$RATEMAP_RC" -eq 0 ]; then
+                  RATEMAP_STATUS="ran"
+                else
+                  RATEMAP_STATUS="failed"
+                fi
               else
-                RATEMAP_STATUS="failed"
+                RATEMAP_STATUS="compile_failed"
+                RATEMAP_RC=1
+                {
+                  echo "FAIL rate_map_8x4: swift runner compile failed"
+                  cat "$W/ratemap-swift-compile.log"
+                } > "$OUT/rate-map.txt"
               fi
             else
               RATEMAP_STATUS="compile_failed"
