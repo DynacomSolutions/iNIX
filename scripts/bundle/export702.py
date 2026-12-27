@@ -70,6 +70,31 @@ def refusals(fixtures):
                 ok(f"xcode-{xcode} {lab}: output equals the Mac's line for line ({want[0] if want else ''})", got == want, f"\n  got  {got}\n  want {want}")
                 ok(f"xcode-{xcode} {lab}: no .ipa is written", not glob.glob(os.path.join(ep, "*.ipa")))
         ok("the not-installed refusal in export_archive.py is ORACLE-tagged", E.not_installed("iOS", "App Store", "T", "N").origin == "ORACLE")
+        extras_arc = os.path.join(work, "extras", "Throwaway.xcarchive")
+        extras_app = os.path.join(extras_arc, "Products", "Applications", "Throwaway.app")
+        write_bundle(extras_app, "Throwaway", "dev.inix.throwaway", "26.0")
+        fw = os.path.join(extras_app, "Frameworks")
+        write_bundle(os.path.join(fw, "Inner.framework"), "Inner", "dev.inix.throwaway.inner", "26.0", filetype=6)
+        for lib in ("libboth.dylib", "libswiftCoreFoundation.dylib"):
+            open(os.path.join(fw, lib), "wb").close()
+        props = {"ApplicationPath": "Applications/Throwaway.app", "Architectures": ["arm64"], "CFBundleIdentifier": "dev.inix.throwaway", "CFBundleShortVersionString": "1.0", "CFBundleVersion": "1", "SigningIdentity": "", "Team": "TESTTEAM01"}
+        with open(os.path.join(extras_arc, "Info.plist"), "wb") as f: plistlib.dump({"ApplicationProperties": props, "ArchiveVersion": 2, "CreationDate": datetime.datetime(2026, 12, 27, 7, 47, 39), "Name": "Throwaway", "SchemeName": "Throwaway"}, f)
+        extras_opts = plistlib.dumps({"destination": "export", "manageAppVersionAndBuildNumber": False, "method": "app-store-connect", "provisioningProfiles": {"dev.inix.throwaway": "iNIX AppStore Unsigned"}, "signingStyle": "manual", "stripSwiftSymbols": False, "teamID": "TESTTEAM01", "testFlightInternalTestingOnly": True, "uploadSymbols": False})
+        want_extras = [
+            "error: exportArchive No \"iOS App Store\" profiles for team 'TESTTEAM01' matching 'iNIX AppStore Unsigned' are installed.",
+            "",
+            'error: exportArchive No signing certificate "iOS Distribution" found',
+            "",
+            'error: exportArchive No signing certificate "iOS Distribution" found',
+            "",
+            'error: exportArchive No signing certificate "iOS Distribution" found',
+            "",
+            "** EXPORT FAILED **",
+        ]
+        rc, got, ep = run_export(extras_arc, extras_opts, work, "26.0")
+        ok("xcode-26.6 store-extras-nostrip: rc 70 equals the Mac's rc 70", rc == 70)
+        ok("xcode-26.6 store-extras-nostrip: output reports missing profile plus one missing certificate per embedded framework/dylib", got == want_extras, f"\n  got  {got}\n  want {want_extras}")
+        ok("xcode-26.6 store-extras-nostrip: no .ipa is written", not glob.glob(os.path.join(ep, "*.ipa")))
     finally: shutil.rmtree(work, ignore_errors=True)
 
 

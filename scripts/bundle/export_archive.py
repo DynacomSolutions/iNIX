@@ -253,6 +253,9 @@ def resolve(archive, opts, ids, profs, now, log, xcode="27.0"):
             else: missing.append(not_installed(plat, kind, team, spec))
         if missing:
             if xcode != "26.0": missing.reverse()
+            # Xcode 26.6 (mo-ogshjc): embedded frameworks and dylibs without a profile also report a missing signing certificate when none matches.
+            if not [i for i in ids if i.matches(sel, team, now)]:
+                missing.extend(no_cert(sel, team) for x in code_items(app) if x not in bs)
             raise Refusal(missing[0].line, missing[0].hint, "ORACLE", missing[1:])
         ident = pick_identity(); plan = {}
         for b in bs:
