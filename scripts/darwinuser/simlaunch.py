@@ -1961,6 +1961,66 @@ def springboard_boot_p7_test():
         sys.exit(1)
 
 
+def springboard_guard_test():
+    """mo-86of8b: shared --springboard BKHID guard wiring and deduplication."""
+    base = tempfile.mkdtemp(prefix="simlaunch-sbguard.")
+    bad = []
+    try:
+        guard = os.path.join(base, SPRINGBOARD_GUARD_NAME)
+        other_guard = os.path.join(base, "build", SPRINGBOARD_GUARD_NAME)
+        os.makedirs(os.path.dirname(other_guard))
+        open(guard, "wb").close()
+        open(other_guard, "wb").close()
+        guard_link = os.path.join(base, "sb-guard-link.dylib")
+        os.symlink(guard, guard_link)
+        tap = os.path.join(base, "oslog_tap.dylib")
+        surf = os.path.join(base, "libinix_iosurface.dylib")
+
+        # Path resolution: explicit env var, empty/missing disable, and missing default.
+        if springboard_guard_path({SPRINGBOARD_GUARD_ENV: guard}) != guard:
+            bad.append("explicit INIX_SPRINGBOARD_GUARD not returned")
+        if springboard_guard_path({SPRINGBOARD_GUARD_ENV: ""}) is not None:
+            bad.append("empty INIX_SPRINGBOARD_GUARD should disable guard")
+        if springboard_guard_path({SPRINGBOARD_GUARD_ENV: os.path.join(base, "missing.dylib")}) is not None:
+            bad.append("missing INIX_SPRINGBOARD_GUARD should return None")
+
+        # Colon flattening and deduplication.
+        if merge_dyld_inserts([surf], ["%s:%s::%s" % (surf, tap, tap)]) != [surf, tap]:
+            bad.append("merge_dyld_inserts did not flatten/dedupe in order")
+
+        env_on = {SPRINGBOARD_GUARD_ENV: guard}
+        env_off = {SPRINGBOARD_GUARD_ENV: ""}
+        if springboard_guard_inserts(SPRINGBOARD_LABEL, [], True, env_on) != [guard]:
+            bad.append("SpringBoard on --springboard did not receive guard")
+        if springboard_guard_inserts("alias.label", [], True, env_on, job_label=SPRINGBOARD_LABEL) != [guard]:
+            bad.append("SpringBoard job_label alias did not receive guard")
+        if springboard_guard_inserts(SPRINGBOARD_LABEL, [tap], True, env_on) != [tap, guard]:
+            bad.append("guard did not append after caller insert")
+        if springboard_guard_inserts(SPRINGBOARD_LABEL, [], False, env_on) != []:
+            bad.append("non-springboard boot must not receive guard")
+        if springboard_guard_inserts("com.apple.backboardd", [], True, env_on) != []:
+            bad.append("backboardd must not receive SpringBoard guard")
+        if springboard_guard_inserts("com.apple.PineBoard", [], True, env_on) != []:
+            bad.append("PineBoard must not receive SpringBoard guard")
+        if springboard_guard_inserts(SPRINGBOARD_LABEL, [guard], True, env_on) != [guard]:
+            bad.append("exact guard path was duplicated")
+        if springboard_guard_inserts(SPRINGBOARD_LABEL, [other_guard], True, env_on) != [other_guard]:
+            bad.append("caller springboard.dylib was duplicated")
+        if springboard_guard_inserts(SPRINGBOARD_LABEL, ["%s:%s" % (tap, other_guard)], True, env_on) != [tap, other_guard]:
+            bad.append("colon-joined caller springboard.dylib was duplicated")
+        if springboard_guard_inserts(SPRINGBOARD_LABEL, [guard_link], True, env_on) != [guard_link]:
+            bad.append("symlink to guard dylib was duplicated")
+        if springboard_guard_inserts(SPRINGBOARD_LABEL, [], True, env_off) != []:
+            bad.append("disabled guard was still injected")
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+    for b in bad:
+        print("simlaunch self-test: FAIL springboard_guard " + b)
+    print("simlaunch self-test: %s (mo-86of8b shared springboard guard wiring)" % ("FAIL" if bad else "ok"))
+    if bad:
+        sys.exit(1)
+
+
 def self_test():
     ws_test()
     wait_log_test()
@@ -1974,6 +2034,7 @@ def self_test():
     xcuitest_test()
     springboard_prefs_test()
     springboard_boot_p7_test()
+    springboard_guard_test()
     pidsuspend_test()
     dxrun_cache_dir_test()
     voiceover_prefs_test()
@@ -2480,6 +2541,55 @@ def springboard_lowprio_default(env, springboard):
         env.setdefault("LSHOST_LOWPRIO_JOBS", SPRINGBOARD_LOWPRIO_JOBS)
 
 
+SPRINGBOARD_LABEL = "com.apple.SpringBoard"
+SPRINGBOARD_GUARD_ENV = "INIX_SPRINGBOARD_GUARD"
+SPRINGBOARD_GUARD_NAME = "springboard.dylib"
+
+
+def merge_dyld_inserts(*groups):
+    """Flatten colon-separated DYLD_INSERT_LIBRARIES entries, preserving order and dropping duplicates."""
+    out, seen = [], set()
+    for group in groups:
+        for raw in group:
+            if not raw:
+                continue
+            for entry in raw.split(":"):
+                if entry and entry not in seen:
+                    seen.add(entry)
+                    out.append(entry)
+    return out
+
+
+def springboard_guard_path(environ=None):
+    """Path to the compiled SpringBoard BKHIDUISensorService guard dylib, if configured or present beside simlaunch.py."""
+    src = os.environ if environ is None else environ
+    if SPRINGBOARD_GUARD_ENV in src:
+        val = src[SPRINGBOARD_GUARD_ENV]
+        return val if val and os.path.isfile(val) else None
+    cand = os.path.join(HERE, SPRINGBOARD_GUARD_NAME)
+    return cand if os.path.isfile(cand) else None
+
+
+def springboard_guard_inserts(label, more, springboard, environ=None, job_label=None):
+    """Append the SpringBoard BKHID guard dylib on --springboard boots when present and not already inserted."""
+    merged = merge_dyld_inserts(more)
+    if not springboard or SPRINGBOARD_LABEL not in (label, job_label):
+        return merged
+    guard = springboard_guard_path(environ)
+    if not guard:
+        return merged
+    guard_real = os.path.realpath(guard)
+    for entry in merged:
+        if (
+            entry == guard
+            or os.path.basename(entry) == SPRINGBOARD_GUARD_NAME
+            or os.path.realpath(entry) == guard_real
+        ):
+            return merged
+    merged.append(guard)
+    return merged
+
+
 def loaded_jobs(simroot, flags, started, data, extra=(), prewarm=(), job_inserts=None, springboard=False, voiceover_groups=False):
     by_label = {}
     prewarm_set = set(prewarm)
@@ -2770,7 +2880,9 @@ def main(argv):
         for k in ("IPHONE_TVOUT_EXTENDED_PROPERTIES", "SIMULATOR_EXTENDED_DISPLAY_PROPERTIES"): env.pop(k)
     # 14.INIX-807, 14.INIX-817: the iNIX IOSurface stand-in (and optional softmtl GPU stand-in when INIX_SOFTMTL is set) go into every job and the app, first in DYLD_INSERT_LIBRARIES
     surf = sim_standin_inserts()
-    def inserts(more): return ["DYLD_INSERT_LIBRARIES=" + ":".join(surf + more)] if surf + more else []
+    def inserts(more):
+        merged = merge_dyld_inserts(surf, more)
+        return ["DYLD_INSERT_LIBRARIES=" + ":".join(merged)] if merged else []
     app_ins, app_words = [], []
     for k, v in os.environ.items():
         if not (k.startswith("SIMCTL_CHILD_") and len(k) > 13): continue
@@ -2814,6 +2926,7 @@ def main(argv):
                     extra[i] = key + "=" + backboard_frame_dir
                     break
         more = [w[22:] for w in extra if w.startswith("DYLD_INSERT_LIBRARIES=")]
+        more = springboard_guard_inserts(label, more, springboard, job_label=job_label)
         job_env_words = [w for w in extra if not w.startswith("DYLD_INSERT_LIBRARIES=")]
         job_env_words += jobset_env(cat, job_label, job_env_words)
         job_env_words += springboard_daemon_env_defaults(job_label, job_env_words, springboard, voiceover_groups=voiceover_groups)
