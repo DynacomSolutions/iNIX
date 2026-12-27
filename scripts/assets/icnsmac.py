@@ -292,8 +292,8 @@ def _source(folder, fn):
         w, h, rows = _turned(png, *icnscat.decode_png(png)); k = np.frombuffer(b"".join(rows), np.uint8).reshape(h, w, 4) / 255
     else:
         w, h, mx, rows = _rgba_samples(header, chunks, idat); w, h, rows = _turned(png, w, h, rows); k = np.array(rows, np.float64).reshape(h, w, 4) / mx
-    if mode == "deep":  # 10.INIX-718: Core Image's measured 16-bit curve (ciscale_669.curve16), exact
-        return ciscale_669.decode_exact(ciscale_669.curve16()[np.array(rows, np.int64).reshape(h, w, 4)[..., :3]], k[..., 3], bound=True)
+    if mode == "deep":  # 10.INIX-718: Core Image's measured 16-bit curve (ciscale_669.curve16); CURVE_EPS bounds cross-macOS-version f32 drift (< 2^-20)
+        return ciscale_669.decode_exact(ciscale_669.curve16()[np.array(rows, np.int64).reshape(h, w, 4)[..., :3]], k[..., 3], bound=True, eps=ciscale_669.CURVE_EPS)
     return ciscale_669.decode_exact(k[..., :3], k[..., 3], bound=True)
 
 

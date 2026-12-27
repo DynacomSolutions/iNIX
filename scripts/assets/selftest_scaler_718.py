@@ -664,7 +664,7 @@ def check_source_slots():
 
 
 def check_macos26_16bit_ci_decode():
-    # macOS 26.7.3 (25G309) / Xcode 26.6 (17F113, arm64) Core Image float identity renders
+    # macOS 26.7.3 (25G342) / Xcode 26.6 (17F113, arm64) Core Image float identity renders
     # (make_oracle_718.py). Verify curve16() invariants and exact uncompressed rgbaf digests.
     curve = C.curve16().astype(np.float32)
     expect(curve.shape == (65536,) and curve[0] == 0.0 and curve[65535] == 1.0,
@@ -707,10 +707,22 @@ def check_macos26_u_cases():
             expect(len(icns) == size and hashlib.sha256(icns).hexdigest() == digest,
                    f"u_{form}: AppIcon.icns differs from macOS 26.7.3 oracle")
 
-    # GA16 premultiply near-tie guard (distance 5.34e-4, between 2^-11 and 2^-10).
+    # GA16 premultiply near-tie guard (distance 5.34e-4, between 2^-11 and 2^-10) is scoped to GA16 (ch=2);
+    # RGBA16 (ch=4) keeps the 2^-11 bound so Display P3 pixel (1274, 0, 0, 52957) still passes.
     px = icnscat.W.Rgba(bytes((1274 >> 8, 1274 >> 8, 1274 >> 8, 52957 >> 8)))
     px.deep = ([1274, 52957], 2)
     expect(unicar.unsure(px), "unicar.unsure missed GA16 half-float premultiply near-tie")
+    px_rgba = icnscat.W.Rgba(bytes((1274 >> 8, 0, 0, 52957 >> 8)))
+    px_rgba.deep = ([1274, 0, 0, 52957], 4)
+    expect(not unicar.unsure(px_rgba), "unicar.unsure over-refused RGBA16 pixel outside 2^-11 tie guard")
+
+    # Cross-macOS-version 16-bit curve drift: 32x32 grey split (48860 / 8224) scaled to 16x16
+    # differs at col 7 (186 vs 185) between Xcode 26.0/27.0 and macOS 26.7.3; strict mode must refuse it.
+    g = np.full((32, 32), 48860, dtype=np.int64)
+    g[:, 16:] = 8224
+    src, d0 = C.decode_exact(C.curve16()[np.stack([g, g, g], -1)], np.ones((32, 32), dtype=np.float64), bound=True, eps=C.CURVE_EPS)
+    _o, bounds = C.scale_bounded(src, 16, d0)
+    expect(not C.certain(*bounds)[:, 7].any(), "CURVE_EPS must flag cross-version 16-bit curve drift at col 7")
 
 
 check_recorded_midpoint_renders()

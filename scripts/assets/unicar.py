@@ -433,8 +433,9 @@ def deep_rows(px, w, h):
     return halves([x for g, a in zip(grey, alpha) for x in (g * a / 65535 / 65535, a / 65535)], 2 * w)
 def unsure(px):
     """Whether a 16-bit picture with an alpha channel has a value next to a tie of the half floats. There the errors of actool's float32 steps decide: of 30000 such values, 5271 differ by one step from the best order of the steps
-    that was found (tie-ios); macOS 26.7.3 u_greya16 GA16 premultiplication differs up to 6.86e-4 from a half tie (< 2^-10)."""
-    v, ch = px.deep; near = lambda x: abs(math.frexp(x / 65535 / 65535)[0] * 2048 % 1 - .5) < 2 ** -10
+    that was found (tie-ios); macOS 26.7.3 u_greya16 GA16 premultiplication differs up to 6.86e-4 from a half tie (< 2^-10, scoped to GA16 so RGBA16 keeps 2^-11)."""
+    v, ch = px.deep; tol = 2 ** -10 if ch == 2 else 2 ** -11
+    near = lambda x: abs(math.frexp(x / 65535 / 65535)[0] * 2048 % 1 - .5) < tol
     return ch in (2, 4) and any(near(c * a) for k in range(ch - 1) for c, a in set(zip(v[k::ch], v[ch - 1::ch])))
 def deep_colours(px, w, h):
     """The rows of a 16-bit colour picture as half floats, times their alpha (900 of 900 opaque pixels)."""

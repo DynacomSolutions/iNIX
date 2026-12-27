@@ -258,7 +258,7 @@ renders on both sides of each 8-bit boundary, at opaque and partial alpha.
 
 ## 12. macOS 26.7.3 / Xcode 26.6 arm64 oracle check (mo-nqszv5)
 
-A fresh capture of `make_oracle_718.py` on macOS 26.7.3 (25G309) / Xcode 26.6
+A fresh capture of `make_oracle_718.py` on macOS 26.7.3 (25G342) / Xcode 26.6
 (Build 17F113, arm64) checked all five Core Image float identity renders and all
 four `u_*` actool cases (`AppIcon.icns`, `Assets.car`, and `partial.plist`).
 
@@ -271,7 +271,9 @@ four `u_*` actool cases (`AppIcon.icns`, `Assets.car`, and `partial.plist`).
   `8.92e-7 < 2^-20`). Updating `curve16_718.bin` to this table reproduces all
   five uncompressed `dec-*.rgbaf` SHA-256 digests (`s_rgba16`, `s_grey16`,
   `s_greya16`, `s_rgb16`, `c_grey16`) with `f32(curve16[sample] * f32(alpha / 65535))`
-  and zero differing pixels.
+  and zero differing pixels. `icnsmac._source()` passes `eps=ciscale_669.CURVE_EPS`
+  (`2^-18`) to `decode_exact()` so strict mode refuses any pixel whose scaled
+  rounding depends on this cross-macOS-version f32 curve drift.
 - **`AppIcon.icns` (all 4 cases)**: `icnsmac.compile_catalogues` matches the
   macOS 26.7.3 `AppIcon.icns` output byte-for-byte for `u_rgba16` (132,925 B),
   `u_grey16` (12,819 B), `u_greya16` (87,479 B), and `u_rgb16` (18,250 B).
@@ -284,4 +286,5 @@ four `u_*` actool cases (`AppIcon.icns`, `Assets.car`, and `partial.plist`).
   entry); the 6 translucent `GA16` renditions differ by 1 binary16 step at 174
   of 1,703,936 standalone pixels (0 alpha diffs) near half-float premultiply
   ties (max distance `6.86e-4`). `unicar.unsure` widens its tie guard from
-  `2^-11` to `2^-10` (`9.77e-4`) so every such near-tie pixel is flagged.
+  `2^-11` to `2^-10` (`9.77e-4`) for `GA16` (`ch == 2`) while keeping `2^-11`
+  for `RGBA16` (`ch == 4`).
