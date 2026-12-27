@@ -1084,11 +1084,11 @@ def _data_model_features() -> list[dict[str, Any]]:
         ),
         _feature(
             "dm-refusal-xcode-version-outside-26-27",
-            "Refusal of INIX_COREDATA_XCODE values outside 26 or 27",
+            "Refusal of INIX_COREDATA_XCODE values outside 26, 27 or 27.1",
             "unsupported",
             ALL_PLATFORMS,
-            "Refuses uncompared Xcode version overrides in coredata.py and coreml.py.",
-            "scripts/appletools/coredata.py (line 23); scripts/appletools/selftest.py",
+            "Refuses uncompared Xcode version overrides in coredata.py (outside 26, 27, 27.1) and coreml.py.",
+            "scripts/appletools/coredata.py (lines 26-27); scripts/appletools/selftest.py",
         ),
     ]
 

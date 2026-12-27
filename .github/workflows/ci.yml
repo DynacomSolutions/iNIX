@@ -250,3 +250,128 @@ jobs:
           assert apple_b == inix_b, "byte mismatch"
           print(f"actool vs maccar.py macOS 27 Assets.car BYTE-IDENTICAL: {len(apple_b)} bytes sha256={hashlib.sha256(apple_b).hexdigest()}")
           PY
+
+      - name: Check live Xcode 27 ibtool byte-for-byte parity
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/inix-macos27-ibtool"
+          SRC="$PWD/examples/ib-fixtures/ios/LaunchScreen.storyboard"
+          OUT_APPLE="$WORK/apple"
+          OUT_INIX="$WORK/inix"
+          rm -rf "$WORK"
+          mkdir -p "$OUT_APPLE" "$OUT_INIX"
+
+          XCODE_REL=$(xcodebuild -version | awk '/^Xcode / { print $2 }')
+          test -n "$XCODE_REL"
+
+          xcrun ibtool \
+            --compile "$OUT_APPLE/LaunchScreen.storyboardc" \
+            --minimum-deployment-target 17.0 \
+            --target-device iphone \
+            --errors --warnings --notices \
+            "$SRC"
+          test -d "$OUT_APPLE/LaunchScreen.storyboardc"
+
+          INIX_IB_XCODE=27 python3 -I scripts/ib/xib2nib.py "$SRC" "$OUT_INIX/LaunchScreen.storyboardc"
+          test -d "$OUT_INIX/LaunchScreen.storyboardc"
+
+          python3 -I - "$OUT_APPLE/LaunchScreen.storyboardc" "$OUT_INIX/LaunchScreen.storyboardc" "$XCODE_REL" <<'PY'
+          import hashlib, os, sys
+
+          apple_dir, inix_dir, xcode_rel = sys.argv[1:4]
+          apple_files = sorted(os.listdir(apple_dir))
+          inix_files = sorted(os.listdir(inix_dir))
+          if not apple_files:
+              print(f"ERROR: empty output directory: {apple_dir}", file=sys.stderr)
+              sys.exit(1)
+          if apple_files != inix_files:
+              print(f"ERROR: file list mismatch: apple={apple_files} inix={inix_files}", file=sys.stderr)
+              sys.exit(1)
+
+          ok = True
+          for name in apple_files:
+              a_b = open(os.path.join(apple_dir, name), "rb").read()
+              i_b = open(os.path.join(inix_dir, name), "rb").read()
+              if a_b == i_b:
+                  print(f"ibtool vs xib2nib.py macOS 27 {name} BYTE-IDENTICAL: {len(a_b)} bytes sha256={hashlib.sha256(a_b).hexdigest()}")
+                  continue
+              ok = False
+              print(f"ERROR: {name} differs from live Xcode {xcode_rel} ibtool: apple={len(a_b)} sha256={hashlib.sha256(a_b).hexdigest()} inix={len(i_b)} sha256={hashlib.sha256(i_b).hexdigest()}", file=sys.stderr)
+              off = next((idx for idx, (x, y) in enumerate(zip(a_b, i_b)) if x != y), min(len(a_b), len(i_b)))
+              print(f"  first diff at byte {off}: apple={a_b[off:off+16].hex()} inix={i_b[off:off+16].hex()}", file=sys.stderr)
+          if not ok:
+              sys.exit(1)
+          PY
+
+      - name: Check live Xcode 27 momc byte-for-byte parity
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/inix-macos27-momc"
+          SRC="$PWD/examples/coredata-codegen/Flat.xcdatamodeld"
+          OUT_APPLE="$WORK/apple"
+          OUT_INIX="$WORK/inix"
+          rm -rf "$WORK"
+          mkdir -p "$OUT_APPLE" "$OUT_INIX"
+
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          XCODE_REL=$(xcodebuild -version | awk '/^Xcode / { print $2 }')
+          test -n "$SDK" && test -n "$XCODE_REL"
+
+          xcrun momc --sdkroot "$SDK" --iphoneos-deployment-target 17.0 "$SRC" "$OUT_APPLE/"
+          test -d "$OUT_APPLE/Flat.momd"
+
+          INIX_COREDATA_XCODE="$XCODE_REL" python3 -I scripts/appletools/coredata.py compile "$SRC" "$OUT_INIX/Flat.momd"
+          test -d "$OUT_INIX/Flat.momd"
+
+          python3 -I - "$OUT_APPLE/Flat.momd" "$OUT_INIX/Flat.momd" "$XCODE_REL" <<'PY'
+          import hashlib, os, plistlib, sys
+
+          apple_dir, inix_dir, xcode_rel = sys.argv[1:4]
+          apple_files = sorted(os.listdir(apple_dir))
+          inix_files = sorted(os.listdir(inix_dir))
+          if not apple_files:
+              print(f"ERROR: empty output directory: {apple_dir}", file=sys.stderr)
+              sys.exit(1)
+          if apple_files != inix_files:
+              print(f"ERROR: file list mismatch: apple={apple_files} inix={inix_files}", file=sys.stderr)
+              sys.exit(1)
+
+          ok = True
+          for name in apple_files:
+              a_b = open(os.path.join(apple_dir, name), "rb").read()
+              i_b = open(os.path.join(inix_dir, name), "rb").read()
+              if a_b == i_b:
+                  print(f"momc vs coredata.py macOS 27 {name} BYTE-IDENTICAL: {len(a_b)} bytes sha256={hashlib.sha256(a_b).hexdigest()}")
+                  continue
+              ok = False
+              print(f"ERROR: {name} differs from live Xcode {xcode_rel} momc: apple={len(a_b)} sha256={hashlib.sha256(a_b).hexdigest()} inix={len(i_b)} sha256={hashlib.sha256(i_b).hexdigest()}", file=sys.stderr)
+              off = next((idx for idx, (x, y) in enumerate(zip(a_b, i_b)) if x != y), min(len(a_b), len(i_b)))
+              print(f"  first diff at byte {off}: apple={a_b[off:off+16].hex()} inix={i_b[off:off+16].hex()}", file=sys.stderr)
+              if name.endswith(".mom"):
+                  try:
+                      pa = plistlib.loads(a_b)
+                      pi = plistlib.loads(i_b)
+                      ra = pa["$objects"][pa["$top"]["root"].data]
+                      ri = pi["$objects"][pi["$top"]["root"].data]
+                      for key in ("CDMCompilerToolVersion", "CDMCompilerXcodeVersion"):
+                          print(f"  {key}: apple={ra.get(key)!r} inix={ri.get(key)!r}", file=sys.stderr)
+                      if len(pa["$objects"]) != len(pi["$objects"]):
+                          print(f"  $objects len: apple={len(pa['$objects'])} inix={len(pi['$objects'])}", file=sys.stderr)
+                      else:
+                          diffs = [idx for idx, (x, y) in enumerate(zip(pa["$objects"], pi["$objects"])) if x != y]
+                          print(f"  $objects differing indices ({len(diffs)}): {diffs[:10]}", file=sys.stderr)
+                          for idx in diffs[:10]:
+                              print(f"    obj[{idx}] apple={pa['$objects'][idx]!r}", file=sys.stderr)
+                              print(f"    obj[{idx}] inix ={pi['$objects'][idx]!r}", file=sys.stderr)
+                  except Exception as exc:
+                      print(f"  plist inspect failed: {exc}", file=sys.stderr)
+              elif name.endswith(".plist"):
+                  try:
+                      pa = plistlib.loads(a_b)
+                      pi = plistlib.loads(i_b)
+                      print(f"  apple keys={list(pa.keys())} inix keys={list(pi.keys())}", file=sys.stderr)
+                  except Exception as exc:
+                      print(f"  plist inspect failed: {exc}", file=sys.stderr)
+          if not ok:
+              sys.exit(1)
+          PY
