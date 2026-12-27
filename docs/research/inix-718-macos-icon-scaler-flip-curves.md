@@ -255,3 +255,33 @@ grey-alpha, and more scaled opaque linear grey, RGB and palette sources.
 The RGB samples must include additional 16-bit sources to check when
 actool writes transparent black. Byte-changing ties need f32 identity
 renders on both sides of each 8-bit boundary, at opaque and partial alpha.
+
+## 12. macOS 26.7.3 / Xcode 26.6 arm64 oracle check (mo-nqszv5)
+
+A fresh capture of `make_oracle_718.py` on macOS 26.7.3 (25G309) / Xcode 26.6
+(Build 17F113, arm64) checked all five Core Image float identity renders and all
+four `u_*` actool cases (`AppIcon.icns`, `Assets.car`, and `partial.plist`).
+
+- **Core Image 16-bit sRGB decode**: `dec-s_grey16-256-2` (512 px) and
+  `dec-c_grey16-512-2` (1024 px) cover all 65,536 levels and agree on every
+  level. In the linear region (`sample <= 2650`) and at `65535`, the f32 values
+  match the earlier Xcode 26.0/27.0 table identically. Above `2650`, the arm64
+  macOS 26.7.3 curve lies `-14` to `+5` f32 steps from the correctly rounded
+  sRGB value (`-13` to `+8` steps from the earlier table, max relative delta
+  `8.92e-7 < 2^-20`). Updating `curve16_718.bin` to this table reproduces all
+  five uncompressed `dec-*.rgbaf` SHA-256 digests (`s_rgba16`, `s_grey16`,
+  `s_greya16`, `s_rgb16`, `c_grey16`) with `f32(curve16[sample] * f32(alpha / 65535))`
+  and zero differing pixels.
+- **`AppIcon.icns` (all 4 cases)**: `icnsmac.compile_catalogues` matches the
+  macOS 26.7.3 `AppIcon.icns` output byte-for-byte for `u_rgba16` (132,925 B),
+  `u_grey16` (12,819 B), `u_greya16` (87,479 B), and `u_rgb16` (18,250 B).
+- **`Assets.car` (`unicar`)**: `u_rgba16` (13/13 renditions, 3,065,160 B),
+  `u_grey16` (25/25 renditions, 1,906,952 B), and `u_rgb16` (13/13 renditions,
+  2,510,568 B) match every rendition byte-for-byte, differing from the raw car
+  only in the 29-byte CoreUI/Xcode 26.0 vs 26.6 version stamp. For `u_greya16`
+  (6,613,848 B), 19/25 renditions match byte-for-byte (all 10 `GA8` renditions,
+  both `GA8` packed sheets, the 1x `GA16` sheet, and the multisize `AppIcon`
+  entry); the 6 translucent `GA16` renditions differ by 1 binary16 step at 174
+  of 1,703,936 standalone pixels (0 alpha diffs) near half-float premultiply
+  ties (max distance `6.86e-4`). `unicar.unsure` widens its tie guard from
+  `2^-11` to `2^-10` (`9.77e-4`) so every such near-tie pixel is flagged.
