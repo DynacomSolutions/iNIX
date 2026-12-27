@@ -1,0 +1,319 @@
+name: Mac Oracle Capture
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Oracle capture suite to run'
+        required: true
+        type: choice
+        default: all
+        options:
+          - scaler-718
+          - export-archive
+          - all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-oracle-capture-${{ github.ref }}-${{ inputs.suite }}
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    name: Capture macOS 26 oracle fixtures
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Record runner and toolchain metadata
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/mac-oracle-out"
+          mkdir -p "$OUT"
+          {
+            echo "suite=$SUITE"
+            echo "commit=$(git rev-parse HEAD)"
+            echo "machine=$(uname -m)"
+            sw_vers
+            xcodebuild -version
+            echo "developer_dir=$(xcode-select -p)"
+            echo "ios_sdk=$(xcrun --sdk iphoneos --show-sdk-version)"
+            echo "python=$(python3 --version 2>&1)"
+          } | tee "$OUT/host.txt"
+
+      - name: Capture scaler-718 oracle fixtures (mo-nqszv5)
+        if: inputs.suite == 'scaler-718' || inputs.suite == 'all'
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          set -euo pipefail
+          W="$RUNNER_TEMP/inix-scaler-718"
+          OUT="$RUNNER_TEMP/mac-oracle-out/scaler-718"
+          rm -rf "$W" "$OUT"
+          mkdir -p "$W/in/ci" "$OUT/actool" "$OUT/ci" "$OUT/in"
+
+          python3 -I scripts/assets/make_oracle_718.py "$W/in"
+          cp "$W/in/cases.txt" "$W/in/ci_jobs.tsv" "$OUT/in/"
+
+          while IFS= read -r CASE; do
+            [ -n "$CASE" ] || continue
+            CASE_OUT="$OUT/actool/$CASE"
+            mkdir -p "$CASE_OUT"
+            RC=0
+            xcrun actool "$W/in/$CASE/Assets.xcassets" \
+              --compile "$CASE_OUT" \
+              --output-partial-info-plist "$CASE_OUT/partial.plist" \
+              --app-icon AppIcon \
+              --enable-on-demand-resources NO \
+              --development-region en \
+              --target-device mac \
+              --minimum-deployment-target 12.0 \
+              --platform macosx \
+              --output-format human-readable-text \
+              --notices --warnings --errors \
+              > "$CASE_OUT/stdout.txt" 2>&1 || RC=$?
+            echo "$RC" > "$CASE_OUT/exit_code.txt"
+            echo "actool $CASE exit=$RC"
+          done < "$W/in/cases.txt"
+
+          xcrun swiftc -O -o "$W/ci_scale" scripts/assets/ci_scale_669.swift
+          (cd "$W/in" && "$W/ci_scale" ci_jobs.tsv)
+          for F in "$W/in/ci"/*; do
+            [ -f "$F" ] || continue
+            gzip -9c "$F" > "$OUT/ci/$(basename "$F").gz"
+          done
+
+          python3 -I - "$W/in" "$OUT" <<'PY'
+          import hashlib, json, os, sys
+
+          in_dir, out_dir = sys.argv[1], sys.argv[2]
+
+          def file_info(path):
+              h = hashlib.sha256()
+              size = 0
+              with open(path, "rb") as fh:
+                  for chunk in iter(lambda: fh.read(65536), b""):
+                      h.update(chunk)
+                      size += len(chunk)
+              return {"sha256": h.hexdigest(), "size": size}
+
+          raw_ci = {}
+          ci_in = os.path.join(in_dir, "ci")
+          if os.path.isdir(ci_in):
+              for name in sorted(os.listdir(ci_in)):
+                  p = os.path.join(ci_in, name)
+                  if os.path.isfile(p):
+                      raw_ci[name] = file_info(p)
+
+          files = {}
+          for root, _, names in os.walk(out_dir):
+              for name in sorted(names):
+                  p = os.path.join(root, name)
+                  if os.path.islink(p):
+                      continue
+                  rel = os.path.relpath(p, out_dir)
+                  files[rel] = file_info(p)
+
+          manifest = {
+              "schema": "inix-scaler-718-oracle-1",
+              "issue": "mo-nqszv5",
+              "raw_ci_outputs": raw_ci,
+              "files": files,
+          }
+          with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as fh:
+              json.dump(manifest, fh, indent=2, sort_keys=True)
+              fh.write("\n")
+          print(f"scaler-718: recorded {len(files)} output files and {len(raw_ci)} raw CI renders")
+          PY
+
+      - name: Capture unsigned archive and exportArchive oracle fixtures (mo-ogshjc)
+        if: inputs.suite == 'export-archive' || inputs.suite == 'all'
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/mac-oracle-out/export-archive"
+          rm -rf "$OUT"
+          mkdir -p "$OUT"
+
+          python3 -I - "$OUT" <<'PY'
+          import hashlib, json, os, plistlib, shutil, subprocess, sys, time
+
+          repo = os.getcwd()
+          out_dir = sys.argv[1]
+          oracle_dir = os.path.join(out_dir, "oracle")
+          exports_dir = os.path.join(out_dir, "exports")
+          os.makedirs(exports_dir, exist_ok=True)
+
+          sys.path.insert(0, os.path.join(repo, "scripts", "bundle"))
+          import mac_oracle as M
+
+          def file_info(path):
+              h = hashlib.sha256()
+              size = 0
+              with open(path, "rb") as fh:
+                  for chunk in iter(lambda: fh.read(65536), b""):
+                      h.update(chunk)
+                      size += len(chunk)
+              return {"sha256": h.hexdigest(), "size": size}
+
+          def tree_manifest(root):
+              items = {}
+              for d, _, names in os.walk(root):
+                  for name in sorted(names):
+                      p = os.path.join(d, name)
+                      if os.path.islink(p):
+                          items[os.path.relpath(p, root)] = {"symlink": os.readlink(p)}
+                      else:
+                          items[os.path.relpath(p, root)] = file_info(p)
+              return items
+
+          cap = M.Capture(oracle_dir, team=None, bundle_id="dev.inix.throwaway", updates=False)
+          try:
+              for step_name in ("host", "archive", "symbols"):
+                  cap.step(step_name, getattr(cap, step_name))
+
+              # Save oracle.json from the archive/symbols capture
+              oracle_files = tree_manifest(oracle_dir)
+              with open(os.path.join(oracle_dir, "oracle.json"), "w", encoding="utf-8") as fh:
+                  json.dump({
+                      "schema": M.SCHEMA,
+                      "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                      "team": None,
+                      "bundle_id": cap.bundle_id,
+                      "steps": cap.steps,
+                      "files": oracle_files,
+                  }, fh, indent=2, sort_keys=True)
+                  fh.write("\n")
+
+              # Record full unsigned archive layout (excluding Mach-O payloads beyond hash)
+              archive_layouts = {}
+              for label, attr in (("plain", "plain"), ("extras", "extras")):
+                  arc = getattr(cap, attr, None)
+                  if arc and os.path.isdir(arc):
+                      archive_layouts[label] = tree_manifest(arc)
+              with open(os.path.join(out_dir, "archive-layouts.json"), "w", encoding="utf-8") as fh:
+                  json.dump(archive_layouts, fh, indent=2, sort_keys=True)
+                  fh.write("\n")
+
+              # Run unsigned xcodebuild -exportArchive cases to capture layout / Info.plist /
+              # Symbols / stripSwiftSymbols behavior or exact Xcode 26 refusal transcripts.
+              team = "TESTTEAM01"
+              bid = cap.bundle_id
+              base_store = {
+                  "method": "app-store-connect",
+                  "destination": "export",
+                  "manageAppVersionAndBuildNumber": False,
+                  "uploadSymbols": False,
+                  "teamID": team,
+              }
+              export_cases = [
+                  ("store-manual-strip", "plain", {
+                      **base_store,
+                      "signingStyle": "manual",
+                      "stripSwiftSymbols": True,
+                      "provisioningProfiles": {bid: "iNIX AppStore Unsigned"},
+                  }),
+                  ("store-manual-nostrip", "plain", {
+                      **base_store,
+                      "signingStyle": "manual",
+                      "stripSwiftSymbols": False,
+                      "uploadSymbols": True,
+                      "provisioningProfiles": {bid: "iNIX AppStore Unsigned"},
+                  }),
+                  ("store-auto", "plain", {
+                      **base_store,
+                      "signingStyle": "automatic",
+                  }),
+                  ("store-extras-nostrip", "extras", {
+                      **base_store,
+                      "signingStyle": "manual",
+                      "stripSwiftSymbols": False,
+                      "testFlightInternalTestingOnly": True,
+                      "provisioningProfiles": {bid: "iNIX AppStore Unsigned"},
+                  }),
+                  ("adhoc-thin", "plain", {
+                      "method": "release-testing",
+                      "signingStyle": "manual",
+                      "thinning": "<thin-for-all-variants>",
+                      "teamID": team,
+                      "provisioningProfiles": {bid: "iNIX AdHoc Unsigned"},
+                  }),
+                  ("dev-manual", "plain", {
+                      "method": "debugging",
+                      "signingStyle": "manual",
+                      "signingCertificate": "Apple Development",
+                      "teamID": team,
+                      "provisioningProfiles": {bid: "iNIX Dev Unsigned"},
+                  }),
+              ]
+
+              summary = []
+              for label, arc_attr, options in export_cases:
+                  arc = getattr(cap, arc_attr, None)
+                  if not arc or not os.path.isdir(arc):
+                      summary.append({"case": label, "skipped": f"missing {arc_attr} archive"})
+                      continue
+                  case_dir = os.path.join(exports_dir, label)
+                  exp_dir = os.path.join(case_dir, "export")
+                  os.makedirs(exp_dir, exist_ok=True)
+                  opts_path = os.path.join(case_dir, "options.plist")
+                  with open(opts_path, "wb") as fh:
+                      plistlib.dump(options, fh)
+                  proc = subprocess.run(
+                      [
+                          "xcodebuild", "-exportArchive",
+                          "-archivePath", arc,
+                          "-exportPath", exp_dir,
+                          "-exportOptionsPlist", opts_path,
+                      ],
+                      stdin=subprocess.DEVNULL,
+                      stdout=subprocess.PIPE,
+                      stderr=subprocess.STDOUT,
+                      timeout=600,
+                  )
+                  out_path = os.path.join(case_dir, "output.txt")
+                  with open(out_path, "wb") as fh:
+                      fh.write(proc.stdout)
+                  with open(os.path.join(case_dir, "exit_code.txt"), "w", encoding="utf-8") as fh:
+                      fh.write(f"{proc.returncode}\n")
+                  produced = tree_manifest(exp_dir)
+                  summary.append({
+                      "case": label,
+                      "archive": arc_attr,
+                      "returncode": proc.returncode,
+                      "output_sha256": file_info(out_path)["sha256"],
+                      "produced": produced,
+                  })
+                  print(f"export {label} ({arc_attr}): rc={proc.returncode}, files={len(produced)}", flush=True)
+
+              with open(os.path.join(exports_dir, "summary.json"), "w", encoding="utf-8") as fh:
+                  json.dump(summary, fh, indent=2, sort_keys=True)
+                  fh.write("\n")
+          finally:
+              shutil.rmtree(cap.work, ignore_errors=True)
+
+          all_files = tree_manifest(out_dir)
+          with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as fh:
+              json.dump({
+                  "schema": "inix-export-archive-oracle-1",
+                  "issue": "mo-ogshjc",
+                  "files": all_files,
+              }, fh, indent=2, sort_keys=True)
+              fh.write("\n")
+          print(f"export-archive: recorded {len(all_files)} output files")
+          PY
+
+      - name: Upload oracle capture artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos26-oracle-${{ inputs.suite }}
+          path: ${{ runner.temp }}/mac-oracle-out
+          if-no-files-found: error
+          retention-days: 14
