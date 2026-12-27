@@ -232,14 +232,14 @@ def three(version):
     return ".".join(((re.match(r"\d+(?:\.\d+)*", version) or [""])[0].split(".") + ["0", "0", "0"])[:3]) if re.match(r"\d", version) else "0.0.0"
 
 
-def package_info(app, info, counts, location="/Applications", generator=GENERATOR, product=True, version=None):
+def package_info(app, info, counts, location="/Applications", generator=GENERATOR, product=True, version=None, relocate=None):
     i = attr(info["CFBundleIdentifier"]); lines = [f'        <bundle id="{i}"/>']; block = lambda tag, full=True: [f"    <{tag}>", *lines, f"    </{tag}>"] if full else [f"    <{tag}/>"]
     return "\n".join(['<?xml version="1.0" encoding="utf-8"?>',
         f'<pkg-info overwrite-permissions="true" relocatable="false" identifier="{i}" postinstall-action="none" version="{attr(version or three(info["CFBundleShortVersionString"]))}" format-version="2" '
         f'generator-version="{attr(generator)}" install-location="{attr(location)}" auth="root"' + (' preserve-xattr="true">' if product else ">"),
         '    <payload numberOfFiles="%d" installKBytes="%d"/>' % counts,
         f'    <bundle path="./{attr(app)}" id="{i}" CFBundleShortVersionString="{attr(info["CFBundleShortVersionString"])}" CFBundleVersion="{attr(info["CFBundleVersion"])}"/>',
-        *block("bundle-version"), *block("upgrade-bundle"), *block("update-bundle", False), *block("atomic-update-bundle", False), *block("strict-identifier"), *block("relocate", product), "</pkg-info>"]).encode()
+        *block("bundle-version"), *block("upgrade-bundle"), *block("update-bundle", False), *block("atomic-update-bundle", False), *block("strict-identifier"), *block("relocate", product if relocate is None else relocate), "</pkg-info>"]).encode()
 
 
 def distribution(app, info, kbytes, hosts, location="/Applications"):
@@ -337,13 +337,13 @@ def host_architectures(exe):
     names = {s[0].split(".")[0].replace("arm64e", "arm64") for s in slices(exe)}; return ",".join(a for a in ("arm64", "x86_64") if a in names) or "arm64,x86_64"
 
 
-def write(app, out, product=True, version=None, when=None, location="/Applications", generator=GENERATOR):
+def write(app, out, product=True, version=None, when=None, location="/Applications", generator=GENERATOR, relocate=None):
     """Pack the macOS APP for LOCATION. product: as `productbuild --component` (what the Mac App Store reads), else one component as `pkgbuild --component`. Unsigned.
     when: one time for everything; default SOURCE_DATE_EPOCH, else 2025-01-01."""
     app = app.rstrip("/"); name = os.path.basename(app); when = int(when if when is not None else os.environ.get("SOURCE_DATE_EPOCH") or archive.EPOCH)
     with open(os.path.join(app, "Contents/Info.plist"), "rb") as f: info = plistlib.load(f)
     entries = scan(app, when); body, book = payload(entries), bom(entries); counts = sizes(entries)
-    pi = package_info(name, info, counts, location, generator, product, version); parts = [Node(2, "Bom", book, facts(when)), Node(3, "Payload", body, facts(when), packed=False), Node(4, "PackageInfo", pi)]
+    pi = package_info(name, info, counts, location, generator, product, version, relocate=relocate); parts = [Node(2, "Bom", book, facts(when)), Node(3, "Payload", body, facts(when), packed=False), Node(4, "PackageInfo", pi)]
     if product:
         folder = Node(1, info["CFBundleIdentifier"] + ".pkg", facts=facts(0, 0o700, birth=None)); folder.kids = parts
         tops = [folder, Node(5, "Distribution", distribution(name, info, counts[1], host_architectures(os.path.join(app, "Contents/MacOS", info.get("CFBundleExecutable", ""))), location))]
@@ -386,7 +386,7 @@ def verify(path):
         app = next((e.path[2:] for e in entries if re.fullmatch(r"\./[^/]+\.app", e.path)), None); plist = next((e for e in entries if e.path == f"./{app}/Contents/Info.plist"), None); taken.append("PackageInfo")
         if component and plist:
             info = plistlib.loads(plist.data); product = "preserve-xattr" in pi; made.append(taken.pop()); version = None if product else re.search(r'none" version="([^"]*)"', pi)[1]
-            part["PackageInfo"].data = package_info(app, info, counts, location[1], generator, product, version); d = next((t for t in tops if t.name == "Distribution"), None)
+            part["PackageInfo"].data = package_info(app, info, counts, location[1], generator, product, version, relocate="<relocate>" in pi); d = next((t for t in tops if t.name == "Distribution"), None)
             if product and d:
                 exe = next(e.data for e in entries if e.path == f"./{app}/Contents/MacOS/{info['CFBundleExecutable']}"); names = {CPU.get((c, s & 0xFF), "").replace("arm64e", "arm64") for c, s, _ in macho_slices(exe)}
                 d.data = distribution(app, info, counts[1], ",".join(a for a in ("arm64", "x86_64") if a in names), location[1]); made.append("Distribution")
@@ -459,6 +459,11 @@ def self_test():
         else: print("skip known bytes of the package: this Python has another zlib")
         for product in (True, False):
             write(app, out, product, when=1700000001); same, note = verify(out); ok(same, f"verify builds our own {'product' if product else 'component'} again: {note}")
+        # macOS 27 productbuild emits empty <relocate/> in PackageInfo; verify round-trip reproduces it byte for byte
+        write(app, out, product=True, when=1700000001, relocate=False)
+        pi27 = archive.xar_read(read())[c + "PackageInfo"].decode()
+        ok("<relocate/>" in pi27 and "<relocate><bundle" not in pi27, "package_info(product=True, relocate=False) emits empty <relocate/>")
+        same, note = verify(out); ok(same, "verify builds macOS 27 product package (<relocate/>) again: " + note)
         raw = bytearray(read()); raw[-1] ^= 1
         with open(out, "wb") as f: f.write(raw)
         try: same = verify(out)[0]
