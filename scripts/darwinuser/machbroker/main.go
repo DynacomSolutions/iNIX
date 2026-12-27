@@ -12,6 +12,28 @@ import (
 	"syscall"
 )
 
+func socketIdentity(path string) (dev, ino uint64, ok bool) {
+	fi, err := os.Lstat(path)
+	if err != nil {
+		return 0, 0, false
+	}
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	if !ok {
+		return 0, 0, false
+	}
+	return uint64(st.Dev), uint64(st.Ino), true
+}
+
+func removeOwnedSocket(path string, dev, ino uint64) {
+	curDev, curIno, ok := socketIdentity(path)
+	if !ok {
+		return
+	}
+	if curDev == dev && curIno == ino {
+		os.Remove(path)
+	}
+}
+
 func main() {
 	sock := flag.String("socket", "", "Unix socket path")
 	verbose := flag.Bool("v", false, "log tasks to stderr")
@@ -29,6 +51,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, "machbroker:", err)
 		os.Exit(1)
 	}
+	if ul, ok := l.(*net.UnixListener); ok {
+		ul.SetUnlinkOnClose(false)
+	}
+	sockDev, sockIno, hasSockID := socketIdentity(*sock)
+	cleanup := func() {
+		if hasSockID {
+			removeOwnedSocket(*sock, sockDev, sockIno)
+		}
+	}
 	b := NewBroker()
 	if *verbose {
 		b.Logf = func(f string, a ...any) { fmt.Fprintf(os.Stderr, "machbroker: "+f+"\n", a...) }
@@ -37,8 +68,9 @@ func main() {
 	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
 	go func() { <-sig; l.Close() }()
 	if err := b.Serve(l); err != nil {
+		cleanup()
 		fmt.Fprintln(os.Stderr, "machbroker:", err)
 		os.Exit(1)
 	}
-	os.Remove(*sock)
+	cleanup()
 }

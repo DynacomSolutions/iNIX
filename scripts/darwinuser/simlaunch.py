@@ -3029,37 +3029,53 @@ def main(argv):
                   for f, d in ((pr.stdout, sys.stdout.buffer), (pr.stderr, sys.stderr.buffer))]
         for t in relays: t.start()
 
-    t0 = time.monotonic()
-    start(limit)
-
     def halt(evidence, suffix=""):
         """Stop the device, its jobs and its broker; with evidence, keep the process list before the kill and the device logs after it."""
         ev = None
-        if evidence:  # 10.INIX-877: the process list before the kill, the device logs after it
-            try:
-                ev = evidence_dir(bid, suffix)
-                if ev: evidence_ps(ev, pr.pid)
+        if pr is not None:
+            if evidence:  # 10.INIX-877: the process list before the kill, the device logs after it
+                try:
+                    ev = evidence_dir(bid, suffix)
+                    if ev: evidence_ps(ev, pr.pid)
+                except Exception: pass
+            try: victims = collect(log, pr.pid)  # 10.INIX-877: before the kill, while the children still point at their parents
+            except Exception: victims = set()
+            for sig in (signal.SIGTERM, signal.SIGKILL):
+                try: os.killpg(pr.pid, sig)
+                except OSError: pass
+                e = time.monotonic() + 5
+                while group_alive(pr.pid) and time.monotonic() < e: time.sleep(0.1)
+                if not group_alive(pr.pid): break
+            try: pr.wait(5)
+            except subprocess.TimeoutExpired: pass
+            try: reap(victims)  # the device's jobs live in their own sessions: the group kill missed them (cfprefsd stayed after every launch)
             except Exception: pass
-        try: victims = collect(log, pr.pid)  # 10.INIX-877: before the kill, while the children still point at their parents
-        except Exception: victims = set()
-        for sig in (signal.SIGTERM, signal.SIGKILL):
-            try: os.killpg(pr.pid, sig)
-            except OSError: pass
-            e = time.monotonic() + 5
-            while group_alive(pr.pid) and time.monotonic() < e: time.sleep(0.1)
-            if not group_alive(pr.pid): break
-        try: pr.wait(5)
-        except subprocess.TimeoutExpired: pass
-        try: reap(victims)  # the device's jobs live in their own sessions: the group kill missed them (cfprefsd stayed after every launch)
-        except Exception: pass
         for t in relays: t.join(5)  # the app's last lines, before this command's own
-        try: os.killpg(bk.pid, signal.SIGTERM); bk.wait(5)
-        except (OSError, subprocess.TimeoutExpired): pass
+        if bk is not None:
+            try: os.killpg(bk.pid, signal.SIGTERM); bk.wait(5)
+            except (OSError, subprocess.TimeoutExpired):
+                try: os.killpg(bk.pid, signal.SIGKILL); bk.wait(2)
+                except (OSError, subprocess.TimeoutExpired): pass
         if os.path.exists(sock): os.unlink(sock)
         if ev:
             try: evidence_logs(ev, logs)
             except Exception: pass
             sys.stderr.write("sim-launch: evidence in %s\n" % ev)
+
+    halted = False
+    def on_signal(signum, _frame):
+        nonlocal halted
+        if halted: return
+        halted = True
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        try: halt(False)
+        finally: sys.exit(128 + signum)
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGINT, on_signal)
+
+    t0 = time.monotonic()
+    start(limit)
 
     def stop(code, msg=None):
         halt(bool(msg))

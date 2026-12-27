@@ -16,7 +16,7 @@
   "docs/research/evidence/inix-258-evidence.json": "aee5e77a2f25c921270aeb1ff60b561bf9933c6237828bc6b3d01d32507e45ea",
   "docs/research/inix-003-api-inventory.csv": "6f471d3d258913771b1698588a1cc8678a5a5ea17075abd102447ee0833d416b",
   "docs/research/inix-201-sdk-availability.json": "7e2cf55dd78103d672c97d813770a8d669ac74b9eeedf53f428f6c96b9fd2524",
-  "scripts/capability-matrix/stages.json": "30ac16ef0f190e8419e17270e88f2d4aedc06b0b5168d6a44afe0df6a37459b1"
+  "scripts/capability-matrix/stages.json": "2d645a05c264a2994fa42c5b4004a88a26302d6ee671cac8e2410767506e90cb"
  },
  "scope": "iOS, iPadOS, tvOS, macOS, watchOS and visionOS by the nine stages and app extensions (stages.json); inventory API rows with evidence in 5.INIX-024..027 or 7.INIX-035..037, for watchOS and visionOS",
  "rows": [
@@ -3382,8 +3382,8 @@
      "pr:523"
     ],
     "basis": "simulator",
-    "limits": "VoiceOver moveIn/moveOut and the accessibility audit work with the Groups style (#523); fresh-boot moveForward needs retries; Swift Testing @Test executes on the iOS 27.0 simulator",
-    "no_owner": "fresh-boot VoiceOver retry cause has no row; it does not block tests"
+    "limits": "VoiceOver moveIn/moveOut and the accessibility audit work with the Groups style (#523); fresh-boot moveForward needs retries (VoiceOver queries a newly foregrounded app for accessibility elements for only a few seconds; if the app is still loading its accessibility code, VoiceOver stays silent until the screen changes, so waiting until the app answers and touching once avoids retries); Swift Testing @Test executes on the iOS 27.0 simulator",
+    "no_owner": "fresh-boot VoiceOver retry cause documented (mo-4cfe12); waiting until the app answers and touching once avoids retries"
    },
    "distribute": {
     "state": "demonstrated",
