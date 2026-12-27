@@ -440,7 +440,13 @@ install)
       sh "$REPO/scripts/darwinuser/iosurf/build.sh" "$INIX_HOME/lib/libinix_iosurface.dylib" >&2
     INIX_CLANG="$LL/clang" INIX_SDK_IPHONESIMULATOR="$X/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" \
       sh "$REPO/scripts/darwinuser/softmtl/build.sh" --sim "$INIX_HOME/lib/libinix_softmtl.dylib" >&2
-    else rm -f "$INIX_HOME/bin/sim-run" "$INIX_HOME/bin/sim-xctest" "$INIX_HOME/bin/sim-launch" "$INIX_HOME/bin/sim-ui" "$INIX_HOME/bin/sim_input.py" "$INIX_HOME/bin/sim_axt.py"
+    # mo-86of8b: SpringBoard BKHIDUISensorService guard dylib; sim-launch --springboard loads it from INIX_SPRINGBOARD_GUARD or ../lib/springboard.dylib
+    "$LL/clang" --target=arm64-apple-ios17.0-simulator -isysroot "$X/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" \
+      -O1 -fobjc-arc -dynamiclib -fuse-ld=lld -mlinker-version=1000 \
+      -framework Foundation -install_name @rpath/springboard.dylib \
+      -o "$INIX_HOME/lib/springboard.dylib" "$REPO/scripts/darwinuser/xcuitest787_springboard.m" >&2
+    "$DL/rcodesign-0.29.0/rcodesign" sign "$INIX_HOME/lib/springboard.dylib" >&2
+    else rm -f "$INIX_HOME/bin/sim-run" "$INIX_HOME/bin/sim-xctest" "$INIX_HOME/bin/sim-launch" "$INIX_HOME/bin/sim-ui" "$INIX_HOME/bin/sim_input.py" "$INIX_HOME/bin/sim_axt.py" "$INIX_HOME/lib/springboard.dylib"
     fi
     # 10.INIX-753: darwin-run's macOS session (scripts/darwinuser/session.sh): Apple's securityd under lshost, built here for macOS, started by the
     # first darwin-run of the job in $RUNNER_TEMP/darwin-session and shared by the later ones, so keychain calls and `security` work as on the Mac runner
@@ -475,6 +481,7 @@ install)
       [ -z "$simroot" ] || echo "INIX_SIM_FRAMEBUFFER=$INIX_HOME/lib/SimFramebuffer.framework/SimFramebuffer"
       [ -z "$simroot" ] || echo "INIX_IOSURFACE=$INIX_HOME/lib/libinix_iosurface.dylib"
       [ -z "$simroot" ] || echo "INIX_SIM_SOFTMTL=$INIX_HOME/lib/libinix_softmtl.dylib"
+      [ -z "$simroot" ] || echo "INIX_SPRINGBOARD_GUARD=$INIX_HOME/lib/springboard.dylib"
       echo "INIX_MACHBROKER=$INIX_HOME/dxqemu/bin/machbroker"
       echo "INIX_LSHOST_MACOS=$INIX_HOME/lib/lshost-macos"
       echo "INIX_WSHOST_MACOS=$INIX_HOME/lib/wshost-macos"
