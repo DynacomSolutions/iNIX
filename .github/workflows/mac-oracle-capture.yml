@@ -693,7 +693,8 @@ jobs:
                 echo "=== CASE $label (arg0=$a0 dx=$dx dy=$dy dz=$dz arg1=$a1) ==="
                 perl -e 'alarm shift; exec @ARGV' 60 \
                   "$W/hidsend" "$SIM_UDID" "$DEV" \
-                  window on scrollx IndigoHIDMessageForScrollEvent "$a0" "$dx" "$dy" "$dz" "$a1" 1 \
+                  window on mouseconn "$a1" sleep 0.25 \
+                  scrollx IndigoHIDMessageForScrollEvent "$a0" "$dx" "$dy" "$dz" "$a1" 1 \
                   sleep 2 window off || rc=$?
                 echo "=== CASE $label exit=$rc ==="
               } >> "$OUT/hidsend.txt" 2>&1
@@ -748,6 +749,7 @@ jobs:
 
           scroll_re = re.compile(r"touchprobe: gesture scroll (-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:\s+(\d+))?")
           baseline_re = re.compile(r"touchprobe: gesture scroll baseline (-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)")
+          mouseconn_ok_re = re.compile(r"hidsend: sent mouseconn .* error none")
           sent_ok_re = re.compile(r"hidsend: sent scrollx .* error none")
 
           cases = []
@@ -782,6 +784,7 @@ jobs:
                   m_sec = re.search(rf"=== CASE {re.escape(label)} .*?===\n(.*?)=== CASE {re.escape(label)} exit=", hs_text, re.S)
                   sec_body = m_sec.group(1) if m_sec else ""
                   hex_lines = [hl.strip() for hl in sec_body.splitlines() if hl.startswith("hidsend:   ")]
+                  mouseconn_ok = bool(mouseconn_ok_re.search(sec_body))
                   sent_ok = bool(sent_ok_re.search(sec_body))
                   hidsend_exit = int(rc_s)
                   probe_ready = (ready_s == "1")
@@ -792,6 +795,8 @@ jobs:
                       case_errors.append("probe_not_ready")
                   if hidsend_exit != 0:
                       case_errors.append(f"hidsend_exit={hidsend_exit}")
+                  if not mouseconn_ok:
+                      case_errors.append("missing_mouseconn_error_none")
                   if not sent_ok:
                       case_errors.append("missing_sent_error_none")
                   if not probe_alive:
@@ -805,6 +810,7 @@ jobs:
                       "case": label,
                       "args": {"arg0": a0, "dx": float(dx), "dy": float(dy), "dz": float(dz), "arg1": int(a1)},
                       "hidsend_exit": hidsend_exit,
+                      "mouseconn_ok": mouseconn_ok,
                       "sent_ok": sent_ok,
                       "probe_ready": probe_ready,
                       "probe_alive": probe_alive,
@@ -858,7 +864,7 @@ jobs:
           print(f"wheel-units: ok={not failures} cases={len(cases)} files={len(files)}")
           for c in cases:
               print(
-                  f"wheel-units: case={c['case']} rc={c['hidsend_exit']} sent_ok={c['sent_ok']} "
+                  f"wheel-units: case={c['case']} rc={c['hidsend_exit']} mouseconn_ok={c['mouseconn_ok']} sent_ok={c['sent_ok']} "
                   f"alive={c['probe_alive']} delta={c['delta']} events={len(c['scroll_events'])}"
               )
           if failures:
@@ -934,6 +940,8 @@ jobs:
           FX721_RC=0
           BICUBIC_STATUS="skipped_no_metal"
           BICUBIC_RC=0
+          RATEMAP_STATUS="skipped_no_metal"
+          RATEMAP_RC=0
 
           if [ "$METAL_AVAILABLE" = "1" ]; then
             if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
@@ -950,6 +958,7 @@ jobs:
                 xcrun -sdk macosx metal -std=metal3.1 -mmacosx-version-min=14.0 -c -o "$W/fx721a.air" "$SRC_DIR/fx721a.metal"
                 xcrun -sdk macosx metal -std=metal3.1 -mmacosx-version-min=14.0 -c -o "$W/fx721b.air" "$SRC_DIR/fx721b.metal"
                 xcrun -sdk macosx metal -mmacosx-version-min=14.0 -o "$W/libs/fx721.metallib" "$W/fx721a.air" "$W/fx721b.air"
+                cp "$W/libs/fx721.metallib" "$OUT/fx721.metallib"
 
                 python3 -I - "$PLAN_SRC" "$W/plan-a6-b6.txt" <<'PY'
           import sys
@@ -1073,14 +1082,23 @@ jobs:
               BICUBIC_STATUS="skipped_no_toolchain"
               echo "SKIP bicubic_1d_256_h: metal toolchain unavailable" > "$OUT/bicubic-256.txt"
             elif xcrun -sdk macosx metal -std=metal3.1 -mmacosx-version-min=14.0 -o "$W/libs/bicubic256.metallib" "$W/bicubic256.metal" > "$W/bicubic-compile.log" 2>&1; then
-              xcrun -sdk macosx swiftc -swift-version 5 -O -o "$W/run_bicubic256" "$W/run_bicubic256.swift"
-              BICUBIC_RC=0
-              perl -e 'alarm shift; exec @ARGV' 300 \
-                "$W/run_bicubic256" "$W/libs/bicubic256.metallib" > "$OUT/bicubic-256.txt" 2>&1 || BICUBIC_RC=$?
-              if [ "$BICUBIC_RC" -eq 0 ]; then
-                BICUBIC_STATUS="ran"
+              cp "$W/libs/bicubic256.metallib" "$OUT/bicubic256.metallib"
+              if xcrun -sdk macosx swiftc -swift-version 5 -O -o "$W/run_bicubic256" "$W/run_bicubic256.swift" > "$W/bicubic-swift-compile.log" 2>&1; then
+                BICUBIC_RC=0
+                perl -e 'alarm shift; exec @ARGV' 300 \
+                  "$W/run_bicubic256" "$W/libs/bicubic256.metallib" > "$OUT/bicubic-256.txt" 2>&1 || BICUBIC_RC=$?
+                if [ "$BICUBIC_RC" -eq 0 ]; then
+                  BICUBIC_STATUS="ran"
+                else
+                  BICUBIC_STATUS="failed"
+                fi
               else
-                BICUBIC_STATUS="failed"
+                BICUBIC_STATUS="compile_failed"
+                BICUBIC_RC=1
+                {
+                  echo "FAIL bicubic_1d_256_h: swift runner compile failed"
+                  cat "$W/bicubic-swift-compile.log"
+                } > "$OUT/bicubic-256.txt"
               fi
             else
               BICUBIC_STATUS="compile_failed"
@@ -1090,14 +1108,161 @@ jobs:
                 cat "$W/bicubic-compile.log"
               } > "$OUT/bicubic-256.txt"
             fi
+
+            # 8x4 -> 6x3 rasterization rate map render pass matching runtime_rate_pass.swift
+            cat > "$W/ratemap.metal" <<'METAL'
+          #include <metal_stdlib>
+          using namespace metal;
+
+          vertex float4 rate_vertex(uint id [[vertex_id]]) {
+              float x = (id == 1) ? 0.75f : -1.0f;
+              float y = (id == 2) ? 1.0f : -1.0f;
+              return float4(x, y, 0.0f, 1.0f);
+          }
+
+          fragment float4 rate_fragment(float4 position [[position]],
+                                        constant rasterization_rate_map_data &map [[buffer(0)]]) {
+              rasterization_rate_map_decoder decoder(map);
+              float2 screen = decoder.map_physical_to_screen_coordinates(position.xy, 1);
+              return float4(position.xy, screen);
+          }
+          METAL
+
+            cat > "$W/run_ratemap.swift" <<'SWIFT'
+          import Foundation
+          import Metal
+
+          guard let dev = MTLCreateSystemDefaultDevice(),
+                let queue = dev.makeCommandQueue() else {
+              print("ERROR no Metal device")
+              exit(1)
+          }
+          guard dev.supportsRasterizationRateMap(layerCount: 2) else {
+              print("ERROR device \(dev.name) does not support 2-layer rasterization rate maps")
+              exit(1)
+          }
+          let libURL = URL(fileURLWithPath: CommandLine.arguments[1])
+          let lib = try dev.makeLibrary(URL: libURL)
+          let pipelineDescriptor = MTLRenderPipelineDescriptor()
+          guard let vfn = lib.makeFunction(name: "rate_vertex"),
+                let ffn = lib.makeFunction(name: "rate_fragment") else {
+              print("ERROR missing rate_vertex or rate_fragment")
+              exit(1)
+          }
+          pipelineDescriptor.vertexFunction = vfn
+          pipelineDescriptor.fragmentFunction = ffn
+          pipelineDescriptor.colorAttachments[0].pixelFormat = .rgba32Float
+          let pipeline = try dev.makeRenderPipelineState(descriptor: pipelineDescriptor)
+
+          let layer = MTLRasterizationRateLayerDescriptor(
+              horizontal: [0.5, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1],
+              vertical: [1, 1, 0.5, 0.5, 0.5])
+          let mapDescriptor = MTLRasterizationRateMapDescriptor(
+              screenSize: MTLSizeMake(8, 4, 0), layers: [layer, layer])
+          guard let map = dev.makeRasterizationRateMap(descriptor: mapDescriptor) else {
+              print("ERROR makeRasterizationRateMap failed")
+              exit(1)
+          }
+          let physical = map.physicalSize(layer: 0)
+          guard physical.width == 6 && physical.height == 3 else {
+              print("ERROR unexpected physical size \(physical.width)x\(physical.height)")
+              exit(1)
+          }
+          let paramSize = map.parameterBufferSizeAndAlign.size
+          guard let parameters = dev.makeBuffer(length: paramSize, options: .storageModeShared) else {
+              print("ERROR parameter buffer creation failed")
+              exit(1)
+          }
+          map.copyParameterData(buffer: parameters, offset: 0)
+
+          let td = MTLTextureDescriptor.texture2DDescriptor(
+              pixelFormat: .rgba32Float, width: physical.width, height: physical.height, mipmapped: false)
+          td.usage = .renderTarget
+          td.storageMode = .shared
+          guard let texture = dev.makeTexture(descriptor: td) else {
+              print("ERROR texture creation failed")
+              exit(1)
+          }
+          let pass = MTLRenderPassDescriptor()
+          pass.rasterizationRateMap = map
+          pass.colorAttachments[0].texture = texture
+          pass.colorAttachments[0].loadAction = .clear
+          pass.colorAttachments[0].storeAction = .store
+          pass.colorAttachments[0].clearColor = MTLClearColor(red: -1, green: -2, blue: -3, alpha: -4)
+
+          let cb = queue.makeCommandBuffer()!
+          guard let enc = cb.makeRenderCommandEncoder(descriptor: pass) else {
+              print("ERROR makeRenderCommandEncoder failed")
+              exit(1)
+          }
+          enc.setRenderPipelineState(pipeline)
+          enc.setFragmentBuffer(parameters, offset: 0, index: 0)
+          enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+          enc.endEncoding()
+          cb.commit()
+          cb.waitUntilCompleted()
+          if cb.status != .completed {
+              print("ERROR command buffer status=\(cb.status.rawValue) \(String(describing: cb.error))")
+              exit(1)
+          }
+
+          let byteCount = physical.width * physical.height * 4 * MemoryLayout<Float>.stride
+          var actual = [UInt8](repeating: 0, count: byteCount)
+          actual.withUnsafeMutableBytes {
+              texture.getBytes($0.baseAddress!, bytesPerRow: physical.width * 16,
+                               from: MTLRegionMake2D(0, 0, physical.width, physical.height), mipmapLevel: 0)
+          }
+          let digits = Array("0123456789abcdef")
+          var hex = ""
+          hex.reserveCapacity(byteCount * 2)
+          for b in actual {
+              hex.append(digits[Int(b >> 4)])
+              hex.append(digits[Int(b & 15)])
+          }
+          print("DEVICE name=\(dev.name)")
+          print("CASE metal-fx721:rate_map_8x4 bytes=\(byteCount)")
+          print("HEX metal-fx721:rate_map_8x4 \(hex)")
+          print("SUMMARY 1 cases 0 errors")
+          SWIFT
+
+            if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
+              RATEMAP_STATUS="skipped_no_toolchain"
+              echo "SKIP rate_map_8x4: metal toolchain unavailable" > "$OUT/rate-map.txt"
+            elif xcrun -sdk macosx metal -std=metal3.1 -mmacosx-version-min=14.0 -o "$W/libs/ratemap.metallib" "$W/ratemap.metal" > "$W/ratemap-compile.log" 2>&1; then
+              cp "$W/libs/ratemap.metallib" "$OUT/ratemap.metallib"
+              if xcrun -sdk macosx swiftc -swift-version 5 -O -o "$W/run_ratemap" "$W/run_ratemap.swift" > "$W/ratemap-swift-compile.log" 2>&1; then
+                RATEMAP_RC=0
+                perl -e 'alarm shift; exec @ARGV' 300 \
+                  "$W/run_ratemap" "$W/libs/ratemap.metallib" > "$OUT/rate-map.txt" 2>&1 || RATEMAP_RC=$?
+                if [ "$RATEMAP_RC" -eq 0 ]; then
+                  RATEMAP_STATUS="ran"
+                else
+                  RATEMAP_STATUS="failed"
+                fi
+              else
+                RATEMAP_STATUS="compile_failed"
+                RATEMAP_RC=1
+                {
+                  echo "FAIL rate_map_8x4: swift runner compile failed"
+                  cat "$W/ratemap-swift-compile.log"
+                } > "$OUT/rate-map.txt"
+              fi
+            else
+              RATEMAP_STATUS="compile_failed"
+              RATEMAP_RC=1
+              {
+                echo "FAIL rate_map_8x4: metal shader compile failed"
+                cat "$W/ratemap-compile.log"
+              } > "$OUT/rate-map.txt"
+            fi
           else
             echo "metal-fx721: no Metal device available on runner; recorded device.json and exiting cleanly"
           fi
 
-          python3 -I - "$OUT" "$METAL_AVAILABLE" "$FX721_STATUS" "$FX721_RC" "$BICUBIC_STATUS" "$BICUBIC_RC" <<'PY'
+          python3 -I - "$OUT" "$METAL_AVAILABLE" "$FX721_STATUS" "$FX721_RC" "$BICUBIC_STATUS" "$BICUBIC_RC" "$RATEMAP_STATUS" "$RATEMAP_RC" <<'PY'
           import hashlib, json, os, re, sys
 
-          out_dir, metal_avail_s, fx_status, fx_rc_s, bic_status, bic_rc_s = sys.argv[1:7]
+          out_dir, metal_avail_s, fx_status, fx_rc_s, bic_status, bic_rc_s, rm_status, rm_rc_s = sys.argv[1:9]
           metal_avail = (metal_avail_s == "1")
           summary_re = re.compile(r"^SUMMARY\s+(\d+)\s+cases\s+(\d+)\s+errors\b", re.M)
 
@@ -1141,6 +1306,7 @@ jobs:
           for name, fname, st, rcs in (
               ("fx721", "fx721-a6-b6.txt", fx_status, fx_rc_s),
               ("bicubic256", "bicubic-256.txt", bic_status, bic_rc_s),
+              ("ratemap", "rate-map.txt", rm_status, rm_rc_s),
           ):
               info, reason = parse_run(name, fname, st, rcs)
               runs[name] = info

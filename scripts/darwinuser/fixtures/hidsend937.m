@@ -11,6 +11,7 @@
 //   scroll NAME VARIANT DX DY SEND   candidate scroll function NAME (dlsym) called with signature guess VARIANT (1 to 6); SEND=1 sends it when it looks like an Indigo message
 //   scrollreg NAME        round 2: call NAME with 4 distinct integers (x0 to x3) and 5 distinct doubles (d0 to d4), twice with other values; dump only, never sent
 //   scrollx NAME ARG0 DX DY DZ ARG1 SEND  round 3: the scroll function as decoded in round 2 (ints in x0 and x1, doubles d0 to d2); SEND=1 sends it
+//   mouseconn TARGET     register a virtual mouse service for TARGET (1..49; target 0 aborts backboardd) matching sim_input.py mouse_connection_message
 //   buttondump CODE TARGET  round 2: the button messages (down, up) of CODE as hex, not sent
 //   have NAME            print whether dlsym finds NAME
 //   window on|off        create or remove $INIX_TAP_DIR/window (the backboardd tap logs every message while it exists)
@@ -20,6 +21,7 @@
 #import <objc/runtime.h>
 #import <malloc/malloc.h>
 #include <dlfcn.h>
+#include <stdint.h>
 static const double SW = 402, SH = 874;
 static id hid; static dispatch_queue_t q;
 static void dumpmsg(const char *label, void *m) {
@@ -57,6 +59,33 @@ static void scrollx(const char *name, long a0, double dx, double dy, double dz, 
     char l[128]; snprintf(l, sizeof l, "scrollx %ld %g,%g,%g %ld", a0, dx, dy, dz, a1);
     void *m = f(a0, a1, 0, 0, dx, dy, dz, 0, 0); dumpmsg(l, m);
     if (send && plausible(m)) sendmsg(l, m); else printf("hidsend: scrollx not sent\n");
+}
+static void put_le32(uint8_t *buf, size_t off, uint32_t v) {
+    buf[off + 0] = (uint8_t)(v & 0xffu);
+    buf[off + 1] = (uint8_t)((v >> 8) & 0xffu);
+    buf[off + 2] = (uint8_t)((v >> 16) & 0xffu);
+    buf[off + 3] = (uint8_t)((v >> 24) & 0xffu);
+}
+static int mouseconn(long target) {
+    if (target <= 0 || target >= 50) {
+        fprintf(stderr, "hidsend: mouseconn target %ld out of range (expected 1..49)\n", target);
+        return 6;
+    }
+    uint8_t *m = calloc(1, 0x88);
+    if (!m) {
+        fprintf(stderr, "hidsend: mouseconn calloc failed\n");
+        return 6;
+    }
+    put_le32(m, 0x18 + 0, 0x68u);
+    put_le32(m, 0x18 + 4, 1u);
+    put_le32(m, 0x18 + 8, 0x7fff0001u);
+    put_le32(m, 0x18 + 16, 1u);
+    put_le32(m, 0x18 + 24, 5u);
+    put_le32(m, 0x18 + 40, (uint32_t)target);
+    char l[48];
+    snprintf(l, sizeof l, "mouseconn %ld", target);
+    sendmsg(l, m);
+    return 0;
 }
 static int plausible(void *m) { size_t n = m ? malloc_size(m) : 0; if (n < 0x20) return 0; const unsigned *w = m; return w[6] == 0xa0 && (w[7] == 1 || w[7] == 2); }
 static void scrollcall(const char *name, int var, double dx, double dy, int send) {
@@ -123,6 +152,7 @@ int main(int argc, char **argv) {
                 [NSThread sleepForTimeInterval:0.02]; touch2("up", x1, y1, x2, y2, 2, v); }
             else if (!strcmp(c, "scroll") && i + 5 < argc) { scrollcall(argv[i+1], atoi(argv[i+2]), atof(argv[i+3]), atof(argv[i+4]), atoi(argv[i+5])); i += 5; }
             else if (!strcmp(c, "scrollx") && i + 7 < argc) { scrollx(argv[i+1], strtol(argv[i+2], NULL, 0), atof(argv[i+3]), atof(argv[i+4]), atof(argv[i+5]), strtol(argv[i+6], NULL, 0), atoi(argv[i+7])); i += 7; }
+            else if (!strcmp(c, "mouseconn") && i + 1 < argc) { int rc = mouseconn(strtol(argv[++i], NULL, 0)); if (rc) return rc; }
             else if (!strcmp(c, "scrollreg") && i + 1 < argc) { scrollreg(argv[i+1]); i++; }
             else if (!strcmp(c, "buttondump") && i + 2 < argc && btnfn) { int code = (int)strtol(argv[i+1], NULL, 0), tg = (int)strtol(argv[i+2], NULL, 0); i += 2; char l[48];
                 snprintf(l, sizeof l, "button down %d t%x", code, tg); dumpmsg(l, btnfn(code, 1, tg)); snprintf(l, sizeof l, "button up %d t%x", code, tg); dumpmsg(l, btnfn(code, 2, tg)); }
