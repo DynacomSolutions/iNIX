@@ -229,6 +229,6 @@ jobs:
           import hashlib, os, sys
           p = sys.argv[1]
           data = open(p, "rb").read()
-          assert data[:4] == b"BOMStore", f"unexpected header: {data[:8]!r}"
+          assert data[:8] == b"BOMStore", f"unexpected header: {data[:8]!r}"
           print(f"actool macOS 27 Assets.car: {len(data)} bytes sha256={hashlib.sha256(data).hexdigest()}")
           PY
