@@ -28,12 +28,10 @@ class ScaleError(Exception):
 
 
 def _np():
+    p = os.environ.get("INIX_PYDEPS")
+    if p and p not in sys.path: sys.path.insert(0, p)
     try: import numpy
-    except ImportError:
-        p = os.environ.get("INIX_PYDEPS")
-        if p and p not in sys.path: sys.path.append(p)
-        try: import numpy
-        except ImportError: raise ScaleError("scaling the iOS app icon to its 120 and 152 px files needs numpy (INIX_PYDEPS, scripts/ci/numpy-requirements.txt)")
+    except ImportError: raise ScaleError("scaling the iOS app icon to its 120 and 152 px files needs numpy (INIX_PYDEPS, scripts/ci/numpy-requirements.txt)")
     return numpy
 
 

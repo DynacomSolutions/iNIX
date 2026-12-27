@@ -101,7 +101,7 @@ def _row_flat(r, w, grey):
 
 def _numpy():
     """numpy, or None. The stand-ins run with python3 -I, so INIX_PYDEPS can name the folder that holds it."""
-    if os.environ.get("INIX_PYDEPS") and os.environ["INIX_PYDEPS"] not in sys.path: sys.path.append(os.environ["INIX_PYDEPS"])
+    if os.environ.get("INIX_PYDEPS") and os.environ["INIX_PYDEPS"] not in sys.path: sys.path.insert(0, os.environ["INIX_PYDEPS"])
     try: import numpy
     except ImportError: return None
     return numpy

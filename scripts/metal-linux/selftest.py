@@ -425,8 +425,12 @@ declare <2 x half> @air.convert.f.v2f16.f.v2f32(<2 x float>)
 
     def test_half_texels_round_to_nearest(self):
         # the integer formula that Tx.half_nearest emits, checked against numpy's float-to-half rounding across the normal half range
+        if os.environ.get("INIX_PYDEPS") and os.environ["INIX_PYDEPS"] not in sys.path:
+            sys.path.insert(0, os.environ["INIX_PYDEPS"])
         try: import numpy as np
-        except ImportError: self.skipTest("needs numpy")
+        except ImportError:
+            if os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"): self.fail("python3 numpy is not installed in CI")
+            self.skipTest("needs numpy")
         def ref(u):
             a = u & 0x7FFFFFFF; s = (u >> 16) & 0x8000
             if a > 0x7F800000: v = 0x7E00

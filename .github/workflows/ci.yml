@@ -55,6 +55,7 @@ jobs:
           mkdir -p "$pydeps"
           python3 -I -S -m zipfile -e "$whl" "$pydeps"
           rm -f "$whl"
+          INIX_PYDEPS="$pydeps" python3 -I -c 'import os, sys; sys.path.insert(0, os.environ["INIX_PYDEPS"]); import numpy; assert os.path.realpath(numpy.__file__).startswith(os.path.realpath(os.environ["INIX_PYDEPS"]) + os.sep), numpy.__file__'
           echo "INIX_PYDEPS=$pydeps" >> "$GITHUB_ENV"
 
       - name: Run offline Python self-tests
@@ -101,6 +102,7 @@ jobs:
           mkdir -p "$pydeps"
           python3 -I -S -m zipfile -e "$whl" "$pydeps"
           rm -f "$whl"
+          INIX_PYDEPS="$pydeps" python3 -I -c 'import os, sys; sys.path.insert(0, os.environ["INIX_PYDEPS"]); import numpy; assert os.path.realpath(numpy.__file__).startswith(os.path.realpath(os.environ["INIX_PYDEPS"]) + os.sep), numpy.__file__'
           echo "INIX_PYDEPS=$pydeps" >> "$GITHUB_ENV"
 
       - name: Run heavy offline byte-parity self-tests
