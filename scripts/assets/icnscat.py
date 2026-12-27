@@ -174,12 +174,10 @@ def weights(nout, nin):
 
 
 def _np():
+    p = os.environ.get("INIX_PYDEPS")
+    if p and p not in sys.path: sys.path.insert(0, p)
     try: import numpy
-    except ImportError:
-        p = os.environ.get("INIX_PYDEPS")
-        if p and p not in sys.path: sys.path.append(p)
-        try: import numpy
-        except ImportError: raise IcnsError("icns", "scaling a source that is not one colour needs numpy (INIX_PYDEPS, scripts/ci/numpy-requirements.txt)")
+    except ImportError: raise IcnsError("icns", "scaling a source that is not one colour needs numpy (INIX_PYDEPS, scripts/ci/numpy-requirements.txt)")
     return numpy
 
 

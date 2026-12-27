@@ -55,6 +55,7 @@ jobs:
           mkdir -p "$pydeps"
           python3 -I -S -m zipfile -e "$whl" "$pydeps"
           rm -f "$whl"
+          INIX_PYDEPS="$pydeps" python3 -I -c 'import os, sys; sys.path.insert(0, os.environ["INIX_PYDEPS"]); import numpy; assert os.path.realpath(numpy.__file__).startswith(os.path.realpath(os.environ["INIX_PYDEPS"]) + os.sep), numpy.__file__'
           echo "INIX_PYDEPS=$pydeps" >> "$GITHUB_ENV"
 
       - name: Run offline Python self-tests
@@ -66,9 +67,45 @@ jobs:
           python3 -I scripts/hfsdmg/udif_info.py --self-test
           python3 -I scripts/darwinuser/vmrtsim772.py selftest
           python3 -I scripts/bundle/apple_codesign.py --self-test
-          python3 -I scripts/assets/selftest_unified.py
           python3 -I scripts/ib/selftest_uikit.py
           python3 -I scripts/darwinuser/simlaunch.py --self-test
+          python3 -I scripts/assets/selftest_scaler_718.py
+          python3 -I scripts/bundle/export702.py refusals
+          python3 -I scripts/swiftbuild/standins/selftest.py --skip-visionos
+          python3 -I scripts/metal-linux/selftest.py
+          python3 -I scripts/signing/selftest.py
+          python3 -I scripts/l10n/selftest.py
+          python3 -I scripts/appletools/selftest.py General540
 
       - name: Run the OSS hygiene check
         run: python3 -I scripts/ci/check_oss_hygiene.py --tree --strict --public-ci
+
+  parity:
+    name: Heavy offline byte-parity self-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install pinned numpy for offline asset self-tests
+        run: |
+          tag=$(python3 -I -S -c 'import sys; print("cp%d%d" % sys.version_info[:2])')
+          nsha=$(awk -v t="$tag" '$1 == t { print $2 }' scripts/ci/numpy-wheels.txt)
+          nurl=$(awk -v t="$tag" '$1 == t { print $3 }' scripts/ci/numpy-wheels.txt)
+          test -n "$nsha" && test -n "$nurl" && test "$(uname -m)" = x86_64
+          grep -q "sha256:$nsha" scripts/ci/numpy-requirements.txt
+          pydeps="$RUNNER_TEMP/inix-pydeps"
+          whl="$RUNNER_TEMP/numpy.whl"
+          curl -fsSL "$nurl" -o "$whl"
+          printf '%s  %s\n' "$nsha" "$whl" | sha256sum -c -
+          mkdir -p "$pydeps"
+          python3 -I -S -m zipfile -e "$whl" "$pydeps"
+          rm -f "$whl"
+          INIX_PYDEPS="$pydeps" python3 -I -c 'import os, sys; sys.path.insert(0, os.environ["INIX_PYDEPS"]); import numpy; assert os.path.realpath(numpy.__file__).startswith(os.path.realpath(os.environ["INIX_PYDEPS"]) + os.sep), numpy.__file__'
+          echo "INIX_PYDEPS=$pydeps" >> "$GITHUB_ENV"
+
+      - name: Run heavy offline byte-parity self-tests
+        run: |
+          python3 -I scripts/ib/selftest.py
+          python3 -I scripts/assets/selftest_unified.py

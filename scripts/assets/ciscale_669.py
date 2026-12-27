@@ -13,10 +13,10 @@ flip window (NEAR_B).
     python3 ciscale_669.py in.png out-size   # prints the RGBA8 rows (unpremultiplied) as hex
 """
 import math, os, sys, zlib
-try: import numpy as np
-except ImportError:  # python3 -I drops PYTHONPATH; CI puts the pinned wheel in INIX_PYDEPS (scripts/ci/numpy-requirements.txt)
-    if os.environ.get("INIX_PYDEPS") and os.environ["INIX_PYDEPS"] not in sys.path: sys.path.append(os.environ["INIX_PYDEPS"])
-    import numpy as np
+# python3 -I drops PYTHONPATH; CI puts the pinned wheel in INIX_PYDEPS (scripts/ci/numpy-requirements.txt)
+if os.environ.get("INIX_PYDEPS") and os.environ["INIX_PYDEPS"] not in sys.path:
+    sys.path.insert(0, os.environ["INIX_PYDEPS"])
+import numpy as np
 
 # Six bilinear pairs per output (Lanczos-3, taps 2i-5 .. 2i+6 about centre 2i+1), pair weights
 # fitted to Core Image's matrices (they sum to 1.0000006) and pair fractions quantised to /256.
