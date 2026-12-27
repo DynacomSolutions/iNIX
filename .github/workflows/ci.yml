@@ -183,7 +183,60 @@ jobs:
           pkgbuild --component "$APP" --install-location /Applications "$WORK/component.pkg"
           productbuild --component "$APP" /Applications "$WORK/product.pkg"
 
-          python3 -I scripts/bundle/apple_pkg.py verify "$WORK/component.pkg" "$WORK/product.pkg"
+          if ! python3 -I scripts/bundle/apple_pkg.py verify "$WORK/component.pkg" "$WORK/product.pkg"; then
+            python3 -I - "$WORK/product.pkg" <<'PY'
+          import difflib, os, plistlib, re, struct, sys, xml.etree.ElementTree as ET, zlib
+          sys.path.insert(0, os.path.abspath("scripts/bundle"))
+          import apple_pkg as ap, archive
+          path = sys.argv[1]
+          data = open(path, "rb").read()
+          clen = struct.unpack(">Q", data[8:16])[0]
+          text = zlib.decompress(data[28:28 + clen]).decode()
+          heap = data[28 + clen:]
+          toc = ET.fromstring(text).find("toc")
+          cut = text.index("  </checksum>\n") + len("  </checksum>\n")
+          signature = text[cut:text.index("  <file ")]
+          def node(el, d):
+              x = el.find("data"); packed = x is not None and "gzip" in x.find("encoding").get("style"); body = at = raw = None
+              if x is not None: at, n = int(x.findtext("offset")), int(x.findtext("length")); raw = heap[at:at + n]; body = zlib.decompress(raw) if packed else raw
+              known = [(c.tag, [(k.tag, k.text) for k in c] if len(c) else c.text) for c in el if c.tag not in ("data", "type", "name", "file")]
+              n = ap.Node(el.get("id"), el.findtext("name"), body, known or None, packed); n.kids = [node(k, d + 1) for k in el.findall("file")]; n.old, n.raw = at, raw; return n
+          tops = [node(el, 0) for el in toc.findall("file")][::-1]
+          orig = {n.name: n.data for t in tops for n in ap._all(t) if n.data is not None}
+          for group in [t.kids for t in tops if t.kids] + [tops]:
+              part = {n.name: n for n in group}
+              if not {"Payload", "Bom", "PackageInfo"} <= set(part): continue
+              entries = ap.read_payload(part["Payload"].data); book = part["Bom"].data; pi = part["PackageInfo"].data.decode(); root = archive.bom_read(book)[0]; component = root[2] == 0
+              if component: entries[0].uid = entries[0].gid = 0
+              links = ap._word(ap._var(book, b"HLIndex"), 16) > 0; skip = ap._skipped(book)
+              part["Payload"].data = ap.payload(entries[::-1]); part["Bom"].data = ap.bom(entries[::-1], component, links, skip)
+              counts = tuple(int(re.search(k + r'="(\d+)"', pi)[1]) for k in ("numberOfFiles", "installKBytes")); generator = re.search(r'generator-version="([^"]*)"', pi)[1]; location = re.search(r'install-location="([^"]*)"', pi)
+              app = next((e.path[2:] for e in entries if re.fullmatch(r"\./[^/]+\.app", e.path)), None); plist = next((e for e in entries if e.path == f"./{app}/Contents/Info.plist"), None)
+              info = plistlib.loads(plist.data); product = "preserve-xattr" in pi; version = None if product else re.search(r'none" version="([^"]*)"', pi)[1]
+              part["PackageInfo"].data = ap.package_info(app, info, counts, location[1], generator, product, version)
+              d = next((t for t in tops if t.name == "Distribution"), None)
+              if product and d:
+                  exe = next(e.data for e in entries if e.path == f"./{app}/Contents/MacOS/{info['CFBundleExecutable']}"); names = {ap.CPU.get((c, s & 0xFF), "").replace("arm64e", "arm64") for c, s, _ in ap.macho_slices(exe)}
+                  d.data = ap.distribution(app, info, counts[1], ",".join(a for a in ("arm64", "x86_64") if a in names), location[1])
+          for t in tops:
+              for n in ap._all(t):
+                  if n.data is not None and n.data != orig[n.name]:
+                      print(f"=== DIFF member {n.name}: apple={len(orig[n.name])} built={len(n.data)} ===")
+                      if n.name in ("Distribution", "PackageInfo"):
+                          for line in difflib.unified_diff(orig[n.name].decode().splitlines(True), n.data.decode().splitlines(True), fromfile=f"apple/{n.name}", tofile=f"built/{n.name}"):
+                              print(line, end="")
+                          print()
+          first = min((n.old for t in tops for n in ap._all(t) if n.old is not None), default=20)
+          mine = ap.xar(tops, toc.findtext("creation-time"), signature, heap[20:first], len(toc.find("file").findall("name")))
+          mclen = struct.unpack(">Q", mine[8:16])[0]
+          mtext = zlib.decompress(mine[28:28 + mclen]).decode()
+          if mtext != text:
+              print(f"=== DIFF TOC: apple={len(text)} built={len(mtext)} ===")
+              for line in difflib.unified_diff(text.splitlines(True), mtext.splitlines(True), fromfile="apple/toc", tofile="built/toc"):
+                  print(line, end="")
+          PY
+            exit 1
+          fi
 
       - name: Run offline package and oracle self-tests on macOS 27
         run: |
