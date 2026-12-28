@@ -16,6 +16,14 @@ static inline u64 dx_time_add(u64 a, u64 b)
     return b > ~0ul - a ? ~0ul : a + b;
 }
 
+/* After delivery, keep the phase of a periodic timer across missed
+ * expirations. Adding one interval per expiration can wrap or spin. */
+static inline u64 dx_next_deadline(u64 deadline, u64 now, u64 interval)
+{
+    if (deadline > now) return deadline;
+    return dx_time_add(now, interval - (now - deadline) % interval);
+}
+
 /* Floor(value * to / from) for nonzero 32-bit rates, including CNTFRQ_EL0.
  * The remainder product fits in 64 bits. Saturate only an unrepresentable
  * result. dxrun is freestanding and cannot use a compiler-rt 128-bit divide. */

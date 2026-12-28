@@ -31,7 +31,8 @@ def build(work, steps):
     # Use the same minimal LC_UNIXTHREAD wrapper as the PAC fixture, with
     # CPU_SUBTYPE_ARM64_ALL. The executable has no dynamic loader dependency.
     macho = runpy.run_path(str(HERE / "pac676.py"))
-    for name, extra in (("wait", ["-DCLOCK_PROBE"]), ("loop", [])):
+    for name, extra in (("wait", ["-DCLOCK_PROBE"]), ("loop", []),
+                        ("relative", ["-DKQUEUE_PROBE"]), ("absolute", ["-DKQUEUE_PROBE", "-DABSOLUTE"])):
         obj = work / f"{name}.o"
         subprocess.run([*flags, "--target=arm64-apple-macos14", *extra, "-c", SOURCE, "-o", obj], check=True)
         path = work / name
@@ -44,6 +45,12 @@ def invoke(command, env, fmt):
     proc = subprocess.run(command, stdout=subprocess.PIPE, env=env, check=True, timeout=60)
     wall = time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW) - start
     return struct.unpack(fmt, proc.stdout), wall
+
+
+def check_wait(name, elapsed, wall):
+    # Allow a single tick of rounding in the Linux clock bracket.
+    if elapsed < 100_000_000 or wall < 100_000_000 or elapsed > wall + 42:
+        raise ValueError(f"{name}: guest elapsed {elapsed} ns outside host bracket {wall} ns")
 
 
 def benchmark(work, args):
@@ -69,8 +76,13 @@ def benchmark(work, args):
     if not (a <= c <= t < t2 <= c2 <= a2 and t2 - t >= MACH_HZ // 10):
         raise ValueError(f"non-monotonic clock or early mach_wait_until: {row}")
     guest = (a2 - a) * numer // denom
-    if host < 100_000_000 or guest > host + 42:
-        raise ValueError(f"guest elapsed {guest} ns outside host bracket {host} ns")
+    check_wait("mach_wait_until", guest, host)
+    timers = {}
+    for name in ("absolute", "relative"):
+        (start, end), wall = invoke([*launch, f"/{name}"], env, "<2Q")
+        elapsed = (end - start) * numer // denom
+        check_wait(name, elapsed, wall)
+        timers[name] = {"guest_ns": elapsed, "process_ns": wall}
 
     # Interleave matched runs, reversing their order on alternate pairs.
     # One untimed warm-up per executable. No timing threshold on a shared runner.
@@ -88,7 +100,7 @@ def benchmark(work, args):
     median = {name: statistics.median(times) for name, times in loop_ns.items()}
     return dict(mode="qemu-control" if args.qemu else "native-arm64", linux_hz=hz, mach_hz=freq,
                 timebase=[numer, denom], page_size=os.sysconf("SC_PAGE_SIZE"), mach_wait_ns=guest,
-                wait_process_ns=host, iterations=args.iterations, result=hex(reference), loop_ns=loop_ns,
+                wait_process_ns=host, kqueue=timers, iterations=args.iterations, result=hex(reference), loop_ns=loop_ns,
                 process_ns=process_ns, median_loop_ns=median, dxrun_over_linux=median["dxrun"] / median["linux"])
 
 

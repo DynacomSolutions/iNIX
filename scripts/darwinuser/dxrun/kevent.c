@@ -386,7 +386,7 @@ static int ready(struct kn *k, i64 *data, u32 *fflags, u16 *xflags, u64 now)
 static void after_delivery(struct kq *q, struct kn *k, u64 now)
 {
     if (k->filter == EVFILT_TIMER) {
-        if (k->periodic && k->interval) { while (k->deadline <= now) k->deadline += k->interval; }
+        if (k->periodic && k->interval) k->deadline = dx_next_deadline(k->deadline, now, k->interval);
         else k->deadline = ~0ul;
     }
     if (k->filter == EVFILT_USER && (k->flags & EV_CLEAR)) k->triggered = 0;

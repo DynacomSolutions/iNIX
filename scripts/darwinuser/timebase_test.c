@@ -42,6 +42,12 @@ int main(void)
     assert(dx_time_add(UINT64_MAX - 5, 5) == UINT64_MAX);
     assert(dx_time_add(UINT64_MAX - 5, 6) == UINT64_MAX);
     assert(dx_time_add(12, 34) == 46);
+    assert(dx_next_deadline(10, 8, 4) == 10);
+    assert(dx_next_deadline(10, 10, 4) == 14);
+    assert(dx_next_deadline(10, 21, 4) == 22);
+    assert(dx_next_deadline(10, 22, 4) == 26);
+    assert(dx_next_deadline(10, UINT64_MAX - 3, 1) == UINT64_MAX - 2);
+    assert(dx_next_deadline(UINT64_MAX - 2, UINT64_MAX - 1, 4) == UINT64_MAX);
     for (unsigned i = 0; i < sizeof rates / sizeof rates[0]; i++) {
         u32 hz = rates[i];
         for (unsigned j = 0; j < sizeof probes / sizeof probes[0]; j++) test(probes[j], hz);
