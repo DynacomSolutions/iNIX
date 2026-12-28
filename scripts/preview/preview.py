@@ -108,13 +108,20 @@ def discover_previews(paths: Iterable[Path]) -> list[PreviewTarget]:
 def source_files(inputs: Sequence[str], *, exclude_dirs: Sequence[Path] = ()) -> list[Path]:
     excluded = tuple(Path(d).resolve() for d in exclude_dirs)
 
-    def _is_excluded(candidate: Path) -> bool:
-        if ".inix" in candidate.parts:
+    def _is_excluded_in_dir(candidate: Path, scanned_dir: Path) -> bool:
+        resolved = candidate.resolve()
+        try:
+            rel_parts = resolved.relative_to(scanned_dir).parts
+        except ValueError:
+            rel_parts = candidate.parts
+        if ".inix" in rel_parts:
             return True
         if excluded:
-            resolved = candidate.resolve()
             for ex in excluded:
-                if resolved == ex or resolved.is_relative_to(ex):
+                if ex == scanned_dir:
+                    if resolved == (ex / "PreviewHarness.swift").resolve():
+                        return True
+                elif ex.is_relative_to(scanned_dir) and (resolved == ex or resolved.is_relative_to(ex)):
                     return True
         return False
 
@@ -122,12 +129,13 @@ def source_files(inputs: Sequence[str], *, exclude_dirs: Sequence[Path] = ()) ->
     for value in inputs:
         path = Path(value)
         if path.is_dir():
+            scanned_dir = path.resolve()
             for p in path.rglob("*"):
-                if p.suffix in SWIFT_EXTENSIONS and p.is_file() and not _is_excluded(p):
+                if p.suffix in SWIFT_EXTENSIONS and p.is_file() and not _is_excluded_in_dir(p, scanned_dir):
                     files.append(p)
         elif path.is_file():
-            if not _is_excluded(path):
-                files.append(path)
+            # Never exclude explicitly passed source files (e.g. `preview App.swift --work .`).
+            files.append(path)
         else:
             raise ValueError(f"source does not exist: {value}")
     return sorted(set(files), key=lambda p: p.as_posix())
@@ -185,7 +193,7 @@ def _render_command(template: str, output: Path, work: Path, platform: str, devi
     values = {"output": str(output), "work": str(work), "platform": platform, "device": device, "project": project, "scheme": scheme}
     try:
         return [part.format(**values) for part in shlex.split(template)]
-    except (KeyError, ValueError, IndexError) as exc:
+    except (KeyError, ValueError, IndexError, AttributeError, TypeError) as exc:
         raise ValueError(f"unknown or invalid renderer placeholder: {exc}") from exc
 
 
@@ -385,14 +393,15 @@ def self_test() -> None:
         missing = root / "deleted.swift"
         assert _fingerprints([source, missing]) == _fingerprints([source])
 
-        # Unknown renderer placeholder raises ValueError and exits 2 cleanly
-        try:
-            _render_command("true {foo}", out, root, "ios", "iPhone", "", "Demo")
-        except ValueError as exc:
-            assert "foo" in str(exc), exc
-        else:
-            raise AssertionError("expected ValueError for unknown renderer placeholder")
-        assert main([str(source), "--work", str(root / "badtmpl"), "--output", str(root / "bad.png"), "--renderer", "true {foo}"]) == 2
+        # Unknown/invalid renderer placeholders raise ValueError and exit 2 cleanly
+        for bad_tmpl in ("true {foo}", "true {output.foo}", "true {output[foo]}"):
+            try:
+                _render_command(bad_tmpl, out, root, "ios", "iPhone", "", "Demo")
+            except ValueError as exc:
+                assert "renderer placeholder" in str(exc), (bad_tmpl, exc)
+            else:
+                raise AssertionError(f"expected ValueError for renderer template {bad_tmpl!r}")
+            assert main([str(source), "--work", str(root / "badtmpl"), "--output", str(root / "bad.png"), "--renderer", bad_tmpl]) == 2
 
         # work directory (and .inix/) excluded from discovery and watch rescans
         proj_dir = root / "proj"
@@ -406,6 +415,22 @@ def self_test() -> None:
         discovered_files = source_files([str(proj_dir)], exclude_dirs=[proj_work])
         assert discovered_files == [app_view], discovered_files
         assert all(p.name != "PreviewHarness.swift" for p in discovered_files)
+
+        # Explicit source file with --work . must NOT exclude user's Swift source file
+        dot_work_dir = root / "dotwork"
+        dot_work_dir.mkdir()
+        app_swift = dot_work_dir / "App.swift"
+        app_swift.write_text('import SwiftUI\n#Preview("Root") { Text("root") }\n', encoding="utf-8")
+        _write_harness(dot_work_dir, harness)
+        old_cwd = os.getcwd()
+        try:
+            os.chdir(dot_work_dir)
+            assert source_files(["App.swift"], exclude_dirs=[Path(".")]) == [Path("App.swift")]
+            assert source_files(["."], exclude_dirs=[Path(".")]) == [Path("./App.swift")] or source_files(["."], exclude_dirs=[Path(".")]) == [Path("App.swift")]
+            assert main(["App.swift", "--work", ".", "--output", "out.png"]) == 0
+            assert (dot_work_dir / "out.png").is_file()
+        finally:
+            os.chdir(old_cwd)
 
     print("preview self-test passed")
 

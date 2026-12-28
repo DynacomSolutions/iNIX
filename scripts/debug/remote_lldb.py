@@ -148,18 +148,43 @@ def lldb_commands(
             commands.append(
                 f"script lldb.target.module[0].SetPlatformFileSpec(lldb.SBFileSpec({remote_path!r}, False))"
             )
+    commands.append("script lldb.debugger.SetAsync(True)")
     commands.append(f"process connect connect://{HOST}:{port}")
+    commands.append("script lldb.debugger.SetAsync(False)")
     if pid:
         if pid < 1:
             raise ValueError("--pid must be a positive integer")
         commands.append(f"process attach --pid {pid}")
     elif process_name:
-        commands.append(f"process attach --name {shlex.quote(process_name)}")
+        commands.append(f"process attach --name {shlex.quote(process_name)} --waitfor --include-existing")
     return commands
 
 
 def _restore_sigint() -> None:
     signal.signal(signal.SIGINT, signal.SIG_DFL)
+
+
+def _terminate_tunnel(tunnel: subprocess.Popen) -> None:
+    if tunnel.poll() is not None:
+        return
+    try:
+        os.killpg(tunnel.pid, signal.SIGTERM)
+    except (OSError, ProcessLookupError):
+        try:
+            tunnel.terminate()
+        except OSError:
+            return
+    try:
+        tunnel.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(tunnel.pid, signal.SIGKILL)
+        except (OSError, ProcessLookupError):
+            try:
+                tunnel.kill()
+            except OSError:
+                return
+        tunnel.wait()
 
 
 class LoopbackForwarder:
@@ -279,6 +304,16 @@ def run_debug(config: DebugConfig, *, stdin=None, stdout=None, stderr=None) -> i
             stderr=stderr,
             start_new_session=True,
         )
+    prev_handlers: dict[int, object] = {}
+
+    def _on_term(signum: int, _frame: object) -> None:
+        if tunnel is not None:
+            _terminate_tunnel(tunnel)
+        raise SystemExit(128 + signum)
+
+    for sig in (signal.SIGHUP, signal.SIGTERM):
+        if hasattr(signal, sig.name):
+            prev_handlers[sig] = signal.signal(sig, _on_term)
     try:
         if tunnel is not None:
             _wait_for_tunnel(tunnel, port, timeout=config.startup_timeout)
@@ -312,13 +347,10 @@ def run_debug(config: DebugConfig, *, stdin=None, stdout=None, stderr=None) -> i
                 raise RuntimeError(f"pymobiledevice3 exited with {tunnel_rc}")
         return lldb.returncode
     finally:
-        if tunnel is not None and tunnel.poll() is None:
-            tunnel.terminate()
-            try:
-                tunnel.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                tunnel.kill()
-                tunnel.wait()
+        for sig, handler in prev_handlers.items():
+            signal.signal(sig, handler)
+        if tunnel is not None:
+            _terminate_tunnel(tunnel)
         if forwarder:
             forwarder.close()
 
@@ -389,31 +421,42 @@ def self_test() -> None:
     ], usb_cmd
     assert parse_rsd_address("[::1]:58782") == ("::1", 58782)
 
-    # LLDB commands: process connect (not platform connect), visionOS -> remote-xros,
+    # LLDB commands: SetAsync(True) -> process connect -> SetAsync(False),
+    # visionOS -> remote-xros, --waitfor --include-existing on --process-name,
     # never misuse bundle_id as process attach --name.
     assert lldb_commands("ios", 12345) == [
         "platform select remote-ios",
+        "script lldb.debugger.SetAsync(True)",
         "process connect connect://127.0.0.1:12345",
+        "script lldb.debugger.SetAsync(False)",
     ]
     assert lldb_commands("ios", 12345, bundle_id="dev.inix.App") == [
         "platform select remote-ios",
+        "script lldb.debugger.SetAsync(True)",
         "process connect connect://127.0.0.1:12345",
+        "script lldb.debugger.SetAsync(False)",
     ]
     assert lldb_commands("visionos", 12345, pid=42) == [
         "platform select remote-xros",
+        "script lldb.debugger.SetAsync(True)",
         "process connect connect://127.0.0.1:12345",
+        "script lldb.debugger.SetAsync(False)",
         "process attach --pid 42",
     ]
     assert lldb_commands("ios", 12345, process_name="MyApp") == [
         "platform select remote-ios",
+        "script lldb.debugger.SetAsync(True)",
         "process connect connect://127.0.0.1:12345",
-        "process attach --name MyApp",
+        "script lldb.debugger.SetAsync(False)",
+        "process attach --name MyApp --waitfor --include-existing",
     ]
     assert lldb_commands("tvos", 12345, executable="/path/to/My App.app", remote_path="/var/containers/Bundle/My App.app") == [
         "platform select remote-tvos",
         "target create '/path/to/My App.app'",
         "script lldb.target.module[0].SetPlatformFileSpec(lldb.SBFileSpec('/var/containers/Bundle/My App.app', False))",
+        "script lldb.debugger.SetAsync(True)",
         "process connect connect://127.0.0.1:12345",
+        "script lldb.debugger.SetAsync(False)",
     ]
 
     # Forwarder handshake and timeout cleared after connect
