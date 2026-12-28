@@ -12,7 +12,7 @@ set -eu
 SELF=$(realpath "$0"); HERE=$(dirname "$SELF")
 ROOT=${INIX_TOOLCHAINS_ROOT:-${CI_SCRATCH:-/tmp/ci}/toolchains}; LOCK=$HERE/toolchains.lock; NAME=
 . "$HERE/common.sh"
-ITEMS="viraptor-actool apple-macros-plugin swift-build-patched offline-rebuild swift-build-relocatable"
+ITEMS="viraptor-actool wine-11.19-amd64 metal-wine-cache apple-macros-plugin swift-build-patched offline-rebuild swift-build-relocatable"
 DEFAULT="viraptor-actool"
 tree() { python3 -I "$HERE/toolchain_tree.py" "$@"; }
 iref() { echo "$REG/ci/inix-toolchain-$1:$(tree get "$LOCK" "$1")"; }
@@ -26,6 +26,8 @@ build) echo "toolchains are not in the registry cache for lock $(key); run 'scri
 env)
   T=$ROOT
   [ -x "$T/viraptor-actool/actool" ] && echo "export INIX_VIRAPTOR_ACTOOL='$T/viraptor-actool/actool' INIX_VIRAPTOR='$T/viraptor-actool/actool'"
+  [ -x "$T/wine-11.19-amd64/bin/wine" ] && echo "export INIX_WINE='$T/wine-11.19-amd64/bin/wine'"
+  [ -d "$T/metal-wine-cache" ] && echo "export INIX_METAL_CACHE='$T/metal-wine-cache'"
   [ -x "$T/swift-build-patched/swbuild" ] && echo "export INIX_SWBUILD='$T/swift-build-patched/swbuild'"
   # INIX-653, INIX-658: the relocatable copies ($ORIGIN-relative RUNPATH, Swift runtime beside them) run without LD_LIBRARY_PATH; preferred when pulled
   [ -x "$T/swift-build-relocatable/swbuild" ] && echo "export INIX_SWBUILD='$T/swift-build-relocatable/swbuild'"

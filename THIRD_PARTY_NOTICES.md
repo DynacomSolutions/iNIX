@@ -2,7 +2,7 @@
 
 This repository incorporates or fetches third-party open-source software components. Each component remains subject to its own upstream licence.
 
-iNIX does not bundle or redistribute proprietary Apple SDKs, runtime libraries, or Apple developer tools. Users supply or populate their own local root at runtime under the applicable vendor terms.
+iNIX does not bundle or redistribute proprietary Apple SDKs, runtime libraries, or Apple developer tools. Users supply or populate their own local root at runtime under the applicable vendor terms. In particular, `scripts/metal-wine/` wraps a user-supplied `Metal_Developer_Tools*.exe` installer (or private CI cache) and bundles or redistributes zero Apple binaries.
 
 ## Components Under `GPL-2.0-only` in This Repository
 
@@ -63,6 +63,7 @@ The following open-source projects are fetched or used by `Dockerfile.inix`, `Do
 | NumPy | 2.4.4 | https://github.com/numpy/numpy | BSD-3-Clause |
 | GLib | Host package (linked by QEMU and `dxtrap`) | https://gitlab.gnome.org/GNOME/glib | LGPL-2.1-or-later |
 | Mesa / Lavapipe | Host Vulkan ICD (used by Metal-on-Linux runtime tests) | https://www.mesa3d.org/ | MIT |
+| Wine | 11.19 (optional runtime used by `scripts/metal-wine/` and the `metal-wine` setup component to run a user-supplied Apple Metal Developer Tools for Windows installer offline; no Apple binaries are bundled or redistributed) | https://www.winehq.org/ | LGPL-2.1-or-later |
 
 ## Measured Data
 
