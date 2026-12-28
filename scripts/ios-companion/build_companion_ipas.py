@@ -16,7 +16,7 @@ from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "apps/inix-companion/Sources"
 sys.path.insert(0, str(ROOT / "scripts/signing"))
-from personal_team.ipa import PRODUCTS, read_product
+from personal_team.ipa import PRODUCTS, BootstrapError, read_product, unsigned_device_binary
 
 TARGET = "arm64-apple-ios17.0"
 
@@ -87,22 +87,6 @@ def compile_ios(work: Path, deps: Path, language: str):
                     *link, runtime, "-lSystem", "-o", work / name)
 
 
-def unsigned_device_binary(data: bytes) -> None:
-    magic, arch, _, kind, count, size = struct.unpack_from("<6I", data)
-    if (magic, arch, kind) != (0xfeedfacf, 0x0100000c, 2) or size + 32 > len(data):
-        raise ValueError("Expected a thin arm64 executable")
-    offset, ios = 32, False
-    for _ in range(count):
-        cmd, length = struct.unpack_from("<II", data, offset)
-        if length < 8 or offset + length > 32 + size or cmd == 0x1d:
-            raise ValueError("Signed or malformed Mach-O")
-        if cmd == 0x32 and length >= 24:
-            ios = struct.unpack_from("<I", data, offset + 8)[0] == 2
-        offset += length
-    if offset != 32 + size or not ios:
-        raise ValueError("Expected an iOS device build")
-
-
 def package(work: Path, output: Path, version: str, build: str) -> None:
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", version) or not re.fullmatch("[0-9]+", build):
         raise ValueError("Invalid release version or build number")
@@ -129,7 +113,45 @@ def package(work: Path, output: Path, version: str, build: str) -> None:
     (output / "SHA256SUMS").write_text("".join(checksums), encoding="ascii")
 
 
+def self_test():
+    from tempfile import TemporaryDirectory
+    from unittest import TestCase
+
+    check = TestCase()
+    # A Mach-O header with an LC_BUILD_VERSION command. No SDK or signing tools needed.
+    header = struct.pack("<8I", 0xfeedfacf, 0x0100000c, 0, 2, 1, 24, 0, 0)
+    device = header + struct.pack("<6I", 0x32, 24, 2, 17 << 16, 17 << 16, 0)
+    for invalid in (b"", device[:-1], header + struct.pack("<6I", 0x32, 24, 7, 0, 0, 0),
+                    header + struct.pack("<6I", 0x1d, 24, 0, 0, 0, 0), header + bytes(24)):
+        with check.assertRaises(BootstrapError):
+            unsigned_device_binary(invalid)
+    with TemporaryDirectory() as folder:
+        work = Path(folder)
+        out = work / "release"
+        for name in PRODUCTS:
+            (work / name).write_bytes(device)
+        package(work, out, "1.2.3", "42")
+        sums = []
+        for name, bundle in PRODUCTS.items():
+            asset = out / (name + ".ipa")
+            info = read_product(asset, name)["info"]
+            check.assertEqual(info["CFBundleIdentifier"], bundle)
+            check.assertEqual(info["CFBundleVersion"], "42")
+            check.assertEqual(info["CFBundleShortVersionString"], "1.2.3")
+            with ZipFile(asset) as archive:
+                entry = archive.getinfo(f"Payload/{name}.app/{name}")
+                check.assertEqual(entry.external_attr >> 16, 0o100755)
+                check.assertEqual(archive.read(entry), device)
+            sums.append(f"{hashlib.sha256(asset.read_bytes()).hexdigest()}  {asset.name}")
+        check.assertEqual((out / "SHA256SUMS").read_text().splitlines(), sums)
+        with check.assertRaises(ValueError):
+            package(work, out, "../invalid", "42")
+    print("Both IPA archives, permissions, checksums and invalid input checks passed")
+
+
 def main():
+    if sys.argv[1:] == ["--self-test"]:
+        return self_test()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dependencies", type=Path, required=True)
     parser.add_argument("--work", type=Path, required=True)

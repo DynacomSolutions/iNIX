@@ -8,7 +8,7 @@ let package = Package(
         .macOS(.v14),
     ],
     // The iOS apps have dedicated SDK, native library and packaging steps in
-    // scripts/ios. SwiftPM exercises the same core and drivers on a host.
+    // scripts/ios-companion. SwiftPM exercises the same core and drivers on a host.
     products: [
         .library(
             name: "InixCompanionCore",

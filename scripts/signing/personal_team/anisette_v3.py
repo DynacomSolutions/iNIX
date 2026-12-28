@@ -37,11 +37,16 @@ def _connect(url: str):
 
 
 def server_base(raw: str) -> str:
-    base = validate_anisette_url(raw)
-    url = urllib.parse.urlsplit(base)
-    if (not url.hostname or url.hostname == "invalid" or url.hostname.endswith(".invalid")
+    try:
+        base = validate_anisette_url(raw)
+        url = urllib.parse.urlsplit(base)
+        port = url.port
+    except (ValueError, AnisetteError) as exc:
+        raise AnisetteError("Invalid Anisette v3 server address") from exc
+    if (port == 0 or not url.hostname
+            or url.hostname == "invalid" or url.hostname.endswith(".invalid")
             or url.username is not None or url.password is not None or url.query or url.fragment
-            or any(c.isspace() for c in url.netloc)):
+            or "\\" in base or any(c.isspace() for c in base)):
         raise AnisetteError("Use a server base URL without credentials, query or fragment")
     return base
 

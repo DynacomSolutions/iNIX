@@ -34,6 +34,30 @@ def apple_roots() -> list[bytes]:
     return roots
 
 
+def unsigned_device_binary(data: bytes) -> None:
+    """Accept only a thin unsigned arm64 executable built for an iOS device."""
+    if len(data) < 32:
+        raise BootstrapError("Truncated Mach-O header")
+    magic, arch, _, kind, count, size = struct.unpack_from("<6I", data)
+    end = 32 + size
+    if (magic, arch, kind) != (0xfeedfacf, 0x0100000c, 2) or end > len(data):
+        raise BootstrapError("Expected a thin arm64 executable")
+    offset, ios = 32, False
+    for _ in range(count):
+        if offset + 8 > end:
+            raise BootstrapError("Truncated Mach-O load command")
+        cmd, length = struct.unpack_from("<II", data, offset)
+        if length < 8 or length % 8 or offset + length > end or cmd == 0x1d:  # LC_CODE_SIGNATURE
+            raise BootstrapError("Signed or malformed Mach-O")
+        if cmd == 0x32:  # LC_BUILD_VERSION
+            if ios or length < 24 or struct.unpack_from("<I", data, offset + 8)[0] != 2:
+                raise BootstrapError("Expected one iOS device build command")
+            ios = True
+        offset += length
+    if offset != end or not ios:
+        raise BootstrapError("Expected an iOS device build")
+
+
 def read_product(path: pathlib.Path, name: str) -> dict:
     """Never extract a caller-supplied archive to the filesystem."""
     prefix = f"Payload/{name}.app/"
@@ -46,9 +70,9 @@ def read_product(path: pathlib.Path, name: str) -> dict:
                 raise BootstrapError("Links are not allowed in a bootstrap IPA")
         info = plistlib.loads(archive.read(prefix + "Info.plist"))
         binary = archive.read(prefix + name)
+    unsigned_device_binary(binary)
     if (info.get("CFBundleExecutable") != name or info.get("CFBundleIdentifier") != PRODUCTS[name]
-            or info.get("CFBundlePackageType") != "APPL"
-            or len(binary) < 32 or struct.unpack_from("<II4xI", binary) != (0xFEEDFACF, 0x0100000C, 2)):
+            or info.get("CFBundlePackageType") != "APPL" or info.get("CFBundleSupportedPlatforms") != ["iPhoneOS"]):
         raise BootstrapError(f"Invalid arm64 application {name}")
     return {"name": name, "info": info, "executable": binary}
 

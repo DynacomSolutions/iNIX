@@ -34,8 +34,10 @@ case "$stage" in
             [[ $src == */lzfse_main.c ]] || sources+=("$src")
         done
         gcc -O2 -shared -fPIC -o "$scratch/liblzfse.so" "${sources[@]}"
-        INIX_PYDEPS="$scratch/pydeps" INIX_LIBLZFSE="$scratch/liblzfse.so" \
-            python3 -I scripts/ios/iphoneos_sdk.py "$work"
+        # APFS revisits metadata in many layers. Use the iNIX input cache only
+        # during extraction. Do not include disk images in the Actions cache.
+        INIX_LAYER_CACHE="$scratch/layers" INIX_PYDEPS="$scratch/pydeps" INIX_LIBLZFSE="$scratch/liblzfse.so" \
+            python3 -I scripts/ios-companion/iphoneos_sdk.py "$work"
         ;;
     tools)
         # Swift's bundled lld cannot link for iOS. Extract only the pinned upstream linker.
