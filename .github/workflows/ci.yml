@@ -75,6 +75,7 @@ jobs:
           python3 -I scripts/swiftbuild/standins/selftest.py --skip-visionos
           python3 -I scripts/metal-linux/selftest.py
           python3 -I scripts/signing/selftest.py
+          python3 -I scripts/signing/personal_team/selftest_expiry_refresh.py
           python3 -I scripts/l10n/selftest.py
           python3 -I scripts/appletools/selftest.py General540
           python3 -I scripts/bundle/pkg_oracle.py --self-test
