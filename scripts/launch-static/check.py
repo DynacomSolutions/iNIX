@@ -49,7 +49,7 @@ RUNLOOP = ("UIApplicationMain", "NSApplicationMain", "WKApplicationMain", "7Swif
 SWIFTUI_APP = "7SwiftUI3AppPAAE4main"
 INFO_KEYS = ("CFBundleIdentifier", "CFBundleExecutable", "CFBundleDisplayName", "CFBundleName", "CFBundleVersion", "CFBundleShortVersionString", "MinimumOSVersion",
              "LSMinimumSystemVersion", "UIDeviceFamily", "UIRequiredDeviceCapabilities", "CFBundleSupportedPlatforms", "DTPlatformName", "WKApplication", "WKWatchOnly",
-             "WKCompanionAppBundleIdentifier", "WKRunsIndependentlyOfCompanionApp", "CFBundlePackageType", "LSApplicationLaunchProhibited")
+             "WKCompanionAppBundleIdentifier", "WKRunsIndependentlyOfCompanionApp", "CFBundlePackageType", "LSApplicationLaunchProhibited", "ITSWatchOnlyContainer")
 BUNDLE_EXT = (".app", ".appex", ".xpc", ".framework", ".bundle", ".plugin")
 SEVERE = ("install", "launch", "exit")
 RULES = ("plist.identifier", "plist.executable", "plist.version", "plist.appex-display-name", "plist.id-prefix", "plist.minos", "plist.family", "load.platform", "load.minos", "load.arch",
@@ -453,6 +453,11 @@ def lifecycle(ctx, exe_rel, main, top):
     if main is None: return
     b = bundle_of(ctx.f, exe_rel)
     if not b or b["ext"] != ".app": return
+    # The watch-only iPhone stub is deliberately non-launchable. Its executable and seal still need to pass check_process.
+    if (ctx.kind == "ios" and not top and b["info"].get("ITSWatchOnlyContainer") is True
+            and b["info"].get("LSApplicationLaunchProhibited") is True
+            and any(x["path"].startswith("Watch/") and x["ext"] == ".app" and x["info"].get("WKWatchOnly") is True for x in ctx.f["bundles"])):
+        return
     names = [x[1] for x in main.get("imports", [])]
     if not any(any(k in n for k in RUNLOOP) for n in names):
         ctx.add("lifecycle.no-runloop", "exit", exe_rel, "the app executable imports no run loop entry point (UIApplicationMain, NSApplicationMain, SwiftUI App.main, dispatch_main, ...): main returns and the process exits")
@@ -487,7 +492,7 @@ def evaluate(f, resolver, target):
     lifecycle(ctx, tb.get("executable"), main, top)
     for b in f["bundles"]:
         if b["path"] != top and b["path"].startswith((top + "/") if top else "") and b["ext"] in (".appex", ".app", ".xpc") and b.get("executable"):
-            if b["ext"] == ".app" and "/Watch/" in "/" + b["path"] and ctx.kind in WATCH_KIND: continue   # runs on the paired watch: checked as its own case (--component), against the watchOS SDK
+            if b["path"].startswith("Watch/") and ctx.kind in WATCH_KIND: continue   # the watch app and its extensions run on the paired watch
             check_process(ctx, b["executable"], "nested")
     metal(ctx, top)
     sev = {x["severity"] for x in ctx.findings}
@@ -884,6 +889,13 @@ exports:
         # DER parse matches XML
         d = {"a": True, "b": ["x", "y"], "c": 3, "d": {"e": "f"}}
         assert macho.der_value(bytes([0x70, len(_der(d)) + 3]) + b"\x02\x01\x01" + _der(d), 0)[0] == d
+        # segment section table bounds check (32-bit 84-byte Mach-O and 64-bit 104-byte Mach-O claiming 0xffffffff sections)
+        for bad_seg in (
+            struct.pack("<7I", 0xFEEDFACE, 0x0200000C, 0, 2, 1, 56, 0) + struct.pack("<II16s8I", macho.LC_SEGMENT, 56, b"__TEXT", 0, 0, 0, 0, 0, 0, 0xFFFFFFFF, 0),
+            struct.pack("<8I", 0xFEEDFACF, 0x0100000C, 0, 2, 1, 72, 0, 0) + struct.pack("<II16s4Q4I", macho.LC_SEGMENT_64, 72, b"__TEXT", 0, 0, 0, 0, 0, 0, 0xFFFFFFFF, 0),
+        ):
+            try: macho.parse(bad_seg); raise AssertionError("overflowing nsects accepted")
+            except ValueError as e: assert "overflows load command" in str(e), str(e)
         # slice record and replay give the same verdicts
         f = app("slice", lambda h: mk(dylibs=[(LS, "load"), (UI, "load")], imports=base_imp + [(2, "_UIFontTextStyleBody", False)], info_hash=h))
         rec = tbd.Recorder(tbd.Sdk(sdk), "test", wanted([f]))

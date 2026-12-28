@@ -26,8 +26,6 @@ MAC_TARGET = {"macos": None, "macos551": "12.0", "macos618": "12.0", "macos618b"
 UIKIT_TARGET = {"ios": "17.0", "tvos": "17.0", "capacitor": "14.0", "ios551": "15.0", "tvos551": "15.0", "ios570": "15.0", "ios608": "18.0"}
 # ibtool reports an error for these fixtures and writes nothing (the logs of 4.INIX-462 and 4.INIX-626), so the compiler must refuse them
 NO_OUTPUT = {"26": ("ios/FontsColors2Probe01.storyboard", "macos626/FUserFixed.storyboard"), "27": ("macos626/FUserFixed.storyboard",)}[LANE]
-# Files whose graph equals the reference but whose bytes do not: the order of an NSSet is a hash of object addresses (4.INIX-476).
-UNEQUAL_BYTES = ("ios/SizeClasses.storyboardc/WCL-ab-view-WCL-vw.nib",)
 WIN_VIEW = "macos/Window.storyboardc/WIN-01-vc-view-WIN-01-vw.nib"
 # Fixture folders with a record and a self-test of their own: selftest_watch.py, selftest_archive.py, selftest_uikit.py and the three of AppKit, selftest_mac*.py
 OWN_RECORD = ("watch", "archive", "uikit27", "mac-")
@@ -114,16 +112,16 @@ def plain(data):
     return data.binary() if hasattr(data, "binary") else data
 
 
-def compare(compiled, sets=False):
-    """Each compiled case against ibtool's digest of it, and each case that a compiled document lacks. sets=True: the order in a set counts too (UNEQUAL_BYTES)."""
+def compare(compiled):
+    """Compare the file digests, including NSSet order, and report missing and extra files."""
     docs, out = {}, {}
     for case, data in compiled.items():
         doc, name = split(case); docs.setdefault(doc, {})[name] = plain(data)
     for doc, files in docs.items():
         want, got = record()["documents"].get(doc, {}), digests(files)
         for name in sorted({*want, *got}):
-            case = f"{doc}/{name}" if name else doc; ref = None if sets else record()["graphs"].get(case)
-            equal = name in got and (got[name] == want.get(name) or ref is not None and graph_digest(files[name]) == ref)
+            case = f"{doc}/{name}" if name else doc
+            equal = name in got and got[name] == want.get(name)
             out[case] = [] if equal else [f"digest {got.get(name, 'none')}, ibtool's {want.get(name, 'none')}"]
     return out
 

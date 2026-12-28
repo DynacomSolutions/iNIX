@@ -15,6 +15,7 @@ on:
           - blur-793
           - wheel-units
           - metal-fx721
+          - byte-parity
           - all
       runner:
         description: 'GitHub-hosted macOS runner image'
@@ -60,6 +61,10 @@ jobs:
             echo "ios_sdk=$(xcrun --sdk iphoneos --show-sdk-version)"
             echo "python=$(python3 --version 2>&1)"
           } | tee "$OUT/host.txt"
+
+      - name: Capture byte parity fixtures with the installed Xcode
+        if: inputs.suite == 'byte-parity' || inputs.suite == 'all'
+        run: python3 -I scripts/ci/capture_byte_parity.py "$RUNNER_TEMP/mac-oracle-out/byte-parity"
 
       - name: Capture scaler-718 oracle fixtures (mo-nqszv5)
         if: inputs.suite == 'scaler-718' || inputs.suite == 'all'

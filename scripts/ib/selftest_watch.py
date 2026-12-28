@@ -101,7 +101,7 @@ def main():
         ("a document that ibtool refuses: nested table", fixture("refuse-nested-table"), ("able",)),
         ("a document that ibtool refuses: button in a static notification", fixture("refuse-button-in-static-notification"), ("Buttons",)),
         ("a notification without the alert outlet (ibtool refuses)", fixture("refuse-notify-no-outlet"), ("notificationAlertLabel",)),
-        ("a notification without a category (ibtool refuses)", fixture("refuse-notify-no-category"), ("category",)),
+        ("a notification without a category (ibtool refuses)", fixture("refuse-notify-no-category"), ("arrayByAddingObject:", "cannot be nil")),
         ("two outlets on one item (ibtool refuses)", fixture("refuse-same-outlet-twice"), ("outlet",)),
         ("a document that is not XML", "<document", ("XML",)),
         ("a storyboard of another platform", base.replace("com.apple.InterfaceBuilder.WatchKit.Storyboard", "com.apple.InterfaceBuilder3.CocoaTouch.Storyboard"), ("WatchKit",)),

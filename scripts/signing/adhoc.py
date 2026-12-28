@@ -193,7 +193,8 @@ def layout(bundle, exe_name=None):
         info = os.path.join(root, "Info.plist")
     if not os.path.isfile(info): raise Reject(f"{os.path.basename(bundle)}: no {os.path.relpath(info, bundle)}")
     name = exe_name or plistlib.load(open(info, "rb")).get("CFBundleExecutable")
-    if not name: raise Reject(f"{os.path.basename(bundle)}: no executable name (CFBundleExecutable)")
+    if not isinstance(name, str) or name in ("", ".", "..") or "/" in name or "\\" in name:
+        raise Reject(f"{os.path.basename(bundle)}: invalid executable name (CFBundleExecutable)")
     return root, os.path.join(root, "MacOS" if root == os.path.join(bundle, "Contents") else "", name), info, name
 
 
@@ -219,6 +220,18 @@ def check_versioned(fw):
     if not os.path.isdir(os.path.join(fw, "Resources")): raise Reject(f"{name}: root symlink Resources is not a directory")
 
 
+def _sealed_path(root, rel):
+    """Resolve a CodeResources relative path and reject traversal or symlinks escaping `root`."""
+    if not isinstance(rel, str) or not rel or "\0" in rel or os.path.isabs(rel) or rel.startswith(("/", "\\")):
+        raise Reject(f"invalid CodeResources path: {rel!r}")
+    if "\\" in rel or ".." in rel.split("/"):
+        raise Reject(f"invalid CodeResources path: {rel!r}")
+    base = os.path.realpath(root); p = os.path.join(root, rel); real = os.path.realpath(p)
+    if not real.startswith(base + os.sep):
+        raise Reject(f"CodeResources path escapes bundle root: {rel!r}")
+    return p
+
+
 def verify(app, exe_name, rcodesign, want_adhoc=True):
     """Check a bundle and, recursively, every nested code item CodeResources seals by cdhash. `exe_name` None: read CFBundleExecutable. `want_adhoc` False (8.INIX-040): every CodeDirectory must be identity-signed (not ad hoc); the CMS check lives in suite.py."""
     if versioned(app): check_versioned(app)
@@ -231,7 +244,7 @@ def verify(app, exe_name, rcodesign, want_adhoc=True):
         best = max(((1.0 if r is True else r.get("weight", 1.0), r) for pat, r in cr.get("rules2", {}).items() if re.search(pat, rel)), key=lambda x: x[0], default=(0, {}))[1]
         return best is not True and best.get("omit", False)
     for rel, ent in sealed.items():
-        p = os.path.join(root, rel)
+        p = _sealed_path(root, rel)
         if "cdhash" in ent:  # nested code: a bundle directory or a bare Mach-O
             if not os.path.exists(p): raise Reject(f"sealed nested code missing: {rel}")
             if os.path.isdir(p): rep = verify(p, None, rcodesign, want_adhoc); cds = rep["cdhashes"]
@@ -242,7 +255,8 @@ def verify(app, exe_name, rcodesign, want_adhoc=True):
         elif not os.path.isfile(p): raise Reject(f"sealed file missing: {rel}")
         elif ent.get("hash2") != hashlib.sha256(open(p, "rb").read()).digest(): raise Reject(f"sealed file changed: {rel}")
     for rel, v in cr.get("files", {}).items():  # legacy SHA-1 table (macOS 10.8 to 10.9 verifiers); a plain digest or {hash, optional}
-        want, opt, p = (v, False, os.path.join(root, rel)) if isinstance(v, bytes) else (v.get("hash"), v.get("optional", False), os.path.join(root, rel))
+        p = _sealed_path(root, rel)
+        want, opt = (v, False) if isinstance(v, bytes) else (v.get("hash"), v.get("optional", False))
         if not os.path.isfile(p):
             if not opt: raise Reject(f"legacy files entry missing: {rel}")
         elif want != hashlib.sha1(open(p, "rb").read()).digest(): raise Reject(f"legacy files (SHA-1) entry changed: {rel}")
@@ -353,6 +367,21 @@ def self_test():
             a = fresh(name); p = a + "/Contents/_CodeSignature/CodeResources"; cr = plistlib.load(open(p, "rb")); cr["files"] = {}; mut(p, cr); plistlib.dump(cr, open(p, "wb")); sign(a + X, a + "/Contents/Info.plist", p, ents=("Entitlements", "DER Entitlements", "RequirementSet"))
             if msg: must_fail(a, msg)
             else: verify(a, None, fake)  # a correct entry, and an optional one that is absent, are accepted
+        # CodeResources path traversal and invalid CFBundleExecutable must be rejected without reading outside the bundle
+        for i, (tbl, rel, val) in enumerate((
+            ("files2", "/etc/hostname", {"hash2": bytes(32)}),
+            ("files2", "../outside", {"hash2": bytes(32)}),
+            ("files", "/etc/hostname", bytes(20)),
+            ("files", "../outside", bytes(20)),
+        )):
+            a = fresh(f"trav{i}"); p = a + "/Contents/_CodeSignature/CodeResources"; cr = plistlib.load(open(p, "rb"))
+            cr.setdefault(tbl, {})[rel] = val; plistlib.dump(cr, open(p, "wb"))
+            sign(a + X, a + "/Contents/Info.plist", p, ents=("Entitlements", "DER Entitlements", "RequirementSet"))
+            must_fail(a, "invalid CodeResources path")
+        for i, bad_exe in enumerate(("", ".", "..", "../escape", "/bin/sh", "sub\\bin")):
+            bdir = f"{t}/badexe{i}/B.app"; os.makedirs(bdir); plistlib.dump({"CFBundleExecutable": bad_exe}, open(bdir + "/Info.plist", "wb"))
+            try: layout(bdir); raise AssertionError(f"bad CFBundleExecutable accepted: {bad_exe!r}")
+            except Reject as e: assert "invalid executable name" in str(e), (bad_exe, str(e))
         # flat (iOS) layout, thin executable: the original checks still hold
         flat = t + "/F.app"; os.makedirs(flat + "/_CodeSignature"); open(flat + "/F", "wb").write(macho(3)); open(flat + "/Assets.car", "wb").write(b"car")
         plistlib.dump({"CFBundleExecutable": "F"}, open(flat + "/Info.plist", "wb"))

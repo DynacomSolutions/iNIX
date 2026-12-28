@@ -29,10 +29,31 @@
       "type": "string",
       "minLength": 1
     },
+    "watch_stub": {
+      "type": "string", "minLength": 1,
+      "description": "Arm64 iPhone stub for standalone watchOS store export. Supply this or ios_sdk."
+    },
+    "ios_sdk": {
+      "type": "string", "minLength": 1,
+      "description": "iPhoneOS SDK for the watch-only container."
+    },
+    "watch_icon": {
+      "type": "string", "minLength": 1,
+      "description": "1024 px marketing PNG for the container when the watch catalogue has no usable marketing image."
+    },
+    "watch_container_id": {
+      "type": "string", "minLength": 1,
+      "description": "App Store Connect iPhone bundle ID. Defaults to the watch ID without .watchkitapp."
+    },
+    "watch_bundle_id": {
+      "type": "string", "minLength": 1,
+      "description": "Override the nested watch app ID. It must start with the container bundle ID and a dot."
+    },
     "method": {
       "enum": [
         "development",
         "ad-hoc",
+        "app-store",
         "app-store-connect",
         "enterprise",
         "release-testing",
