@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import InixCompanionCore
 
@@ -237,29 +238,29 @@ public final class CompanionAppModel: ObservableObject {
             expiresAt: expiresAt,
             usesLiveContainer: usesLiveContainer
         )
-        let admission = SlotTracker.canInstall(app: record, existingApps: apps)
-        guard admission == .allowed else {
+        do {
+            apps = try repository.register(record)
+        } catch RegistrationError.slotLimit {
             statusBanner = "Cannot register app: free Personal Team slot limit reached."
             return false
+        } catch {
+            statusBanner = "Cannot save the managed app."
+            return false
         }
-        var current = repository.loadApps()
-        if let idx = current.firstIndex(where: { $0.bundleIdentifier == bundleIdentifier }) {
-            current[idx] = record
-        } else {
-            current.append(record)
-        }
-        repository.saveApps(current)
-        apps = current
         statusBanner = "Registered \(record.displayName) (\(record.bundleIdentifier))."
         return true
     }
 
     public func removeApp(bundleIdentifier: String) {
-        var current = repository.loadApps()
-        current.removeAll { $0.bundleIdentifier == bundleIdentifier }
-        repository.saveApps(current)
-        apps = current
-        statusBanner = "Removed \(bundleIdentifier)."
+        do {
+            apps = try repository.updateApps { current in
+                current.removeAll { $0.bundleIdentifier == bundleIdentifier }
+                return current
+            }
+            statusBanner = "Removed \(bundleIdentifier)."
+        } catch {
+            statusBanner = "Cannot remove the managed app."
+        }
     }
 
     public func handleIncomingURL(_ url: URL) async {

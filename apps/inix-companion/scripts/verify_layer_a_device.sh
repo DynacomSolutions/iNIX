@@ -140,6 +140,12 @@ require_uint_range() {
   local min_val="$3"
   local max_val="$4"
   require_uint "${name}" "${value}"
+  # Bash arithmetic wraps at the machine word size. Check the decimal length
+  # first, including leading zeros, before evaluating any user-supplied digits.
+  if (( ${#value} > 7 )); then
+    echo "Error: ${name} must contain at most 7 digits" >&2
+    exit 2
+  fi
   # Force base-10 arithmetic so leading zeros (e.g. 08) are not parsed as octal.
   local num=$((10#${value}))
   if (( num < min_val || num > max_val )); then

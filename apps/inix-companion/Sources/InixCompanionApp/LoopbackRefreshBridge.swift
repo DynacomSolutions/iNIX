@@ -27,59 +27,6 @@ public enum LoopbackBridgeError: Error, LocalizedError, Equatable, Sendable {
     }
 }
 
-/// Concrete file-backed repository persisting `ManagedAppRecord` entries as JSON.
-public final class FileBackedAppStoreRepository: AppStoreRepository {
-    private let fileURL: URL
-    private let lock = NSLock()
-    private let encoder: JSONEncoder
-    private let decoder: JSONDecoder
-
-    public init(fileURL: URL? = nil) {
-        if let fileURL {
-            self.fileURL = fileURL
-        } else {
-            let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-                ?? FileManager.default.temporaryDirectory
-            self.fileURL = base
-                .appendingPathComponent("InixCompanion", isDirectory: true)
-                .appendingPathComponent("managed-apps.json")
-        }
-        let enc = JSONEncoder()
-        enc.dateEncodingStrategy = .iso8601
-        enc.outputFormatting = [.sortedKeys]
-        self.encoder = enc
-
-        let dec = JSONDecoder()
-        dec.dateDecodingStrategy = .iso8601
-        self.decoder = dec
-    }
-
-    public func loadApps() -> [ManagedAppRecord] {
-        lock.lock()
-        defer { lock.unlock() }
-        guard let data = try? Data(contentsOf: fileURL),
-              let decoded = try? decoder.decode([ManagedAppRecord].self, from: data) else {
-            return []
-        }
-        return decoded
-    }
-
-    public func saveApps(_ apps: [ManagedAppRecord]) {
-        lock.lock()
-        defer { lock.unlock() }
-        let directory = fileURL.deletingLastPathComponent()
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        guard let data = try? encoder.encode(apps) else {
-            return
-        }
-        #if os(iOS)
-        try? data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-        #else
-        try? data.write(to: fileURL, options: [.atomic])
-        #endif
-    }
-}
-
 /// Minimal Keychain-backed credential adapter for pairing/account secrets on Apple platforms.
 public final class KeychainCredentialStore: Sendable {
     public let service: String

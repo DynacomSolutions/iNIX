@@ -79,11 +79,6 @@ public extension LoopbackInstaller {
     }
 }
 
-public protocol AppStoreRepository: AnyObject {
-    func loadApps() -> [ManagedAppRecord]
-    func saveApps(_ apps: [ManagedAppRecord])
-}
-
 public protocol FailureNotifier: Sendable {
     func notify(decision: NotificationDecision) async
     func notify(decision: NotificationDecision, bundleIdentifier: String) async
@@ -169,7 +164,6 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
     private let verifier: SignatureVerifier
     private let installer: LoopbackInstaller
     private let repository: AppStoreRepository
-    private let repositoryLock = NSLock()
     private let notifier: FailureNotifier
     private let configurationProvider: () -> RefreshConfiguration
     private let pairingFileAvailable: () -> Bool
@@ -202,14 +196,8 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
         self.flightRegistry = flightRegistry
     }
 
-    private func loadAppsSynchronously() -> [ManagedAppRecord] {
-        repositoryLock.lock()
-        defer { repositoryLock.unlock() }
-        return repository.loadApps()
-    }
-
     public func refreshAll(force: Bool = false) async -> [RefreshAttemptResult] {
-        let apps = loadAppsSynchronously()
+        let apps = repository.loadApps()
         var results: [RefreshAttemptResult] = []
         results.reserveCapacity(apps.count)
         for app in apps {
@@ -220,7 +208,7 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
     }
 
     public func refresh(bundleIdentifier: String, force: Bool = false) async throws -> RefreshAttemptResult {
-        guard let initial = loadAppsSynchronously().first(where: { $0.bundleIdentifier == bundleIdentifier }) else {
+        guard let initial = repository.loadApps().first(where: { $0.bundleIdentifier == bundleIdentifier }) else {
             throw CoordinatorError.appNotFound(bundleIdentifier)
         }
         return await refresh(bundleIdentifier: bundleIdentifier, snapshot: initial, force: force)
@@ -246,7 +234,7 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
             )
         }
 
-        let result = await performLockedRefresh(bundleIdentifier: bundleIdentifier, fallback: snapshot, force: force)
+        let result = await performLockedRefresh(bundleIdentifier: bundleIdentifier, snapshot: snapshot, force: force)
         // Release synchronously on the await path before returning (never in a detached Task).
         await flightRegistry.finish(bundleIdentifier: bundleIdentifier)
         return result
@@ -254,11 +242,18 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
 
     private func performLockedRefresh(
         bundleIdentifier: String,
-        fallback: ManagedAppRecord,
+        snapshot: ManagedAppRecord,
         force: Bool
     ) async -> RefreshAttemptResult {
         // Reload the authoritative app record AFTER acquiring the in-flight slot.
-        let app = loadAppsSynchronously().first(where: { $0.bundleIdentifier == bundleIdentifier }) ?? fallback
+        guard let app = repository.loadApps().first(where: { $0.bundleIdentifier == bundleIdentifier }) else {
+            // The snapshot identifies the skipped request only. It cannot authorise a renewal.
+            return RefreshAttemptResult(
+                bundleIdentifier: bundleIdentifier, state: .idle,
+                previousExpiration: snapshot.expiresAt, resultingExpiration: snapshot.expiresAt,
+                profileUUID: snapshot.profileUUID, skipped: true, rolledBack: false
+            )
+        }
         let now = clock()
         let config = configurationProvider()
         let decision = RefreshPolicy.evaluate(
@@ -366,7 +361,7 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
             try await installer.installOverLoopback(artifact: signed)
             machine.markSucceeded(newExpiration: renewed.expirationDate)
 
-            updateStoredRecord(bundleIdentifier: app.bundleIdentifier) { record in
+            let saved = updateStoredRecord(app) { record in
                 record.profileUUID = renewed.profileUUID
                 record.expiresAt = renewed.expirationDate
                 record.lastRefreshAt = now
@@ -383,13 +378,14 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
                 resultingExpiration: renewed.expirationDate,
                 profileUUID: renewed.profileUUID,
                 skipped: false,
-                rolledBack: false
+                rolledBack: false,
+                errorMessage: saved ? nil : "Installed the app but could not update its local record."
             )
         } catch {
             let mappedError: Error = (error is CancellationError) ? CoordinatorError.cancelled : error
             let reason = describe(mappedError)
 
-            let verifiedRollback: Bool
+            var verifiedRollback: Bool
             if installStarted {
                 let deviceIntact = await installer.verifyDeviceState(
                     bundleIdentifier: app.bundleIdentifier,
@@ -397,18 +393,22 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
                 )
                 verifiedRollback = (deviceIntact == true)
             } else {
-                verifiedRollback = true
+                // A pre-install failure gives no new evidence about an earlier install.
+                verifiedRollback = app.lastRollbackVerified != false
+            }
+
+            updateStoredRecord(app) { record in
+                if !installStarted && record.lastRollbackVerified == false {
+                    verifiedRollback = false
+                }
+                record.lastRefreshError = reason
+                record.lastRollbackVerified = verifiedRollback
             }
 
             if verifiedRollback {
                 machine.rollback(reason: reason)
             } else {
                 machine.markUnverifiedRollback(reason: reason)
-            }
-
-            updateStoredRecord(bundleIdentifier: app.bundleIdentifier) { record in
-                record.lastRefreshError = reason
-                record.lastRollbackVerified = verifiedRollback
             }
 
             let alert = RefreshPolicy.notificationForRefreshFailure(
@@ -434,18 +434,25 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
         }
     }
 
+    @discardableResult
     private func updateStoredRecord(
-        bundleIdentifier: String,
+        _ original: ManagedAppRecord,
         mutate: (inout ManagedAppRecord) -> Void
-    ) {
-        repositoryLock.lock()
-        defer { repositoryLock.unlock() }
-        var apps = repository.loadApps()
-        guard let index = apps.firstIndex(where: { $0.bundleIdentifier == bundleIdentifier }) else {
-            return
+    ) -> Bool {
+        do {
+            return try repository.updateApps { apps in
+                guard let index = apps.firstIndex(where: {
+                    $0.bundleIdentifier == original.bundleIdentifier &&
+                    $0.teamIdentifier == original.teamIdentifier &&
+                    $0.profileUUID == original.profileUUID &&
+                    $0.installedAt == original.installedAt
+                }) else { return false }
+                mutate(&apps[index])
+                return true
+            }
+        } catch {
+            return false
         }
-        mutate(&apps[index])
-        repository.saveApps(apps)
     }
 
     private func describe(_ error: Error) -> String {
