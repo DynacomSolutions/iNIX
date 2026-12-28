@@ -3,16 +3,19 @@
 
 Reads JSON parity manifests produced by the parallel GitHub Actions jobs
 (`macos-oracle`, `linux-arm64`, `linux-x86_64`), validates that every host
-passed all required checks, and verifies identical cross-host workload outputs:
-  - pixel_checksum
-  - car_colour
-  - binary_arch == "arm64"
-  - signature_valid is True
-  - exit_code == 0
-  - workload_sha256
+matches its expected OS/architecture and passed all required checks, and
+verifies deterministic cross-host workload outputs:
+  - pixel_checksum (identical on all 3 hosts)
+  - car_colour (identical on all 3 hosts)
+  - binary_arch == "arm64" (all 3 hosts)
+  - signature_valid is True (all 3 hosts)
+  - exit_code == 0 (all 3 hosts)
+  - workload_sha256 (identical on all 3 hosts)
+  - resource_sha256 (valid 64-char hex on all 3 hosts; identical on Linux ARM64 and Linux x86-64)
 
-Writes `comparison.json` and `summary.md` to the output directory and exits
-non-zero on any failure, missing field, or cross-host mismatch.
+Writes `comparison.json` and `summary.md` to the output directory even when
+zero manifests are found, and exits non-zero on any failure, missing field,
+missing required check, or cross-host mismatch.
 
 Standard library only.
 """
@@ -27,6 +30,36 @@ from pathlib import Path
 from typing import Any
 
 EXPECTED_HOSTS = ("macos-oracle", "linux-arm64", "linux-x86_64")
+HOST_SPECS: dict[str, dict[str, Any]] = {
+    "macos-oracle": {
+        "os": "Darwin",
+        "arch": "arm64",
+        "required_checks": frozenset({
+            "pkgbuild_productbuild_parity",
+            "pkg_oracle_selftests",
+            "shared_workload",
+        }),
+    },
+    "linux-arm64": {
+        "os": "Linux",
+        "arch": "arm64",
+        "required_checks": frozenset({
+            "dxrun_native_arm64_clock",
+            "shared_workload",
+        }),
+    },
+    "linux-x86_64": {
+        "os": "Linux",
+        "arch": "x86_64",
+        "required_checks": frozenset({
+            "go_build_vet_test",
+            "timer_and_cache_checks",
+            "offline_python_selftests",
+            "heavy_byte_parity_selftests",
+            "shared_workload",
+        }),
+    },
+}
 REQUIRED_TOP_KEYS = (
     "schema",
     "host",
@@ -39,6 +72,15 @@ REQUIRED_TOP_KEYS = (
     "tools",
 )
 REQUIRED_WORKLOAD_KEYS = (
+    "pixel_checksum",
+    "car_colour",
+    "binary_arch",
+    "signature_valid",
+    "exit_code",
+    "workload_sha256",
+    "resource_sha256",
+)
+EQUAL_ALL_HOSTS_FIELDS = (
     "pixel_checksum",
     "car_colour",
     "binary_arch",
@@ -69,14 +111,21 @@ def validate_manifest(data: Any, source: str, expected_commit: str | None = None
         return errors
 
     host = data["host"]
-    if not isinstance(host, str) or host not in EXPECTED_HOSTS:
+    spec = HOST_SPECS.get(host) if isinstance(host, str) else None
+    if spec is None:
         errors.append(f"{source}: unexpected host {host!r} (expected one of {EXPECTED_HOSTS})")
     if data["schema"] != 1:
         errors.append(f"{host}: unsupported schema {data['schema']!r} (expected 1)")
+
     if not isinstance(data["os"], str) or not data["os"]:
         errors.append(f"{host}: invalid 'os' field {data['os']!r}")
+    elif spec is not None and data["os"] != spec["os"]:
+        errors.append(f"{host}: os mismatch (got {data['os']!r}, expected {spec['os']!r})")
+
     if not isinstance(data["arch"], str) or not data["arch"]:
         errors.append(f"{host}: invalid 'arch' field {data['arch']!r}")
+    elif spec is not None and data["arch"] != spec["arch"]:
+        errors.append(f"{host}: arch mismatch (got {data['arch']!r}, expected {spec['arch']!r})")
 
     commit = data["commit"]
     if not isinstance(commit, str) or not HEX_COMMIT_RE.fullmatch(commit):
@@ -91,6 +140,10 @@ def validate_manifest(data: Any, source: str, expected_commit: str | None = None
     if not isinstance(checks, dict) or not checks:
         errors.append(f"{host}: 'checks' must be a non-empty mapping")
     else:
+        if spec is not None:
+            for req in sorted(spec["required_checks"]):
+                if req not in checks:
+                    errors.append(f"{host}: missing required check '{req}'")
         for check_name, check_entry in sorted(checks.items()):
             if not isinstance(check_entry, dict) or "status" not in check_entry:
                 errors.append(f"{host}: check '{check_name}' must be an object with 'status'")
@@ -136,6 +189,12 @@ def validate_manifest(data: Any, source: str, expected_commit: str | None = None
     ):
         errors.append(f"{host}: invalid workload_sha256 {wl_sha!r}")
 
+    res_sha = workload.get("resource_sha256")
+    if "resource_sha256" in workload and (
+        not isinstance(res_sha, str) or not HEX_SHA256_RE.fullmatch(res_sha)
+    ):
+        errors.append(f"{host}: invalid resource_sha256 {res_sha!r} (expected 64-char lowercase hex)")
+
     return errors
 
 
@@ -150,11 +209,14 @@ def compare_manifests(
             "ok": False,
             "commit": expected_commit,
             "errors": [f"expected --commit to be a 40-char lowercase hex SHA, got {expected_commit!r}"],
-            "hosts": {},
+            "hosts": {h: {"present": False, "status": "missing", "checks": {}} for h in EXPECTED_HOSTS},
             "parity_fields": {},
         }
 
     errors: list[str] = []
+    if not manifests:
+        errors.append("no parity manifest files provided")
+
     by_host: dict[str, dict[str, Any]] = {}
 
     for source, data in manifests:
@@ -178,7 +240,7 @@ def compare_manifests(
         if h in by_host and isinstance(by_host[h].get("workload"), dict)
     ]
 
-    for field in ("pixel_checksum", "car_colour", "binary_arch", "signature_valid", "exit_code", "workload_sha256"):
+    for field in EQUAL_ALL_HOSTS_FIELDS:
         values: dict[str, Any] = {}
         for h in comparable_hosts:
             wl = by_host[h]["workload"]
@@ -193,6 +255,41 @@ def compare_manifests(
             "match": match,
             "values": values,
         }
+
+    # resource_sha256: require valid 64-char hex on all 3 hosts; enforce strict
+    # byte identity between linux-arm64 and linux-x86_64 (macOS Xcode actool
+    # metadata may legitimately differ).
+    res_values: dict[str, Any] = {}
+    for h in comparable_hosts:
+        wl = by_host[h]["workload"]
+        if "resource_sha256" in wl:
+            res_values[h] = wl["resource_sha256"]
+    all_res_valid = len(res_values) == len(EXPECTED_HOSTS) and all(
+        isinstance(v, str) and bool(HEX_SHA256_RE.fullmatch(v)) for v in res_values.values()
+    )
+    linux_arm = res_values.get("linux-arm64")
+    linux_x86 = res_values.get("linux-x86_64")
+    linux_res_equal = (
+        isinstance(linux_arm, str)
+        and isinstance(linux_x86, str)
+        and linux_arm == linux_x86
+    )
+    if (
+        isinstance(linux_arm, str)
+        and isinstance(linux_x86, str)
+        and HEX_SHA256_RE.fullmatch(linux_arm)
+        and HEX_SHA256_RE.fullmatch(linux_x86)
+        and linux_arm != linux_x86
+    ):
+        errors.append(
+            f"cross-host mismatch on 'resource_sha256' between Linux hosts: "
+            f"linux-arm64={linux_arm!r}, linux-x86_64={linux_x86!r}"
+        )
+    parity_fields["resource_sha256"] = {
+        "match": all_res_valid and linux_res_equal,
+        "linux_equal": linux_res_equal,
+        "values": res_values,
+    }
 
     hosts_summary: dict[str, Any] = {}
     for h in EXPECTED_HOSTS:
@@ -239,7 +336,7 @@ def render_markdown(result: dict[str, Any]) -> str:
         f"Revision: `{commit_short}`",
         "",
         "| Check / Field | " + " | ".join(HOST_LABELS[h] for h in EXPECTED_HOSTS) + " | Match |",
-        "|:--|:--|:--|:--:|",
+        "|:--|:--|:--|:--|:--:|",
     ]
 
     # Host overall status row
@@ -265,8 +362,9 @@ def render_markdown(result: dict[str, Any]) -> str:
                     cells.append(f"`{val}`")
             else:
                 cells.append("`missing`")
+        label = f"`{field}` (Linux ==)" if field == "resource_sha256" else f"`{field}`"
         lines.append(
-            f"| `{field}` | " + " | ".join(cells) + f" | {'PASS' if info['match'] else 'FAIL'} |"
+            f"| {label} | " + " | ".join(cells) + f" | {'PASS' if info['match'] else 'FAIL'} |"
         )
 
     # Per-host check breakdown
@@ -295,17 +393,20 @@ def render_markdown(result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _sample_manifest(host: str, os_name: str, arch: str, commit: str = "a" * 40) -> dict[str, Any]:
+def _sample_manifest(
+    host: str,
+    commit: str = "a" * 40,
+    resource_sha256: str = "c" * 64,
+) -> dict[str, Any]:
+    spec = HOST_SPECS[host]
     return {
         "schema": 1,
         "host": host,
-        "os": os_name,
-        "arch": arch,
+        "os": spec["os"],
+        "arch": spec["arch"],
         "commit": commit,
         "status": "pass",
-        "checks": {
-            "workload": {"status": "pass"},
-        },
+        "checks": {name: {"status": "pass"} for name in sorted(spec["required_checks"])},
         "workload": {
             "pixel_checksum": "c39a48b70e223005",
             "car_colour": "AccentColor #3366ccff",
@@ -313,11 +414,23 @@ def _sample_manifest(host: str, os_name: str, arch: str, commit: str = "a" * 40)
             "signature_valid": True,
             "exit_code": 0,
             "workload_sha256": "b" * 64,
+            "resource_sha256": resource_sha256,
         },
         "tools": {
             "clang": "clang version 18.0.0",
         },
     }
+
+
+def _md_table_columns_ok(md: str) -> tuple[bool, str]:
+    lines = md.splitlines()
+    for idx in range(len(lines) - 1):
+        if lines[idx].startswith("|") and lines[idx + 1].startswith("|:--"):
+            hdr_cols = len(lines[idx].split("|")) - 2
+            delim_cols = len(lines[idx + 1].split("|")) - 2
+            if hdr_cols != delim_cols:
+                return False, f"header has {hdr_cols} cols, delimiter has {delim_cols} cols: {lines[idx]!r} / {lines[idx + 1]!r}"
+    return True, ""
 
 
 def run_self_test() -> int:
@@ -331,18 +444,20 @@ def run_self_test() -> int:
 
     commit = "a" * 40
 
-    def valid_trio() -> list[tuple[str, dict[str, Any]]]:
+    def valid_trio(mac_res: str = "d" * 64) -> list[tuple[str, dict[str, Any]]]:
         return [
-            ("parity-macos-oracle.json", _sample_manifest("macos-oracle", "Darwin", "arm64", commit)),
-            ("parity-linux-arm64.json", _sample_manifest("linux-arm64", "Linux", "arm64", commit)),
-            ("parity-linux-x86_64.json", _sample_manifest("linux-x86_64", "Linux", "x86_64", commit)),
+            ("parity-macos-oracle.json", _sample_manifest("macos-oracle", commit, resource_sha256=mac_res)),
+            ("parity-linux-arm64.json", _sample_manifest("linux-arm64", commit, resource_sha256="c" * 64)),
+            ("parity-linux-x86_64.json", _sample_manifest("linux-x86_64", commit, resource_sha256="c" * 64)),
         ]
 
-    # 1. Matching inputs pass
-    res = compare_manifests(valid_trio(), expected_commit=commit)
+    # 1. Matching inputs pass (including macOS actool metadata differing from identical Linux pair)
+    res = compare_manifests(valid_trio(mac_res="d" * 64), expected_commit=commit)
     check("matching-inputs-pass", res["ok"] is True and not res["errors"], str(res["errors"]))
     md = render_markdown(res)
     check("markdown-contains-pass", "Cross-Host Parity Check: PASS" in md, md)
+    tbl_ok, tbl_why = _md_table_columns_ok(md)
+    check("markdown-table-column-counts-match", tbl_ok, tbl_why)
 
     # 2. Mismatched pixel_checksum fails
     trio = valid_trio()
@@ -367,17 +482,40 @@ def run_self_test() -> int:
     # 4. Failed host status and check fail
     trio = valid_trio()
     trio[0][1]["status"] = "fail"
-    trio[0][1]["checks"]["pkgbuild"] = {"status": "fail", "detail": "exit 1"}
+    trio[0][1]["checks"]["pkgbuild_productbuild_parity"] = {"status": "fail", "detail": "exit 1"}
     res = compare_manifests(trio, expected_commit=commit)
     check(
         "failed-host-check-fails",
         res["ok"] is False
         and any("host status" in e for e in res["errors"])
-        and any("pkgbuild" in e for e in res["errors"]),
+        and any("pkgbuild_productbuild_parity" in e for e in res["errors"]),
         str(res["errors"]),
     )
 
-    # 5. Missing required field fails
+    # 5. Missing required check fails
+    trio = valid_trio()
+    del trio[2][1]["checks"]["heavy_byte_parity_selftests"]
+    res = compare_manifests(trio, expected_commit=commit)
+    check(
+        "missing-required-check-fails",
+        res["ok"] is False and any("heavy_byte_parity_selftests" in e for e in res["errors"]),
+        str(res["errors"]),
+    )
+
+    # 6. Mismatched OS / arch fails
+    trio = valid_trio()
+    trio[0][1]["os"] = "Linux"
+    trio[1][1]["arch"] = "x86_64"
+    res = compare_manifests(trio, expected_commit=commit)
+    check(
+        "mismatched-os-arch-fails",
+        res["ok"] is False
+        and any("os mismatch" in e for e in res["errors"])
+        and any("arch mismatch" in e for e in res["errors"]),
+        str(res["errors"]),
+    )
+
+    # 7. Missing required workload field fails
     trio = valid_trio()
     del trio[1][1]["workload"]["pixel_checksum"]
     res = compare_manifests(trio, expected_commit=commit)
@@ -387,7 +525,30 @@ def run_self_test() -> int:
         str(res["errors"]),
     )
 
-    # 6. Invalid binary_arch, signature_valid, exit_code fail
+    # 8. Missing/null/malformed resource_sha256 fails
+    trio = valid_trio()
+    del trio[0][1]["workload"]["resource_sha256"]
+    trio[1][1]["workload"]["resource_sha256"] = None
+    trio[2][1]["workload"]["resource_sha256"] = "not-hex"
+    res = compare_manifests(trio, expected_commit=commit)
+    check(
+        "invalid-resource-sha256-fails",
+        res["ok"] is False and sum("resource_sha256" in e for e in res["errors"]) >= 3,
+        str(res["errors"]),
+    )
+
+    # 9. Mismatched Linux resource_sha256 fails
+    trio = valid_trio()
+    trio[1][1]["workload"]["resource_sha256"] = "1" * 64
+    trio[2][1]["workload"]["resource_sha256"] = "2" * 64
+    res = compare_manifests(trio, expected_commit=commit)
+    check(
+        "mismatched-linux-resource-sha256-fails",
+        res["ok"] is False and any("between Linux hosts" in e for e in res["errors"]),
+        str(res["errors"]),
+    )
+
+    # 10. Invalid binary_arch, signature_valid, exit_code fail
     trio = valid_trio()
     trio[2][1]["workload"]["binary_arch"] = "x86_64"
     trio[2][1]["workload"]["signature_valid"] = False
@@ -402,7 +563,7 @@ def run_self_test() -> int:
         str(res["errors"]),
     )
 
-    # 7. Missing host report fails
+    # 11. Missing host report fails
     res = compare_manifests(valid_trio()[:2], expected_commit=commit)
     check(
         "missing-host-fails",
@@ -410,7 +571,17 @@ def run_self_test() -> int:
         str(res["errors"]),
     )
 
-    # 8. CLI end-to-end with temp files
+    # 12. Zero manifests still writes comparison.json and summary.md and exits 1
+    with tempfile.TemporaryDirectory() as tmp:
+        out_dir = Path(tmp) / "empty-out"
+        rc = main(["--commit", commit, "--output", str(out_dir)])
+        check(
+            "zero-manifests-writes-report-and-fails",
+            rc == 1 and (out_dir / "comparison.json").is_file() and (out_dir / "summary.md").is_file(),
+            f"rc={rc}",
+        )
+
+    # 13. CLI end-to-end with temp files
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         report_paths = []
@@ -443,9 +614,6 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.self_test:
         return run_self_test()
-
-    if not args.reports:
-        parser.error("provide one or more parity manifest JSON paths, or pass --self-test")
 
     manifests: list[tuple[str, Any]] = []
     load_errors: list[str] = []
