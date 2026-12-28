@@ -14,9 +14,22 @@ from dataclasses import dataclass
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+
+
+_UDID_RE = re.compile(r"^(?:[0-9A-Fa-f]{8}-[0-9A-Fa-f]{16}|[0-9A-Fa-f]{40})$")
+LOCKDOWN_DIR = "/var/lib/lockdown"
+
+
+def validate_udid(udid: str) -> str:
+    """Strictly validate an Apple device UDID, rejecting path traversal or junk."""
+    cleaned = udid.strip()
+    if not _UDID_RE.match(cleaned):
+        raise BootstrapError(f"Invalid Apple device UDID format: {udid!r}")
+    return cleaned
 
 
 class BootstrapError(RuntimeError):
@@ -72,14 +85,14 @@ def build_pair_command(
 ) -> list[str]:
     """Return the argv used to pair and export the device pairing file."""
     if caps.has_pymobiledevice3:
-        cmd = [sys.executable, "-m", "pymobiledevice3", "lockdown", "pair"]
+        cmd = [sys.executable, "-I", "-m", "pymobiledevice3", "lockdown", "pair"]
         if udid:
-            cmd += ["--udid", udid]
+            cmd += ["--udid", validate_udid(udid)]
         return cmd
     if caps.idevicepair:
         cmd = [caps.idevicepair]
         if udid:
-            cmd += ["-u", udid]
+            cmd += ["-u", validate_udid(udid)]
         cmd.append("pair")
         return cmd
     raise BootstrapError(
@@ -95,15 +108,15 @@ def build_install_command(
 ) -> list[str]:
     """Return the argv used to install a signed ``.ipa`` over USB."""
     if caps.has_pymobiledevice3:
-        cmd = [sys.executable, "-m", "pymobiledevice3", "apps", "install"]
+        cmd = [sys.executable, "-I", "-m", "pymobiledevice3", "apps", "install"]
         if udid:
-            cmd += ["--udid", udid]
+            cmd += ["--udid", validate_udid(udid)]
         cmd.append(ipa_path)
         return cmd
     if caps.ideviceinstaller:
         cmd = [caps.ideviceinstaller]
         if udid:
-            cmd += ["-u", udid]
+            cmd += ["-u", validate_udid(udid)]
         cmd += ["-i", ipa_path]
         return cmd
     raise BootstrapError(
@@ -111,25 +124,48 @@ def build_install_command(
     )
 
 
+def _write_private_file(out_path: str, data: bytes) -> None:
+    """Write sensitive pairing material with mode ``0600``."""
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    fd = os.open(out_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+    except Exception:
+        if os.path.exists(out_path):
+            try:
+                os.unlink(out_path)
+            except OSError:
+                pass
+        raise
+    os.chmod(out_path, 0o600)
+
+
 def export_pairing_file(
     out_path: str,
     *,
     udid: str | None = None,
+    lockdown_dir: str = LOCKDOWN_DIR,
     dry_run: bool = False,
 ) -> list[str]:
+    if not udid:
+        raise BootstrapError("--udid is required to locate and export the device pairing file")
+    valid_udid = validate_udid(udid)
     caps = detect_capabilities()
-    cmd = build_pair_command(caps, out_path, udid=udid)
+    cmd = build_pair_command(caps, out_path, udid=valid_udid)
     if dry_run:
         return cmd
     proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
     if proc.returncode != 0:
         raise BootstrapError(f"Pairing command failed: {proc.stderr.strip() or proc.stdout.strip()}")
-    # Copy lockdown pairing record if present on standard Linux path.
-    if udid:
-        candidate = os.path.join("/var/lib/lockdown", f"{udid}.plist")
-        if os.path.isfile(candidate):
-            os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-            shutil.copyfile(candidate, out_path)
+    candidate = os.path.join(lockdown_dir, f"{valid_udid}.plist")
+    if not os.path.isfile(candidate):
+        raise BootstrapError(f"Lockdown pairing record not found after pairing: {candidate}")
+    with open(candidate, "rb") as fh:
+        pairing_bytes = fh.read()
+    _write_private_file(out_path, pairing_bytes)
     return cmd
 
 

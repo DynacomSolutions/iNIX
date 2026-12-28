@@ -11,20 +11,22 @@ Implements the GrandSlam authentication primitives using Python stdlib only
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import hashlib
 import hmac
 import plistlib
 import secrets
-import shutil
-import subprocess
 from typing import Callable
 import urllib.error
 import urllib.request
 
 
 GSA_URL = "https://gsa.apple.com/grandslam/GsService2"
+GSA_VALIDATE_URL = "https://gsa.apple.com/grandslam/GsService2/validate"
 XCODE_AUTH_APP_NAME = "com.apple.gs.xcode.auth"
+MAX_PBKDF2_ITERATIONS = 1_000_000
+SECONDARY_AUTH_ERROR_CODE = -22421
+TWO_FACTOR_AUTH_TYPES = frozenset({"secondaryAuth", "trustedDeviceSecondaryAuth"})
 
 # RFC 5054 Appendix A: 2048-bit MODP Group (generator g = 2).
 SRP_N_2048 = int(
@@ -65,9 +67,9 @@ class GSASession:
 
     apple_id: str
     adsid: str
-    gsid: str
-    session_key: bytes
-    spd: dict[str, object]
+    gsid: str = field(repr=False)
+    session_key: bytes = field(repr=False)
+    spd: dict[str, object] = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -75,7 +77,7 @@ class GSAppToken:
     """Scoped app token exchanged from a GrandSlam session."""
 
     app_name: str
-    token: str
+    token: str = field(repr=False)
     expiry: str = ""
 
 
@@ -113,8 +115,10 @@ def derive_s2k_password(
     ``s2k`` hashes the UTF-8 password with SHA-256 directly; ``s2k_fo`` passes the
     lowercase hex digest into PBKDF2-HMAC-SHA256 as used by newer GrandSlam flows.
     """
-    if iterations <= 0:
-        raise GSAProtocolError(f"Invalid PBKDF2 iteration count: {iterations}")
+    if iterations <= 0 or iterations > MAX_PBKDF2_ITERATIONS:
+        raise GSAProtocolError(
+            f"Invalid PBKDF2 iteration count: {iterations} (must be 1..{MAX_PBKDF2_ITERATIONS})"
+        )
     pw_digest = hashlib.sha256(password.encode("utf-8")).digest()
     if protocol == "s2k":
         material = pw_digest
@@ -130,9 +134,10 @@ def _create_hmac_key(session_key: bytes, label: str) -> bytes:
 
 
 def decrypt_spd_aes_cbc(spd_blob: bytes, session_key: bytes) -> dict[str, object]:
-    """Decrypt an AES-256-CBC encrypted GrandSlam ``spd`` plist blob.
+    """Decrypt an AES-256-CBC encrypted GrandSlam ``spd`` plist blob in-process.
 
-    Uses ``cryptography`` if installed, otherwise falls back to ``openssl enc``.
+    Requires the ``cryptography`` package. Fails closed when absent rather than
+    passing symmetric keys or IVs on a subprocess command line.
     """
     extra_data_key = _create_hmac_key(session_key, "extra data key:")
     extra_data_iv = _create_hmac_key(session_key, "extra data iv:")[:16]
@@ -140,35 +145,20 @@ def decrypt_spd_aes_cbc(spd_blob: bytes, session_key: bytes) -> dict[str, object
     try:
         from cryptography.hazmat.primitives import padding
         from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    except ImportError as exc:
+        raise GSAError(
+            "In-process AES-256-CBC decryption requires the 'cryptography' package "
+            "(subprocess openssl -K/-iv fallback is disabled for security)"
+        ) from exc
 
-        cipher = Cipher(algorithms.AES(extra_data_key), modes.CBC(extra_data_iv))
-        decryptor = cipher.decryptor()
-        padded = decryptor.update(spd_blob) + decryptor.finalize()
-        unpadder = padding.PKCS7(128).unpadder()
+    cipher = Cipher(algorithms.AES(extra_data_key), modes.CBC(extra_data_iv))
+    decryptor = cipher.decryptor()
+    padded = decryptor.update(spd_blob) + decryptor.finalize()
+    unpadder = padding.PKCS7(128).unpadder()
+    try:
         plaintext = unpadder.update(padded) + unpadder.finalize()
-    except ImportError:
-        if not shutil.which("openssl"):
-            raise GSAError("AES-256-CBC decryption requires either 'cryptography' or 'openssl'")
-        proc = subprocess.run(
-            [
-                "openssl",
-                "enc",
-                "-d",
-                "-aes-256-cbc",
-                "-K",
-                extra_data_key.hex(),
-                "-iv",
-                extra_data_iv.hex(),
-            ],
-            input=spd_blob,
-            capture_output=True,
-            check=False,
-        )
-        if proc.returncode != 0:
-            raise GSAProtocolError(
-                f"Failed to decrypt SPD payload: {proc.stderr.decode('utf-8', errors='replace').strip()}"
-            )
-        plaintext = proc.stdout
+    except ValueError as exc:
+        raise GSAProtocolError(f"Failed to decrypt SPD payload (invalid padding): {exc}") from exc
 
     try:
         parsed = plistlib.loads(plaintext)
@@ -203,9 +193,13 @@ class SRP6aClient:
         server_b_bytes: bytes,
     ) -> tuple[bytes, bytes]:
         """Process server ``(salt, B)`` and return ``(M1, session_key)``."""
+        if len(server_b_bytes) > SRP_N_LEN:
+            raise GSAProtocolError(
+                f"SRP server public value B exceeds {SRP_N_LEN} bytes (got {len(server_b_bytes)})"
+            )
         B = int.from_bytes(server_b_bytes, "big")
-        if B % self.N == 0:
-            raise GSAProtocolError("SRP server public value B is invalid (0 mod N)")
+        if B <= 0 or B >= self.N:
+            raise GSAProtocolError("SRP server public value B is out of bounds (must satisfy 0 < B < N)")
 
         u = _h_int(_pad(self.A), _pad(B))
         if u == 0:
@@ -238,6 +232,16 @@ class SRP6aClient:
         return hmac.compare_digest(self.M2, server_m2)
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse all HTTP 3xx redirects so credentials are never forwarded or downgraded."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        raise GSAError(f"Refusing HTTP {code} redirect from GrandSlam server")
+
+
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
+
+
 def _default_transport(
     url: str,
     body: bytes,
@@ -246,7 +250,7 @@ def _default_transport(
 ) -> tuple[int, bytes]:
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:
             return int(resp.status), resp.read()
     except urllib.error.HTTPError as exc:
         data = exc.read() if exc.fp is not None else b""
@@ -263,15 +267,23 @@ class GrandSlamClient:
         anisette_headers: dict[str, str],
         *,
         url: str = GSA_URL,
+        validate_url: str = GSA_VALIDATE_URL,
         timeout: float = 20.0,
         transport: TransportFn | None = None,
     ) -> None:
         self.url = url
+        self.validate_url = validate_url
         self.timeout = float(timeout)
         self.anisette_headers = dict(anisette_headers)
         self._transport = transport or _default_transport
 
-    def _post_plist(self, body_dict: dict[str, object]) -> dict[str, object]:
+    def _post_plist(
+        self,
+        body_dict: dict[str, object],
+        *,
+        url: str | None = None,
+        extra_headers: dict[str, str] | None = None,
+    ) -> dict[str, object]:
         envelope = {
             "Header": {"Version": "1.0.1"},
             "Request": body_dict,
@@ -282,8 +294,10 @@ class GrandSlamClient:
             "Accept": "*/*",
             "User-Agent": "akd/1.0 CFNetwork/978.0.7 Darwin/18.7.0",
             **self.anisette_headers,
+            **(extra_headers or {}),
         }
-        status, raw = self._transport(self.url, body, headers, self.timeout)
+        target_url = url or self.url
+        status, raw = self._transport(target_url, body, headers, self.timeout)
         if status != 200:
             raise GSAProtocolError(f"GrandSlam HTTP {status}")
         try:
@@ -303,8 +317,13 @@ class GrandSlamClient:
         password: str,
         *,
         two_factor_code: str | None = None,
+        _is_retry: bool = False,
     ) -> GSASession:
-        """Perform SRP-6a GrandSlam login and optional 2FA check."""
+        """Perform SRP-6a GrandSlam login and optional 2FA check.
+
+        Fails closed if server proof ``M2``, encrypted ``spd``, ``adsid``, or
+        ``GsIdmsToken`` are missing or invalid.
+        """
         srp = SRP6aClient(apple_id)
         init_resp = self._post_plist(
             {
@@ -343,29 +362,40 @@ class GrandSlamClient:
         c_status = complete_resp.get("Status") or {}
         au = c_status.get("au") if isinstance(c_status, dict) else None
         ec = c_status.get("ec", 0) if isinstance(c_status, dict) else 0
-        if ec != 0 and au != "secondaryAuth":
+        needs_2fa = (au in TWO_FACTOR_AUTH_TYPES) or (ec == SECONDARY_AUTH_ERROR_CODE)
+        if ec != 0 and not needs_2fa:
             raise GSAProtocolError(f"GrandSlam complete error: {c_status.get('em', ec)}")
 
         server_m2 = complete_resp.get("M2")
-        if isinstance(server_m2, (bytes, bytearray)) and not srp.verify_server_proof(bytes(server_m2)):
+        if not isinstance(server_m2, (bytes, bytearray)):
+            raise GSAProtocolError("GrandSlam complete response missing required server proof M2")
+        if not srp.verify_server_proof(bytes(server_m2)):
             raise GSAProtocolError("SRP server proof M2 mismatch")
 
         spd_blob = complete_resp.get("spd")
-        spd: dict[str, object] = {}
-        if isinstance(spd_blob, (bytes, bytearray)):
-            spd = decrypt_spd_aes_cbc(bytes(spd_blob), session_key)
+        if not isinstance(spd_blob, (bytes, bytearray)):
+            raise GSAProtocolError("GrandSlam complete response missing required SPD payload")
+        spd = decrypt_spd_aes_cbc(bytes(spd_blob), session_key)
 
-        adsid = str(spd.get("adsid", ""))
-        gsid = str(spd.get("GsIdmsToken", ""))
+        adsid = spd.get("adsid")
+        gsid = spd.get("GsIdmsToken")
+        if not isinstance(adsid, str) or not adsid:
+            raise GSAProtocolError("Decrypted SPD missing required adsid")
+        if not isinstance(gsid, str) or not gsid:
+            raise GSAProtocolError("Decrypted SPD missing required GsIdmsToken")
 
-        if au == "secondaryAuth":
+        if needs_2fa:
             if not two_factor_code:
                 raise GSATwoFactorRequired(
                     "Apple ID requires 2FA verification code (trusted device or SMS)",
                     auth_token=gsid,
                     dsid=adsid,
                 )
+            if _is_retry:
+                raise GSAProtocolError("GrandSlam still requires 2FA after code verification")
             self.verify_2fa(adsid, gsid, two_factor_code)
+            # Re-run SRP login after 2FA validation to obtain the authenticated session.
+            return self.authenticate(apple_id, password, two_factor_code=two_factor_code, _is_retry=True)
 
         return GSASession(
             apple_id=apple_id,
@@ -376,7 +406,7 @@ class GrandSlamClient:
         )
 
     def verify_2fa(self, dsid: str, gsid: str, code: str) -> bool:
-        """Submit a 6-digit trusted-device or SMS 2FA code."""
+        """Submit a 6-digit trusted-device or SMS 2FA code to ``/validate``."""
         cleaned = code.strip()
         if len(cleaned) != 6 or not cleaned.isdigit():
             raise GSAProtocolError("2FA verification code must be 6 digits")
@@ -387,7 +417,12 @@ class GrandSlamClient:
                 "GsIdmsToken": gsid,
                 "code": cleaned,
                 "cpd": dict(self.anisette_headers),
-            }
+            },
+            url=self.validate_url,
+            extra_headers={
+                "X-Apple-Identity-Token": gsid,
+                "X-Apple-I-Identity-Id": dsid,
+            },
         )
         status = resp.get("Status") or {}
         if isinstance(status, dict) and status.get("ec", 0) != 0:
@@ -399,9 +434,16 @@ class GrandSlamClient:
         session: GSASession,
         app_name: str = XCODE_AUTH_APP_NAME,
     ) -> GSAppToken:
-        """Exchange an authenticated GrandSlam session for a scoped app token."""
+        """Exchange an authenticated GrandSlam session for a scoped app token.
+
+        Computes the HMAC-SHA256 checksum using ``spd['sk']`` (Apple's app-token
+        signing key), never the SRP session key.
+        """
+        sk = session.spd.get("sk")
+        if not isinstance(sk, (bytes, bytearray)) or not sk:
+            raise GSAProtocolError("Session SPD missing required 'sk' key for app-token checksum")
         checksum = hmac.new(
-            session.session_key,
+            bytes(sk),
             f"apptokens{session.adsid}{app_name}".encode("utf-8"),
             hashlib.sha256,
         ).digest()

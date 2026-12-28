@@ -70,10 +70,23 @@ class AnisetteHeaders:
 TransportFn = Callable[[str, dict[str, str], float], tuple[int, bytes]]
 
 
+LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse all HTTP 3xx redirects so credentials are never forwarded or downgraded."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        raise AnisetteError(f"Refusing HTTP {code} redirect from Anisette server")
+
+
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
+
+
 def _default_transport(url: str, headers: dict[str, str], timeout: float) -> tuple[int, bytes]:
     req = urllib.request.Request(url, headers=headers, method="GET")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:
             return int(resp.status), resp.read()
     except urllib.error.HTTPError as exc:
         body = exc.read() if exc.fp is not None else b""
@@ -82,8 +95,12 @@ def _default_transport(url: str, headers: dict[str, str], timeout: float) -> tup
         raise AnisetteError(f"Anisette request failed: {exc}") from exc
 
 
-def validate_anisette_url(raw_url: str | None) -> str:
-    """Validate and normalize a user-supplied Anisette v3 URL."""
+def validate_anisette_url(raw_url: str | None, *, allow_insecure_http: bool = False) -> str:
+    """Validate and normalize a user-supplied Anisette v3 URL.
+
+    Plain ``http://`` is restricted to loopback addresses unless
+    ``allow_insecure_http=True`` is explicitly set.
+    """
     url = (raw_url or "").strip()
     if not url:
         raise AnisetteConfigError(
@@ -92,6 +109,13 @@ def validate_anisette_url(raw_url: str | None) -> str:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         raise AnisetteConfigError(f"Invalid Anisette URL (expected http/https): {url!r}")
+    if parsed.scheme == "http" and not allow_insecure_http:
+        host = (parsed.hostname or "").lower()
+        if host not in LOOPBACK_HOSTS:
+            raise AnisetteConfigError(
+                f"Plain http:// Anisette URL restricted to loopback ({host!r}); "
+                "use https:// or pass allow_insecure_http=True"
+            )
     return url.rstrip("/")
 
 
@@ -103,10 +127,11 @@ class AnisetteClient:
         base_url: str | None = None,
         *,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
+        allow_insecure_http: bool = False,
         transport: TransportFn | None = None,
     ) -> None:
         raw = base_url if base_url is not None else os.environ.get("INIX_ANISETTE_URL")
-        self.base_url = validate_anisette_url(raw)
+        self.base_url = validate_anisette_url(raw, allow_insecure_http=allow_insecure_http)
         if timeout <= 0:
             raise AnisetteConfigError("Anisette timeout must be positive")
         self.timeout = float(timeout)

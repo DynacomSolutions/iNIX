@@ -185,6 +185,16 @@ class PersonalTeamQuotaTracker:
 TransportFn = Callable[[str, bytes, dict[str, str], float], tuple[int, bytes]]
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuse all HTTP 3xx redirects so X-Apple-GS-Token is never forwarded or downgraded."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        raise DevServicesError(f"Refusing HTTP {code} redirect from developerservices2")
+
+
+_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
+
+
 def _default_transport(
     url: str,
     body: bytes,
@@ -193,7 +203,7 @@ def _default_transport(
 ) -> tuple[int, bytes]:
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:
             return int(resp.status), resp.read()
     except urllib.error.HTTPError as exc:
         data = exc.read() if exc.fp is not None else b""

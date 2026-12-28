@@ -6,8 +6,13 @@ Supports configurable ``refresh_before_expiry`` thresholds:
   - Layer A short-cycle override: ``6d 23h 55m`` (triggers 5 minutes after install)
   - Layer B deterministic test override: e.g. ``30s`` on a ``60s``-TTL mock profile
 
-Guarantees atomic replacement with rollback on Anisette / developerservices2 /
-re-signing failure so existing valid ``.ipa`` artifacts remain intact.
+Guarantees:
+  - Optional CMS profile signature verifier (``profile_verifier``) run before
+    re-signing and replacement; fails closed on invalid or non-advancing expiry.
+  - Atomic replacement preserving original ``.ipa`` file mode with rollback on
+    failure so existing valid ``.ipa`` artifacts remain intact.
+  - Record state commits strictly after ``os.replace`` succeeds; event callbacks
+    always execute outside the rollback ``try:`` block.
 
 Stdlib only.
 """
@@ -16,8 +21,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 import datetime
 import os
+import stat
 import tempfile
 from typing import Callable, Mapping
+import zipfile
 
 from .anisette import AnisetteClient, AnisetteError
 from .devservices import DevServicesClient, DevServicesError
@@ -53,6 +60,7 @@ class AppRecord:
 
 
 ResignFn = Callable[[str, bytes, str], datetime.datetime]
+ProfileVerifierFn = Callable[[bytes, datetime.datetime], datetime.datetime]
 EventHandler = Callable[[RefreshEvent], None]
 ClockFn = Callable[[], datetime.datetime]
 
@@ -61,7 +69,7 @@ def _default_clock() -> datetime.datetime:
     return datetime.datetime.now(datetime.timezone.utc)
 
 
-def _atomic_replace_bytes(target_path: str, payload: bytes) -> None:
+def _atomic_replace_bytes(target_path: str, payload: bytes, mode: int | None = None) -> None:
     parent = os.path.dirname(os.path.abspath(target_path))
     fd, tmp_path = tempfile.mkstemp(prefix=".inix-refresh-", dir=parent)
     try:
@@ -69,6 +77,8 @@ def _atomic_replace_bytes(target_path: str, payload: bytes) -> None:
             fh.write(payload)
             fh.flush()
             os.fsync(fh.fileno())
+        if mode is not None:
+            os.chmod(tmp_path, mode)
         os.replace(tmp_path, target_path)
     except Exception:
         if os.path.exists(tmp_path):
@@ -77,6 +87,12 @@ def _atomic_replace_bytes(target_path: str, payload: bytes) -> None:
             except OSError:
                 pass
         raise
+
+
+def _normalize_utc(dt: datetime.datetime) -> datetime.datetime:
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=datetime.timezone.utc)
+    return dt
 
 
 class RefreshEngine:
@@ -88,6 +104,7 @@ class RefreshEngine:
         anisette_client: AnisetteClient,
         devservices_factory: Callable[[Mapping[str, str]], DevServicesClient],
         resign_fn: ResignFn,
+        profile_verifier: ProfileVerifierFn | None = None,
         refresh_before_expiry: datetime.timedelta = DEFAULT_REFRESH_BEFORE_EXPIRY,
         clock: ClockFn | None = None,
         event_handler: EventHandler | None = None,
@@ -97,6 +114,7 @@ class RefreshEngine:
         self.anisette_client = anisette_client
         self.devservices_factory = devservices_factory
         self.resign_fn = resign_fn
+        self.profile_verifier = profile_verifier
         self.refresh_before_expiry = refresh_before_expiry
         self.clock = clock or _default_clock
         self.event_handler = event_handler
@@ -120,7 +138,7 @@ class RefreshEngine:
 
     def refresh_app(self, bundle_id: str, now: datetime.datetime | None = None) -> RefreshEvent:
         """Attempt an atomic refresh for a single registered app."""
-        ts = now or self.clock()
+        ts = _normalize_utc(now or self.clock())
         record = self._apps[bundle_id]
         if not self.should_refresh(record, ts):
             ev = RefreshEvent(
@@ -134,13 +152,19 @@ class RefreshEngine:
             return ev
 
         original_bytes: bytes | None = None
+        original_mode: int | None = None
         if os.path.isfile(record.ipa_path):
+            original_mode = stat.S_IMODE(os.stat(record.ipa_path).st_mode)
             with open(record.ipa_path, "rb") as fh:
                 original_bytes = fh.read()
 
         parent = os.path.dirname(os.path.abspath(record.ipa_path))
         fd, staged_ipa = tempfile.mkstemp(prefix=".inix-resign-", suffix=".ipa", dir=parent)
         os.close(fd)
+
+        events_to_emit: list[RefreshEvent] = []
+        result_event: RefreshEvent
+
         try:
             anisette_bundle = self.anisette_client.fetch_headers()
             dev = self.devservices_factory(anisette_bundle.as_dict())
@@ -149,24 +173,38 @@ class RefreshEngine:
                 record.app_id_id,
                 device_ids=list(record.device_ids) if record.device_ids else None,
             )
-            new_expiration = self.resign_fn(record.ipa_path, profile_bytes, staged_ipa)
+            verified_expiry: datetime.datetime | None = None
+            if self.profile_verifier is not None:
+                verified_expiry = _normalize_utc(self.profile_verifier(profile_bytes, ts))
+
+            resigned_expiry = _normalize_utc(self.resign_fn(record.ipa_path, profile_bytes, staged_ipa))
+            new_expiration = verified_expiry if verified_expiry is not None else resigned_expiry
+
+            if new_expiration <= ts:
+                raise RuntimeError(
+                    f"refreshed profile is already expired ({new_expiration.isoformat()} <= {ts.isoformat()})"
+                )
+            if new_expiration <= _normalize_utc(record.expiration_date):
+                raise RuntimeError(
+                    f"refreshed profile expiration did not advance "
+                    f"({new_expiration.isoformat()} <= {record.expiration_date.isoformat()})"
+                )
             if not os.path.isfile(staged_ipa) or os.path.getsize(staged_ipa) == 0:
                 raise RuntimeError("re-sign callback did not produce a non-empty staged .ipa")
+
+            if original_mode is not None:
+                os.chmod(staged_ipa, original_mode)
             os.replace(staged_ipa, record.ipa_path)
-            record.expiration_date = new_expiration
-            record.last_refresh_at = ts
-            record.last_error = None
-            ev = RefreshEvent(
-                kind="refresh_succeeded",
-                bundle_id=bundle_id,
-                timestamp=ts,
-                message=f"refreshed profile; new expiration {new_expiration.isoformat()}",
-                expiration_date=new_expiration,
-            )
-            self._emit(ev)
-            return ev
-        except (AnisetteError, DevServicesError, OSError, RuntimeError) as exc:
-            # Atomic rollback: clean staged output and guarantee original bytes remain intact.
+        except (
+            AnisetteError,
+            DevServicesError,
+            zipfile.BadZipFile,
+            KeyError,
+            OSError,
+            RuntimeError,
+            ValueError,
+        ) as exc:
+            # Atomic rollback: clean staged output and guarantee original bytes/mode remain intact.
             if os.path.exists(staged_ipa):
                 try:
                     os.unlink(staged_ipa)
@@ -179,7 +217,7 @@ class RefreshEngine:
                 except OSError:
                     current = b""
                 if current != original_bytes:
-                    _atomic_replace_bytes(record.ipa_path, original_bytes)
+                    _atomic_replace_bytes(record.ipa_path, original_bytes, mode=original_mode)
 
             reason = str(exc)
             record.last_error = reason
@@ -190,18 +228,34 @@ class RefreshEngine:
                 message=f"renewal failed; existing app preserved until {record.expiration_date.isoformat()}: {reason}",
                 expiration_date=record.expiration_date,
             )
-            self._emit(warn)
-            fail = RefreshEvent(
+            result_event = RefreshEvent(
                 kind="refresh_failed_rollback",
                 bundle_id=bundle_id,
                 timestamp=ts,
                 message=reason,
                 expiration_date=record.expiration_date,
             )
-            self._emit(fail)
-            return fail
+            events_to_emit.extend([warn, result_event])
+        else:
+            # Commit state only after os.replace has succeeded.
+            record.expiration_date = new_expiration
+            record.last_refresh_at = ts
+            record.last_error = None
+            result_event = RefreshEvent(
+                kind="refresh_succeeded",
+                bundle_id=bundle_id,
+                timestamp=ts,
+                message=f"refreshed profile; new expiration {new_expiration.isoformat()}",
+                expiration_date=new_expiration,
+            )
+            events_to_emit.append(result_event)
+
+        # Emit callbacks strictly outside the rollback try/except block.
+        for ev in events_to_emit:
+            self._emit(ev)
+        return result_event
 
     def run_tick(self, now: datetime.datetime | None = None) -> list[RefreshEvent]:
         """Evaluate and refresh all due apps at ``now``."""
-        ts = now or self.clock()
+        ts = _normalize_utc(now or self.clock())
         return [self.refresh_app(bundle_id, now=ts) for bundle_id in list(self._apps)]
