@@ -42,7 +42,7 @@ struct DashboardView: View {
 
                 Section("Installed Apps") {
                     if model.apps.isEmpty {
-                        Text("No managed apps registered. Tap Add App to register one after pairing this device.")
+                        Text("Import the encrypted USB setup in Settings to register the companion and probe.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {

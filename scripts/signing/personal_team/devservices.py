@@ -224,6 +224,7 @@ class DevServicesClient:
         base_url: str = DEVSERVICES_BASE_URL,
         timeout: float = 20.0,
         transport: TransportFn | None = None,
+        header_provider: Callable[[], dict[str, str]] | None = None,
     ) -> None:
         self.adsid = adsid
         self.xcode_token = xcode_token
@@ -231,21 +232,28 @@ class DevServicesClient:
         self.base_url = base_url.rstrip("/")
         self.timeout = float(timeout)
         self._transport = transport or _default_transport
+        self._header_provider = header_provider
 
     def _call(self, path: str, payload: dict[str, object]) -> dict[str, object]:
         body_dict = {
             "clientId": "XABBG36SBA",
             "protocolVersion": PROTOCOL_VERSION,
             "requestId": str(uuid.uuid4()).upper(),
+            "userLocale": ["en_US"],
             **payload,
         }
-        url = f"{self.base_url}/{path.lstrip('/')}"
+        if path.startswith("ios/"):
+            body_dict["DTDK_Platform"] = "ios"
+        url = f"{self.base_url}/{path.lstrip('/')}?clientId=XABBG36SBA"
         headers = {
+            **(self._header_provider() if self._header_provider else self.anisette_headers),
             "Content-Type": "text/x-xml-plist",
             "Accept": "text/x-xml-plist",
+            "User-Agent": "Xcode",
+            "X-Xcode-Version": "16.2 (16C5032a)",
+            "X-Apple-App-Info": "com.apple.gs.xcode.auth",
             "X-Apple-GS-Token": self.xcode_token,
             "X-Apple-I-Identity-Id": self.adsid,
-            **self.anisette_headers,
         }
         body = plistlib.dumps(body_dict, fmt=plistlib.FMT_XML)
         status, raw = self._transport(url, body, headers, self.timeout)
@@ -257,8 +265,8 @@ class DevServicesClient:
             raise DevServicesError(f"Invalid plist response from {path}: {exc}") from exc
         if not isinstance(resp, dict):
             raise DevServicesError(f"Response from {path} must be a plist dict")
-        rc = resp.get("resultCode", 0)
-        if rc != 0:
+        rc = resp.get("resultCode")
+        if str(rc) != "0":
             raise DevServicesError(f"developerservices2 {path} error {rc}: {resp.get('resultString', '')}")
         return resp
 
@@ -295,9 +303,10 @@ class DevServicesClient:
     def submit_development_csr(self, team_id: str, csr_pem: str) -> dict[str, object]:
         resp = self._call(
             "ios/submitDevelopmentCSR.action",
-            {"teamId": team_id, "csrContent": csr_pem},
+            {"teamId": team_id, "csrContent": csr_pem, "machineId": str(uuid.uuid4()).upper(),
+             "machineName": "iNIX Companion"},
         )
-        return dict(resp.get("certRequest") or {})
+        return dict(resp.get("certRequest") or resp.get("developerCertificate") or {})
 
     def download_team_provisioning_profile(
         self,

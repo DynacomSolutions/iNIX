@@ -1,5 +1,7 @@
+import Combine
 import Foundation
 import InixCompanionCore
+import InixCompanionLive
 
 /// Thread-safe `Sendable` box for reading persisted settings without capturing
 /// non-`Sendable` `UserDefaults` across concurrency boundaries.
@@ -30,10 +32,15 @@ public final class CompanionAppModel: ObservableObject {
         static let refreshBeforeExpiry = "dev.dynacom.inix.companion.refreshBeforeExpiry"
         static let failureAlertThreshold = "dev.dynacom.inix.companion.failureAlertThreshold"
         static let liveContainerExport = "dev.dynacom.inix.companion.liveContainerExport"
-        static let pairingFilePath = "dev.dynacom.inix.companion.pairingFilePath"
+        static let tunnelAddress = "dev.dynacom.inix.companion.tunnelAddress"
         static let lastProbeReport = "dev.dynacom.inix.companion.lastProbeReport"
     }
 
+    // One process can have several models (UI, intents and scheduled tasks).
+    private static let sharedDrivers = LiveCompanion(store: KeychainCredentialStore()) {
+        UserDefaults.standard.string(forKey: DefaultsKey.tunnelAddress) ?? ""
+    }
+    private let drivers: LiveCompanion
     private let defaults: UserDefaults
     private let repository: AppStoreRepository
     private let coordinator: LoopbackRefreshCoordinator
@@ -45,9 +52,13 @@ public final class CompanionAppModel: ObservableObject {
         didSet { saveConfiguration() }
     }
 
-    @Published public var pairingFilePath: String {
-        didSet { defaults.set(pairingFilePath, forKey: DefaultsKey.pairingFilePath) }
+    @Published public var tunnelAddress: String {
+        didSet { defaults.set(tunnelAddress, forKey: DefaultsKey.tunnelAddress) }
     }
+    @Published public private(set) var hasPairingFile: Bool
+    @Published public private(set) var signedIn: Bool
+    @Published public private(set) var needsCode = false
+    @Published public private(set) var configuring = false
 
     @Published public var apps: [ManagedAppRecord] = []
 
@@ -90,10 +101,16 @@ public final class CompanionAppModel: ObservableObject {
             failureAlertThreshold: alertThreshold,
             liveContainerExportEnabled: liveContainerEnabled
         )
-        let initialPairingPath = defaults.string(forKey: DefaultsKey.pairingFilePath) ?? ""
-
+        let defaultsBox = SendableDefaultsBox(defaults)
+        let liveDrivers = defaults === UserDefaults.standard ? Self.sharedDrivers :
+            LiveCompanion(store: KeychainCredentialStore()) {
+                defaultsBox.string(forKey: DefaultsKey.tunnelAddress) ?? ""
+            }
+        self.drivers = liveDrivers
         self.configuration = initialConfig
-        self.pairingFilePath = initialPairingPath
+        self.tunnelAddress = defaults.string(forKey: DefaultsKey.tunnelAddress) ?? ""
+        self.hasPairingFile = liveDrivers.configured
+        self.signedIn = liveDrivers.signedIn
         self.apps = concreteRepo.loadApps()
 
         if let probeData = defaults.data(forKey: DefaultsKey.lastProbeReport),
@@ -103,14 +120,7 @@ public final class CompanionAppModel: ObservableObject {
             self.lastProbeReport = nil
         }
 
-        let defaultsBox = SendableDefaultsBox(defaults)
-
-        let concreteBridge = bridge ?? LoopbackRefreshBridge(
-            pairingFileURLProvider: {
-                let path = defaultsBox.string(forKey: DefaultsKey.pairingFilePath) ?? ""
-                return path.isEmpty ? nil : URL(fileURLWithPath: path)
-            }
-        )
+        let concreteBridge = bridge ?? liveDrivers
 
         self.coordinator = LoopbackRefreshCoordinator(
             anisetteClient: concreteBridge,
@@ -135,19 +145,12 @@ public final class CompanionAppModel: ObservableObject {
                     liveContainerExportEnabled: live
                 )
             },
-            pairingFileAvailable: {
-                let path = defaultsBox.string(forKey: DefaultsKey.pairingFilePath) ?? ""
-                return !path.isEmpty && FileManager.default.fileExists(atPath: path)
-            }
+            pairingFileAvailable: { liveDrivers.configured }
         )
     }
 
     public var slotSummary: SlotSummary {
         SlotTracker.summarise(apps: apps)
-    }
-
-    public var hasPairingFile: Bool {
-        !pairingFilePath.isEmpty && FileManager.default.fileExists(atPath: pairingFilePath)
     }
 
     public func requestNotificationPermission() async {
@@ -170,44 +173,66 @@ public final class CompanionAppModel: ObservableObject {
         return true
     }
 
-    /// Atomically copies a device pairing file into Application Support and records its path.
-    /// Safe when re-importing the same path and preserves any existing pairing file if copying fails.
-    @discardableResult
-    public func importPairingFile(from sourceURL: URL) -> Bool {
-        let fm = FileManager.default
-        guard fm.fileExists(atPath: sourceURL.path) else {
-            statusBanner = "Pairing file not found."
-            return false
-        }
-        let base = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? fm.temporaryDirectory
-        let destDir = base.appendingPathComponent("InixCompanion", isDirectory: true)
-        let destURL = destDir.appendingPathComponent("device-pairing.plist")
-
-        if sourceURL.standardizedFileURL == destURL.standardizedFileURL {
-            pairingFilePath = destURL.path
-            statusBanner = "Pairing file is already imported."
-            return true
-        }
-
-        let tempURL = destDir.appendingPathComponent("device-pairing.plist.tmp-\(UUID().uuidString)")
+    public func importUSBFile(_ source: URL, passphrase: String?) async {
+        configuring = true
+        defer { configuring = false }
+        let scoped = source.startAccessingSecurityScopedResource()
+        defer { if scoped { source.stopAccessingSecurityScopedResource() } }
         do {
-            try fm.createDirectory(at: destDir, withIntermediateDirectories: true)
-            let data = try Data(contentsOf: sourceURL)
-            try data.write(to: tempURL, options: [.atomic])
-            if fm.fileExists(atPath: destURL.path) {
-                _ = try fm.replaceItemAt(destURL, withItemAt: tempURL)
+            if let passphrase {
+                let server = try await drivers.importSetup(from: source, passphrase: passphrase,
+                                                           bundleID: Bundle.main.bundleIdentifier ?? "",
+                                                           repository: repository)
+                configuration.anisetteURL = server
+                apps = repository.loadApps()
+                hasPairingFile = drivers.configured
+                signedIn = drivers.signedIn
+                needsCode = false
+                statusBanner = "USB setup imported. Sign in to enable refresh."
             } else {
-                try fm.moveItem(at: tempURL, to: destURL)
+                try await drivers.importPairing(from: source)
+                statusBanner = "Device pairing record updated."
             }
-            pairingFilePath = destURL.path
-            statusBanner = "Imported device pairing file."
-            return true
         } catch {
-            try? fm.removeItem(at: tempURL)
-            statusBanner = "Failed to import pairing file: \(error.localizedDescription)"
-            return false
+            statusBanner = (error as? LocalizedError)?.errorDescription ?? "Could not import the selected file."
         }
+    }
+
+    public func authenticate(name: String, password: String, code: String) async {
+        configuring = true
+        defer { configuring = false }
+        do {
+            if needsCode {
+                try await drivers.submitCode(code)
+                needsCode = false
+            } else {
+                needsCode = try await !drivers.signIn(account: name, password: password,
+                                                      server: configuration.anisetteURL)
+            }
+            signedIn = drivers.signedIn
+            statusBanner = needsCode ? "Enter the code from your trusted device." : "Signed in to your Personal Team."
+        } catch {
+            statusBanner = (error as? LocalizedError)?.errorDescription ?? "Could not authenticate with Apple."
+        }
+    }
+
+    public func signOut() async {
+        await drivers.signOut()
+        needsCode = false
+        signedIn = drivers.signedIn
+        statusBanner = signedIn ? "Unlock your device and try again." : "Signed out."
+    }
+
+    public func reloadInstalledProfile() async {
+        if let id = Bundle.main.bundleIdentifier,
+           let profile = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision") {
+            do {
+                try await drivers.reconcileSelf(bundleID: id, embedded: profile, repository: repository)
+            } catch {
+                statusBanner = "Could not verify the installed companion profile."
+            }
+        }
+        apps = repository.loadApps()
     }
 
     /// Registers a managed app in the file-backed repository after validating its bundle ID and team ID.
@@ -237,29 +262,29 @@ public final class CompanionAppModel: ObservableObject {
             expiresAt: expiresAt,
             usesLiveContainer: usesLiveContainer
         )
-        let admission = SlotTracker.canInstall(app: record, existingApps: apps)
-        guard admission == .allowed else {
+        do {
+            apps = try repository.register(record)
+        } catch RegistrationError.slotLimit {
             statusBanner = "Cannot register app: free Personal Team slot limit reached."
             return false
+        } catch {
+            statusBanner = "Cannot save the managed app."
+            return false
         }
-        var current = repository.loadApps()
-        if let idx = current.firstIndex(where: { $0.bundleIdentifier == bundleIdentifier }) {
-            current[idx] = record
-        } else {
-            current.append(record)
-        }
-        repository.saveApps(current)
-        apps = current
         statusBanner = "Registered \(record.displayName) (\(record.bundleIdentifier))."
         return true
     }
 
     public func removeApp(bundleIdentifier: String) {
-        var current = repository.loadApps()
-        current.removeAll { $0.bundleIdentifier == bundleIdentifier }
-        repository.saveApps(current)
-        apps = current
-        statusBanner = "Removed \(bundleIdentifier)."
+        do {
+            apps = try repository.updateApps { current in
+                current.removeAll { $0.bundleIdentifier == bundleIdentifier }
+                return current
+            }
+            statusBanner = "Removed \(bundleIdentifier)."
+        } catch {
+            statusBanner = "Cannot remove the managed app."
+        }
     }
 
     public func handleIncomingURL(_ url: URL) async {
@@ -298,7 +323,7 @@ public final class CompanionAppModel: ObservableObject {
             return false
         }
         guard hasPairingFile else {
-            statusBanner = "Import a device pairing file before refreshing."
+            statusBanner = "Import your encrypted USB setup in Settings."
             return false
         }
         guard !apps.isEmpty else {
@@ -353,7 +378,7 @@ public final class CompanionAppModel: ObservableObject {
             return false
         }
         guard hasPairingFile else {
-            statusBanner = "Import a device pairing file before refreshing."
+            statusBanner = "Import your encrypted USB setup in Settings."
             return false
         }
 

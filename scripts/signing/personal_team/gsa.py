@@ -23,12 +23,15 @@ import hashlib
 import hmac
 import plistlib
 import secrets
+import ssl
 from typing import Callable
 import urllib.error
+import urllib.parse
 import urllib.request
 
 
 GSA_URL = "https://gsa.apple.com/grandslam/GsService2"
+GSA_HOST = "gsa.apple.com"
 GSA_TRUSTED_DEVICE_URL = "https://gsa.apple.com/auth/verify/trusteddevice"
 GSA_VALIDATE_URL = "https://gsa.apple.com/grandslam/GsService2/validate"
 XCODE_AUTH_APP_NAME = "com.apple.gs.xcode.auth"
@@ -230,7 +233,7 @@ class SRP6aClient:
         self.M2: bytes | None = None
 
     def public_a_bytes(self) -> bytes:
-        return _pad(self.A)
+        return _int_to_bytes(self.A)
 
     def process_challenge(
         self,
@@ -257,14 +260,16 @@ class SRP6aClient:
         base = (B - self.k * v) % self.N
         exp = (self._a + u * x) % (self.N - 1)
         S = pow(base, exp, self.N)
-        K = _h(_pad(S))
+        if not S:
+            raise GSAProtocolError("Invalid shared key")
+        K = _h(_int_to_bytes(S))
 
         hn = _h(_pad(self.N))
         hg = _h(_pad(self.g))
         hn_xor_hg = bytes(a ^ b for a, b in zip(hn, hg))
         hu = _h(self.username.encode("utf-8"))
-        M1 = _h(hn_xor_hg, hu, salt, _pad(self.A), _pad(B), K)
-        M2 = _h(_pad(self.A), M1, K)
+        M1 = _h(hn_xor_hg, hu, salt, self.public_a_bytes(), server_b_bytes, K)
+        M2 = _h(self.public_a_bytes(), M1, K)
 
         self.session_key = K
         self.M1 = M1
@@ -288,15 +293,31 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
 _NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
 
 
+def _is_gsa_url(url: str) -> bool:
+    parsed = urllib.parse.urlsplit(url)
+    return parsed.scheme == "https" and (parsed.hostname or "").lower() == GSA_HOST
+
+
+def _opener_for(url: str, ssl_context: ssl.SSLContext | None) -> urllib.request.OpenerDirector:
+    if ssl_context is not None and _is_gsa_url(url):
+        return urllib.request.build_opener(
+            _NoRedirectHandler,
+            urllib.request.HTTPSHandler(context=ssl_context),
+        )
+    return _NO_REDIRECT_OPENER
+
+
 def _default_transport(
     url: str,
     body: bytes,
     headers: dict[str, str],
     timeout: float,
+    *,
+    ssl_context: ssl.SSLContext | None = None,
 ) -> tuple[int, bytes]:
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
-        with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:
+        with _opener_for(url, ssl_context).open(req, timeout=timeout) as resp:
             return int(resp.status), resp.read()
     except urllib.error.HTTPError as exc:
         data = exc.read() if exc.fp is not None else b""
@@ -309,10 +330,12 @@ def _default_get_transport(
     url: str,
     headers: dict[str, str],
     timeout: float,
+    *,
+    ssl_context: ssl.SSLContext | None = None,
 ) -> tuple[int, bytes]:
     req = urllib.request.Request(url, headers=headers, method="GET")
     try:
-        with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:
+        with _opener_for(url, ssl_context).open(req, timeout=timeout) as resp:
             return int(resp.status), resp.read()
     except urllib.error.HTTPError as exc:
         data = exc.read() if exc.fp is not None else b""
@@ -337,17 +360,32 @@ class GrandSlamClient:
         timeout: float = 20.0,
         transport: TransportFn | None = None,
         get_transport: GetTransportFn | None = None,
+        header_provider: Callable[[], dict[str, str]] | None = None,
+        ssl_context: ssl.SSLContext | None = None,
     ) -> None:
         self.url = url
         self.trusted_device_url = trusted_device_url
         self.validate_url = validate_url
         self.timeout = float(timeout)
         self.anisette_headers = dict(anisette_headers)
-        self._transport = transport or _default_transport
+        self._header_provider = header_provider
+        self._ssl_context = ssl_context
+        if transport is not None:
+            self._transport = transport
+        elif ssl_context is not None:
+            self._transport = lambda u, b, h, t: _default_transport(
+                u, b, h, t, ssl_context=ssl_context if _is_gsa_url(u) else None
+            )
+        else:
+            self._transport = _default_transport
         if get_transport is not None:
             self._get_transport: GetTransportFn = get_transport
         elif transport is not None:
             self._get_transport = lambda u, h, t: transport(u, b"", h, t)
+        elif ssl_context is not None:
+            self._get_transport = lambda u, h, t: _default_get_transport(
+                u, h, t, ssl_context=ssl_context if _is_gsa_url(u) else None
+            )
         else:
             self._get_transport = _default_get_transport
 
@@ -358,6 +396,10 @@ class GrandSlamClient:
         url: str | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> dict[str, object]:
+        headers_now = self._header_provider() if self._header_provider else self.anisette_headers
+        cpd = {k: v for k, v in headers_now.items() if k.startswith("X-")}
+        body_dict["cpd"] = {"bootstrap": True, "icscrec": True, "pbe": False, "prkgen": True,
+                            "svct": "iCloud", "capp": "Xcode", "loc": "en_US", **cpd}
         envelope = {
             "Header": {"Version": "1.0.1"},
             "Request": body_dict,
@@ -367,7 +409,7 @@ class GrandSlamClient:
             "Content-Type": "text/x-xml-plist",
             "Accept": "*/*",
             "User-Agent": "akd/1.0 CFNetwork/978.0.7 Darwin/18.7.0",
-            **self.anisette_headers,
+            **headers_now,
             **(extra_headers or {}),
         }
         target_url = url or self.url
@@ -405,7 +447,6 @@ class GrandSlamClient:
                 "ps": ["s2k", "s2k_fo"],
                 "A2k": srp.public_a_bytes(),
                 "u": apple_id,
-                "cpd": dict(self.anisette_headers),
             }
         )
         status_info = init_resp.get("Status") or {}
@@ -430,7 +471,6 @@ class GrandSlamClient:
             "M1": m1,
             "c": c_token,
             "u": apple_id,
-            "cpd": dict(self.anisette_headers),
         }
         complete_resp = self._post_plist(complete_req)
         c_status = complete_resp.get("Status") or {}
@@ -449,7 +489,20 @@ class GrandSlamClient:
         spd_blob = complete_resp.get("spd")
         if not isinstance(spd_blob, (bytes, bytearray)):
             raise GSAProtocolError("GrandSlam complete response missing required SPD payload")
+        if self._header_provider or "np" in complete_resp:
+            proof = complete_resp.get("np")
+            sc = complete_resp.get("sc", b"")
+            if not isinstance(proof, bytes) or not isinstance(sc, bytes):
+                raise GSAProtocolError("Missing GrandSlam negotiation proof")
+            transcript = b"s2k,s2k_fo||" + protocol.encode("ascii") + b"|"
+            transcript += len(spd_blob).to_bytes(4, "little") + spd_blob + b"|"
+            if "sc" in complete_resp:
+                transcript += len(sc).to_bytes(4, "little") + sc
+            expected = hmac.digest(_create_hmac_key(session_key, "HMAC key:"), _h(transcript + b"|"), "sha256")
+            if not hmac.compare_digest(proof, expected):
+                raise GSAProtocolError("GrandSlam negotiation proof mismatch")
         spd = decrypt_spd_aes_cbc(bytes(spd_blob), session_key)
+        needs_2fa = needs_2fa or spd.get("hsc") == 409 or spd.get("status-code") == 409
 
         adsid = spd.get("adsid")
         gsid = spd.get("GsIdmsToken")
@@ -459,6 +512,8 @@ class GrandSlamClient:
             raise GSAProtocolError("Decrypted SPD missing required GsIdmsToken")
 
         if needs_2fa:
+            if _is_retry:
+                raise GSAProtocolError("GrandSlam still requires 2FA after code verification")
             if not two_factor_code:
                 self.request_2fa_code(adsid, gsid)
                 raise GSATwoFactorRequired(
@@ -466,8 +521,6 @@ class GrandSlamClient:
                     auth_token=gsid,
                     dsid=adsid,
                 )
-            if _is_retry:
-                raise GSAProtocolError("GrandSlam still requires 2FA after code verification")
             self.submit_2fa_code(adsid, gsid, two_factor_code)
             # Re-run SRP login after 2FA validation to obtain the authenticated session.
             return self.authenticate(apple_id, password, two_factor_code=two_factor_code, _is_retry=True)
@@ -487,7 +540,9 @@ class GrandSlamClient:
             "User-Agent": "akd/1.0 CFNetwork/978.0.7 Darwin/18.7.0",
             "X-Apple-Identity-Token": identity_token,
             "X-Apple-I-Identity-Id": dsid,
-            **self.anisette_headers,
+            "X-Apple-App-Info": XCODE_AUTH_APP_NAME,
+            "X-Xcode-Version": "16.2 (16C5032a)",
+            **(self._header_provider() if self._header_provider else self.anisette_headers),
         }
 
     def request_2fa_code(self, dsid: str, gsid: str) -> None:
@@ -507,7 +562,7 @@ class GrandSlamClient:
         as well as ``Response``-wrapped dicts.
         """
         cleaned = code.strip()
-        if len(cleaned) != 6 or not cleaned.isdigit():
+        if len(cleaned) != 6 or not cleaned.isascii() or not cleaned.isdigit():
             raise GSAProtocolError("2FA verification code must be 6 digits")
         validate_headers = {**self._two_factor_headers(dsid, gsid), "security-code": cleaned}
         status, raw = self._get_transport(self.validate_url, validate_headers, self.timeout)
@@ -563,7 +618,6 @@ class GrandSlamClient:
                 "c": session.spd.get("c", b""),
                 "t": session.gsid,
                 "checksum": checksum,
-                "cpd": dict(self.anisette_headers),
             }
         )
         status = resp.get("Status") or {}

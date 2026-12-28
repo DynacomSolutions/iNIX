@@ -1,11 +1,11 @@
 import XCTest
 @testable import InixCompanionCore
 
-final class LoopbackRefreshCoordinatorTests: XCTestCase {
+final class LoopbackRefreshCoordinatorTests: XCTestCase, @unchecked Sendable {
     private let baseDate = Date(timeIntervalSince1970: 1_700_000_000)
     private let validAnisetteURL = URL(string: "https://anisette.example.com")!
 
-    private final class MockRepository: AppStoreRepository {
+    private final class MockRepository: AppStoreRepository, @unchecked Sendable {
         private let lock = NSLock()
         private var storage: [ManagedAppRecord]
         var apps: [ManagedAppRecord] {
@@ -21,8 +21,18 @@ final class LoopbackRefreshCoordinatorTests: XCTestCase {
             }
         }
         init(apps: [ManagedAppRecord]) { self.storage = apps }
-        func loadApps() -> [ManagedAppRecord] { apps }
-        func saveApps(_ apps: [ManagedAppRecord]) { self.apps = apps }
+        var removeAfterRead = false
+        func loadApps() -> [ManagedAppRecord] {
+            lock.lock()
+            defer { lock.unlock() }
+            defer { if removeAfterRead { storage.removeAll() } }
+            return storage
+        }
+        func updateApps<T>(_ change: (inout [ManagedAppRecord]) throws -> T) throws -> T {
+            lock.lock()
+            defer { lock.unlock() }
+            return try change(&storage)
+        }
     }
 
     private struct MockAnisette: AnisetteClient {
@@ -127,6 +137,72 @@ final class LoopbackRefreshCoordinatorTests: XCTestCase {
             installedAt: baseDate,
             expiresAt: baseDate.addingTimeInterval(RefreshPolicyConstants.freeTeamProfileLifetime)
         )
+    }
+
+    func testRemovedRecordIsSkippedEvenWhenForced() async throws {
+        let repo = MockRepository(apps: [makeProbeApp()])
+        repo.removeAfterRead = true
+        let installer = MockInstaller()
+        let coordinator = LoopbackRefreshCoordinator(
+            anisetteClient: MockAnisette(), developerServices: MockDevServices(),
+            resigner: MockResigner(), verifier: MockVerifier(), installer: installer,
+            repository: repo, notifier: MockNotifier(),
+            configurationProvider: { XCTFail("Started a removed app"); return .defaultConfiguration }
+        )
+        let results = await coordinator.refreshAll(force: true)
+        XCTAssertEqual(results.map(\.skipped), [true])
+        XCTAssertEqual(installer.installCallCount, 0)
+        XCTAssertTrue(repo.apps.isEmpty)
+    }
+
+    func testEarlyFailureDoesNotClearUnverifiedInstall() async throws {
+        let app = makeProbeApp()
+        let repo = MockRepository(apps: [app])
+        let installer = MockInstaller()
+        installer.error = TestFailure.installDropped
+        for offline in [false, true] {
+            let coordinator = LoopbackRefreshCoordinator(
+                anisetteClient: MockAnisette(error: offline ? TestFailure.anisetteDown : nil),
+                developerServices: MockDevServices(), resigner: MockResigner(),
+                verifier: MockVerifier(), installer: installer, repository: repo,
+                notifier: MockNotifier(), configurationProvider: {
+                    RefreshConfiguration(anisetteURL: self.validAnisetteURL)
+                }, clock: { self.baseDate.addingTimeInterval(300) }
+            )
+            let result = try await coordinator.refresh(bundleIdentifier: app.id, force: true)
+            XCTAssertFalse(result.rolledBack)
+            guard case .unverifiedRollback = result.state else { return XCTFail("Lost rollback state") }
+            XCTAssertEqual(repo.apps.first?.lastRollbackVerified, false)
+        }
+        XCTAssertEqual(installer.installCallCount, 1)
+    }
+
+    func testRegistrationAndBackgroundUpdatesShareATransactionAcrossInstances() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let background = FileBackedAppStoreRepository(fileURL: file)
+        let ui = FileBackedAppStoreRepository(fileURL: file)
+        let app = makeProbeApp()
+        try ui.register(app)
+        let companion = ManagedAppRecord(bundleIdentifier: "dev.dynacom.inix.companion",
+            displayName: "Companion", teamIdentifier: app.teamIdentifier, profileUUID: "other",
+            installedAt: baseDate, expiresAt: app.expiresAt, isCompanion: true)
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            group.addTask { try ui.register(companion) }
+            for _ in 0..<12 {
+                group.addTask {
+                    try background.updateApps { apps in
+                        apps[0].expiresAt.addTimeInterval(1)
+                    }
+                }
+            }
+            try await group.waitForAll()
+        }
+        XCTAssertEqual(ui.loadApps().map(\.id), [app.id, companion.id])
+        XCTAssertEqual(background.loadApps().first?.expiresAt, app.expiresAt.addingTimeInterval(12))
+        try Data("corrupt".utf8).write(to: file)
+        XCTAssertThrowsError(try ui.register(companion))
+        XCTAssertEqual(try Data(contentsOf: file), Data("corrupt".utf8))
     }
 
     func testLayerAShortCycleRenewsExpirationAndPreservesApp() async throws {

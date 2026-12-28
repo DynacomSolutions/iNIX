@@ -7,21 +7,26 @@ import BackgroundTasks
 import UserNotifications
 #endif
 
-/// Thread-safe one-shot guard ensuring `BGTask.setTaskCompleted(success:)` is called at most once.
+#if canImport(BackgroundTasks)
+/// The launch callback hands off the task before the work starts. Only the
+/// winner of the completion/expiration race can take it out of this box.
 private final class AtomicTaskCompletionGuard: @unchecked Sendable {
     private let lock = NSLock()
-    private var completed = false
+    private var task: BGAppRefreshTask?
 
-    func tryComplete() -> Bool {
+    init(_ task: BGAppRefreshTask) {
+        self.task = task
+    }
+
+    func complete(success: Bool) {
         lock.lock()
-        defer { lock.unlock() }
-        if completed {
-            return false
-        }
-        completed = true
-        return true
+        let pending = task
+        task = nil
+        lock.unlock()
+        pending?.setTaskCompleted(success: success)
     }
 }
+#endif
 
 public final class BackgroundRefreshManager: @unchecked Sendable {
     public static let shared = BackgroundRefreshManager()
@@ -39,7 +44,7 @@ public final class BackgroundRefreshManager: @unchecked Sendable {
 
     public func registerTasks() {
         #if canImport(BackgroundTasks)
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.taskIdentifier, using: nil) { task in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.taskIdentifier, using: .main) { task in
             guard let refreshTask = task as? BGAppRefreshTask else {
                 task.setTaskCompleted(success: false)
                 return
@@ -107,21 +112,17 @@ public final class BackgroundRefreshManager: @unchecked Sendable {
     private func handle(_ task: BGAppRefreshTask) {
         scheduleNextRefresh()
 
-        let completionGuard = AtomicTaskCompletionGuard()
+        let completionGuard = AtomicTaskCompletionGuard(task)
 
         let work = Task { @MainActor in
             let model = CompanionAppModel()
             let succeeded = await model.refreshAll(force: false)
-            if completionGuard.tryComplete() {
-                task.setTaskCompleted(success: succeeded)
-            }
+            completionGuard.complete(success: succeeded)
         }
 
         task.expirationHandler = {
             work.cancel()
-            if completionGuard.tryComplete() {
-                task.setTaskCompleted(success: false)
-            }
+            completionGuard.complete(success: false)
         }
     }
     #endif

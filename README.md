@@ -69,6 +69,7 @@ The full action reads prebuilt inputs from a private registry of Dynacom Solutio
 | --- | --- |
 | macOS release | Developer ID signing, pure HFS+ `.dmg` packaging with Finder layout, notarisation, stapling, and offline Gatekeeper (`spctl`) verification via `release-macos`, `notarise`, and `verify`. |
 | iOS export and upload | Unsigned `.xcarchive` to signed `.ipa` export (`export`) and App Store Connect / TestFlight upload (`upload`). |
+| iOS Personal Team | [Sign and install the companion and probe](apps/inix-companion/README.md) with `inix companion-bootstrap`. On-device renewal needs a local VPN and a trusted Anisette v3 service. |
 | Upload boundary | App Store uploads stop at App Store Connect processing. Full App Review submission is not run yet. |
 
 ### 3. iNIX CI-Verified Capabilities Not Yet Exposed via `inix-xcodebuild`

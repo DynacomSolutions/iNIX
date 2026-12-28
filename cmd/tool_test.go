@@ -18,10 +18,11 @@ func writePythonTool(t *testing.T, root, relative string) {
 	}
 }
 
-func TestPreviewAndDebugPassArgumentsToIsolatedHelpers(t *testing.T) {
+func TestCommandsPassArgumentsToIsolatedHelpers(t *testing.T) {
 	repo := t.TempDir()
 	writePythonTool(t, repo, "scripts/preview/preview.py")
 	writePythonTool(t, repo, "scripts/debug/remote_lldb.py")
+	writePythonTool(t, repo, "scripts/signing/personal_team/cli.py")
 	env := append(os.Environ(), "INIX_REPO="+repo)
 	for _, tc := range []struct {
 		command string
@@ -30,6 +31,7 @@ func TestPreviewAndDebugPassArgumentsToIsolatedHelpers(t *testing.T) {
 	}{
 		{command: "preview", args: []string{"--platform", "ios", "Sources"}, want: "--platform|ios|Sources"},
 		{command: "debug", args: []string{"--udid", "abc", "--bundle-id", "dev.example.App"}, want: "--udid|abc|--bundle-id|dev.example.App"},
+		{command: "companion-bootstrap", args: []string{"--udid", "abc", "--assets", "My Apps"}, want: "--udid|abc|--assets|My Apps"},
 	} {
 		code, out, stderr := runCLIWithEnv(t, env, append([]string{tc.command}, tc.args...)...)
 		if code != 0 || !strings.Contains(out, "ARGS="+tc.want) {

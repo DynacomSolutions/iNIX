@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 import InixCompanionCore
 
 struct SettingsView: View {
@@ -7,10 +8,80 @@ struct SettingsView: View {
     @State private var anisetteValidationMessage: String?
     @State private var customThresholdText: String = ""
 
+    @State private var choosingFile = false
+    @State private var importingSetup = true
+    @State private var transferPassphrase = ""
+    @State private var account = ""
+    @State private var password = ""
+    @State private var code = ""
+
     var body: some View {
         NavigationStack {
             Form {
-                Section("Self-Hosted Anisette Server") {
+                Section("USB Setup") {
+                    LabeledContent("Companion and probe", value: model.hasPairingFile ? "Configured" : "Setup required")
+                    SecureField("Transfer passphrase", text: $transferPassphrase)
+                    Button("Import encrypted setup") {
+                        importingSetup = true
+                        choosingFile = true
+                    }
+                    .disabled(transferPassphrase.isEmpty || model.configuring)
+                    Text("Enter the passphrase you chose on the computer, then select iNIX.inixsetup in Files.")
+                        .font(.caption)
+                    if model.configuring { ProgressView() }
+                    Text(model.statusBanner).font(.footnote).foregroundStyle(.secondary)
+                }
+
+                if model.hasPairingFile {
+                    Section("Local tunnel") {
+                        TextField("Device IPv4 address", text: $model.tunnelAddress)
+                            .keyboardType(.numbersAndPunctuation)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        Text("Start the local VPN and enter the device address from its configuration. Keep it connected during refresh.")
+                            .font(.caption)
+                        Button("Replace device pairing record") {
+                            importingSetup = false
+                            choosingFile = true
+                        }
+                        .disabled(model.configuring)
+                    }
+                    Section("Apple Account") {
+                        if model.signedIn {
+                            Button("Sign out", role: .destructive) { Task { await model.signOut() } }
+                        } else {
+                            if model.needsCode {
+                                TextField("Verification code", text: $code)
+                                    .textContentType(.oneTimeCode)
+                                    .keyboardType(.numberPad)
+                            } else {
+                                TextField("Apple Account", text: $account)
+                                    .textContentType(.username)
+                                    .keyboardType(.emailAddress)
+                                    .textInputAutocapitalization(.never)
+                                    .autocorrectionDisabled()
+                                SecureField("Password", text: $password)
+                                    .textContentType(.password)
+                            }
+                            Button(model.needsCode ? "Verify code" : "Sign in") {
+                                Task {
+                                    await model.authenticate(name: account, password: password, code: code)
+                                    password = ""
+                                    code = ""
+                                }
+                            }
+                            .disabled(model.configuring || (model.needsCode ? code.isEmpty : account.isEmpty || password.isEmpty))
+                            if model.needsCode {
+                                Button("Cancel verification", role: .cancel) { Task { await model.signOut() } }
+                                    .disabled(model.configuring)
+                            }
+                            Text("Use the same account as the USB setup. The device Keychain stores the password for background renewal. Sign out to remove it.")
+                                .font(.caption)
+                        }
+                    }
+                }
+
+                Section("Anisette Server") {
                     HStack {
                         TextField("https://anisette.example.com", text: $anisetteURLText)
                             .keyboardType(.URL)
@@ -31,27 +102,12 @@ struct SettingsView: View {
                     } else {
                         Text(
                             model.configuration.isAnisetteURLValid()
-                                ? "Valid URL configured (no SaaS lock-in)."
+                                ? "Valid URL configured."
                                 : "Enter an HTTPS URL (or HTTP localhost for testing). Placeholder .invalid hosts and embedded credentials are rejected."
                         )
                         .font(.caption)
                         .foregroundStyle(model.configuration.isAnisetteURLValid() ? Color.secondary : Color.red)
                     }
-                }
-
-                Section("Device Pairing File") {
-                    TextField("Path to stored pairing file", text: $model.pairingFilePath)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    LabeledContent("Status", value: model.hasPairingFile ? "Found" : "Missing")
-                    Button("Import Pairing File from Current Path") {
-                        let trimmed = model.pairingFilePath.trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !trimmed.isEmpty else { return }
-                        _ = model.importPairingFile(from: URL(fileURLWithPath: trimmed))
-                    }
-                    Text("Used with the local loopback tunnel so refresh works while travelling without a PC or Mac.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
                 }
 
                 Section("Refresh Policy") {
@@ -80,12 +136,20 @@ struct SettingsView: View {
 
                 Section("Optional LiveContainer Mode") {
                     Toggle("Export LiveContainer-compatible .ipa", isOn: $model.configuration.liveContainerExportEnabled)
-                    Text("Hosts extra apps inside LiveContainer to stay under the free Personal Team 3-app ceiling.")
+                        Text("Hosts extra apps inside LiveContainer to stay under the Personal Team app ceiling.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Settings")
+            .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data]) { result in
+                guard case .success(let url) = result else { return }
+                Task {
+                    await model.importUSBFile(url, passphrase: importingSetup ? transferPassphrase : nil)
+                    transferPassphrase = ""
+                    anisetteURLText = model.configuration.anisetteURL.absoluteString
+                }
+            }
             .onAppear {
                 anisetteURLText = model.configuration.anisetteURL.absoluteString
                 customThresholdText = String(Int(model.configuration.refreshBeforeExpiry))

@@ -30,6 +30,9 @@ struct InixCompanionApp: App {
             .onAppear {
                 BackgroundRefreshManager.shared.scheduleNextRefresh()
             }
+            .task {
+                await model.reloadInstalledProfile()
+            }
         }
     }
 }

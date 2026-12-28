@@ -375,7 +375,7 @@ def _start_mock_servers(
             length = int(self.headers.get("Content-Length", "0"))
             _ = self.rfile.read(length)
             state["devservices_hits"] = int(state["devservices_hits"]) + 1
-            if self.path.endswith("downloadTeamProvisioningProfile.action"):
+            if self.path.partition("?")[0].endswith("downloadTeamProvisioningProfile.action"):
                 prof_bytes, plist = ca.mint_profile(
                     created_at=clock.now(),
                     ttl_seconds=PROFILE_TTL_SECONDS,
@@ -524,9 +524,9 @@ def _verify_gsa_client_flows() -> None:
                 v = pow(SRP_G, x, SRP_N_2048)
                 k = _h_int(_pad(SRP_N_2048), _pad(SRP_G))
                 B = (k * v + pow(SRP_G, b_priv, SRP_N_2048)) % SRP_N_2048
-                u = _h_int(req["A2k"], _pad(B))
+                u = _h_int(_pad(A), _pad(B))
                 S = pow((A * pow(v, u, SRP_N_2048)) % SRP_N_2048, b_priv, SRP_N_2048)
-                state["session_key"] = _h(_pad(S))
+                state["session_key"] = _h(S.to_bytes((S.bit_length() + 7) // 8, "big"))
                 return 200, plistlib.dumps(
                     {"Response": {"Status": {"ec": 0}, "s": salt, "B": _pad(B), "i": 1000, "c": "c-1", "sp": "s2k"}},
                     fmt=plistlib.FMT_XML,
@@ -554,6 +554,7 @@ def _verify_gsa_client_flows() -> None:
                     resp["Status"] = {"ec": 0}
                 return 200, plistlib.dumps({"Response": resp}, fmt=plistlib.FMT_XML)
             if op == "apptokens":
+                assert req["u"] == "00012345" and req["t"] == "tok-abc"
                 expected_cs = hmac.new(sk_key, b"apptokens00012345com.apple.gs.xcode.auth", "sha256").digest()
                 assert hmac.compare_digest(req["checksum"], expected_cs), "app-token checksum must use spd['sk']"
                 tok_plist = {"t": {"com.apple.gs.xcode.auth": {"token": "xcode-tok"}}}

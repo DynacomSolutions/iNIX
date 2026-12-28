@@ -1,0 +1,111 @@
+name: iOS companion release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Marketing version, such as 1.0.0'
+        required: true
+        type: string
+      draft_release:
+        description: 'Attach the verified files to a draft GitHub release on the default branch'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-companion-${{ github.ref }}-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate release version
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]
+      - name: Install build prerequisites
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential liblz4-1 libncurses6 libssl-dev libxml2-dev libcurl4-openssl-dev zlib1g-dev perl unzip xz-utils
+      - name: Restore iNIX device build inputs
+        id: inputs-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/ios-inputs
+          key: ios-arm64-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/ci/xcode-inputs.sh', 'scripts/ci/pip-fsapfs.txt', 'scripts/sdk/*.py', 'scripts/ios-companion/iphoneos_sdk.py', 'scripts/ios-companion/prepare_linux.sh') }}
+      - name: Extract pinned iPhoneOS SDK, Swift and LLVM
+        if: steps.inputs-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          bash scripts/ios-companion/prepare_linux.sh sdk "$RUNNER_TEMP/ios-inputs/sdk"
+          bash scripts/ios-companion/prepare_linux.sh tools "$RUNNER_TEMP/ios-inputs/tools"
+      - name: Check SDK and compiler
+        run: |
+          set -euo pipefail
+          sdk="$RUNNER_TEMP/ios-inputs/sdk"
+          tools="$RUNNER_TEMP/ios-inputs/tools"
+          python3 -I scripts/ios-companion/iphoneos_sdk.py --check "$sdk"
+          "$tools/swift/usr/bin/swiftc" --version
+          "$tools/bin/ld64.lld" --version
+          {
+            echo "INIX_SWIFT_BIN=$tools/swift/usr/bin"
+            echo "INIX_LD64_LLD=$tools/bin/ld64.lld"
+            echo "INIX_MACRO_SERVER=$tools/bin/OpenAppleMacrosServer"
+            echo "INIX_SDK_IPHONEOS=$sdk/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk"
+            echo "INIX_XCODE_TOOLCHAIN=$sdk/toolchain"
+          } >> "$GITHUB_ENV"
+      - name: Prepare static iOS libraries
+        run: bash apps/inix-companion/scripts/prepare_ios_deps.sh "$RUNNER_TEMP/deps"
+      - name: Compile both device apps and check unsigned archives
+        run: |
+          set -euo pipefail
+          python3 -I scripts/ios-companion/build_companion_ipas.py \
+            --version "$VERSION" --build "$GITHUB_RUN_NUMBER" \
+            --dependencies "$RUNNER_TEMP/deps" --work "$RUNNER_TEMP/build" --out release-assets
+          cd release-assets
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-companion-unsigned
+          path: |
+            release-assets/InixCompanionApp.ipa
+            release-assets/InixRefreshProbe.ipa
+            release-assets/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+
+  draft:
+    if: inputs.draft_release && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-companion-unsigned
+      - name: Prepare draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS
+          gh release create "ios-companion-$VERSION-$GITHUB_RUN_NUMBER" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+            --title "iNIX Companion $VERSION (build $GITHUB_RUN_NUMBER)" \
+            --notes 'Unsigned iOS apps. Verify SHA256SUMS and use inix companion-bootstrap to sign and install both apps over USB.' \
+            InixCompanionApp.ipa InixRefreshProbe.ipa SHA256SUMS
