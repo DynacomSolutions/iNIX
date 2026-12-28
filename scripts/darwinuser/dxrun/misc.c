@@ -15,21 +15,26 @@ DX_LOCK(tod_lock);
 
 u64 dx_mach_absolute_time(void)
 {
+    if (!dx.host_cntfrq) {
+        struct l_timespec ts;
+        if (lsys2(L_clock_gettime, 1 /* CLOCK_MONOTONIC */, &ts) < 0) dx_fatal("no monotonic clock");
+        return (u64)ts.tv_sec * DX_MACH_HZ + dx_time_scale(ts.tv_nsec, DX_NSEC_PER_SEC, DX_MACH_HZ);
+    }
     u64 v;
     __asm__ volatile("isb; mrs %0, cntvct_el0" : "=r"(v));
-    return v;
+    return dx_time_scale(v, dx.host_cntfrq, DX_MACH_HZ);
 }
 
 void dx_commpage_refresh_tod(const struct l_timespec *rt, u64 tick)
 {
-    if (!comm_tod_enabled || !comm_rw_alias || !rt || !dx.cntfrq) return;
+    if (!comm_tod_enabled || !comm_rw_alias || !rt) return;
     u64 sec = (u64)rt->tv_sec;
     u64 nsec = (u64)rt->tv_nsec;
     if (nsec >= 1000000000ul) { sec += nsec / 1000000000ul; nsec %= 1000000000ul; }
     /* floor(nsec * 2^64 / 10^9) using pure 64-bit math (no __udivti3):
      * 2^64 = 18446744073 * 10^9 + 709551616; nsec < 10^9 so nsec * 709551616 < 7.1e17 < 2^64. */
     u64 frac = nsec * 18446744073ul + (nsec * 709551616ul) / 1000000000ul;
-    u64 frq = dx.cntfrq;
+    u64 frq = DX_MACH_HZ;
     u64 scale = 0;
     if (frq > 1) {
         u64 half_q = (1ul << 63) / frq;
@@ -150,8 +155,10 @@ void dx_commpage_init(void)
     *(u64 *)(rw + 0x38) = dx.memsize;
     *(u32 *)(rw + 0x80) = 0x1b588bb3; /* CPUFAMILY_ARM_FIRESTORM_ICESTORM */
     *(u64 *)(rw + 0x88) = 0;
-    rw[0x90] = 1;  /* USER_TIMEBASE_SPEC: CNTVCT_EL0 */
-    rw[0x91] = 1;  /* continuous time from the same counter */
+    /* A commpage offset cannot change a frequency. For a different rate
+     * libsyscall must use MACH_ARM_TRAP_ABSTIME / CONTTIME (traps -3/-4). */
+    rw[0x90] = dx.host_cntfrq == DX_MACH_HZ;  /* USER_TIMEBASE_SPEC */
+    rw[0x91] = rw[0x90];                    /* continuous time */
     /* The boot time in microseconds. mo-4zvmmv: Darwin's CLOCK_MONOTONIC is the time of day minus this value, and each process works it out for
      * itself, so an error here is a difference between the clocks of two processes. The time of day is read between two reads of the boot clock,
      * and the try with the shortest distance between those two counts. */
@@ -231,7 +238,7 @@ static struct sctl *table(int *n)
     I("hw.l1icachesize", 0, 0, 131072);
     I("hw.l1dcachesize", 0, 0, 65536);
     I("hw.l2cachesize", 0, 0, 4194304);
-    I("hw.tbfrequency", 0, 0, (i64)dx.cntfrq);
+    I("hw.tbfrequency", 0, 0, DX_MACH_HZ);
     Q("hw.memsize", 6, 24, (i64)dx.memsize);
     I("hw.activecpu", 6, 25, dx.ncpu);
     I("hw.physicalcpu", 0, 0, dx.ncpu);

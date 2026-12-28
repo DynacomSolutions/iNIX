@@ -65,6 +65,15 @@ static u32 unpac(u32 w, int arm64e)
 static u32 patch_word(u32 w, int count, int arm64e)
 {
     if (w == SVC80_INSN) { if (count) n_patched_svc++; return DX_BRK_INSN; }
+    /* An inline MRS bypasses libsyscall and the commpage. Retain the
+     * single-instruction fast path on a 24 MHz machine. */
+    if (dx.host_cntfrq != DX_MACH_HZ) {
+        u32 op = w & ~31u;
+        if (op == 0xd53be040u || op == 0xd53be0c0u) /* CNTVCT_EL0, CNTVCTSS_EL0 */
+            return DX_CLOCK_BRK | ((w & 31u) << 5);
+        if (op == 0xd53be000u) /* CNTFRQ_EL0 */
+            return DX_CLOCK_BRK | ((32u | (w & 31u)) << 5);
+    }
     if ((w & ~0x1fu) == 0xd53bd040u) return 0xd2800000u | (w & 0x1f); /* Darwin's TPIDR_EL0 holds the CPU number: read as 0 */
     if ((w & ~0x1fu) == 0xd53bd060u) { if (count) n_patched_mrs++; return 0xd53bd040u | (w & 0x1f); }
     /* 14.INIX-814 G10: fast JIT write-protect. The commpage says SPRR (byte 0x10C = 2) with 0 in 0x110 and 0x118. Darwin's toggle writes that

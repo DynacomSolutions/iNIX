@@ -116,8 +116,18 @@ static void sys_entry(int sig, struct l_siginfo *si, void *ucv)
         return;
     }
     if (sig == L_SIGTRAP && probe_at && *(u32 *)pc == PROBE_INSN && probe_hit(uc)) return;
-    if (sig != L_SIGTRAP || *(u32 *)pc != DX_BRK_INSN) { dx_genuine_trap(si, uc); return; }
-    sys_call(uc, pc);
+    if (sig == L_SIGTRAP) {
+        u32 insn = *(u32 *)pc;
+        if (insn == DX_BRK_INSN) { sys_call(uc, pc); return; }
+        if ((insn & ~(63u << 5)) == DX_CLOCK_BRK && !dx.nopatch && dx.host_cntfrq != DX_MACH_HZ) {
+            u32 rt = (insn >> 5) & 31u;
+            if (rt != 31) /* XZR discards the result */
+                uc->uc_mcontext.regs[rt] = (insn & (32u << 5)) ? DX_MACH_HZ : dx_mach_absolute_time();
+            uc->uc_mcontext.pc = pc + 4;
+            return;
+        }
+    }
+    dx_genuine_trap(si, uc);
 }
 
 /* 14.806: fast-brk Darwin syscall entry (PR_INIX_SET_FAST_BRK). QEMU writes the 512-byte ucontext prefix on the

@@ -13,7 +13,7 @@ commit=$(git rev-parse HEAD); epoch=$(git log -1 --format=%ct)
 date=$(TZ=UTC0 git log -1 --date=format-local:%Y-%m-%dT%H:%M:%SZ --format=%cd)
 export CGO_ENABLED=0 GOFLAGS=-mod=readonly
 go mod verify
-for target in linux/amd64 darwin/arm64; do
+for target in linux/amd64 linux/arm64 darwin/arm64; do
   os=${target%/*}; arch=${target#*/}; stage=$out/.stage-$os-$arch; mkdir "$stage"
   GOOS=$os GOARCH=$arch go build -trimpath -ldflags "-s -w -X inix/inix/cmd.Version=v$version -X inix/inix/cmd.Commit=$commit -X inix/inix/cmd.BuildDate=$date" -o "$stage/inix" .
   cp LICENSE THIRD_PARTY_NOTICES.md "$stage/"; chmod 755 "$stage/inix"; chmod 644 "$stage/LICENSE" "$stage/THIRD_PARTY_NOTICES.md"
@@ -22,4 +22,4 @@ for target in linux/amd64 darwin/arm64; do
   rm -r "$stage" "$out/a.tar"
 done
 cp scripts/install.sh "$out/install.sh"; chmod 755 "$out/install.sh"
-(cd "$out" && sha256sum inix-linux-amd64.tar.gz inix-darwin-arm64.tar.gz install.sh > SHA256SUMS && cat SHA256SUMS)
+(cd "$out" && sha256sum inix-linux-amd64.tar.gz inix-linux-arm64.tar.gz inix-darwin-arm64.tar.gz install.sh > SHA256SUMS && cat SHA256SUMS)

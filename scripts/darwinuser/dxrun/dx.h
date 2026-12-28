@@ -39,6 +39,9 @@ typedef unsigned long uintptr_t;
  * pauth-impdef=on its PAC is about 7 times quicker under emulation than -cpu max. */
 #define DX_QEMU_CPU "neoverse-n2,pauth-impdef=on"
 #define DX_BRK_INSN (0xd4200000u | (DX_BRK_IMM << 5))
+/* BRK #0x7e00..0x7e3f encodes a counter read. Bit 5 selects CNTFRQ,
+ * bits 0..4 select the destination register. */
+#define DX_CLOCK_BRK (0xd4200000u | (0x7e00u << 5))
 #define SVC80_INSN 0xd4001001u
 /* 10.INIX-686: with DXRUN_NOPATCH=1 the dxtrap plugin sends each Darwin `svc` here, with the return address in x18 */
 #define DX_GDB_SOCK "/tmp/dxrun-gdb.%d" /* 10.INIX-902: only without TMPDIR (tmpdir.c, dx_gdb_sock_fmt) */ /* 10.INIX-705: qemu's gdb stub for a suspended child (qemu puts the pid for %d) */
@@ -175,6 +178,7 @@ struct l_ucontext {
 struct l_siginfo { int si_signo, si_errno, si_code, pad; u64 addr; u64 rest[14]; };
 struct l_sigaction { void *handler; u64 flags; void *restorer; u64 mask; };
 struct l_timespec { i64 tv_sec, tv_nsec; };
+#include "timebase.h"
 struct l_stat {
     u64 st_dev, st_ino; u32 st_mode, st_nlink, st_uid, st_gid; u64 st_rdev, pad1; i64 st_size; i32 st_blksize, pad2;
     i64 st_blocks; struct l_timespec st_atim, st_mtim, st_ctim; u32 unused[2];
@@ -253,8 +257,7 @@ struct dx_config {
     int trace;             /* DXRUN_TRACE: 1 = syscalls, 2 = + Mach messages, 3 = + message bodies */
     int trace_ts;          /* 10.INIX-952: DXRUN_TRACE_TS=1 puts the host's CLOCK_MONOTONIC time (seconds.microseconds) in front of each trace line */
     int strict;            /* DXRUN_STRICT: abort on an unimplemented call */
-    u64 cntfrq;
-    u32 tb_numer, tb_denom;
+    u32 host_cntfrq;       /* CNTFRQ_EL0, or 0 for the Linux monotonic clock */
     const char *self_exe;  /* host path of dxrun, for posix_spawn/exec */
     const char *qemu;      /* host qemu-aarch64 when running emulated (DXRUN_QEMU) */
     int bt_nr;

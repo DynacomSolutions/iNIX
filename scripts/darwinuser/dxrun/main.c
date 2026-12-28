@@ -41,8 +41,6 @@ static u64 rnd64(void)
     return v;
 }
 
-static u64 gcd(u64 a, u64 b) { while (b) { u64 t = a % b; a = b; b = t; } return a; }
-
 static void usage(void)
 {
     dx_fprintf(2, "usage: dxrun [-r DARWIN_ROOT] [-t] [-0 ARGV0] PROGRAM [ARG...]\n"
@@ -81,9 +79,10 @@ __attribute__((noreturn)) void dx_main(u64 *sp)
     char **envp = argv + argc + 1;
     char **e = envp; while (*e) e++;
     u64 *auxv = (u64 *)(e + 1);
-    u64 vdso = 0;
+    u64 vdso = 0, pagesize = 0;
     for (u64 *a = auxv; a[0]; a += 2) {
-        if (a[0] == 31 /* AT_EXECFN */) dx.self_exe = (const char *)a[1];
+        if (a[0] == 6 /* AT_PAGESZ */) pagesize = a[1];
+        else if (a[0] == 31 /* AT_EXECFN */) dx.self_exe = (const char *)a[1];
         else if (a[0] == 16 /* AT_HWCAP */) dx_hwcap = a[1];
         else if (a[0] == 26 /* AT_HWCAP2 */) dx_hwcap2 = a[1];
         else if (a[0] == 33 /* AT_SYSINFO_EHDR */) vdso = a[1];
@@ -184,9 +183,12 @@ __attribute__((noreturn)) void dx_main(u64 *sp)
         else usage();
     }
     if (i >= argc) usage();
+    if (pagesize != 4096 && pagesize != 16384)
+        dx_fatal("Linux page size %lu is incompatible with 16 KiB Darwin segments (need 4 KiB or 16 KiB)", pagesize);
     {   /* Apple's bzero/memset zero 64 bytes per `dc zva` without reading DCZID_EL0 */
         u64 dczid; __asm__ volatile("mrs %0, dczid_el0" : "=r"(dczid));
-        if (!(dczid & 0x10) && (dczid & 0xf) != 4)
+        if (dczid & 0x10) dx_fatal("dc zva is disabled on this CPU; Darwin code needs a 64-byte block");
+        if ((dczid & 0xf) != 4)
             dx_fatal("dc zva zeroes %d bytes on this CPU; Darwin code assumes 64 (under qemu use -cpu %s)", 4 << (dczid & 0xf), DX_QEMU_CPU);
     }
     if (dx.pac) {   /* 10.INIX-676: PACIA1716 is in the hint space, a NOP without FEAT_PAuth: a pointer it leaves unchanged means no keys sign.
@@ -237,11 +239,11 @@ __attribute__((noreturn)) void dx_main(u64 *sp)
     }
     dx_userfolders(); /* 14.INIX-814: confstr's /var/folders/XX/NAME/{0,T,C} */
 
-    /* timebase: the Darwin mach_absolute_time is CNTVCT_EL0 + commpage offset; numer/denom convert it to ns */
-    __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(dx.cntfrq));
-    if (!dx.cntfrq) dx.cntfrq = 1000000000;
-    u64 g = gcd(1000000000ul, dx.cntfrq);
-    dx.tb_numer = (u32)(1000000000ul / g); dx.tb_denom = (u32)(dx.cntfrq / g);
+    u64 freq;
+    __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(freq));
+    dx.host_cntfrq = (u32)freq;
+    DX_TRACE(1, "dxrun: host counter %lu Hz, Mach %lu Hz (%u/%u ns), page size %lu\n",
+             freq, DX_MACH_HZ, DX_TIMEBASE_NUMER, DX_TIMEBASE_DENOM, pagesize);
     u64 cpus[16] = { 0 };
     long cl = lsys3(L_sched_getaffinity, 0, sizeof cpus, cpus);
     int aff_ncpu = 0;

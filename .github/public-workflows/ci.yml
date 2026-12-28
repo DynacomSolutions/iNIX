@@ -5,6 +5,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
   workflow_call: # release.yml runs these checks before it publishes
 
 permissions:
@@ -19,9 +20,31 @@ jobs:
     name: Go, shell, and offline Python checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      arm64: ${{ steps.select.outputs.arm64 }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Select the ARM64 check
+        id: select
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # PR checkout is a merge commit. Compare with its first parent.
+          # Run on dispatch and when the base of a push is outside the shallow fetch.
+          selected=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then BEFORE=HEAD^1; fi
+          if [ -n "$BEFORE" ] && git rev-parse --verify -q "$BEFORE^{commit}" >/dev/null &&
+             git diff --quiet "$BEFORE" HEAD -- \
+               scripts/darwinuser/ scripts/install.sh scripts/release/ internal/doctor{,_test}.go cmd/doctor.go go.mod go.sum \
+               scripts/ci/selftest_dxrun_dispatch.py .github/actions/setup/ .github/workflows/ci.yml; then
+            selected=false
+          fi
+          echo "arm64=$selected" >> "$GITHUB_OUTPUT"
 
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -36,15 +59,81 @@ jobs:
       - name: Run Go unit tests
         run: go test -race ./...
 
+      - name: Check timer conversion and patched cache modes
+        if: steps.select.outputs.arm64 == 'true'
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -O2 scripts/darwinuser/timebase_test.c -o "$RUNNER_TEMP/timebase"
+          "$RUNNER_TEMP/timebase"
+          sh scripts/darwinuser/dxrun_cache_test.sh
+          sh scripts/darwinuser/mktimer949_test.sh
+
       - name: Check shell script syntax
         run: |
           sh -n scripts/install.sh
+          sh -n .github/actions/setup/setup.sh
+          sh -n scripts/darwinuser/run.sh
+          sh -n scripts/release/build-cli.sh
           sh -n scripts/ci/switch-to-public-ci.sh
 
       - name: Run offline Python self-tests
         run: |
           python3 -I scripts/ci/selftest_install_sh.py
+          python3 -I scripts/ci/selftest_dxrun_dispatch.py
+          python3 -I scripts/ci/selftest_setup_local_root.py
           python3 -I scripts/ci/selftest_public_ci.py
 
       - name: Run the OSS hygiene check
         run: python3 -I scripts/ci/check_oss_hygiene.py --tree --strict --public-ci
+
+  arm64:
+    name: Native ARM64 Mach-O clock and benchmark
+    needs: verify
+    if: needs.verify.outputs.arm64 == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - name: Check the native CLI and run the freestanding Mach-O without QEMU
+        run: |
+          test "$(uname -m)" = aarch64
+          export PATH="/usr/lib/llvm-18/bin:$PATH"
+          if [ ! -x /usr/lib/llvm-18/bin/ld.lld ]; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install --no-install-recommends -y lld-18
+          fi
+          export INIX_ROOT="$RUNNER_TEMP/inputs" INIX_HOME="$RUNNER_TEMP/install"
+          mkdir -p "$INIX_ROOT/dxroot"
+          # Exercise doctor with the required marker only. The freestanding
+          # benchmark below creates its own root without any Apple inputs.
+          echo "fixture" > "$INIX_ROOT/dxroot/.inix-dxroot"
+          INIX_COMPONENTS=dxrun INIX_SIMULATOR=false sh .github/actions/setup/setup.sh install
+          source "$INIX_HOME/env.sh"
+          CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/inix" .
+          "$RUNNER_TEMP/inix" doctor --mode native --component dxrun --json | tee "$RUNNER_TEMP/doctor.json"
+          jq -e '.ok and (.checks | map(.name) | sort == ["DXROOT", "dxrun"])' "$RUNNER_TEMP/doctor.json"
+          python3 -I scripts/darwinuser/arm64_benchmark.py --launcher "$INIX_DARWIN_RUN" | tee "$RUNNER_TEMP/clock.json"
+          cat "$RUNNER_TEMP/clock.json" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+  ci-gate:
+    if: ${{ always() }}
+    needs: [verify, arm64]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every selected check
+        env:
+          VERIFY: ${{ needs.verify.result }}
+          SELECTED: ${{ needs.verify.outputs.arm64 }}
+          ARM64: ${{ needs.arm64.result }}
+        run: |
+          test "$VERIFY" = success
+          case "$SELECTED:$ARM64" in
+            true:success|false:skipped) ;;
+            *) echo "Unexpected ARM64 result $ARM64 (selected=$SELECTED)" >&2; exit 1 ;;
+          esac
