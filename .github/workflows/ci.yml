@@ -78,6 +78,7 @@ jobs:
           sh -n scripts/darwinuser/run.sh
           sh -n scripts/release/build-cli.sh
           sh -n scripts/ci/switch-to-public-ci.sh
+          sh -n scripts/ci/use_private_sdk_image.sh
           bash -n scripts/ci/metal-xctoolchain-cache.sh
           bash -n apps/inix-companion/scripts/verify_layer_a_device.sh
 
@@ -134,6 +135,9 @@ jobs:
       - name: Run offline Python self-tests
         run: |
           python3 -I scripts/ci/compare_parity_outputs.py --self-test
+          python3 -I scripts/ci/sdk_ci_tag.py --self-test
+          python3 -I scripts/ci/sdk_ci_tag.py validate
+          sh scripts/ci/use_private_sdk_image.sh --self-test
           python3 -I scripts/ci/selftest_install_sh.py
           python3 -I scripts/ci/selftest_dxrun_dispatch.py
           python3 -I scripts/ci/selftest_linux_host.py
@@ -181,6 +185,11 @@ jobs:
 
       - name: Run the OSS hygiene check
         run: python3 -I scripts/ci/check_oss_hygiene.py --tree --strict --public-ci
+
+      - name: Check Dockerfile.sdk-ci with BuildKit
+        run: |
+          docker buildx build --check -f Dockerfile.sdk-ci --target macos-ci .
+          docker buildx build --check -f Dockerfile.sdk-ci --target ios-ci .
 
   parity:
     name: Heavy offline byte-parity self-tests
