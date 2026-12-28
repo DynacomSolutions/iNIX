@@ -53,7 +53,8 @@ def pod(root):
 
 
 def run(args, env, comps="swift dxrun xcodeproj", extra=None):
-    e = {"PATH": os.environ["PATH"], "HOME": env.get("_home", "/nonexistent"), "INIX_COMPONENTS": comps, "INIX_POD": "1"}
+    e = {"PATH": os.environ["PATH"], "HOME": env.get("_home", "/nonexistent"), "INIX_COMPONENTS": comps,
+         "INIX_POD": "1", "DXTRAP": "explicit-plugin"}
     e.update({k: v for k, v in env.items() if not k.startswith("_")})
     e.update(extra or {})
     r = subprocess.run(["sh", SETUP] + args, env=e, capture_output=True, text=True, timeout=60)
@@ -96,6 +97,17 @@ def main():
         root = tmp + "/pod"; env = pod(root)
         rc, out, err = run(["pod-check"], env)
         check("ok", rc == 0 and out.strip() == root + "/inix/xcode", f"rc {rc} out {out!r} err {err!r}")
+
+        touch(tmp + "/uname", '#!/bin/sh\ncase "$1" in -s) echo Linux;; -m) echo aarch64;; esac\n')
+        os.chmod(tmp + "/uname", 0o755)
+        native = dict(env, PATH=tmp + os.pathsep + os.environ["PATH"], DXTRAP="",
+                      INIX_MACHBROKER=root + "/inix/dxqemu/bin/machbroker")
+        del native["QEMU"]
+        rc, out, err = run(["pod-check"], native)
+        check("native arm64: no QEMU or plugin", rc == 0, err)
+        del native["INIX_MACHBROKER"]
+        rc, out, err = run(["pod-check"], native)
+        check("native arm64: still needs session broker", rc == 2 and "needs INIX_MACHBROKER" in err, err)
 
         e = {k: v for k, v in env.items() if k not in ("SIMROOT", "SIMROOT_HOME")}
         rc, out, err = run(["pod-check"], e, extra={"INIX_SIMULATOR": "false"})

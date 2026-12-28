@@ -8,7 +8,7 @@ The fixtures are ours (examples/ib-fixtures); the outputs are not in this reposi
 - documents: each compiled document's files and their digests (ibcompare.digests: SHA-256 with the UUIDs that ibtool draws at random at every run numbered).
 - choices: for a macOS storyboard, what ibtool does not repeat from run to run (the order of a nib's connections, 4.INIX-642, and the cold first table view of a
   process, 4.INIX-519), so that the compiler can be asked for the recorded run.
-- graphs: for the files of ibcompare.UNEQUAL_BYTES, a digest that leaves the order of a set out.
+- graphs: a diagnostic digest for the historical SizeClasses mismatch. The comparison requires the file digest.
 - watch: the WatchKit documents, compiled and linked, and the key order of a run whose keys share a hash bucket (4.INIX-624).
 --check makes the record again and compares it with the committed one."""
 import glob, gzip, json, os, sys
@@ -65,7 +65,8 @@ def make(tree):
         docs = documents(tree, lane)
         rec["lanes"][lane] = {"documents": {d: ic.digests(f) for d, f in docs.items()},
                               "choices": {d: ic.run_choices(ic.rt(ic.source(d)), f.__getitem__) for d, f in docs.items() if d.startswith("macos") and d.endswith(".storyboardc")},
-                              "graphs": {f"{d}/{n}": ic.graph_digest(b) for d, f in docs.items() for n, b in f.items() if f"{d}/{n}" in ic.UNEQUAL_BYTES},
+                              "graphs": {f"{d}/{n}": ic.graph_digest(b) for d, f in docs.items() for n, b in f.items()
+                                         if f"{d}/{n}" == "ios/SizeClasses.storyboardc/WCL-ab-view-WCL-vw.nib"},
                               "watch": watch(tree, lane)}
     return rec
 

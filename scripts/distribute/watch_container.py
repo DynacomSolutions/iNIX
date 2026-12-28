@@ -504,7 +504,7 @@ def signing_problems(app, bundles, now=None):
             bad.append(f"{rel}: missing profile Entitlements"); continue
         allowed = prof.get("Entitlements") or {}; expires = prof.get("ExpirationDate")
         if prof.get("ProvisionedDevices") is not None or prof.get("ProvisionsAllDevices") or allowed.get("get-task-allow"): bad.append(f"{rel}: not an App Store profile")
-        if not isinstance(expires, datetime.datetime) or expires.replace(tzinfo=datetime.timezone.utc) <= now: bad.append(f"{rel}: the profile has expired")
+        if not signlib.profile_valid_at(expires, now): bad.append(f"{rel}: the profile has expired")
         if "iOS" not in (prof.get("Platform") or []): bad.append(f"{rel}: need an iOS App Store profile for watch-only distribution")
         team = allowed.get("com.apple.developer.team-identifier")
         if not team or team not in (prof.get("TeamIdentifier") or []): wrong.append(f"{rel}: missing or inconsistent profile team"); continue
@@ -618,6 +618,9 @@ def check(path, *, require_signed=False):
         if work: shutil.rmtree(work, ignore_errors=True)
 
 
+MAX_INFO_PLIST = 16 * 1024 * 1024
+
+
 def check_upload(path, art=None, bundle_id=None):
     """Check the exact watch IPA before a build reservation. Only the outer app identifies the IOS build and its record."""
     if not path.lower().endswith(".ipa"): return
@@ -626,8 +629,15 @@ def check_upload(path, art=None, bundle_id=None):
         roots = [n for n in names if n.startswith("Payload/") and n.endswith(".app/Info.plist") and n.count("/") == 2]
         if len(roots) != 1: raise Refused("Payload needs exactly one .app with an Info.plist")
         def read(name):
-            try: value = plistlib.loads(z.read(name))
-            except (ValueError, ExpatError, zipfile.BadZipFile) as e: raise Refused(f"{name}: unreadable plist ({type(e).__name__})")
+            try:
+                info = z.getinfo(name)
+                if info.file_size > MAX_INFO_PLIST:
+                    raise Refused(f"{name}: Info.plist exceeds {MAX_INFO_PLIST} bytes")
+                value = plistlib.loads(z.read(info))
+            except Refused:
+                raise
+            except (ValueError, ExpatError, zipfile.BadZipFile, RuntimeError, zlib.error) as e:
+                raise Refused(f"{name}: unreadable plist ({type(e).__name__})")
             if not isinstance(value, dict): raise Refused(f"{name}: expected a plist dictionary")
             return value
         root = read(roots[0])

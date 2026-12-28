@@ -15,7 +15,7 @@ Only the Dynacom admin key is used, and only for the one record: the run stops b
 Why not a local tool. altool needs macOS. Apple's Linux Transporter cannot analyse app binaries ("Unable to perform software analysis on Linux", fastlane #14349), so it is no validate-only
 substitute. The upload flow is Apple's own server-side check, and it is stricter than altool's local one. The cost: every verdict uses a build number of the real record.
 """
-import argparse, json, os, plistlib, re, sys, time, zipfile
+import argparse, json, os, plistlib, re, sys, time, zipfile, zlib
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import ascup as A, owner_upload as U
 
@@ -48,18 +48,19 @@ def preflight(svc):
 def client_rules(path, art=None):
     """What altool decided from the file alone (8.INIX-263): refusals that need no upload. [] when none applies."""
     if path.endswith(".ipa"):
-        try: U.watch_container.check_upload(path, art, A.BUNDLE)
-        except (OSError, ValueError) as e: return [str(e)]
-        with zipfile.ZipFile(path) as z:
-            names = z.namelist(); roots = sorted({n.split("/")[1] for n in names if n.startswith("Payload/") and n.count("/") >= 2})
-            if len(roots) != 1 or not roots[0].endswith(".app"): return [f"Payload holds {roots}, expected one .app"]
-            r = f"Payload/{roots[0]}/"; out = []
-            if r + "embedded.mobileprovision" not in names: out.append("Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision.")
-            ids = [plistlib.loads(z.read(n)).get("CFBundleIdentifier", "") for n in names if n.endswith("Info.plist") and n.startswith(r) and n.count("/") in (2, 4)]
-            out += [f"bundle ID {i} is outside {A.BUNDLE}" for i in ids if i != A.BUNDLE and not i.startswith(A.BUNDLE + ".")]
-            return out
+        try:
+            U.watch_container.check_upload(path, art, A.BUNDLE)
+            with zipfile.ZipFile(path) as z:
+                names = z.namelist(); roots = sorted({n.split("/")[1] for n in names if n.startswith("Payload/") and n.count("/") >= 2})
+                if len(roots) != 1 or not roots[0].endswith(".app"): return [f"Payload holds {roots}, expected one .app"]
+                r = f"Payload/{roots[0]}/"; out = []
+                if r + "embedded.mobileprovision" not in names: out.append("Missing Provisioning Profile - Apps must contain a provisioning profile in a file named embedded.mobileprovision.")
+                ids = [plistlib.loads(z.read(n)).get("CFBundleIdentifier", "") for n in names if n.endswith("Info.plist") and n.startswith(r) and n.count("/") in (2, 4)]
+                out += [f"bundle ID {i} is outside {A.BUNDLE}" for i in ids if i != A.BUNDLE and not i.startswith(A.BUNDLE + ".")]
+                return out
+        except (OSError, ValueError, zipfile.BadZipFile, RuntimeError, zlib.error) as e: return [str(e)]
     if path.endswith(".pkg"):   # 90255, learnt from processing (build 436092): a payload file only root can read. altool did not check it (8.INIX-286 VALID with the same mode).
-        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "bundle")); import archive, zlib
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "bundle")); import archive
         d = open(path, "rb").read()
         if d[:4] != b"xar!": return ["not a flat package (no xar header)"]
         out = []

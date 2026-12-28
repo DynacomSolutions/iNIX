@@ -241,7 +241,11 @@ def parse(d, base=0, size=None):
         elif cmd == LC_MAIN: m["main"] = True
         elif cmd in (LC_SEGMENT, LC_SEGMENT_64):
             header, stride = (72, 80) if cmd == LC_SEGMENT_64 else (56, 68)
+            if csz < header or i + csz > base + size:
+                raise ValueError(f"truncated segment load command (cmdsize={csz}, header={header})")
             seg = d[i + 8:i + 24].rstrip(b"\0").decode(); nsect, = struct.unpack_from("<I", d, i + header - 8)
+            if header + nsect * stride > csz:
+                raise ValueError(f"segment {seg!r} section table overflows load command ({header} + {nsect} * {stride} > {csz})")
             m["segments"][seg] = [d[j:j + 16].rstrip(b"\0").decode() for j in range(i + header, i + header + nsect * stride, stride)]
         elif cmd in (LC_ENCRYPTION_INFO, LC_ENCRYPTION_INFO_64):
             m["encrypted"] = struct.unpack_from("<III", d, i + 8)[2] != 0

@@ -181,12 +181,17 @@ void dx_kq_close(int fd)
 
 static void kq_wake_one(struct kq *q) { u64 one = 1; if (is_user(q) && q->wfd >= 0) lsys3(L_write, q->wfd, &one, 8); }
 
+/* NOTE_SECONDS, NOTE_USECONDS, NOTE_NSECONDS, or milliseconds by default. */
+static u32 units_per_sec(u32 ff)
+{
+    return ff & 1 ? 1 : ff & 2 ? 1000000 : ff & 4 ? DX_NSEC_PER_SEC : 1000;
+}
+
 static u64 to_abs(u64 v, u32 ff)
 {
-    /* NOTE_SECONDS 1, USECONDS 2, NSECONDS 4, MACHTIME 0x100; default ms */
-    if (ff & 0x100) return v;
-    u64 ns = ff & 1 ? v * 1000000000ul : ff & 2 ? v * 1000ul : ff & 4 ? v : v * 1000000ul;
-    return ns / 1000 * (dx.cntfrq / 1000000) + (ns % 1000) * dx.cntfrq / 1000000000ul;
+    if (ff & 0x100) return v; /* NOTE_MACHTIME */
+    u32 units = units_per_sec(ff);
+    return units == DX_NSEC_PER_SEC ? dx_ns_to_ticks(v) : dx_time_scale(v, units, DX_MACH_HZ);
 }
 
 static void timer_arm(struct kn *k)
@@ -199,13 +204,13 @@ static void timer_arm(struct kn *k)
             struct l_timespec rt; lsys2(L_clock_gettime, 0, &rt);
             u64 nowns = (u64)rt.tv_sec * 1000000000ul + (u64)rt.tv_nsec;
             u64 v = (u64)k->data, ff = k->fflags;
-            u64 ns = ff & 1 ? v * 1000000000ul : ff & 2 ? v * 1000ul : ff & 4 ? v : v * 1000000ul;
-            k->deadline = ns > nowns ? now + to_abs(ns - nowns, 4) : now;
+            u64 ns = dx_time_scale(v, units_per_sec(ff), DX_NSEC_PER_SEC);
+            k->deadline = ns > nowns ? dx_time_add(now, dx_ns_to_ticks(ns - nowns)) : now;
         }
         k->periodic = 0;
     } else {
         k->interval = to_abs((u64)k->data, k->fflags);
-        k->deadline = now + k->interval;
+        k->deadline = dx_time_add(now, k->interval);
         k->periodic = !(k->flags & EV_ONESHOT) && k->interval;
     }
 }
@@ -381,7 +386,7 @@ static int ready(struct kn *k, i64 *data, u32 *fflags, u16 *xflags, u64 now)
 static void after_delivery(struct kq *q, struct kn *k, u64 now)
 {
     if (k->filter == EVFILT_TIMER) {
-        if (k->periodic && k->interval) { while (k->deadline <= now) k->deadline += k->interval; }
+        if (k->periodic && k->interval) k->deadline = dx_next_deadline(k->deadline, now, k->interval);
         else k->deadline = ~0ul;
     }
     if (k->filter == EVFILT_USER && (k->flags & EV_CLEAR)) k->triggered = 0;
@@ -479,9 +484,10 @@ static void wait_some(struct kq *q, u64 until)
     }
     struct l_timespec ts, *tsp = NULL;
     u64 now = dx_mach_absolute_time();
-    u64 ns = until == ~0ul ? 200000000ul : until > now ? (until - now) * 1000000000ul / dx.cntfrq : 0;
-    if (ns > 200000000ul) ns = 200000000ul; /* re-evaluate Mach port and user knotes periodically */
-    ts.tv_sec = (i64)(ns / 1000000000ul); ts.tv_nsec = (i64)(ns % 1000000000ul); tsp = &ts;
+    ts = dx_ticks_delay(until > now ? until - now : 0, DX_MACH_HZ);
+    /* Re-evaluate Mach port and user knotes periodically. */
+    if (ts.tv_sec || ts.tv_nsec > 200000000) ts = (struct l_timespec){ 0, 200000000 };
+    tsp = &ts;
     dx_unlock(&kql);
     long r = wsys5(L_ppoll, pf, np, tsp, 0, 8);
     if (r > 0 && pf[0].revents) { u64 v; lsys3(L_read, wakefd, &v, 8); }
@@ -846,7 +852,10 @@ long dx_kevent(int nr, u64 *a, u64 *ret, struct dx_regs *r)
     int immediate = flags & KEVENT_FLAG_IMMEDIATE;
     if (tmo) {
         if (!tmo->tv_sec && !tmo->tv_nsec) immediate = 1;
-        else until = dx_mach_absolute_time() + to_abs((u64)tmo->tv_sec * 1000000000ul + (u64)tmo->tv_nsec, 4);
+        else {
+            u64 ticks = dx_time_add(dx_time_scale(tmo->tv_sec, 1, DX_MACH_HZ), dx_ns_to_ticks(tmo->tv_nsec));
+            until = dx_time_add(dx_mach_absolute_time(), ticks);
+        }
     }
     struct rcvbuf rb = { NULL, 0 };
     if (fmt == 2 && a[5] && a[6]) { rb.p = (u8 *)a[5]; rb.left = *(u64 *)a[6]; }

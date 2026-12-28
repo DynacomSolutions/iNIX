@@ -54,7 +54,7 @@ Secret files are written 0600 under a 0700 directory in --keydir (default $RUNNE
 Values are never printed; tool output is passed through owner_devid.redact (submission ids, digests) and has the key directory masked.
 Exit: 0 ok, 1 step failed, 2 bad use or missing secret.
 """
-import argparse, base64, contextlib, glob, hashlib, importlib.util, json, os, plistlib, re, shutil, struct, subprocess, sys, tarfile, tempfile, urllib.request, zipfile
+import argparse, base64, contextlib, glob, hashlib, importlib.util, json, os, plistlib, re, shutil, struct, subprocess, sys, tarfile, tempfile, urllib.request, zipfile, zlib
 
 HERE = os.path.dirname(os.path.realpath(__file__)); SCRIPTS = os.path.dirname(HERE); REPO = os.path.dirname(SCRIPTS)
 for d in ("asc-upload", "signing", "gatekeeper", "hfsdmg", "bundle"): sys.path.insert(0, os.path.join(SCRIPTS, d))
@@ -903,7 +903,7 @@ def cmd_upload(a):
         # The documented fixture uses a text placeholder for a dry run or account lookup. It cannot be uploaded.
         if a.mode == "real" or zipfile.is_zipfile(path):
             try: U.watch_container.check_upload(path, x, a.bundle_id)
-            except (OSError, ValueError) as e: raise Fail(f"{x['file']}: {e}")
+            except (OSError, ValueError, zipfile.BadZipFile, RuntimeError, zlib.error) as e: raise Fail(f"{x['file']}: {e}")
     if a.mode == "real" and os.path.realpath(out).startswith(os.path.join(HERE, "fixtures")): raise Usage("the fixture manifest is for validate mode only")
     if a.mode == "dry-run": say("upload", True, f"dry-run: {len(arts)} artefact(s) in the manifest; nothing sent"); return 0
     with Keys(a.keydir) as keys:

@@ -889,6 +889,13 @@ exports:
         # DER parse matches XML
         d = {"a": True, "b": ["x", "y"], "c": 3, "d": {"e": "f"}}
         assert macho.der_value(bytes([0x70, len(_der(d)) + 3]) + b"\x02\x01\x01" + _der(d), 0)[0] == d
+        # segment section table bounds check (32-bit 84-byte Mach-O and 64-bit 104-byte Mach-O claiming 0xffffffff sections)
+        for bad_seg in (
+            struct.pack("<7I", 0xFEEDFACE, 0x0200000C, 0, 2, 1, 56, 0) + struct.pack("<II16s8I", macho.LC_SEGMENT, 56, b"__TEXT", 0, 0, 0, 0, 0, 0, 0xFFFFFFFF, 0),
+            struct.pack("<8I", 0xFEEDFACF, 0x0100000C, 0, 2, 1, 72, 0, 0) + struct.pack("<II16s4Q4I", macho.LC_SEGMENT_64, 72, b"__TEXT", 0, 0, 0, 0, 0, 0, 0xFFFFFFFF, 0),
+        ):
+            try: macho.parse(bad_seg); raise AssertionError("overflowing nsects accepted")
+            except ValueError as e: assert "overflows load command" in str(e), str(e)
         # slice record and replay give the same verdicts
         f = app("slice", lambda h: mk(dylibs=[(LS, "load"), (UI, "load")], imports=base_imp + [(2, "_UIFontTextStyleBody", False)], info_hash=h))
         rec = tbd.Recorder(tbd.Sdk(sdk), "test", wanted([f]))

@@ -7,7 +7,7 @@
 # (QEMU's `max` CPU zeroes 512 bytes and corrupts dyld's memory). On an arm64 host dxrun runs natively.
 set -eu
 t=$1; shift
-dx=${DXRUN:-/var/tmp/inix-596/bin/dxrun}; root=${DXROOT:-/var/tmp/inix-596/root}
+dx=${DXRUN:-${INIX_DXRUN:-/var/tmp/inix-596/bin/dxrun}}; root=${DXROOT:-/var/tmp/inix-596/root}
 ulimit -c 0
 # 4.INIX-616: there is no cfprefsd here. With __CFPREFERENCES_AVOID_DAEMON, CFPreferences reads and writes the plist files itself
 # (through an in-process XPC listener); without it every preference read fails and returns nothing.
@@ -20,9 +20,22 @@ if [ -z "${DXRUN_IBTOOLD_REUSE:-}" ]; then export IBToolNeverDeque=1; fi
 # Apple shipped it, with no svc, mrs or PAC instruction rewritten (DXRUN_NOPATCH=1, set with it, implies DXRUN_PAC=1).
 # 10.INIX-701: DXRUN_NOPATCH=sud instead traps Darwin's svc with Linux syscall user dispatch, no plugin (qemu-user emulates the prctl;
 # arm64 Linux kernels do not have it). mrs TPIDR* is not handled in that mode. DXTRAP wins on an arm64 host too: qemu then runs the plugin.
-# 10.INIX-703: QEMU=path of the qemu-aarch64 to use (default the host's /usr/bin/qemu-aarch64). The pinned build with the local
+# 10.INIX-703: QEMU=path of the qemu-aarch64 to use (default qemu-aarch64 on PATH). The pinned build with the local
 # PR_PAC_SET_ENABLED_KEYS patch (scripts/darwinuser/qemu/build.sh) lets DXRUN_NOPATCH run arm64 (non-arm64e) programs with the keys off.
-q=$(command -v "${QEMU:-/usr/bin/qemu-aarch64}")
+native=
+case "$(uname -s)/$(uname -m)" in
+  Linux/aarch64|Linux/arm64) [ -n "${DXTRAP:-}" ] || native=1 ;;
+esac
+if [ -n "$native" ]; then
+  # spawn.c uses DXRUN_QEMU for exec and posix_spawn. Do not let an
+  # inherited emulator path turn native children back into QEMU processes.
+  unset DXRUN_QEMU DXRUN_QEMU_PLUGIN
+else
+  q=$(command -v "${QEMU:-qemu-aarch64}") || {
+    echo "darwin-run: qemu-aarch64 is required on this host or with DXTRAP set. Install it or set QEMU." >&2
+    exit 127
+  }
+fi
 # 10.INIX-724: DXRUN_QEMU_CPU=the -cpu of qemu (default neoverse-n2,pauth-impdef=on); dxrun passes it on to the qemu of each child.
 # neoverse-n2,pauth-impdef=on,pauth-fpac-combined=off (pinned qemu with patch 0002) traps AUT* but not BRAA/RETAA, as the Mac's CPU does.
 cpu=${DXRUN_QEMU_CPU:-neoverse-n2,pauth-impdef=on}
@@ -38,10 +51,10 @@ fi
 # child waits on it before it reaches exec (forkrace, about once in 25000 forks). With the prefix "/" qemu never looks names up and never takes the lock.
 # The default prefix (/usr/gnemul/qemu-aarch64) holds nothing here, so no name changes. dxrun hides this setting from the Darwin program.
 # Any other value (a user's own) keeps the lock and so the hang; dxrun is static and needs no prefix.
-: "${QEMU_LD_PREFIX:=/}"; export QEMU_LD_PREFIX
+if [ -z "$native" ]; then : "${QEMU_LD_PREFIX:=/}"; export QEMU_LD_PREFIX; fi
 if [ -n "${DXTRAP:-}" ]; then
   set -- env DXRUN_QEMU="$q" DXRUN_QEMU_PLUGIN="$DXTRAP" DXRUN_NOPATCH=1 DXRUN_QEMU_CPU="$cpu" "$q" -cpu "$cpu" -plugin "$DXTRAP" "$dx" -r "$root" "$@"
-elif [ "$(uname -m)" = aarch64 ]; then set -- "$dx" -r "$root" "$@"
+elif [ -n "$native" ]; then set -- "$dx" -r "$root" "$@"
 else set -- env DXRUN_QEMU="$q" DXRUN_QEMU_CPU="$cpu" "$q" -cpu "$cpu" "$dx" -r "$root" "$@"; fi
 # 10.INIX-724: while the user manager is busy (another job's daemon-reload on the host) systemd-run can fail to start the scope ("Transport
 # endpoint is not connected", "Failed to request invocation ID for unit: Connection timed out") before the program runs, and the call failed
