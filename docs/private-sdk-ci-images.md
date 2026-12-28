@@ -9,7 +9,7 @@ These images contain extracted Apple SDK files. Store them only in a private GHC
 
 ## Image tags and validation
 
-`scripts/ci/sdk_ci_tag.py` computes deterministic tags from the pinned inputs in `scripts/sdk/xcode_images.py`, `scripts/ci/linux-host.sh`, `scripts/ci/pip-fsapfs.txt`, and `Dockerfile.sdk-ci`.
+`scripts/ci/sdk_ci_tag.py` computes deterministic tags from the pinned inputs in `scripts/sdk/xcode_images.py`, `scripts/ci/linux-host.sh`, `scripts/ci/pip-fsapfs.txt`, `scripts/sdk/*.py`, and `Dockerfile.sdk-ci`.
 
 ```sh
 python3 -I scripts/ci/sdk_ci_tag.py validate
@@ -18,25 +18,17 @@ python3 -I scripts/ci/sdk_ci_tag.py image --target macos-ci
 python3 -I scripts/ci/sdk_ci_tag.py image --target ios-ci
 ```
 
-## Build with BuildKit
+## Build and publish
 
-Do not build these images with a public workflow or publish them to a public registry. Build them on a private builder with `buildx` or BuildKit:
-
-```sh
-MAC_TAG="$(python3 -I scripts/ci/sdk_ci_tag.py tag --target macos-ci)"
-docker buildx build --platform linux/amd64 -f Dockerfile.sdk-ci --target macos-ci \
-  -t "ghcr.io/dynacomsolutions/inix-macos-ci:${MAC_TAG}" --push .
-
-IOS_TAG="$(python3 -I scripts/ci/sdk_ci_tag.py tag --target ios-ci)"
-docker buildx build --platform linux/amd64 -f Dockerfile.sdk-ci --target ios-ci \
-  -t "ghcr.io/dynacomsolutions/inix-ios-ci:${IOS_TAG}" --push .
-```
+Do not build or publish these images with ad-hoc `--push` commands or public workflows. Publish them through the private `DynacomSolutions/Runwarden` publisher workflow, which runs pre-push and post-push visibility gates so packages stay private.
 
 The final runtime images carry the label `org.inix.visibility="private-only"` and omit build dependencies (`build-essential`, `cmake`, and `-dev` headers).
 
 ## Use in public GitHub Actions workflows
 
-Public repositories on `ubuntu-latest` can pull the private image in trusted runs (`main`, tags, and same-repo pull requests) when `INIX_GHCR_READ_TOKEN` is set. On untrusted fork pull requests, GitHub hides repository secrets. `scripts/ci/use_private_sdk_image.sh` writes `INIX_SDK_IMAGE_USED=false` to `$GITHUB_OUTPUT` and exits with status `10` so the workflow can fall back safely to `scripts/sdk/lazy_sdks.py extract` or skip the job.
+Public repositories on `ubuntu-latest` can pull the private image in trusted runs (`main`, tags, and same-repo pull requests) when `INIX_GHCR_READ_TOKEN` is set. Always pass an immutable `@sha256:...` digest reference. `scripts/ci/use_private_sdk_image.sh` rejects any registry, repository, or mutable tag that does not match `^ghcr.io/dynacomsolutions/inix-(macos|ios)-ci@sha256:[0-9a-f]{64}$` before it calls `docker login`.
+
+On untrusted fork pull requests, GitHub hides repository secrets. `scripts/ci/use_private_sdk_image.sh` writes `INIX_SDK_IMAGE_USED=false` to `$GITHUB_OUTPUT` and exits with status `10` so the workflow can fall back safely to `scripts/sdk/lazy_sdks.py extract` or skip the job.
 
 ### macOS CI snippet
 
@@ -46,7 +38,7 @@ Public repositories on `ubuntu-latest` can pull the private image in trusted run
   shell: bash
   env:
     INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN }}
-    INIX_SDK_IMAGE: ${{ vars.INIX_MACOS_CI_IMAGE || 'ghcr.io/dynacomsolutions/inix-macos-ci:<pin>' }}
+    INIX_SDK_IMAGE: ${{ vars.INIX_MACOS_CI_IMAGE || 'ghcr.io/dynacomsolutions/inix-macos-ci@sha256:<64-hex-digest>' }}
   run: |
     set -euo pipefail
     rc=0
@@ -70,7 +62,7 @@ Public repositories on `ubuntu-latest` can pull the private image in trusted run
   shell: bash
   env:
     INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN }}
-    INIX_SDK_IMAGE: ${{ vars.INIX_IOS_CI_IMAGE || 'ghcr.io/dynacomsolutions/inix-ios-ci:<pin>' }}
+    INIX_SDK_IMAGE: ${{ vars.INIX_IOS_CI_IMAGE || 'ghcr.io/dynacomsolutions/inix-ios-ci@sha256:<64-hex-digest>' }}
   run: |
     set -euo pipefail
     rc=0
@@ -91,10 +83,13 @@ When the pull succeeds, the helper exports these variables to `$GITHUB_ENV`:
 
 ## Runwarden usage notes
 
-Runwarden runners can pass `INIX_REGISTRY_TOKEN` (or `INIX_GHCR_READ_TOKEN`) and `INIX_SDK_IMAGE` to `scripts/ci/use_private_sdk_image.sh`, or pull the private image directly as a job container image. Keep `INIX_GHCR_READ_TOKEN` scoped to `read:packages` only. Never print the token or pass it on the command line. `use_private_sdk_image.sh` reads the token from standard input via `docker login --password-stdin`.
+Runwarden runners can pass `INIX_REGISTRY_TOKEN` (or `INIX_GHCR_READ_TOKEN`) and a digest-pinned `INIX_SDK_IMAGE` to `scripts/ci/use_private_sdk_image.sh`, or pull the private image directly as a job container image. Keep `INIX_GHCR_READ_TOKEN` scoped to `read:packages` only. Never print the token or pass it on the command line.
 
 ## Security boundary
 
 - Grant only `read:packages` to `INIX_GHCR_READ_TOKEN`.
+- Require immutable `@sha256:...` digests on `ghcr.io/dynacomsolutions/inix-macos-ci` or `ghcr.io/dynacomsolutions/inix-ios-ci`.
+- `use_private_sdk_image.sh` uses an isolated temporary `DOCKER_CONFIG` directory (`0700`), passes the token via `docker login --password-stdin`, unsets token variables immediately after login, and removes both the container and `DOCKER_CONFIG` on exit.
+- In `macos27-gatekeeper-test-app.yml`, `mode=real` always uses the SHA-256-verified public toolchain and never uses the private SDK image shortcut.
 - Never expose `INIX_GHCR_READ_TOKEN` to `pull_request_target` jobs that execute untrusted fork code.
 - Fork pull requests receive exit code `10` and `INIX_SDK_IMAGE_USED=false` without calling `docker login`.

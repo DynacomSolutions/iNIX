@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import glob
 import hashlib
 import json
 import os
@@ -82,9 +83,44 @@ def _split_stages(dockerfile_text: str) -> dict[str, str]:
     return stages
 
 
+VALID_INSTRUCTIONS = {
+    "ADD", "ARG", "CMD", "COPY", "ENTRYPOINT", "ENV", "EXPOSE", "FROM",
+    "HEALTHCHECK", "LABEL", "MAINTAINER", "ONBUILD", "RUN", "SHELL",
+    "STOPSIGNAL", "USER", "VOLUME", "WORKDIR",
+}
+
+
+def _validate_dockerfile_syntax(text: str) -> list[str]:
+    """Check that every non-continuation logical line starts with a valid Dockerfile instruction."""
+    errors: list[str] = []
+    in_continuation = False
+    for lineno, raw in enumerate(text.splitlines(), start=1):
+        stripped = raw.strip()
+        if not in_continuation:
+            if not stripped or stripped.startswith("#"):
+                continue
+            head = stripped.split(None, 1)[0].upper()
+            if head not in VALID_INSTRUCTIONS:
+                errors.append(f"line {lineno}: unknown Dockerfile instruction {head!r}")
+        if re.search(r"<<-?\s*['\"]?[A-Za-z_][A-Za-z0-9_]*['\"]?", raw):
+            errors.append(f"line {lineno}: heredoc inside Dockerfile instruction is disallowed for parser safety")
+        in_continuation = raw.rstrip().endswith("\\")
+    return errors
+
+
+def _hash_sdk_scripts(sdk_dir: str) -> dict[str, str]:
+    hashes: dict[str, str] = {}
+    for path in sorted(glob.glob(os.path.join(sdk_dir, "*.py"))):
+        name = os.path.basename(path)
+        with open(path, "rb") as fh:
+            hashes[name] = hashlib.sha256(fh.read()).hexdigest()
+    return hashes
+
+
 def validate_dockerfile(dockerfile_path: str = DEFAULT_DOCKERFILE) -> list[str]:
     errors: list[str] = []
     text = _read_text(dockerfile_path)
+    errors.extend(_validate_dockerfile_syntax(text))
     if not re.search(r"^\s*ARG\s+BASE_IMAGE=\S+@sha256:[0-9a-f]{64}\s*$", text, re.MULTILINE):
         errors.append("BASE_IMAGE must be pinned by @sha256:<64 hex>")
 
@@ -122,13 +158,18 @@ def validate_dockerfile(dockerfile_path: str = DEFAULT_DOCKERFILE) -> list[str]:
     return errors
 
 
-def compute_tag(target: str, dockerfile_path: str = DEFAULT_DOCKERFILE) -> str:
+def compute_tag(
+    target: str,
+    dockerfile_path: str = DEFAULT_DOCKERFILE,
+    sdk_dir: str | None = None,
+) -> str:
     if target not in TARGETS:
         raise ValueError(f"unsupported target {target!r}; expected one of {TARGETS}")
     pin_name, xcode_info = _load_xcode_pins()
     linux_host_text = _read_text(os.path.join(REPO, "scripts", "ci", "linux-host.sh"))
     pip_fsapfs_text = _read_text(os.path.join(REPO, "scripts", "ci", "pip-fsapfs.txt"))
     dockerfile_text = _read_text(dockerfile_path)
+    resolved_sdk_dir = sdk_dir or os.path.join(REPO, "scripts", "sdk")
 
     llvm_ver = _extract_llvm_version(linux_host_text)
     xcode_ver = _extract_xcode_short(pin_name)
@@ -140,6 +181,7 @@ def compute_tag(target: str, dockerfile_path: str = DEFAULT_DOCKERFILE) -> str:
             "linux_host_sha256": hashlib.sha256(linux_host_text.encode("utf-8")).hexdigest(),
             "pip_fsapfs_sha256": hashlib.sha256(pip_fsapfs_text.encode("utf-8")).hexdigest(),
             "dockerfile_sha256": hashlib.sha256(dockerfile_text.encode("utf-8")).hexdigest(),
+            "sdk_scripts_sha256": _hash_sdk_scripts(resolved_sdk_dir),
         },
         sort_keys=True,
     )
@@ -158,6 +200,35 @@ def self_test() -> None:
     assert mac_tag_1 != ios_tag, "macos-ci and ios-ci tags must differ"
     assert re.fullmatch(r"xcode[0-9.]+-llvm[0-9.]+-[0-9a-f]{12}", mac_tag_1), mac_tag_1
     assert re.fullmatch(r"xcode[0-9.]+-llvm[0-9.]+-[0-9a-f]{12}", ios_tag), ios_tag
+
+    with tempfile.TemporaryDirectory() as td:
+        modified_df = os.path.join(td, "Dockerfile.sdk-ci")
+        with open(modified_df, "w", encoding="utf-8") as fh:
+            fh.write(_read_text(DEFAULT_DOCKERFILE) + "\n# tag-change-test\n")
+        assert compute_tag("macos-ci", modified_df) != mac_tag_1, "Dockerfile edit must change tag"
+
+        fake_sdk = os.path.join(td, "sdk")
+        os.makedirs(fake_sdk)
+        with open(os.path.join(fake_sdk, "lazy_sdks.py"), "w", encoding="utf-8") as fh:
+            fh.write("# v1\n")
+        t1 = compute_tag("macos-ci", DEFAULT_DOCKERFILE, sdk_dir=fake_sdk)
+        with open(os.path.join(fake_sdk, "lazy_sdks.py"), "w", encoding="utf-8") as fh:
+            fh.write("# v2\n")
+        t2 = compute_tag("macos-ci", DEFAULT_DOCKERFILE, sdk_dir=fake_sdk)
+        assert t1 != t2, "scripts/sdk/*.py edit must change tag"
+
+        bad_heredoc = os.path.join(td, "bad-heredoc.Dockerfile")
+        with open(bad_heredoc, "w", encoding="utf-8") as fh:
+            fh.write(
+                "FROM ubuntu:24.04 AS base\n"
+                "RUN python3 - <<'PY'\n"
+                "print('hi')\n"
+                "PY\n"
+                ": > /tmp/x\n"
+            )
+        heredoc_errs = validate_dockerfile(bad_heredoc)
+        assert any("heredoc" in e for e in heredoc_errs), heredoc_errs
+        assert any("unknown Dockerfile instruction" in e for e in heredoc_errs), heredoc_errs
 
     with tempfile.NamedTemporaryFile("w", suffix=".Dockerfile", delete=False) as tf:
         bad_path = tf.name

@@ -3,7 +3,8 @@
 # Intended for GitHub-hosted ubuntu-latest workflows (and Runwarden runners) with a read token.
 #
 # Environment variables:
-#   INIX_SDK_IMAGE         Required image reference (e.g. ghcr.io/dynacomsolutions/inix-macos-ci:<pin>)
+#   INIX_SDK_IMAGE         Required digest-pinned image reference:
+#                          ghcr.io/dynacomsolutions/inix-(macos|ios)-ci@sha256:<64 lowercase hex>
 #   INIX_GHCR_READ_TOKEN   Registry read token (alias: INIX_REGISTRY_TOKEN)
 #   INIX_REGISTRY_USER     Optional username for docker login (default: github-actions)
 #   INIX_SDK_DEST          Optional extraction path (default: /opt/inix, or $RUNNER_TEMP/inix-sdk if not writable)
@@ -13,7 +14,7 @@
 # Exit codes:
 #   0  Private SDK image pulled and extracted (INIX_SDK_IMAGE_USED=true)
 #   10 Token absent (e.g. untrusted fork PR); caller should fall back or skip (INIX_SDK_IMAGE_USED=false)
-#   1  Configuration or runtime error (e.g. missing image ref, login/pull/copy failure)
+#   1  Configuration or runtime error (e.g. invalid image ref, login/pull/copy failure)
 #
 # Usage:
 #   sh scripts/ci/use_private_sdk_image.sh
@@ -36,18 +37,9 @@ emit_env() {
   fi
 }
 
-registry_of() {
+is_allowed_image() {
   ref="$1"
-  case "$ref" in
-    */*)
-      first="${ref%%/*}"
-      case "$first" in
-        *.*|*:*) printf '%s\n' "$first" ;;
-        *) printf 'ghcr.io\n' ;;
-      esac
-      ;;
-    *) printf 'ghcr.io\n' ;;
-  esac
+  printf '%s\n' "$ref" | grep -Eq '^ghcr\.io/dynacomsolutions/inix-(macos|ios)-ci@sha256:[0-9a-f]{64}$'
 }
 
 choose_dest() {
@@ -87,23 +79,34 @@ self_test() {
   trap 'rm -rf "$tmp_dir"' EXIT
 
   fake_bin="$tmp_dir/bin"
+  fake_home="$tmp_dir/home"
   dest="$tmp_dir/opt-inix"
   env_file="$tmp_dir/github_env"
   out_file="$tmp_dir/github_output"
   log_file="$tmp_dir/docker.log"
-  mkdir -p "$fake_bin"
+  cfg_record="$tmp_dir/docker_cfg.path"
+  valid_ref="ghcr.io/dynacomsolutions/inix-macos-ci@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+  mkdir -p "$fake_bin" "$fake_home/.docker"
+  printf '{"sentinel":"unchanged"}\n' > "$fake_home/.docker/config.json"
   : > "$env_file"
   : > "$out_file"
   : > "$log_file"
+  : > "$cfg_record"
 
   cat > "$fake_bin/docker" <<'EOF'
 #!/bin/sh
 set -eu
 echo "$*" >> "$FAKE_DOCKER_LOG"
+if [ -n "${FAKE_DOCKER_CFG_RECORD:-}" ] && [ -n "${DOCKER_CONFIG:-}" ]; then
+  printf '%s\n' "$DOCKER_CONFIG" > "$FAKE_DOCKER_CFG_RECORD"
+fi
 case "$1" in
   login)
     # Consume password from stdin without printing it.
     cat >/dev/null
+    mkdir -p "$DOCKER_CONFIG"
+    printf '{"auths":{"ghcr.io":{}}}\n' > "$DOCKER_CONFIG/config.json"
     ;;
   pull)
     ;;
@@ -133,9 +136,10 @@ EOF
 
   # Case 1: missing token -> exit 10 and INIX_SDK_IMAGE_USED=false.
   set +e
-  PATH="$fake_bin:$PATH" \
+  HOME="$fake_home" \
+    PATH="$fake_bin:$PATH" \
     FAKE_DOCKER_LOG="$log_file" \
-    INIX_SDK_IMAGE="ghcr.io/dynacomsolutions/inix-macos-ci:test" \
+    INIX_SDK_IMAGE="$valid_ref" \
     INIX_GHCR_READ_TOKEN="" \
     INIX_REGISTRY_TOKEN="" \
     GITHUB_ENV="$env_file" \
@@ -149,14 +153,17 @@ EOF
   fi
   grep -q '^INIX_SDK_IMAGE_USED=false$' "$out_file"
 
-  # Case 2: token present -> exit 0, secret never logged, env exported.
+  # Case 2: valid digest-pinned ref + token -> exit 0, secret never logged, DOCKER_CONFIG isolated & removed.
   : > "$env_file"
   : > "$out_file"
   : > "$log_file"
+  : > "$cfg_record"
   secret_tok="super-secret-test-token-do-not-print"
-  PATH="$fake_bin:$PATH" \
+  HOME="$fake_home" \
+    PATH="$fake_bin:$PATH" \
     FAKE_DOCKER_LOG="$log_file" \
-    INIX_SDK_IMAGE="ghcr.io/dynacomsolutions/inix-macos-ci:test" \
+    FAKE_DOCKER_CFG_RECORD="$cfg_record" \
+    INIX_SDK_IMAGE="$valid_ref" \
     INIX_GHCR_READ_TOKEN="$secret_tok" \
     INIX_SDK_DEST="$dest" \
     GITHUB_ENV="$env_file" \
@@ -172,20 +179,68 @@ EOF
   grep -q "^INIX_RCODESIGN=${dest}/bin/rcodesign$" "$env_file"
   grep -q "^INIX_HFS_TOOLS=${dest}/hfs-tools$" "$env_file"
   grep -q '^login ghcr.io -u github-actions --password-stdin$' "$log_file"
-  grep -q '^pull ghcr.io/dynacomsolutions/inix-macos-ci:test$' "$log_file"
+  grep -q "^pull ${valid_ref}$" "$log_file"
   grep -q '^rm -f fake-cid-123$' "$log_file"
 
-  # Case 3: token present but INIX_SDK_IMAGE missing -> exit 1.
+  used_cfg="$(cat "$cfg_record")"
+  if [ -z "$used_cfg" ] || [ -e "$used_cfg" ]; then
+    echo "self-test fail: temporary DOCKER_CONFIG was not created and removed: '$used_cfg'" >&2
+    exit 1
+  fi
+  if [ "$used_cfg" = "$fake_home/.docker" ]; then
+    echo "self-test fail: DOCKER_CONFIG was not isolated from HOME/.docker" >&2
+    exit 1
+  fi
+  grep -q '{"sentinel":"unchanged"}' "$fake_home/.docker/config.json"
+
+  # Case 3: token present but INIX_SDK_IMAGE missing -> exit 1 without docker login.
+  : > "$log_file"
   set +e
-  PATH="$fake_bin:$PATH" \
+  HOME="$fake_home" \
+    PATH="$fake_bin:$PATH" \
+    FAKE_DOCKER_LOG="$log_file" \
     INIX_SDK_IMAGE="" \
     INIX_GHCR_READ_TOKEN="tok" \
     GITHUB_OUTPUT="$out_file" \
     sh "$0" >/dev/null 2>&1
   rc=$?
   set -e
-  if [ "$rc" -ne 1 ]; then
-    echo "self-test fail: expected exit 1 without INIX_SDK_IMAGE, got $rc" >&2
+  if [ "$rc" -ne 1 ] || [ -s "$log_file" ]; then
+    echo "self-test fail: expected exit 1 with no docker calls when INIX_SDK_IMAGE missing, got rc=$rc" >&2
+    exit 1
+  fi
+
+  # Case 4: attacker registry -> exit 1 before docker login.
+  : > "$log_file"
+  set +e
+  HOME="$fake_home" \
+    PATH="$fake_bin:$PATH" \
+    FAKE_DOCKER_LOG="$log_file" \
+    INIX_SDK_IMAGE="registry.attacker.example/x/y:latest" \
+    INIX_GHCR_READ_TOKEN="tok" \
+    GITHUB_OUTPUT="$out_file" \
+    sh "$0" >/dev/null 2>&1
+  rc=$?
+  set -e
+  if [ "$rc" -ne 1 ] || [ -s "$log_file" ]; then
+    echo "self-test fail: attacker registry was not rejected before docker login (rc=$rc)" >&2
+    exit 1
+  fi
+
+  # Case 5: mutable tag on allowed repo -> exit 1 before docker login.
+  : > "$log_file"
+  set +e
+  HOME="$fake_home" \
+    PATH="$fake_bin:$PATH" \
+    FAKE_DOCKER_LOG="$log_file" \
+    INIX_SDK_IMAGE="ghcr.io/dynacomsolutions/inix-macos-ci:xcode27.1-llvm23.1.3-0123456789ab" \
+    INIX_GHCR_READ_TOKEN="tok" \
+    GITHUB_OUTPUT="$out_file" \
+    sh "$0" >/dev/null 2>&1
+  rc=$?
+  set -e
+  if [ "$rc" -ne 1 ] || [ -s "$log_file" ]; then
+    echo "self-test fail: mutable tag was not rejected before docker login (rc=$rc)" >&2
     exit 1
   fi
 
@@ -211,24 +266,38 @@ if [ -z "$image" ]; then
   exit 1
 fi
 
+if ! is_allowed_image "$image"; then
+  echo "error: INIX_SDK_IMAGE must match ^ghcr.io/dynacomsolutions/inix-(macos|ios)-ci@sha256:<64 hex>$" >&2
+  emit_output "INIX_SDK_IMAGE_USED" "false"
+  exit 1
+fi
+
 if ! command -v docker >/dev/null 2>&1; then
   echo "error: docker CLI is required to pull private SDK image" >&2
   emit_output "INIX_SDK_IMAGE_USED" "false"
   exit 1
 fi
 
-registry="$(registry_of "$image")"
 reg_user="${INIX_REGISTRY_USER:-github-actions}"
 dest="$(choose_dest)"
+docker_cfg="$(mktemp -d)"
+chmod 0700 "$docker_cfg"
+cid=""
 
-printf '%s' "$token" | docker login "$registry" -u "$reg_user" --password-stdin >/dev/null
-docker pull "$image" >/dev/null
-
-cid="$(docker create "$image")"
 cleanup() {
-  docker rm -f "$cid" >/dev/null 2>&1 || true
+  if [ -n "$cid" ]; then
+    docker rm -f "$cid" >/dev/null 2>&1 || true
+  fi
+  rm -rf "$docker_cfg"
 }
 trap cleanup EXIT
+
+export DOCKER_CONFIG="$docker_cfg"
+printf '%s' "$token" | docker login ghcr.io -u "$reg_user" --password-stdin >/dev/null
+unset INIX_GHCR_READ_TOKEN INIX_REGISTRY_TOKEN token
+
+docker pull "$image" >/dev/null
+cid="$(docker create "$image")"
 
 mkdir -p "$dest"
 docker cp "${cid}:/opt/inix/." "$dest"

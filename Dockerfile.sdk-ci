@@ -79,7 +79,6 @@ RUN set -eu; \
 
 # 3. Build pinned hfs-tools (newfs_hfs, hfsplus, dmg) in a builder stage so build deps stay out of runtime images.
 FROM base AS hfs-tools-build
-COPY scripts/hfsdmg /src/scripts/hfsdmg
 RUN set -eu; \
     apt-get update && apt-get install -y --no-install-recommends \
       build-essential cmake libssl-dev zlib1g-dev libbz2-dev uuid-dev \
@@ -99,14 +98,7 @@ RUN set -eu; \
     LD="$(echo /tmp/hfs/src/libdmg-hfsplus-*)"; \
     sed -i 's/HMAC_CTX\thmacCTX;/HMAC_CTX\t*hmacCTX;/' "$LD/includes/dmg/filevault.h"; \
     sed -i 's/&(info->hmacCTX)/info->hmacCTX/g; s/HMAC_CTX_cleanup(/HMAC_CTX_free(/; s/HMAC_CTX_init(info->hmacCTX)/info->hmacCTX = HMAC_CTX_new()/' "$LD/dmg/filevault.c"; \
-    python3 -I - "$LD/dmg/dmglib.c" <<'PY'
-import sys
-path = sys.argv[1]
-src = open(path).read()
-src = src.replace("HFSX_VOLUME_TYPE);", 'volumeHeader->signature == HFSX_SIGNATURE ? HFSX_VOLUME_TYPE : "Apple_HFS");')
-src = src.replace('"Mac_OS_X (Apple_HFSX : 3)"', '(volumeHeader->signature == HFSX_SIGNATURE ? "Mac_OS_X (Apple_HFSX : 3)" : "Mac_OS_X (Apple_HFS : 3)")')
-open(path, "w").write(src)
-PY
+    python3 -I -c 'import sys; p=sys.argv[1]; s=open(p).read(); s=s.replace("HFSX_VOLUME_TYPE);", "volumeHeader->signature == HFSX_SIGNATURE ? HFSX_VOLUME_TYPE : \"Apple_HFS\");"); s=s.replace("\"Mac_OS_X (Apple_HFSX : 3)\"", "(volumeHeader->signature == HFSX_SIGNATURE ? \"Mac_OS_X (Apple_HFSX : 3)\" : \"Mac_OS_X (Apple_HFS : 3)\")"); open(p,"w").write(s)' "$LD/dmg/dmglib.c"; \
     : > /tmp/hfs/shim/sys/sysctl.h; \
     make -C "$HP/newfs_hfs.tproj" -f Makefile.lnx CC=gcc \
       "CFLAGS=-O1 -fcommon -w -D_FILE_OFFSET_BITS=64 -DLINUX=1 -I../include -I/tmp/hfs/shim"; \
@@ -189,7 +181,7 @@ ENV INIX_LLVM_BIN=/opt/inix/llvm/bin \
 FROM runtime-base AS macos-ci
 COPY --from=sdk-macos /opt/inix/sdks /opt/inix/sdks
 COPY --from=hfs-tools-build /opt/inix/hfs-tools /opt/inix/hfs-tools
-ENV INIX_MACOS_SDK=/opt/inix/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk \
+ENV INIX_MACOS_SDK=/opt/inix/sdks/MacOSX.sdk \
     INIX_HFS_TOOLS=/opt/inix/hfs-tools
 LABEL org.opencontainers.image.title="iNIX macOS CI SDK image" \
       org.opencontainers.image.description="Lean private CI image with MacOSX SDK, stripped LLVM 23.1.3, rcodesign 0.29.0, and hfs-tools" \

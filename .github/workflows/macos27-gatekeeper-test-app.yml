@@ -110,6 +110,7 @@ jobs:
           persist-credentials: false
 
       - name: Try pre-baked private macOS SDK CI image
+        if: inputs.mode == 'dry-run'
         id: private-sdk
         shell: bash
         env:
@@ -117,11 +118,12 @@ jobs:
           INIX_MACOS_CI_IMAGE_OVERRIDE: ${{ vars.INIX_MACOS_CI_IMAGE }}
         run: |
           set -euo pipefail
-          if [ -n "${INIX_MACOS_CI_IMAGE_OVERRIDE:-}" ]; then
-            export INIX_SDK_IMAGE="$INIX_MACOS_CI_IMAGE_OVERRIDE"
-          else
-            export INIX_SDK_IMAGE="$(python3 -I scripts/ci/sdk_ci_tag.py image --target macos-ci)"
+          if [ -z "${INIX_MACOS_CI_IMAGE_OVERRIDE:-}" ]; then
+            echo "INIX_MACOS_CI_IMAGE is not set; falling back to SHA-verified lazy_sdks.py extract."
+            echo "INIX_SDK_IMAGE_USED=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          export INIX_SDK_IMAGE="$INIX_MACOS_CI_IMAGE_OVERRIDE"
           rc=0
           sh scripts/ci/use_private_sdk_image.sh || rc=$?
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 10 ]; then
