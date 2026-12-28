@@ -110,7 +110,7 @@ pod_check() {
   echo "$XR"
 }
 
-# Local-root mode (mo-x6oi6q): check whether a directory is a pre-populated local Apple root (from `inix pull` or manual layout: holds env.sh or xcode-inputs/sdks).
+# Local-root mode (mo-x6oi6q) accepts env.sh, a standalone Darwin root or the SDK tree from inix pull.
 local_root_valid() {
   d=$1
   [ -n "$d" ] && [ -d "$d" ] || return 1
@@ -126,7 +126,7 @@ local_root_valid() {
 find_local_root() {
   if [ -n "${INIX_ROOT:-}" ]; then
     if local_root_valid "$INIX_ROOT"; then (cd "$INIX_ROOT" && pwd -P); return 0; fi
-    echo "inix setup: INIX_ROOT='$INIX_ROOT' is not a valid local Apple root (expected env.sh or xcode-inputs/sdks)" >&2
+    echo "inix setup: INIX_ROOT='$INIX_ROOT' is not a valid local Apple root (expected env.sh, dxroot or xcode-inputs/sdks)" >&2
     return 2
   fi
   if [ -z "${REGISTRY_USER:-}" ] && [ -n "${HOME:-}" ] && local_root_valid "$HOME/.inix"; then
@@ -147,9 +147,12 @@ local_components() {  # COMPONENTS: checks $envf, installs the commands
     dxrun)
       have DXROOT || { echo "inix setup: component dxrun: the local root has no Darwin root (run: inix pull --components dxroot ...)" >&2; return 2; }
       if ! have DXRUN; then
-        if have INIX_DXRUN; then
+        if [ -n "$hv" ]; then
+          echo "inix setup: component dxrun: DXRUN=$hv does not exist" >&2
+          return 2
+        elif have INIX_DXRUN; then
           echo "DXRUN=$hv" >> "$envf"
-        elif [ -n "$native_dxrun" ] && ! grep -qE '^(INIX_)?DXRUN=' "$envf"; then
+        elif [ -n "$native_dxrun" ] && [ -z "$hv" ]; then
           CC=${INIX_CLANG:-${CC:-clang}} sh "$REPO/scripts/darwinuser/build.sh" "$INIX_HOME/bin/dxrun" >&2 || return 2
           echo "DXRUN=$INIX_HOME/bin/dxrun" >> "$envf"
         else
@@ -158,7 +161,14 @@ local_components() {  # COMPONENTS: checks $envf, installs the commands
         fi
       fi
       if [ -z "$native_dxrun" ]; then
-        for v in QEMU INIX_DXTRAP; do have "$v" || { echo "inix setup: component dxrun: $v is not set to a file (a local root holds no Linux tools; use the iNIX image, or build them with scripts/darwinuser)" >&2; return 2; }; done
+        have QEMU || { echo "inix setup: component dxrun: set QEMU to qemu-aarch64" >&2; return 2; }
+        if [ -n "${DXTRAP:-}" ]; then
+          [ -f "$DXTRAP" ] || { echo "inix setup: component dxrun: DXTRAP=$DXTRAP is not a file" >&2; return 2; }
+          echo "DXTRAP=$DXTRAP" >> "$envf"
+        elif ! have INIX_DXTRAP; then
+          echo "inix setup: component dxrun: set INIX_DXTRAP to the dxtrap.so plugin" >&2
+          return 2
+        fi
       fi
       cp "$REPO/scripts/darwinuser/run.sh" "$INIX_HOME/bin/darwin-run"; chmod +x "$INIX_HOME/bin/darwin-run"
       echo "INIX_DARWIN_RUN=$INIX_HOME/bin/darwin-run" >> "$envf"
@@ -351,11 +361,13 @@ install)
       # 10.INIX-882: the pod mounts the patched qemu, the Darwin root and the simulator runtime read-only; nothing is pulled
       [ -n "$native_dxrun" ] || QC=$(dirname "$(dirname "$QEMU")")
     else
-    export INIX_DXQEMU_ROOT=$INIX_HOME/dxqemu-inputs INIX_DXROOT_ROOT=$INIX_HOME/dxroot-inputs INIX_SIMROOT_ROOT=$INIX_HOME/simroot-inputs
-    for r in "$INIX_DXQEMU_ROOT" "$INIX_DXROOT_ROOT" "$INIX_SIMROOT_ROOT"; do [ -x "$r/bin/oras.real" ] || sh "$REPO/scripts/ci/oras-replica-install.sh" "$r" >&2; done
+    export INIX_DXROOT_ROOT=$INIX_HOME/dxroot-inputs INIX_SIMROOT_ROOT=$INIX_HOME/simroot-inputs
+    for r in "$INIX_DXROOT_ROOT" "$INIX_SIMROOT_ROOT"; do [ -x "$r/bin/oras.real" ] || sh "$REPO/scripts/ci/oras-replica-install.sh" "$r" >&2; done
     rm -f "$INIX_HOME"/.pull-*
     # the qemu artefact too (small, but its registry login and pull took 20 s of a warm job): once per node and key, INIX_HOME/dxqemu links to it
     if [ -z "$native_dxrun" ]; then
+      export INIX_DXQEMU_ROOT=$INIX_HOME/dxqemu-inputs
+      [ -x "$INIX_DXQEMU_ROOT/bin/oras.real" ] || sh "$REPO/scripts/ci/oras-replica-install.sh" "$INIX_DXQEMU_ROOT" >&2
       QC=$(ncache inix-dxqemu)/$(sh "$REPO/scripts/ci/dxqemu-inputs.sh" key)
       (exec 9>"$QC.lock"; flock -w 900 9; sh "$REPO/scripts/ci/dxqemu-inputs.sh" pull "$QC" >&2) &
       pids="$pids $!"

@@ -2832,6 +2832,22 @@ def wait_alive_window(pid, duration, done_file, relaunched):
     return other, min(duration, time.monotonic() - started), completed
 
 
+def dxrun_command(inner, env):
+    """Select the engine for both this device and all its Darwin children."""
+    system = os.uname()
+    if system.sysname == "Linux" and system.machine in ("aarch64", "arm64"):
+        env.pop("DXRUN_QEMU", None)
+        env.pop("DXRUN_QEMU_PLUGIN", None)
+        return inner
+    qemu = os.environ.get("QEMU") or "/usr/bin/qemu-aarch64"
+    cpu = os.environ.get("DXRUN_QEMU_CPU") or "neoverse-n2,pauth-impdef=on"
+    tb_size = env.get("DXRUN_QEMU_TB_SIZE") or os.environ.get("QEMU_TB_SIZE")
+    if tb_size:
+        env["DXRUN_QEMU_TB_SIZE"] = tb_size
+    env.update({"DXRUN_QEMU": qemu, "DXRUN_QEMU_CPU": cpu, "QEMU_LD_PREFIX": "/"})
+    return [qemu, "-cpu", cpu] + (["-tb-size", tb_size] if tb_size else []) + inner
+
+
 def main(argv):
     if argv == ["--self-test"]: self_test(); sys.exit(0)
     if argv == ["--self-test-screenshot"]: screenshot_test(); sys.exit(0)
@@ -2909,7 +2925,6 @@ def main(argv):
         die(2, "--springboard needs INIX_SIMBRIDGE (the CoreSimulatorBridge stand-in, scripts/darwinuser/simbridge; the consumer entry sets it)")
     nh = os.environ.get("INIX_NOTIFYHOST")
     if nh and not os.path.isfile(nh): die(2, "INIX_NOTIFYHOST %s does not exist" % nh)
-    qemu = os.environ.get("QEMU") or "/usr/bin/qemu-aarch64"
     catp = os.environ.get("INIX_SIM_CATALOGUE") or os.path.join(HERE, "coresim_catalogue.json")
     cat = __import__("json").load(open(catp))
     # 10.INIX-694: INIX_SIM_JOBSET=NAME takes launchDaemons, launchOnDemand, launchAfter and xpcServices from the catalogue's jobSets[NAME]
@@ -3244,7 +3259,6 @@ def main(argv):
 
     # dxrun as run.sh starts it (qemu-aarch64 with a Neoverse N2 model on x86_64), with the app's environment as the guest's whole
     # environment (simctl.py dx_command): DXRUN_GUEST_ENV keeps dxrun's own settings out of it
-    cpu = os.environ.get("DXRUN_QEMU_CPU") or "neoverse-n2,pauth-impdef=on"
     client = (bridge_group + ["--"] + app_words + [exe] + list(argv[1:])) if (bridge_group and xcuitest and not by_shell) else (bridge_group if bridge_group else app_words + [exe] + list(argv[1:]))
     inner = [dxrun, "-r", dxroot, lshost] + words + ["--"] + client
     # 10.INIX-862: no __CFPREFERENCES_AVOID_DAEMON here: the device's processes use its cfprefsd, as on the Mac. 4.INIX-616 keeps the
@@ -3266,12 +3280,7 @@ def main(argv):
         dxtmp = tempfile.mkdtemp(prefix="dxrun-s.", dir=os.environ["TMPDIR"])
         env["DXRUN_TMP"] = dxtmp
         atexit.register(shutil.rmtree, dxtmp, True)
-    tb_size = env.get("DXRUN_QEMU_TB_SIZE") or os.environ.get("QEMU_TB_SIZE")
-    if tb_size:
-        env["DXRUN_QEMU_TB_SIZE"] = tb_size
-    if os.uname().machine not in ("aarch64", "arm64"):
-        env.update({"DXRUN_QEMU": qemu, "DXRUN_QEMU_CPU": cpu, "QEMU_LD_PREFIX": "/"})
-        inner = [qemu, "-cpu", cpu] + (["-tb-size", tb_size] if tb_size else []) + inner  # 10.INIX-931: see run.sh
+    inner = dxrun_command(inner, env)
     def start(lim):
         """The device's broker, then the device (bounded by lim seconds), with their relays; called once, or twice after a restart."""
         nonlocal bk, pr, seen, relays

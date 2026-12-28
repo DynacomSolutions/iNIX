@@ -517,7 +517,7 @@ func (e doctorEnv) checkRcodesign() DoctorCheck {
 func (e doctorEnv) checkDxrun() DoctorCheck {
 	p, detail := e.findTool(
 		"dxrun",
-		[]string{"INIX_DXRUN", "DXRUN"},
+		[]string{"DXRUN", "INIX_DXRUN"}, // Same precedence as darwin-run.
 		nil,
 		[]string{
 			filepath.Join("bin", "dxrun"),

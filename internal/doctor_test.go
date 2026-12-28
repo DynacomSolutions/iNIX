@@ -567,6 +567,7 @@ func TestDoctorDxrunHost(t *testing.T) {
 		t.Run(tc.os+"-"+tc.arch+"-"+tc.plugin, func(t *testing.T) {
 			rep, err := runDoctor(DoctorOptions{
 				Component: "dxrun", Root: root, Getenv: mapGetenv(map[string]string{
+					"DXRUN": filepath.Join(root, "bin", "dxrun"), "INIX_DXRUN": "stale",
 					"DXTRAP": tc.plugin, "INIX_DXTRAP": "available-only",
 				}), LookPath: noLookPath,
 			}, tc.os, tc.arch)

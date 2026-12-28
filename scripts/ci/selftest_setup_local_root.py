@@ -33,7 +33,9 @@ try:
     r, b = run("dxrun", INIX_SIMULATOR="false"); check("dxrun, no simulator", r.returncode == 0 and b == ["darwin-run"], (r, b))
     for c in ("swift bogus xcodeproj", "swift,bogus"): r, b = run(c); check(c, r.returncode == 2 and "unknown component 'bogus'" in r.stderr, r)
     for c in ("rust", "tauri", "xcodeproj", "launchd", "cocoapods"): r, b = run("swift " + c); check("refused " + c, r.returncode == 2 and f"component '{c}' is not available from a local root" in r.stderr, r)
-    for v in ("QEMU", "DXRUN", "INIX_DXTRAP"): r, b = run("dxrun", {k: x for k, x in linux.items() if k != v}); check("missing " + v, r.returncode == 2 and v in r.stderr, r)
+    for v in ("QEMU", "DXRUN"): r, b = run("dxrun", {k: x for k, x in linux.items() if k != v}); check("missing " + v, r.returncode == 2 and v in r.stderr, r)
+    r, b = run("dxrun", DXTRAP=tools + "/missing.so")
+    check("missing explicit DXTRAP", r.returncode == 2 and "DXTRAP" in r.stderr, r)
     shutil.rmtree(root + "/simroot"); r, b = run("dxrun"); check("missing simroot", r.returncode == 2 and "--components simroot" in r.stderr, r)
     shutil.rmtree(root + "/dxroot"); r, b = run("dxrun"); check("missing dxroot", r.returncode == 2 and "--components dxroot" in r.stderr, r)
 

@@ -55,7 +55,8 @@ BOOT_SECONDS = int(os.environ.get("INIX_SIM_BOOT_SECONDS", "14400"))
 UDID_RE = re.compile(r"^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$")
 SHUTDOWN, BOOTED = 1, 3  # device.plist "state" values seen on the Mac
 STATE_NAME = {0: "Creating", 1: "Shutdown", 2: "Booting", 3: "Booted", 4: "Shutting Down"}
-ERR = json.load(open(os.path.join(HERE, "coresim_errors.json")))
+with open(os.path.join(HERE, "coresim_errors.json")) as errors:
+    ERR = json.load(errors)
 
 
 def fail(key, **kw):
@@ -638,7 +639,9 @@ def dx_command(d, prog, args, env):
     pidsuspend_default(spawn_daemons(d), host, env)  # 14.INIX-914
     which = lambda n: shutil.which(n) or n
     inner = [DXRUN, "-r", DXROOT, prog] + list(args)
-    if os.uname().machine not in ("aarch64", "arm64"):
+    system = os.uname()
+    native = system.sysname == "Linux" and system.machine in ("aarch64", "arm64")
+    if not native:
         qemu = os.environ.get("QEMU") or "/usr/bin/qemu-aarch64"  # 10.INIX-943: as simlaunch.py, for a host without /usr/bin/qemu-aarch64
         host["DXRUN_QEMU"] = qemu
         host["QEMU_LD_PREFIX"] = "/"  # 10.INIX-931: see run.sh
@@ -646,6 +649,10 @@ def dx_command(d, prog, args, env):
     argv = [which("systemd-run"), "--user", "--scope", "-q", "-p", "RuntimeMaxSec=%d" % (SPAWN_SECONDS + 30), "-p", "IOWeight=10",
             "-p", "CPUWeight=20", which("timeout"), "-k", "5", str(SPAWN_SECONDS)] + inner
     e = dict(env); e.update(host)
+    if native:
+        # dxrun uses these for the device's own exec and posix_spawn.
+        e.pop("DXRUN_QEMU", None)
+        e.pop("DXRUN_QEMU_PLUGIN", None)
     # systemd-run --user needs the user manager's bus; it is taken from here and hidden from the guest like the rest
     for k in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):
         if os.environ.get(k) and k not in env:
