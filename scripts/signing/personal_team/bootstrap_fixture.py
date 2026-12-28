@@ -215,8 +215,8 @@ class Authentication:
                             {"result": "ProvisioningSuccess", "adi_pb": "YWRp"}])
         self.identifier = None
 
-    def provider(self, base):
-        return AnisetteV3(base, send=self.http, connect=self.connect)
+    def provider(self, base, *, ssl_context=None):
+        return AnisetteV3(base, send=self.http, connect=self.connect, ssl_context=ssl_context)
 
     def connect(self, url):
         assert url == "wss://anisette.example.org/prefix/v3/provisioning_session"
@@ -234,7 +234,7 @@ class Authentication:
         else:
             assert data in ({"spim": "start"}, {"ptm": "end", "tk": "ticket"})
 
-    def http(self, url, headers, data):
+    def http(self, url, headers, data, *, ssl_context=None):
         if url == BASE + "/v3/client_info":
             assert not data and not headers
             return json.dumps({"user_agent": "test", "client_info": "<macOS;test>"}).encode()
@@ -255,7 +255,7 @@ class Authentication:
             fields = {"ptm": "end", "tk": "ticket"}
         return plistlib.dumps({"Response": fields})
 
-    def post(self, url, data, headers, _timeout):
+    def post(self, url, data, headers, _timeout, *, ssl_context=None):
         assert url == self.endpoints["gsService"] and "Authorization" not in headers
         request = plistlib.loads(data)["Request"]
         assert request["cpd"]["X-Apple-I-MD"] == "fixture-otp"
@@ -269,7 +269,7 @@ class Authentication:
             assert action == "apptokens" and request["checksum"] == self.current["checksum"]
         return 200, plistlib.dumps({"Response": {"Status": {"ec": 0}, **self.current[action]}})
 
-    def get(self, url, headers, _timeout):
+    def get(self, url, headers, _timeout, *, ssl_context=None):
         assert headers["X-Apple-Identity-Token"] == base64.b64encode(b"fixture-account:fixture-idms").decode()
         assert "Authorization" not in headers
         if url == self.endpoints["trustedDeviceSecondaryAuth"]:
