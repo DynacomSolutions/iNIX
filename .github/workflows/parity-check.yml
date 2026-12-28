@@ -1,0 +1,577 @@
+name: Cross-host Parity Check
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parity-check-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  macos-oracle:
+    name: macOS ARM64 (Xcode oracle)
+    # macos-latest is used intentionally because public repo CI requires GitHub-hosted runners only.
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Print macOS and Xcode versions
+        id: versions
+        run: |
+          set -euo pipefail
+          sw_vers
+          xcodebuild -version
+          xcode-select -p
+          xcrun --sdk macosx --show-sdk-version
+          python3 --version
+        shell: bash
+
+      - name: Run live pkgbuild and productbuild parity check
+        id: pkg-parity
+        run: |
+          set -euo pipefail
+          export COPYFILE_DISABLE=1
+          WORK="$RUNNER_TEMP/inix-macos-pkg"
+          APP="$WORK/ParityApp.app"
+          rm -rf "$WORK"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+
+          cat > "$WORK/main.c" <<'EOF'
+          int main(void) { return 0; }
+          EOF
+          xcrun clang -arch arm64 -mmacosx-version-min=15.0 -o "$APP/Contents/MacOS/ParityApp" "$WORK/main.c"
+          chmod 0755 "$APP/Contents/MacOS/ParityApp"
+
+          cat > "$APP/Contents/Info.plist" <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleIdentifier</key>
+            <string>dev.inix.parity</string>
+            <key>CFBundleName</key>
+            <string>ParityApp</string>
+            <key>CFBundleExecutable</key>
+            <string>ParityApp</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>CFBundleShortVersionString</key>
+            <string>1.0</string>
+            <key>CFBundleVersion</key>
+            <string>1</string>
+            <key>LSMinimumSystemVersion</key>
+            <string>15.0</string>
+          </dict>
+          </plist>
+          EOF
+
+          pkgbuild --component "$APP" --install-location /Applications "$WORK/component.pkg"
+          productbuild --component "$APP" /Applications "$WORK/product.pkg"
+
+          python3 -I scripts/bundle/apple_pkg.py verify "$WORK/component.pkg" "$WORK/product.pkg"
+        shell: bash
+
+      - name: Run offline package and oracle self-tests on macOS
+        id: pkg-selftests
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python3 -I scripts/bundle/pkg_oracle.py --self-test
+          python3 -I scripts/bundle/apple_pkg.py --self-test
+        shell: bash
+
+      - name: Run shared ARM64 Mach-O and Assets.car workload with Xcode
+        id: workload
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python3 -I scripts/benchmark/xcode-vs-inix/benchmark.py \
+            --host xcode \
+            --samples 1 \
+            --output "$RUNNER_TEMP/bench-xcode.json"
+        shell: bash
+
+      - name: Write macOS oracle parity manifest
+        if: ${{ !cancelled() }}
+        env:
+          OUT_PKG_PARITY: ${{ steps.pkg-parity.outcome }}
+          OUT_PKG_SELFTESTS: ${{ steps.pkg-selftests.outcome }}
+          OUT_WORKLOAD: ${{ steps.workload.outcome }}
+          BENCH_JSON: ${{ runner.temp }}/bench-xcode.json
+          MANIFEST_PATH: parity-macos-oracle.json
+        run: |
+          python3 -I - <<'PY'
+          import json
+          import os
+          import platform
+          import subprocess
+          from pathlib import Path
+
+          def check_entry(outcome):
+              return {"status": "pass" if outcome == "success" else "fail", "detail": f"outcome={outcome}"}
+
+          checks = {
+              "pkgbuild_productbuild_parity": check_entry(os.environ["OUT_PKG_PARITY"]),
+              "pkg_oracle_selftests": check_entry(os.environ["OUT_PKG_SELFTESTS"]),
+              "shared_workload": check_entry(os.environ["OUT_WORKLOAD"]),
+          }
+
+          tools = {
+              "python3": platform.python_version(),
+              "os_release": platform.release(),
+          }
+          try:
+              tools["xcode"] = subprocess.check_output(["xcodebuild", "-version"], text=True).strip()
+          except Exception:
+              pass
+          try:
+              tools["sw_vers"] = subprocess.check_output(["sw_vers", "-productVersion"], text=True).strip()
+          except Exception:
+              pass
+
+          workload = {}
+          bench_path = Path(os.environ["BENCH_JSON"])
+          if bench_path.is_file():
+              bench = json.loads(bench_path.read_text(encoding="utf-8"))
+              tools.update(bench.get("tools") or {})
+              resources = bench.get("resource_sha256") or []
+              workload = {
+                  "pixel_checksum": bench.get("stdout_hex"),
+                  "car_colour": bench.get("colour"),
+                  "binary_arch": "arm64",
+                  "signature_valid": bench.get("signature_verified"),
+                  "exit_code": 0 if os.environ["OUT_WORKLOAD"] == "success" else 1,
+                  "workload_sha256": bench.get("workload_sha256"),
+                  "resource_sha256": resources[0] if resources else None,
+              }
+
+          overall = "pass" if all(c["status"] == "pass" for c in checks.values()) and workload else "fail"
+          manifest = {
+              "schema": 1,
+              "host": "macos-oracle",
+              "os": "Darwin",
+              "arch": "arm64",
+              "commit": os.environ["GITHUB_SHA"],
+              "status": overall,
+              "checks": checks,
+              "workload": workload,
+              "tools": tools,
+          }
+          Path(os.environ["MANIFEST_PATH"]).write_text(
+              json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+          )
+          PY
+        shell: bash
+
+      - name: Upload macOS oracle parity manifest
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-macos-oracle
+          path: parity-macos-oracle.json
+          if-no-files-found: error
+
+  linux-arm64-parity:
+    name: Linux ARM64 (native dxrun)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Check native ARM64 CLI and freestanding Mach-O without QEMU
+        id: dxrun-arm64
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          export PATH="/usr/lib/llvm-18/bin:$PATH"
+          if [ ! -x /usr/lib/llvm-18/bin/ld.lld ]; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install --no-install-recommends -y lld-18
+          fi
+          export INIX_ROOT="$RUNNER_TEMP/inputs" INIX_HOME="$RUNNER_TEMP/install"
+          mkdir -p "$INIX_ROOT/dxroot"
+          echo "fixture" > "$INIX_ROOT/dxroot/.inix-dxroot"
+          INIX_COMPONENTS=dxrun INIX_SIMULATOR=false sh .github/actions/setup/setup.sh install
+          source "$INIX_HOME/env.sh"
+          CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/inix" .
+          "$RUNNER_TEMP/inix" doctor --mode native --component dxrun --json | tee "$RUNNER_TEMP/doctor.json"
+          jq -e '.ok and (.checks | map(.name) | sort == ["DXROOT", "dxrun"])' "$RUNNER_TEMP/doctor.json"
+          python3 -I scripts/darwinuser/arm64_benchmark.py --launcher "$INIX_DARWIN_RUN" | tee "$RUNNER_TEMP/clock.json"
+          cat "$RUNNER_TEMP/clock.json" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      - name: Run shared ARM64 Mach-O and Assets.car workload natively
+        id: workload
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          bash scripts/benchmark/xcode-vs-inix/linux.sh \
+            --host linux-arm64 \
+            --samples 1 \
+            --output "$RUNNER_TEMP/bench-linux-arm64.json"
+        shell: bash
+
+      - name: Write Linux ARM64 parity manifest
+        if: ${{ !cancelled() }}
+        env:
+          OUT_DXRUN_ARM64: ${{ steps.dxrun-arm64.outcome }}
+          OUT_WORKLOAD: ${{ steps.workload.outcome }}
+          BENCH_JSON: ${{ runner.temp }}/bench-linux-arm64.json
+          MANIFEST_PATH: parity-linux-arm64.json
+        run: |
+          python3 -I - <<'PY'
+          import json
+          import os
+          import platform
+          from pathlib import Path
+
+          def check_entry(outcome):
+              return {"status": "pass" if outcome == "success" else "fail", "detail": f"outcome={outcome}"}
+
+          checks = {
+              "dxrun_native_arm64_clock": check_entry(os.environ["OUT_DXRUN_ARM64"]),
+              "shared_workload": check_entry(os.environ["OUT_WORKLOAD"]),
+          }
+
+          tools = {
+              "python3": platform.python_version(),
+              "os_release": platform.release(),
+          }
+
+          workload = {}
+          bench_path = Path(os.environ["BENCH_JSON"])
+          if bench_path.is_file():
+              bench = json.loads(bench_path.read_text(encoding="utf-8"))
+              tools.update(bench.get("tools") or {})
+              resources = bench.get("resource_sha256") or []
+              workload = {
+                  "pixel_checksum": bench.get("stdout_hex"),
+                  "car_colour": bench.get("colour"),
+                  "binary_arch": "arm64",
+                  "signature_valid": bench.get("signature_verified"),
+                  "exit_code": 0 if os.environ["OUT_WORKLOAD"] == "success" else 1,
+                  "workload_sha256": bench.get("workload_sha256"),
+                  "resource_sha256": resources[0] if resources else None,
+              }
+
+          overall = "pass" if all(c["status"] == "pass" for c in checks.values()) and workload else "fail"
+          manifest = {
+              "schema": 1,
+              "host": "linux-arm64",
+              "os": "Linux",
+              "arch": "arm64",
+              "commit": os.environ["GITHUB_SHA"],
+              "status": overall,
+              "checks": checks,
+              "workload": workload,
+              "tools": tools,
+          }
+          Path(os.environ["MANIFEST_PATH"]).write_text(
+              json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+          )
+          PY
+        shell: bash
+
+      - name: Upload Linux ARM64 parity manifest
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-linux-arm64
+          path: parity-linux-arm64.json
+          if-no-files-found: error
+
+  linux-x86_64-parity:
+    name: Linux x86-64 (offline + byte-parity + QEMU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Build, vet, and test Go packages
+        id: go-tests
+        run: |
+          set -euo pipefail
+          go build ./...
+          go vet ./...
+          go test -race ./...
+        shell: bash
+
+      - name: Check timer conversion and patched cache modes
+        id: timer-cache
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          cc -std=c11 -Wall -Wextra -Werror -O2 scripts/darwinuser/timebase_test.c -o "$RUNNER_TEMP/timebase"
+          "$RUNNER_TEMP/timebase"
+          sh scripts/darwinuser/dxrun_cache_test.sh
+          sh scripts/darwinuser/mktimer949_test.sh
+        shell: bash
+
+      - name: Install pinned numpy for offline asset self-tests
+        id: numpy
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          tag=$(python3 -I -S -c 'import sys; print("cp%d%d" % sys.version_info[:2])')
+          nsha=$(awk -v t="$tag" -v a="$(uname -m)" '$1 == t && $2 == a { print $3 }' scripts/ci/numpy-wheels.txt)
+          nurl=$(awk -v t="$tag" -v a="$(uname -m)" '$1 == t && $2 == a { print $4 }' scripts/ci/numpy-wheels.txt)
+          test -n "$nsha" && test -n "$nurl"
+          grep -q "sha256:$nsha" scripts/ci/numpy-requirements.txt
+          pydeps="$RUNNER_TEMP/inix-pydeps"
+          whl="$RUNNER_TEMP/numpy.whl"
+          curl -fsSL "$nurl" -o "$whl"
+          printf '%s  %s\n' "$nsha" "$whl" | sha256sum -c -
+          mkdir -p "$pydeps"
+          python3 -I -S -m zipfile -e "$whl" "$pydeps"
+          rm -f "$whl"
+          INIX_PYDEPS="$pydeps" python3 -I -c 'import os, sys; sys.path.insert(0, os.environ["INIX_PYDEPS"]); import numpy; assert os.path.realpath(numpy.__file__).startswith(os.path.realpath(os.environ["INIX_PYDEPS"]) + os.sep), numpy.__file__'
+          echo "INIX_PYDEPS=$pydeps" >> "$GITHUB_ENV"
+        shell: bash
+
+      - name: Run offline Python parity self-tests
+        id: python-selftests
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python3 -I scripts/ci/compare_parity_outputs.py --self-test
+          python3 -I scripts/ci/selftest_install_sh.py
+          python3 -I scripts/ci/selftest_dxrun_dispatch.py
+          python3 -I scripts/ci/selftest_linux_host.py
+          python3 -I scripts/benchmark/xcode-vs-inix/selftest.py
+          python3 -I scripts/ci/selftest_setup_local_root.py
+          python3 -I scripts/ci/selftest_public_ci.py
+          python3 -I scripts/ci/selftest_setup_pod.py
+          python3 -I scripts/preview/preview.py --self-test
+          python3 -I scripts/debug/remote_lldb.py --self-test
+          bash scripts/ci/metal-xctoolchain-cache.sh --self-test
+          python3 -I scripts/metal-wine/standin_selftest.py
+          python3 -I scripts/ci/resource_feature_matrix.py --self-test
+          python3 -I scripts/texture-native/ci_oracle.py --check-expect
+          python3 -I scripts/texture-native/ci_oracle.py --self-test
+          python3 -I scripts/hfsdmg/udif_info.py --self-test
+          python3 -I scripts/darwinuser/vmrtsim772.py selftest
+          python3 -I scripts/bundle/apple_codesign.py --self-test
+          python3 -I scripts/ib/selftest_uikit.py
+          python3 -I scripts/darwinuser/simlaunch.py --self-test
+          python3 -I scripts/darwinuser/xcuitest_run.py --self-test
+          python3 -I scripts/darwinuser/vo_share815.py --self-test
+          python3 -I scripts/darwinuser/lshost_demand_selftest.py
+          python3 -I scripts/xcodeproj-ingest/selftest_test_runner.py
+          python3 -I scripts/assets/selftest_scaler_718.py
+          python3 -I scripts/bundle/export702.py refusals
+          python3 -I scripts/swiftbuild/standins/selftest.py --skip-visionos
+          python3 -I scripts/metal-linux/selftest.py
+          python3 -I scripts/signing/selftest.py
+          python3 -I scripts/signing/personal_team/selftest_expiry_refresh.py
+          python3 -I scripts/l10n/selftest.py
+          python3 -I scripts/appletools/selftest.py General540
+          python3 -I scripts/ci/byte_parity_selftest.py
+          python3 -I scripts/signing/expiry_parity_selftest.py
+          python3 -I scripts/signing/provisioning_inputs.py --self-test
+          python3 -I scripts/bundle/pkg_oracle.py --self-test
+          python3 -I scripts/bundle/apple_pkg.py --self-test
+          python3 -I scripts/bundle/selftest.py
+          python3 -I scripts/bundle/selftest165.py
+          python3 -I scripts/bundle/selftest247.py
+          python3 -I scripts/asc-upload/owner_prepare.py --self-test
+          python3 -I scripts/asc-upload/owner_upload.py --self-test
+          python3 -I scripts/asc-upload/owner_devid.py --self-test
+          python3 -I scripts/asc-upload/owner_notarise.py --self-test
+          python3 -I scripts/asc-upload/validate.py --self-test
+        shell: bash
+
+      - name: Run heavy offline byte-parity self-tests
+        id: heavy-byte-parity
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          python3 -I scripts/ib/selftest.py
+          python3 -I scripts/assets/selftest_unified.py
+          python3 -I scripts/bundle/selftest124.py
+          python3 -I scripts/asc-upload/build_artefacts.py --self-test
+          python3 -I scripts/distribute/selftest.py
+        shell: bash
+
+      - name: Run shared ARM64 Mach-O and Assets.car workload under QEMU
+        id: workload
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          bash scripts/benchmark/xcode-vs-inix/linux.sh \
+            --host linux-x86_64 \
+            --samples 1 \
+            --output "$RUNNER_TEMP/bench-linux-x86_64.json"
+        shell: bash
+
+      - name: Write Linux x86-64 parity manifest
+        if: ${{ !cancelled() }}
+        env:
+          OUT_GO: ${{ steps.go-tests.outcome }}
+          OUT_TIMER: ${{ steps.timer-cache.outcome }}
+          OUT_PY: ${{ steps.python-selftests.outcome }}
+          OUT_HEAVY: ${{ steps.heavy-byte-parity.outcome }}
+          OUT_WORKLOAD: ${{ steps.workload.outcome }}
+          BENCH_JSON: ${{ runner.temp }}/bench-linux-x86_64.json
+          MANIFEST_PATH: parity-linux-x86_64.json
+        run: |
+          python3 -I - <<'PY'
+          import json
+          import os
+          import platform
+          from pathlib import Path
+
+          def check_entry(outcome):
+              return {"status": "pass" if outcome == "success" else "fail", "detail": f"outcome={outcome}"}
+
+          checks = {
+              "go_build_vet_test": check_entry(os.environ["OUT_GO"]),
+              "timer_and_cache_checks": check_entry(os.environ["OUT_TIMER"]),
+              "offline_python_selftests": check_entry(os.environ["OUT_PY"]),
+              "heavy_byte_parity_selftests": check_entry(os.environ["OUT_HEAVY"]),
+              "shared_workload": check_entry(os.environ["OUT_WORKLOAD"]),
+          }
+
+          tools = {
+              "python3": platform.python_version(),
+              "os_release": platform.release(),
+          }
+
+          workload = {}
+          bench_path = Path(os.environ["BENCH_JSON"])
+          if bench_path.is_file():
+              bench = json.loads(bench_path.read_text(encoding="utf-8"))
+              tools.update(bench.get("tools") or {})
+              resources = bench.get("resource_sha256") or []
+              workload = {
+                  "pixel_checksum": bench.get("stdout_hex"),
+                  "car_colour": bench.get("colour"),
+                  "binary_arch": "arm64",
+                  "signature_valid": bench.get("signature_verified"),
+                  "exit_code": 0 if os.environ["OUT_WORKLOAD"] == "success" else 1,
+                  "workload_sha256": bench.get("workload_sha256"),
+                  "resource_sha256": resources[0] if resources else None,
+              }
+
+          overall = "pass" if all(c["status"] == "pass" for c in checks.values()) and workload else "fail"
+          manifest = {
+              "schema": 1,
+              "host": "linux-x86_64",
+              "os": "Linux",
+              "arch": "x86_64",
+              "commit": os.environ["GITHUB_SHA"],
+              "status": overall,
+              "checks": checks,
+              "workload": workload,
+              "tools": tools,
+          }
+          Path(os.environ["MANIFEST_PATH"]).write_text(
+              json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+          )
+          PY
+        shell: bash
+
+      - name: Upload Linux x86-64 parity manifest
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-linux-x86_64
+          path: parity-linux-x86_64.json
+          if-no-files-found: error
+
+  compare:
+    name: Compare cross-host parity outputs
+    needs: [macos-oracle, linux-arm64-parity, linux-x86_64-parity]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download macOS oracle parity manifest
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: parity-macos-oracle
+          path: parity-manifests/macos-oracle
+
+      - name: Download Linux ARM64 parity manifest
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: parity-linux-arm64
+          path: parity-manifests/linux-arm64
+
+      - name: Download Linux x86-64 parity manifest
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: parity-linux-x86_64
+          path: parity-manifests/linux-x86_64
+
+      - name: Verify and compare cross-host parity outputs
+        env:
+          MACOS_RESULT: ${{ needs.macos-oracle.result }}
+          LINUX_ARM64_RESULT: ${{ needs.linux-arm64-parity.result }}
+          LINUX_X86_64_RESULT: ${{ needs.linux-x86_64-parity.result }}
+        run: |
+          set -euo pipefail
+          mkdir -p parity-report
+          manifests=()
+          for p in \
+            parity-manifests/macos-oracle/parity-macos-oracle.json \
+            parity-manifests/linux-arm64/parity-linux-arm64.json \
+            parity-manifests/linux-x86_64/parity-linux-x86_64.json; do
+            if [ -f "$p" ]; then
+              manifests+=("$p")
+            fi
+          done
+          rc=0
+          python3 -I scripts/ci/compare_parity_outputs.py \
+            --commit "$GITHUB_SHA" \
+            --output parity-report \
+            "${manifests[@]}" || rc=$?
+          if [ -f parity-report/summary.md ]; then
+            cat parity-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          test "$MACOS_RESULT" = "success" || { echo "ERROR: macos-oracle result=$MACOS_RESULT" >&2; rc=1; }
+          test "$LINUX_ARM64_RESULT" = "success" || { echo "ERROR: linux-arm64-parity result=$LINUX_ARM64_RESULT" >&2; rc=1; }
+          test "$LINUX_X86_64_RESULT" = "success" || { echo "ERROR: linux-x86_64-parity result=$LINUX_X86_64_RESULT" >&2; rc=1; }
+          exit "$rc"
+        shell: bash
+
+      - name: Upload parity comparison report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parity-comparison-report
+          path: |
+            parity-report/comparison.json
+            parity-report/summary.md
+          if-no-files-found: warn
