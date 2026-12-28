@@ -1,17 +1,10 @@
 # iNIX Companion App and Auto-Refresh Probe
 
-This package implements the Phase 2 iOS on-device 7-day auto-refresh companion app (`InixCompanionApp`), the cross-platform policy library (`InixCompanionCore`), and the short-cycle verification probe (`InixRefreshProbe`).
+Use a free Apple Personal Team to install two native apps on an iPhone or iPad with iOS or iPadOS 17 or later. The companion renews the seven-day provisioning profiles and signs the apps on the device. The probe reports its installed profile and a persistent data marker.
 
-## Requirements Coverage (R1 to R9)
+The live signer supports the two apps from the USB setup. Adding a dashboard record does not supply a binary or register an App ID. The LiveContainer preference does not enable signing or export of other apps. Allow two of the three active app slots and two App IDs. Apple enforces the account limits.
 
-- **R1 (Free Personal Team):** Works with a free Apple ID Personal Team with no USD 99/year fee.
-- **R2 (No Mac required):** Builds on Linux through iNIX.
-- **R3 (Real native iOS apps):** Targets signed native `.ipa` apps with full iOS capability support (CoreBluetooth, Live Activities, microphone, camera, offline use).
-- **R4 (On-device refresh away from home):** Uses a local loopback tunnel and a stored device pairing file so refresh runs with no PC or Mac Wi-Fi server.
-- **R5 (Hands-free automation):** Registers `BGAppRefreshTask` (`dev.dynacom.inix.companion.refresh`), `AppIntents` (`RefreshInstalledAppsIntent`), and `inix://` Shortcuts deep links. Sends local `UNUserNotificationCenter` alerts if renewal fails before day 6.
-- **R6 (3-app / 10-App-ID management):** Tracks active native app slots (`X / 3`) and rolling 7-day App IDs (`Y / 10`). Includes an optional LiveContainer export toggle for extra apps.
-- **R7 (Atomic re-sign and no SaaS lock-in):** Uses a configurable Anisette server URL stored in `UserDefaults`. Never installs a newly signed `.ipa` until signature verification passes. Rolls back cleanly on any error.
-- **R8 and R9 (Deterministic verification):** Provides Layer B Swift unit tests and Layer A real-device short-cycle verification (`refresh_before_expiry = 604500`).
+The offline tests use a temporary identity and simulated services. Use the [device check](#layer-a-real-device-short-cycle-verification) to verify a real account, device and tunnel.
 
 ## Package Structure
 
@@ -21,50 +14,67 @@ This package implements the Phase 2 iOS on-device 7-day auto-refresh companion a
   - `CompanionURLRouter.swift`: Parser and builder for `inix://refresh-all`, `inix://refresh?bundleId=...`, `inix://status`, and `inix://probe-status`.
   - `LoopbackRefreshCoordinator.swift`: Protocol-driven coordinator with mockable transports for deterministic tests.
 - `Sources/InixCompanionApp/`: SwiftUI iOS companion app (`DashboardView`, `SettingsView`, `BackgroundRefreshManager`, `AppIntents`, `Info.plist`).
+- `Sources/InixCompanionLive/` and `Sources/CCompanion/`: Apple sign-in, profile verification, native signing, paired TLS and installation.
 - `Sources/InixRefreshProbe/`: Minimal SwiftUI probe app that reads its own `embedded.mobileprovision` and writes `Documents/inix-refresh-probe-status.json`.
 - `Tests/InixCompanionCoreTests/`: Unit tests covering Layer B state transitions, Layer A threshold trigger, profile parsing, URL routing, rollback, and slot ceilings.
 - `scripts/verify_layer_a_device.sh`: Real-device Layer A verification script.
 
 ## One-Time USB Bootstrap
 
-1. Build `InixCompanionApp` and `InixRefreshProbe` on Linux with iNIX.
-2. Connect the iPhone over USB once to install `InixCompanionApp` and generate the device pairing file.
-3. Import the pairing file path into **Settings > Device Pairing File**.
-4. Enter your self-hosted Anisette HTTPS URL in **Settings > Self-Hosted Anisette Server**.
-5. Disconnect USB. Later renewals run on-device over the local loopback tunnel.
+Use a trusted computer with USB device access, `usbmuxd`, OpenSSL 3, [rcodesign](https://github.com/indygreg/apple-platform-rs/releases) and the iNIX checkout. Use a trusted Anisette v3 HTTPS server that both the computer and phone can reach. Enable Developer Mode on the phone and accept the trust prompt when you connect it.
+
+Download `InixCompanionApp.ipa`, `InixRefreshProbe.ipa` and `SHA256SUMS` from the same [release build](../../scripts/ios-companion/README.md). In the repository root, activate your Python virtual environment. Set `ASSETS` to the download directory, `UDID` to the device identifier, `ANISETTE_URL` to the HTTPS base URL and `EXPORT` to a new private directory outside the checkout.
+
+```bash
+python3 -m pip install -r scripts/signing/personal_team/requirements.txt
+(cd "$ASSETS" && sha256sum --check SHA256SUMS)
+inix companion-bootstrap --assets "$ASSETS" --udid "$UDID" \
+  --anisette "$ANISETTE_URL" --output "$EXPORT"
+```
+
+You can also run `python3 -I scripts/signing/personal_team/cli.py` with the same arguments. Use `--team-id` to select a team if necessary. Enter your Apple Account, a new transfer passphrase, the password and any verification code at the prompts. The command registers the device and both App IDs, requests a development identity, signs both apps, enables paired Wi-Fi connections and checks each USB installation. It does not revoke certificates.
+
+**Protect both export files.** Transfer only `iNIX.inixsetup` to Files on the phone. The encrypted file includes the signing key, pairing material and app binaries. The separate `device.mobiledevicepairing` contains an unencrypted pairing key. Store it privately on the trusted computer. Never attach either file to an issue or a release.
+
+1. Trust the developer in iOS Settings if prompted. In iNIX Companion, open **Settings > USB Setup**, enter the transfer passphrase and select **Import encrypted setup**. Choose `iNIX.inixsetup`. Check that both apps appear on the dashboard.
+2. Connect a separate, device-local VPN that routes back to the paired phone, such as a local WireGuard loopback configuration. Under **Local tunnel**, enter the device IPv4 address from that configuration. Use a private or loopback address. Allow local network access when iOS asks. The companion does not create a VPN.
+3. In **Apple Account**, sign in with the same account and enter the verification code if prompted. The device-only Keychain stores the password and developer token for renewal after the first unlock. **Sign out** removes the saved Apple session. It keeps the USB setup.
+4. Disconnect USB. Keep the local tunnel active on Wi-Fi and allow access to Apple and Anisette. No desktop refresh service is needed. If iOS stops the companion during its own upgrade, reopen it to check the installed profile.
 
 ## Shortcuts Automation and URL Scheme
 
-- `inix://refresh-all` refreshes all managed apps.
-- `inix://refresh?bundleId=<id>` refreshes one app.
+- `inix://refresh-all` checks all managed apps and renews those inside the renewal window.
+- `inix://refresh?bundleId=<id>` checks one app. Use its full team-specific bundle ID from the dashboard.
 - `inix://status` displays slot counts and active threshold.
-- Use `RefreshInstalledAppsIntent` inside an Apple Shortcuts Personal Automation (for example, daily while charging or joining Wi-Fi) to complement `BGAppRefreshTask`.
-
-## LiveContainer Option
-
-Enable **Export LiveContainer-compatible .ipa** in Settings to keep extra apps inside LiveContainer without exceeding the 3-app free Personal Team limit.
+- iOS chooses when to run background refresh. For a scheduled check, create a Shortcuts automation that opens `inix://refresh-all`. The default renewal window is 24 hours. **Refresh All Apps** on the dashboard requests an immediate renewal.
 
 ## Verification
 
 ### Layer B (Swift Unit Tests on Linux)
 
+Run from the repository root with Swift 6 and the OpenSSL and zlib development headers. The signed integration tests skip unless you provide a fixture. Generate one from the two unsigned release files with the bootstrap dependencies and `rcodesign`. Set `FIXTURE` to a new private directory for the temporary test identity.
+
 ```bash
-cd apps/inix-companion
-swift test
+python3 -I scripts/signing/personal_team/selftest_bootstrap.py --assets "$ASSETS" --fixtures "$FIXTURE"
+export INIX_COMPANION_FIXTURE="$FIXTURE"
+swift test --package-path apps/inix-companion -Xswiftc -swift-version -Xswiftc 5
+swift test --package-path apps/inix-companion -Xswiftc -swift-version -Xswiftc 6
+python3 -I scripts/signing/personal_team/selftest_expiry_refresh.py
+bash apps/inix-companion/scripts/selftest_layer_a.sh
 ```
 
 ### Layer A (Real Device Short-Cycle Verification)
 
 1. Set the renewal threshold in Settings to **Layer A Test Override (`6d 23h 55m = 604500s`)**.
-2. Open `InixRefreshProbe` to write the baseline `E1` snapshot (`Documents/inix-refresh-probe-status.json`).
-3. Disconnect USB and turn off any host Wi-Fi refresh server.
-4. Run the verification script:
+2. Open `InixRefreshProbe`. In Files, copy `inix-refresh-probe-status.json` from the probe's Documents to `before.json`. Record the complete bundle ID as `PROBE_ID`, including the team suffix.
+3. Disconnect USB and stop any host refresh service. Keep the local VPN active. Once the profile is at least five minutes old, open `inix://refresh-all` from Shortcuts. A background renewal test requires a separate scheduled run.
+4. Reopen the probe after renewal and copy the new report to `after.json`. Compare the two files on the computer. The script reads snapshots and does not contact the device.
 
 ```bash
 bash apps/inix-companion/scripts/verify_layer_a_device.sh \
-  --probe-json ./probe-status.json \
+  --bundle-id "$PROBE_ID" --initial-json ./before.json --probe-json ./after.json \
   --threshold-seconds 604500 \
   --timeout-seconds 3600
 ```
 
-The script passes when `E2 > E1` within one hour and `dataMarker` stays unchanged.
+The script checks for a later expiry on the same bundle with an unchanged, non-empty `dataMarker`. Restore **Use Default** in Settings after the test. If the companion cannot verify the previous install after an error, inspect the installed profile before retrying.
