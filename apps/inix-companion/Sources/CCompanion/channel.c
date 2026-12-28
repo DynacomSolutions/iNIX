@@ -101,6 +101,11 @@ int inix_channel_write(inix_channel *c, inix_bytes data) {
     return 1;
 }
 
+// Wake a blocked heartbeat read. Only its reader may touch the TLS state.
+void inix_channel_interrupt(inix_channel *c) {
+    if (c) shutdown(c->fd, SHUT_RDWR);
+}
+
 void inix_channel_close(inix_channel *c) {
     if (!c) return;
     SSL_free(c->ssl);

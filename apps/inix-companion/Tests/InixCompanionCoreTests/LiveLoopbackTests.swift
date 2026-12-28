@@ -1,4 +1,5 @@
 import Foundation
+import Dispatch
 import InixCompanionCore
 @testable import InixCompanionLive
 import XCTest
@@ -21,7 +22,9 @@ final class PairedDevice: @unchecked Sendable {
     private(set) var removed = false
     private(set) var closed = false
 
-    // All channels are synchronous and accessed from the same serial installer.
+    // Only the heartbeat has a concurrent reader. Its queue has its own lock.
+    private(set) var heartbeat = HeartbeatChannel()
+
     init(udid: String = "device", identifier: String = "test.app", version: String = "7",
          failure: Failure = .none, profiles: [Data] = []) {
         self.udid = udid
@@ -32,13 +35,69 @@ final class PairedDevice: @unchecked Sendable {
     }
 
     private static let ports: [String: UInt16] = [
-        "com.apple.mobile.installation_proxy": 1, "com.apple.afc": 2, "com.apple.misagent": 3
+        "com.apple.mobile.installation_proxy": 1, "com.apple.afc": 2, "com.apple.misagent": 3,
+        "com.apple.mobile.heartbeat": 4
     ]
 
     func dial(_ address: String, _ port: UInt16) throws -> DeviceChannel {
         XCTAssertEqual(address, "10.7.0.2")
         XCTAssertTrue(port == 62078 || Self.ports.values.contains(port))
+        if port == Self.ports["com.apple.mobile.heartbeat"] {
+            heartbeat = HeartbeatChannel()
+            return heartbeat
+        }
         return Channel(device: self, port: port)
+    }
+
+    final class HeartbeatChannel: DeviceChannel {
+        private let available = NSCondition()
+        private let reply = DispatchSemaphore(value: 0)
+        private var queue = Data()
+        private var tls = false
+        private(set) var stopped = false
+        private(set) var replies = 0
+
+        func startTLS(using pairing: PairingRecord) throws {
+            XCTAssertEqual(pairing.peer, Data("test peer".utf8))
+            tls = true
+        }
+
+        func ping() throws {
+            let request = try Data.plist(["Command": "Marco"])
+            available.lock()
+            queue.appendLE(UInt32(request.count).byteSwapped)
+            queue.append(request)
+            available.signal()
+            available.unlock()
+            guard reply.wait(timeout: .now() + 5) == .success else {
+                XCTFail("No heartbeat during transfer")
+                throw DriverError.channel
+            }
+        }
+
+        func read(_ count: Int) throws -> Data {
+            available.lock()
+            defer { available.unlock() }
+            while !stopped && queue.count < count { available.wait() }
+            guard !stopped else { throw DriverError.channel }
+            defer { queue.removeFirst(count) }
+            return Data(queue.prefix(count))
+        }
+
+        func write(_ data: Data) throws {
+            XCTAssertTrue(tls)
+            XCTAssertEqual(Int(try data.little(0, as: UInt32.self).byteSwapped), data.count - 4)
+            XCTAssertEqual(try Data(data.dropFirst(4)).plist().string("Command"), "Polo")
+            replies += 1
+            reply.signal()
+        }
+
+        func interrupt() {
+            available.lock()
+            stopped = true
+            available.signal()
+            available.unlock()
+        }
     }
 
     private final class Channel: DeviceChannel {
@@ -53,6 +112,8 @@ final class PairedDevice: @unchecked Sendable {
             self.device = device
             self.port = port
         }
+
+        func interrupt() { XCTFail("Only a heartbeat read can block") }
 
         func startTLS(using pairing: PairingRecord) throws {
             XCTAssertFalse(tls)
@@ -105,6 +166,7 @@ final class PairedDevice: @unchecked Sendable {
                 try reply(["Status": 0, "Payload": device.profiles])
             case "Upgrade":
                 XCTAssertTrue(device.closed)
+                try device.heartbeat.ping()
                 XCTAssertEqual(try message.string("PackagePath"), device.path)
                 try reply(["Status": "Installing", "PercentComplete": 100])
                 if device.failure == .rejected {
@@ -123,6 +185,7 @@ final class PairedDevice: @unchecked Sendable {
         func afc(_ data: Data) throws {
             if payload > 0 {
                 XCTAssertEqual(data.count, payload)
+                if device.uploaded.isEmpty { try device.heartbeat.ping() }
                 device.uploaded.append(data)
                 payload = 0
                 return
@@ -194,10 +257,22 @@ final class LiveLoopbackTests: XCTestCase {
         try connection.upgrade(artifact, version: "7")
         XCTAssertEqual(try connection.installedProfiles(), device.profiles)
         connection.stop()
+        connection.stop()
+        XCTAssertTrue(device.heartbeat.stopped)
+        XCTAssertEqual(device.heartbeat.replies, 2)
         XCTAssertTrue(device.removed)
         XCTAssertEqual(device.uploaded, artifact.ipaData)
         XCTAssertEqual(device.commands.filter { $0 != "StartService" },
                        ["StartSession", "GetValue", "Lookup", "Upgrade", "Lookup", "CopyAll", "StopSession"])
+    }
+
+    func testSessionReleaseInterruptsBlockedHeartbeat() throws {
+        let device = PairedDevice()
+        var connection: Lockdown? = try session(device)
+        try withExtendedLifetime(connection) { try device.heartbeat.ping() }
+        connection = nil
+        XCTAssertTrue(device.heartbeat.stopped)
+        XCTAssertEqual(device.heartbeat.replies, 1)
     }
 
     func testUnpairedWrongDeviceAndPlaintextServiceDoNotUpload() throws {

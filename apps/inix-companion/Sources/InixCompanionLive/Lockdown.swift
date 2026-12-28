@@ -1,4 +1,5 @@
 import CCompanion
+import Dispatch
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
@@ -30,6 +31,8 @@ protocol DeviceChannel: AnyObject {
     func startTLS(using pairing: PairingRecord) throws
     func write(_ data: Data) throws
     func read(_ count: Int) throws -> Data
+    /// Wake a blocked reader without closing its descriptor or touching TLS.
+    func interrupt()
 }
 
 typealias Dial = @Sendable (String, UInt16) throws -> DeviceChannel
@@ -47,6 +50,8 @@ final class TunnelChannel: DeviceChannel {
     }
 
     deinit { inix_channel_close(channel) }
+
+    func interrupt() { inix_channel_interrupt(channel) }
 
     func startTLS(using pairing: PairingRecord) throws {
         let status = pairing.hostCertificate.borrowed { host in
@@ -96,12 +101,39 @@ extension DeviceChannel {
     }
 }
 
+/// Wi-Fi lockdown drops the host's other services when the device stops
+/// receiving replies. Only this worker reads or writes the heartbeat channel.
+private final class Heartbeat: @unchecked Sendable {
+    private let channel: DeviceChannel
+    private let finished = DispatchGroup()
+
+    init(_ channel: DeviceChannel) {
+        self.channel = channel
+        DispatchQueue.global(qos: .utility).async(group: finished) { [self] in
+            do {
+                while try self.channel.receive().string("Command") == "Marco" {
+                    try self.channel.send(["Command": "Polo"])
+                }
+            } catch {
+                // shutdown() interrupts receive. A device disconnect also
+                // terminates its services, whose own errors reach the caller.
+            }
+        }
+    }
+
+    func stop() {
+        channel.interrupt()
+        finished.wait()
+    }
+}
+
 final class Lockdown {
     private let channel: DeviceChannel
     private let address: String
     private let pairing: PairingRecord
     private let dial: Dial
     private let sessionID: String
+    private var heartbeat: Heartbeat?
 
     init(address: String, pairing: PairingRecord, udid: String, dial: @escaping Dial) throws {
         self.address = address
@@ -117,10 +149,16 @@ final class Lockdown {
         try control.startTLS(using: pairing)
         try control.send(["Label": "iNIX", "Request": "GetValue", "Key": "UniqueDeviceID"])
         guard try control.receive().string("Value") == udid else { throw DriverError.setupMismatch }
+        heartbeat = try Heartbeat(service("com.apple.mobile.heartbeat"))
     }
 
+    deinit { heartbeat?.stop() }
+
     func stop() {
+        guard let heartbeat else { return }
         try? channel.send(["Label": "iNIX", "Request": "StopSession", "SessionID": sessionID])
+        heartbeat.stop()
+        self.heartbeat = nil
     }
 
     private func service(_ name: String) throws -> DeviceChannel {
@@ -128,9 +166,9 @@ final class Lockdown {
         let response = try channel.receive()
         guard let value = response["Port"] as? Int, let port = UInt16(exactly: value), port != 0,
               response["Service"] as? String == name else { throw DriverError.service }
-        let service = try dial(address, port)
         // Wi-Fi lockdown services require paired TLS. Never send the IPA over plaintext.
         guard response["EnableServiceSSL"] as? Bool == true else { throw DriverError.pairing }
+        let service = try dial(address, port)
         try service.startTLS(using: pairing)
         return service
     }

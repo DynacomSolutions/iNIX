@@ -35,5 +35,6 @@ inix_channel *inix_channel_open(const char *ipv4, uint16_t port, int timeout_sec
 int inix_channel_tls(inix_channel *channel, inix_bytes certificate, inix_bytes key, inix_bytes peer);
 int inix_channel_read(inix_channel *channel, uint8_t *out, size_t len);
 int inix_channel_write(inix_channel *channel, inix_bytes data);
+void inix_channel_interrupt(inix_channel *channel);
 void inix_channel_close(inix_channel *channel);
 #endif
