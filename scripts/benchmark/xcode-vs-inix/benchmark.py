@@ -136,12 +136,18 @@ def prepare(host, root):
         start = time.perf_counter_ns()
         stage("clang", [clang, "-target", target, "-O2", "-ffreestanding", "-fno-stack-protector",
                         "-c", HERE / "main.c", HERE / "pixel.m"])
-        stage("swift", [swift, "-enable-experimental-feature", "Embedded", "-wmo", "-parse-as-library",
-                        "-O", "-target", "arm64-apple-none-macho", "-module-name", "Palette",
-                        "-c", HERE / "palette.swift", "-o", "palette.o"])
+        if mac:
+            swift_args = [swift, "-wmo", "-parse-as-library", "-O", "-target", target,
+                          "-module-name", "Palette", "-c", HERE / "palette.swift", "-o", "palette.o"]
+        else:
+            swift_args = [swift, "-enable-experimental-feature", "Embedded", "-wmo", "-parse-as-library",
+                          "-O", "-target", "arm64-apple-none-macho", "-module-name", "Palette",
+                          "-c", HERE / "palette.swift", "-o", "palette.o"]
+        stage("swift", swift_args)
         objects = ["main.o", "pixel.o", "palette.o"]
         if mac:
             stage("link", [clang, "-target", target, "-Wl,-dead_strip,-no_adhoc_codesign",
+                           "-L", f"{env['SDKROOT']}/usr/lib/swift", "-lswiftCore",
                            *objects, "-o", "render"])
         else:
             stage("link", [linker, "-arch", "arm64", "-platform_version", "macos", DEPLOYMENT,
