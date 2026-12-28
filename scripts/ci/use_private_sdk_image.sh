@@ -39,6 +39,12 @@ emit_env() {
 
 is_allowed_image() {
   ref="$1"
+  nl="$(printf '\n.')"
+  nl="${nl%.}"
+  cr="$(printf '\r')"
+  case "$ref" in
+    *"$nl"*|*"$cr"*) return 1 ;;
+  esac
   printf '%s\n' "$ref" | grep -Eq '^ghcr\.io/dynacomsolutions/inix-(macos|ios)-ci@sha256:[0-9a-f]{64}$'
 }
 
@@ -241,6 +247,24 @@ EOF
   set -e
   if [ "$rc" -ne 1 ] || [ -s "$log_file" ]; then
     echo "self-test fail: mutable tag was not rejected before docker login (rc=$rc)" >&2
+    exit 1
+  fi
+
+  # Case 6: multi-line value containing one valid line -> exit 1 before docker login.
+  : > "$log_file"
+  multiline_ref="$(printf '%s\nregistry.attacker.example/x/y:latest' "$valid_ref")"
+  set +e
+  HOME="$fake_home" \
+    PATH="$fake_bin:$PATH" \
+    FAKE_DOCKER_LOG="$log_file" \
+    INIX_SDK_IMAGE="$multiline_ref" \
+    INIX_GHCR_READ_TOKEN="tok" \
+    GITHUB_OUTPUT="$out_file" \
+    sh "$0" >/dev/null 2>&1
+  rc=$?
+  set -e
+  if [ "$rc" -ne 1 ] || [ -s "$log_file" ]; then
+    echo "self-test fail: multi-line INIX_SDK_IMAGE was not rejected before docker login (rc=$rc)" >&2
     exit 1
   fi
 
