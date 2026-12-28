@@ -152,6 +152,9 @@ jobs:
           python3 -I scripts/signing/personal_team/selftest_expiry_refresh.py
           python3 -I scripts/l10n/selftest.py
           python3 -I scripts/appletools/selftest.py General540
+          python3 -I scripts/ci/byte_parity_selftest.py
+          python3 -I scripts/signing/expiry_parity_selftest.py
+          python3 -I scripts/signing/provisioning_inputs.py --self-test
           python3 -I scripts/bundle/pkg_oracle.py --self-test
           python3 -I scripts/bundle/apple_pkg.py --self-test
           python3 -I scripts/bundle/selftest.py

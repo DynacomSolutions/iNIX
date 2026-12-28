@@ -125,7 +125,7 @@ class Identity:
         self.kind = "distribution" if "1.2.840.113635.100.6.1.4" in self.info["apple_oids"] else "development" if "1.2.840.113635.100.6.1.2" in self.info["apple_oids"] else None
 
     def matches(self, sel, team, now):
-        if not self.has_key or self.team != team or not self.info["not_before"] <= now <= self.info["not_after"]: return False
+        if not self.has_key or self.team != team or not S.certificate_valid_at(self.info["not_before"], self.info["not_after"], now): return False
         c = cert_class(sel)
         if c: return self.kind == c and self.cn.startswith(CERT_CLASS[c])
         return sel.upper() == self.sha1 or self.cn == sel or self.cn.startswith(sel + ":")
@@ -142,7 +142,7 @@ class Profile:
 
     def covers(self, bid, team, plat, kind, now):
         if team not in self.teams or self.kind != kind or not set(self.platforms) & set(PROFILE_PLATFORM[plat]): return False
-        if self.expires is None or self.expires.replace(tzinfo=datetime.timezone.utc) <= now: return False
+        if self.expires is None or not S.profile_valid_at(self.expires, now): return False
         try: S.match_app_id(self.ent.get("application-identifier", ""), f"{(self.pl.get('ApplicationIdentifierPrefix') or self.teams)[0]}.{bid}")
         except S.Reject: return False
         return True
@@ -431,7 +431,7 @@ def export(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir=None
 
 def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir, ts, apple_root, xcode, when, stamp, log):
     top, app, method, team, ident, plan, bid_of = resolve(archive, opts, ids, profs, now, log, xcode)
-    if not ident.info["not_before"] <= when.replace(tzinfo=datetime.timezone.utc) <= ident.info["not_after"]: raise Refusal(f'The signing time {when:%Y-%m-%d} is outside the validity of "{ident.cn}"')
+    if not S.certificate_valid_at(ident.info["not_before"], ident.info["not_after"], when): raise Refusal(f'The signing time {when:%Y-%m-%d} is outside the validity of "{ident.cn}"')
     chain = chain_of(ident.info["der"], certificates(ident.chain, wwdr_dir, apple_root) + list(C.APPLE_CA)); whole = bool(chain) and C.names(chain[-1])[0] == C.names(chain[-1])[1]
     if not whole and rcodesign is None: log.append("gap: the signatures do not hold the certificate chain up to the root (--wwdr, --apple-root)")
     os.makedirs(export_path, exist_ok=True)

@@ -417,7 +417,7 @@ def signing_problems(app, bundles):
         except (signlib.Reject, OSError) as e: bad.append(f"{rel}: the profile cannot be decoded ({str(e)[:80]})"); continue
         allowed = prof.get("Entitlements") or {}; expires = prof.get("ExpirationDate")
         if prof.get("ProvisionedDevices") is not None or prof.get("ProvisionsAllDevices") or allowed.get("get-task-allow"): bad.append(f"{rel}: not an App Store profile")
-        if expires is None or expires.replace(tzinfo=datetime.timezone.utc) <= now: bad.append(f"{rel}: the profile has expired")
+        if not signlib.profile_valid_at(expires, now): bad.append(f"{rel}: the profile has expired")
         try: signlib.match_app_id(str(allowed.get("application-identifier", "")), aid)
         except signlib.Reject: wrong.append(f"{rel}: the profile allows {allowed.get('application-identifier')!r}, not {aid!r}")
         team = ent.get("com.apple.developer.team-identifier")
