@@ -22,6 +22,25 @@ SOURCE = HERE / "fixtures/arm64_clock.S"
 MACH_HZ = 24_000_000
 
 
+def clock_cache():
+    """Minimal split cache with an image at a 4 KiB (not 16 KiB) boundary."""
+    base = 0x180088000
+    buf = bytearray(0x40000)
+    struct.pack_into("<16sII", buf, 0, b"dyld_v1  arm64e", 0x200, 1)
+    struct.pack_into("<QQQII", buf, 0x200, base, len(buf), 0, 5, 5)
+    struct.pack_into("<8I", buf, 0x3000, 0xFEEDFACF, 0x100000C, 2, 6, 1, 152, 0x80000000, 0)
+    struct.pack_into("<II16s4Q4I", buf, 0x3020, 25, 152, b"__TEXT", base + 0x3000,
+                     0x8000, 0x3000, 0x8000, 5, 5, 1, 0)
+    struct.pack_into("<16s16sQQ7I", buf, 0x3068, b"__text", b"__TEXT", base + 0x8000,
+                     16, 0x8000, 2, 0, 0, 0x80000400, 0, 0)
+    # mrs x0, cntfrq_el0; mrs x1, cntvct_el0; ret. A TPIDR read
+    # follows in __text. The last word is a counter pattern in data.
+    struct.pack_into("<5I", buf, 0x8000, 0xD53BE000, 0xD53BE041, 0xD65F03C0, 0xD53BD040, 0xD53BE040)
+    # An incomplete image must be ignored without reading beyond the mapping.
+    struct.pack_into("<8I", buf, len(buf) - 4096, 0xFEEDFACF, 0x100000C, 2, 6, 1, 4096, 0x80000000, 0)
+    return buf
+
+
 def build(work, steps):
     cc = os.environ.get("CC", "clang")
     flags = [cc, f"-DITERATIONS={steps}"]
@@ -31,7 +50,7 @@ def build(work, steps):
     # Use the same minimal LC_UNIXTHREAD wrapper as the PAC fixture, with
     # CPU_SUBTYPE_ARM64_ALL. The executable has no dynamic loader dependency.
     macho = runpy.run_path(str(HERE / "pac676.py"))
-    for name, extra in (("wait", ["-DCLOCK_PROBE"]), ("loop", []),
+    for name, extra in (("wait", ["-DCLOCK_PROBE"]), ("loop", []), ("cache", ["-DCACHE_PROBE"]),
                         ("relative", ["-DKQUEUE_PROBE"]), ("absolute", ["-DKQUEUE_PROBE", "-DABSOLUTE"])):
         obj = work / f"{name}.o"
         subprocess.run([*flags, "--target=arm64-apple-macos14", *extra, "-c", SOURCE, "-o", obj], check=True)
@@ -68,6 +87,15 @@ def benchmark(work, args):
         elf = [args.qemu, "-cpu", cpu, *elf]
     launch = ["sh", args.launcher, "0"]
     (hz, _, reference), _ = invoke(elf, env, "<3Q")
+    cache = work / "dyld_shared_cache_arm64e.01"
+    original = clock_cache()
+    cache.write_bytes(original)
+    for mode in ("0", "1", "1"):
+        ce = dict(env, DXRUN_CACHE=mode, DXRUN_CACHE_DIR=str(work / "patched"))
+        (lo, cache_rate, ticks, hi, tls, data), _ = invoke([*launch, "/cache"], ce, "<4Q2I")
+        if not (lo <= ticks <= hi and cache_rate == MACH_HZ and data == 0xD53BE040
+                and tls == 0xD53BD040 and cache.read_bytes() == original):
+            raise ValueError(f"shared cache clock or data mismatch: {lo}, {cache_rate}, {ticks}, {hi}, {data}, {tls}")
     # The guest starts and ends the timed wait inside the host bracket.
     row, host = invoke([*launch, "/wait"], dict(env, DXRUN_PATCH_CHECK="1"), "<II8Q")
     numer, denom, switches, freq, a, c, t, t2, c2, a2 = row
@@ -99,7 +127,7 @@ def benchmark(work, args):
                 process_ns[name].append(wall)
     median = {name: statistics.median(times) for name, times in loop_ns.items()}
     return dict(mode="qemu-control" if args.qemu else "native-arm64", linux_hz=hz, mach_hz=freq,
-                timebase=[numer, denom], page_size=os.sysconf("SC_PAGE_SIZE"), mach_wait_ns=guest,
+                timebase=[numer, denom], shared_cache_hz=cache_rate, page_size=os.sysconf("SC_PAGE_SIZE"), mach_wait_ns=guest,
                 wait_process_ns=host, kqueue=timers, iterations=args.iterations, result=hex(reference), loop_ns=loop_ns,
                 process_ns=process_ns, median_loop_ns=median, dxrun_over_linux=median["dxrun"] / median["linux"])
 

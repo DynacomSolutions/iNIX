@@ -5,9 +5,11 @@
 # dr_link_downloads DL XCODE SWIFT_USR LLVM_BIN RCODESIGN: DL is a folder of links in the layout of the xcode-inputs bundle, so darwin_bundle.py reads
 # separate folders as it reads the bundle. XCODE holds sdks, toolchain and meta. The caller adds DL/openapplemacros/OpenAppleMacrosServer.
 dr_link_downloads() {
-  rm -rf "$1"; mkdir -p "$1/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04" "$1/llvm-23.1.3/LLVM-23.1.3-Linux-X64" "$1/rcodesign-0.29.0" "$1/openapplemacros"
-  ln -s "$2" "$1/xcode-27-cirrus"; ln -s "$3" "$1/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr"
-  ln -s "$4" "$1/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin"; ln -s "$5" "$1/rcodesign-0.29.0/rcodesign"
+  . "$REPO/scripts/ci/linux-host.sh"
+  rm -rf "$1"; mkdir -p "$1/swift-6.4.1/$swift_tree" "$1/llvm-23.1.3/$llvm_tree" "$1/rcodesign-0.29.0" "$1/openapplemacros"
+  ln -s "$2" "$1/xcode-27-cirrus"; ln -s "$3" "$1/swift-6.4.1/$swift_tree/usr"
+  ln -s "$4" "$1/llvm-23.1.3/$llvm_tree/bin"; ln -s "$5" "$1/rcodesign-0.29.0/rcodesign"
+  linux_download_links "$1"
 }
 
 # dr_sdk_bundle DL BUNDLE LLVM_BIN: the Darwin Swift SDK bundle, as xcode-inputs.sh pull assembles it.
@@ -70,6 +72,7 @@ dr_sim_tools() {
   # 10.INIX-770: machbroker from the dxqemu artefact, the bootstrap stand-in fixtures/lshost.c built here for the simulator
   # (coresim_catalogue.json simTarget) and the catalogue's job set (launchDaemons backboardd, launchOnDemand gamecontrollerd)
   cp "$REPO/scripts/darwinuser/simlaunch.py" "$1/bin/sim-launch"; chmod +x "$1/bin/sim-launch"
+  cp "$REPO/scripts/darwinuser/dxengine.py" "$1/bin/dxengine.py"
   # 14.INIX-810: sim-launch --screenshot imports these modules from its own folder.
   cp "$REPO/scripts/darwinuser/sfbraw2png.py" "$1/bin/sfbraw2png.py"
   cp "$REPO/scripts/darwinuser/iosnap.py" "$1/bin/iosnap.py"

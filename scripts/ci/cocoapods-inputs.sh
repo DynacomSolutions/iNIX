@@ -14,7 +14,8 @@ set -eu
 SELF=$(realpath "$0"); HERE=$(dirname "$SELF"); REPO=$(dirname "$(dirname "$HERE")")
 ROOT=${INIX_COCOAPODS_ROOT:-${CI_SCRATCH:-${TMPDIR:-/tmp}/ci}/cocoapods-inputs}; NAME=inix-cocoapods-inputs
 . "$HERE/common.sh"
-key() { { hash_recipe_files "$SELF" "$HERE/common.sh"; cat "$HERE/cocoapods_lock.py"; } | sha256sum | cut -c1-32; }
+. "$HERE/linux-host.sh"
+key() { { echo "$linux_arch"; hash_recipe_files "$SELF" "$HERE/common.sh"; cat "$HERE/cocoapods_lock.py"; } | sha256sum | cut -c1-32; }
 LOCK="python3 -I $HERE/cocoapods_lock.py"
 
 # ---- pins (cocoapods_lock.py reads these lines; keep one pin per line) ----

@@ -34,6 +34,7 @@ KEY=$(sh "$REPO/scripts/ci/xcode-inputs.sh" key)
 # common.sh's oras() keeps oras in $ROOT/bin and logs in to $REG; NAME is the artefact xcode-inputs.sh pushes
 ROOT=$INIX_HOME/xcode-inputs; NAME=inix-xcode-inputs
 . "$REPO/scripts/ci/common.sh"
+. "$REPO/scripts/ci/linux-host.sh"
 . "$REPO/scripts/xcodeproj-ingest/developer_root.sh"
 KEEP=0.0.0-$KEY
 
@@ -183,7 +184,12 @@ local_components() {  # COMPONENTS: checks $envf, installs the commands
         fi
       fi
       if [ -z "$native_dxrun" ]; then
-        have QEMU || { echo "inix setup: component dxrun: set QEMU to qemu-aarch64" >&2; return 2; }
+        # Resolve command names before we give the guest a different PATH.
+        # Preserve a caller's choice, including a bare qemu-aarch64 name.
+        hv=$(sed -n "s/^QEMU=//p" "$envf")
+        qemu=$(command -v "${hv:-qemu-aarch64}" 2>/dev/null || :)
+        [ -f "$qemu" ] && [ -x "$qemu" ] || { echo "inix setup: component dxrun: set QEMU to an executable qemu-aarch64" >&2; return 2; }
+        sed -i '/^QEMU=/d' "$envf"; echo "QEMU=$(realpath "$qemu")" >> "$envf"
         if [ -n "${DXTRAP:-}" ]; then
           [ -f "$DXTRAP" ] || { echo "inix setup: component dxrun: DXTRAP=$DXTRAP is not a file" >&2; return 2; }
           echo "DXTRAP=$DXTRAP" >> "$envf"
@@ -347,9 +353,11 @@ install)
   # component (scripts/cargo-apple/ci.py rust: Rust 1.99.0 with the three Apple targets, when PATH has no cargo 1.99.0), fetched into node caches in
   # parallel with the big pulls; the component steps below copy them in (seconds) instead of fetching them one after another (about 70 s cold, every job)
   case " $comps " in *" xcodeproj "*)
-    xtfill() { export INIX_TOOLCHAINS_ROOT=$NF; sh "$REPO/scripts/ci/oras-replica-install.sh" "$NF" && sh "$REPO/scripts/ci/toolchains-inputs.sh" pull swift-build-relocatable viraptor-actool; }
-    (nfill inix-xctools "$(sh "$REPO/scripts/ci/toolchains-inputs.sh" key)" xtfill > "$INIX_HOME/.fill-xctools") &
-    pids="$pids $!"
+    if [ "$linux_arch" = x86_64 ]; then
+      xtfill() { export INIX_TOOLCHAINS_ROOT=$NF; sh "$REPO/scripts/ci/oras-replica-install.sh" "$NF" && sh "$REPO/scripts/ci/toolchains-inputs.sh" pull swift-build-relocatable viraptor-actool; }
+      (nfill inix-xctools "$(sh "$REPO/scripts/ci/toolchains-inputs.sh" key)" xtfill > "$INIX_HOME/.fill-xctools") &
+      pids="$pids $!"
+    fi
     # The Swift Build overlays have their own cache keys. Restore them while the toolchain and roots pull.
     drvfill() { sh "$REPO/scripts/ci/oras-replica-install.sh" "$NF/r" && INIX_SWIFTPM_DRIVER_ROOT=$NF/r sh "$REPO/scripts/ci/swiftpm-driver-inputs.sh" pull "$NF/drv" && rm -rf "$NF/r"; }
     (nfill inix-swiftpm-driver "$(sh "$REPO/scripts/ci/swiftpm-driver-inputs.sh" key)" drvfill > "$INIX_HOME/.fill-swiftpm-driver") &
@@ -369,7 +377,7 @@ install)
       INIX_RUST_ROOT=$RI sh "$REPO/scripts/ci/rust-inputs.sh" pull "$NF" && return 0
       echo "inix setup: no Rust artefact in the registry; installing Rust with rustup" >&2; rm -rf "$NF/rust"
       python3 -I -c 'import importlib.util, os, sys; s = importlib.util.spec_from_file_location("c", sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); m.rust(sys.argv[2])' "$REPO/scripts/cargo-apple/ci.py" "$NF"; }
-    (nfill inix-rust "$(sha256sum "$REPO/scripts/cargo-apple/ci.py" | cut -c1-32)" rsfill > "$INIX_HOME/.fill-rust") &
+    (nfill inix-rust "$(sh "$REPO/scripts/ci/rust-inputs.sh" key)" rsfill > "$INIX_HOME/.fill-rust") &
     pids="$pids $!" ;;
   esac
   case " $comps " in *" rust "*)
@@ -410,8 +418,7 @@ install)
     # 10.INIX-882: INIX_HOME/xcode-inputs/downloads is a folder of links to the pod's mounts, in the layout of the bundle (so darwin_bundle.py and the steps
     # below read it as before), and the pinned OpenAppleMacrosServer, the one file of the bundle that is a public download (xcode-inputs.sh pins it).
     dr_link_downloads "$DL" "$XR" "$(dirname "$INIX_SWIFT_BIN")" "$INIX_LLVM_BIN" "$INIX_RCODESIGN"
-    oam() { sed -n "s/^$1=//p" "$REPO/scripts/ci/xcode-inputs.sh"; }
-    get "$(oam OAM_URL)" "$(oam OAM_SHA)" "$DL/openapplemacros/OpenAppleMacrosServer" >&2; chmod +x "$DL/openapplemacros/OpenAppleMacrosServer"
+    get "$OAM_URL" "$OAM_SHA" "$DL/openapplemacros/OpenAppleMacrosServer" >&2; chmod +x "$DL/openapplemacros/OpenAppleMacrosServer"
     ttc=$(( $(date +%s) - s ))
   else
   TC=$(export ROOT REG NAME KEY KEEP; sh "$HERE/toolchain-cache.sh" pull) || { kill $pids 2>/dev/null; exit 1; }
@@ -419,7 +426,7 @@ install)
   [ "$(readlink "$DL" 2>/dev/null)" = "$TC/downloads" ] || { rm -rf "$DL"; ln -s "$TC/downloads" "$DL"; }
   fi
   for p in $pids; do wait "$p" || { echo "inix setup: a parallel pull (Darwin root, simulator runtime, qemu, xcodeproj tools, metal-wine, Rust) failed" >&2; exit 1; }; done
-  X=$DL/xcode-27-cirrus/sdks; SW=$DL/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin; LL=$DL/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin
+  X=$DL/xcode-27-cirrus/sdks; SW=$DL/swift-6.4.1/$swift_tree/usr/bin; LL=$DL/llvm-23.1.3/$llvm_tree/bin
   [ -z "$pod" ] || { X=$XR/sdks; SW=$INIX_SWIFT_BIN; LL=$INIX_LLVM_BIN; }   # 10.INIX-882: the pod's own paths, not links to them
   # 10.INIX-782: the rust and tauri components link with the patched ld64.lld when the registry has it, else with the stock one
   LD=$LL/ld64.lld
@@ -489,11 +496,9 @@ install)
     # first darwin-run of the job in $RUNNER_TEMP/darwin-session and shared by the later ones, so keychain calls and `security` work as on the Mac runner
     dr_mac_tools "$INIX_HOME" "$X" "$LL"
     cp "$REPO/scripts/darwinuser/session.sh" "$INIX_HOME/bin/darwin-session"; chmod +x "$INIX_HOME/bin/darwin-session"
-    if [ -n "$native_dxrun" ] && [ -z "${INIX_MACHBROKER:-}" ] && command -v go >/dev/null; then
-      # The x86-64 bundle pairs the broker with QEMU. These two files
-      # build with the Go standard library alone on the native host.
+    if [ -n "$native_dxrun" ] && [ -z "${INIX_MACHBROKER:-}" ]; then
       INIX_MACHBROKER=$INIX_HOME/bin/machbroker
-      (cd "$REPO/scripts/darwinuser/machbroker" && CGO_ENABLED=0 GO111MODULE=off GOTOOLCHAIN=local go build -trimpath -o "$INIX_MACHBROKER" main.go broker.go)
+      INIX_DXQEMU_ROOT=$INIX_HOME/broker-build sh "$REPO/scripts/ci/dxqemu-inputs.sh" broker "$INIX_MACHBROKER"
     fi
     [ -x "${INIX_MACHBROKER:-}" ] || { echo "inix setup: set INIX_MACHBROKER to the host machbroker for darwin-session" >&2; exit 1; }
     SD=; [ -z "$simroot" ] || SD=$simroot/Developer
@@ -555,18 +560,30 @@ install)
     # (make_developer_dir.py, with the simulator runtime's XCTest when dxrun is there too), viraptor actool, and for app-hosted tests xcconfig
     # (fixtures/xcconfig.m, 10.INIX-662) built here for the simulator. `test` needs the dxrun component as well.
     export INIX_TOOLCHAINS_ROOT=$INIX_HOME/toolchains; T=$INIX_TOOLCHAINS_ROOT
-    [ -x "$T/bin/oras.real" ] || sh "$REPO/scripts/ci/oras-replica-install.sh" "$T" >&2
-    lk=$(sh "$REPO/scripts/ci/toolchains-inputs.sh" key)
-    if [ ! -f "$T/.pulled-$lk" ]; then
-      rm -rf "$T/swift-build-relocatable" "$T/viraptor-actool" "$T"/.pulled-*
-      xc=$(cat "$INIX_HOME/.fill-xctools"); cp -a "$xc/swift-build-relocatable" "$xc/viraptor-actool" "$T/"; chmod -R u+w "$T/swift-build-relocatable" "$T/viraptor-actool"; touch "$T/.pulled-$lk"
+    if [ "$linux_arch" = aarch64 ]; then
+      # Use the native runtime and resources. The optional external actool
+      # follows the public image convention. The iNIX asset writers are native.
+      rm -rf "$T/swift-build-relocatable" "$T"/.pulled-*
+      mkdir -p "$T/swift-build-relocatable"
+      ln -s "$SW/../lib/swift/linux" "$T/swift-build-relocatable/lib"
+      actool=${INIX_VIRAPTOR_ACTOOL:-$REPO/scripts/image/no-viraptor/actool}
+    else
+      [ -x "$T/bin/oras.real" ] || sh "$REPO/scripts/ci/oras-replica-install.sh" "$T" >&2
+      lk=$(sh "$REPO/scripts/ci/toolchains-inputs.sh" key)
+      if [ ! -f "$T/.pulled-$lk" ]; then
+        rm -rf "$T/swift-build-relocatable" "$T/viraptor-actool" "$T"/.pulled-*
+        xc=$(cat "$INIX_HOME/.fill-xctools"); cp -a "$xc/swift-build-relocatable" "$xc/viraptor-actool" "$T/"; chmod -R u+w "$T/swift-build-relocatable" "$T/viraptor-actool"; touch "$T/.pulled-$lk"
+      fi
+      actool=$T/viraptor-actool/actool
     fi
     # asset compilation scales the app icon (scripts/assets/iconscale.py, 4.INIX-635) with numpy. No pip (the runner image has none): the wheel of this
     # Python (scripts/ci/numpy-wheels.txt, whose sha256 must also be a pin of scripts/ci/numpy-requirements.txt, as ci.yml installs) fetched with its
     # sha256 checked and unzipped into a folder that INIX_PYDEPS names (the stand-ins run python3 -I), once per node and wheel
     tag=$(python3 -I -S -c 'import sys; print("cp%d%d" % sys.version_info[:2])')
-    nsha=$(awk -v t="$tag" '$1 == t { print $2 }' "$REPO/scripts/ci/numpy-wheels.txt"); nurl=$(awk -v t="$tag" '$1 == t { print $3 }' "$REPO/scripts/ci/numpy-wheels.txt")
-    [ -n "$nsha" ] && [ -n "$nurl" ] && [ "$(uname -m)" = x86_64 ] || { echo "inix setup: no pinned numpy wheel for $tag on $(uname -m) (scripts/ci/numpy-wheels.txt)" >&2; exit 1; }
+    wheel=$REPO/scripts/ci/numpy-wheels.txt
+    nsha=$(awk -v t="$tag" -v a="$linux_arch" '$1 == t && $2 == a { print $3 }' "$wheel")
+    nurl=$(awk -v t="$tag" -v a="$linux_arch" '$1 == t && $2 == a { print $4 }' "$wheel")
+    [ -n "$nsha" ] && [ -n "$nurl" ] || { echo "inix setup: no pinned numpy wheel for $tag on $(uname -m) (scripts/ci/numpy-wheels.txt)" >&2; exit 1; }
     grep -q "sha256:$nsha" "$REPO/scripts/ci/numpy-requirements.txt" || { echo "inix setup: numpy wheel $nsha is not pinned in numpy-requirements.txt" >&2; exit 1; }
     # 10.INIX-800: once per node and wheel (read only at run time, so jobs share it in place)
     npfill() { mkdir -p "$NF/dl" && get "$nurl" "$nsha" "$NF/dl/numpy.whl" && python3 -I -S -m zipfile -e "$NF/dl/numpy.whl" "$NF/py" && rm -rf "$NF/dl"; }
@@ -584,10 +601,13 @@ install)
     swb_cache=$(cat "$INIX_HOME/.fill-swbuild")
     swb=$swb_cache/swb
     sk=${swb_cache##*/}
+    if [ "$linux_arch" = aarch64 ]; then
+      cp -R "$swb"/SwiftBuild_*.resources "$drv"/SwiftPM_*.resources "$T/swift-build-relocatable/"
+    fi
     for b in swbuild SWBBuildServiceBundle; do cmp -s "$swb/$b" "$T/swift-build-relocatable/$b" || cp "$swb/$b" "$T/swift-build-relocatable/$b"; done
     # 10.INIX-882: in a pod the pod's own Xcode tree (XR), not the link to it
     XS=$INIX_HOME/xcodeproj-sdks
-    dr_xcodeproj "$B" "${XR:-$DL/xcode-27-cirrus}" "$SW" "$LL" "$DL/rcodesign-0.29.0/rcodesign" "$T/viraptor-actool/actool" "$XS" "$INIX_HOME/developer" "${SD:-}" "${dr_mac:-}"
+    dr_xcodeproj "$B" "${XR:-$DL/xcode-27-cirrus}" "$SW" "$LL" "$DL/rcodesign-0.29.0/rcodesign" "$actool" "$XS" "$INIX_HOME/developer" "${SD:-}" "${dr_mac:-}"
     printf '#!/bin/sh\nexec python3 -I %s/scripts/xcodeproj-ingest/inix_xcodebuild.py "$@"\n' "$REPO" > "$INIX_HOME/bin/inix-xcodebuild"; chmod +x "$INIX_HOME/bin/inix-xcodebuild"
     # 10.INIX-746: the Safari Web Extension converter (scripts/safari-ext/convert.py, the Linux stand-in for `xcrun safari-web-extension-converter`) beside it: its project is built by inix-xcodebuild
     printf '#!/bin/sh\nexec python3 -I %s/scripts/safari-ext/convert.py "$@"\n' "$REPO" > "$INIX_HOME/bin/inix-safari-web-extension-converter"; chmod +x "$INIX_HOME/bin/inix-safari-web-extension-converter"
@@ -606,12 +626,12 @@ install)
       echo "INIX_SWIFT_BUILD=$T/swift-build-relocatable/swift-build"
       echo "INIX_DEVELOPER_DIR=$INIX_HOME/developer"
       echo "INIX_XCODEPROJ_SDKS=$XS"
-      echo "INIX_VIRAPTOR_ACTOOL=$T/viraptor-actool/actool"
+      echo "INIX_VIRAPTOR_ACTOOL=$actool"
       echo "INIX_XCODE_VERSION_PLIST=$DL/xcode-27-cirrus/meta/version.plist"
       echo "INIX_XCODEBUILD=$INIX_HOME/bin/inix-xcodebuild"
       echo "INIX_SAFARI_WEB_EXTENSION_CONVERTER=$INIX_HOME/bin/inix-safari-web-extension-converter"
     } >> "$INIX_HOME/env"
-    echo "inix setup: inix-xcodebuild (swbuild $(sh "$REPO/scripts/ci/toolchains-inputs.sh" key | cut -c1-12) with swbuild-inputs $(echo "$sk" | cut -c1-12), developer folder $INIX_HOME/developer)" >&2 ;;
+    echo "inix setup: inix-xcodebuild ($linux_arch swbuild-inputs $(echo "$sk" | cut -c1-12), developer folder $INIX_HOME/developer)" >&2 ;;
   esac
   case " $comps " in *" launchd "*)
     # 10.INIX-751: `launchctl` (scripts/darwinuser/launchctl.py) on PATH, in a folder of its own that only this component adds, so a consumer's Linux

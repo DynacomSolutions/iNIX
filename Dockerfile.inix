@@ -5,7 +5,7 @@
 #   - LLVM 23.1.3 (clang, ld64.lld, llvm-libtool-darwin, dsymutil, llvm-bitcode-strip, llvm-lipo)
 #   - rcodesign 0.29.0 (apple-platform-rs)
 #   - OpenAppleMacrosServer 1.3.0
-#   - dxrun (static freestanding aarch64 ELF), patched qemu-aarch64 + dxtrap.so, and machbroker
+#   - dxrun (static freestanding aarch64 ELF), patched qemu-aarch64 + dxtrap.so on x86-64, and machbroker
 #   - Swift Build (swbuild) and the SwiftPM driver, built here from the pinned public sources with the iNIX patches
 #   - bubblewrap 0.13.1 (the sandbox of inix-xcodebuild; Ubuntu 24.04 has 0.9, which has no overlays) and NumPy 2.4.4
 #   - inix-xcodebuild (scripts/image/inix-xcodebuild)
@@ -22,7 +22,8 @@
 
 ARG BASE_IMAGE=ubuntu:24.04@sha256:534baea6a22c03a63003dbc8dbe78fe34bc0d7e595d9a9dc9834884ff530eb55
 
-FROM --platform=linux/amd64 ${BASE_IMAGE} AS base
+ARG TARGETARCH
+FROM ${BASE_IMAGE} AS base
 ENV DEBIAN_FRONTEND=noninteractive HOME=/root
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates curl xz-utils git python3 unzip zip openssl \
@@ -32,21 +33,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # ---- 1. Public binary toolchains (Swift 6.4.1, LLVM 23.1.3, rcodesign 0.29.0, OpenAppleMacrosServer)
 FROM base AS toolchains
-ARG SWIFT_URL=https://download.swift.org/swift-6.4.1-release/ubuntu2404/swift-6.4.1-RELEASE/swift-6.4.1-RELEASE-ubuntu24.04.tar.gz
-ARG SWIFT_SHA=7d246c7114077ad01dba4ad897628446ada4c489d6c7dbcf39ae3f25cbe17e8b
-ARG LLVM_URL=https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.3/LLVM-23.1.3-Linux-X64.tar.xz
-ARG LLVM_SHA=ca9fe385a5d9e2d88132dc0e23a00e9f87f38fa75f67207b5e457d208e71d013
-ARG RCS_URL=https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz
-ARG RCS_SHA=dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
+COPY scripts/ci/linux-host.sh /src/scripts/ci/linux-host.sh
 # The COPYING of rcodesign names its crates but has no text for this one
 ARG RING_URL=https://static.crates.io/crates/ring/ring-0.17.8.crate
 ARG RING_SHA=c17fa4cb658e3583423e915b9f3acc01cceaee1860e33d59ebae66adc3a2dc0d
-ARG OAM_URL=https://github.com/xtool-org/OpenAppleMacros/releases/download/v1.3.0/OpenAppleMacrosServer-x86_64
 ARG LLVM_LICENSE_SHA=8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee
 ARG OAM_LICENSE_SHA=df55b4e761e93ba4a447e17e3d9c365a0fc73aeca4c24deecf1044ecc8633d45
-ARG OAM_SHA=bc804ac517a4f1df270bacb655c9f7f57635bb4484dd536740b2516ae7a7b441
 
 RUN set -eu; \
+    . /src/scripts/ci/linux-host.sh; \
     mkdir -p /opt/inix/swift /opt/inix/llvm /opt/inix/bin /tmp/dl; \
     curl -fsSL -o /tmp/dl/swift.tgz "$SWIFT_URL"; echo "$SWIFT_SHA  /tmp/dl/swift.tgz" | sha256sum -c -; \
     tar -xzf /tmp/dl/swift.tgz -C /opt/inix/swift --strip-components=1; \
@@ -66,14 +61,14 @@ RUN set -eu; \
 
 # ---- 2. Go CLI (`inix`) and `machbroker`
 FROM base AS go-build
-ARG GO_VERSION=go1.26.5
-ARG GO_SHA256=5c2c3b16caefa1d968a94c1daca04a7ca301a496d9b086e17ad77bb81393f053
+COPY scripts/ci/linux-host.sh /src/scripts/ci/linux-host.sh
 ARG INIX_VERSION=dev
 ARG INIX_COMMIT=unknown
 ARG INIX_BUILD_DATE=unknown
 
 RUN set -eu; \
-    curl -fsSL -o /tmp/go.tgz "https://go.dev/dl/${GO_VERSION}.linux-amd64.tar.gz"; echo "${GO_SHA256}  /tmp/go.tgz" | sha256sum -c -; \
+    . /src/scripts/ci/linux-host.sh; \
+    curl -fsSL -o /tmp/go.tgz "$GO_URL"; echo "$GO_SHA  /tmp/go.tgz" | sha256sum -c -; \
     tar -C /usr/local -xzf /tmp/go.tgz && rm /tmp/go.tgz
 ENV PATH="/usr/local/go/bin:${PATH}"
 
@@ -87,11 +82,11 @@ COPY scripts/darwinuser/machbroker ./scripts/darwinuser/machbroker
 RUN set -eu; \
     mkdir -p /out/bin; \
     LDFLAGS="-s -w -X inix/inix/cmd.Version=${INIX_VERSION} -X inix/inix/cmd.Commit=${INIX_COMMIT} -X inix/inix/cmd.BuildDate=${INIX_BUILD_DATE}"; \
-    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOTOOLCHAIN=local go build -trimpath -ldflags "$LDFLAGS" -o /out/bin/inix .; \
+    CGO_ENABLED=0 GOOS=linux GOTOOLCHAIN=local go build -trimpath -ldflags "$LDFLAGS" -o /out/bin/inix .; \
     mkdir -p /tmp/machbroker && cp scripts/darwinuser/machbroker/main.go scripts/darwinuser/machbroker/broker.go /tmp/machbroker/; \
     printf 'module machbroker\n\ngo 1.20\n' > /tmp/machbroker/go.mod; \
-    (cd /tmp/machbroker && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOTOOLCHAIN=local go build -trimpath -ldflags="-s -w" -o /out/bin/machbroker .); \
-    CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Dir}}{{end}}{{end}}' . | sort -u > /tmp/modules; \
+    (cd /tmp/machbroker && CGO_ENABLED=0 GOOS=linux GOTOOLCHAIN=local go build -trimpath -ldflags="-s -w" -o /out/bin/machbroker .); \
+    CGO_ENABLED=0 GOOS=linux go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Dir}}{{end}}{{end}}' . | sort -u > /tmp/modules; \
     grep -q . /tmp/modules; \
     while read -r m d; do mkdir -p "/out/licenses/$(basename "$m")"; cp "$d"/LICENSE* "/out/licenses/$(basename "$m")/"; done < /tmp/modules; \
     mkdir -p /out/licenses/go; cp /usr/local/go/LICENSE /out/licenses/go/
@@ -102,8 +97,10 @@ ARG BWRAP_URL=https://github.com/containers/bubblewrap/releases/download/v0.13.1
 ARG BWRAP_SHA=0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d
 COPY scripts/darwinuser/qemu/build.sh /src/build.sh
 RUN set -eu; mkdir -p /out; cd /out; \
-    url=$(sed -n 's/^VERSION=//p' /src/build.sh); url="https://download.qemu.org/qemu-$url.tar.xz"; \
-    curl -fsSLO "$url"; echo "$(sed -n 's/^SHA256=//p' /src/build.sh)  $(basename "$url")" | sha256sum -c -; \
+    if [ "$(uname -m)" = x86_64 ]; then \
+      url=$(sed -n 's/^VERSION=//p' /src/build.sh); url="https://download.qemu.org/qemu-$url.tar.xz"; \
+      curl -fsSLO "$url"; echo "$(sed -n 's/^SHA256=//p' /src/build.sh)  $(basename "$url")" | sha256sum -c -; \
+    fi; \
     curl -fsSLO "$BWRAP_URL"; echo "$BWRAP_SHA  $(basename "$BWRAP_URL")" | sha256sum -c -
 
 FROM base AS bwrap-build
@@ -164,17 +161,27 @@ RUN set -eu; sh /src/scripts/image/build-swift-tools.sh join /swbuild /driver /o
 # ---- 7. NumPy: the wheel that scripts/ci pins for the CPython of the base image. Its copies of libgfortran and libquadmath (GPL and LGPL, from an unnamed
 # build of GCC) go: the libgfortran of Ubuntu, whose source code is known, takes the place of the first and does not need the second.
 FROM base AS numpy
-COPY scripts/ci/numpy-wheels.txt scripts/ci/numpy-requirements.txt /src/
-RUN set -eu; tag=$(python3 -I -c 'import sys; print("cp%d%d" % sys.version_info[:2])'); \
-    set -- $(awk -v t="$tag" '$1 == t { print $2, $3 }' /src/numpy-wheels.txt); grep -q "sha256:$1" /src/numpy-requirements.txt; \
+COPY scripts/ci/linux-host.sh scripts/ci/numpy-wheels.txt scripts/ci/numpy-requirements.txt /src/
+RUN set -eu; . /src/linux-host.sh; tag=$(python3 -I -c 'import sys; print("cp%d%d" % sys.version_info[:2])'); \
+    set -- $(awk -v t="$tag" -v a="$linux_arch" '$1 == t && $2 == a { print $3, $4 }' /src/numpy-wheels.txt); grep -q "sha256:$1" /src/numpy-requirements.txt; \
     curl -fsSL -o /tmp/numpy.whl "$2"; echo "$1  /tmp/numpy.whl" | sha256sum -c -; \
     python3 -I -m zipfile -e /tmp/numpy.whl /opt/inix/python; \
-    set -- /opt/inix/python/numpy.libs/libgfortran-*.so*; [ $# -eq 1 ]; [ -f "$1" ]; g=/usr/lib/x86_64-linux-gnu/libgfortran.so.5; [ -f "$g" ]; ln -sf "$g" "$1"; \
-    rm /opt/inix/python/numpy.libs/libquadmath-*.so*; \
+    set -- /opt/inix/python/numpy.libs/libgfortran-*.so*; [ $# -eq 1 ]; [ -f "$1" ]; g=/usr/lib/$linux_arch-linux-gnu/libgfortran.so.5; [ -f "$g" ]; ln -sf "$g" "$1"; \
+    rm -f /opt/inix/python/numpy.libs/libquadmath-*.so*; \
     mkdir -p /out/licenses/numpy; cp /opt/inix/python/numpy-*.dist-info/licenses/LICENSE.txt /out/licenses/numpy/
 
 # ---- 8. Final public runtime image
-FROM base AS final
+# BuildKit skips the unused emulator stage on ARM64. Keep QEMU and the
+# plugin variables out of the native image so dxrun selects direct execution.
+FROM base AS runtime-amd64
+COPY --from=qemu-build /opt/inix/dxqemu/bin/qemu-aarch64 /opt/inix/dxqemu/bin/qemu-aarch64
+COPY --from=qemu-build /opt/inix/dxqemu/lib/dxtrap.so /opt/inix/dxqemu/lib/dxtrap.so
+ENV QEMU=/opt/inix/dxqemu/bin/qemu-aarch64 \
+    INIX_DXTRAP=/opt/inix/dxqemu/lib/dxtrap.so
+
+FROM base AS runtime-arm64
+
+FROM runtime-${TARGETARCH} AS final
 
 COPY --from=toolchains /opt/inix/swift /opt/inix/swift
 COPY --from=toolchains /opt/inix/llvm /opt/inix/llvm
@@ -182,8 +189,6 @@ COPY --from=toolchains /opt/inix/bin/rcodesign /opt/inix/bin/rcodesign
 COPY --from=toolchains /opt/inix/bin/OpenAppleMacrosServer /opt/inix/bin/OpenAppleMacrosServer
 COPY --from=go-build /out/bin/inix /usr/local/bin/inix
 COPY --from=go-build /out/bin/machbroker /opt/inix/dxqemu/bin/machbroker
-COPY --from=qemu-build /opt/inix/dxqemu/bin/qemu-aarch64 /opt/inix/dxqemu/bin/qemu-aarch64
-COPY --from=qemu-build /opt/inix/dxqemu/lib/dxtrap.so /opt/inix/dxqemu/lib/dxtrap.so
 COPY --from=dxrun-build /out/bin/dxrun /opt/inix/bin/dxrun
 COPY --from=swift-tools /opt/inix/swift-build /opt/inix/swift-build
 COPY --from=bwrap-build /out/bwrap /usr/local/bin/bwrap
@@ -220,8 +225,6 @@ ENV INIX_IN_CONTAINER=1 \
     INIX_PYDEPS=/opt/inix/python \
     INIX_DXRUN=/opt/inix/bin/dxrun \
     DXRUN=/opt/inix/bin/dxrun \
-    QEMU=/opt/inix/dxqemu/bin/qemu-aarch64 \
-    INIX_DXTRAP=/opt/inix/dxqemu/lib/dxtrap.so \
     INIX_MACHBROKER=/opt/inix/dxqemu/bin/machbroker \
     PATH="/usr/local/bin:/opt/inix/bin:/opt/inix/swift/usr/bin:/opt/inix/llvm/bin:/opt/inix/dxqemu/bin:${PATH}"
 

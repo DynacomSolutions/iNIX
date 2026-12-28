@@ -13,6 +13,7 @@ set -eu
 SELF=$(realpath "$0"); HERE=$(dirname "$SELF"); REPO=$(dirname "$(dirname "$HERE")"); DU=$REPO/scripts/darwinuser
 ROOT=${INIX_DXQEMU_ROOT:-${CI_SCRATCH:-/tmp/ci}/dxqemu-inputs}; NAME=inix-dxqemu-inputs
 . "$HERE/common.sh"
+. "$HERE/linux-host.sh"
 # CPUs the pod may use: the cgroup quota (cpu.max), not nproc, which counts the node's
 ncpu() { n=$(nproc); q=$(cat /sys/fs/cgroup/cpu.max 2>/dev/null || echo max); case $q in max*) ;; *) c=$(( (${q% *} + ${q#* } - 1) / ${q#* } )); [ "$c" -ge "$n" ] || n=$c ;; esac; echo "$n"; }
 NINJA_URL=https://files.pythonhosted.org/packages/6e/53/ebfed7b689c338dd8ebeec9c0730c8d56821292f14e2536e5f3ef1a05744/ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
@@ -25,12 +26,26 @@ STW_URL=https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a00595
 STW_SHA=ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2
 WHW_URL=https://files.pythonhosted.org/packages/2e/29/69cfbb602cd91690c55d38ba9fe53e6a7e76a6fa647bf38f19c138d25449/wheel-0.48.0-py3-none-any.whl
 WHW_SHA=3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab
-GO_URL=https://go.dev/dl/go1.26.5.linux-amd64.tar.gz
-GO_SHA=5c2c3b16caefa1d968a94c1daca04a7ca301a496d9b086e17ad77bb81393f053
-key() { { hash_recipe_files "$SELF" "$HERE/common.sh"; cat "$DU/qemu/build.sh" "$DU"/qemu/patches/*.patch "$DU/dxtrap/build.sh" "$DU/dxtrap/dxtrap.c" "$DU/machbroker/main.go" "$DU/machbroker/broker.go"; } | sha256sum | cut -c1-32; }
+if [ "$linux_arch" = aarch64 ]; then
+  NINJA_URL=https://files.pythonhosted.org/packages/35/54/7368ce188625e39acc03ee362bb86cc9bfa6ad15e25c50889ae36e2889b3/ninja-1.13.2-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl
+  NINJA_SHA=d775a5e43e9088f507a6250d57fcf5678eb31268c545feb5064ffeee33735622
+fi
+key() { { echo "$linux_arch"; hash_recipe_files "$SELF" "$HERE/common.sh" "$HERE/linux-host.sh"; cat "$DU/qemu/build.sh" "$DU"/qemu/patches/*.patch "$DU/dxtrap/build.sh" "$DU/dxtrap/dxtrap.c" "$DU/machbroker/main.go" "$DU/machbroker/broker.go"; } | sha256sum | cut -c1-32; }
 dest() { echo "${1:-$ROOT/dxqemu}"; }
 
+# Native ARM64 sessions need the broker alone. Go is optional on the
+# consumer runner, so use the same checksum-verified fallback as the bundle.
+build_broker() {
+  mkdir -p "$ROOT/dl" "$ROOT/tools"
+  # 10.INIX-778: machbroker from its two source files alone (standard library only), in a module of its own so go.mod's requirements do not reach it
+  GO=go; command -v go >/dev/null 2>&1 || { get "$GO_URL" "$GO_SHA" "$ROOT/dl/go.tgz"; untar "$ROOT/dl/go.tgz" "$ROOT/tools"; GO=$ROOT/tools/go/bin/go; }
+  rm -rf "$ROOT/work/machbroker"; mkdir -p "$ROOT/work/machbroker" "$ROOT/work/gocache" "$ROOT/work/gotmp"
+  cp "$DU/machbroker/main.go" "$DU/machbroker/broker.go" "$ROOT/work/machbroker/"; printf 'module machbroker\n\ngo 1.20\n' > "$ROOT/work/machbroker/go.mod"
+  (cd "$ROOT/work/machbroker" && CGO_ENABLED=0 GOFLAGS=-trimpath GOCACHE="$ROOT/work/gocache" GOPATH="$ROOT/work/gopath" GOTMPDIR="$ROOT/work/gotmp" GOTOOLCHAIN=local "$GO" build -ldflags=-s -o "$1" .)
+}
+
 case "${1:-}" in
+broker) build_broker "${2:?expected a machbroker output path}" ;;
 key) key ;;
 exists) exists ;;
 env) D=$(dest "${2:-}"); echo "export QEMU='$D/bin/qemu-aarch64' INIX_DXTRAP='$D/lib/dxtrap.so' INIX_MACHBROKER='$D/bin/machbroker'" ;;
@@ -52,11 +67,7 @@ build)
   rm -rf "$D/share"; strip "$D/bin/qemu-aarch64" 2>/dev/null || true
   mkdir -p "$D/lib"
   CPATH="$D/include${CPATH:+:$CPATH}" sh "$DU/dxtrap/build.sh" "$D/lib/dxtrap.so"
-  # 10.INIX-778: machbroker from its two source files alone (standard library only), in a module of its own so go.mod's requirements do not reach it
-  GO=go; command -v go >/dev/null 2>&1 || { get "$GO_URL" "$GO_SHA" "$ROOT/dl/go.tgz"; untar "$ROOT/dl/go.tgz" "$ROOT/tools"; GO=$ROOT/tools/go/bin/go; }
-  rm -rf "$ROOT/work/machbroker"; mkdir -p "$ROOT/work/machbroker" "$ROOT/work/gocache" "$ROOT/work/gotmp"
-  cp "$DU/machbroker/main.go" "$DU/machbroker/broker.go" "$ROOT/work/machbroker/"; printf 'module machbroker\n\ngo 1.20\n' > "$ROOT/work/machbroker/go.mod"
-  (cd "$ROOT/work/machbroker" && CGO_ENABLED=0 GOFLAGS=-trimpath GOCACHE="$ROOT/work/gocache" GOPATH="$ROOT/work/gopath" GOTMPDIR="$ROOT/work/gotmp" GOTOOLCHAIN=local "$GO" build -ldflags=-s -o "$D/bin/machbroker" .)
+  build_broker "$D/bin/machbroker"
   # BUILDINFO from build.sh names the unstripped binary; record what is shipped
   sed -i '/^bin /d' "$D/BUILDINFO"
   { echo "bin qemu-aarch64 $(sha256sum "$D/bin/qemu-aarch64" | cut -d' ' -f1)"; echo "bin machbroker $(sha256sum "$D/bin/machbroker" | cut -d' ' -f1)"; echo "lib dxtrap.so $(sha256sum "$D/lib/dxtrap.so" | cut -d' ' -f1)"; echo "key $(key)"; } >> "$D/BUILDINFO"

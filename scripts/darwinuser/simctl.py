@@ -39,6 +39,8 @@ launchDaemons (tvOS: backboardd) has launch start those jobs beside the app, und
 import datetime, json, os, plistlib, random, re, shutil, signal, subprocess, sys, tempfile, time, uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path: sys.path.insert(0, HERE)
+from dxengine import dxrun_command
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 HOME = os.path.abspath(os.environ.get("INIX_CORESIM_HOME") or os.path.join(os.path.expanduser("~"), ".local", "share", "inix", "simhome"))
 DEVICES = os.path.join(HOME, "Library", "Developer", "CoreSimulator", "Devices")
@@ -638,21 +640,10 @@ def dx_command(d, prog, args, env):
     if "DXRUN_TASKTOKENS" not in host and "DXRUN_TASKTOKENS" not in env: host["DXRUN_TASKTOKENS"] = "1"
     pidsuspend_default(spawn_daemons(d), host, env)  # 14.INIX-914
     which = lambda n: shutil.which(n) or n
-    inner = [DXRUN, "-r", DXROOT, prog] + list(args)
-    system = os.uname()
-    native = system.sysname == "Linux" and system.machine in ("aarch64", "arm64")
-    if not native:
-        qemu = os.environ.get("QEMU") or "/usr/bin/qemu-aarch64"  # 10.INIX-943: as simlaunch.py, for a host without /usr/bin/qemu-aarch64
-        host["DXRUN_QEMU"] = qemu
-        host["QEMU_LD_PREFIX"] = "/"  # 10.INIX-931: see run.sh
-        inner = [qemu, "-cpu", "neoverse-n2,pauth-impdef=on"] + inner
+    e = dict(env); e.update(host)
+    inner = dxrun_command([DXRUN, "-r", DXROOT, prog] + list(args), e)
     argv = [which("systemd-run"), "--user", "--scope", "-q", "-p", "RuntimeMaxSec=%d" % (SPAWN_SECONDS + 30), "-p", "IOWeight=10",
             "-p", "CPUWeight=20", which("timeout"), "-k", "5", str(SPAWN_SECONDS)] + inner
-    e = dict(env); e.update(host)
-    if native:
-        # dxrun uses these for the device's own exec and posix_spawn.
-        e.pop("DXRUN_QEMU", None)
-        e.pop("DXRUN_QEMU_PLUGIN", None)
     # systemd-run --user needs the user manager's bus; it is taken from here and hidden from the guest like the rest
     for k in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):
         if os.environ.get(k) and k not in env:

@@ -20,7 +20,8 @@
 set -eu
 SELF=$(realpath "$0")
 . "$(dirname "$(dirname "$(dirname "$(dirname "$SELF")")")")/scripts/ci/common.sh"
-L=downloads/llvm-23.1.3/LLVM-23.1.3-Linux-X64; S=downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr
+. "$(dirname "$SELF")/../../../scripts/ci/linux-host.sh"
+L=downloads/llvm-23.1.3/$llvm_tree; S=downloads/swift-6.4.1/$swift_tree/usr
 # anchored, and * stops at /: lib/*.a must not reach lib/clang/23/lib/darwin/libclang_rt.*.a, which every Apple link needs
 TRIM="pydeps lazy-stats.json
 $L/bin/flang* $L/bin/f18-parse-demo $L/bin/bbc $L/bin/tco $L/bin/fir-* $L/bin/mlir-* $L/bin/tblgen-* $L/bin/lldb*
@@ -87,7 +88,7 @@ pull)
       rm -f "$bf"
       set +f
       rm -f "$C/.manifest.json"
-      [ -x "$D.tmp/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift" ] || { echo "inix setup: the unpacked bundle has no Swift toolchain" >&2; exit 1; }
+      [ -x "$D.tmp/$S/bin/swift" ] || { echo "inix setup: the unpacked bundle has no Swift toolchain" >&2; exit 1; }
       find "$D.tmp" -type f -perm /222 -exec chmod a-w {} +
       : > "$D.tmp/.ready"; mv "$D.tmp" "$D"
       for o in $(ls -dt "$C"/*/.ready 2>/dev/null | sed 's#/\.ready$##' | grep -v "^$D\$" | tail -n +3; find "$C" -mindepth 2 -maxdepth 2 -name .ready -mtime +3 | sed 's#/\.ready$##' | grep -v "^$D\$"); do

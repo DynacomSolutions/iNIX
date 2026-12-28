@@ -32,7 +32,7 @@ UDID=$(sed -n 's/^SB_UDID=\([0-9A-Fa-f-]*\).*/\1/p' "$LANE_SH" 2>/dev/null | hea
 
 # every file the key reads, except the four sub-recipes (their keys are read instead). setup.sh builds dxrun (build.sh, dxrun/*), lshost, notifyhost, simbridge, simfb and
 # iosurf with the toolchain's clang, so the toolchain key (xcode-inputs.sh) is in the key too. The dxqemu key covers qemu, dxtrap and machbroker, not dxrun.
-FILES="scripts/darwinuser/simlaunch.py scripts/darwinuser/coresim_catalogue.json scripts/darwinuser/sb865_linux.sh scripts/darwinuser/sb865_seed.sh
+FILES="scripts/darwinuser/simlaunch.py scripts/darwinuser/dxengine.py scripts/darwinuser/coresim_catalogue.json scripts/darwinuser/sb865_linux.sh scripts/darwinuser/sb865_seed.sh
   scripts/darwinuser/fixtures/lshost.c scripts/darwinuser/fixtures/notifyhost.c scripts/darwinuser/fixtures/screenprobe.m scripts/darwinuser/fixtures/screenprobe-Info.plist
   .github/actions/setup/simroot-cache.sh scripts/ci/root-unpack.sh scripts/ci/simroot-layout.sh scripts/ci/simroot-inputs.sh
   .github/actions/setup/setup.sh scripts/darwinuser/build.sh"

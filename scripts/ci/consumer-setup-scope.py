@@ -97,6 +97,7 @@ FULL_SUITE_PATTERNS = (
     "scripts/ci/consumer-setup-scope.py",
     "scripts/ci/xcode-inputs.sh",
     "scripts/ci/common.sh",
+    "scripts/ci/linux-host.sh",
     "scripts/ci/common-transport.sh",
     "scripts/ci/darwin_bundle.py",
     "scripts/ci/darwin-ld64-trampoline.sh",

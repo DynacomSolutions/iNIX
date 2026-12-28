@@ -11,12 +11,11 @@ PIP_URL=https://bootstrap.pypa.io/pip/zipapp/pip-26.2.2.pyz
 PIP_SHA=e5ef64ef63ff89a746014ad81658b76c1940385fdcdbc4fcbfa6e3ef1887352d
 SELF=$(realpath "$0"); HERE=$(dirname "$SELF"); REPO=$(dirname "$(dirname "$HERE")")
 ROOT=${INIX_X1_ROOT:-${CI_SCRATCH:-/tmp/ci}/x1-inputs}; NAME=inix-x1-inputs
+. "$HERE/linux-host.sh"
 . "$HERE/common.sh"
-LLVM_URL=https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.3/LLVM-23.1.3-Linux-X64.tar.xz
-LLVM_SHA=ca9fe385a5d9e2d88132dc0e23a00e9f87f38fa75f67207b5e457d208e71d013
 INST=$ROOT/llvm-x1
 
-key() { { hash_recipe_files "$SELF" "$HERE/common.sh"; cat "$HERE/pip-build.txt" "$HERE/../llvm-x1/build.sh" "$HERE/../llvm-x1/x1.patch"; } | sha256sum | cut -c1-32; }
+key() { { echo "$linux_arch"; hash_recipe_files "$SELF" "$HERE/common.sh" "$HERE/linux-host.sh"; cat "$HERE/pip-build.txt" "$HERE/../llvm-x1/build.sh" "$HERE/../llvm-x1/x1.patch"; } | sha256sum | cut -c1-32; }
 
 case "${1:-}" in
 key) key ;;
@@ -27,9 +26,9 @@ build)
   python3 -m pip --version >/dev/null 2>&1 || { mkdir -p "$ROOT/dl"; get "$PIP_URL" "$PIP_SHA" "$ROOT/dl/pip.pyz"; PIPRUN="python3 $ROOT/dl/pip.pyz"; }
   ${PIPRUN:-python3 -m pip} install --quiet --break-system-packages --target "$ROOT/pydeps" --require-hashes -r "$HERE/pip-build.txt"
   export PATH="$ROOT/pydeps/bin:$PATH" PYTHONPATH="$ROOT/pydeps"
-  [ -d "$ROOT/host/LLVM-23.1.3-Linux-X64" ] || { get "$LLVM_URL" "$LLVM_SHA" "$ROOT/dl/llvm.tar.xz"; untar "$ROOT/dl/llvm.tar.xz" "$ROOT/host"; rm -f "$ROOT/dl/llvm.tar.xz"; }
+  [ -d "$ROOT/host/$llvm_tree" ] || { get "$LLVM_URL" "$LLVM_SHA" "$ROOT/dl/llvm.tar.xz"; untar "$ROOT/dl/llvm.tar.xz" "$ROOT/host"; rm -f "$ROOT/dl/llvm.tar.xz"; }
   J=$(nproc); [ "$J" -le 16 ] || J=16   # a pod has the memory of its limit, not of the node
-  INIX_JOBS=$J sh "$REPO/scripts/llvm-x1/build.sh" "$ROOT/work" "$ROOT/host/LLVM-23.1.3-Linux-X64" "$INST"
+  INIX_JOBS=$J sh "$REPO/scripts/llvm-x1/build.sh" "$ROOT/work" "$ROOT/host/$llvm_tree" "$INST"
   rm -rf "$ROOT/work" "$ROOT/host" "$ROOT/dl" "$ROOT/pydeps" ;;
 push) pack_push application/vnd.inix.x1-inputs.v1.tar+gzip llvm-x1 ;;
 pull)

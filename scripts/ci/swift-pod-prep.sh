@@ -1,13 +1,12 @@
 #!/bin/sh
 # 10.INIX-839: the pinned Swift 6.4.1 toolchain and the system pieces a CI pod lacks for building Swift Build (libncurses/libtinfo 6 into the
-# toolchain's lib/swift/linux, the SQLite headers, the libsqlite3.so and libncurses.so link names), as scripts/ci/swiftpm-driver-inputs.sh prepares
-# them for the SwiftPM driver (same pins, same steps; that recipe keeps its own copy for now, so its key and artefact do not change).
+# toolchain's lib/swift/linux, the SQLite headers, the libsqlite3.so and libncurses.so link names), shared by Swift Build and the SwiftPM driver.
 # Sourced after common.sh, with ROOT, SWIFT_URL, SWIFT_SHA, NCURSES_*, TINFO_* and SQLITE_* set by the caller. swift_pod_prep sets SWB (the
 # toolchain's usr folder), exports CPATH and LIBRARY_PATH, and sets POD_SWIFT_FLAGS (the `swift build` flags for the SQLite headers and link names).
 swift_pod_prep() {
   mkdir -p "$ROOT/dl"
-  SW=$ROOT/swift; [ -x "$SW/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift" ] || { get "$SWIFT_URL" "$SWIFT_SHA" "$ROOT/dl/swift.tgz"; untar "$ROOT/dl/swift.tgz" "$SW"; rm -f "$ROOT/dl/swift.tgz"; }
-  SWB=$SW/swift-6.4.1-RELEASE-ubuntu24.04/usr
+  SW=$ROOT/swift; [ -x "$SW/$swift_tree/usr/bin/swift" ] || { get "$SWIFT_URL" "$SWIFT_SHA" "$ROOT/dl/swift.tgz"; untar "$ROOT/dl/swift.tgz" "$SW"; rm -f "$ROOT/dl/swift.tgz"; }
+  SWB=$SW/$swift_tree/usr
   # into lib/swift/linux, on the RUNPATH of every Swift tool, as xcode-inputs.sh does (the pod has no dpkg-deb: the .deb is read in Python)
   SWL=$SWB/lib/swift/linux
   for lib in "ncurses $NCURSES_URL $NCURSES_SHA" "tinfo $TINFO_URL $TINFO_SHA"; do
@@ -46,8 +45,8 @@ while i < len(d):
   fi
   # the link names the image lacks (it has only the runtime libraries the pinned swift-build loads): libsqlite3.so, and libncurses.so (llbuild's
   # -lncurses), a linker script over libncursesw.so.6 and libtinfo.so.6 as Ubuntu's libncurses-dev writes it (setupterm is in libtinfo)
-  lib() { l=$({ ldconfig -p || /sbin/ldconfig -p; } 2>/dev/null | awk -v n="$1" '$1 == n && /x86-64/ { print $NF; exit }')
-          for c in /usr/lib/x86_64-linux-gnu/$1 /usr/lib64/$1 /usr/lib/$1; do [ -n "$l" ] || { [ -e "$c" ] && l=$c; }; done
+  lib() { l=$({ ldconfig -p || /sbin/ldconfig -p; } 2>/dev/null | awk -v n="$1" -v a="$linux_arch" '$1 == n && ((a == "aarch64" && /AArch64|aarch64/) || (a == "x86_64" && /x86-64/)) { print $NF; exit }')
+          for c in /usr/lib/$linux_arch-linux-gnu/$1 /usr/lib64/$1 /usr/lib/$1; do [ -n "$l" ] || { [ -e "$c" ] && l=$c; }; done
           [ -n "$l" ] || { echo "swift-pod-prep: no $1 on this host" >&2; exit 1; }; echo "$l"; }
   sq=$(lib libsqlite3.so.0); nc=$(lib libncursesw.so.6); ti=$(lib libtinfo.so.6)
   ln -sf "$sq" "$SQ/lib/libsqlite3.so"; echo "INPUT($nc $ti)" > "$SQ/lib/libncurses.so"

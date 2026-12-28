@@ -12,7 +12,8 @@ BM=${BM:-/mnt}; SWB_PATCHES=${SWB_PATCHES:-"0001 0002 0004 0005 0006 0007 0008 0
 WORK=$1; OUT=$2; H=$(cd "$(dirname "$0")" && pwd)
 D=${D:-${INIX_DATA:-$HOME/.inix}}
 # SWIFT_BIN (10.INIX-839): the Swift 6.4.1 toolchain's bin folder (default the host's; scripts/ci/swbuild-inputs.sh passes the one it fetched)
-export PATH=${SWIFT_BIN:-$D/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin}:$PATH
+. "$(dirname "$(realpath "$0")")/../ci/linux-host.sh"
+export PATH=${SWIFT_BIN:-$D/downloads/swift-6.4.1/$swift_tree/usr/bin}:$PATH
 export SWIFT_DETERMINISTIC_HASHING=1 SOURCE_DATE_EPOCH=1700000000
 SWB_COMMIT=495f7280b7d9a2eba9230d016c1b3d97bd10b2a6
 mkdir -p "$WORK" "$OUT"; : > "$OUT/SHA256SUMS"
@@ -29,17 +30,17 @@ one() {  # runs inside the namespace, with WORK/b$i mounted at $BM
   BUILD swbuild > "$WORK/build-$i.log" 2>&1; BUILD SWBBuildServiceBundle >> "$WORK/build-$i.log" 2>&1
   # Pass 2 as in build_driver.sh: keep the generated modulemaps with the epoch as mtime, wipe products and database, build again.
   X=$B/swift-build/.build
-  (cd "$X/x86_64-unknown-linux-gnu" && find . -name '*.modulemap' -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} + && find . -name '*.modulemap' -print0 | tar --null -T - --mtime="@$SOURCE_DATE_EPOCH" -cf "$WORK/modulemaps.tar")
-  rm -rf "$X/x86_64-unknown-linux-gnu" "$X/build.db" "$X/release.yaml" "$X/plugin-tools.yaml"
-  (cd "$X" && mkdir -p x86_64-unknown-linux-gnu && cd x86_64-unknown-linux-gnu && tar -xpf "$WORK/modulemaps.tar")
+  (cd "$X/$linux_arch-unknown-linux-gnu" && find . -name '*.modulemap' -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} + && find . -name '*.modulemap' -print0 | tar --null -T - --mtime="@$SOURCE_DATE_EPOCH" -cf "$WORK/modulemaps.tar")
+  rm -rf "$X/$linux_arch-unknown-linux-gnu" "$X/build.db" "$X/release.yaml" "$X/plugin-tools.yaml"
+  (cd "$X" && mkdir -p "$linux_arch-unknown-linux-gnu" && cd "$linux_arch-unknown-linux-gnu" && tar -xpf "$WORK/modulemaps.tar")
   BUILD swbuild > "$WORK/build-$i-pass2.log" 2>&1; BUILD SWBBuildServiceBundle >> "$WORK/build-$i-pass2.log" 2>&1
-  R=$X/x86_64-unknown-linux-gnu/release
+  R=$X/$linux_arch-unknown-linux-gnu/release
   cp "$R/swbuild" "$OUT/swbuild-$i"; cp "$R/SWBBuildServiceBundle" "$OUT/SWBBuildServiceBundle-$i"
   (cd "$R" && find SwiftBuild_*.resources -type f -print0 | sort -z | xargs -0 sha256sum > "$OUT/bundles-$i.sums")
   (cd "$OUT" && sha256sum "swbuild-$i" "SWBBuildServiceBundle-$i" "bundles-$i.sums" >> SHA256SUMS)
 }
 SWB_SWIFT_FLAGS=${SWB_SWIFT_FLAGS:-}
-export -f one; export SWB_SWIFT_FLAGS TAG FRV WORK OUT H D BM SWB_PATCHES SWB_COMMIT PATH SWIFT_DETERMINISTIC_HASHING SOURCE_DATE_EPOCH
+export -f one; export linux_arch SWB_SWIFT_FLAGS TAG FRV WORK OUT H D BM SWB_PATCHES SWB_COMMIT PATH SWIFT_DETERMINISTIC_HASHING SOURCE_DATE_EPOCH
 for i in $(seq "$BUILDS"); do
   rm -rf "$WORK/b$i"; mkdir -p "$WORK/b$i"
   # NO_NS=1 (10.INIX-839, a CI pod, which has no user namespaces): build in WORK/b$i itself; the binaries then embed that path instead of $BM

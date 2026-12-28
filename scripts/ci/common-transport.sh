@@ -33,6 +33,11 @@ tar() {
 }
 ORAS_URL=https://github.com/oras-project/oras/releases/download/v1.3.4/oras_1.3.4_linux_amd64.tar.gz
 ORAS_SHA=f27adb935022d94df8dc77719c322dda592c78a0d57a6f7dcdd8d900b248c454
+case $(uname -m) in
+  aarch64|arm64)
+    ORAS_URL=https://github.com/oras-project/oras/releases/download/v1.3.4/oras_1.3.4_linux_arm64.tar.gz
+    ORAS_SHA=15702c6e3a4a56a8bd8ac5c17efdbcab56d9bada661ccbcf017f5b10c1d89399 ;;
+esac
 oras() {
   if [ ! -x "$ROOT/bin/oras" ]; then
     mkdir -p "$ROOT/bin" "$ROOT/dl"; get "$ORAS_URL" "$ORAS_SHA" "$ROOT/dl/oras.tgz"; tar -xzf "$ROOT/dl/oras.tgz" -C "$ROOT/bin" oras

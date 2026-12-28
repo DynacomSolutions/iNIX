@@ -9,12 +9,20 @@
 #   INIX_VERSION, INIX_COMMIT, INIX_BUILD_DATE  build arguments of the same names. SWIFT_JOBS: compile jobs of each Swift stage (Dockerfile.inix)
 #   DOCKER_CONFIG     the folder of config.json, which buildctl reads for the registry login. This script never reads a password.
 #   CI_REGISTRY_CACHE a registry that speaks HTTP: tags of the form $CI_REGISTRY_CACHE/... are pushed over HTTP
+#   INIX_IMAGE_PLATFORM  linux/amd64 or linux/arm64 (defaults to the host)
 #   BUILDCTL          a buildctl program. Otherwise the one on PATH, else the pinned release is fetched into a temporary folder
 set -eu
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
-VERSION=v0.35.2; SHA=4c4f173e211d644cc02b04f6af5701d570888edcc28509e2b2835fa1cff49b67   # linux-amd64
+VERSION=v0.35.2
+case $(uname -m) in
+  x86_64|amd64) arch=amd64; SHA=4c4f173e211d644cc02b04f6af5701d570888edcc28509e2b2835fa1cff49b67 ;;
+  aarch64|arm64) arch=arm64; SHA=57def7822b3159b49843bcce41adde80f5622d0f28352acd5779a082b6ab9eb1 ;;
+  *) echo "build.sh: unsupported host $(uname -m)" >&2; exit 2 ;;
+esac
 usage() { [ -z "${1:-}" ] || echo "build.sh: $1" >&2; echo "usage: sh scripts/image/build.sh [--push] IMAGE:TAG [IMAGE:TAG ...]" >&2; exit 2; }
 
+platform=${INIX_IMAGE_PLATFORM:-linux/$arch}
+case $platform in linux/amd64|linux/arm64) ;; *) usage "unsupported image platform $platform" ;; esac
 push=; names=; http=; tls=
 for a; do
   case $a in
@@ -40,14 +48,14 @@ esac
 work=$(mktemp -d "${CI_SCRATCH:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}}/inix-image.XXXXXX"); trap 'rm -rf "$work"' EXIT; trap 'exit 130' INT TERM
 b=${BUILDCTL:-$(command -v buildctl || :)}
 if [ -z "$b" ]; then
-  curl -fsSL --proto '=https' --retry 5 -o "$work/buildkit.tgz" "https://github.com/moby/buildkit/releases/download/$VERSION/buildkit-$VERSION.linux-amd64.tar.gz"
+  curl -fsSL --proto '=https' --retry 5 -o "$work/buildkit.tgz" "https://github.com/moby/buildkit/releases/download/$VERSION/buildkit-$VERSION.linux-$arch.tar.gz"
   echo "$SHA  $work/buildkit.tgz" | sha256sum -c - >&2
   tar -xzf "$work/buildkit.tgz" -C "$work" bin/buildctl; b=$work/bin/buildctl
 fi
 
 if [ -n "$push" ]; then target=release; else target=smoke; fi
 set -- --addr "$addr" build --progress plain --frontend dockerfile.v0 --local "context=$REPO" --local "dockerfile=$REPO" \
-  --opt filename=Dockerfile.inix --opt platform=linux/amd64 --opt "target=$target"
+  --opt filename=Dockerfile.inix --opt "platform=$platform" --opt "target=$target"
 for v in INIX_VERSION INIX_COMMIT INIX_BUILD_DATE SWIFT_JOBS; do
   eval "x=\${$v:-}"; [ -z "$x" ] || set -- "$@" --opt "build-arg:$v=$x"
 done

@@ -48,6 +48,9 @@ def rust(work):
     env["PATH"] = bin_ + os.pathsep + os.environ["PATH"]
     if not os.path.exists(os.path.join(bin_, "cargo")):
         arch = os.uname().machine
+        arch = {"arm64": "aarch64", "amd64": "x86_64"}.get(arch, arch)
+        if arch not in RUSTUP_SHA:
+            sys.exit(f"no pinned rustup-init for {arch}")
         url = f"https://static.rust-lang.org/rustup/archive/{RUSTUP}/{arch}-unknown-linux-gnu/rustup-init"
         os.makedirs(home, exist_ok=True)
         init = os.path.join(home, "rustup-init")

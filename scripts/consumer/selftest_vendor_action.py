@@ -30,6 +30,7 @@ def main():
         files = [os.path.relpath(os.path.join(d, f), dest) for d, _, fs in os.walk(dest) for f in fs]
         assert not [f for f in files if os.path.basename(f).startswith("selftest_")], "selftest_ file copied"
         for need in ("scripts/swiftbuild/build_driver.sh", "scripts/swiftbuild/relocate_runpath.py", "scripts/swiftbuild/swift-build-driver.Package.resolved",
+                     "scripts/ci/linux-host.sh", "scripts/darwinuser/dxengine.py", "scripts/image/no-viraptor/actool",
                      "scripts/swiftbuild/swbuild.Package.resolved", "scripts/swiftbuild/make_swift_sdk.py", "scripts/swiftbuild/make_developer_dir.py",
                      "scripts/swiftbuild/ld64-relocatable.sh", "scripts/swiftbuild/standins/actool.py", "scripts/xcodeproj-ingest/inix_xcodebuild.py",
                      "scripts/xcodeproj-ingest/swb_builtins.py", "scripts/safari-ext/convert.py", "scripts/bundle", "scripts/darwinuser/fixtures/xcconfig.m"):

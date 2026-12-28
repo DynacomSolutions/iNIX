@@ -142,7 +142,8 @@ def main():
         # every file the key reads
         files = subprocess.run(["sh", RECIPE, "files"], capture_output=True, text=True, env=rig.env(rig.root("f")), check=True).stdout.split()
         check("key: the file list is not empty and holds the lane script, simlaunch.py and the simbridge source", len(files) > 10 and "scripts/darwinuser/sb865_linux.sh" in files
-              and "scripts/darwinuser/simlaunch.py" in files and any("simbridge" in f for f in files))
+              and "scripts/darwinuser/simlaunch.py" in files and "scripts/darwinuser/dxengine.py" in files
+              and any("simbridge" in f for f in files))
         for rel in files:
             d = os.path.join(tmp, "m"); shutil.rmtree(d, ignore_errors=True); shutil.copytree(rig.src, d)
             with open(os.path.join(d, rel), "a") as f: f.write("# change\n")

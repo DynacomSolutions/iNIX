@@ -13,6 +13,7 @@
 #define LC_IDFVMLIB 0xf
 #define LC_LOAD_DYLINKER 0xe
 #define MH_DYLINKER 7
+#define MH_DYLIB_IN_CACHE 0x80000000u
 #define LC_UNIXTHREAD 0x5
 #define LC_MAIN 0x80000028
 #define S_ATTR_PURE_INSTRUCTIONS 0x80000000u
@@ -61,6 +62,16 @@ static u32 unpac(u32 w, int arm64e)
     return w;
 }
 
+static inline u32 patch_clock(u32 w)
+{
+    u32 op = w & ~31u;
+    if (op == 0xd53be040u || op == 0xd53be0c0u) /* CNTVCT_EL0, CNTVCTSS_EL0 */
+        return DX_CLOCK_BRK | ((w & 31u) << 5);
+    if (op == 0xd53be000u) /* CNTFRQ_EL0 */
+        return DX_CLOCK_BRK | ((32u | (w & 31u)) << 5);
+    return w;
+}
+
 /* the rewrite of one instruction word (svc #0x80, mrs TPIDR*, PAC) */
 static u32 patch_word(u32 w, int count, int arm64e)
 {
@@ -68,11 +79,8 @@ static u32 patch_word(u32 w, int count, int arm64e)
     /* An inline MRS bypasses libsyscall and the commpage. Retain the
      * single-instruction fast path on a 24 MHz machine. */
     if (dx.host_cntfrq != DX_MACH_HZ) {
-        u32 op = w & ~31u;
-        if (op == 0xd53be040u || op == 0xd53be0c0u) /* CNTVCT_EL0, CNTVCTSS_EL0 */
-            return DX_CLOCK_BRK | ((w & 31u) << 5);
-        if (op == 0xd53be000u) /* CNTFRQ_EL0 */
-            return DX_CLOCK_BRK | ((32u | (w & 31u)) << 5);
+        u32 clock = patch_clock(w);
+        if (clock != w) return clock;
     }
     if ((w & ~0x1fu) == 0xd53bd040u) return 0xd2800000u | (w & 0x1f); /* Darwin's TPIDR_EL0 holds the CPU number: read as 0 */
     if ((w & ~0x1fu) == 0xd53bd060u) { if (count) n_patched_mrs++; return 0xd53bd040u | (w & 0x1f); }
@@ -115,16 +123,36 @@ static void dx_patch_text(u64 addr, u64 size, int arm64e)
     __builtin___clear_cache((char *)addr, (char *)e);
 }
 
-/* Patch the instruction sections of a Mach-O image whose header starts at addr, limited to [addr, addr+len). */
-void dx_patch_mapping(void *addr, size_t len)
+/* mkroot already patched SVC, TLS and PAC. Reapplying its TLS rewrite
+ * would turn a thread pointer into a CPU number. Only change clock reads. */
+static void patch_cache_clocks(u8 *base, u64 off, u64 size, u8 *dirty)
 {
-    struct mh64 *h = addr;
-    if (len < sizeof *h || h->magic != MH_MAGIC_64) return;
-    if (h->sizeofcmds > len - sizeof *h) return;
+    if (off & 3) return;
+    u32 *p = (u32 *)(base + off);
+    for (u64 i = 0; i < size / 4; i++) {
+        u32 w = p[i];
+        if ((w >> 8) != 0xd53be0) continue;
+        u32 clock = patch_clock(w);
+        if (clock == w) continue;
+        p[i] = clock;
+        u64 pg = (off + 4 * i) / 4096;
+        dirty[pg / 8] |= 1u << (pg % 8);
+        __builtin___clear_cache((char *)(p + i), (char *)(p + i + 1));
+    }
+}
+
+/* Cached images use the unslid mapping address as the base. A segment
+ * file offset in a subcache need not be zero. Check all offsets against
+ * the actual bytes mapped, including headers near the end of the file. */
+static void patch_image(struct mh64 *h, void *addr, size_t len, u64 textvm, u8 *dirty)
+{
+    size_t left = len - ((u8 *)h - (u8 *)addr);
+    if (left < sizeof *h || h->magic != MH_MAGIC_64) return;
+    if (h->sizeofcmds > left - sizeof *h) return;
     u8 *c = (u8 *)(h + 1), *ce = c + h->sizeofcmds;
-    u64 textvm = 0; int have = 0;
+    int have = dirty != NULL;
     /* cmdsize, nsects and the section ranges come from the file: every one is checked against what is left, by subtraction so that no sum can wrap */
-    for (u8 *q = c; (size_t)(ce - q) >= sizeof(struct lc); q += ((struct lc *)q)->cmdsize) {
+    for (u8 *q = c; !have && (size_t)(ce - q) >= sizeof(struct lc); q += ((struct lc *)q)->cmdsize) {
         struct seg64 *s = (struct seg64 *)q;
         if (s->cmdsize < sizeof(struct lc) || s->cmdsize > (size_t)(ce - q)) break;
         if (s->cmd == LC_SEGMENT_64 && s->cmdsize >= sizeof *s && s->fileoff == 0 && s->filesize) { textvm = s->vmaddr; have = 1; break; }
@@ -141,8 +169,50 @@ void dx_patch_mapping(void *addr, size_t len)
             if (!(sc[i].flags & (S_ATTR_PURE_INSTRUCTIONS | S_ATTR_SOME_INSTRUCTIONS))) continue;
             u64 off = sc[i].addr - textvm;
             if (off > len || sc[i].size > len - off) continue;
-            dx_patch_text((u64)addr + off, sc[i].size, arm64e);
+            if (dirty) {
+                u64 in_segment = sc[i].addr - s->vmaddr;
+                if (!(s->initprot & PROT_EXEC) || in_segment > s->filesize || sc[i].size > s->filesize - in_segment) continue;
+                patch_cache_clocks(addr, off, sc[i].size, dirty);
+            } else dx_patch_text((u64)addr + off, sc[i].size, arm64e);
         }
+    }
+}
+
+void dx_patch_mapping(void *addr, size_t len)
+{
+    patch_image(addr, addr, len, 0, NULL);
+}
+
+/* Each dyld subcache starts with its own mapping table. Its text images
+ * are page aligned, including dyld itself. Use the same section flags as
+ * mkroot.py. A warm start copies only the changed pages from cache.c. */
+static void patch_shared_cache(int fd, u64 off, u8 *addr, size_t len)
+{
+    if (fd < 0 || dx.nopatch || dx.host_cntfrq == DX_MACH_HZ) return;
+    struct l_stat st;
+    if (lsys2(L_fstat, fd, &st) < 0 || st.st_size <= 0 || off >= (u64)st.st_size) return;
+    if (len > (u64)st.st_size - off) len = (u64)st.st_size - off;
+    if (len < 24) return;
+    u32 mo = *(u32 *)(addr + 16), mc = *(u32 *)(addr + 20);
+    struct mapping { u64 vm, size, fileoff; u32 maxprot, initprot; };
+    if (mo > len || (mo & 7) || mc > (len - mo) / sizeof(struct mapping)) return;
+    struct mapping *maps = (struct mapping *)(addr + mo);
+    for (u32 i = 0; i < mc; i++) {
+        if (maps[i].fileoff != off || !(maps[i].initprot & PROT_EXEC)) continue;
+        if (len > maps[i].size) len = maps[i].size;
+        if (len < 4096 || (len & 4095)) return;
+        if (!dx.patch_check && dx_pcache_map(fd, off, len, (u64)addr)) return;
+        u64 bytes = (len / 4096 + 7) / 8;
+        u8 *dirty = dx_alloc(bytes);
+        memset(dirty, 0, bytes);
+        for (u64 p = 4096; p < len; p += 4096) {
+            struct mh64 *h = (struct mh64 *)(addr + p);
+            if (h->magic != MH_MAGIC_64 || h->cputype != CPU_TYPE_ARM64 || !(h->flags & MH_DYLIB_IN_CACHE)) continue;
+            patch_image(h, addr, len, maps[i].vm, dirty);
+        }
+        dx_pcache_store_dirty(fd, off, len, (u64)addr, dirty);
+        dx_free(dirty);
+        return;
     }
 }
 
@@ -417,10 +487,13 @@ static void dx_patch_dyld_sim(void *addr, size_t len)
 }
 
 /* 14.806: patch a private file-backed PROT_EXEC Mach-O mapping through the on-disk patch cache (10.INIX-873).
- * Skips dyld_shared_cache (non-MH_MAGIC_64) and anonymous/shared mappings (fd < 0); any cache miss or error
- * falls back cleanly to dx_patch_mapping(). */
+ * Private executable dyld mappings need only the clock pass. */
 void dx_patch_mapping_fd(int fd, u64 off, void *addr, size_t len)
 {
+    if (len >= 24 && !memcmp(addr, "dyld_v1", 7)) {
+        patch_shared_cache(fd, off, addr, len);
+        return;
+    }
     struct mh64 *h = addr;
     if (len < sizeof *h || h->magic != MH_MAGIC_64) return;
     if (h->sizeofcmds > len - sizeof *h) return;

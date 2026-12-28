@@ -72,7 +72,8 @@ exit 43"""
 
     def test_simulator_children(self):
         stale = {"DXRUN_QEMU": "/stale", "DXRUN_QEMU_PLUGIN": "/stale.so"}
-        settings = dict(self.env, **stale, QEMU=self.qemu, XDG_RUNTIME_DIR=self.env["HOME"], QEMU_TB_SIZE="256")
+        settings = dict(self.env, **stale, XDG_RUNTIME_DIR=self.env["HOME"], QEMU_TB_SIZE="256")
+        del settings["QEMU"]  # Resolve qemu-aarch64 on the host PATH, not the simulator's.
         with patch.dict(os.environ, settings, clear=True):
             spawn = runpy.run_path(str(RUN.with_name("simctl.py")))["dx_command"]
             launch = runpy.run_path(str(RUN.with_name("simlaunch.py")))["dxrun_command"]
@@ -97,6 +98,24 @@ exit 43"""
                         for proc in (env, child):
                             self.assertTrue(stale.keys().isdisjoint(proc))
 
+    def test_simulator_explicit_plugin(self):
+        host = os.uname_result(("Linux", "test", "", "", "arm64"))
+        settings = {**self.env, "DXTRAP": str(self.plugin), "QEMU": "qemu-aarch64", "DXRUN_QEMU_CPU": "cpu-test"}
+        with patch.dict(os.environ, settings, clear=True), patch("os.uname", return_value=host):
+            spawn = runpy.run_path(str(RUN.with_name("simctl.py")))["dx_command"]
+            launch = runpy.run_path(str(RUN.with_name("simlaunch.py")))["dxrun_command"]
+            env = {}
+            device = launch([self.dxrun, *self.args], env)
+            with patch.dict(spawn.__globals__, catalogue=lambda device: {}):
+                argv, child = spawn({"UDID": "fixture"}, self.args[2], self.args[3:], {})
+            prefix = [self.qemu, "-cpu", "cpu-test", "-plugin", str(self.plugin)]
+            self.assertEqual(device, [*prefix, self.dxrun, *self.args])
+            self.assertEqual(argv[-len(device):], device)
+            for proc in (env, child):
+                self.assertEqual(proc["DXRUN_QEMU"], self.qemu)
+                self.assertEqual(proc["DXRUN_QEMU_PLUGIN"], str(self.plugin))
+                self.assertEqual(proc["DXRUN_NOPATCH"], "1")
+
     def install(self, arch, **extra):
         return subprocess.run(["sh", SETUP, "install"], text=True, capture_output=True, timeout=30,
                               env={**self.env, "MACHINE": arch, "QEMU": "", **extra})
@@ -110,13 +129,13 @@ exit 43"""
                 self.assertNotIn("QEMU=", proc.stdout)
                 self.check_launch([self.dxrun, "", "", ""], script=self.home / "bin/darwin-run", MACHINE=arch)
 
-        missing = self.install("x86_64")
+        missing = self.install("x86_64", QEMU="/missing/qemu")
         self.assertEqual(missing.returncode, 2)
         self.assertIn("QEMU", missing.stderr)
         missing = self.install("x86_64", QEMU=self.qemu)
         self.assertEqual(missing.returncode, 2)
         self.assertIn("INIX_DXTRAP", missing.stderr)
-        proc = self.install("x86_64", QEMU=self.qemu, INIX_DXTRAP=str(self.plugin))
+        proc = self.install("x86_64", INIX_DXTRAP=str(self.plugin))
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn(f"QEMU={self.qemu}\n", proc.stdout)
 

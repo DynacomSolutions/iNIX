@@ -357,6 +357,7 @@ struct dx_image {
 int dx_load_macho(const char *hostpath, u64 want_slide, int anywhere, struct dx_image *img);
 int dx_pcache_map(int fd, u64 foff, u64 len, u64 a);    /* 10.INIX-873 (cache.c) */
 void dx_pcache_store(int fd, u64 foff, u64 len, u64 a);
+void dx_pcache_store_dirty(int fd, u64 foff, u64 len, u64 a, const u8 *dirty);
 void dx_patch_mapping(void *addr, size_t len);
 void dx_patch_mapping_fd(int fd, u64 off, void *addr, size_t len);
 void dx_dyld_altname_unmapped(u64 a, u64 size);

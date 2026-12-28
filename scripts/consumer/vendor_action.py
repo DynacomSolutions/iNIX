@@ -31,6 +31,7 @@ FOLDERS = [
 ]
 # single files for the release step of a macOS app (offline Gatekeeper check, bundle seal check): scripts/gatekeeper/static_inputs.py and what it imports
 FILES = [
+    "scripts/image/no-viraptor/actool",  # native ARM64 fallback for unsupported catalogues
     "scripts/xctest/uitest_layout.py",  # xcuitest_run stages Apple's runner for inix-xcodebuild test
     "scripts/gatekeeper/static_inputs.py",
     "scripts/gatekeeper/apple_roots.py",

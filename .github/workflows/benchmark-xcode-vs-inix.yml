@@ -1,0 +1,87 @@
+name: Native macOS (Xcode) vs iNIX on Linux
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-xcode-vs-inix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  xcode:
+    name: Native macOS (Xcode, Apple Silicon)
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, sign and run with Xcode
+        run: python3 -I scripts/benchmark/xcode-vs-inix/benchmark.py --host xcode --output xcode.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: samples-xcode
+          path: xcode.json
+          if-no-files-found: error
+
+  x86:
+    name: iNIX Linux (x86-64, QEMU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, sign and run with dxrun under QEMU
+        run: bash scripts/benchmark/xcode-vs-inix/linux.sh --host linux-x86_64 --output linux-x86_64.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: samples-linux-x86_64
+          path: linux-x86_64.json
+          if-no-files-found: error
+
+  arm:
+    name: iNIX Linux (ARM64, native)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build, sign and run with native dxrun
+        run: bash scripts/benchmark/xcode-vs-inix/linux.sh --host linux-arm64 --output linux-arm64.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: samples-linux-arm64
+          path: linux-arm64.json
+          if-no-files-found: error
+
+  compare:
+    name: Compare validated timings
+    needs: [xcode, x86, arm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: samples-*
+          path: samples
+          merge-multiple: true
+      - name: Compare the same workload and revision
+        run: |
+          python3 -I scripts/benchmark/xcode-vs-inix/compare.py --commit "$GITHUB_SHA" \
+            samples/xcode.json samples/linux-x86_64.json samples/linux-arm64.json
+          cat benchmark-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-results
+          path: |
+            benchmark-results.json
+            benchmark-summary.md
+          if-no-files-found: error

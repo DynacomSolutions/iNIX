@@ -69,6 +69,8 @@ kqueue_workloop_ctl (10.INIX-790)."""
 import atexit, json, math, os, plistlib, re, shutil, signal, struct, subprocess, sys, tempfile, threading, time, uuid, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path: sys.path.insert(0, HERE)
+from dxengine import dxrun_command
 CFPREFSD = "com.apple.cfprefsd.xpc.daemon"  # the runtime's user-preferences daemon (MachServices com.apple.cfprefsd.daemon), 10.INIX-862
 
 
@@ -1400,7 +1402,7 @@ def screenshot_test():
                 bad.append("setup.sh does not install simulator tools")
             with open(os.path.join(HERE, "..", "xcodeproj-ingest", "developer_root.sh")) as f:
                 installer = f.read()
-            for module in ("sfbraw2png.py", "iosnap.py"):
+            for module in ("dxengine.py", "sfbraw2png.py", "iosnap.py"):
                 if f'{module}" "$1/bin/{module}"' not in installer:
                     bad.append(f"dr_sim_tools does not copy {module} beside sim-launch")
     finally:
@@ -2874,22 +2876,6 @@ def wait_alive_window(pid, duration, done_file, relaunched):
         if time.monotonic() >= next_scan:
             other, next_scan = relaunched(), time.monotonic() + 1
     return other, min(duration, time.monotonic() - started), completed
-
-
-def dxrun_command(inner, env):
-    """Select the engine for both this device and all its Darwin children."""
-    system = os.uname()
-    if system.sysname == "Linux" and system.machine in ("aarch64", "arm64"):
-        env.pop("DXRUN_QEMU", None)
-        env.pop("DXRUN_QEMU_PLUGIN", None)
-        return inner
-    qemu = os.environ.get("QEMU") or "/usr/bin/qemu-aarch64"
-    cpu = os.environ.get("DXRUN_QEMU_CPU") or "neoverse-n2,pauth-impdef=on"
-    tb_size = env.get("DXRUN_QEMU_TB_SIZE") or os.environ.get("QEMU_TB_SIZE")
-    if tb_size:
-        env["DXRUN_QEMU_TB_SIZE"] = tb_size
-    env.update({"DXRUN_QEMU": qemu, "DXRUN_QEMU_CPU": cpu, "QEMU_LD_PREFIX": "/"})
-    return [qemu, "-cpu", cpu] + (["-tb-size", tb_size] if tb_size else []) + inner
 
 
 def main(argv):

@@ -41,7 +41,10 @@ jobs:
           if [ -n "$BEFORE" ] && git rev-parse --verify -q "$BEFORE^{commit}" >/dev/null &&
              git diff --quiet "$BEFORE" HEAD -- \
                scripts/darwinuser/ scripts/install.sh scripts/release/ internal/doctor{,_test}.go cmd/doctor.go go.mod go.sum \
-               scripts/ci/selftest_dxrun_dispatch.py .github/actions/setup/ .github/workflows/ci.yml; then
+               scripts/ci/selftest_dxrun_dispatch.py scripts/ci/selftest_setup_local_root.py scripts/ci/selftest_setup_pod.py \
+               scripts/ci/common{,-transport}.sh scripts/ci/linux-host.sh scripts/ci/*-inputs.sh scripts/ci/{swift-pod-prep,toolchain-restore}.sh \
+               scripts/ci/numpy-*.txt scripts/ci/selftest_linux_host.py scripts/xcodeproj-ingest/developer_root.sh \
+               .github/actions/setup/ .github/workflows/ci.yml .github/public-workflows/ci.yml; then
             selected=false
           fi
           echo "arm64=$selected" >> "$GITHUB_OUTPUT"
@@ -113,9 +116,9 @@ jobs:
       - name: Install pinned numpy for offline asset self-tests
         run: |
           tag=$(python3 -I -S -c 'import sys; print("cp%d%d" % sys.version_info[:2])')
-          nsha=$(awk -v t="$tag" '$1 == t { print $2 }' scripts/ci/numpy-wheels.txt)
-          nurl=$(awk -v t="$tag" '$1 == t { print $3 }' scripts/ci/numpy-wheels.txt)
-          test -n "$nsha" && test -n "$nurl" && test "$(uname -m)" = x86_64
+          nsha=$(awk -v t="$tag" -v a="$(uname -m)" '$1 == t && $2 == a { print $3 }' scripts/ci/numpy-wheels.txt)
+          nurl=$(awk -v t="$tag" -v a="$(uname -m)" '$1 == t && $2 == a { print $4 }' scripts/ci/numpy-wheels.txt)
+          test -n "$nsha" && test -n "$nurl"
           grep -q "sha256:$nsha" scripts/ci/numpy-requirements.txt
           pydeps="$RUNNER_TEMP/inix-pydeps"
           whl="$RUNNER_TEMP/numpy.whl"
@@ -131,6 +134,8 @@ jobs:
         run: |
           python3 -I scripts/ci/selftest_install_sh.py
           python3 -I scripts/ci/selftest_dxrun_dispatch.py
+          python3 -I scripts/ci/selftest_linux_host.py
+          python3 -I scripts/benchmark/xcode-vs-inix/selftest.py
           python3 -I scripts/ci/selftest_setup_local_root.py
           python3 -I scripts/ci/selftest_public_ci.py
           python3 -I scripts/ci/selftest_setup_pod.py
@@ -186,9 +191,9 @@ jobs:
       - name: Install pinned numpy for offline asset self-tests
         run: |
           tag=$(python3 -I -S -c 'import sys; print("cp%d%d" % sys.version_info[:2])')
-          nsha=$(awk -v t="$tag" '$1 == t { print $2 }' scripts/ci/numpy-wheels.txt)
-          nurl=$(awk -v t="$tag" '$1 == t { print $3 }' scripts/ci/numpy-wheels.txt)
-          test -n "$nsha" && test -n "$nurl" && test "$(uname -m)" = x86_64
+          nsha=$(awk -v t="$tag" -v a="$(uname -m)" '$1 == t && $2 == a { print $3 }' scripts/ci/numpy-wheels.txt)
+          nurl=$(awk -v t="$tag" -v a="$(uname -m)" '$1 == t && $2 == a { print $4 }' scripts/ci/numpy-wheels.txt)
+          test -n "$nsha" && test -n "$nurl"
           grep -q "sha256:$nsha" scripts/ci/numpy-requirements.txt
           pydeps="$RUNNER_TEMP/inix-pydeps"
           whl="$RUNNER_TEMP/numpy.whl"

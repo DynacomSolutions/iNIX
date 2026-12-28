@@ -10,9 +10,10 @@ set -eu
 SELF=$(realpath "$0"); HERE=$(dirname "$SELF"); REPO=$(dirname "$(dirname "$HERE")"); TA=$REPO/scripts/tauri-apple
 ROOT=${INIX_TAURI_ROOT:-${CI_SCRATCH:-${TMPDIR:-/tmp}/ci}/tauri-inputs}; NAME=inix-tauri-inputs
 . "$HERE/common.sh"
+. "$HERE/linux-host.sh"
 PREBUILT="2.12.4 3.0.0-alpha.4"
 V=${INIX_TAURI_CLI:-2.12.4}
-key() { { hash_recipe_files "$SELF" "$HERE/common.sh"; cat "$TA/build.sh" "$TA/patch.py"; echo "tauri-cli $V"; } | sha256sum | cut -c1-32; }
+key() { { echo "$linux_arch"; hash_recipe_files "$SELF" "$HERE/common.sh"; cat "$TA/build.sh" "$TA/patch.py"; echo "tauri-cli $V"; } | sha256sum | cut -c1-32; }
 
 case "${1:-}" in
 versions) echo "$PREBUILT" ;;

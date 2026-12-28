@@ -8,15 +8,9 @@
 set -eu
 SELF=$(realpath "$0"); HERE=$(dirname "$SELF"); REPO=$(dirname "$(dirname "$HERE")"); TA=$REPO/scripts/tauri-apple
 ROOT=${INIX_XCODEGEN_ROOT:-${CI_SCRATCH:-${TMPDIR:-/tmp}/ci}/xcodegen-inputs}; NAME=inix-xcodegen-inputs
-SWIFT_URL=https://download.swift.org/swift-6.4.1-release/ubuntu2404/swift-6.4.1-RELEASE/swift-6.4.1-RELEASE-ubuntu24.04.tar.gz
-SWIFT_SHA=7d246c7114077ad01dba4ad897628446ada4c489d6c7dbcf39ae3f25cbe17e8b
-# swift wants libncurses.so.6 and libtinfo.so.6, which the runner image lacks: the pins of swiftpm-driver-inputs.sh (Debian, data.tar.xz)
-NCURSES_URL=http://deb.debian.org/debian/pool/main/n/ncurses/libncurses6_6.4-4_amd64.deb
-NCURSES_SHA=72300f09f02669c06c99b641ea795d52300ec7eb65eaccddf7bc3b72934f0ef5
-TINFO_URL=http://deb.debian.org/debian/pool/main/n/ncurses/libtinfo6_6.4-4_amd64.deb
-TINFO_SHA=072d908f38f51090ca28ca5afa3b46b2957dc61fe35094c0b851426859a49a51
+. "$HERE/linux-host.sh"
 . "$HERE/common.sh"
-key() { { hash_recipe_files "$SELF" "$HERE/common.sh"; cat "$TA/xcodegen.sh"; } | sha256sum | cut -c1-32; }
+key() { { echo "$linux_arch"; hash_recipe_files "$SELF" "$HERE/common.sh" "$HERE/linux-host.sh"; cat "$TA/xcodegen.sh"; } | sha256sum | cut -c1-32; }
 check() {  # DIR: the binary matches BUILDINFO, loads every Swift runtime library from DIR/libexec/lib, and runs
   [ "$(sha256sum "$1/libexec/xcodegen" | cut -d' ' -f1)" = "$(sed -n 's/^sha256 //p' "$1/BUILDINFO")" ] || { echo "xcodegen-inputs: libexec/xcodegen does not match BUILDINFO" >&2; return 1; }
   l=$(cd "$1/libexec/lib" && pwd -P)
@@ -32,10 +26,10 @@ build)
   rm -rf "$ROOT/xcodegen" "$ROOT/out"; mkdir -p "$ROOT/dl" "$ROOT/out"
   if swift --version 2>/dev/null | grep -q 'Swift version 6\.4\.1 '; then SWB=$(dirname "$(command -v swift)")
   else
-    SW=$ROOT/swift; SWB=$SW/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin
+    SW=$ROOT/swift; SWB=$SW/$swift_tree/usr/bin
     [ -x "$SWB/swift" ] || { get "$SWIFT_URL" "$SWIFT_SHA" "$ROOT/dl/swift.tgz"; untar "$ROOT/dl/swift.tgz" "$SW"; rm -f "$ROOT/dl/swift.tgz"; }
     # into lib/swift/linux, on the RUNPATH of every Swift tool, as swiftpm-driver-inputs.sh does (the .deb is read in Python: no dpkg-deb needed)
-    SWL=$SW/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/linux
+    SWL=$SW/$swift_tree/usr/lib/swift/linux
     for lib in "ncurses $NCURSES_URL $NCURSES_SHA" "tinfo $TINFO_URL $TINFO_SHA"; do
       set -- $lib
       [ -s "$SWL/lib$1.so.6" ] && continue

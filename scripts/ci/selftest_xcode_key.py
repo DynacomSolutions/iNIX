@@ -14,7 +14,7 @@ import os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-CI = ("xcode-inputs.sh", "common.sh", "pip-fsapfs.txt", "darwin_bundle.py", "darwin-ld64-trampoline.sh")
+CI = ("xcode-inputs.sh", "linux-host.sh", "common.sh", "pip-fsapfs.txt", "darwin_bundle.py", "darwin-ld64-trampoline.sh")
 SDK = ("xcode_images.py", "lazy_sdks.py", "lazy_xcode.py", "sdkextract.py", "apfs_extract.py", "tart_reassemble.py")
 fails = []
 
@@ -90,7 +90,7 @@ def main():
             open(os.path.join(d, "scripts/ci/xcode-inputs.sh"), "w").write(text.replace(old, new, 1))
         d = edited(tmp, "p", lambda d: rewrite(d, "\npull)\n", "\npull)\n  : an edit to the pull arm\n"))
         check("after: an edit to the pull arm of xcode-inputs.sh keeps the key", key(d) == base)
-        for rel in ("scripts/ci/common.sh", "scripts/ci/pip-fsapfs.txt", *("scripts/sdk/" + n for n in SDK)):
+        for rel in ("scripts/ci/common.sh", "scripts/ci/linux-host.sh", "scripts/ci/pip-fsapfs.txt", *("scripts/sdk/" + n for n in SDK)):
             delta = "\n: change\n" if rel.endswith(".sh") else "\n# change\n"
             d = edited(tmp, "b", lambda d, rel=rel, delta=delta: append(d, rel, delta))
             check(f"before: an edit to {rel} changes the key", key(d) != base)
@@ -98,7 +98,7 @@ def main():
         check("after: a comment-only edit to common.sh keeps the key", key(d) == base)
         for what, old, new in (("the build arm", "\nbuild)\n", "\nbuild)\n  : an edit to the build arm\n"),
                                ("the push arm", "\npush) ", "\npush) : an edit to the push arm; "),
-                               ("a pin above the case", "LLVM_SHA=", "LLVM_SHA=0")):
+                               ("a pin above the case", "LZFSE_SHA=", "LZFSE_SHA=0")):
             d = edited(tmp, "c", lambda d, old=old, new=new: rewrite(d, old, new))
             check(f"before: an edit to {what} of xcode-inputs.sh changes the key", old in text and key(d) != base)
         # proof: the build path does not read the two files, and the push arm packs the bundle only
