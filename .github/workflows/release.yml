@@ -128,7 +128,7 @@ jobs:
         env:
           SUMS: ${{ needs.build.outputs.sums }}
         run: |
-          [ "$(ls -A cli-out | wc -l)" -eq 4 ] || { ls -A cli-out >&2; echo "the artefact does not hold four files" >&2; exit 1; }
+          [ "$(ls -A cli-out | wc -l)" -eq 5 ] || { ls -A cli-out >&2; echo "the artefact does not hold five files" >&2; exit 1; }
           cd cli-out && printf '%s  SHA256SUMS\n' "$SUMS" | sha256sum -c - && sha256sum -c SHA256SUMS
       - name: Require a new version again, because the tests took a long time
         env:
@@ -158,6 +158,7 @@ jobs:
           overwrite_files: false
           files: |
             cli-out/inix-linux-amd64.tar.gz
+            cli-out/inix-linux-arm64.tar.gz
             cli-out/inix-darwin-arm64.tar.gz
             cli-out/install.sh
             cli-out/SHA256SUMS

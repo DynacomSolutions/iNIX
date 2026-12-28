@@ -11,10 +11,11 @@
  * The host test scripts/darwinuser/mktimer949_test.sh builds this file as a plain host program (-DDX_MKTIMER_HOST). */
 #ifdef DX_MKTIMER_HOST
 #include "mktimer_host.h"
+#include "timebase.h"
 #else
 #include "dx.h"
 #include "../simfb/cadence.h"
-#define MKT_CNTFRQ() (dx.cntfrq)
+#define MKT_CNTFRQ() DX_MACH_HZ
 extern long dx_clone(long flags, void *stack, void *ptid, void *tls, void *ctid, int (*fn)(void *), void *arg);
 #endif
 #include "mktimer.h"
@@ -74,21 +75,8 @@ static uint64_t mkt_cadence_now(int *finished)
 
 static void mkt_ticks_to_ts(u64 delta, struct l_timespec *ts)
 {
-    u64 freq = MKT_CNTFRQ();
-    if (!freq) freq = 1000000000ul;
-    u64 sec = delta / freq;
-    if (sec > 3600) {
-        ts->tv_sec = 3600;
-        ts->tv_nsec = 0;
-        return;
-    }
-    u64 frac = delta % freq;
-    u64 nsec = frac <= ~0ul / 1000000000ul
-        ? (frac * 1000000000ul) / freq
-        : frac / (freq / 1000000000ul);
-    if (sec == 0 && nsec == 0) nsec = 1;
-    ts->tv_sec = (i64)sec;
-    ts->tv_nsec = (i64)nsec;
+    *ts = dx_ticks_delay(delta, MKT_CNTFRQ());
+    if (ts->tv_sec > 3600) *ts = (struct l_timespec){ 3600, 0 };
 }
 
 static void mkt_wait_until(int seq, u64 deadline)

@@ -12,9 +12,9 @@ It also maintains Linux CI runtime coverage for tvOS, watchOS, and visionOS 27.0
 
 ## Quick Start
 
-You need a Linux host (`amd64`), and a Mac with Xcode to take the Apple SDKs from. iNIX contains no Apple files. The Apple licence terms for your copy of Xcode apply to them.
+For the container workflow, use a Linux `amd64` host. On Linux `arm64`, follow the [native dxrun guide](docs/native-arm64.md) to run ARM64 Mach-O programs directly. Use a Mac with Xcode to supply the Apple SDKs. iNIX contains no Apple files. The Apple licence terms for your copy of Xcode apply to them.
 
-1. Install the CLI on Linux (`amd64`) or macOS (`arm64`). The installer checks the SHA-256 of the download.
+1. Install the CLI on Linux (`amd64` or `arm64`) or macOS (`arm64`). The installer checks the SHA-256 of the download.
 
    ```sh
    curl -fsSL --proto '=https' https://github.com/DynacomSolutions/iNIX/releases/latest/download/install.sh | sh

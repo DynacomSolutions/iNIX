@@ -4,7 +4,7 @@
 Checks:
   1. Every .github/public-workflows/*.yml parses as valid YAML (PyYAML if
      available, with a structural fallback parser).
-  2. Each public workflow uses `ubuntu-latest`, declares explicit `permissions:`,
+  2. Each public workflow uses GitHub-hosted Ubuntu, declares explicit `permissions:`,
      and has zero forbidden internal or unsafe tokens.
   3. scripts/ci/switch-to-public-ci.sh passes `sh -n`, `--dry-run`, and an
      isolated `--apply` test inside a temporary directory.
@@ -87,8 +87,11 @@ def parse_yaml(text):
     return True, "", None
 
 
-def check_runs_on_ubuntu_latest(text, parsed):
-    """Ensure every job runs-on entry is strictly ubuntu-latest."""
+PUBLIC_RUNNERS = {"ubuntu-latest", "ubuntu-24.04-arm"}
+
+
+def check_public_runners(text, parsed):
+    """Only allow the two literal GitHub-hosted Linux runner labels."""
     if parsed is not None:
         jobs = parsed.get("jobs")
         if not isinstance(jobs, dict) or not jobs:
@@ -99,8 +102,8 @@ def check_runs_on_ubuntu_latest(text, parsed):
             if str(job.get("uses", "")).startswith("./.github/workflows/"):
                 continue  # a public workflow of this repository, checked on its own
             runs_on = job.get("runs-on")
-            if runs_on != "ubuntu-latest":
-                return False, f"job {job_id!r} uses runs-on={runs_on!r} instead of 'ubuntu-latest'"
+            if not isinstance(runs_on, str) or runs_on not in PUBLIC_RUNNERS:
+                return False, f"job {job_id!r} uses an unsupported runner {runs_on!r}"
         return True, ""
 
     values = []
@@ -114,9 +117,9 @@ def check_runs_on_ubuntu_latest(text, parsed):
         values.append(val)
     if not values:
         return False, "no runs-on: entries found"
-    bad = [v for v in values if v != "ubuntu-latest"]
+    bad = [v for v in values if v not in PUBLIC_RUNNERS]
     if bad:
-        return False, f"non-ubuntu-latest runs-on entries: {bad!r}"
+        return False, f"unsupported runs-on entries: {bad!r}"
     return True, ""
 
 
@@ -128,6 +131,10 @@ def list_workflow_files(directory):
 
 
 def check_public_workflows():
+    for label in ("ubuntu-24x04-arm", "ubuntu-arm", "self-hosted", "[self-hosted, arm64]"):
+        test = f"jobs:\n  test:\n    runs-on: {label}\n"
+        check(f"reject-runner:{label}", not check_public_runners(test, None)[0] and
+              not check_public_runners(test, {"jobs": {"test": {"runs-on": label}}})[0])
     wf_paths = list_workflow_files(PUBLIC_WF_DIR)
     check("public-workflows-nonempty", len(wf_paths) > 0, f"no *.yml/*.yaml files in {PUBLIC_WF_DIR}")
 
@@ -139,8 +146,8 @@ def check_public_workflows():
         ok, why, parsed = parse_yaml(text)
         check(f"yaml-valid:{rel}", ok, why)
 
-        runs_ok, runs_why = check_runs_on_ubuntu_latest(text, parsed)
-        check(f"uses-ubuntu-latest:{rel}", runs_ok, runs_why)
+        runs_ok, runs_why = check_public_runners(text, parsed)
+        check(f"uses-public-linux-runners:{rel}", runs_ok, runs_why)
         has_permissions = bool(re.search(r"^permissions\s*:", text, flags=re.MULTILINE))
         if parsed is not None:
             has_permissions = has_permissions and ("permissions" in parsed)
