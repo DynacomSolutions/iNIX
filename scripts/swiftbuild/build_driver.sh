@@ -17,7 +17,8 @@ DRIVER_PATCHES=${DRIVER_PATCHES:-}
 WORK=$1; OUT=$2; H=$(cd "$(dirname "$0")" && pwd)
 D=${D:-${INIX_DATA:-$HOME/.inix}}
 # SWIFT_BIN: the Swift 6.4.1 toolchain's bin folder (default the host's; scripts/ci/swiftpm-driver-inputs.sh passes the one it fetched)
-export PATH=${SWIFT_BIN:-$D/downloads/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin}:$PATH
+. "$(dirname "$(realpath "$0")")/../ci/linux-host.sh"
+export PATH=${SWIFT_BIN:-$D/downloads/swift-6.4.1/$swift_tree/usr/bin}:$PATH
 # Without these the Swift module hash varies between identical builds (.swift_modhash, .debug_info, build-id): dictionary order per process, and input mtimes.
 export SWIFT_DETERMINISTIC_HASHING=1 SOURCE_DATE_EPOCH=1700000000
 SWB_COMMIT=495f7280b7d9a2eba9230d016c1b3d97bd10b2a6 SPM_COMMIT=f0065c5a061542acce0f3aa6394cc77c726c6577
@@ -47,15 +48,15 @@ one() {  # runs inside the namespace, with WORK/b$i mounted at $BM
   # .swift_modhash follow. Keep the generated modulemaps with the epoch as mtime, wipe the build products and the build database, and build again
   # (SwiftPM leaves a modulemap whose content is unchanged alone). Only this second build is kept.
   X=$B/swift-package-manager/.build
-  (cd "$X/x86_64-unknown-linux-gnu" && find . -name '*.modulemap' -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} + && find . -name '*.modulemap' -print0 | tar --null -T - --mtime="@$SOURCE_DATE_EPOCH" -cf "$WORK/modulemaps.tar")
-  rm -rf "$X/x86_64-unknown-linux-gnu" "$X/build.db" "$X/release.yaml" "$X/plugin-tools.yaml"
-  (cd "$X" && mkdir -p x86_64-unknown-linux-gnu && cd x86_64-unknown-linux-gnu && tar -xpf "$WORK/modulemaps.tar")
+  (cd "$X/$linux_arch-unknown-linux-gnu" && find . -name '*.modulemap' -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} + && find . -name '*.modulemap' -print0 | tar --null -T - --mtime="@$SOURCE_DATE_EPOCH" -cf "$WORK/modulemaps.tar")
+  rm -rf "$X/$linux_arch-unknown-linux-gnu" "$X/build.db" "$X/release.yaml" "$X/plugin-tools.yaml"
+  (cd "$X" && mkdir -p "$linux_arch-unknown-linux-gnu" && cd "$linux_arch-unknown-linux-gnu" && tar -xpf "$WORK/modulemaps.tar")
   (cd "$B/swift-package-manager" && "${BUILD[@]}") > "$WORK/build-$i-pass2.log" 2>&1
-  cp "$B/swift-package-manager/.build/x86_64-unknown-linux-gnu/release/swift-build" "$OUT/swift-build-$i"
+  cp "$B/swift-package-manager/.build/$linux_arch-unknown-linux-gnu/release/swift-build" "$OUT/swift-build-$i"
   (cd "$OUT" && sha256sum "swift-build-$i" >> SHA256SUMS)
 }
 DRIVER_SWIFT_FLAGS=${DRIVER_SWIFT_FLAGS:-}
-export -f one; export DRIVER_SWIFT_FLAGS TAG FRV WORK OUT H D BM PATCH_MAX DRIVER_PATCHES SWB_COMMIT SPM_COMMIT PATH SWIFT_DETERMINISTIC_HASHING SOURCE_DATE_EPOCH
+export -f one; export linux_arch DRIVER_SWIFT_FLAGS TAG FRV WORK OUT H D BM PATCH_MAX DRIVER_PATCHES SWB_COMMIT SPM_COMMIT PATH SWIFT_DETERMINISTIC_HASHING SOURCE_DATE_EPOCH
 for i in $(seq "$BUILDS"); do
   rm -rf "$WORK/b$i"; mkdir -p "$WORK/b$i"
   # root in the first namespace only to mount; the second unshare maps back to the caller's uid, and the mount stays.

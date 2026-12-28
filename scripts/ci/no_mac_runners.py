@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""9.INIX-595: fail when a workflow targets a Mac runner.
+"""9.INIX-595: reject Mac runners outside the manual Xcode benchmark.
 
   no_mac_runners.py              exit 1 when a file under .github/workflows/ names a Mac runner label outside RETAINED,
                                  when a RETAINED file is gone (shrink the list in the same change), or when .github/actionlint.yaml
@@ -16,8 +16,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 WF_DIR = ".github/workflows"
 ACTIONLINT = ".github/actionlint.yaml"
 
-# Frozen at empty: zero workflows in DynacomSolutions/iNIX may target Mac runners.
+# Frozen at empty. No workflow gets a blanket exemption.
 RETAINED = {}
+BENCHMARK = "benchmark-xcode-vs-inix.yml"
 
 # Built from parts so that no literal hosted-image name sits in this file.
 _MAC = "mac" + "os"
@@ -73,12 +74,35 @@ def mac_tokens(text):
     return sorted({(n, t) for n, t in block_tokens(text, "runs-on") + block_tokens(text, "matrix") if MAC_LABEL.match(t)})
 
 
+def benchmark_runner(name, text):
+    """Allow just the native reference job of the manual public benchmark."""
+    if name != BENCHMARK:
+        return None
+    lines = [(n, strip_comment(line).rstrip()) for n, line in enumerate(text.splitlines(), 1)]
+    lines = [(n, line) for n, line in lines if line]
+    # Require the simple block form so any extra trigger or indirection fails closed.
+    top = [i for i, (_, line) in enumerate(lines) if not line.startswith(" ")]
+    if [lines[i][1].split(":")[0] for i in top] != ["name", "on", "permissions", "concurrency", "jobs"]:
+        return None
+    if [line for _, line in lines[top[1]:top[2]]] != ["on:", "  workflow_dispatch:"]:
+        return None
+    job = None
+    for n, line in lines[top[-1] + 1:]:
+        if not line.startswith("    "):
+            job = line
+        if job == "  xcode:" and line == "    runs-on: " + _MAC + "-latest":
+            return n, _MAC + "-latest"
+    return None
+
+
 def check(files, actionlint=None, retained=RETAINED):
     """files: {name: text}. Returns a list of failures."""
     bad = []
     for name in sorted(files):
         if name in retained: continue
+        allowed = benchmark_runner(name, files[name])
         for n, t in mac_tokens(files[name]):
+            if (n, t) == allowed: continue
             bad.append(f"{WF_DIR}/{name}:{n}: Mac runner label `{t}` (9.INIX-595: the Mac runners are off; use k3s-runners)")
     for name in sorted(set(retained) - set(files)):
         bad.append(f"{name} is in RETAINED but gone: remove it from RETAINED in scripts/ci/no_mac_runners.py")
@@ -121,6 +145,17 @@ def self_test():
     if check({"r.yml": neg["vm"]}, al, retained={"r.yml": "x"}): fails.append("used actionlint label flagged")
     if not check({"ok.yml": ok}, al, retained={}): fails.append("unused actionlint Mac label not flagged")
     real = load()[0]
+    if BENCHMARK in real:
+        reference = real[BENCHMARK]
+        if not benchmark_runner(BENCHMARK, reference) or check({BENCHMARK: reference}):
+            fails.append("expected one manual Xcode reference job")
+        for filename, changed in (
+            ("copy.yml", reference),
+            (BENCHMARK, reference.replace("workflow_dispatch:", "workflow_dispatch:\n  push:")),
+            (BENCHMARK, reference.replace("  xcode:", "  build:")),
+            (BENCHMARK, reference + "\n  extra:\n    runs-on: " + _MAC + "-latest\n"),
+        ):
+            if not check({filename: changed}): fails.append("accepted an unintended Mac runner")
     for name in ("ci.yml", "secret-scan.yml", "release.yml", "metal-linux.yml", "xcode-intake.yml"):
         if name in real and check({name: real[name]}, retained={}): fails.append(f"Linux workflow {name} flagged: {check({name: real[name]}, retained={})}")
     for f in fails: print("FAIL", f, file=sys.stderr)

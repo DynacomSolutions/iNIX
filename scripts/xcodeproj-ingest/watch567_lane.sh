@@ -11,7 +11,8 @@ LANE=$1 T=$2 W=$3 CELLS=${4:-ib-watchsimulator,ib-watchos,assets-watchsimulator,
 R=$(cd "$(dirname "$0")/../.." && pwd); DL=${INIX_DOWNLOADS:?}; TC=${INIX_TOOLCHAINS:?}
 X=$DL/$T L=$W/lane-$T
 HOSTBIN=$DL/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin
-RCS=$DL/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign BS=$DL/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/llvm-bitcode-strip
+. "$(dirname "$(realpath "$0")")/../ci/linux-host.sh"
+RCS=$DL/rcodesign-0.29.0/$rcs_tree/rcodesign BS=$DL/llvm-23.1.3/$llvm_tree/bin/llvm-bitcode-strip
 [ -f "$X/meta/version.plist" ] && [ -d "$X/sdks" ] || { echo "watch567_lane: $X has no meta/version.plist or sdks" >&2; exit 2; }
 rm -rf "$L"; mkdir -p "$L"; cd /
 if [ "$T" = xcode-27-cirrus ] || [ "$T" = xcode-27.0-cirrus ]; then BASE=$HOME/.swiftpm/swift-sdks/darwin.artifactbundle

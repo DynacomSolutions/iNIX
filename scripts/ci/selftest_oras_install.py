@@ -16,7 +16,7 @@ SIZE, ROUNDS, PAR = 48 * 1024 * 1024, 8, 6
 
 def main():
     tmp = tempfile.mkdtemp(prefix="selftest-oras-install-")
-    scratch = os.path.join(tmp, "scratch"); dl = os.path.join(scratch, "oras-dl"); os.makedirs(dl)
+    scratch = os.path.join(tmp, "scratch"); dl = os.path.join(scratch, "oras-dl-arm64" if os.uname().machine in ("aarch64", "arm64") else "oras-dl"); os.makedirs(dl)
     payload = os.path.join(tmp, "oras")
     with open(payload, "wb") as f:
         f.write(b"#!/bin/sh\necho fake-oras\nexit 0\n" + random.Random(858).randbytes(SIZE))

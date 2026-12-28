@@ -17,9 +17,14 @@ SP_TAG=1.28.2
 SP_COMMIT=ebc7251dd5b37f627c93698e4374084d98409633
 PC_URL=https://github.com/protocolbuffers/protobuf/releases/download/v36.2/protoc-36.2-linux-x86_64.zip
 PC_SHA=121f6c7afe1d4d0e3ea6aab9432038599250134cbf4474cb1167d2c7decd4278
-PC_ZIP=protoc-36.2-linux-x86_64.zip
 . "$HERE/common.sh"
-key() { hash_recipe_files "$SELF" "$HERE/common.sh" | sha256sum | cut -c1-32; }
+. "$HERE/linux-host.sh"
+if [ "$linux_arch" = aarch64 ]; then
+  PC_URL=https://github.com/protocolbuffers/protobuf/releases/download/v36.2/protoc-36.2-linux-aarch_64.zip
+  PC_SHA=8b8f18bd2b30346efbc698dd5a73dd7c805f3ef8380f6dfc95c768f3f1852f6a
+fi
+PC_ZIP=${PC_URL##*/}
+key() { { echo "$linux_arch"; hash_recipe_files "$SELF" "$HERE/common.sh"; } | sha256sum | cut -c1-32; }
 check() {  # DIR (holds swift-protobuf/ and the zip): the commit and the SHA-256 are the pins
   [ "$(git -c core.hooksPath=/dev/null -C "$1/swift-protobuf" rev-parse HEAD)" = "$SP_COMMIT" ] || { echo "protobuf-inputs: swift-protobuf is not at commit $SP_COMMIT" >&2; return 1; }
   # the commit id covers its tree: fsck checks that every object hashes to its name, and status that the files are that tree (no change, no extra file)

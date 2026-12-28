@@ -73,6 +73,7 @@ def check_dxrun_key(root):
     shutil.copyfile(SETUP, setup)
     touch(root + "/scripts/ci/xcode-inputs.sh", "echo test-xcode-key\n")
     touch(root + "/scripts/ci/common.sh")
+    shutil.copyfile(HERE + "/linux-host.sh", root + "/scripts/ci/linux-host.sh")
     touch(root + "/scripts/xcodeproj-ingest/developer_root.sh")
     darwinuser = root + "/scripts/darwinuser"
     for rel in ("build.sh", "dxrun/start.S", "dxrun/main.c", "dxrun/dx.h"):
@@ -95,11 +96,13 @@ def main():
     try:
         check_dxrun_key(tmp + "/repo")
         root = tmp + "/pod"; env = pod(root)
+        # Keep the emulator cases independent of the host running this test.
+        touch(tmp + "/x86/uname", '#!/bin/sh\ncase "$1" in -s) echo Linux;; -m) echo x86_64;; esac\n')
+        env["PATH"] = tmp + "/x86" + os.pathsep + os.environ["PATH"]
         rc, out, err = run(["pod-check"], env)
         check("ok", rc == 0 and out.strip() == root + "/inix/xcode", f"rc {rc} out {out!r} err {err!r}")
 
         touch(tmp + "/uname", '#!/bin/sh\ncase "$1" in -s) echo Linux;; -m) echo aarch64;; esac\n')
-        os.chmod(tmp + "/uname", 0o755)
         native = dict(env, PATH=tmp + os.pathsep + os.environ["PATH"], DXTRAP="",
                       INIX_MACHBROKER=root + "/inix/dxqemu/bin/machbroker")
         del native["QEMU"]

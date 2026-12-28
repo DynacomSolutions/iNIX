@@ -3,7 +3,7 @@
 #   docker buildx build --platform linux/amd64 -f Dockerfile.toolchains --target tvos --output type=local,dest=out/tvos .
 # Targets: ios tvos macos watchos visionos shared (each exports /out/results.json). Details: docs/research/inix-517-clean-container-inputs.md
 ARG BASE_IMAGE=ubuntu:24.04@sha256:534baea6a22c03a63003dbc8dbe78fe34bc0d7e595d9a9dc9834884ff530eb55
-FROM --platform=linux/amd64 ${BASE_IMAGE} AS base
+FROM ${BASE_IMAGE} AS base
 ENV DEBIAN_FRONTEND=noninteractive HOME=/root
 # the packages Swift's Ubuntu 24.04 image lists, plus what the recipes build with (gcc, make, git, python3-jsonschema for the evidence check)
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils git build-essential python3 python3-pip python3-jsonschema unzip zip openssl \
@@ -35,10 +35,8 @@ RUN taskset -c 0-2 sh /src/scripts/ci/x1-inputs.sh build
 
 # 4. Go (pinned, checksum-verified as in ci.yml) and the module cache for `inix build` (go.sum verifies the modules); the cells then run offline.
 FROM base AS go
-ARG GO_VERSION=go1.26.5
-ARG GO_SHA256=5c2c3b16caefa1d968a94c1daca04a7ca301a496d9b086e17ad77bb81393f053
-COPY go.mod go.sum /src/
-RUN set -eu; curl -fsSL -o /tmp/go.tgz "https://go.dev/dl/${GO_VERSION}.linux-amd64.tar.gz"; echo "${GO_SHA256}  /tmp/go.tgz" | sha256sum -c - \
+COPY go.mod go.sum scripts/ci/linux-host.sh /src/
+RUN set -eu; . /src/linux-host.sh; curl -fsSL -o /tmp/go.tgz "$GO_URL"; echo "$GO_SHA  /tmp/go.tgz" | sha256sum -c - \
  && mkdir -p /opt/inix && tar -C /opt/inix -xzf /tmp/go.tgz && rm /tmp/go.tgz \
  && mkdir -p /opt/inix/gocache /opt/inix/gomod && cd /src && GOMODCACHE=/opt/inix/gomod GOCACHE=/opt/inix/gocache GOTOOLCHAIN=local /opt/inix/go/bin/go mod download
 

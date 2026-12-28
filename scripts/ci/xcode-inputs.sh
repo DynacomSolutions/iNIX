@@ -10,27 +10,15 @@
 set -eu
 SELF=$(realpath "$0"); HERE=$(dirname "$SELF"); REPO=$(dirname "$(dirname "$HERE")")
 ROOT=${INIX_XCODE_ROOT:-${CI_SCRATCH:-/tmp/ci}/xcode-inputs}; NAME=inix-xcode-inputs; DL=$ROOT/downloads
+. "$HERE/linux-host.sh"
 . "$HERE/common.sh"
 PIP_URL=https://bootstrap.pypa.io/pip/zipapp/pip-26.2.2.pyz
 PIP_SHA=e5ef64ef63ff89a746014ad81658b76c1940385fdcdbc4fcbfa6e3ef1887352d
-LLVM_URL=https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.3/LLVM-23.1.3-Linux-X64.tar.xz
-LLVM_SHA=ca9fe385a5d9e2d88132dc0e23a00e9f87f38fa75f67207b5e457d208e71d013
-SWIFT_URL=https://download.swift.org/swift-6.4.1-release/ubuntu2404/swift-6.4.1-RELEASE/swift-6.4.1-RELEASE-ubuntu24.04.tar.gz
-SWIFT_SHA=7d246c7114077ad01dba4ad897628446ada4c489d6c7dbcf39ae3f25cbe17e8b
-# Debian's .deb carries data.tar.xz (Ubuntu's is zstd, which the pod's Python cannot read).
-NCURSES_URL=http://deb.debian.org/debian/pool/main/n/ncurses/libncurses6_6.4-4_amd64.deb
-NCURSES_SHA=72300f09f02669c06c99b641ea795d52300ec7eb65eaccddf7bc3b72934f0ef5
-TINFO_URL=http://deb.debian.org/debian/pool/main/n/ncurses/libtinfo6_6.4-4_amd64.deb
-TINFO_SHA=072d908f38f51090ca28ca5afa3b46b2957dc61fe35094c0b851426859a49a51
-OAM_URL=https://github.com/xtool-org/OpenAppleMacros/releases/download/v1.3.0/OpenAppleMacrosServer-x86_64
-OAM_SHA=bc804ac517a4f1df270bacb655c9f7f57635bb4484dd536740b2516ae7a7b441
 OAM_HOME=${HOME:-/root}/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer   # where the cells look for the macro server by default
 LZFSE_URL=https://github.com/lzfse/lzfse/archive/refs/tags/lzfse-1.0.tar.gz
 LZFSE_SHA=cf85f373f09e9177c0b21dbfbb427efaedc02d035d2aade65eb58a3cbf9ad267
 XORRISO_URL=https://ftp.gnu.org/gnu/xorriso/xorriso-1.5.8.pl02.tar.gz
 XORRISO_SHA=b1455ecafbf0692ddafe1d71002a96f2ce2d77f4deae602678261ce033f97bc8
-RCS_URL=https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz
-RCS_SHA=dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
 
 # 10.INIX-938: the key names the pushed bundle (downloads, pydeps, lazy-stats.json), so it hashes what the build reads and nothing else. Left out:
 #   darwin_bundle.py and darwin-ld64-trampoline.sh run after the unpack (the pull arm below and setup.sh), and no byte of the bundle reads them;
@@ -39,7 +27,7 @@ RCS_SHA=dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
 # `pull)` up to (not including) the `*)` arm. If a marker is gone the self-test fails.
 key() {
   { sed '/^pull)$/,/^\*)/{/^\*)/!d;}' "$SELF" | hash_recipe_files
-    hash_recipe_files "$HERE/common.sh"
+    echo "$linux_arch"; hash_recipe_files "$HERE/common.sh" "$HERE/linux-host.sh"
     cat "$HERE/pip-fsapfs.txt" "$HERE/../sdk/xcode_images.py" "$HERE/../sdk/lazy_sdks.py" "$HERE/../sdk/lazy_xcode.py" "$HERE/../sdk/sdkextract.py" \
       "$HERE/../sdk/apfs_extract.py" "$HERE/../sdk/tart_reassemble.py"; } | sha256sum | cut -c1-32
 }
@@ -53,11 +41,12 @@ build)
   python3 -m pip --version >/dev/null 2>&1 || { mkdir -p "$ROOT/dl"; get "$PIP_URL" "$PIP_SHA" "$ROOT/dl/pip.pyz"; PIPRUN="python3 $ROOT/dl/pip.pyz"; }
   ${PIPRUN:-python3 -m pip} install --quiet --break-system-packages --target "$ROOT/pydeps" --require-hashes -r "$HERE/pip-fsapfs.txt"
   export INIX_PYDEPS="$ROOT/pydeps"   # python3 -I ignores PYTHONPATH, so lazy_sdks.py reads INIX_PYDEPS
-  [ -d "$DL/llvm-23.1.3/LLVM-23.1.3-Linux-X64" ] || { get "$LLVM_URL" "$LLVM_SHA" "$ROOT/dl/llvm.tar.xz"; untar "$ROOT/dl/llvm.tar.xz" "$DL/llvm-23.1.3"; }
-  [ -d "$DL/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04" ] || { get "$SWIFT_URL" "$SWIFT_SHA" "$ROOT/dl/swift.tgz"; untar "$ROOT/dl/swift.tgz" "$DL/swift-6.4.1"; }
+  [ -d "$DL/llvm-23.1.3/$llvm_tree" ] || { get "$LLVM_URL" "$LLVM_SHA" "$ROOT/dl/llvm.tar.xz"; untar "$ROOT/dl/llvm.tar.xz" "$DL/llvm-23.1.3"; }
+  [ -d "$DL/swift-6.4.1/$swift_tree" ] || { get "$SWIFT_URL" "$SWIFT_SHA" "$ROOT/dl/swift.tgz"; untar "$ROOT/dl/swift.tgz" "$DL/swift-6.4.1"; }
+  linux_download_links "$DL"
   # swiftc wants libncurses.so.6 (and that wants libtinfo.so.6); the runner image lacks them and several cells drop LD_LIBRARY_PATH. Put both into lib/swift/linux,
   # which is on the RUNPATH of every Swift tool ($ORIGIN/../lib/swift/linux), so they load without any environment. The pod has no dpkg-deb: read the .deb in Python.
-  SWL=$DL/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/lib/swift/linux
+  SWL=$DL/swift-6.4.1/$swift_tree/usr/lib/swift/linux
   for lib in "ncurses $NCURSES_URL $NCURSES_SHA" "tinfo $TINFO_URL $TINFO_SHA"; do
     set -- $lib
     if [ ! -s "$SWL/lib$1.so.6" ]; then
@@ -107,6 +96,6 @@ pull)
   BUNDLE=$(dirname "$OAM_HOME")
   [ -e "$BUNDLE/swift-sdk.json" ] || python3 -I "$HERE/darwin_bundle.py" --downloads "$DL" --out "$BUNDLE"
   # the host keeps rcodesign at rcodesign-0.29.0/<archive dir>/rcodesign (scripts/repro-signed/build.py globs it); the pod has it one level up
-  [ -e "$DL"/rcodesign-0.29.0/*/rcodesign ] || { mkdir -p "$DL/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl"; ln -s ../rcodesign "$DL/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign"; } ;;
+  [ -e "$DL/rcodesign-0.29.0/$rcs_tree/rcodesign" ] || { mkdir -p "$DL/rcodesign-0.29.0/$rcs_tree"; ln -s ../rcodesign "$DL/rcodesign-0.29.0/$rcs_tree/rcodesign"; } ;;
 *) sed -n 2,9p "$0"; exit 2 ;;
 esac

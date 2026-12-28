@@ -15,18 +15,22 @@ SELF=$(realpath "$0"); HERE=$(dirname "$SELF"); REPO=$(dirname "$(dirname "$HERE
 ROOT=${INIX_MACROS_ROOT:-${CI_SCRATCH:-/tmp/ci}/xcode-macros-inputs}; NAME=inix-macros-plugin
 SRC=${INIX_MACROS_SRC:-$REPO/scripts/apple-macros}   # INIX_MACROS_SRC exists for scripts/ci/selftest_macros_key.py only
 XROOT=${INIX_XCODE_ROOT:-${CI_SCRATCH:-/tmp/ci}/xcode-inputs}
-# the Swift toolchain identity: read from xcode-inputs.sh (its SWIFT_URL and SWIFT_SHA lines), never copied, so a Swift bump there changes this key and this path.
-# INIX_XCODE_INPUTS_SH exists for scripts/ci/selftest_macros_key.py only.
-XIN=${INIX_XCODE_INPUTS_SH:-$HERE/xcode-inputs.sh}
-SWIFT_LINES=$(grep -E '^SWIFT_(URL|SHA)=' "$XIN")
-SWIFT_URL=$(echo "$SWIFT_LINES" | sed -n 's/^SWIFT_URL=//p'); SWIFT_TAR=${SWIFT_URL##*/}; SWIFT_TREE=${SWIFT_TAR%.tar.gz}   # swift-6.4.1-RELEASE-ubuntu24.04
+# Share the exact Swift pin with xcode-inputs.sh. The test supplies a
+# two-line fixture so it can vary the URL and the digest independently.
+if [ -n "${INIX_XCODE_INPUTS_SH:-}" ]; then
+  SWIFT_URL=$(sed -n 's/^SWIFT_URL=//p' "$INIX_XCODE_INPUTS_SH")
+  SWIFT_SHA=$(sed -n 's/^SWIFT_SHA=//p' "$INIX_XCODE_INPUTS_SH")
+else
+  . "$HERE/linux-host.sh" || exit 1
+fi
+SWIFT_TAR=${SWIFT_URL##*/}; SWIFT_TREE=${SWIFT_TAR%.tar.gz}
 SWIFT_VER=$(echo "$SWIFT_TREE" | sed 's/^swift-\(.*\)-RELEASE.*/\1/')
-[ -n "$SWIFT_LINES" ] && [ -n "$SWIFT_VER" ] || { echo "macros plugin: no SWIFT_URL and SWIFT_SHA in $XIN" >&2; exit 1; }
+[ -n "$SWIFT_URL" ] && [ -n "$SWIFT_SHA" ] && [ -n "$SWIFT_VER" ] || { echo "macros plugin: no SWIFT_URL or SWIFT_SHA" >&2; exit 1; }
 SW=$XROOT/downloads/swift-$SWIFT_VER/$SWIFT_TREE/usr
 . "$HERE/common.sh"
 
 key() {
-  { echo "$SWIFT_LINES"; hash_recipe_files "$SELF" "$HERE/common.sh"
+  { echo "$SWIFT_URL $SWIFT_SHA"; hash_recipe_files "$SELF" "$HERE/common.sh"
     (cd "$SRC" && find Package.swift Package.resolved Sources -type f -not -path '*/.build/*' | LC_ALL=C sort | while IFS= read -r f; do echo "$f"; cat "$f"; done); } | sha256sum | cut -c1-32
 }
 

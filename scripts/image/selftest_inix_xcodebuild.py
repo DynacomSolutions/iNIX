@@ -64,7 +64,7 @@ def checkout(t):
     r = t + "/repo"
     for d in ("scripts/image", "scripts/swiftbuild", "scripts/assets", "scripts/l10n", "scripts/ib", "scripts/metal-wine", "scripts/signing", "scripts/appletools"):
         shutil.copytree(f"{REPO}/{d}", f"{r}/{d}", ignore=shutil.ignore_patterns("fixtures", "__pycache__"))
-    for f in ("scripts/ci/darwin_bundle.py", "scripts/ci/darwin-ld64-trampoline.sh", ".github/actions/setup/swift_librarian.py", "scripts/xcodeproj-ingest/developer_root.sh"):
+    for f in ("scripts/ci/linux-host.sh", "scripts/ci/darwin_bundle.py", "scripts/ci/darwin-ld64-trampoline.sh", ".github/actions/setup/swift_librarian.py", "scripts/xcodeproj-ingest/developer_root.sh"):
         os.makedirs(os.path.dirname(f"{r}/{f}"), exist_ok=True); shutil.copy(f"{REPO}/{f}", f"{r}/{f}")
     real = f"{REPO}/scripts/xcodeproj-ingest/inix_xcodebuild.py"
     touch(r + "/scripts/xcodeproj-ingest/inix_xcodebuild.py", "import json, os, sys\n"
@@ -189,6 +189,10 @@ exit ${{RC:-0}}
     touch(c + "/tls.key", "x"); rc, out, err, argv = go(["x/y:1"], CI_BUILDKIT_TLS_DIR=c)
     ok(rc == 0 and argv[:8] == ["--tlscacert", c + "/ca.crt", "--tlscert", c + "/tls.crt", "--tlskey", c + "/tls.key", "--addr", "tcp://buildkit.example:1234"], f"build.sh: the client certificate {argv}")
     rc, out, err, argv = go(["x/y:1"], CI_BUILDKIT_TLS_DIR=c, CI_BUILDKIT_ADDR="docker-container://b0"); ok(rc == 0 and "--tlskey" not in argv, f"build.sh: no certificate for a local builder {argv}")
+    for platform in ("linux/amd64", "linux/arm64"):
+        rc, _, err, argv = go(["x/y:1"], INIX_IMAGE_PLATFORM=platform)
+        ok(rc == 0 and "platform=" + platform in argv, f"build.sh: {platform} {argv} {err}")
+    ok(go(["x/y:1"], INIX_IMAGE_PLATFORM="linux/riscv64")[0] == 2, "build.sh: unsupported image architecture")
     rc, out, err, argv = go(["--push", "x/y:1"], RC="1"); ok(rc == 1 and "digest" not in out, f"build.sh: a failed build, rc {rc} {out}")
 
 
@@ -227,8 +231,16 @@ def smoke_part(t):
     touch(t + "/SWBBuildServiceBundle", "#!/bin/sh\necho another program\n")
     e = {k: false for k in ("INIX_CLANG", "INIX_LD64_LLD", "INIX_RCODESIGN", "QEMU", "INIX_DXTRAP", "INIX_DXRUN", "INIX_MACHBROKER", "INIX_OPENAPPLEMACROS", "INIX_SWIFT_BUILD")}
     e.update(PATH=os.environ["PATH"], INIX_SWIFT_BIN=t, INIX_LLVM_BIN=t, INIX_SWBUILD=help_, INIX_REPO=t + "/none", TMPDIR=t)
+    e["PATH"] = t + os.pathsep + e["PATH"]
+    touch(t + "/uname", "#!/bin/sh\necho x86_64\n")
     r = subprocess.run(["sh", HERE + "/smoke.sh"], env=e, capture_output=True, text=True, timeout=120)
     ok(r.returncode == 1 and "image smoke test failed" in r.stdout and "passed" not in r.stdout.splitlines()[-1], f"smoke: rc {r.returncode} {r.stdout} {r.stderr}")
+    ok("FAIL qemu-aarch64" in r.stdout and "FAIL dxtrap" in r.stdout, "x86-64 tests the emulator")
+    touch(t + "/uname", "#!/bin/sh\necho aarch64\n")
+    del e["QEMU"], e["INIX_DXTRAP"]
+    arm = subprocess.run(["sh", HERE + "/smoke.sh"], env=e, capture_output=True, text=True, timeout=120)
+    ok(arm.returncode == 1 and "image smoke test failed" in arm.stdout and "FAIL dxrun" in arm.stdout
+       and "qemu-aarch64" not in arm.stdout and "FAIL dxtrap" not in arm.stdout, "ARM64 uses dxrun without QEMU")
     ok("ok   swbuild: showSDKs" in r.stdout, "smoke: the help of swbuild has no program name, only its commands")
     for w in ("FAIL clang: exit 1, expected 0", "FAIL Swift Build service: no 'Swift Build Build Service' in the output", "FAIL SwiftPM driver: exit 1", "/none/LICENSE is missing"):
         ok(w in r.stdout, f"smoke: one run names '{w}'")

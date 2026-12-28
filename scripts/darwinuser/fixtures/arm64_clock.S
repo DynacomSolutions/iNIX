@@ -4,7 +4,39 @@
 .globl _start
 _start:
     sub sp, sp, #96
-#ifdef CLOCK_PROBE
+#ifdef CACHE_PROBE
+    // Run the clock reads inside a private, file-backed dyld subcache.
+    adr x0, 7f
+    mov x1, #0
+    mov x16, #5                 // open
+    svc #0x80
+    b.cs 9f
+    mov x4, x0
+    mov x0, #0
+    mov x1, #0x40000
+    mov x2, #5                  // PROT_READ | PROT_EXEC
+    mov x3, #2                  // MAP_PRIVATE
+    mov x5, #0
+    mov x16, #197               // mmap
+    svc #0x80
+    b.cs 9f
+    add x20, x0, #0x8000
+    mov x16, #-3
+    svc #0x80
+    str x0, [sp]
+    blr x20
+    stp x0, x1, [sp, #8]
+    mov x16, #-3
+    svc #0x80
+    str x0, [sp, #24]
+    ldp w8, w9, [x20, #12]
+    stp w8, w9, [sp, #32]
+    mov x2, #40
+    b 6f
+7:  .asciz "/dyld_shared_cache_arm64e.01"
+    .p2align 2
+6:
+#elif defined(CLOCK_PROBE)
     // Check the timebase, both commpage switches and the hardware counter
     // as seen by inline assembly. These exercise separate dxrun paths.
     mov x0, sp

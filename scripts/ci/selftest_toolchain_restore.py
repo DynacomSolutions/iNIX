@@ -162,8 +162,10 @@ def main():
         # xcode-links: a node cache that is ready (toolchain-cache.sh does not fetch), the Darwin SDK bundle and the macro server in place already
         h = sh([f"{HERE}/../../.github/actions/setup/toolchain-cache.sh", "tag"], dict(env, KEY=xkey)).stdout.strip()
         tc = f"{env['INIX_XCODE_CACHE']}/{h}"
-        swift = "swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin/swift"
-        for rel, mode in ((swift, 0o755), ("llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang", 0o755), ("rcodesign-0.29.0/rcodesign", 0o755), ("openapplemacros/OpenAppleMacrosServer", 0o755),
+        arm = os.uname().machine in ("aarch64", "arm64")
+        swift = "swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04" + ("-aarch64" if arm else "") + "/usr/bin/swift"
+        llvm = "llvm-23.1.3/LLVM-23.1.3-Linux-" + ("ARM64" if arm else "X64") + "/bin/clang"
+        for rel, mode in ((swift, 0o755), (llvm, 0o755), ("rcodesign-0.29.0/rcodesign", 0o755), ("openapplemacros/OpenAppleMacrosServer", 0o755),
                           ("xcode-27-cirrus/inspect.json", 0o644), ("xorriso/bin/xorriso", 0o755)):
             mk(f"{tc}/downloads/{rel}", rel, mode)
         mk(f"{tc}/.ready", "")
@@ -174,7 +176,8 @@ def main():
         r = sh([SCRIPT, "pull", "xcode-inputs"], env)
         dl = f"{scratch}/xcode-inputs/downloads"
         after = sorted(os.path.join(d, f) for d, ds, fs in os.walk(tc) for f in fs + ds)
-        glob = os.path.join(dl, "rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign")
+        host = "aarch64" if arm else "x86_64"
+        glob = os.path.join(dl, f"rcodesign-0.29.0/apple-codesign-0.29.0-{host}-unknown-linux-musl/rcodesign")
         case("xcode-links", r.returncode == 0 and os.path.isdir(dl) and not os.path.islink(dl) and os.path.islink(f"{dl}/xcode-27-cirrus") and os.path.isfile(f"{dl}/{swift}")
              and os.path.isfile(f"{dl}/xorriso/bin/xorriso") and os.access(f"{dl}/rcodesign-0.29.0/rcodesign", os.X_OK) and os.access(glob, os.X_OK) and before == after and not calls("pull"),
              f"rc {r.returncode}, cache tree changed {before != after}, {r.stderr.strip()[-200:]}")

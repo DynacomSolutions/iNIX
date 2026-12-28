@@ -11,10 +11,11 @@ set -eu
 SELF=$(realpath "$0"); HERE=$(dirname "$SELF"); REPO=$(dirname "$(dirname "$HERE")"); CA=$REPO/scripts/cargo-apple/ci.py
 ROOT=${INIX_RUST_ROOT:-${CI_SCRATCH:-${TMPDIR:-/tmp}/ci}/rust-inputs}; NAME=inix-rust-inputs
 . "$HERE/common.sh"
+. "$HERE/linux-host.sh"
 ci() { "${PY:-python3}" -I -c 'import importlib.util, json, sys; s = importlib.util.spec_from_file_location("c", sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
 if sys.argv[2] == "pins": print(m.RUST, m.RUSTUP, " ".join(sorted(m.TRIPLES)))
 else: print(json.dumps(m.rust(sys.argv[3])))' "$CA" "$@"; }
-key() { { hash_recipe_files "$SELF" "$HERE/common.sh"; ci pins; } | sha256sum | cut -c1-32; }
+key() { { echo "$linux_arch"; hash_recipe_files "$SELF" "$HERE/common.sh"; ci pins; } | sha256sum | cut -c1-32; }
 # cargo --version from a tree at $1/rust (rustup proxies read RUSTUP_HOME and CARGO_HOME)
 ver() { env -u RUSTUP_TOOLCHAIN RUSTUP_HOME="$1/rust/rustup" CARGO_HOME="$1/rust/cargo" "$1/rust/cargo/bin/cargo" --version; }
 # PATH without any folder that holds a cargo, so ci.py rust installs its own instead of returning PATH's

@@ -8,7 +8,9 @@
 set -eu
 HERE=$(dirname "$(realpath "$0")")
 . "$HERE/common.sh"
-D=${CI_SCRATCH:-${TMPDIR:-/tmp}/ci}/oras-dl; mkdir -p "$D"
+D=${CI_SCRATCH:-${TMPDIR:-/tmp}/ci}/oras-dl
+case $(uname -m) in aarch64|arm64) D=$D-arm64 ;; esac
+mkdir -p "$D"
 (
   exec 8>"$D/.lock"; flock -w 600 8 || { echo "oras-replica-install: $D/.lock held for 10 minutes" >&2; exit 1; }
   [ -f "$D/oras.tgz" ] || { fetch "$ORAS_URL" "$D/oras.tgz.part"; echo "$ORAS_SHA  $D/oras.tgz.part" | sha256sum -c - >&2; mv "$D/oras.tgz.part" "$D/oras.tgz"; }

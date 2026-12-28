@@ -10,6 +10,7 @@
 set -eu
 export SWIFT_BIN="${SWIFT_BIN:-/opt/inix/swift/usr/bin}"
 HERE=$(cd "$(dirname "$0")" && pwd); S=$(dirname "$HERE")
+. "$S/ci/linux-host.sh"
 patches() {  # FILE: its PATCHES="..." line
   p=$(sed -n 's/^PATCHES="\([0-9 ]*\)"$/\1/p' "$S/ci/$1"); [ -n "$p" ] || { echo "build-swift-tools: no PATCHES line in $1" >&2; exit 1; }; echo "$p"
 }
@@ -33,13 +34,13 @@ case "${1:-}" in
 swbuild)
   W=$2; O=$3; jobs_front "$W"; P=$(patches swbuild-inputs.sh)
   BUILDS=1 NO_NS=1 SWB_PATCHES="$P" SWB_SWIFT_FLAGS="${SWIFT_FLAGS:-}" bash "$S/swiftbuild/build_swbuild.sh" "$W" "$O" || logs "$W"
-  R=$W/b1/swift-build/.build/x86_64-unknown-linux-gnu/release
+  R=$W/b1/swift-build/.build/$linux_arch-unknown-linux-gnu/release
   mv "$O/swbuild-1" "$O/swbuild"; mv "$O/SWBBuildServiceBundle-1" "$O/SWBBuildServiceBundle"; cp -R "$R"/SwiftBuild_*.resources "$O/"
   licences "$W/b1/swift-build/.build/checkouts" "$O/licenses"; mkdir -p "$O/licenses/swift-build"; cp "$W/b1/swift-build/LICENSE.txt" "$O/licenses/swift-build/" ;;
 driver)
   W=$2; O=$3; jobs_front "$W"; P=$(patches swiftpm-driver-inputs.sh)
   BUILDS=1 NO_NS=1 DRIVER_PATCHES="$P" DRIVER_SWIFT_FLAGS="${SWIFT_FLAGS:-}" bash "$S/swiftbuild/build_driver.sh" "$W" "$O" || logs "$W"
-  R=$W/b1/swift-package-manager/.build/x86_64-unknown-linux-gnu/release
+  R=$W/b1/swift-package-manager/.build/$linux_arch-unknown-linux-gnu/release
   mv "$O/swift-build-1" "$O/swift-build"; cp -R "$R"/SwiftPM_*.resources "$O/"
   licences "$W/b1/swift-package-manager/.build/checkouts" "$O/licenses"; mkdir -p "$O/licenses/swift-package-manager"; cp "$W/b1/swift-package-manager/LICENSE.txt" "$O/licenses/swift-package-manager/" ;;
 join)

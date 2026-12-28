@@ -23,8 +23,17 @@ starts clang "clang version 23.1.3" "$INIX_CLANG" --version
 starts ld64.lld "LLD 23.1.3" "$INIX_LD64_LLD" --version
 for t in llvm-libtool-darwin dsymutil llvm-bitcode-strip llvm-lipo; do starts "$t" "LLVM version 23.1.3" "$INIX_LLVM_BIN/$t" --version; done
 starts rcodesign "0.29.0" "$INIX_RCODESIGN" --version
-starts qemu-aarch64 "11.1.3" "$QEMU" --version
-starts dxtrap "x86-64 ELF" python3 -I -c 'import struct, sys; b = open(sys.argv[1], "rb").read(20); assert b[:4] == b"\x7fELF" and struct.unpack_from("<H", b, 18)[0] == 62; print("x86-64 ELF")' "$INIX_DXTRAP"
+case $(uname -m) in
+aarch64|arm64)
+  arch=aarch64
+  [ -z "${QEMU:-}${INIX_DXTRAP:-}" ] || fail "native dxrun must not default to QEMU" ;;
+x86_64|amd64)
+  arch=x86_64
+  starts qemu-aarch64 "11.1.3" "$QEMU" --version
+  starts dxtrap "x86-64 ELF" python3 -I -c 'import struct, sys; b = open(sys.argv[1], "rb").read(20); assert b[:4] == b"\x7fELF" and struct.unpack_from("<H", b, 18)[0] == 62; print("x86-64 ELF")' "$INIX_DXTRAP"
+  ;;
+*) echo "unsupported Linux architecture" >&2; exit 1 ;;
+esac
 starts dxrun "ELF" python3 -I -c 'import struct, sys; b = open(sys.argv[1], "rb").read(20); assert b[:4] == b"\x7fELF" and struct.unpack_from("<H", b, 18)[0] == 183; print("aarch64 ELF")' "$INIX_DXRUN"
 : > "$W/out"; [ -x "$INIX_MACHBROKER" ] || fail "machbroker is not executable"
 : > "$W/out"; ! ldd "$INIX_OPENAPPLEMACROS" 2>/dev/null | grep "not found" || fail "OpenAppleMacrosServer lacks a library"
@@ -34,7 +43,7 @@ starts swbuild "showSDKs" "$INIX_SWBUILD" --help
 starts "Swift Build service" "Swift Build Build Service" "$(dirname "$INIX_SWBUILD")/SWBBuildServiceBundle" --help
 starts "SwiftPM driver" "6.4.1" "$INIX_SWIFT_BUILD" --version
 starts numpy "2.4.4" python3 -I -c 'import numpy as n; a = n.arange(9.0).reshape(3, 3) + n.eye(3); assert n.allclose(a @ n.linalg.solve(a, n.ones(3)), 1); print(n.__version__)'
-starts "NumPy uses the libgfortran of Ubuntu" "/usr/lib/x86_64-linux-gnu/libgfortran.so.5" python3 -I -c 'import numpy.linalg; print(*sorted({l.split()[-1] for l in open("/proc/self/maps") if "gfortran" in l or "quadmath" in l}))'
+starts "NumPy uses the libgfortran of Ubuntu" "/usr/lib/$arch-linux-gnu/libgfortran.so.5" python3 -I -c 'import numpy.linalg; print(*sorted({l.split()[-1] for l in open("/proc/self/maps") if "gfortran" in l or "quadmath" in l}))'
 
 starts "inix version" "inix" inix version
 refuses "inix doctor (no root)" 1 "swift" inix doctor --root "$W/none"
@@ -46,7 +55,9 @@ starts "root assembly with a toy root" "self-test passed" python3 -I "$R/scripts
 
 : > "$W/out"; for f in LICENSE THIRD_PARTY_NOTICES.md SOURCES.md IMAGE_ID scripts/darwinuser/qemu/build.sh scripts/darwinuser/qemu/patches/COPYING scripts/darwinuser/dxtrap/COPYING; do [ -s "$R/$f" ] || fail "$R/$f is missing"; done
 : > "$W/out"; for f in scripts/ci/check_oss_hygiene.py scripts/ci/selftest_oss_hygiene.py scripts/ci/selftest_public_ci.py scripts/ci/switch-to-public-ci.sh; do [ ! -e "$R/$f" ] || fail "$R/$f must not be packaged in the public image"; done
-echo "$(sed -n 's/^SHA256=//p' "$R/scripts/darwinuser/qemu/build.sh")  /opt/inix/share/sources/qemu-11.1.3.tar.xz" | sha256sum -c - > "$W/out" 2>&1 || fail "the QEMU source archive"
+if [ "$arch" = x86_64 ]; then
+  echo "$(sed -n 's/^SHA256=//p' "$R/scripts/darwinuser/qemu/build.sh")  /opt/inix/share/sources/qemu-11.1.3.tar.xz" | sha256sum -c - > "$W/out" 2>&1 || fail "the QEMU source archive"
+fi
 [ -z "$bad" ] || { echo "image smoke test failed"; exit 1; }
-echo "ok   licences and the QEMU source archive"
+echo "ok   licences and sources"
 echo "image smoke test passed"

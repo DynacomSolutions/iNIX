@@ -7,7 +7,7 @@ It points INIX_MACROS_SRC at a small fake package and checks:
   new/gone  a new file under Sources/ and a removed one change the key
   rename    the same bytes under another name change the key
   ignored   a file outside the build inputs (README.md, .build/) does not change the key
-  swift     the key follows the SWIFT_URL and SWIFT_SHA lines of xcode-inputs.sh (and only those)
+  swift     the key follows the SWIFT_URL and SWIFT_SHA lines of linux-host.sh (and only those)
   env       `env` prints nothing without a binary and the export with one
 """
 import os, shutil, subprocess, sys, tempfile
@@ -63,7 +63,7 @@ def main():
         line = "SWIFT_URL=https://x/swift-6.4.1-release/swift-6.4.1-RELEASE-ubuntu24.04.tar.gz\nSWIFT_SHA=aaaa\nOTHER=1\n"
         open(xin, "w").write(line); k0 = key(src, root, xin)
         open(xin, "w").write(line + "# a comment\nOTHER=2\n")
-        check("swift: other lines of xcode-inputs.sh do not change the key", key(src, root, xin) == k0)
+        check("swift: other lines of linux-host.sh do not change the key", key(src, root, xin) == k0)
         open(xin, "w").write(line.replace("aaaa", "bbbb")); check("swift: SWIFT_SHA change changes the key", key(src, root, xin) != k0)
         open(xin, "w").write(line.replace("6.4.1", "6.5.0")); check("swift: SWIFT_URL change changes the key", key(src, root, xin) != k0)
         check("swift: the real xcode-inputs.sh gives a key", len(key(src, root)) == 32)

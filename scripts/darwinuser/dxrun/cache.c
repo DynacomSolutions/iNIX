@@ -149,6 +149,9 @@ int dx_pcache_map(int fd, u64 foff, u64 len, u64 a)
                     if (c <= 0) { bad = 1; break; }
                     o += (u64)c;
                 }
+                /* The new page contents are instructions. Flush only this
+                 * run, even when the subcache spans several GiB. */
+                if (!bad) __builtin___clear_cache((char *)(a + f * PC_PG), (char *)(a + (f + n) * PC_PG));
                 data += n * PC_PG; got += n;
             }
             if (r) dx_free(r);
@@ -198,7 +201,7 @@ static void pc_trim(const char *self)
 }
 
 /* After the caller patched the segment mapped at a: keep a copy for later runs. Errors are silent (the cache is an optimisation). */
-void dx_pcache_store(int fd, u64 foff, u64 len, u64 a)
+void dx_pcache_store_dirty(int fd, u64 foff, u64 len, u64 a, const u8 *dirty)
 {
     if (!pc_usable(len) || dx.patch_check) return;
     struct pc_key k; if (pc_key_of(fd, foff, len, &k) < 0) return;
@@ -207,24 +210,28 @@ void dx_pcache_store(int fd, u64 foff, u64 len, u64 a)
     if (pc_mkdirs() < 0) return;
     char path[1200], tmp[1300]; pc_name(&k, path, sizeof path);
     dx_snprintf(tmp, sizeof tmp, "%s.%d.tmp", path, (int)lsys0(L_getpid));
-    /* the pages that patching changed: compare the mapping with the file, 1 MiB at a time */
+    /* A multi-GB dyld mapping supplies one bit per changed page. Avoid a
+     * second full read of the cache. For plain Mach-O compare 1 MiB at a time. */
     u64 nruns = 0, npages = 0, cap = 64;
     struct pc_run *r = dx_alloc(cap * sizeof *r);
-    u8 *orig = dx_alloc(1ul << 20);
+    u8 *orig = dirty ? NULL : dx_alloc(1ul << 20);
     for (u64 base = 0; base < clen; base += 1ul << 20) {
         u64 n = clen - base < (1ul << 20) ? clen - base : (1ul << 20);
         u64 npg = (n + PC_PG - 1) & ~(PC_PG - 1);
-        if (npg > n) memset(orig + n, 0, npg - n);
-        if (lsys4(L_pread64, fd, orig, n, foff + base) != (long)n) { dx_free(orig); dx_free(r); return; }
+        if (!dirty) {
+            if (npg > n) memset(orig + n, 0, npg - n);
+            if (lsys4(L_pread64, fd, orig, n, foff + base) != (long)n) { dx_free(orig); dx_free(r); return; }
+        }
         for (u64 o = 0; o < npg; o += PC_PG) {
-            if (!memcmp(orig + o, (u8 *)a + base + o, PC_PG)) continue;
-            u32 pg = (u32)((base + o) / PC_PG); npages++;
+            u32 pg = (u32)((base + o) / PC_PG);
+            if (dirty ? !(dirty[pg / 8] & (1u << (pg % 8))) : !memcmp(orig + o, (u8 *)a + base + o, PC_PG)) continue;
+            npages++;
             if (nruns && r[nruns - 1].first + r[nruns - 1].n == pg) { r[nruns - 1].n++; continue; }
             if (nruns == cap) { struct pc_run *g = dx_alloc(2 * cap * sizeof *r); memcpy(g, r, cap * sizeof *r); dx_free(r); r = g; cap *= 2; }
             r[nruns].first = pg; r[nruns].n = 1; nruns++;
         }
     }
-    dx_free(orig);
+    if (orig) dx_free(orig);
     struct pc_hdr *h = dx_alloc(PC_DATA);
     memset(h, 0, PC_DATA);
     memcpy(h->magic, PC_MAGIC, 8); h->key = k; h->nruns = nruns; h->npages = npages;
@@ -254,4 +261,9 @@ void dx_pcache_store(int fd, u64 foff, u64 len, u64 a)
     }
     dx_free(r);
     dx_free(h);
+}
+
+void dx_pcache_store(int fd, u64 foff, u64 len, u64 a)
+{
+    dx_pcache_store_dirty(fd, foff, len, a, NULL);
 }

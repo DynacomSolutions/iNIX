@@ -9,20 +9,19 @@ SELF=$(realpath "$0"); HERE=$(dirname "$SELF"); REPO=$(dirname "$(dirname "$HERE
 ROOT=${INIX_LD64_ROOT:-${CI_SCRATCH:-${TMPDIR:-/tmp}/ci}/ld64-inputs}; NAME=inix-ld64-inputs
 PIP_URL=https://bootstrap.pypa.io/pip/zipapp/pip-26.2.2.pyz
 PIP_SHA=e5ef64ef63ff89a746014ad81658b76c1940385fdcdbc4fcbfa6e3ef1887352d
-LLVM_URL=https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.3/LLVM-23.1.3-Linux-X64.tar.xz
-LLVM_SHA=ca9fe385a5d9e2d88132dc0e23a00e9f87f38fa75f67207b5e457d208e71d013
 ZSTD_URL=https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
 ZSTD_SHA=eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3
 XML2_URL=https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.6.tar.xz
 XML2_SHA=7ce458a0affeb83f0b55f1f4f9e0e55735dbfc1a9de124ee86fb4a66b597203a
+. "$HERE/linux-host.sh"
 . "$HERE/common.sh"
-key() { { hash_recipe_files "$SELF" "$HERE/common.sh"; cat "$HERE/pip-build.txt" "$LA/build.sh" "$LA/provision.sh" "$LA/lld-arm64e.patch" "$LA/lld-arm64_32.patch" "$LA/lld-reexport-order.patch"; } | sha256sum | cut -c1-32; }
+key() { { echo "$linux_arch"; hash_recipe_files "$SELF" "$HERE/common.sh" "$HERE/linux-host.sh"; cat "$HERE/pip-build.txt" "$LA/build.sh" "$LA/provision.sh" "$LA/lld-arm64e.patch" "$LA/lld-arm64_32.patch" "$LA/lld-reexport-order.patch"; } | sha256sum | cut -c1-32; }
 
 case "${1:-}" in
 key) key ;;
 exists) exists ;;
 build)
-  DL=$ROOT/downloads; P=$ROOT/deps; B=$DL/llvm-23.1.3/LLVM-23.1.3-Linux-X64
+  DL=$ROOT/downloads; P=$ROOT/deps; B=$DL/llvm-23.1.3/$llvm_tree
   rm -rf "$ROOT/ld64" "$ROOT/work"; mkdir -p "$DL/llvm-23.1.3" "$ROOT/dl" "$ROOT/deps-src" "$ROOT/ld64"
   # 10.INIX-782: cmake and ninja from pip-build.txt, as lld-inputs.sh (the runner pod has no ninja)
   python3 -m pip --version >/dev/null 2>&1 || { get "$PIP_URL" "$PIP_SHA" "$ROOT/dl/pip.pyz"; PIPRUN="python3 $ROOT/dl/pip.pyz"; }

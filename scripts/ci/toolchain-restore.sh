@@ -46,6 +46,7 @@ lld() {
 }
 
 xcode() {
+  . "$HERE/linux-host.sh"
   ROOT=${INIX_XCODE_ROOT:-${CI_SCRATCH:-/tmp/ci}/xcode-inputs}; NAME=inix-xcode-inputs; DL=$ROOT/downloads
   . "$HERE/common.sh"
   KEY=$(sh "$HERE/xcode-inputs.sh" key); KEEP=0.0.0-$KEY; export ROOT REG NAME KEY KEEP
@@ -54,9 +55,9 @@ xcode() {
   # a folder of links, in the layout xcode-inputs.sh pull leaves: rcodesign sits one level lower, where scripts/repro-signed/build.py globs for it
   rm -rf "$DL"; mkdir -p "$DL"
   for e in "$TC"/downloads/*; do ln -s "$e" "$DL/$(basename "$e")"; done
-  rm -f "$DL/rcodesign-0.29.0"; mkdir -p "$DL/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl"
+  rm -f "$DL/rcodesign-0.29.0"; mkdir -p "$DL/rcodesign-0.29.0/$rcs_tree"
   ln -s "$TC/downloads/rcodesign-0.29.0/rcodesign" "$DL/rcodesign-0.29.0/rcodesign"
-  ln -s ../rcodesign "$DL/rcodesign-0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign"
+  ln -s ../rcodesign "$DL/rcodesign-0.29.0/$rcs_tree/rcodesign"
   # as xcode-inputs.sh pull: the macro server where the macro cells look for it, and the Darwin Swift SDK bundle
   OAM_HOME=${HOME:-/root}/.swiftpm/swift-sdks/darwin.artifactbundle/OpenAppleMacrosServer
   [ -e "$OAM_HOME" ] || { mkdir -p "$(dirname "$OAM_HOME")"; cp "$DL/openapplemacros/OpenAppleMacrosServer" "$OAM_HOME"; }

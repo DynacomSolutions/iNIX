@@ -13,22 +13,17 @@ SELF=$(realpath "$0"); HERE=$(dirname "$SELF"); REPO=$(dirname "$(dirname "$HERE
 ROOT=${INIX_CI_ROOT:-${CI_SCRATCH:-/tmp/ci}/inputs}; REG=${INIX_CI_REGISTRY:-${CI_REGISTRY_CACHE:-}}; DL=$ROOT/downloads; LLD=$ROOT/lld-work
 PIP_URL=https://bootstrap.pypa.io/pip/zipapp/pip-26.2.2.pyz
 PIP_SHA=e5ef64ef63ff89a746014ad81658b76c1940385fdcdbc4fcbfa6e3ef1887352d
-LLVM_URL=https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.3/LLVM-23.1.3-Linux-X64.tar.xz
-LLVM_SHA=ca9fe385a5d9e2d88132dc0e23a00e9f87f38fa75f67207b5e457d208e71d013
-SWIFT_URL=https://download.swift.org/swift-6.4.1-release/ubuntu2404/swift-6.4.1-RELEASE/swift-6.4.1-RELEASE-ubuntu24.04.tar.gz
-SWIFT_SHA=7d246c7114077ad01dba4ad897628446ada4c489d6c7dbcf39ae3f25cbe17e8b
-NCURSES_URL=http://archive.ubuntu.com/ubuntu/pool/main/n/ncurses/libncurses6_6.4+20240113-1ubuntu2_amd64.deb
-NCURSES_SHA=f2b8efe3a3e2f622c5266d5a1301048306441885d2bbebc02685cb8c2d097537
 ZSTD_URL=https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz
 ZSTD_SHA=eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3
 XML2_URL=https://download.gnome.org/sources/libxml2/2.14/libxml2-2.14.6.tar.xz
 XML2_SHA=7ce458a0affeb83f0b55f1f4f9e0e55735dbfc1a9de124ee86fb4a66b597203a
 LZFSE_URL=https://github.com/lzfse/lzfse/archive/refs/tags/lzfse-1.0.tar.gz
 LZFSE_SHA=cf85f373f09e9177c0b21dbfbb427efaedc02d035d2aade65eb58a3cbf9ad267
+. "$HERE/linux-host.sh"
 . "$HERE/common.sh"  # 13.INIX-638: fetch(), get(), oras() and untar() are shared now (bounded curl retries); REF below stays this bundle's own
 
 key() {
-  { hash_recipe_files "$SELF" "$HERE/common.sh"
+  { echo "$linux_arch"; hash_recipe_files "$SELF" "$HERE/common.sh" "$HERE/linux-host.sh"
     cat "$HERE/pip-build.txt" "$HERE/pip-fsapfs.txt" "$HERE/../sdk/xcode_images.py" "$HERE/../sdk/lazy_sdks.py" "$HERE/../sdk/apfs_extract.py" "$HERE/../sdk/tart_reassemble.py" \
       "$HERE/../lld-arm64e/build.sh" "$HERE/../lld-arm64e/provision.sh" "$HERE/../lld-arm64e/lld-arm64e.patch" "$HERE/../lld-arm64e/lld-arm64_32.patch" "$HERE/../lld-arm64e/lld-reexport-order.patch"; } | sha256sum | cut -c1-32
 }
@@ -47,8 +42,9 @@ build)
   ${PIPRUN:-python3 -m pip} install --quiet --break-system-packages --target "$ROOT/pydeps" --require-hashes -r "$HERE/pip-build.txt" -r "$HERE/pip-fsapfs.txt"
   export PATH="$ROOT/pydeps/bin:$PATH" INIX_PYDEPS="$ROOT/pydeps" PYTHONPATH="$ROOT/pydeps"   # python3 -I ignores PYTHONPATH, so lazy_sdks.py reads INIX_PYDEPS
   # 1. public toolchains, sha256 pinned
-  [ -d "$DL/llvm-23.1.3/LLVM-23.1.3-Linux-X64" ] || { get "$LLVM_URL" "$LLVM_SHA" "$ROOT/dl/llvm.tar.xz"; untar "$ROOT/dl/llvm.tar.xz" "$DL/llvm-23.1.3"; }
-  [ -d "$DL/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04" ] || { get "$SWIFT_URL" "$SWIFT_SHA" "$ROOT/dl/swift.tgz"; untar "$ROOT/dl/swift.tgz" "$DL/swift-6.4.1"; }
+  [ -d "$DL/llvm-23.1.3/$llvm_tree" ] || { get "$LLVM_URL" "$LLVM_SHA" "$ROOT/dl/llvm.tar.xz"; untar "$ROOT/dl/llvm.tar.xz" "$DL/llvm-23.1.3"; }
+  [ -d "$DL/swift-6.4.1/$swift_tree" ] || { get "$SWIFT_URL" "$SWIFT_SHA" "$ROOT/dl/swift.tgz"; untar "$ROOT/dl/swift.tgz" "$DL/swift-6.4.1"; }
+  linux_download_links "$DL"
   # the Swift compiler wants libncurses.so.6; unpack the pinned Ubuntu package where dpkg-deb exists (check.py puts it on LD_LIBRARY_PATH)
   if command -v dpkg-deb >/dev/null 2>&1; then get "$NCURSES_URL" "$NCURSES_SHA" "$ROOT/dl/ncurses.deb"; dpkg-deb -x "$ROOT/dl/ncurses.deb" "$DL/swift-6.4.1"; fi
   rm -f "$ROOT/dl/llvm.tar.xz" "$ROOT/dl/swift.tgz"
@@ -57,7 +53,7 @@ build)
   if [ ! -f "$P/lib/libxml2.a" ]; then
     get "$ZSTD_URL" "$ZSTD_SHA" "$ROOT/dl/zstd.tgz"; get "$XML2_URL" "$XML2_SHA" "$ROOT/dl/xml2.txz"
     untar "$ROOT/dl/zstd.tgz" "$ROOT/deps-src"; untar "$ROOT/dl/xml2.txz" "$ROOT/deps-src"
-    CC=$DL/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin/clang
+    CC=$DL/llvm-23.1.3/$llvm_tree/bin/clang
     make -C "$ROOT/deps-src/zstd-1.5.7/lib" -j8 CC="$CC" libzstd.a PREFIX="$P" >/dev/null
     mkdir -p "$P/lib" "$P/include"; cp "$ROOT/deps-src/zstd-1.5.7/lib/libzstd.a" "$P/lib/"; cp "$ROOT/deps-src/zstd-1.5.7/lib/zstd.h" "$ROOT/deps-src/zstd-1.5.7/lib/zstd_errors.h" "$P/include/"
     cmake -G Ninja -S "$ROOT/deps-src/libxml2-2.14.6" -B "$ROOT/deps-src/xml2-build" -DCMAKE_C_COMPILER="$CC" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
