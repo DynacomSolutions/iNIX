@@ -3269,7 +3269,7 @@ def main(argv):
     tb_size = env.get("DXRUN_QEMU_TB_SIZE") or os.environ.get("QEMU_TB_SIZE")
     if tb_size:
         env["DXRUN_QEMU_TB_SIZE"] = tb_size
-    if os.uname().machine != "aarch64":
+    if os.uname().machine not in ("aarch64", "arm64"):
         env.update({"DXRUN_QEMU": qemu, "DXRUN_QEMU_CPU": cpu, "QEMU_LD_PREFIX": "/"})
         inner = [qemu, "-cpu", cpu] + (["-tb-size", tb_size] if tb_size else []) + inner  # 10.INIX-931: see run.sh
     def start(lim):

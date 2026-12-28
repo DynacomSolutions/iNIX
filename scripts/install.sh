@@ -18,7 +18,7 @@ detect_os() {
   case "$raw_os" in
     Linux)  printf 'linux\n' ;;
     Darwin) printf 'darwin\n' ;;
-    *)      fail "unsupported operating system: $raw_os (supported: linux/amd64, darwin/arm64)" ;;
+    *)      fail "unsupported operating system: $raw_os (supported: linux/amd64, linux/arm64, darwin/arm64)" ;;
   esac
 }
 
@@ -27,7 +27,7 @@ detect_arch() {
   case "$raw_arch" in
     x86_64|amd64)   printf 'amd64\n' ;;
     aarch64|arm64)  printf 'arm64\n' ;;
-    *)              fail "unsupported architecture: $raw_arch (supported: linux/amd64, darwin/arm64)" ;;
+    *)              fail "unsupported architecture: $raw_arch (supported: linux/amd64, linux/arm64, darwin/arm64)" ;;
   esac
 }
 
@@ -75,8 +75,8 @@ OS=$(detect_os)
 ARCH=$(detect_arch)
 
 case "${OS}/${ARCH}" in
-  linux/amd64|darwin/arm64) ;;
-  *) fail "unsupported platform: ${OS}/${ARCH} (supported: linux/amd64, darwin/arm64)" ;;
+  linux/amd64|linux/arm64|darwin/arm64) ;;
+  *) fail "unsupported platform: ${OS}/${ARCH} (supported: linux/amd64, linux/arm64, darwin/arm64)" ;;
 esac
 
 BASE_URL="${INIX_RELEASE_BASE_URL:-https://github.com/DynacomSolutions/iNIX/releases}"

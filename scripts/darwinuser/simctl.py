@@ -638,7 +638,7 @@ def dx_command(d, prog, args, env):
     pidsuspend_default(spawn_daemons(d), host, env)  # 14.INIX-914
     which = lambda n: shutil.which(n) or n
     inner = [DXRUN, "-r", DXROOT, prog] + list(args)
-    if os.uname().machine != "aarch64":
+    if os.uname().machine not in ("aarch64", "arm64"):
         qemu = os.environ.get("QEMU") or "/usr/bin/qemu-aarch64"  # 10.INIX-943: as simlaunch.py, for a host without /usr/bin/qemu-aarch64
         host["DXRUN_QEMU"] = qemu
         host["QEMU_LD_PREFIX"] = "/"  # 10.INIX-931: see run.sh

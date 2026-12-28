@@ -10,13 +10,13 @@
 #   setup.sh pack-simroot    (iNIX CI) push the simulator runtime without non-English localisations as 4 zstd layers (simroot-cache.sh pack)
 #   setup.sh warm       (iNIX main only, after protect) have the CI node's registry replica sync those four artefacts, so no consumer waits on a replica miss
 # Inputs (environment): REGISTRY_USER, REGISTRY_PASSWORD (any registry account; reads are open to every account; a runner pod has its owner's account in them already), INIX_COMPONENTS (space or comma list:
-# swift, dxrun (10.INIX-760: dxrun, the pinned qemu, the Darwin root, darwin-run; 10.INIX-761: the iOS simulator runtime, sim-run, sim-xctest;
+# swift, dxrun (10.INIX-760: dxrun, pinned qemu on x86-64, the Darwin root, darwin-run; 10.INIX-761: the iOS simulator runtime, sim-run, sim-xctest;
 # 10.INIX-778: sim-launch with machbroker and lshost), rust (10.INIX-782: INIX_LD64_LLD is the patched ld64.lld of scripts/lld-arm64e, else the stock one), tauri (10.INIX-745: implies rust; INIX_TAURI_CLI, default 2.12.4), xcodeproj
 # (10.INIX-742, 10.INIX-743: inix-xcodebuild), launchd (10.INIX-751: implies dxrun; a launchctl stand-in that installs and runs launchd jobs, the job's
 # Mach-O program under dxrun), cocoapods (10.INIX-794: `pod`, CocoaPods 1.16.2 with its pinned Ruby: scripts/ci/cocoapods-inputs.sh), metal-wine (native x86_64 Apple Metal tools under offline Wine: scripts/metal-wine/standin.py); default swift), INIX_SIM_LOCALES (10.INIX-825: en, the default, or all; simroot-cache.sh), INIX_HOME (default $CI_SCRATCH/inix, else ${TMPDIR:-/tmp}/ci/inix).
 # 10.INIX-882: INIX_POD=1 is the mode for an `inix` toolset pod (DynacomSolutions/.cluster agent-runtime/toolsets/README.md, "inix in a pod"). The pod mounts
 # the Apple SDKs, LLVM, rcodesign, Swift 6.4.1, the Darwin root, the simulator runtime and the patched qemu under /opt/inix and names them in INIX_CLANG,
-# INIX_LLVM_BIN, INIX_SWIFT_BIN, INIX_SDK_*, INIX_RCODESIGN, DXROOT, SIMROOT, SIMROOT_HOME and QEMU. With INIX_POD=1, install reuses them and does not pull the
+# INIX_LLVM_BIN, INIX_SWIFT_BIN, INIX_SDK_*, INIX_RCODESIGN, DXROOT, SIMROOT, SIMROOT_HOME and QEMU (INIX_MACHBROKER on native ARM64). INIX_POD=1 skips the
 # xcode-inputs bundle, the Darwin root, the simulator runtime or qemu (several GB). It fetches the pinned OpenAppleMacrosServer (about 20 MB), pulls the
 # registry artefacts of the xcodeproj component (swbuild, viraptor actool, the SwiftPM driver, swbuild-inputs) and builds dxrun, xcodeproj-sdks
 # and xcconfig from the checkout. Components: swift, dxrun, xcodeproj, launchd (rust and tauri are refused). `setup.sh pod-check` prints the pod's roots (selftest).
@@ -25,6 +25,11 @@ set -eu
 HERE=$(dirname "$(realpath "$0")"); REPO=$(dirname "$(dirname "$(dirname "$HERE")")")
 INIX_HOME=${INIX_HOME:-${CI_SCRATCH:-${TMPDIR:-/tmp}/ci}/inix}  # not /var/tmp: a host build fills the root disk
 export INIX_HOME  # the recipes that run as child scripts keep their caches in it
+# As in darwinuser/run.sh, DXTRAP explicitly requests the QEMU plugin.
+native_dxrun=
+case "$(uname -s)/$(uname -m)" in
+  Linux/aarch64|Linux/arm64) [ -n "${DXTRAP:-}" ] || native_dxrun=1 ;;
+esac
 KEY=$(sh "$REPO/scripts/ci/xcode-inputs.sh" key)
 # common.sh's oras() keeps oras in $ROOT/bin and logs in to $REG; NAME is the artefact xcode-inputs.sh pushes
 ROOT=$INIX_HOME/xcode-inputs; NAME=inix-xcode-inputs
@@ -69,7 +74,10 @@ dxrun_cache_dir() {
 pod_check() {
   case " $1 " in *" rust "* | *" tauri "*) echo "inix setup: INIX_POD=1 supports the components swift, dxrun, xcodeproj and launchd, not rust or tauri" >&2; return 2 ;; esac
   need="INIX_CLANG INIX_LLVM_BIN INIX_SWIFT_BIN INIX_SDK_MACOSX INIX_SDK_IPHONEOS INIX_SDK_IPHONESIMULATOR INIX_RCODESIGN"
-  case " $1 " in *" dxrun "* | *" launchd "*) need="$need DXROOT QEMU"; [ "$(roots)" = dxroot ] || need="$need SIMROOT SIMROOT_HOME" ;; esac
+  case " $1 " in *" dxrun "* | *" launchd "*)
+    need="$need DXROOT"
+    if [ -n "$native_dxrun" ]; then need="$need INIX_MACHBROKER"; else need="$need QEMU"; fi
+    [ "$(roots)" = dxroot ] || need="$need SIMROOT SIMROOT_HOME" ;; esac
   for v in $need; do
     eval "val=\${$v:-}"
     [ -n "$val" ] || { echo "inix setup: INIX_POD=1 needs $v from the inix toolset pod (DynacomSolutions/.cluster agent-runtime/toolsets/README.md, \"inix in a pod\"); it is not set" >&2; return 2; }
@@ -85,7 +93,12 @@ pod_check() {
     [ -e "$p" ] || { echo "inix setup: INIX_POD=1: $p is missing in the pod (toolset inix)" >&2; return 2; }
   done
   case " $1 " in *" dxrun "* | *" launchd "*)
-    for p in "$DXROOT/.inix-dxroot" "$QEMU" "$(dirname "$QEMU")/machbroker" "$(dirname "$(dirname "$QEMU")")/lib/dxtrap.so"; do
+    if [ -n "$native_dxrun" ]; then
+      set -- "$DXROOT/.inix-dxroot" "$INIX_MACHBROKER"
+    else
+      set -- "$DXROOT/.inix-dxroot" "$QEMU" "$(dirname "$QEMU")/machbroker" "$(dirname "$(dirname "$QEMU")")/lib/dxtrap.so"
+    fi
+    for p do
       [ -e "$p" ] || { echo "inix setup: INIX_POD=1: $p is missing in the pod (toolset inix)" >&2; return 2; }
     done
     if [ "$(roots)" != dxroot ]; then
@@ -102,6 +115,7 @@ local_root_valid() {
   d=$1
   [ -n "$d" ] && [ -d "$d" ] || return 1
   [ -f "$d/env.sh" ] && return 0
+  [ -d "$d/dxroot" ] && return 0
   [ -d "$d/xcode-inputs/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk" ] && return 0
   [ -d "$d/xcode-inputs/sdks/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk" ] && return 0
   [ -d "$d/xcode-inputs/sdks/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" ] && return 0
@@ -132,7 +146,20 @@ local_components() {  # COMPONENTS: checks $envf, installs the commands
       have INIX_SWIFT_BIN || command -v swift >/dev/null 2>&1 || { echo "inix setup: component swift: a local root holds no Swift toolchain; set INIX_SWIFT_BIN, put swift on PATH, or use the iNIX image" >&2; return 2; } ;;
     dxrun)
       have DXROOT || { echo "inix setup: component dxrun: the local root has no Darwin root (run: inix pull --components dxroot ...)" >&2; return 2; }
-      for v in QEMU DXRUN INIX_DXTRAP; do have "$v" || { echo "inix setup: component dxrun: $v is not set to a file (a local root holds no Linux tools; use the iNIX image, or build them with scripts/darwinuser)" >&2; return 2; }; done
+      if ! have DXRUN; then
+        if have INIX_DXRUN; then
+          echo "DXRUN=$hv" >> "$envf"
+        elif [ -n "$native_dxrun" ] && ! grep -qE '^(INIX_)?DXRUN=' "$envf"; then
+          CC=${INIX_CLANG:-${CC:-clang}} sh "$REPO/scripts/darwinuser/build.sh" "$INIX_HOME/bin/dxrun" >&2 || return 2
+          echo "DXRUN=$INIX_HOME/bin/dxrun" >> "$envf"
+        else
+          echo "inix setup: component dxrun: set DXRUN to a binary built with scripts/darwinuser/build.sh" >&2
+          return 2
+        fi
+      fi
+      if [ -z "$native_dxrun" ]; then
+        for v in QEMU INIX_DXTRAP; do have "$v" || { echo "inix setup: component dxrun: $v is not set to a file (a local root holds no Linux tools; use the iNIX image, or build them with scripts/darwinuser)" >&2; return 2; }; done
+      fi
       cp "$REPO/scripts/darwinuser/run.sh" "$INIX_HOME/bin/darwin-run"; chmod +x "$INIX_HOME/bin/darwin-run"
       echo "INIX_DARWIN_RUN=$INIX_HOME/bin/darwin-run" >> "$envf"
       if [ "$(roots)" != dxroot ]; then
@@ -322,15 +349,17 @@ install)
   case " $comps " in *" dxrun "*)
     if [ -n "$pod" ]; then
       # 10.INIX-882: the pod mounts the patched qemu, the Darwin root and the simulator runtime read-only; nothing is pulled
-      QC=$(dirname "$(dirname "$QEMU")")
+      [ -n "$native_dxrun" ] || QC=$(dirname "$(dirname "$QEMU")")
     else
     export INIX_DXQEMU_ROOT=$INIX_HOME/dxqemu-inputs INIX_DXROOT_ROOT=$INIX_HOME/dxroot-inputs INIX_SIMROOT_ROOT=$INIX_HOME/simroot-inputs
     for r in "$INIX_DXQEMU_ROOT" "$INIX_DXROOT_ROOT" "$INIX_SIMROOT_ROOT"; do [ -x "$r/bin/oras.real" ] || sh "$REPO/scripts/ci/oras-replica-install.sh" "$r" >&2; done
     rm -f "$INIX_HOME"/.pull-*
     # the qemu artefact too (small, but its registry login and pull took 20 s of a warm job): once per node and key, INIX_HOME/dxqemu links to it
-    QC=$(ncache inix-dxqemu)/$(sh "$REPO/scripts/ci/dxqemu-inputs.sh" key)
-    (exec 9>"$QC.lock"; flock -w 900 9; sh "$REPO/scripts/ci/dxqemu-inputs.sh" pull "$QC" >&2) &
-    pids="$pids $!"
+    if [ -z "$native_dxrun" ]; then
+      QC=$(ncache inix-dxqemu)/$(sh "$REPO/scripts/ci/dxqemu-inputs.sh" key)
+      (exec 9>"$QC.lock"; flock -w 900 9; sh "$REPO/scripts/ci/dxqemu-inputs.sh" pull "$QC" >&2) &
+      pids="$pids $!"
+    fi
     for a in $sims; do
       # 10.INIX-848: scripts/ci/root-unpack.sh, the inputs scripts' pull with progress, stall retry and resume (same node cache)
       # 10.INIX-825: the simulator runtime through simroot-cache.sh: without non-English localisations unless INIX_SIM_LOCALES=all (root-unpack.sh simroot-trim)
@@ -392,7 +421,7 @@ install)
   } > "$INIX_HOME/env"
   for s in MacOSX iPhoneOS iPhoneSimulator; do [ -d "$X/$s.platform/Developer/SDKs/$s.sdk" ] || { echo "inix setup: $s.sdk missing in the bundle" >&2; exit 1; }; done
   case " $comps " in *" dxrun "*)
-    # dxrun is a static freestanding aarch64 ELF; the bundle's clang and lld build it in seconds. On an x86_64 pod it runs under qemu-aarch64.
+    # dxrun is a static freestanding aarch64 ELF. On x86-64 it runs under qemu-aarch64.
     # built once per node and source hash (10.INIX-785: 4 s a job otherwise)
     DC=$(ncache inix-dxrun)/$(dxrun_key)
     if [ ! -x "$DC/dxrun" ]; then mkdir -p "$DC"; CC=$LL/clang sh "$REPO/scripts/darwinuser/build.sh" "$DC/dxrun.$$" >&2; mv -f "$DC/dxrun.$$" "$DC/dxrun"; fi
@@ -402,7 +431,12 @@ install)
     # were pulled above, in parallel with the toolchain, into the node cache and shared read-only. darwin-run is scripts/darwinuser/run.sh:
     # `darwin-run SECONDS PROGRAM [ARGS...]` runs a Darwin program under qemu + dxrun with that root, bounded by timeout. sim-run is
     # scripts/darwinuser/simrun.sh (`sim-run SECONDS SIM_PROGRAM [ARGS...]`, as `simctl spawn` starts it); sim-xctest runs an .xctest bundle in it.
-    [ "$(readlink "$INIX_HOME/dxqemu" 2>/dev/null)" = "$QC" ] || { rm -rf "$INIX_HOME/dxqemu"; ln -s "$QC" "$INIX_HOME/dxqemu"; }
+    engine="native Linux arm64"
+    if [ -z "$native_dxrun" ]; then
+      [ "$(readlink "$INIX_HOME/dxqemu" 2>/dev/null)" = "$QC" ] || { rm -rf "$INIX_HOME/dxqemu"; ln -s "$QC" "$INIX_HOME/dxqemu"; }
+      INIX_MACHBROKER=$INIX_HOME/dxqemu/bin/machbroker
+      engine="QEMU $("$INIX_HOME/dxqemu/bin/qemu-aarch64" --version | head -n 1)"
+    fi
     if [ -n "$pod" ]; then dxroot=$DXROOT; simroot=; [ "$sims" = dxroot ] || simroot=$SIMROOT_HOME   # 10.INIX-882: the pod's mounts
     else dxroot=$(cat "$INIX_HOME/.pull-dxroot"); simroot=; [ "$sims" = dxroot ] || simroot=$(cat "$INIX_HOME/.pull-simroot"); fi
     # 14.INIX-809: SIMROOT is the real path of the runtime, .../Runtime.simruntime/Contents/Resources/RuntimeRoot (scripts/ci/simroot-layout.sh; a no-op
@@ -461,13 +495,21 @@ install)
     "$LL/clang" --target=arm64-apple-macos15.0 -isysroot "$X/MacOSX.platform/Developer/SDKs/MacOSX.sdk" -fuse-ld=lld -O1 \
       -o "$INIX_HOME/lib/wshost-macos" "$REPO/scripts/darwinuser/ws752/wshost.c" >&2
     cp "$REPO/scripts/darwinuser/session.sh" "$INIX_HOME/bin/darwin-session"; chmod +x "$INIX_HOME/bin/darwin-session"
-    [ -x "$INIX_HOME/dxqemu/bin/machbroker" ] || { echo "inix setup: the dxqemu artefact has no machbroker" >&2; exit 1; }
+    if [ -n "$native_dxrun" ] && [ -z "${INIX_MACHBROKER:-}" ] && command -v go >/dev/null; then
+      # The x86-64 bundle pairs the broker with QEMU. These two files
+      # build with the Go standard library alone on the native host.
+      INIX_MACHBROKER=$INIX_HOME/bin/machbroker
+      (cd "$REPO/scripts/darwinuser/machbroker" && CGO_ENABLED=0 GO111MODULE=off GOTOOLCHAIN=local go build -trimpath -o "$INIX_MACHBROKER" main.go broker.go)
+    fi
+    [ -x "${INIX_MACHBROKER:-}" ] || { echo "inix setup: set INIX_MACHBROKER to the host machbroker for darwin-session" >&2; exit 1; }
     SD=; [ -z "$simroot" ] || SD=$simroot/Developer
     {
       echo "DXRUN=$INIX_HOME/bin/dxrun"; echo "INIX_DXRUN=$INIX_HOME/bin/dxrun"
       echo "DXROOT=$dxroot"
-      echo "QEMU=$INIX_HOME/dxqemu/bin/qemu-aarch64"
-      echo "INIX_DXTRAP=$INIX_HOME/dxqemu/lib/dxtrap.so"
+      if [ -z "$native_dxrun" ]; then
+        echo "QEMU=$INIX_HOME/dxqemu/bin/qemu-aarch64"
+        echo "INIX_DXTRAP=$INIX_HOME/dxqemu/lib/dxtrap.so"
+      fi
       echo "INIX_DARWIN_RUN=$INIX_HOME/bin/darwin-run"
       echo "INIX_XCTEST=/Applications/$(sed -n 's/^app //p' "$dxroot/.inix-dxroot")/Contents/Developer/usr/bin/xctest"
       echo "DXRUN_NO_SCOPE=1"
@@ -487,7 +529,7 @@ install)
       [ -z "$simroot" ] || echo "INIX_IOSURFACE=$INIX_HOME/lib/libinix_iosurface.dylib"
       [ -z "$simroot" ] || echo "INIX_SIM_SOFTMTL=$INIX_HOME/lib/libinix_softmtl.dylib"
       [ -z "$simroot" ] || echo "INIX_SPRINGBOARD_GUARD=$INIX_HOME/lib/springboard.dylib"
-      echo "INIX_MACHBROKER=$INIX_HOME/dxqemu/bin/machbroker"
+      echo "INIX_MACHBROKER=$INIX_MACHBROKER"
       echo "INIX_LSHOST_MACOS=$INIX_HOME/lib/lshost-macos"
       echo "INIX_WSHOST_MACOS=$INIX_HOME/lib/wshost-macos"
       echo "INIX_DARWIN_SESSION=$INIX_HOME/bin/darwin-session"
@@ -495,7 +537,7 @@ install)
       # what `swift build --swift-sdk arm64-apple-ios-simulator --build-tests` needs beyond the SDK bundle: XCTest and Testing (frameworks and Swift modules)
       [ -z "$simroot" ] || echo "INIX_SIM_TEST_FLAGS=-Xswiftc -F -Xswiftc $SD/Library/Frameworks -Xswiftc -I -Xswiftc $SD/usr/lib -Xlinker -F -Xlinker $SD/Library/Frameworks -Xlinker -L -Xlinker $SD/usr/lib"
     } >> "$INIX_HOME/env"
-    echo "inix setup: dxrun, DXROOT $dxroot, $([ -n "$simroot" ] && echo "SIMROOT $SR ($(sed -n 's/^runtime //p' "$simroot/.inix-simroot"))" || echo "no simulator runtime (simulator: false)"), QEMU $("$INIX_HOME/dxqemu/bin/qemu-aarch64" --version | head -n 1)" >&2 ;;
+    echo "inix setup: dxrun, DXROOT $dxroot, $([ -n "$simroot" ] && echo "SIMROOT $SR ($(sed -n 's/^runtime //p' "$simroot/.inix-simroot"))" || echo "no simulator runtime (simulator: false)"), $engine" >&2 ;;
   esac
   case " $comps " in *" xcodeproj "*)
     # 10.INIX-742, 10.INIX-743: inix-xcodebuild (scripts/xcodeproj-ingest/inix_xcodebuild.py) builds, tests and archives the repository's own .xcodeproj

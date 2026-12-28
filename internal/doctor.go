@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"text/tabwriter"
 )
@@ -81,6 +82,10 @@ func IsValidDoctorMode(m string) bool {
 
 // RunDoctor inspects the local iNIX installation and environment variables.
 func RunDoctor(opts DoctorOptions) (DoctorReport, error) {
+	return runDoctor(opts, runtime.GOOS, runtime.GOARCH)
+}
+
+func runDoctor(opts DoctorOptions, goos, goarch string) (DoctorReport, error) {
 	comp := strings.TrimSpace(opts.Component)
 	if comp == "" {
 		comp = "all"
@@ -135,16 +140,23 @@ func RunDoctor(opts DoctorOptions) (DoctorReport, error) {
 			env.adaptToolForMode(env.checkRcodesign(), mode),
 		)
 	}
+	// DXTRAP explicitly selects the QEMU plugin even on a native host.
+	// INIX_DXTRAP just names an available plugin and does not select it.
+	nativeARM := mode == DoctorModeNative && goos == "linux" && goarch == "arm64" && getenv("DXTRAP") == ""
 	if includeDxrun {
-		checks = append(checks,
-			env.adaptToolForMode(env.checkDxrun(), mode),
-			env.adaptToolForMode(env.checkQemu(), mode),
-		)
+		check := env.adaptToolForMode(env.checkDxrun(), mode)
+		if nativeARM && check.Status == DoctorStatusOK {
+			check.Detail = "native Linux arm64"
+		}
+		checks = append(checks, check)
+		if !nativeARM {
+			checks = append(checks, env.adaptToolForMode(env.checkQemu(), mode))
+		}
 	}
 	if includeLaunchd {
 		checks = append(checks, env.adaptToolForMode(env.checkMachbroker(), mode))
 	}
-	if includeDxrun {
+	if includeDxrun && !nativeARM {
 		checks = append(checks, env.adaptToolForMode(env.checkDxtrap(), mode))
 	}
 
@@ -282,6 +294,9 @@ func (e doctorEnv) resolveMode(requested, comp string) string {
 	}
 	hasSwift := e.checkSwift().Status == DoctorStatusOK
 	hasDxrun := e.checkDxrun().Status == DoctorStatusOK
+	if comp == "dxrun" && hasDxrun {
+		return DoctorModeNative
+	}
 	if hasSwift && hasDxrun {
 		return DoctorModeNative
 	}
@@ -569,6 +584,12 @@ func (e doctorEnv) checkMachbroker() DoctorCheck {
 }
 
 func (e doctorEnv) checkDxtrap() DoctorCheck {
+	if p := e.getenv("DXTRAP"); p != "" {
+		if isRegularFile(p) {
+			return toolResult("dxtrap.so", p, "", "")
+		}
+		return toolResult("dxtrap.so", "", fmt.Sprintf("DXTRAP=%s not found", p), "Set DXTRAP to the QEMU plugin or unset it.")
+	}
 	if p := e.getenv("INIX_DXTRAP"); p != "" {
 		if isRegularFile(p) {
 			return toolResult("dxtrap.so", p, "", "")

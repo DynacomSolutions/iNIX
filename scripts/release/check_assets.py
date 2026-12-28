@@ -5,14 +5,22 @@ Serves DIR on this host as the release page, runs its install.sh against it, and
 """
 import functools, hashlib, http.server, os, subprocess, sys, tarfile, tempfile, threading
 
-d = os.path.abspath(sys.argv[1]); want = {"inix-linux-amd64.tar.gz", "inix-darwin-arm64.tar.gz", "install.sh"}
+d = os.path.abspath(sys.argv[1])
+# Check e_machine as well as the ELF magic so a swapped archive cannot ship.
+machines = {"inix-linux-amd64.tar.gz": 62, "inix-linux-arm64.tar.gz": 183, "inix-darwin-arm64.tar.gz": None}
+want = set(machines) | {"install.sh"}
 sums = dict(reversed(l.split()) for l in open(os.path.join(d, "SHA256SUMS")))
 assert set(sums) == want and set(os.listdir(d)) == want | {"SHA256SUMS"}, (sums, os.listdir(d))
 for n, s in sums.items(): assert hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest() == s, n
-for n, magic in (("inix-linux-amd64.tar.gz", b"\x7fELF"), ("inix-darwin-arm64.tar.gz", b"\xcf\xfa\xed\xfe")):
+for n, machine in machines.items():
     with tarfile.open(os.path.join(d, n)) as t:
         assert t.getnames() == ["LICENSE", "THIRD_PARTY_NOTICES.md", "inix"], t.getnames()
-        assert t.extractfile("inix").read(4) == magic and t.extractfile("LICENSE").read(), n
+        header = t.extractfile("inix").read(20)
+        assert t.extractfile("LICENSE").read(), n
+        if machine is None:
+            assert header[:8] == b"\xcf\xfa\xed\xfe\x0c\x00\x00\x01", n
+        else:
+            assert header[:6] == b"\x7fELF\x02\x01" and int.from_bytes(header[18:20], "little") == machine, n
 
 
 class Page(http.server.SimpleHTTPRequestHandler):

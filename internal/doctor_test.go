@@ -72,12 +72,12 @@ func TestRunDoctorCompleteTree(t *testing.T) {
 	root := t.TempDir()
 	populateCompleteRoot(t, root)
 
-	rep, err := RunDoctor(DoctorOptions{
+	rep, err := runDoctor(DoctorOptions{
 		Root:      root,
 		Component: "all",
 		Getenv:    mapGetenv(map[string]string{}),
 		LookPath:  noLookPath,
-	})
+	}, "linux", "amd64")
 	if err != nil {
 		t.Fatalf("RunDoctor failed: %v", err)
 	}
@@ -228,11 +228,11 @@ func TestRunDoctorEnvOverrides(t *testing.T) {
 		"INIX_DEVELOPER_DIR":       devDir,
 	}
 
-	rep, err := RunDoctor(DoctorOptions{
+	rep, err := runDoctor(DoctorOptions{
 		Component: "all",
 		Getenv:    mapGetenv(env),
 		LookPath:  noLookPath,
-	})
+	}, "linux", "amd64")
 	if err != nil {
 		t.Fatalf("RunDoctor failed: %v", err)
 	}
@@ -548,5 +548,38 @@ func TestRunDoctorContainerModeAutoAndExplicit(t *testing.T) {
 	}
 	if swiftNativeRep.Mode != DoctorModeNative || !swiftNativeRep.OK {
 		t.Fatalf("expected mode=native and OK=true with INIX_LD64_LLD set, got mode=%q ok=%v checks=%+v", swiftNativeRep.Mode, swiftNativeRep.OK, swiftNativeRep.Checks)
+	}
+}
+
+func TestDoctorDxrunHost(t *testing.T) {
+	root := t.TempDir()
+	touchFile(t, filepath.Join(root, "dxroot", ".inix-dxroot"), "app Xcode.app\n")
+	touchFile(t, filepath.Join(root, "bin", "dxrun"), "")
+	for _, tc := range []struct {
+		os, arch, plugin string
+		native           bool
+	}{
+		{"linux", "arm64", "", true},
+		{"linux", "amd64", "", false},
+		{"linux", "arm64", "explicit-plugin", false},
+		{"darwin", "arm64", "", false},
+	} {
+		t.Run(tc.os+"-"+tc.arch+"-"+tc.plugin, func(t *testing.T) {
+			rep, err := runDoctor(DoctorOptions{
+				Component: "dxrun", Root: root, Getenv: mapGetenv(map[string]string{
+					"DXTRAP": tc.plugin, "INIX_DXTRAP": "available-only",
+				}), LookPath: noLookPath,
+			}, tc.os, tc.arch)
+			if err != nil || rep.OK != tc.native || rep.Mode != DoctorModeNative {
+				t.Fatalf("unexpected dxrun result: %+v, %v", rep, err)
+			}
+			if tc.native {
+				if len(rep.Checks) != 2 || rep.Checks[0].Name != "dxrun" || rep.Checks[0].Detail != "native Linux arm64" {
+					t.Fatalf("unexpected native checks: %+v", rep.Checks)
+				}
+			} else if checkByName(t, rep, "qemu-aarch64").Status != DoctorStatusMissing {
+				t.Fatalf("expected missing emulator: %+v", rep.Checks)
+			}
+		})
 	}
 }

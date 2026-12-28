@@ -16,7 +16,10 @@ try:
     for d in ("xcode-inputs/sdks/MacOSX.platform/Developer/SDKs/MacOSX.sdk", "dxroot", "simroot/Runtime.simruntime/Contents/Resources/RuntimeRoot"): os.makedirs(f"{root}/{d}")
     os.makedirs(tools + "/swift")
     for f in ("qemu", "dxrun", "dxtrap.so"): open(f"{tools}/{f}", "w").close()
-    linux = {"INIX_SWIFT_BIN": tools + "/swift", "QEMU": tools + "/qemu", "DXRUN": tools + "/dxrun", "INIX_DXTRAP": tools + "/dxtrap.so"}
+    # Explicitly select the plugin on every test host. Native setup is
+    # covered separately by selftest_dxrun_dispatch.py.
+    linux = {"INIX_SWIFT_BIN": tools + "/swift", "QEMU": tools + "/qemu", "DXRUN": tools + "/dxrun",
+             "INIX_DXTRAP": tools + "/dxtrap.so", "DXTRAP": tools + "/dxtrap.so"}
 
     def run(comps, env=linux, **extra):
         global n
