@@ -8,8 +8,8 @@ import (
 )
 
 const previewDetails = `Discovers SwiftUI #Preview and PreviewProvider declarations without opening Xcode's canvas.
-The helper emits a stable PreviewHarness.swift manifest and a deterministic PNG. Set INIX_PREVIEW_RENDERER
-or pass --renderer to call an Xcode/simulator renderer with {output}, {work}, {platform}, {device}, {project}
+The helper emits a stable PreviewHarness.swift manifest and a placeholder PNG unless an external SwiftUI renderer
+is supplied via INIX_PREVIEW_RENDERER or --renderer with {output}, {work}, {platform}, {device}, {project}
 and {scheme} substitutions. Pass --watch to rerender after source changes.
 
 Options are --project, --scheme, --platform, --device, --output, --work, --renderer, --width, --height,

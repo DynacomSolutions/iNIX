@@ -8,12 +8,13 @@ import (
 )
 
 const debugDetails = `Connects an iOS, tvOS, watchOS or visionOS application to host LLDB through
-pymobiledevice3 developer dvt debugserver. Device transport may be USB or Wi-Fi. On iOS 17 and later,
---rsd-address selects the Remote Service Discovery endpoint. The bridge binds 127.0.0.1 only and tears
+pymobiledevice3 developer debugserver start-server. On iOS 17 and later,
+--rsd-address selects the Remote Service Discovery host:port endpoint; otherwise
+--udid selects the USB device. The bridge binds 127.0.0.1 only and tears
 down the tunnel when LLDB exits. Python is invoked with -I.
 
 Options are --udid, --bundle-id, --platform, --port, --rsd-address, --network, --remote-host, --remote-port,
---pymobiledevice3, --lldb and --executable. Use --self-test for the offline socket handshake checks.`
+--pymobiledevice3, --lldb, --executable, --pid and --startup-timeout. Use --self-test for offline checks.`
 
 var debugCmd = &cobra.Command{
 	Use:                "debug [options]",

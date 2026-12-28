@@ -59,7 +59,7 @@ The full action reads prebuilt inputs from a private registry of Dynacom Solutio
 | Tauri macOS and iOS | macOS `.app` builds, updater archives, and signed `.ipa` export via `cargo tauri ios build --export-method app-store-connect`. |
 | Metal shader compilation (`metal-wine`) | Optional `metal-wine` component for native `x86-64` execution of user-supplied Apple Metal Developer Tools for Windows under offline Wine (`scripts/metal-wine/`). Bundles no Apple binaries. |
 | macOS runtime and WebView | `dxrun` macOS CLI execution, `launchd` agents via `launchctl`, `WKWebView` page specs and snapshots, Tauri `.app`/`.dmg` launch gated with `--require webview`, and `spctl --assess`. |
-| SwiftUI previews and device debugging | `inix preview` discovers `#Preview` and `PreviewProvider` targets and writes deterministic snapshots. `inix debug` forwards a `pymobiledevice3` debugserver tunnel to host LLDB. |
+| SwiftUI previews and device debugging | `inix preview` discovers `#Preview` and `PreviewProvider` targets and writes a placeholder PNG unless an external SwiftUI renderer (`--renderer`) is supplied. `inix debug` forwards a `pymobiledevice3` debugserver tunnel to host LLDB. |
 
 ### 2. Reusable Distribution Workflow (`.github/workflows/apple-distribute.yml`)
 
