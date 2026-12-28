@@ -9,7 +9,7 @@ A file object over the disk.v2 layers feeds apfs_extract.py. A layer is download
 checked against its blob digest and its uncompressed digest, decoded, and kept in a small LRU (--layers, 512 MiB each). Nothing but the extracted
 SDK files is written to disk. Bytes downloaded (and so any re-download after an eviction) are counted in --stats. Needs pyfsapfs and pyliblzfse.
 """
-import bisect, collections, hashlib, http.client as httpclient, json, os, sys, urllib.error, urllib.request
+import bisect, collections, concurrent.futures, hashlib, http.client as httpclient, json, mmap, os, shutil, sys, threading, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -21,6 +21,24 @@ REPO = "cirruslabs/macos-tahoe-xcode"  # 9.INIX-684: Registry reads the reposito
 VOLUME, PREFIX = "Data", "/Applications/Xcode_27.app/Contents/Developer/Platforms"
 PLATFORMS = ("iPhoneOS", "AppleTVOS", "WatchOS", "XROS")
 PATHS = [f"{p}.platform/{x}" for p in PLATFORMS for x in ("Developer/SDKs", "Info.plist")]
+DECODED_CACHE_MIN_BYTES = 4 << 30  # 4 GiB floor for <INIX_LAYER_CACHE>/decoded
+DECODED_CACHE_FREE_HEADROOM = 4 << 30  # Keep at least 4 GiB free on the cache filesystem
+
+
+def _default_decoded_cache_max_bytes(cache_dir, existing_bytes=0):
+    """Size the decoded cache cap from available disk space, keeping 4 GiB headroom."""
+    probe = os.path.abspath(cache_dir)
+    while not os.path.exists(probe):
+        parent = os.path.dirname(probe)
+        if parent == probe:
+            return DECODED_CACHE_MIN_BYTES
+        probe = parent
+    try:
+        free_bytes = shutil.disk_usage(probe).free
+    except OSError:
+        return DECODED_CACHE_MIN_BYTES
+    avail_bytes = free_bytes + max(0, existing_bytes)
+    return max(DECODED_CACHE_MIN_BYTES, avail_bytes - DECODED_CACHE_FREE_HEADROOM)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -42,6 +60,7 @@ class Registry:
         self.repo = PIN["ref"].split("ghcr.io/", 1)[1]
         with http(f"https://ghcr.io/token?scope=repository:{self.repo}:pull") as r: self.tok = json.load(r)["token"]
         self.down = self.written = 0
+        self._lock = threading.Lock()
 
     def get(self, kind, digest):
         return http(f"https://ghcr.io/v2/{self.repo}/{kind}/{digest}", {"Authorization": "Bearer " + self.tok, "Accept": "application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json"})
@@ -51,6 +70,13 @@ class Registry:
         assert "sha256:" + hashlib.sha256(raw).hexdigest() == PIN["manifest"], "manifest digest mismatch"
         return json.loads(raw)
 
+    def _get_lock(self):
+        lock = getattr(self, "_lock", None)
+        if lock is None:
+            lock = threading.Lock()
+            self._lock = lock
+        return lock
+
     def blob(self, digest):
         """Blob bytes, checked against the digest. With INIX_LAYER_CACHE=DIR the compressed blob is also kept on disk, so a layer is downloaded once
         (the APFS metadata is scattered over every layer and the in-memory LRU alone re-downloads them). CI points it at $CI_SCRATCH and removes it after."""
@@ -58,12 +84,14 @@ class Registry:
         if cp and os.path.exists(cp):
             raw = open(cp, "rb").read(); assert "sha256:" + hashlib.sha256(raw).hexdigest() == digest, "cached blob digest mismatch " + digest
             return raw
+        lock = self._get_lock()
         for attempt in range(4):  # a dropped or truncated transfer fails the digest check; fetch the blob again (5.INIX-335: CI saw one mismatch on a good blob)
             h, parts = hashlib.sha256(), []
             try:
                 with self.get("blobs", digest) as r:
                     while (c := r.read(4 << 20)):
-                        h.update(c); parts.append(c); self.down += len(c)
+                        h.update(c); parts.append(c)
+                        with lock: self.down += len(c)
             except (OSError, httpclient.HTTPException) as e:  # 4.INIX-606: the module, not the http() helper below (that name shadowed http.client)
                 if attempt == 3: raise
                 print(f"blob {digest} read failed ({e!r}); retry {attempt + 1}", file=sys.stderr); continue
@@ -72,26 +100,213 @@ class Registry:
             print(f"blob {digest} digest mismatch; retry {attempt + 1}", file=sys.stderr)
         raw = b"".join(parts)
         if cp:
-            os.makedirs(cdir, exist_ok=True); tmp = f"{cp}.part.{os.getpid()}"; open(tmp, "wb").write(raw); os.replace(tmp, cp); self.written += len(raw)  # per-process name: two readers may fetch one blob at once (4.INIX-597)
+            os.makedirs(cdir, exist_ok=True); tmp = f"{cp}.part.{os.getpid()}.{threading.get_ident()}"
+            with open(tmp, "wb") as f: f.write(raw)
+            os.replace(tmp, cp)
+            with lock: self.written += len(raw)  # per-process/thread name: two readers may fetch one blob at once (4.INIX-597)
         return raw
 
 
+def _verify_file_sha256(path, expected_size, expected_digest):
+    try:
+        if os.path.getsize(path) != expected_size: return False
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            while (c := f.read(4 << 20)): h.update(c)
+        return "sha256:" + h.hexdigest() == expected_digest
+    except OSError:
+        return False
+
+
 class LazyDisk:
-    """Read-only file object over the disk.v2 layers of a tart image."""
+    """Read-only file object over the disk.v2 layers of a tart image.
+
+    When INIX_LAYER_CACHE is set, decoded layers are cached atomically under
+    <INIX_LAYER_CACHE>/decoded/<digest_hex> with an LRU disk-size cap
+    (INIX_LAYER_CACHE_MAX_BYTES, or dynamic free-space cap keeping 4 GiB
+    headroom) and served via read-only mmap.
+    """
     def __init__(self, fetch, manifest, keep=6):
         self.fetch, self.layers, self.keep, self.cache, self.pos = fetch, [l for l in manifest["layers"] if l["mediaType"].endswith("disk.v2")], keep, collections.OrderedDict(), 0
         self.sizes = [int(l["annotations"]["org.cirruslabs.tart.uncompressed-size"]) for l in self.layers]
         self.starts = [sum(self.sizes[:i]) for i in range(len(self.sizes))]
         self.size = sum(self.sizes); self.loads = 0
+        self.cache_dir = os.environ.get("INIX_LAYER_CACHE")
+        self.decoded_dir = os.path.join(self.cache_dir, "decoded") if self.cache_dir else None
+        self._mmaps = collections.OrderedDict()  # digest -> (fd, mmap_obj | None)
+        self._disk_lru = collections.OrderedDict()  # digest_hex -> size_bytes (oldest first)
+        self._lock = threading.Lock()
+        self._layer_locks = {}
+        if self.decoded_dir and os.path.isdir(self.decoded_dir):
+            entries = []
+            try:
+                for name in os.listdir(self.decoded_dir):
+                    if ".part." in name: continue
+                    fp = os.path.join(self.decoded_dir, name)
+                    try:
+                        st = os.stat(fp)
+                    except OSError:
+                        continue
+                    if os.path.isfile(fp):
+                        entries.append((st.st_mtime, name, st.st_size))
+            except OSError:
+                pass
+            for _, name, sz in sorted(entries):
+                self._disk_lru[name] = sz
+        raw_cap = os.environ.get("INIX_LAYER_CACHE_MAX_BYTES", "")
+        if raw_cap.strip():
+            self.max_decoded_bytes = max(0, int(raw_cap))
+        elif self.cache_dir:
+            self.max_decoded_bytes = _default_decoded_cache_max_bytes(self.cache_dir, sum(self._disk_lru.values()))
+        else:
+            self.max_decoded_bytes = DECODED_CACHE_MIN_BYTES
+
+    def _layer_lock(self, digest):
+        with self._lock:
+            lk = self._layer_locks.get(digest)
+            if lk is None:
+                lk = threading.Lock()
+                self._layer_locks[digest] = lk
+            return lk
+
+    def _decoded_path(self, digest):
+        return os.path.join(self.decoded_dir, digest.split(":")[1])
+
+    def _evict_decoded_lru_locked(self, reserve=0, keep_hex=None):
+        """Evict least-recently-used decoded cache files so total bytes + reserve <= max_decoded_bytes."""
+        total = sum(self._disk_lru.values())
+        for d_hex in list(self._disk_lru.keys()):
+            if total + reserve <= self.max_decoded_bytes:
+                break
+            if d_hex == keep_hex:
+                continue
+            digest = f"sha256:{d_hex}"
+            if digest in self._mmaps:
+                self._close_mmap_entry(self._mmaps.pop(digest))
+            dp = os.path.join(self.decoded_dir, d_hex)
+            try:
+                os.unlink(dp)
+            except FileNotFoundError:
+                pass
+            except OSError:
+                continue
+            total -= self._disk_lru.pop(d_hex, 0)
+
+    def _close_mmap_entry(self, entry):
+        fd, mm = entry
+        if mm is not None:
+            try: mm.close()
+            except Exception: pass
+        if fd is not None:
+            try: os.close(fd)
+            except OSError: pass
+
+    def close(self):
+        with self._lock:
+            for entry in self._mmaps.values(): self._close_mmap_entry(entry)
+            self._mmaps.clear()
+
+    def __enter__(self): return self
+    def __exit__(self, *exc): self.close()
+
+    def _decode_and_verify(self, i):
+        l = self.layers[i]; d = l["digest"]; a = l["annotations"]
+        raw = self.fetch(d)
+        assert "sha256:" + hashlib.sha256(raw).hexdigest() == d, f"layer {i} blob digest mismatch"
+        data = T.decode_bv41(raw, expected_size=self.sizes[i])
+        assert len(data) == self.sizes[i] and "sha256:" + hashlib.sha256(data).hexdigest() == a["org.cirruslabs.tart.uncompressed-content-digest"], f"layer {i} uncompressed check failed"
+        return data
+
+    def _ensure_decoded_file(self, i):
+        l = self.layers[i]; d = l["digest"]; a = l["annotations"]
+        d_hex = d.split(":")[1]
+        dp = self._decoded_path(d)
+        exp_digest = a["org.cirruslabs.tart.uncompressed-content-digest"]
+        if os.path.exists(dp):
+            if _verify_file_sha256(dp, self.sizes[i], exp_digest):
+                with self._lock:
+                    self._disk_lru[d_hex] = self.sizes[i]
+                    self._disk_lru.move_to_end(d_hex)
+                return dp
+            try: os.unlink(dp)
+            except OSError: pass
+            with self._lock:
+                self._disk_lru.pop(d_hex, None)
+        data = self._decode_and_verify(i)
+        os.makedirs(self.decoded_dir, exist_ok=True)
+        with self._lock:
+            self._evict_decoded_lru_locked(reserve=len(data), keep_hex=d_hex)
+        tmp = f"{dp}.part.{os.getpid()}.{threading.get_ident()}"
+        with open(tmp, "wb") as f: f.write(data)
+        os.replace(tmp, dp)
+        with self._lock:
+            self._disk_lru[d_hex] = len(data)
+            self._disk_lru.move_to_end(d_hex)
+            self._evict_decoded_lru_locked(reserve=0, keep_hex=d_hex)
+            self.loads += 1
+        return dp
+
+    def ensure_decoded(self, i):
+        """Ensure layer i is decoded and verified in the disk cache without holding an mmap open."""
+        if not self.decoded_dir: return
+        d = self.layers[i]["digest"]
+        with self._layer_lock(d):
+            self._ensure_decoded_file(i)
+
+    def _open_mmap_locked(self, d, dp, size):
+        if size == 0:
+            self._mmaps[d] = (None, None)
+            mm = b""
+        else:
+            fd = os.open(dp, os.O_RDONLY)
+            try:
+                mm = mmap.mmap(fd, 0, access=mmap.ACCESS_READ)
+            except Exception:
+                os.close(fd)
+                raise
+            self._mmaps[d] = (fd, mm)
+        while len(self._mmaps) > max(1, self.keep):
+            _, old = self._mmaps.popitem(last=False)
+            self._close_mmap_entry(old)
+        return mm
 
     def layer(self, i):
         l = self.layers[i]; d = l["digest"]
-        if d in self.cache: self.cache.move_to_end(d); return self.cache[d]
-        data = T.decode_bv41(self.fetch(d)); a = l["annotations"]; self.loads += 1
-        assert len(data) == self.sizes[i] and "sha256:" + hashlib.sha256(data).hexdigest() == a["org.cirruslabs.tart.uncompressed-content-digest"], f"layer {i} uncompressed check failed"
-        self.cache[d] = data
-        while len(self.cache) > self.keep: self.cache.popitem(last=False)
-        return data
+        d_hex = d.split(":")[1]
+        if self.decoded_dir:
+            with self._lock:
+                if d in self._mmaps:
+                    self._mmaps.move_to_end(d)
+                    if d_hex in self._disk_lru:
+                        self._disk_lru.move_to_end(d_hex)
+                    _, mm = self._mmaps[d]
+                    return b"" if mm is None else mm
+            with self._layer_lock(d):
+                with self._lock:
+                    if d in self._mmaps:
+                        self._mmaps.move_to_end(d)
+                        if d_hex in self._disk_lru:
+                            self._disk_lru.move_to_end(d_hex)
+                        _, mm = self._mmaps[d]
+                        return b"" if mm is None else mm
+                dp = self._ensure_decoded_file(i)
+                with self._lock:
+                    return self._open_mmap_locked(d, dp, self.sizes[i])
+        with self._lock:
+            if d in self.cache:
+                self.cache.move_to_end(d)
+                return self.cache[d]
+        with self._layer_lock(d):
+            with self._lock:
+                if d in self.cache:
+                    self.cache.move_to_end(d)
+                    return self.cache[d]
+            data = self._decode_and_verify(i)
+            with self._lock:
+                self.loads += 1
+                self.cache[d] = data
+                while len(self.cache) > self.keep: self.cache.popitem(last=False)
+                return data
 
     def read(self, n=-1):
         n = self.size - self.pos if n < 0 else min(n, self.size - self.pos); out = []
@@ -109,10 +324,25 @@ class LazyDisk:
 def extract(disk, out, platforms=PLATFORMS, app="Xcode_27.app"):
     import pyfsapfs
     paths = [f"{p}.platform/{x}" for p in platforms for x in ("Developer/SDKs", "Info.plist")]
-    c = pyfsapfs.container(); c.open_file_object(A.Slice(disk, *A.gpt_container(disk)))
+    part_off, part_size = A.gpt_container(disk)
+    c = pyfsapfs.container(); c.open_file_object(A.Slice(disk, part_off, part_size))
     vol = next(c.get_volume(i) for i in range(c.number_of_volumes) if c.get_volume(i).name == VOLUME)
     prefix = f"/Applications/{app}/Contents/Developer/Platforms"
     files = [f for p in paths for f in A.collect_tree(vol.get_file_entry_by_path(f"{prefix}/{p}"), p, out)]
+    if disk.decoded_dir and files:
+        seen, idxs, total = set(), [], 0
+        for _, e, _ in sorted(files, key=lambda t: A.disk_offset(t[1])):
+            raw_off = part_off + A.disk_offset(e)
+            if 0 <= raw_off < disk.size:
+                li = bisect.bisect_right(disk.starts, raw_off) - 1
+                if li not in seen:
+                    if total + disk.sizes[li] > disk.max_decoded_bytes:
+                        break
+                    seen.add(li); idxs.append(li); total += disk.sizes[li]
+        if idxs:
+            workers = min(4, os.cpu_count() or 2)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+                list(ex.map(disk.ensure_decoded, idxs))
     return A.write_files(files, ordered=True)
 
 
@@ -131,16 +361,110 @@ def tree_hash(root):
 
 
 def self_test():
-    import struct
+    import struct, tempfile
     lits = [b"A" * 100, b"B" * 100, b"C" * 50]
     mk = lambda b: b"bv4-" + struct.pack("<I", len(b)) + b + b"bv4$"
     blobs = {"sha256:" + hashlib.sha256(mk(b)).hexdigest(): mk(b) for b in lits}
     m = {"layers": [{"mediaType": "x.disk.v2", "digest": "sha256:" + hashlib.sha256(mk(b)).hexdigest(),
                      "annotations": {"org.cirruslabs.tart.uncompressed-size": str(len(b)), "org.cirruslabs.tart.uncompressed-content-digest": "sha256:" + hashlib.sha256(b).hexdigest()}} for b in lits]}
-    d = LazyDisk(blobs.__getitem__, m, keep=1)
-    d.seek(95); assert d.read(110) == b"A" * 5 + b"B" * 100 + b"C" * 5
-    d.seek(-10, 2); assert d.read() == b"C" * 10 and d.get_size() == 250
-    d.seek(0); d.read(250); assert d.loads >= 3 and len(d.cache) == 1
+    old_cache = os.environ.pop("INIX_LAYER_CACHE", None)
+    old_cap = os.environ.pop("INIX_LAYER_CACHE_MAX_BYTES", None)
+    try:
+        # 1. In-memory LRU behavior when INIX_LAYER_CACHE is unset
+        with LazyDisk(blobs.__getitem__, m, keep=1) as d:
+            d.seek(95); assert d.read(110) == b"A" * 5 + b"B" * 100 + b"C" * 5
+            d.seek(-10, 2); assert d.read() == b"C" * 10 and d.get_size() == 250
+            d.seek(0); d.read(250); assert d.loads >= 3 and len(d.cache) == 1
+        # 2. Disk-backed decoded cache with keep=1: decoded once even across repeated cross-layer reads
+        with tempfile.TemporaryDirectory() as cdir:
+            os.environ["INIX_LAYER_CACHE"] = cdir
+            with LazyDisk(blobs.__getitem__, m, keep=1) as d:
+                d.seek(95); assert d.read(110) == b"A" * 5 + b"B" * 100 + b"C" * 5
+                d.seek(-10, 2); assert d.read() == b"C" * 10 and d.get_size() == 250
+                d.seek(0); assert d.read(250) == b"A" * 100 + b"B" * 100 + b"C" * 50
+                d.seek(50); assert d.read(160) == b"A" * 50 + b"B" * 100 + b"C" * 10
+                assert d.loads == 3 and len(d.cache) == 0 and len(d._mmaps) == 1
+            assert len(d._mmaps) == 0  # closed on context exit
+            # 3. Warm reopen from decoded cache: zero new decodes
+            with LazyDisk(blobs.__getitem__, m, keep=1) as d2:
+                d2.seek(0); assert d2.read(250) == b"A" * 100 + b"B" * 100 + b"C" * 50
+                assert d2.loads == 0
+            # 4. Corrupted and truncated decoded cache files are rejected and re-decoded cleanly
+            dp0 = os.path.join(cdir, "decoded", m["layers"][0]["digest"].split(":")[1])
+            dp1 = os.path.join(cdir, "decoded", m["layers"][1]["digest"].split(":")[1])
+            with open(dp0, "wb") as f: f.write(b"X" * len(lits[0]))  # corrupted
+            with open(dp1, "wb") as f: f.write(lits[1][:10])  # truncated
+            with LazyDisk(blobs.__getitem__, m, keep=1) as d3:
+                d3.seek(0); assert d3.read(250) == b"A" * 100 + b"B" * 100 + b"C" * 50
+                assert d3.loads == 2
+            # 5. Concurrent ensure_decoded calls decode each layer at most once
+            with tempfile.TemporaryDirectory() as cdir2:
+                os.environ["INIX_LAYER_CACHE"] = cdir2
+                with LazyDisk(blobs.__getitem__, m, keep=1) as d4:
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+                        list(ex.map(d4.ensure_decoded, [0, 1, 2, 0, 1, 2]))
+                    assert d4.loads == 3
+                    d4.seek(95); assert d4.read(110) == b"A" * 5 + b"B" * 100 + b"C" * 5
+                    assert d4.loads == 3
+            # 6. layer() subclass override (like sysvol.ProgressDisk) fires with INIX_LAYER_CACHE set
+            with tempfile.TemporaryDirectory() as cdir3:
+                os.environ["INIX_LAYER_CACHE"] = cdir3
+                seen_progress = []
+                class ProgressDisk(LazyDisk):
+                    def layer(self, i):
+                        n = self.loads
+                        out = super().layer(i)
+                        if self.loads != n: seen_progress.append((i, self.loads))
+                        return out
+                with ProgressDisk(blobs.__getitem__, m, keep=1) as d5:
+                    d5.seek(0); assert d5.read(250) == b"A" * 100 + b"B" * 100 + b"C" * 50
+                assert seen_progress == [(0, 1), (1, 2), (2, 3)], seen_progress
+            # 7. Disk-size cap evicts least-recently-used decoded files
+            with tempfile.TemporaryDirectory() as cdir4:
+                os.environ["INIX_LAYER_CACHE"] = cdir4
+                os.environ["INIX_LAYER_CACHE_MAX_BYTES"] = "150"
+                decoded_dir = os.path.join(cdir4, "decoded")
+                disk_bytes = lambda: sum(os.path.getsize(os.path.join(decoded_dir, f)) for f in os.listdir(decoded_dir))
+                with LazyDisk(blobs.__getitem__, m, keep=4) as d6:
+                    d6.seek(0); assert d6.read(100) == lits[0]
+                    assert disk_bytes() == 100
+                    d6.seek(100); assert d6.read(100) == lits[1]
+                    assert disk_bytes() == 100  # layer 0 evicted to stay <= 150
+                    d6.seek(200); assert d6.read(50) == lits[2]
+                    assert disk_bytes() == 150  # layers 1 (100) + 2 (50) fit in 150
+                    assert d6.loads == 3
+                    d6.seek(0); assert d6.read(250) == b"A" * 100 + b"B" * 100 + b"C" * 50
+                    assert disk_bytes() <= 150
+                # Single layer larger than cap still succeeds and evicts all other layers
+                os.environ["INIX_LAYER_CACHE_MAX_BYTES"] = "60"
+                with LazyDisk(blobs.__getitem__, m, keep=4) as d7:
+                    d7.seek(0); assert d7.read(100) == lits[0]
+                    assert disk_bytes() == 100 and len(os.listdir(decoded_dir)) == 1
+            # 8. Dynamic default cap scales with free disk space and honors explicit override
+            with tempfile.TemporaryDirectory() as cdir5:
+                os.environ["INIX_LAYER_CACHE"] = cdir5
+                os.environ.pop("INIX_LAYER_CACHE_MAX_BYTES", None)
+                orig_du = shutil.disk_usage
+                FakeDU = collections.namedtuple("FakeDU", ["total", "used", "free"])
+                try:
+                    shutil.disk_usage = lambda _: FakeDU(100 << 30, 80 << 30, 20 << 30)
+                    assert _default_decoded_cache_max_bytes(cdir5, existing_bytes=2 << 30) == 18 << 30
+                    with LazyDisk(blobs.__getitem__, m, keep=4) as d8:
+                        assert d8.max_decoded_bytes == 16 << 30  # 20 GiB free - 4 GiB headroom
+                    shutil.disk_usage = lambda _: FakeDU(10 << 30, 5 << 30, 5 << 30)
+                    with LazyDisk(blobs.__getitem__, m, keep=4) as d9:
+                        assert d9.max_decoded_bytes == DECODED_CACHE_MIN_BYTES  # 4 GiB floor
+                    os.environ["INIX_LAYER_CACHE_MAX_BYTES"] = str(12 << 30)
+                    shutil.disk_usage = lambda _: FakeDU(100 << 30, 80 << 30, 20 << 30)
+                    with LazyDisk(blobs.__getitem__, m, keep=4) as d10:
+                        assert d10.max_decoded_bytes == 12 << 30  # explicit override wins
+                finally:
+                    shutil.disk_usage = orig_du
+    finally:
+        if old_cache is None: os.environ.pop("INIX_LAYER_CACHE", None)
+        else: os.environ["INIX_LAYER_CACHE"] = old_cache
+        if old_cap is None: os.environ.pop("INIX_LAYER_CACHE_MAX_BYTES", None)
+        else: os.environ["INIX_LAYER_CACHE_MAX_BYTES"] = old_cap
     import io  # a truncated first transfer is fetched again; a persistent mismatch still fails
     good = b"x" * 10; dg = "sha256:" + hashlib.sha256(good).hexdigest(); rg = Registry.__new__(Registry); rg.down = rg.written = 0; seq = [good[:4], good]
     rg.get = lambda kind, d: io.BytesIO(seq.pop(0)); os.environ.pop("INIX_LAYER_CACHE", None)
@@ -157,8 +481,10 @@ if __name__ == "__main__":
     if a == ["--self-test"]: self_test()
     elif a[:1] == ["tree-hash"]: print(tree_hash(a[1]))
     elif a[:1] == ["extract"]:
-        kw = dict(zip(a[1::2], a[2::2])); PIN = xcode_images.PINS[kw.get("--pin", "xcode-27-cirrus")]; reg = Registry(); disk = LazyDisk(reg.blob, reg.manifest(), int(kw.get("--layers", 6)))
-        n = extract(disk, kw["--out"], kw["--platforms"].split(",") if "--platforms" in kw else PLATFORMS, kw.get("--app", "Xcode_27.app"))
-        st = {"files": n, "bytes_downloaded": reg.down, "layer_cache_bytes_written": reg.written, "layer_loads": disk.loads, "process_write_bytes": int(dict(l.split(": ") for l in open("/proc/self/io"))["wchar"]), "peak_rss_kb": __import__("resource").getrusage(0).ru_maxrss, "manifest": PIN["manifest"], "tree_sha256": tree_hash(kw["--out"])}
+        kw = dict(zip(a[1::2], a[2::2])); PIN = xcode_images.PINS[kw.get("--pin", "xcode-27-cirrus")]; reg = Registry()
+        with LazyDisk(reg.blob, reg.manifest(), int(kw.get("--layers", 6))) as disk:
+            n = extract(disk, kw["--out"], kw["--platforms"].split(",") if "--platforms" in kw else PLATFORMS, kw.get("--app", "Xcode_27.app"))
+            loads = disk.loads
+        st = {"files": n, "bytes_downloaded": reg.down, "layer_cache_bytes_written": reg.written, "layer_loads": loads, "process_write_bytes": int(dict(l.split(": ") for l in open("/proc/self/io"))["wchar"]), "peak_rss_kb": __import__("resource").getrusage(0).ru_maxrss, "manifest": PIN["manifest"], "tree_sha256": tree_hash(kw["--out"])}
         print(json.dumps(st)); open(kw["--stats"], "w").write(json.dumps(st) + "\n") if "--stats" in kw else None
     else: sys.exit(__doc__)
