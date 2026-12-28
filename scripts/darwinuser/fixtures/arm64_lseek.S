@@ -246,9 +246,9 @@ fail:
     mov x16, #1                 // DS_exit(1)
     svc #0x80
 
-path_dense:      .asciz "/dense.dylib"
-path_dense_copy: .asciz "/dense_copy.dylib"
-path_link:       .asciz "/link.dylib"
-path_link_copy:  .asciz "/link_copy.dylib"
-path_sparse:     .asciz "/sparse.bin"
+path_dense:      .asciz "/Users/dense.dylib"
+path_dense_copy: .asciz "/Users/dense_copy.dylib"
+path_link:       .asciz "/Users/link.dylib"
+path_link_copy:  .asciz "/Users/link_copy.dylib"
+path_sparse:     .asciz "/Users/sparse.bin"
 .p2align 2

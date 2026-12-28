@@ -2,7 +2,7 @@ diff --git a/linux-user/aarch64/cpu_loop.c b/linux-user/aarch64/cpu_loop.c
 index e7f643d..5483f9d 100644
 --- a/linux-user/aarch64/cpu_loop.c
 +++ b/linux-user/aarch64/cpu_loop.c
-@@ -26,6 +26,626 @@
+@@ -26,6 +26,641 @@
  #include "semihosting/common-semi.h"
  #include "target/arm/syndrome.h"
  #include "target/arm/cpu-features.h"
@@ -290,7 +290,22 @@ index e7f643d..5483f9d 100644
 +                        return inix_bsd_ok(env, 0);
 +                    }
 +                    case 199: { /* DS_lseek */
-+                        off_t r = lseek((int)bargs[0], (off_t)bargs[1], (int)bargs[2]);
++                        int whence = (int)bargs[2];
++                        switch (whence) {
++                        case 0: /* SEEK_SET */
++                        case 1: /* SEEK_CUR */
++                        case 2: /* SEEK_END */
++                            break;
++                        case 3: /* Darwin SEEK_HOLE -> Linux SEEK_HOLE */
++                            whence = 4;
++                            break;
++                        case 4: /* Darwin SEEK_DATA -> Linux SEEK_DATA */
++                            whence = 3;
++                            break;
++                        default:
++                            return inix_bsd_err(env, 22); /* EINVAL */
++                        }
++                        off_t r = lseek((int)bargs[0], (off_t)bargs[1], whence);
 +                        if (r == (off_t)-1) {
 +                            return inix_bsd_err(env, inix_errno_to_darwin(errno));
 +                        }
@@ -629,7 +644,7 @@ index e7f643d..5483f9d 100644
  
  /* Use the exception syndrome to map a cpu exception to a signal. */
  static void signal_for_exception(CPUARMState *env, vaddr addr)
-@@ -196,7 +816,12 @@ void cpu_loop(CPUARMState *env)
+@@ -196,7 +831,12 @@ void cpu_loop(CPUARMState *env)
              signal_for_exception(env, env->exception.vaddress);
              break;
          case EXCP_DEBUG:

@@ -42,12 +42,14 @@ def build_probe(work):
 
 def run_test(work, args):
     probe = build_probe(work)
+    users = work / "Users"
+    users.mkdir()
     dense_bytes = make_dense_dylib()
     dense_sha = hashlib.sha256(dense_bytes).hexdigest()
-    (work / "dense.dylib").write_bytes(dense_bytes)
-    (work / "link.dylib").symlink_to("dense.dylib")
+    (users / "dense.dylib").write_bytes(dense_bytes)
+    (users / "link.dylib").symlink_to("dense.dylib")
 
-    sparse_path = work / "sparse.bin"
+    sparse_path = users / "sparse.bin"
     with open(sparse_path, "wb") as f:
         f.truncate(CHUNK * 3)
         f.seek(CHUNK)
@@ -93,7 +95,7 @@ def run_test(work, args):
 
     # (c) libcopyfile-equivalent sparse copy checks (direct file and symlink target).
     for name in ("dense_copy.dylib", "link_copy.dylib"):
-        copied = (work / name).read_bytes()
+        copied = (users / name).read_bytes()
         copied_sha = hashlib.sha256(copied).hexdigest()
         magic = struct.unpack_from("<I", copied, 0)[0] if len(copied) >= 4 else 0
         assert magic == MH_MAGIC_64, f"{name}: bad Mach-O magic {magic:#x} (zero-filled?)"
