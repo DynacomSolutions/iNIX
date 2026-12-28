@@ -68,6 +68,7 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -O2 scripts/darwinuser/timebase_test.c -o "$RUNNER_TEMP/timebase"
           "$RUNNER_TEMP/timebase"
           sh scripts/darwinuser/dxrun_cache_test.sh
+          sh scripts/darwinuser/dxrun_lseek_test.sh
           sh scripts/darwinuser/mktimer949_test.sh
 
       - name: Check shell script syntax
@@ -498,6 +499,7 @@ jobs:
           "$RUNNER_TEMP/inix" doctor --mode native --component dxrun --json | tee "$RUNNER_TEMP/doctor.json"
           jq -e '.ok and (.checks | map(.name) | sort == ["DXROOT", "dxrun"])' "$RUNNER_TEMP/doctor.json"
           python3 -I scripts/darwinuser/arm64_benchmark.py --launcher "$INIX_DARWIN_RUN" | tee "$RUNNER_TEMP/clock.json"
+          python3 -I scripts/darwinuser/dxrun_lseek_test.py --launcher "$INIX_DARWIN_RUN"
           cat "$RUNNER_TEMP/clock.json" >> "$GITHUB_STEP_SUMMARY"
         shell: bash
 
