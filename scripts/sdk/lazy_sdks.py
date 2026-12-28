@@ -21,6 +21,7 @@ REPO = "cirruslabs/macos-tahoe-xcode"  # 9.INIX-684: Registry reads the reposito
 VOLUME, PREFIX = "Data", "/Applications/Xcode_27.app/Contents/Developer/Platforms"
 PLATFORMS = ("iPhoneOS", "AppleTVOS", "WatchOS", "XROS")
 PATHS = [f"{p}.platform/{x}" for p in PLATFORMS for x in ("Developer/SDKs", "Info.plist")]
+DEFAULT_DECODED_CACHE_MAX_BYTES = 4 << 30  # 4 GiB default cap for <INIX_LAYER_CACHE>/decoded
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -104,8 +105,8 @@ class LazyDisk:
     """Read-only file object over the disk.v2 layers of a tart image.
 
     When INIX_LAYER_CACHE is set, decoded layers are cached atomically under
-    <INIX_LAYER_CACHE>/decoded/<digest_hex> and served via read-only mmap so
-    each layer is decoded and verified once with minimal Python heap usage.
+    <INIX_LAYER_CACHE>/decoded/<digest_hex> with an LRU disk-size cap
+    (INIX_LAYER_CACHE_MAX_BYTES, default 4 GiB) and served via read-only mmap.
     """
     def __init__(self, fetch, manifest, keep=6):
         self.fetch, self.layers, self.keep, self.cache, self.pos = fetch, [l for l in manifest["layers"] if l["mediaType"].endswith("disk.v2")], keep, collections.OrderedDict(), 0
@@ -114,9 +115,28 @@ class LazyDisk:
         self.size = sum(self.sizes); self.loads = 0
         self.cache_dir = os.environ.get("INIX_LAYER_CACHE")
         self.decoded_dir = os.path.join(self.cache_dir, "decoded") if self.cache_dir else None
+        raw_cap = os.environ.get("INIX_LAYER_CACHE_MAX_BYTES", "")
+        self.max_decoded_bytes = max(0, int(raw_cap)) if raw_cap.strip() else DEFAULT_DECODED_CACHE_MAX_BYTES
         self._mmaps = collections.OrderedDict()  # digest -> (fd, mmap_obj | None)
+        self._disk_lru = collections.OrderedDict()  # digest_hex -> size_bytes (oldest first)
         self._lock = threading.Lock()
         self._layer_locks = {}
+        if self.decoded_dir and os.path.isdir(self.decoded_dir):
+            entries = []
+            try:
+                for name in os.listdir(self.decoded_dir):
+                    if ".part." in name: continue
+                    fp = os.path.join(self.decoded_dir, name)
+                    try:
+                        st = os.stat(fp)
+                    except OSError:
+                        continue
+                    if os.path.isfile(fp):
+                        entries.append((st.st_mtime, name, st.st_size))
+            except OSError:
+                pass
+            for _, name, sz in sorted(entries):
+                self._disk_lru[name] = sz
 
     def _layer_lock(self, digest):
         with self._lock:
@@ -128,6 +148,26 @@ class LazyDisk:
 
     def _decoded_path(self, digest):
         return os.path.join(self.decoded_dir, digest.split(":")[1])
+
+    def _evict_decoded_lru_locked(self, reserve=0, keep_hex=None):
+        """Evict least-recently-used decoded cache files so total bytes + reserve <= max_decoded_bytes."""
+        total = sum(self._disk_lru.values())
+        for d_hex in list(self._disk_lru.keys()):
+            if total + reserve <= self.max_decoded_bytes:
+                break
+            if d_hex == keep_hex:
+                continue
+            digest = f"sha256:{d_hex}"
+            if digest in self._mmaps:
+                self._close_mmap_entry(self._mmaps.pop(digest))
+            dp = os.path.join(self.decoded_dir, d_hex)
+            try:
+                os.unlink(dp)
+            except FileNotFoundError:
+                pass
+            except OSError:
+                continue
+            total -= self._disk_lru.pop(d_hex, 0)
 
     def _close_mmap_entry(self, entry):
         fd, mm = entry
@@ -156,19 +196,31 @@ class LazyDisk:
 
     def _ensure_decoded_file(self, i):
         l = self.layers[i]; d = l["digest"]; a = l["annotations"]
+        d_hex = d.split(":")[1]
         dp = self._decoded_path(d)
         exp_digest = a["org.cirruslabs.tart.uncompressed-content-digest"]
         if os.path.exists(dp):
             if _verify_file_sha256(dp, self.sizes[i], exp_digest):
+                with self._lock:
+                    self._disk_lru[d_hex] = self.sizes[i]
+                    self._disk_lru.move_to_end(d_hex)
                 return dp
             try: os.unlink(dp)
             except OSError: pass
+            with self._lock:
+                self._disk_lru.pop(d_hex, None)
         data = self._decode_and_verify(i)
         os.makedirs(self.decoded_dir, exist_ok=True)
+        with self._lock:
+            self._evict_decoded_lru_locked(reserve=len(data), keep_hex=d_hex)
         tmp = f"{dp}.part.{os.getpid()}.{threading.get_ident()}"
         with open(tmp, "wb") as f: f.write(data)
         os.replace(tmp, dp)
-        with self._lock: self.loads += 1
+        with self._lock:
+            self._disk_lru[d_hex] = len(data)
+            self._disk_lru.move_to_end(d_hex)
+            self._evict_decoded_lru_locked(reserve=0, keep_hex=d_hex)
+            self.loads += 1
         return dp
 
     def ensure_decoded(self, i):
@@ -195,38 +247,23 @@ class LazyDisk:
             self._close_mmap_entry(old)
         return mm
 
-    def _read_layer_slice(self, i, o, c):
-        l = self.layers[i]; d = l["digest"]
-        if self.decoded_dir:
-            with self._lock:
-                if d in self._mmaps:
-                    self._mmaps.move_to_end(d)
-                    _, mm = self._mmaps[d]
-                    return b"" if mm is None else bytes(mm[o:o + c])
-            with self._layer_lock(d):
-                with self._lock:
-                    if d in self._mmaps:
-                        self._mmaps.move_to_end(d)
-                        _, mm = self._mmaps[d]
-                        return b"" if mm is None else bytes(mm[o:o + c])
-                dp = self._ensure_decoded_file(i)
-                with self._lock:
-                    mm = self._open_mmap_locked(d, dp, self.sizes[i])
-                    return b"" if not mm else bytes(mm[o:o + c])
-        return self.layer(i)[o:o + c]
-
     def layer(self, i):
         l = self.layers[i]; d = l["digest"]
+        d_hex = d.split(":")[1]
         if self.decoded_dir:
             with self._lock:
                 if d in self._mmaps:
                     self._mmaps.move_to_end(d)
+                    if d_hex in self._disk_lru:
+                        self._disk_lru.move_to_end(d_hex)
                     _, mm = self._mmaps[d]
                     return b"" if mm is None else mm
             with self._layer_lock(d):
                 with self._lock:
                     if d in self._mmaps:
                         self._mmaps.move_to_end(d)
+                        if d_hex in self._disk_lru:
+                            self._disk_lru.move_to_end(d_hex)
                         _, mm = self._mmaps[d]
                         return b"" if mm is None else mm
                 dp = self._ensure_decoded_file(i)
@@ -253,7 +290,7 @@ class LazyDisk:
         while n > 0:
             i = bisect.bisect_right(self.starts, self.pos) - 1
             o = self.pos - self.starts[i]; c = min(n, self.sizes[i] - o)
-            out.append(self._read_layer_slice(i, o, c)); self.pos += c; n -= c
+            out.append(self.layer(i)[o:o + c]); self.pos += c; n -= c
         return b"".join(out)
 
     def seek(self, o, w=0): self.pos = {0: o, 1: self.pos + o, 2: self.size + o}[w]
@@ -270,13 +307,15 @@ def extract(disk, out, platforms=PLATFORMS, app="Xcode_27.app"):
     prefix = f"/Applications/{app}/Contents/Developer/Platforms"
     files = [f for p in paths for f in A.collect_tree(vol.get_file_entry_by_path(f"{prefix}/{p}"), p, out)]
     if disk.decoded_dir and files:
-        seen, idxs = set(), []
+        seen, idxs, total = set(), [], 0
         for _, e, _ in sorted(files, key=lambda t: A.disk_offset(t[1])):
             raw_off = part_off + A.disk_offset(e)
             if 0 <= raw_off < disk.size:
                 li = bisect.bisect_right(disk.starts, raw_off) - 1
                 if li not in seen:
-                    seen.add(li); idxs.append(li)
+                    if total + disk.sizes[li] > disk.max_decoded_bytes:
+                        break
+                    seen.add(li); idxs.append(li); total += disk.sizes[li]
         if idxs:
             workers = min(4, os.cpu_count() or 2)
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
@@ -306,6 +345,7 @@ def self_test():
     m = {"layers": [{"mediaType": "x.disk.v2", "digest": "sha256:" + hashlib.sha256(mk(b)).hexdigest(),
                      "annotations": {"org.cirruslabs.tart.uncompressed-size": str(len(b)), "org.cirruslabs.tart.uncompressed-content-digest": "sha256:" + hashlib.sha256(b).hexdigest()}} for b in lits]}
     old_cache = os.environ.pop("INIX_LAYER_CACHE", None)
+    old_cap = os.environ.pop("INIX_LAYER_CACHE_MAX_BYTES", None)
     try:
         # 1. In-memory LRU behavior when INIX_LAYER_CACHE is unset
         with LazyDisk(blobs.__getitem__, m, keep=1) as d:
@@ -343,9 +383,45 @@ def self_test():
                     assert d4.loads == 3
                     d4.seek(95); assert d4.read(110) == b"A" * 5 + b"B" * 100 + b"C" * 5
                     assert d4.loads == 3
+            # 6. layer() subclass override (like sysvol.ProgressDisk) fires with INIX_LAYER_CACHE set
+            with tempfile.TemporaryDirectory() as cdir3:
+                os.environ["INIX_LAYER_CACHE"] = cdir3
+                seen_progress = []
+                class ProgressDisk(LazyDisk):
+                    def layer(self, i):
+                        n = self.loads
+                        out = super().layer(i)
+                        if self.loads != n: seen_progress.append((i, self.loads))
+                        return out
+                with ProgressDisk(blobs.__getitem__, m, keep=1) as d5:
+                    d5.seek(0); assert d5.read(250) == b"A" * 100 + b"B" * 100 + b"C" * 50
+                assert seen_progress == [(0, 1), (1, 2), (2, 3)], seen_progress
+            # 7. Disk-size cap evicts least-recently-used decoded files
+            with tempfile.TemporaryDirectory() as cdir4:
+                os.environ["INIX_LAYER_CACHE"] = cdir4
+                os.environ["INIX_LAYER_CACHE_MAX_BYTES"] = "150"
+                decoded_dir = os.path.join(cdir4, "decoded")
+                disk_bytes = lambda: sum(os.path.getsize(os.path.join(decoded_dir, f)) for f in os.listdir(decoded_dir))
+                with LazyDisk(blobs.__getitem__, m, keep=4) as d6:
+                    d6.seek(0); assert d6.read(100) == lits[0]
+                    assert disk_bytes() == 100
+                    d6.seek(100); assert d6.read(100) == lits[1]
+                    assert disk_bytes() == 100  # layer 0 evicted to stay <= 150
+                    d6.seek(200); assert d6.read(50) == lits[2]
+                    assert disk_bytes() == 150  # layers 1 (100) + 2 (50) fit in 150
+                    assert d6.loads == 3
+                    d6.seek(0); assert d6.read(250) == b"A" * 100 + b"B" * 100 + b"C" * 50
+                    assert disk_bytes() <= 150
+                # Single layer larger than cap still succeeds and evicts all other layers
+                os.environ["INIX_LAYER_CACHE_MAX_BYTES"] = "60"
+                with LazyDisk(blobs.__getitem__, m, keep=4) as d7:
+                    d7.seek(0); assert d7.read(100) == lits[0]
+                    assert disk_bytes() == 100 and len(os.listdir(decoded_dir)) == 1
     finally:
         if old_cache is None: os.environ.pop("INIX_LAYER_CACHE", None)
         else: os.environ["INIX_LAYER_CACHE"] = old_cache
+        if old_cap is None: os.environ.pop("INIX_LAYER_CACHE_MAX_BYTES", None)
+        else: os.environ["INIX_LAYER_CACHE_MAX_BYTES"] = old_cap
     import io  # a truncated first transfer is fetched again; a persistent mismatch still fails
     good = b"x" * 10; dg = "sha256:" + hashlib.sha256(good).hexdigest(); rg = Registry.__new__(Registry); rg.down = rg.written = 0; seq = [good[:4], good]
     rg.get = lambda kind, d: io.BytesIO(seq.pop(0)); os.environ.pop("INIX_LAYER_CACHE", None)
