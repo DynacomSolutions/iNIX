@@ -1,0 +1,208 @@
+# Lean, reproducible, private-registry-ready OCI images for Apple cross-compilation in CI.
+# These images contain extracted Apple SDKs and are strictly PRIVATE ONLY.
+# Never push these images to a public registry or merge them into ghcr.io/dynacomsolutions/inix.
+#
+# Build examples (with BuildKit / buildx):
+#   TAG=$(python3 -I scripts/ci/sdk_ci_tag.py tag --target macos-ci)
+#   docker buildx build --platform linux/amd64 -f Dockerfile.sdk-ci --target macos-ci \
+#     -t "ghcr.io/dynacomsolutions/inix-macos-ci:${TAG}" .
+#
+#   TAG=$(python3 -I scripts/ci/sdk_ci_tag.py tag --target ios-ci)
+#   docker buildx build --platform linux/amd64 -f Dockerfile.sdk-ci --target ios-ci \
+#     -t "ghcr.io/dynacomsolutions/inix-ios-ci:${TAG}" .
+
+ARG BASE_IMAGE=ubuntu:24.04@sha256:534baea6a22c03a63003dbc8dbe78fe34bc0d7e595d9a9dc9834884ff530eb55
+
+FROM ${BASE_IMAGE} AS base
+ENV DEBIAN_FRONTEND=noninteractive HOME=/root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl xz-utils python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# 1. Fetch pinned LLVM 23.1.3 and strip down to cross-compilation binaries + lib/clang headers/runtimes.
+FROM base AS llvm-fetch
+COPY scripts/ci/linux-host.sh /src/scripts/ci/linux-host.sh
+RUN set -eu; \
+    apt-get update && apt-get install -y --no-install-recommends binutils && rm -rf /var/lib/apt/lists/*; \
+    . /src/scripts/ci/linux-host.sh; \
+    mkdir -p /tmp/dl /tmp/llvm-full /opt/inix/llvm/bin /opt/inix/llvm/lib; \
+    curl -fsSL -o /tmp/dl/llvm.tar.xz "$LLVM_URL"; \
+    printf '%s  %s\n' "$LLVM_SHA" /tmp/dl/llvm.tar.xz | sha256sum -c -; \
+    tar -xJf /tmp/dl/llvm.tar.xz -C /tmp/llvm-full; \
+    SRC="/tmp/llvm-full/${llvm_tree}"; \
+    KEEP_BINS="clang clang++ ld64.lld lld llvm-ar llvm-ranlib llvm-objcopy llvm-objdump llvm-strip llvm-nm dsymutil llvm-lipo lipo"; \
+    copy_entry() { \
+      name="$1"; \
+      [ -e "${SRC}/bin/${name}" ] || [ -L "${SRC}/bin/${name}" ] || return 0; \
+      cp -a "${SRC}/bin/${name}" "/opt/inix/llvm/bin/${name}"; \
+      if [ -L "${SRC}/bin/${name}" ]; then \
+        target="$(readlink "${SRC}/bin/${name}")"; \
+        case "$target" in \
+          /*) ;; \
+          *) \
+            if [ -e "${SRC}/bin/${target}" ] && [ ! -e "/opt/inix/llvm/bin/${target}" ]; then \
+              cp -a "${SRC}/bin/${target}" "/opt/inix/llvm/bin/${target}"; \
+            fi ;; \
+        esac; \
+      fi; \
+    }; \
+    for b in $KEEP_BINS; do copy_entry "$b"; done; \
+    if [ ! -e /opt/inix/llvm/bin/lipo ] && [ -e /opt/inix/llvm/bin/llvm-lipo ]; then \
+      ln -s llvm-lipo /opt/inix/llvm/bin/lipo; \
+    fi; \
+    if [ -d "${SRC}/lib/clang" ]; then \
+      cp -a "${SRC}/lib/clang" /opt/inix/llvm/lib/clang; \
+    fi; \
+    for lib in "${SRC}"/lib/libclang*.so* "${SRC}"/lib/libLLVM*.so* "${SRC}"/lib/libLTO*.so*; do \
+      [ -e "$lib" ] || [ -L "$lib" ] || continue; \
+      cp -a "$lib" /opt/inix/llvm/lib/; \
+    done; \
+    for f in /opt/inix/llvm/bin/*; do \
+      [ -f "$f" ] && [ ! -L "$f" ] && strip --strip-unneeded "$f" 2>/dev/null || true; \
+    done; \
+    test -x /opt/inix/llvm/bin/clang; \
+    test -x /opt/inix/llvm/bin/ld64.lld; \
+    rm -rf /tmp/dl /tmp/llvm-full
+
+# 2. Fetch pinned rcodesign 0.29.0.
+FROM base AS rcodesign-fetch
+COPY scripts/ci/linux-host.sh /src/scripts/ci/linux-host.sh
+RUN set -eu; \
+    . /src/scripts/ci/linux-host.sh; \
+    mkdir -p /tmp/dl /tmp/rcs /opt/inix/bin; \
+    curl -fsSL -o /tmp/dl/rcs.tgz "$RCS_URL"; \
+    printf '%s  %s\n' "$RCS_SHA" /tmp/dl/rcs.tgz | sha256sum -c -; \
+    tar -xzf /tmp/dl/rcs.tgz -C /tmp/rcs; \
+    cp /tmp/rcs/*/rcodesign /opt/inix/bin/rcodesign; \
+    chmod 0755 /opt/inix/bin/rcodesign; \
+    rm -rf /tmp/dl /tmp/rcs
+
+# 3. Build pinned hfs-tools (newfs_hfs, hfsplus, dmg) in a builder stage so build deps stay out of runtime images.
+FROM base AS hfs-tools-build
+COPY scripts/hfsdmg /src/scripts/hfsdmg
+RUN set -eu; \
+    apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake libssl-dev zlib1g-dev libbz2-dev uuid-dev \
+    && rm -rf /var/lib/apt/lists/*; \
+    mkdir -p /tmp/hfs/dl /tmp/hfs/src /tmp/hfs/shim/sys /opt/inix/hfs-tools; \
+    HFS_URL="https://deb.debian.org/debian/pool/main/h/hfsprogs/hfsprogs_540.1.linux3.orig.tar.gz"; \
+    HFS_SHA="b01b203a97f9a3bf36a027c13ddfc59292730552e62722d690d33bd5c24f5497"; \
+    DMG_URL="https://github.com/planetbeing/libdmg-hfsplus/archive/7ac55ec64c96f7800d9818ce64c79670e7f02b67.tar.gz"; \
+    DMG_SHA="56fbdc48ec110966342f0ecddd6f8f89202f4143ed2a3336e42bbf88f940850c"; \
+    curl -fsSL -o /tmp/hfs/dl/hfsprogs.tar.gz "$HFS_URL"; \
+    printf '%s  %s\n' "$HFS_SHA" /tmp/hfs/dl/hfsprogs.tar.gz | sha256sum -c -; \
+    curl -fsSL -o /tmp/hfs/dl/libdmg-hfsplus.tar.gz "$DMG_URL"; \
+    printf '%s  %s\n' "$DMG_SHA" /tmp/hfs/dl/libdmg-hfsplus.tar.gz | sha256sum -c -; \
+    tar -xzf /tmp/hfs/dl/hfsprogs.tar.gz -C /tmp/hfs/src; \
+    tar -xzf /tmp/hfs/dl/libdmg-hfsplus.tar.gz -C /tmp/hfs/src; \
+    HP="$(echo /tmp/hfs/src/diskdev_cmds-*)"; \
+    LD="$(echo /tmp/hfs/src/libdmg-hfsplus-*)"; \
+    sed -i 's/HMAC_CTX\thmacCTX;/HMAC_CTX\t*hmacCTX;/' "$LD/includes/dmg/filevault.h"; \
+    sed -i 's/&(info->hmacCTX)/info->hmacCTX/g; s/HMAC_CTX_cleanup(/HMAC_CTX_free(/; s/HMAC_CTX_init(info->hmacCTX)/info->hmacCTX = HMAC_CTX_new()/' "$LD/dmg/filevault.c"; \
+    python3 -I - "$LD/dmg/dmglib.c" <<'PY'
+import sys
+path = sys.argv[1]
+src = open(path).read()
+src = src.replace("HFSX_VOLUME_TYPE);", 'volumeHeader->signature == HFSX_SIGNATURE ? HFSX_VOLUME_TYPE : "Apple_HFS");')
+src = src.replace('"Mac_OS_X (Apple_HFSX : 3)"', '(volumeHeader->signature == HFSX_SIGNATURE ? "Mac_OS_X (Apple_HFSX : 3)" : "Mac_OS_X (Apple_HFS : 3)")')
+open(path, "w").write(src)
+PY
+    : > /tmp/hfs/shim/sys/sysctl.h; \
+    make -C "$HP/newfs_hfs.tproj" -f Makefile.lnx CC=gcc \
+      "CFLAGS=-O1 -fcommon -w -D_FILE_OFFSET_BITS=64 -DLINUX=1 -I../include -I/tmp/hfs/shim"; \
+    cmake -S "$LD" -B /tmp/hfs/b \
+      -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_C_FLAGS="-fcommon -w -O1" \
+      -DCMAKE_POLICY_VERSION_MINIMUM=3.5; \
+    make -C /tmp/hfs/b -j4 hfsplus dmg-bin; \
+    cp "$HP/newfs_hfs.tproj/newfs_hfs" /opt/inix/hfs-tools/newfs_hfs; \
+    cp /tmp/hfs/b/hfs/hfsplus /opt/inix/hfs-tools/hfsplus; \
+    cp /tmp/hfs/b/dmg/dmg /opt/inix/hfs-tools/dmg; \
+    strip --strip-unneeded /opt/inix/hfs-tools/newfs_hfs /opt/inix/hfs-tools/hfsplus /opt/inix/hfs-tools/dmg; \
+    mkdir -p /opt/inix/hfs-tools/src/diskdev_cmds-540.1.linux3/newfs_hfs.tproj /opt/inix/hfs-tools/b/hfs /opt/inix/hfs-tools/b/dmg; \
+    ln -s ../../../newfs_hfs /opt/inix/hfs-tools/src/diskdev_cmds-540.1.linux3/newfs_hfs.tproj/newfs_hfs; \
+    ln -s ../../hfsplus /opt/inix/hfs-tools/b/hfs/hfsplus; \
+    ln -s ../../dmg /opt/inix/hfs-tools/b/dmg/dmg; \
+    rm -rf /tmp/hfs
+
+# 4. Prepare pinned lzfse + libfsapfs-python extractor environment.
+FROM base AS sdk-builder
+COPY scripts/ci/pip-fsapfs.txt /src/scripts/ci/pip-fsapfs.txt
+COPY scripts/sdk /src/scripts/sdk
+RUN set -eu; \
+    apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev && rm -rf /var/lib/apt/lists/*; \
+    LZFSE_URL="https://github.com/lzfse/lzfse/archive/refs/tags/lzfse-1.0.tar.gz"; \
+    LZFSE_SHA="cf85f373f09e9177c0b21dbfbb427efaedc02d035d2aade65eb58a3cbf9ad267"; \
+    PIP_URL="https://bootstrap.pypa.io/pip/zipapp/pip-26.2.2.pyz"; \
+    PIP_SHA="e5ef64ef63ff89a746014ad81658b76c1940385fdcdbc4fcbfa6e3ef1887352d"; \
+    mkdir -p /tmp/dl /tmp/src /opt/sdk-deps/lib /opt/sdk-deps/pydeps; \
+    curl -fsSL -o /tmp/dl/lzfse.tgz "$LZFSE_URL"; \
+    printf '%s  %s\n' "$LZFSE_SHA" /tmp/dl/lzfse.tgz | sha256sum -c -; \
+    tar -xzf /tmp/dl/lzfse.tgz -C /tmp/src; \
+    gcc -O2 -shared -fPIC -o /opt/sdk-deps/lib/liblzfse.so $(ls /tmp/src/lzfse-lzfse-1.0/src/*.c | grep -v lzfse_main); \
+    curl -fsSL -o /tmp/dl/pip.pyz "$PIP_URL"; \
+    printf '%s  %s\n' "$PIP_SHA" /tmp/dl/pip.pyz | sha256sum -c -; \
+    python3 /tmp/dl/pip.pyz install --quiet --break-system-packages --target /opt/sdk-deps/pydeps --require-hashes -r /src/scripts/ci/pip-fsapfs.txt; \
+    rm -rf /tmp/dl /tmp/src
+
+FROM sdk-builder AS sdk-macos
+ENV INIX_PYDEPS=/opt/sdk-deps/pydeps \
+    INIX_LIBLZFSE=/opt/sdk-deps/lib/liblzfse.so \
+    INIX_LAYER_CACHE=/tmp/layers
+RUN set -eu; \
+    mkdir -p /opt/inix/sdks /tmp/layers; \
+    stable_args="$(python3 -I /src/scripts/sdk/xcode_images.py stable-args)"; \
+    python3 -I /src/scripts/sdk/lazy_sdks.py extract --out /opt/inix/sdks --platforms MacOSX $stable_args --layers 8; \
+    rm -rf /tmp/layers; \
+    mac_sdk="$(find /opt/inix/sdks -maxdepth 6 -type d -name 'MacOSX*.sdk' | sort | tail -n 1)"; \
+    test -n "$mac_sdk"; \
+    rel="${mac_sdk#/opt/inix/sdks/}"; \
+    ln -sfn "$rel" /opt/inix/sdks/MacOSX.sdk
+
+FROM sdk-builder AS sdk-ios
+ENV INIX_PYDEPS=/opt/sdk-deps/pydeps \
+    INIX_LIBLZFSE=/opt/sdk-deps/lib/liblzfse.so \
+    INIX_LAYER_CACHE=/tmp/layers
+RUN set -eu; \
+    mkdir -p /opt/inix/sdks /tmp/layers; \
+    stable_args="$(python3 -I /src/scripts/sdk/xcode_images.py stable-args)"; \
+    python3 -I /src/scripts/sdk/lazy_sdks.py extract --out /opt/inix/sdks --platforms iPhoneOS,iPhoneSimulator $stable_args --layers 8; \
+    rm -rf /tmp/layers; \
+    ios_sdk="$(find /opt/inix/sdks -maxdepth 6 -type d -name 'iPhoneOS*.sdk' | sort | tail -n 1)"; \
+    sim_sdk="$(find /opt/inix/sdks -maxdepth 6 -type d -name 'iPhoneSimulator*.sdk' | sort | tail -n 1)"; \
+    test -n "$ios_sdk" && test -n "$sim_sdk"; \
+    ln -sfn "${ios_sdk#/opt/inix/sdks/}" /opt/inix/sdks/iPhoneOS.sdk; \
+    ln -sfn "${sim_sdk#/opt/inix/sdks/}" /opt/inix/sdks/iPhoneSimulator.sdk
+
+# 5. Minimal runtime base (no cmake, gcc, or -dev headers).
+FROM ${BASE_IMAGE} AS runtime-base
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates libbz2-1.0 libgcc-s1 libncurses6 libssl3t64 libstdc++6 libtinfo6 libuuid1 libxml2 libzstd1 zlib1g \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=llvm-fetch /opt/inix/llvm /opt/inix/llvm
+COPY --from=rcodesign-fetch /opt/inix/bin/rcodesign /opt/inix/bin/rcodesign
+ENV INIX_LLVM_BIN=/opt/inix/llvm/bin \
+    INIX_RCODESIGN=/opt/inix/bin/rcodesign \
+    PATH="/opt/inix/llvm/bin:/opt/inix/bin:${PATH}"
+
+FROM runtime-base AS macos-ci
+COPY --from=sdk-macos /opt/inix/sdks /opt/inix/sdks
+COPY --from=hfs-tools-build /opt/inix/hfs-tools /opt/inix/hfs-tools
+ENV INIX_MACOS_SDK=/opt/inix/sdks/MacOSX.platform/Developer/SDKs/MacOSX27.0.sdk \
+    INIX_HFS_TOOLS=/opt/inix/hfs-tools
+LABEL org.opencontainers.image.title="iNIX macOS CI SDK image" \
+      org.opencontainers.image.description="Lean private CI image with MacOSX SDK, stripped LLVM 23.1.3, rcodesign 0.29.0, and hfs-tools" \
+      org.inix.xcode.pin="xcode-27.1-cirrus" \
+      org.inix.platforms="MacOSX" \
+      org.inix.visibility="private-only"
+
+FROM runtime-base AS ios-ci
+COPY --from=sdk-ios /opt/inix/sdks /opt/inix/sdks
+ENV INIX_IOS_SDK=/opt/inix/sdks/iPhoneOS.sdk \
+    INIX_IOS_SIMULATOR_SDK=/opt/inix/sdks/iPhoneSimulator.sdk
+LABEL org.opencontainers.image.title="iNIX iOS CI SDK image" \
+      org.opencontainers.image.description="Lean private CI image with iPhoneOS and iPhoneSimulator SDKs, stripped LLVM 23.1.3, and rcodesign 0.29.0" \
+      org.inix.xcode.pin="xcode-27.1-cirrus" \
+      org.inix.platforms="iPhoneOS,iPhoneSimulator" \
+      org.inix.visibility="private-only"
