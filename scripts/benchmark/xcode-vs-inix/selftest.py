@@ -84,6 +84,55 @@ class Reports(unittest.TestCase):
                     benchmark.benchmark(host, count)
             prepare.assert_not_called()
 
+    def test_swift_and_link_commands_by_host(self):
+        import struct
+
+        macho_header = struct.pack("<II", 0xFEEDFACF, 0x0100000C)
+        for host in ("xcode", "linux-arm64"):
+            calls = []
+
+            def fake_command(argv, cwd=None, env=None):
+                calls.append(list(argv))
+                if argv[:3] == ["xcrun", "--sdk", "macosx"]:
+                    if argv[3] == "--show-sdk-path":
+                        return b"/SDKs/MacOSX.sdk\n"
+                    return f"/xcode/{argv[4]}\n".encode()
+                if argv == ["xcodebuild", "-version"]:
+                    return b"Xcode 26.6\n"
+                if len(argv) == 2 and argv[1] == "--version":
+                    return b"tool 1.0\n"
+                if argv[0] == "./render" or (argv[0] == "sh" and argv[-1] == "/render"):
+                    return benchmark.EXPECTED
+                return b""
+
+            with self.subTest(host=host), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                work = root / "work"
+                work.mkdir()
+                (work / "render").write_bytes(macho_header)
+                with patch.object(benchmark, "command", side_effect=fake_command), \
+                        patch.object(benchmark, "tool", side_effect=lambda name: f"/bin/{name}"), \
+                        patch.object(benchmark, "make_static"), \
+                        patch.object(benchmark, "check_resource", return_value="b" * 64):
+                    _, trial = benchmark.prepare(host, root)
+                    trial(work)
+
+            swift_call = next(c for c in calls if "palette.o" in c)
+            link_call = next(c for c in calls if "render" in c and c[0] not in ("./render", "sh"))
+            if host == "xcode":
+                target = f"arm64-apple-macos{benchmark.DEPLOYMENT}"
+                self.assertNotIn("Embedded", swift_call)
+                self.assertNotIn("-enable-experimental-feature", swift_call)
+                self.assertEqual(swift_call[swift_call.index("-target") + 1], target)
+                self.assertIn("-L", link_call)
+                self.assertEqual(link_call[link_call.index("-L") + 1], "/SDKs/MacOSX.sdk/usr/lib/swift")
+                self.assertIn("-lswiftCore", link_call)
+            else:
+                self.assertIn("-enable-experimental-feature", swift_call)
+                self.assertIn("Embedded", swift_call)
+                self.assertEqual(swift_call[swift_call.index("-target") + 1], "arm64-apple-none-macho")
+                self.assertNotIn("-lswiftCore", link_call)
+
 
 if __name__ == "__main__":
     unittest.main()
