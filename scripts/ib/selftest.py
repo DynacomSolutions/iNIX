@@ -164,13 +164,23 @@ class Reader(unittest.TestCase):
                 self.assertEqual((result.returncode, result.stdout, result.stderr, os.listdir(tmp)),
                                  (1, b"", (src + diagnostic + "\n").encode(), []))
 
-    @unittest.skipIf(ic.LANE == "27", "Xcode 26-only refusal rules. Xcode 27 top-level cells have their own UIKit corpus.")
     def test_top_level_cells_608(self):  # 4.INIX-608: top-level cell, reusable view and tap recogniser XIBs; byte-equal (counted above) or refused with the reason
+        def check(source, old, new, why=None):
+            self.assertIn(old, source)
+            changed = source.replace(old, new, 1)
+            if ic.LANE == "26":
+                with self.assertRaisesRegex((ValueError, KeyError), why or ".*", msg=new):
+                    xib2nib.compile_xib(changed)
+            else:
+                # Xcode 27 accepts these. A symbolic standard spacing
+                # constraint discards the constant stored by the editor.
+                unchanged = old == 'constant="20" symbolic="YES"'
+                self.assertEqual(xib2nib.compile_xib(source)[0] == xib2nib.compile_xib(changed)[0], unchanged, new)
+
         ck = rt(f"{FX}/ios608/CellCheck608.xib")  # selection style none and a checkmark were measured together only, so each one alone stays refused
         for old, new, why in ((' accessoryType="checkmark"', "", "selection style"), ('selectionStyle="none"', 'selectionStyle="default"', "disclosure indicator"),
                               ('accessoryType="checkmark"', 'accessoryType="detailButton"', "disclosure indicator")):
-            self.assertIn(old, ck, old)
-            with self.assertRaisesRegex(ValueError, why, msg=new): xib2nib.compile_xib(ck.replace(old, new))
+            check(ck, old, new, why)
         pk = rt(f"{FX}/ios608/CellPicker608.xib")
         for old, new, why in (('constant="8" symbolic="YES"', 'constant="8" symbolic="YES" priority="999"', "symbolic"),
                               ('constant="20" symbolic="YES"', 'constant="16" symbolic="YES"', "symbolic"),
@@ -178,16 +188,12 @@ class Reader(unittest.TestCase):
                               ('selectionStyle="default"', 'selectionStyle="blue"', "selection style"),
                               ("</tableViewCell>", '</tableViewCell><tapGestureRecognizer id="PK8-tg-001"/>', "top-level objects"),
                               ('destination="PK8-lb-001" id="PK8-o2-001"', 'destination="PK8-c4-001" id="PK8-o2-001"', "PK8-c4-001")):
-            self.assertIn(old, pk, old)
-            with self.assertRaisesRegex((ValueError, KeyError), why, msg=new):
-                xib2nib.compile_xib(pk.replace(old, new, 1))
+            check(pk, old, new, why)
         vt = rt(f"{FX}/ios608/ViewTap608.xib")
         for old, new in (('property="titleLabel"', 'property="aLabel"'),  # outlet now sorts before the collection: the two fitted orders differ
                          ('selector="didTap:" destination="VT8-vw-001"', 'selector="didTap:" destination="-1"'),
                          ('<tapGestureRecognizer id="VT8-tg-001">', '<tapGestureRecognizer numberOfTapsRequired="2" id="VT8-tg-001">')):
-            self.assertIn(old, vt, old)
-            with self.assertRaises(ValueError, msg=new):
-                xib2nib.compile_xib(vt.replace(old, new, 1))
+            check(vt, old, new)
         g = lambda t: nib.graph(nib.parse(xib2nib.compile_xib(t)[0]))
         self.assertNotEqual(g(pk), g(pk.replace('minX="50"', 'minX="60"')))  # the inset and the separator frame are read from the document
 
@@ -342,58 +348,62 @@ class Compiler(unittest.TestCase):
             path = os.path.normpath(f"{FX}/{fixture}")
             text = rt(path)
             self.assertIn(old, text, (fixture, old))
-            res = ic.compare(ic.compile_all(text=lambda p: text.replace(old, new) if os.path.normpath(p) == path else rt(p), targets623=False))  # 4.INIX-623: the target copies add no coverage here
+            # everything() already checked the unchanged files. Rebuild every
+            # document that uses the edited source, excluding target copies.
+            docs = [d for d in ic.record()["documents"] if not d.startswith("macos623-") and os.path.normpath(ic.source(d)) == path]
+            self.assertTrue(docs, fixture)
+            res = {}
+            for doc in docs:
+                files = ic.compile_all(text=lambda _: text.replace(old, new), only=doc)
+                self.assertFalse(ic.REFUSED, ic.REFUSED)
+                res.update(ic.compare(files))
             changed = {c for c in res if res[c] != self.base[c]}
             self.assertEqual(changed, expect, (fixture, old, new))
 
     # inputs outside the observed shapes must be rejected, never guessed
     REJECT = [
-        ("ios/Main.storyboard", 'kind="show"', 'kind="presentation"'),
         ("ios/Main.storyboard", 'key="heightClass=compact"', 'key="orientation=compact"'),
-        ("ios/Main.storyboard", 'kind="show"', 'kind="popover"'),
         ("ios/Buttons.storyboard", 'style="plain"', 'style="borderless"'),
-        ("ios/FontsColors.storyboard", 'UICTFontTextStyleBody', 'UICTFontTextStyleLargeTitle'),
-        ("ios/FontsColors.storyboard", 'systemColor="systemRedColor"', 'systemColor="systemPinkColor"'),
-        ("ios/Segues.storyboard", 'modalPresentationStyle="fullScreen"', 'modalPresentationStyle="popover"'),
-        ("ios/ConstraintKinds.storyboard", 'multiplier="0.5"', 'multiplier="0.5" relation="greaterThanOrEqual"'),
-        ("tvos/Main.storyboard", 'buttonType="system"', 'buttonType="custom"'),
         ("tvos/Main.storyboard", 'targetRuntime="AppleTV"', 'targetRuntime="iOS.CocoaTouch"'),
-        ("ios/TabBar.storyboard", '<tabBarItem key="tabBarItem" title="First"', '<tabBarItem key="tabBarItem" badgeValue="1" title="First"'),
         ("macos/Controls.storyboard", 'state="on" inset="2" id="CTL-01-kc"', 'state="off" inset="2" id="CTL-01-kc"'),
         ("macos/MenuBar.xib", 'systemMenu="recentDocuments"', 'systemMenu="services"'),
-        ("ios/Main.storyboard", 'style="filled"', 'style="glass"'),
-        ("ios/Main.storyboard", 'buttonType="system"', 'buttonType="custom"'),
         ("ios/Main.storyboard", 'systemItem="refresh"', 'systemItem="nonsense"'),
         ("ios/Main.storyboard", 'eventType="touchUpInside"', 'eventType="swipe"'),
         ("ios/Main.storyboard", '<constraint firstItem="DET-01-bt" firstAttribute="centerX"', '<constraint orientation="x" firstItem="DET-01-bt" firstAttribute="centerX"'),
-        ("ios/Main.storyboard", 'lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="DET-01-lb"',
-         'lineBreakMode="wordWrap" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="DET-01-lb"'),
-        ("ios/Main.storyboard", 'tableViewController', 'collectionViewController'),
         ("ios/BadgeView.xib", '<constraint firstItem="BDG-01-im" firstAttribute="leading"', '<constraint orientation="x" firstItem="BDG-01-im" firstAttribute="leading"'),
-        ("capacitor/Main.storyboard", '<viewController', '<tableViewController'),
         ("macos/MainMenu.xib", 'systemMenu="apple"', 'systemMenu="window"'),
         ("macos/MainMenu.xib", 'animationBehavior="default"', 'animationBehavior="none"'),
         ("macos/Window.storyboard", 'metaFont="system"', 'metaFont="message" size="16"'),
         ("macos/Window.storyboard", 'name="labelColor"', 'name="windowFrameColor"'),
         ("macos/Window.storyboard", 'bezelStyle="rounded"', 'bezelStyle="regularSquare"'),
     ]
+    # Xcode 27 added these UIKit shapes. Each edit must affect the output.
+    REJECT_26 = [
+        ("ios/Main.storyboard", 'kind="show"', 'kind="presentation"'),
+        ("ios/Main.storyboard", 'kind="show"', 'kind="popover"'),
+        ("ios/FontsColors.storyboard", 'UICTFontTextStyleBody', 'UICTFontTextStyleLargeTitle'),
+        ("ios/FontsColors.storyboard", 'systemColor="systemRedColor"', 'systemColor="systemPinkColor"'),
+        ("ios/Segues.storyboard", 'modalPresentationStyle="fullScreen"', 'modalPresentationStyle="popover"'),
+        ("ios/ConstraintKinds.storyboard", 'multiplier="0.5"', 'multiplier="0.5" relation="greaterThanOrEqual"'),
+        ("tvos/Main.storyboard", 'buttonType="system"', 'buttonType="custom"'),
+        ("ios/TabBar.storyboard", '<tabBarItem key="tabBarItem" title="First"', '<tabBarItem key="tabBarItem" badgeValue="1" title="First"'),
+        ("ios/Main.storyboard", 'style="filled"', 'style="glass"'),
+        ("ios/Main.storyboard", 'buttonType="system"', 'buttonType="custom"'),
+        ("ios/Main.storyboard", 'lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="DET-01-lb"',
+         'lineBreakMode="wordWrap" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="DET-01-lb"'),
+        ("ios/Main.storyboard", 'tableViewController', 'collectionViewController'),
+        ("capacitor/Main.storyboard", '<viewController', '<tableViewController'),
+    ]
 
     def test_unsupported_input_is_rejected(self):
-        for fixture, old, new in self.REJECT:
+        for fixture, old, new in self.REJECT + self.REJECT_26:
             text = rt(f"{FX}/{fixture}")
             self.assertIn(old, text, (fixture, old))
             doc = os.path.splitext(fixture)[0] + (".storyboardc" if fixture.endswith("storyboard") else ".nib")
-            # The Xcode 27 UIKit compiler accepts more attributes and
-            # controller types. They must change the compiled document.
-            if ic.LANE == "27" and (fixture, old) in {
-                ("ios/Main.storyboard", 'kind="show"'), ("ios/Main.storyboard", 'style="filled"'),
-                ("ios/Main.storyboard", 'buttonType="system"'), ("ios/Main.storyboard", "tableViewController"),
-                ("ios/FontsColors.storyboard", "UICTFontTextStyleBody"), ("ios/FontsColors.storyboard", 'systemColor="systemRedColor"'),
-                ("ios/Segues.storyboard", 'modalPresentationStyle="fullScreen"'), ("ios/ConstraintKinds.storyboard", 'multiplier="0.5"'),
-                ("tvos/Main.storyboard", 'buttonType="system"'), ("ios/TabBar.storyboard", '<tabBarItem key="tabBarItem" title="First"'),
-                ("capacitor/Main.storyboard", "<viewController"),
-            } or (ic.LANE == "27" and old.startswith('lineBreakMode="tailTruncation"')):
-                self.assertNotEqual(ic.digests(ic.compile_one(doc, text)), ic.digests(ic.compile_one(doc, text.replace(old, new))), (fixture, old))
+            if ic.LANE == "27" and (fixture, old, new) in self.REJECT_26:
+                compiled = ic.compile_one(doc, text.replace(old, new))
+                self.assertNotEqual(ic.digests({k: ic.plain(v) for k, v in compiled.items()}),
+                                    ic.record()["documents"][doc], (fixture, old))
             else:
                 with self.assertRaises(ValueError, msg=(fixture, old)): ic.compile_one(doc, text.replace(old, new))
         for fn, src in ((xib2nib.compile_xib, "macos/MainMenu.xib"),
