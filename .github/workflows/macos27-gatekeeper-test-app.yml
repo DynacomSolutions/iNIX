@@ -1,0 +1,259 @@
+name: macOS 27 Gatekeeper Test App
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run (throwaway identity, offline), validate (check secrets read-only), or real (Developer ID sign, notarise, staple)'
+        required: true
+        type: choice
+        default: dry-run
+        options:
+          - dry-run
+          - validate
+          - real
+      app_name:
+        description: 'macOS .app bundle name (single path component, no spaces)'
+        required: true
+        type: string
+        default: iNIXGatekeeperTest
+      bundle_id:
+        description: 'CFBundleIdentifier for the test app'
+        required: true
+        type: string
+        default: solutions.dynacom.inix.gatekeeper-test
+      output_format:
+        description: 'Downloadable package format to upload'
+        required: true
+        type: choice
+        default: both
+        options:
+          - both
+          - dmg
+          - zip
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos27-gatekeeper-test-app-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-distribute:
+    name: Build, sign, notarise, and staple on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MODE: ${{ inputs.mode }}
+      APP_NAME: ${{ inputs.app_name }}
+      BUNDLE_ID: ${{ inputs.bundle_id }}
+      OUTPUT_FORMAT: ${{ inputs.output_format }}
+      LLVM_URL: https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.3/LLVM-23.1.3-Linux-X64.tar.xz
+      LLVM_SHA: ca9fe385a5d9e2d88132dc0e23a00e9f87f38fa75f67207b5e457d208e71d013
+      RCS_URL: https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz
+      RCS_SHA: dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
+      RCS_BIN_SHA: dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2
+      LZFSE_URL: https://github.com/lzfse/lzfse/archive/refs/tags/lzfse-1.0.tar.gz
+      LZFSE_SHA: cf85f373f09e9177c0b21dbfbb427efaedc02d035d2aade65eb58a3cbf9ad267
+      PIP_URL: https://bootstrap.pypa.io/pip/zipapp/pip-26.2.2.pyz
+      PIP_SHA: e5ef64ef63ff89a746014ad81658b76c1940385fdcdbc4fcbfa6e3ef1887352d
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate inputs and required secrets
+        env:
+          APPLE_DEVID_P12_BASE64: ${{ secrets.APPLE_DEVID_P12_BASE64 }}
+          APPLE_DEVID_P12_PASSWORD: ${{ secrets.APPLE_DEVID_P12_PASSWORD }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          case "$APP_NAME" in
+            ""|*/*|*\\*|*..*|*" "*)
+              echo "error: app_name must be a single non-empty name without spaces or path separators" >&2
+              exit 2
+              ;;
+          esac
+          python3 -I - "$BUNDLE_ID" <<'PY'
+          import re, sys
+          bid = sys.argv[1]
+          if not re.fullmatch(r"\A[A-Za-z0-9][A-Za-z0-9.-]*\Z", bid) or ".." in bid or bid.endswith("."):
+              print("error: invalid bundle_id", file=sys.stderr)
+              sys.exit(2)
+          PY
+          if [ "$MODE" = "real" ] || [ "$MODE" = "validate" ]; then
+            missing=""
+            for key in APPLE_DEVID_P12_BASE64 APPLE_DEVID_P12_PASSWORD ASC_KEY_P8_BASE64 ASC_KEY_ID ASC_ISSUER_ID; do
+              eval "val=\${$key:-}"
+              if [ -z "$val" ]; then
+                missing="$missing $key"
+              fi
+            done
+            if [ -n "$missing" ]; then
+              echo "error: missing required repository secret(s) for mode=$MODE:$missing" >&2
+              exit 1
+            fi
+            python3 -I scripts/distribute/dist.py secrets --need devid,asc --keydir "$RUNNER_TEMP"
+          fi
+
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential cmake libssl-dev zlib1g-dev libbz2-dev
+
+      - name: Install pinned rcodesign 0.29.0
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tools"
+          mkdir -p "$work/rcs"
+          curl -fsSL "$RCS_URL" -o "$work/rcs.tgz"
+          printf '%s  %s\n' "$RCS_SHA" "$work/rcs.tgz" | sha256sum -c -
+          tar -xzf "$work/rcs.tgz" -C "$work/rcs"
+          cp "$work"/rcs/*/rcodesign "$work/rcodesign"
+          chmod +x "$work/rcodesign"
+          printf '%s  %s\n' "$RCS_BIN_SHA" "$work/rcodesign" | sha256sum -c -
+          echo "INIX_RCODESIGN=$work/rcodesign" >> "$GITHUB_ENV"
+
+      - name: Build pinned HFS+ DMG tools
+        if: inputs.mode != 'validate'
+        run: |
+          set -euo pipefail
+          python3 -I scripts/distribute/dist.py hfs-tools --work "$RUNNER_TEMP/hfs-tools"
+
+      - name: Prepare public LLVM 23.1.3 and macOS 27.0 SDK
+        if: inputs.mode != 'validate'
+        run: |
+          set -euo pipefail
+          tc="$RUNNER_TEMP/tc"
+          mkdir -p "$tc/dl" "$tc/llvm" "$tc/src" "$tc/lib" "$tc/xcode" "$tc/layers"
+
+          curl -fsSL "$LLVM_URL" -o "$tc/dl/llvm.tar.xz"
+          printf '%s  %s\n' "$LLVM_SHA" "$tc/dl/llvm.tar.xz" | sha256sum -c -
+          tar -xJf "$tc/dl/llvm.tar.xz" -C "$tc/llvm"
+          rm -f "$tc/dl/llvm.tar.xz"
+
+          curl -fsSL "$LZFSE_URL" -o "$tc/dl/lzfse.tgz"
+          printf '%s  %s\n' "$LZFSE_SHA" "$tc/dl/lzfse.tgz" | sha256sum -c -
+          tar -xzf "$tc/dl/lzfse.tgz" -C "$tc/src"
+          gcc -O2 -shared -fPIC -o "$tc/lib/liblzfse.so" $(ls "$tc"/src/lzfse-lzfse-1.0/src/*.c | grep -v lzfse_main)
+          rm -rf "$tc/dl/lzfse.tgz" "$tc/src"
+
+          curl -fsSL "$PIP_URL" -o "$tc/dl/pip.pyz"
+          printf '%s  %s\n' "$PIP_SHA" "$tc/dl/pip.pyz" | sha256sum -c -
+          python3 "$tc/dl/pip.pyz" install --quiet --break-system-packages --target "$tc/pydeps" --require-hashes -r scripts/ci/pip-fsapfs.txt
+          rm -f "$tc/dl/pip.pyz"
+
+          export INIX_PYDEPS="$tc/pydeps"
+          export INIX_LIBLZFSE="$tc/lib/liblzfse.so"
+          export INIX_LAYER_CACHE="$tc/layers"
+          stable_args=$(python3 -I scripts/sdk/xcode_images.py stable-args)
+          python3 -I scripts/sdk/lazy_xcode.py extract --out "$tc/xcode" $stable_args --layers 16 --stats "$tc/lazy-stats.json"
+          rm -rf "$tc/layers"
+
+          mac_sdk=$(find "$tc/xcode" -maxdepth 6 -type d -name 'MacOSX*.sdk' | sort | tail -n 1)
+          test -n "$mac_sdk"
+          echo "INIX_LLVM_BIN=$tc/llvm/LLVM-23.1.3-Linux-X64/bin" >> "$GITHUB_ENV"
+          echo "INIX_MACOS_SDK=$mac_sdk" >> "$GITHUB_ENV"
+
+      - name: Compile macOS 27 Gatekeeper test .app
+        if: inputs.mode != 'validate'
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/build"
+          app="$out/${APP_NAME}.app"
+          mkdir -p "$app/Contents/MacOS" "$out/module-cache"
+          printf 'APPL????' > "$app/Contents/PkgInfo"
+
+          python3 -I - examples/macos27-gatekeeper-test-app/Info.plist.in "$app/Contents/Info.plist" "$APP_NAME" "$BUNDLE_ID" <<'PY'
+          import sys
+          src, dst, app_name, bundle_id = sys.argv[1:5]
+          text = open(src, encoding="utf-8").read()
+          text = text.replace("@APP_NAME@", app_name).replace("@BUNDLE_ID@", bundle_id)
+          open(dst, "w", encoding="utf-8").write(text)
+          PY
+
+          "$INIX_LLVM_BIN/clang" \
+            -target arm64-apple-macosx14.0 \
+            -isysroot "$INIX_MACOS_SDK" \
+            -fobjc-arc \
+            -fmodules \
+            -fmodules-cache-path="$out/module-cache" \
+            -c examples/macos27-gatekeeper-test-app/Sources/main.m \
+            -o "$out/main.o"
+
+          "$INIX_LLVM_BIN/ld64.lld" \
+            -arch arm64 \
+            -platform_version macos 14.0 27.0 \
+            -syslibroot "$INIX_MACOS_SDK" \
+            -e _main \
+            -no_adhoc_codesign \
+            -framework Foundation \
+            -framework AppKit \
+            -lobjc \
+            -lSystem \
+            "$out/main.o" \
+            -o "$app/Contents/MacOS/${APP_NAME}"
+
+          chmod 0755 "$app/Contents/MacOS/${APP_NAME}"
+          echo "BUILT_APP=$app" >> "$GITHUB_ENV"
+
+      - name: Sign, package, notarise, staple, and verify
+        env:
+          APPLE_DEVID_P12_BASE64: ${{ secrets.APPLE_DEVID_P12_BASE64 }}
+          APPLE_DEVID_P12_PASSWORD: ${{ secrets.APPLE_DEVID_P12_PASSWORD }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          dist_out="$RUNNER_TEMP/dist-out"
+          if [ "$MODE" = "validate" ]; then
+            python3 -I scripts/distribute/dist.py release-macos \
+              --mode validate \
+              --app examples/macos27-gatekeeper-test-app \
+              --name "$APP_NAME" \
+              --out "$dist_out" \
+              --rcodesign "$INIX_RCODESIGN" \
+              --keydir "$RUNNER_TEMP"
+            exit 0
+          fi
+          python3 -I scripts/distribute/dist.py release-macos \
+            --mode "$MODE" \
+            --app "$BUILT_APP" \
+            --name "$APP_NAME" \
+            --hfs-tools "$RUNNER_TEMP/hfs-tools" \
+            --out "$dist_out" \
+            --applications-link \
+            --rcodesign "$INIX_RCODESIGN" \
+            --keydir "$RUNNER_TEMP"
+          ls -lh "$dist_out"
+          sha256sum "$dist_out/${APP_NAME}.dmg" "$dist_out/${APP_NAME}.zip"
+
+      - name: Collect requested artefacts
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/upload"
+          mkdir -p "$pkg"
+          cp "$RUNNER_TEMP/dist-out/results.json" "$pkg/"
+          if [ "$MODE" != "validate" ]; then
+            if [ "$OUTPUT_FORMAT" = "both" ] || [ "$OUTPUT_FORMAT" = "dmg" ]; then
+              cp "$RUNNER_TEMP/dist-out/${APP_NAME}.dmg" "$pkg/"
+            fi
+            if [ "$OUTPUT_FORMAT" = "both" ] || [ "$OUTPUT_FORMAT" = "zip" ]; then
+              cp "$RUNNER_TEMP/dist-out/${APP_NAME}.zip" "$pkg/"
+            fi
+            (cd "$pkg" && sha256sum * > SHA256SUMS)
+          fi
+          ls -lh "$pkg"
+
+      - name: Upload artefact bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.app_name }}-macos27-gatekeeper-${{ inputs.mode }}
+          path: ${{ runner.temp }}/upload
+          if-no-files-found: error
+          retention-days: 30
