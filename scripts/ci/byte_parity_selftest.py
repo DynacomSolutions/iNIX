@@ -26,8 +26,11 @@ def main():
         gen_omo_lab.write(str(model))
         for name in ("H01", "H08", "H09", "T04", "Z27", "Z37"):
             src, out1, out2 = model/(name+".xcdatamodeld"), td/"a"/name, td/"b"/name
-            coredata.compile_xcdatamodeld(src, out1, source_dir="/offline/"+name, strict_omo=True)
-            coredata.compile_xcdatamodeld(src, out2, source_dir="/offline/"+name, strict_omo=True)
+            parsed = coredata.parse_model(str(src/"Lab.xcdatamodel"/"contents"))
+            order = {n: sorted([n] + coredata._descendants(parsed, n))
+                     for n in parsed["ents"] if coredata._descendants(parsed, n)} or None
+            coredata.compile_xcdatamodeld(src, out1, source_dir="/offline/"+name, strict_omo=True, subentity_order=order)
+            coredata.compile_xcdatamodeld(src, out2, source_dir="/offline/"+name, strict_omo=True, subentity_order=order)
             for f in sorted(p.relative_to(out1) for p in out1.rglob("*") if p.is_file()):
                 assert digest(out1/f) == digest(out2/f), ("momc", name, f)
         cat = td/"Cat.xcassets"; cat.mkdir()

@@ -78,6 +78,24 @@ class Expiry(unittest.TestCase):
                 signing.validate(incomplete, CERT, APP, {}, BOUNDARY)
             self.assertFalse(export.Profile("profile", None).covers(APP, "TEAM", "iOS", "App Development", BOUNDARY))
 
+    def test_malformed_profiles(self):
+        cases = (
+            ("non-dict root", ["not", "a", "dict"], "dictionary"),
+            ("missing TeamIdentifier", {k: v for k, v in profile().items() if k != "TeamIdentifier"}, "TeamIdentifier"),
+            ("missing Name", {k: v for k, v in profile().items() if k != "Name"}, "Name"),
+            ("non-date ExpirationDate", dict(profile(), ExpirationDate="2099-01-01"), "expired"),
+        )
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch.object(signing, "cert_info", return_value=CERT_INFO),
+              patch.object(signing, "sh", side_effect=lambda argv, data: data)):
+            for label, payload, pattern in cases:
+                with self.subTest(case=label):
+                    out = Path(tmp) / label.replace(" ", "_")
+                    with patch.object(signing, "decode_profile", return_value=payload):
+                        with self.assertRaisesRegex(signing.Reject, pattern):
+                            provisioning_inputs.build("profile", CERT, str(out), now=BOUNDARY)
+                    self.assertFalse(out.exists())
+
     def test_timezone_and_certificate_endpoints(self):
         local = BOUNDARY.astimezone(dt.timezone(dt.timedelta(hours=5, minutes=30)))
         for expiry in (BOUNDARY, local, BOUNDARY.replace(tzinfo=None)):

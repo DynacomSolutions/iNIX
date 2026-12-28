@@ -15,16 +15,33 @@ import signlib as S
 def build(profile, cert_der, out, root=None, now=None):
     now = now or datetime.datetime.now(datetime.timezone.utc)
     p = S.decode_profile(profile, root)
+    if not isinstance(p, dict):
+        raise S.Reject("profile payload is not a dictionary")
+    certs = p.get("DeveloperCertificates")
+    if not isinstance(certs, list):
+        raise S.Reject("profile has missing or invalid DeveloperCertificates")
+    team_ids = p.get("TeamIdentifier")
+    if not isinstance(team_ids, list) or not all(isinstance(t, str) and t for t in team_ids):
+        raise S.Reject("profile has missing or invalid TeamIdentifier")
+    name = p.get("Name")
+    if not isinstance(name, str) or not name:
+        raise S.Reject("profile has missing or invalid Name")
+    uuid = p.get("UUID")
+    if not isinstance(uuid, str) or not uuid:
+        raise S.Reject("profile has missing or invalid UUID")
+    entitlements = p.get("Entitlements")
+    if not isinstance(entitlements, dict):
+        raise S.Reject("profile has missing or invalid Entitlements")
     pem = S.sh(["openssl", "x509", "-inform", "DER"], cert_der); ci = S.cert_info(pem)
     if not S.certificate_valid_at(ci["not_before"], ci["not_after"], now): raise S.Reject("signing certificate is not valid now")
-    if ci["sha1"] not in {S.cert_info(S.sh(["openssl", "x509", "-inform", "DER"], bytes(c)))["sha1"] for c in p.get("DeveloperCertificates", [])}: raise S.Reject("the profile does not list the signing certificate")
+    if ci["sha1"] not in {S.cert_info(S.sh(["openssl", "x509", "-inform", "DER"], bytes(c)))["sha1"] for c in certs}: raise S.Reject("the profile does not list the signing certificate")
     if p.get("ExpirationDate") is None: raise S.Reject("profile has no ExpirationDate")
     if not S.profile_valid_at(p["ExpirationDate"], now): raise S.Reject("profile has expired")
-    if ci["team"] not in p["TeamIdentifier"]: raise S.Reject(f"certificate team {ci['team']} is not the profile team {p['TeamIdentifier']}")
+    if ci["team"] not in team_ids: raise S.Reject(f"certificate team {ci['team']} is not the profile team {team_ids}")
     os.makedirs(out, exist_ok=True)
     shutil.copyfile(profile, os.path.join(out, "profile.mobileprovision"))
-    j = {"codeSignIdentity": ci["cn"].split(":")[0], "identityName": ci["cn"], "identityHash": ci["sha1"], "profileSpecifier": p["Name"], "profileName": p["Name"],
-         "profileUUID": p["UUID"], "teamID": ci["team"], "entitlements": p["Entitlements"]}
+    j = {"codeSignIdentity": ci["cn"].split(":")[0], "identityName": ci["cn"], "identityHash": ci["sha1"], "profileSpecifier": name, "profileName": name,
+         "profileUUID": uuid, "teamID": ci["team"], "entitlements": entitlements}
     with open(os.path.join(out, "inputs.json"), "w") as inputs:
         json.dump(j, inputs, indent=1)
     return j

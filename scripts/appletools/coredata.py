@@ -1579,9 +1579,8 @@ def omo_bytes(m, hashes, archive_string, *, subentity_order=None):
     return bytes(o.b)
 
 
-# momc traverses a CFSet of pointers. Preserve the established order where
-# known. For other hierarchies use entity index order unless the caller
-# supplies a particular run's enumeration.
+# The flattened subentities of an entity are collected in a CFSet of entity objects, which hands them out in the order of their addresses; the order cannot be
+# derived from the model. The hierarchies the oracle has (name -> parent, then the order for every entity that has descendants):
 FLATTENED = {(("Base", None), ("Group", None), ("Leaf", "Base"), ("Twig", "Leaf")): {"Base": ["Base", "Leaf", "Twig"], "Leaf": ["Twig", "Leaf"]}}
 
 
@@ -1599,7 +1598,9 @@ def _flattened(m, n, subentity_order=None):
         return order
     if not d: return [n]
     key = tuple(sorted((x, e["parent"]) for x, e in m["ents"].items()))
-    return FLATTENED.get(key, {}).get(n, sorted([n] + d))
+    if key not in FLATTENED or n not in FLATTENED[key]:
+        raise Unsupported(f"omo: the order of the subentities of {n} depends on object addresses; only the hierarchy of the oracle is verified")
+    return FLATTENED[key][n]
 
 
 def _descendants(m, n):
