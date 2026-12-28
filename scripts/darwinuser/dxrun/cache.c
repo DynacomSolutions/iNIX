@@ -9,7 +9,7 @@
  * Entry: [header, 4 KiB][first and last 16 KiB of the segment as the file holds it][runs of changed 4 KiB pages, padded to 4 KiB]
  * [those pages, patched]. Only pages that patching changed are kept: 1 of 20468 for Node 22, 4584 of 21052 for Bun 1.4.4. Its name is the
  * sha256 of the key, and the header holds the key again; a hit needs every key field equal and the 32 KiB copy equal to the file's bytes.
- * Key: dxrun's build id (a sha256 of its sources, from build.sh), the patch mode (dx.pac) and format version, the segment's file offset
+ * Key: dxrun's build id (a sha256 of its sources, from build.sh), the PAC and counter patch modes and format version, the segment's file offset
  * and mapped size, and the file's identity: dev, inode, size, and mtime and ctime in ns. Writing a file changes its ctime, which only
  * the kernel sets, and a file replaced by rename has a new inode, so a changed file is a miss. A file whose mtime and ctime have no
  * nanosecond part (a file system without ns timestamps) is not cached.
@@ -25,14 +25,14 @@
 #endif
 
 #define PC_MAGIC "DXPC873"
-#define PC_VERSION 2u
+#define PC_VERSION 3u
 #define PC_KEEP 16384ul               /* bytes of the original segment kept from each end */
 #define PC_DATA (4096ul + 2 * PC_KEEP) /* offset of the run table in an entry */
 #define PC_PG 4096ul
 
 struct pc_key {
     char build[72];
-    u32 version, pac;
+    u32 version, pac, patch_clock;
     u64 dev, ino, size, mtime_s, mtime_ns, ctime_s, ctime_ns;
     u64 foff, len;
 };
@@ -86,6 +86,7 @@ static int pc_key_of(int fd, u64 foff, u64 len, struct pc_key *k)
     memset(k, 0, sizeof *k);
     dx_strlcpy(k->build, DX_BUILD_ID, sizeof k->build);
     k->version = PC_VERSION; k->pac = (u32)dx.pac;
+    k->patch_clock = dx.host_cntfrq != DX_MACH_HZ;
     k->dev = st.st_dev; k->ino = st.st_ino; k->size = (u64)st.st_size;
     k->mtime_s = (u64)st.st_mtim.tv_sec; k->mtime_ns = (u64)st.st_mtim.tv_nsec;
     k->ctime_s = (u64)st.st_ctim.tv_sec; k->ctime_ns = (u64)st.st_ctim.tv_nsec;

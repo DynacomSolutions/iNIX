@@ -1225,7 +1225,7 @@ static int msg_recv(u32 name, u8 *buf, u32 cap, u64 opt, u32 timeout, u8 *aux, u
     struct l_timespec ts, *tsp = NULL;
     u64 deadline = 0;
     if (opt & 0x100) { /* MACH_RCV_TIMEOUT */
-        deadline = dx_mach_absolute_time() + (u64)timeout * (dx.cntfrq / 1000);
+        deadline = dx_time_add(dx_mach_absolute_time(), (u64)timeout * (DX_MACH_HZ / 1000));
     }
     for (;;) {
         if (bk_inline) while (bk_pump(0) > 0) {}
@@ -1285,8 +1285,8 @@ static int msg_recv(u32 name, u8 *buf, u32 cap, u64 opt, u32 timeout, u8 *aux, u
         if (opt & 0x100) {
             u64 now = dx_mach_absolute_time();
             if (now >= deadline) return MACH_RCV_TIMED_OUT;
-            u64 ns = (deadline - now) * 1000000000ul / dx.cntfrq;
-            ts.tv_sec = (i64)(ns / 1000000000ul); ts.tv_nsec = (i64)(ns % 1000000000ul); tsp = &ts;
+            ts = dx_ticks_delay(deadline - now, DX_MACH_HZ);
+            tsp = &ts;
         }
         if (bk_inline) { /* wake for an event, or after 50 ms for a local sender in another thread */
             i64 ns = tsp ? tsp->tv_sec * 1000000000l + tsp->tv_nsec : -1;
@@ -1652,8 +1652,7 @@ static u32 rr_cap, rr_max;
 DX_LOCK(rr_lock);
 static u64 rr_deadline(void)
 {
-    u64 f; __asm__ volatile("mrs %0, cntfrq_el0" : "=r"(f));
-    return dx_mach_absolute_time() + f;
+    return dx_time_add(dx_mach_absolute_time(), DX_MACH_HZ);
 }
 /* reclaim up to n pending entries from head (the kernel's side of the head/busy/tail protocol); returns the bytes reclaimed */
 static u64 rr_reclaim(u64 n)
@@ -1849,7 +1848,7 @@ static int exception_wait(u32 to, u32 reply, u32 id, u32 *state)
 {
     /* A server can discard the reply or be unable to receive while this thread
      * is stopped. Bound the wait and check for a destroyed destination. */
-    u64 deadline = dx_mach_absolute_time() + dx.cntfrq * 5;
+    u64 deadline = dx_time_add(dx_mach_absolute_time(), DX_MACH_HZ * 5);
     for (;;) {
         dx_lock(&ipc);
         struct dx_port *rp = lookup(reply), *dest = lookup_entry(to);
@@ -2018,7 +2017,7 @@ static int mig_server(u32 dest, struct dx_port *dp, u32 *req, u32 size, u32 repl
         u32 n = cnt > 160 ? 160 : cnt;
         if (flavor == 2 || flavor == 4) { out[4] = (u32)(dx.memsize / 16384 / 2); } /* free pages */
         else if (flavor == 3) { /* HOST_CPU_LOAD_INFO */
-            u64 t = dx_mach_absolute_time() / (dx.cntfrq / 100);
+            u64 t = dx_mach_absolute_time() / (DX_MACH_HZ / 100);
             out[4] = (u32)t; n = 4 < cnt ? 4 : cnt;
         }
         out[3] = n;
@@ -2685,8 +2684,8 @@ static int shsema_wait(struct dx_shsema *s, u64 deadline_abs, int timed)
             u64 now = dx_mach_absolute_time();
             if (deadline_abs > now) {
                 u64 rem = deadline_abs - now;
-                u64 min_long = 5ul * dx.cntfrq;
-                u64 max_cap = 60ul * dx.cntfrq;
+                u64 min_long = 5ul * DX_MACH_HZ;
+                u64 max_cap = 60ul * DX_MACH_HZ;
                 if (rem >= min_long && rem < max_cap) {
                     u64 scaled = rem > max_cap / (u64)scale ? max_cap : rem * (u64)scale;
                     deadline_abs = scaled > ~0ul - now ? ~0ul : now + scaled;
@@ -2709,10 +2708,7 @@ static int shsema_wait(struct dx_shsema *s, u64 deadline_abs, int timed)
         if (timed) {
             u64 now = dx_mach_absolute_time();
             if (now >= deadline_abs) return KERN_OPERATION_TIMED_OUT;
-            u64 rem = deadline_abs - now;
-            u64 frac = rem % dx.cntfrq;
-            ts.tv_sec = (i64)(rem / dx.cntfrq);
-            ts.tv_nsec = (i64)(frac <= ~0ul / 1000000000ul ? frac * 1000000000ul / dx.cntfrq : frac / (dx.cntfrq / 1000000000ul));
+            ts = dx_ticks_delay(deadline_abs - now, DX_MACH_HZ);
             tsp = &ts;
         }
         if (wsys6(L_futex, &s->seq, L_FUTEX_WAIT, seq, tsp, 0, 0) == -4 && dx_sig_held()) return 14 /* KERN_ABORTED */;
@@ -2749,8 +2745,8 @@ static int sema_wait(u32 name, u64 deadline_abs, int timed)
         if (timed) {
             u64 now = dx_mach_absolute_time();
             if (now >= deadline_abs) return KERN_OPERATION_TIMED_OUT;
-            u64 ns = (deadline_abs - now) * 1000000000ul / dx.cntfrq;
-            ts.tv_sec = (i64)(ns / 1000000000ul); ts.tv_nsec = (i64)(ns % 1000000000ul); tsp = &ts;
+            ts = dx_ticks_delay(deadline_abs - now, DX_MACH_HZ);
+            tsp = &ts;
         }
         /* 10.INIX-831: a signal for this thread ends the wait (XNU: KERN_ABORTED; libdispatch waits again) */
         if (dx_futex_wait_sig(&p->seq, seq, tsp) == -4 && dx_sig_held()) return 14 /* KERN_ABORTED */;
@@ -2864,8 +2860,8 @@ static int evlink_do_wait(struct dx_evlink *e, u8 side, u64 *countp, u64 deadlin
             u64 now = dx_mach_absolute_time();
             if (deadline > now) {
                 u64 rem = deadline - now;
-                u64 min_long = 5ul * dx.cntfrq;
-                u64 max_cap = 60ul * dx.cntfrq;
+                u64 min_long = 5ul * DX_MACH_HZ;
+                u64 max_cap = 60ul * DX_MACH_HZ;
                 if (rem >= min_long && rem < max_cap) {
                     u64 scaled = rem > max_cap / (u64)scale ? max_cap : rem * (u64)scale;
                     deadline = scaled > ~0ul - now ? ~0ul : now + scaled;
@@ -2887,10 +2883,7 @@ static int evlink_do_wait(struct dx_evlink *e, u8 side, u64 *countp, u64 deadlin
         if (deadline) {
             u64 now = dx_mach_absolute_time();
             if (now >= deadline) { *countp = cur; return KERN_OPERATION_TIMED_OUT; }
-            u64 rem = deadline - now;
-            u64 frac = rem % dx.cntfrq;
-            ts.tv_sec = (i64)(rem / dx.cntfrq);
-            ts.tv_nsec = (i64)(frac <= ~0ul / 1000000000ul ? frac * 1000000000ul / dx.cntfrq : frac / (dx.cntfrq / 1000000000ul));
+            ts = dx_ticks_delay(deadline - now, DX_MACH_HZ);
             tsp = &ts;
         }
         if (wsys6(L_futex, &e->seq[side], L_FUTEX_WAIT, seq, tsp, 0, 0) == -4 && dx_sig_held()) {
@@ -3034,7 +3027,7 @@ long dx_mach(int n, u64 *x, struct dx_regs *r)
     case 38: case 39: { /* timedwait(sem, sec, nsec) / timedwait_signal(wait, signal, sec, nsec) */
         u32 w = (u32)x[0]; u64 sec = n == 38 ? (u32)x[1] : (u32)x[2], ns = n == 38 ? (u32)x[2] : (u32)x[3];
         if (n == 39) sema_signal((u32)x[1], 0);
-        u64 dl = dx_mach_absolute_time() + sec * dx.cntfrq + ns * dx.cntfrq / 1000000000ul;
+        u64 dl = dx_time_add(dx_mach_absolute_time(), sec * DX_MACH_HZ + dx_ns_to_ticks(ns));
         return sema_wait(w, dl, 1);
     }
     case 40: { /* _kernelrpc_mach_port_get_attributes_trap(task, name, flavor, info, count*) */
@@ -3107,13 +3100,12 @@ long dx_mach(int n, u64 *x, struct dx_regs *r)
         if (!kr && x[6]) *(u32 *)x[6] = prev;
         return kr;
     }
-    case 89: { u32 *tb = (u32 *)x[0]; tb[0] = dx.tb_numer; tb[1] = dx.tb_denom; return KERN_SUCCESS; }
+    case 89: { u32 *tb = (u32 *)x[0]; tb[0] = DX_TIMEBASE_NUMER; tb[1] = DX_TIMEBASE_DENOM; return KERN_SUCCESS; }
     case 90: { /* mach_wait_until(deadline) */
         for (;;) {
             u64 now = dx_mach_absolute_time();
             if (now >= x[0]) return KERN_SUCCESS;
-            u64 ns = (x[0] - now) * 1000000000ul / dx.cntfrq;
-            struct l_timespec ts = { (i64)(ns / 1000000000ul), (i64)(ns % 1000000000ul) };
+            struct l_timespec ts = dx_ticks_delay(x[0] - now, DX_MACH_HZ);
             lsys2(L_nanosleep, &ts, 0);
         }
     }

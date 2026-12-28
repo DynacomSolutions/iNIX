@@ -54,6 +54,7 @@ enum {
 };
 
 struct l_timespec { int64_t tv_sec, tv_nsec; };
+#include "dxrun/timebase.h"
 struct l_stat {
     u64 st_dev, st_ino;
     u32 st_mode, st_nlink, st_uid, st_gid;
@@ -66,6 +67,7 @@ static struct {
     int pac;
     int nopatch;
     int patch_check;
+    u32 host_cntfrq;
 } dx;
 
 static void copy_stat(struct l_stat *dst, const struct stat *src)
@@ -237,6 +239,11 @@ static void check_non_16k_aligned_file(const char *dir, const char *name, size_t
     assert(mprotect((u8 *)m2 + a4, rlen - a4, PROT_NONE) == 0);
     assert(((u8 *)m2)[0x100] != want0);
     assert(((u8 *)m2)[patch_off] != want_last);
+    /* The same segment can move between a 24 MHz host and a machine
+     * that needs counter traps. Only equal patch modes share entries. */
+    dx.host_cntfrq = DX_MACH_HZ;
+    assert(dx_pcache_map(fd, 0, rlen, (u64)m2) == 0);
+    dx.host_cntfrq = 62500000;
     assert(dx_pcache_map(fd, 0, rlen, (u64)m2) == 1);
     assert(dx_pcache_hits == hits_before + 1);
     assert(((u8 *)m2)[0x100] == want0);
