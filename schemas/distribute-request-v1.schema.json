@@ -24,6 +24,10 @@
       "type": "string",
       "minLength": 1
     },
+    "bundle_id": {
+      "type": "string", "minLength": 1,
+      "description": "App Store Connect record to match. For a watch-only upload use the iPhone container ID. Defaults to the existing test record."
+    },
     "timeout_s": {
       "type": "integer"
     },

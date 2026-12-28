@@ -11,6 +11,7 @@ FILETYPE = {1: "object", 2: "execute", 6: "dylib", 7: "dylinker", 8: "bundle", 9
 PLATFORM = {1: "macos", 2: "ios", 3: "tvos", 4: "watchos", 5: "bridgeos", 6: "maccatalyst", 7: "ios-simulator", 8: "tvos-simulator", 9: "watchos-simulator",
             10: "driverkit", 11: "xros", 12: "xros-simulator"}
 VERSION_MIN = {0x24: "macos", 0x25: "ios", 0x2F: "tvos", 0x30: "watchos"}
+LC_SEGMENT, LC_ENCRYPTION_INFO = 0x1, 0x21
 LC_SEGMENT_64, LC_SYMTAB, LC_DYSYMTAB, LC_LOAD_DYLIB, LC_ID_DYLIB, LC_CODE_SIGNATURE = 0x19, 0x2, 0xB, 0xC, 0xD, 0x1D
 LC_LOAD_WEAK_DYLIB, LC_RPATH, LC_REEXPORT_DYLIB, LC_LAZY_LOAD_DYLIB, LC_LOAD_UPWARD_DYLIB = 0x80000018, 0x8000001C, 0x8000001F, 0x20, 0x80000023
 LC_DYLD_INFO, LC_DYLD_INFO_ONLY, LC_MAIN, LC_BUILD_VERSION = 0x22, 0x80000022, 0x80000028, 0x32
@@ -216,13 +217,14 @@ def signature(d, base, size, cs_off, cs_size):
 def parse(d, base=0, size=None):
     size = len(d) - base if size is None else size
     magic, = struct.unpack_from("<I", d, base)
-    if magic != 0xFEEDFACF: return {"arch": "unsupported", "magic": hex(magic)}
-    cputype, sub, ftype, ncmds, _, flags, _ = struct.unpack_from("<iIIIIII", d, base + 4)
-    cputype &= 0xFFFFFFFF
+    if magic not in (0xFEEDFACE, 0xFEEDFACF): return {"arch": "unsupported", "magic": hex(magic)}
+    # The arm64_32 slice in a device watch app uses mach_header, segment_command, section and nlist.
+    wide = magic == 0xFEEDFACF
+    cputype, sub, ftype, ncmds, _, flags = struct.unpack_from("<6I", d, base + 4)
     m = {"arch": arch_name(cputype, sub), "cputype": cputype, "cpusubtype": sub, "ptrauth_abi": ptrauth_version(cputype, sub), "filetype": FILETYPE.get(ftype, ftype),
          "flags": flags, "platform": None, "minos": None, "sdk": None, "dylibs": [], "rpaths": [], "id": None, "main": False, "chained_fixups": False, "dyld_info": False,
          "imports": [], "exports": [], "signature": {"present": False}, "encrypted": False, "segments": {}}
-    i, sym = base + 32, None
+    i, sym = base + (32 if wide else 28), None
     linkedit = lambda off, n: d[base + off:base + off + n]
     for _ in range(ncmds):
         cmd, csz = struct.unpack_from("<II", d, i)
@@ -237,10 +239,15 @@ def parse(d, base=0, size=None):
         elif cmd == LC_RPATH:
             off, = struct.unpack_from("<I", d, i + 8); m["rpaths"].append(cstr(d, i + off)[0])
         elif cmd == LC_MAIN: m["main"] = True
-        elif cmd == LC_SEGMENT_64:
-            seg = d[i + 8:i + 24].rstrip(b"\0").decode(); nsect, = struct.unpack_from("<I", d, i + 64)
-            m["segments"][seg] = [d[i + 72 + 80 * k:i + 88 + 80 * k].rstrip(b"\0").decode() for k in range(nsect)]
-        elif cmd == LC_ENCRYPTION_INFO_64:
+        elif cmd in (LC_SEGMENT, LC_SEGMENT_64):
+            header, stride = (72, 80) if cmd == LC_SEGMENT_64 else (56, 68)
+            if csz < header or i + csz > base + size:
+                raise ValueError(f"truncated segment load command (cmdsize={csz}, header={header})")
+            seg = d[i + 8:i + 24].rstrip(b"\0").decode(); nsect, = struct.unpack_from("<I", d, i + header - 8)
+            if header + nsect * stride > csz:
+                raise ValueError(f"segment {seg!r} section table overflows load command ({header} + {nsect} * {stride} > {csz})")
+            m["segments"][seg] = [d[j:j + 16].rstrip(b"\0").decode() for j in range(i + header, i + header + nsect * stride, stride)]
+        elif cmd in (LC_ENCRYPTION_INFO, LC_ENCRYPTION_INFO_64):
             m["encrypted"] = struct.unpack_from("<III", d, i + 8)[2] != 0
         elif cmd == LC_CODE_SIGNATURE:
             off, n = struct.unpack_from("<II", d, i + 8); m["signature"] = signature(d, base, size, off, n)
@@ -258,7 +265,7 @@ def parse(d, base=0, size=None):
     if not m["imports"] and sym and not m["chained_fixups"] and not m["dyld_info"]:  # old images: undefined symbols with their two-level ordinal
         symoff, nsyms, stroff, _ = sym
         for k in range(nsyms):
-            strx, typ, _, desc, _ = struct.unpack_from("<IBBhQ", d, base + symoff + 16 * k)
+            strx, typ, _, desc = struct.unpack_from("<IBBh", d, base + symoff + (16 if wide else 12) * k)
             if typ & 0x0E == 0 and typ & 0x01:
                 o = (desc >> 8) & 0xFF; o = o - 256 if o > 0xF0 else o
                 m["imports"].append((o, cstr(d, base + stroff + strx)[0], bool(desc & 0x40)))

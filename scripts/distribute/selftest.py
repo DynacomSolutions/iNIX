@@ -89,6 +89,15 @@ def watch_container_tests(d, go):
     assert root["ITSWatchOnlyContainer"] is True and root["LSApplicationLaunchProhibited"] is True and root["UIDeviceFamily"] == [1] and root["MinimumOSVersion"] == "15.0", root
     assert (root["CFBundleShortVersionString"], root["CFBundleVersion"], root["DTPlatformName"], root["CFBundleSupportedPlatforms"]) == ("2.3", "45", "iphoneos", ["iPhoneOS"]) and root["DTXcodeBuild"], root
     assert inner["WKWatchOnly"] is True and inner["UIDeviceFamily"] == [4] and inner["MinimumOSVersion"] == "11.0" and inner["DTXcode"] == root["DTXcode"], inner
+    assert "WKCompanionAppBundleIdentifier" not in inner and "WKRunsIndependentlyOfCompanionApp" not in inner, inner
+    assert root["ITSWatchOnlyContainer"] is True and root["LSApplicationLaunchProhibited"] is True and root["UIDeviceFamily"] == [1], root
+    assert root["UILaunchScreen"] == {} and root["UIRequiredDeviceCapabilities"] == ["arm64"], root
+    assert open(app + "/PkgInfo", "rb").read() == b"APPL????" and open(app + "/Watch/Solo.app/PkgInfo", "rb").read() == b"APPL????"
+    assert os.stat(app + "/Solo").st_mode & 0o111 and os.stat(app + "/Watch/Solo.app/Solo").st_mode & 0o111
+    # The same local preflight that owner_upload and validate invoke must reject the historical bare Payload before any ASC call.
+    W.write_ipa(solo, P("bare.ipa"))
+    try: W.check_upload(P("bare.ipa"), {"platform": "IOS", "version": "2.3", "build": "45"}, "dev.inix.throwaway"); raise AssertionError("bare watch Payload accepted")
+    except W.Refused as e: assert "90100" in str(e) and "watch-only iPhone container" in str(e), e
     names = zipfile.ZipFile(ipa).namelist()
     assert {"Payload/Solo.app/Info.plist", "Payload/Solo.app/Watch/Solo.app/Info.plist", "Payload/Solo.app/Assets.car"} <= set(names), names
     for art in (app, arc, ipa):
@@ -134,7 +143,9 @@ def watch_container_tests(d, go):
     assert set(mutations) | {"payload-one-app"} == set(W.RULES)
     real = W.signed_entitlements
     ent = lambda bid: {"application-identifier": f"{team}.{bid}", "com.apple.developer.team-identifier": team}
-    W.signed_entitlements = lambda exe: ent(plistlib.load(open(os.path.join(os.path.dirname(exe), "Info.plist"), "rb"))["CFBundleIdentifier"])
+    # Isolate the profile rules. Below, the exported IPA goes through the real per-slice and CMS checks.
+    der = subprocess.check_output(["openssl", "x509", "-in", dist_pem, "-outform", "DER"])
+    W.signed_entitlements = lambda exe, bid, team: (ent(bid), der)
     try:
         m = P("m/Solo.app"); shutil.copytree(app, m); signed(m); assert not [x for x in W.check(m) if x[1] != "PASS"], W.check(m)
         fails = lambda: {x[0]: x[2] for x in W.check(m) if x[1] == "FAIL"}
@@ -166,6 +177,7 @@ def watch_container_tests(d, go):
         assert r == 1 and "PlugIns" in out, out
 
         # a signed export of a watch-only archive by the exporter's own signer (apple_codesign.py), with the identity and the profiles of a throwaway CA
+        W.signed_entitlements = real
         import apple_codesign as C
         image = lambda plat, **kw: C.linked_image(platform=common.PLATFORMS[plat][2], **kw); own = watch_app(P("own")); own_stub = P("own-stub")
         open(own + "/Solo", "wb").write(common.make_fat([image("watchos", minos=(11, 0)), image("watchos", minos=(11, 0), cpu=(0x200000c, 1))]))
@@ -181,7 +193,6 @@ def watch_container_tests(d, go):
         modes = {i.filename: (i.external_attr >> 16) & 0o777 for i in zipfile.ZipFile(P("signed/Solo.ipa")).infolist() if i.filename.endswith("embedded.mobileprovision")}
         assert modes == {"Payload/Solo.app/embedded.mobileprovision": 0o644, "Payload/Solo.app/Watch/Solo.app/embedded.mobileprovision": 0o644}, modes
         said = open(P("signed/Packaging.log")).read(); assert said.count("signed Payload/Solo.app") == 2 and "rcodesign" not in said, said
-        W.signed_entitlements = real  # the identifiers come from the signatures
         res = W.check(P("signed/Solo.ipa")); assert len(res) == len(W.RULES) and all(r[1] == "PASS" for r in res), res
     finally: W.signed_entitlements = real
     shutil.copytree(app, P("two/Payload/A.app")); shutil.copytree(app, P("two/Payload/B.app")); shutil.make_archive(P("two"), "zip", P("two")); os.rename(P("two.zip"), P("two.ipa"))
@@ -433,7 +444,9 @@ def main():
         r, out, _ = go(["staple", "--mode", "real", "--path", app]); assert r == 1
 
         # 5. upload: validate is GET only and needs exactly one record; real goes through owner_upload's flow to VALID
-        os.makedirs(P("up/ios")); open(P("up/ios/a.ipa"), "wb").write(b"i" * 10); json.dump([{"platform": "IOS", "file": "ios/a.ipa", "version": "1.0", "build": "7"}], open(P("up/manifest.json"), "w"))
+        os.makedirs(P("up/ios"))
+        with zipfile.ZipFile(P("up/ios/a.ipa"), "w") as z: z.writestr("Payload/A.app/Info.plist", plistlib.dumps({"CFBundleIdentifier": "dev.inix.throwaway"}))
+        json.dump([{"platform": "IOS", "file": "ios/a.ipa", "version": "1.0", "build": "7"}], open(P("up/manifest.json"), "w"))
         seen.clear(); r, out, _ = go(["upload", "--mode", "validate", "--manifest", P("up"), "--bundle-id", "dev.inix.throwaway"], transport=tr)
         assert r == 0 and all(m == "GET" for m, _ in seen) and "nothing sent" in out, (out, seen)
         r, out, _ = go(["upload", "--mode", "validate", "--manifest", P("up"), "--bundle-id", "other.id"], transport=tr); assert r == 1 and "0 app records" in out, out
@@ -476,7 +489,7 @@ def main():
         keep = owner_notarise.check_signed; owner_notarise.check_signed = lambda *a: None
         try: r, out, calls = go(["release-macos", "--mode", "real", "--app", app, "--name", "A", "--out", P("rel3")], ticket=True, mkdmg=mk, transport=tr)
         finally: owner_notarise.check_signed = keep
-        import zipfile; names = [c[0] for c in calls]
+        names = [c[0] for c in calls]
         assert "staple" in names and "re-zipped the stapled app" in out and any(n.endswith(".app/Contents/CodeResources") for n in zipfile.ZipFile(P("rel3/A.zip")).namelist()), (out, names)
         seen.clear(); r, out, calls = go(["release-macos", "--mode", "validate", "--app", app, "--name", "A", "--out", P("rel2")], transport=tr); assert r == 0 and calls == [] and seen == [("GET", D.NOTARY + "/submissions")], out
 

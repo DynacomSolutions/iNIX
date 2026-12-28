@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Owner-approved, run outside the agent (8.INIX-273/274): upload the built artefacts of dev.inix.throwaway to App Store Connect and poll processing.
+"""Owner-approved, run outside the agent (8.INIX-273/274): upload the built artefacts to App Store Connect and poll processing.
 
-  python3 -I owner_upload.py --out DIR [--timeout SECONDS] [--interval SECONDS]     DIR is the build_artefacts.py output (manifest.json)
+  python3 -I owner_upload.py --out DIR [--bundle-id ID] [--timeout SECONDS] [--interval SECONDS]     DIR holds manifest.json
   python3 -I owner_upload.py --self-test                                            offline, fake client and fake storage, no network
 
 Uses the App Store Connect API build upload flow (documented, Linux capable; field names from Apple's API reference, not yet exercised against Apple):
@@ -14,6 +14,8 @@ Prints per-platform state and Apple's error text (code, title, detail); never ke
 import argparse, json, os, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import ascup as A
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "distribute"))
+import watch_container
 
 UTI = {"ipa": "com.apple.ipa", "pkg": "com.apple.pkg"}
 TERMINAL_BUILD = ("VALID", "INVALID")
@@ -25,8 +27,9 @@ def http_put(url, headers, data):
 def errs(state):
     return "; ".join(f"{e.get('code', '')} {e.get('description', e.get('detail', ''))}".strip() for e in (state or {}).get("errors", []))
 
-def upload_one(svc, app_id, art, out, put, sleep, deadline, interval):
+def upload_one(svc, app_id, art, out, put, sleep, deadline, interval, bundle_id=A.BUNDLE):
     plat, ver, build, path = art["platform"], art["version"], art["build"], os.path.join(out, art["file"])
+    watch_container.check_upload(path, art, bundle_id)
     r = {"platform": plat, "build": build, "file": art["file"]}
     ex = [u for u in svc.list(f"apps/{app_id}/buildUploads") if u["attributes"]["cfBundleVersion"] == build and u["attributes"]["cfBundleShortVersionString"] == ver and u["attributes"]["platform"] == plat]
     if ex: uid = ex[0]["id"]; A.say(f"{plat} upload", True, f"exists id={uid}")
@@ -57,13 +60,13 @@ def upload_one(svc, app_id, art, out, put, sleep, deadline, interval):
     A.say(f"{plat} result", r["processing_state"] == "VALID", f"{r['processing_state'] or r['upload_state']} {r['errors']}".strip())
     return r
 
-def run(svc, out, put, sleep, timeout, interval):
+def run(svc, out, put, sleep, timeout, interval, bundle_id=A.BUNDLE):
     arts = json.load(open(os.path.join(out, "manifest.json")))
-    apps = A.find_exact(svc, "apps", "bundleId", A.BUNDLE)
-    if not apps: A.say("app record", False, "no app record for " + A.BUNDLE); return 1
+    apps = A.find_exact(svc, "apps", "bundleId", bundle_id)
+    if len(apps) != 1: A.say("app record", False, ("no app record" if not apps else "more than one app record") + " for " + bundle_id); return 1
     app_id = apps[0]["id"]; A.say("app record", True, f"id={app_id}"); res = []; deadline = time.time() + timeout
     for art in arts:
-        try: res.append(upload_one(svc, app_id, art, out, put, sleep, deadline, interval))
+        try: res.append(upload_one(svc, app_id, art, out, put, sleep, deadline, interval, bundle_id))
         except Exception as e: A.say(f"{art['platform']} upload", False, f"{type(e).__name__}: {str(e)[:300]}"); res.append({"platform": art["platform"], "build": art["build"], "error": str(e)[:300]})
     json.dump(res, open(os.path.join(out, "results.json"), "w"), indent=1)
     return 0 if all(x.get("processing_state") == "VALID" for x in res) else 1
@@ -72,7 +75,9 @@ def self_test():
     import contextlib, io, shutil, tempfile
     d = tempfile.mkdtemp(dir=os.path.dirname(os.path.abspath(__file__)), prefix="selftest-")
     try:
-        os.makedirs(d + "/ios"); os.makedirs(d + "/macos"); open(d + "/ios/a.ipa", "wb").write(b"i" * 10); open(d + "/macos/a.pkg", "wb").write(b"p" * 7)
+        import plistlib, zipfile
+        os.makedirs(d + "/ios"); os.makedirs(d + "/macos"); open(d + "/macos/a.pkg", "wb").write(b"p" * 7)
+        with zipfile.ZipFile(d + "/ios/a.ipa", "w") as z: z.writestr("Payload/A.app/Info.plist", plistlib.dumps({"CFBundleIdentifier": A.BUNDLE}))
         json.dump([{"platform": "IOS", "file": "ios/a.ipa", "version": "1.0", "build": "9"}, {"platform": "MAC_OS", "file": "macos/a.pkg", "version": "1.0", "build": "9"}], open(d + "/manifest.json", "w"))
         class Fake:
             def __init__(s, outcome): s.w = []; s.uploads = []; s.polls = 0; s.outcome = outcome; s.apps = [{"id": "A1", "attributes": {"bundleId": A.BUNDLE}}]
@@ -112,8 +117,14 @@ def self_test():
     finally: shutil.rmtree(d, ignore_errors=True)
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); ap.add_argument("--timeout", type=int, default=2700); ap.add_argument("--interval", type=int, default=30); a = ap.parse_args()
-    try: return run(A.open_client(), a.out, http_put, time.sleep, a.timeout, a.interval)
+    ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); ap.add_argument("--timeout", type=int, default=2700); ap.add_argument("--interval", type=int, default=30)
+    ap.add_argument("--bundle-id", default=A.BUNDLE, help="App Store Connect record (the iPhone container for watch-only apps)")
+    a = ap.parse_args()
+    try:
+        # Reject a bad IPA before reading credentials or reserving any build in the batch.
+        for art in json.load(open(os.path.join(a.out, "manifest.json"))):
+            watch_container.check_upload(os.path.join(a.out, art["file"]), art, a.bundle_id)
+        return run(A.open_client(), a.out, http_put, time.sleep, a.timeout, a.interval, a.bundle_id)
     except Exception as e: A.say("run", False, type(e).__name__ + ": " + str(e).splitlines()[0][:200]); return 1
     finally: A.cleanup("asc-api-key.p8")
 

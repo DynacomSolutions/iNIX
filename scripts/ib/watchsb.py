@@ -14,7 +14,7 @@ Alamofire watchOS documents:
 - The link step is repeatable: it reads `controllers` into a table of its final size and inserts the keys in that table's order into a growing one (link).
 - A notification controller with a category and a notificationAlertLabel outlet goes to Interface-notification.plist, {categories: {category: {static:
   {items, controllerClass}, dynamic: {controllerClass}}}}, the alert label marked alert; Interface.plist leaves it and its dynamic interface out. Without
-  the outlet ibtool reports an error, without a category it throws, so those are refused.
+  the outlet ibtool reports an error. Without a category it reports an exception. Neither case produces a storyboard.
 """
 import math, os, plistlib, struct, sys
 import xml.etree.ElementTree as ET
@@ -117,17 +117,35 @@ def controller_items(el, alert=None):
     return its
 
 
+class NotificationError(ValueError):
+    """ibtool reports an invalid static notification before writing any files."""
+    def __init__(self, message, element=None):
+        super().__init__(message)
+        self.element = element
+
+
+def notification_category(el):
+    cat = el.find("notificationCategory")
+    if cat is None or not cat.get("identifier"):
+        raise NotificationError("Exception while running ibtool: *** -[NSArray arrayByAddingObject:]: object cannot be nil")
+    return cat
+
+
+def require_alert(el, alert):
+    if not alert:
+        raise NotificationError("Static notification controller has no notificationAlertLabel outlet connected. [12]", el.get("id"))
+
+
 def notification(el, ctrls, module):
     """(category, {static, dynamic}) of a notification controller, and the id of its dynamic interface controller, if any."""
     only(el, ("id", "customClass", "customModule", "customModuleProvider"))
     kids = {k.tag for k in el} - {"items", "connections", "notificationCategory"}
     need(not kids, f"WatchKit notification controller children {sorted(kids)} have no reference output")
-    cat = el.find("notificationCategory")
-    need(cat is not None and cat.get("identifier"), "a notification controller without a category: ibtool throws (-[NSArray arrayByAddingObject:]: object cannot be nil)")
+    cat = notification_category(el)
     only(cat, ("key", "identifier", "id"))
     need(not len(cat), "a notification category with children has no reference output")
     alert = [o.get("destination") for o in el.findall("connections/outlet") if o.get("property") == "notificationAlertLabel"]
-    need(alert, "a static notification controller without a notificationAlertLabel outlet: ibtool reports an error")
+    require_alert(el, alert)
     labels = {k.get("id") for k in el.findall("items/label")}
     need(len(alert) == 1 and alert[0] in labels, "a notificationAlertLabel outlet to something other than one label was not measured")
     body = [("items", controller_items(el, alert[0]))]
@@ -829,7 +847,7 @@ def body27(el, ctrls_keys, module, notification=False):
             if p == "notificationAlertLabel": cx.alert = d
             elif p == "notificationTitleLabel": cx.titles[d] = "notificationTitle"
             elif p == "notificationSubtitleLabel": cx.titles[d] = "notificationSubtitle"
-        need(cx.alert is not None, "a static notification controller without a notificationAlertLabel outlet: ibtool reports an error")
+        require_alert(el, cx.alert)
         need(len([p for p in cx.outlets.values() if p == "notificationAlertLabel"]) == 1, "two notificationAlertLabel outlets were not measured")
     out = controller_body(el, cx, module)
     need(set(cx.outlets) <= cx.used, "an outlet to something other than an item was not measured")
@@ -877,8 +895,7 @@ def compile_storyboard27(text, module, order=None):
     for el in notes:
         only(el, ("id", "userLabel", "customClass", "customModule", "customModuleProvider", "title", "hidesWhenLoading", "spacing", "contentMode", "animationDuration", "fullBounds",
                   "fullScreen", "alwaysBounce", "backgroundImage"))
-        cat = el.find("notificationCategory")
-        need(cat is not None and cat.get("identifier"), "a notification controller without a category: ibtool throws (-[NSArray arrayByAddingObject:]: object cannot be nil)")
+        cat = notification_category(el)
         only(cat, ("key", "identifier", "id", "userLabel"))
         kids(cat, ("color",))
         name = cat.get("identifier")

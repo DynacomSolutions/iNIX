@@ -3722,7 +3722,13 @@ def trait_lists(ctx, plans, root, order):
         recs2.append(O("_UIAttributeTraitStorageRecord", f("UITraitCollection", "object", trait0(ctx)), f("UIValue", "object", val)))
         st.append(O("_UIAttributeTraitStorage", f("UIObject", "object", r["obj"]), f("UIKeyPath", "object", b.s("encodedConstant")),
                     f("UIRecords", "object", b.arr(recs2))))
-    desc = [o for o in order[1:] if o.cls == "UILayoutGuide" or o.cls in CLASS.values()] + [r["obj"] for r in varied]
+    desc = [o for o in order[1:] if o.cls == "UILayoutGuide" or o.cls in CLASS.values()]
+    # UIDescendants is an NSSet. Reproduce the captured enumeration for active
+    # variations (SizeClasses). When all varied constraints are excluded by
+    # default (Main), the capture keeps the layout guide first.
+    if any(not r["excl"] for r in varied):
+        desc.sort(key=lambda o: o.cls == "UILayoutGuide")
+    desc.extend(r["obj"] for r in varied)
     return b.arr([O("_UITraitStorageList", f("UITopLevelObject", "object", ctx.ids[rid]), f("UITraitStorages", "object", b.arr(st, "NSArray")),
                     f("UIDescendants", "object", b.aset(desc)))], "NSArray")
 

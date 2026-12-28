@@ -39,6 +39,8 @@ def compile_watch(src, out, one):
     controller), the deprecation warning and an empty partial plist."""
     import watchsb
     try: data = watchsb.compile_storyboard(open(src, encoding="utf-8").read(), one("--module"))
+    except watchsb.NotificationError as e:
+        die(f"{src}:{e.element}" if e.element else src, e)
     except (ValueError, KeyError, SyntaxError, AttributeError, OSError, RecursionError, OverflowError, ZeroDivisionError, struct.error) as e:
         die(src, f"cannot compile this WatchKit storyboard with the Linux ibtool stand-in (scripts/ib/watchsb.py): {type(e).__name__}: {e}")
     os.makedirs(out, exist_ok=True)

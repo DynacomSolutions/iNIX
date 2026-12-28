@@ -14,14 +14,14 @@ Rules, each measured on the public Xcode exports of parity_oracles.json (`verify
   reserved      16-byte multiple of (all blobs without the CMS + 18000 + 8, and 8 more with two CodeDirectories); the rest is zero, or what an older signature
                 left there when place and size do not change
   CodeDirectory version 0x20400 (0x20500 with the hardened runtime), page size 2^14 since macOS 26 and 2^12 before, special slots 7 with entitlements, 3 for a
-                bundle without them, 2 for a dylib; SHA-1 first and SHA-256 as the alternate when the image runs on iOS or tvOS before 11
+                bundle without them, 2 for a dylib; SHA-1 first and SHA-256 as the alternate before iOS/tvOS 11 or watchOS 12
   requirement   identifier "ID" and anchor apple generic and certificate leaf[subject.CN] = "CN" and certificate 1[field.1.2.840.113635.100.6.2.1]
   CMS           certificates: intermediate, root, leaf; attributes: content type, signing time, digest, 100.9.2 and 100.9.1 (the CodeDirectory hashes); no timestamp
   resources     _CodeSignature/CodeResources seals every file but the executable; `files2` also leaves out Info.plist and PkgInfo, and has SHA-1 only beside a
                 SHA-1 CodeDirectory
   universal     each slice is signed alone, then placed at the next multiple of its alignment
-Not covered, refused: keys that are not RSA, macOS bundles (Contents/). The page size that macOS 26 gives a 32-bit slice (arm64_32) was in no public export: 2^14 is
-used, and scripts/ci/macos27_verify.sh asks a Mac. Standard library plus the openssl command line tool.
+Not covered, refused: keys that are not RSA, macOS bundles (Contents/). The macOS 26 watchOS probes in inix-268-results.json measured 2^14 pages
+on arm64 and arm64_32. Standard library plus the openssl command line tool.
 """
 import argparse, base64, datetime, hashlib, os, plistlib, re, stat, struct, subprocess, sys, tempfile, zipfile
 
@@ -113,8 +113,8 @@ class Image:
         at, form, step = self.linkedit[0] + 24, "<Q" if self.wide else "<I", 8 if self.wide else 4; struct.pack_into(form, data, at + step, memory); struct.pack_into(form, data, at + 3 * step, size)
 
     def dual(self):
-        """codesign adds a SHA-1 CodeDirectory for systems that cannot read SHA-256 only: iOS and tvOS before 11, macOS before 10.11.4."""
-        return self.minos < {1: 0x0A0B04, 2: 0x0B0000, 3: 0x0B0000}.get(self.platform, 0)
+        """codesign adds SHA-1 before macOS 10.11.4, iOS/tvOS 11 and watchOS 12 (INIX-268), per slice."""
+        return self.minos < {1: 0x0A0B04, 2: 0x0B0000, 3: 0x0B0000, 4: 0x0C0000}.get(self.platform, 0)
 
 
 def slices(data):
