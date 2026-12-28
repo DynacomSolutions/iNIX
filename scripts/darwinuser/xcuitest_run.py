@@ -360,8 +360,9 @@ def self_test():
 
     # 3b. 14.INIX-815 combined verdict + VoiceOver / ShareSheet log checks
     vo_pass = "\n".join([
-        "INIX506 moveForward attempt 1: <XCUIVoiceOverOutput: Back button>",
+        "INIX506 moveForward: <XCUIVoiceOverOutput: Back button>",
         "INIX506 currentSpeech: <XCUIVoiceOverOutput: Back button>",
+        "INIX506 moveBackward: <XCUIVoiceOverOutput: Back button>",
         "INIX506 moveIn: <XCUIVoiceOverOutput: Back button>",
         "INIX506 moveOut: <XCUIVoiceOverOutput: Back button>",
         "INIX506 audit default ok",

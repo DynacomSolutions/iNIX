@@ -104,7 +104,7 @@ DYLD_FRAMEWORK_PATH="$developer_guest/Platforms/MacOSX.platform/Developer/Librar
 
 - The Swift SDK bundle does not contain XCTest. These flags load Apple's target-specific module and link its support library from `DXROOT`.
 - Swift Testing uses the same flags and the same command. Write `import Testing` and `@Test` functions. `xctest` runs the XCTest cases first and the `@Test` functions after them. Check for the line `Test run with N tests`, because a bundle that links only `Testing` runs no `@Test` function and still exits with 0. Link `XCTest` too, as Xcode and SwiftPM do.
-- macOS UI tests can run in the app process. `scripts/darwinuser/ws752/uitest734_linux.sh` starts an app with its test bundle, and the tests post mouse events and check the controls. `XCUIApplication` does not work: it needs Apple's `testmanagerd`, which the root does not have.
+- For app-hosted tests and separate UI targets, see [Run project tests on Linux](#run-project-tests-on-linux).
 - Use the release configuration for macOS XCTest cross-builds. SwiftPM signs debug macOS products with entitlements and needs Apple's `codesign`.
 - The first job on a node unpacks the root (about 7 GB on disk; about 2.8 GB is downloaded) into the cache folder, `inix-dxroot/KEY`. Later jobs on that node reuse it. It is pulled in parallel with the toolchain (see [Setup time](#setup-time)).
 - Sockets: loopback TCP and UDP (`127.0.0.1`, `::1`; listen, accept, connect, non-blocking I/O) and tokio's kqueue driver work (10.INIX-757). A connect or send to any other address fails with `ENETUNREACH` unless `DXRUN_NET=1` is set; a bind to any address is allowed. Local (AF_UNIX) sockets work too: bind, listen, accept and connect on a path (the temp dir, `tempfile`, a local IPC endpoint), datagrams between bound paths, and the peer's credentials (`peer_cred`, `getpeereid`) (10.INIX-784). A path under `/var/run` keeps `ENOSYS`: Apple's daemons listen there and none of them runs under dxrun.
@@ -352,10 +352,10 @@ tauri-cli starts `xcodebuild` with a filtered environment. The stand-in reads th
             -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/MyApp.xcarchive" CODE_SIGNING_ALLOWED=NO archive
 ```
 
-- `test` builds each unit-test target of the scheme's test entries (or `-only-testing:TARGET`) for the iOS simulator with Swift Build. A bundle hosted in an app (`TEST_HOST`, the bundle in `HOST.app/PlugIns`) runs inside that app in the iOS simulator runtime under dxrun. `sim-launch --until-exit` starts the host app with `libXCTestBundleInject.dylib` and an `XCTestConfiguration` file, as `xcodebuild test` does on a Mac, but with no `testmanagerd` (10.INIX-662). UIKit posts the launch notification that starts the run. A bundle with no host app runs under `sim-xctest`. XCTest's own lines are printed (`Test Case '-[...]' passed`, `Executed N tests, with M failures`), then `** TEST SUCCEEDED **` with exit code 0, or `** TEST FAILED **` with exit code 65, as `xcodebuild`.
+- `test` builds and runs the unit and UI test targets in the scheme's test action. Use `-only-testing:TARGET` to select a target. See [Run project tests on Linux](#run-project-tests-on-linux). The command prints the test output and returns 0 for `** TEST SUCCEEDED **` or 65 for `** TEST FAILED **`.
 - To give the tests environment variables, set `TEST_RUNNER_NAME=value` in the job; the tests get `NAME=value`, as with `xcodebuild`.
 - `archive` needs `-destination generic/platform=iOS`, `-archivePath` and `CODE_SIGNING_ALLOWED=NO`. It runs Swift Build's install action (strip, dSYM) for the scheme's archive configuration (default `Release`). It then writes the `.xcarchive` as Xcode 27.1 does: `Info.plist` (`ApplicationProperties` with an empty `SigningIdentity` and `Team`, `ArchiveVersion` 2, `Name`, `SchemeName`), `Products/Applications/APP.app`, unsigned, and `dSYMs/APP.app.dSYM`, with the binary's UUID. To sign and export it, use `.github/workflows/apple-distribute.yml` (10.INIX-747).
-- Other actions: `build`. Other destinations: `generic/platform=iOS Simulator`, and for `build` only `platform=macOS` and `generic/platform=macOS` (10.INIX-746, arm64, see the macOS build below). Build-setting overrides (`KEY=VALUE`), `-derivedDataPath`, and `-workspace` (with the `cocoapods` component) work as with `xcodebuild`. `inix-xcodebuild test` runs unit tests only; run XCUITest via `scripts/darwinuser/xcuitest_run.py` (`sim-launch --xcuitest`). `inix-xcodebuild archive` produces an unsigned `.xcarchive`; sign and package it into an `.ipa` with `.github/workflows/apple-distribute.yml` (`export` and `upload`) or Tauri iOS (`scripts/bundle/export_archive.py`). Not supported in `inix-xcodebuild`: `test` and `archive` for macOS, tvOS, watchOS and visionOS destinations, and Mac Catalyst.
+- `build` and `test` also accept `generic/platform=iOS Simulator`, `platform=macOS` and `generic/platform=macOS` (arm64). Build-setting overrides (`KEY=VALUE`), `-derivedDataPath` and `-workspace` (with the `cocoapods` component) work as with `xcodebuild`. To sign and package an unsigned iOS archive, use `.github/workflows/apple-distribute.yml` (`export` and `upload`) or Tauri iOS (`scripts/bundle/export_archive.py`). The command does not support tvOS, watchOS, visionOS or Mac Catalyst destinations.
 - The product is named as Xcode names it, `$(FULL_PRODUCT_NAME)`: `$(PRODUCT_NAME)` plus the product type's extension (a `KEY=VALUE` override wins). It need not match the target name or the product's file reference in the `.pbxproj` (a Tauri iOS project has `tauri-ios-probe_iOS.app` there for `PRODUCT_NAME` `TauriIosProbe`); 10.INIX-797.
 - Swift package dependencies are fetched from `Package.resolved`. If the test bundle and its host app both link the same package product, Swift Build makes that product a dynamic framework and embeds it in both, as Xcode does. This uses SwiftPM patch 0020 (`scripts/swiftbuild/patches`, built by `scripts/ci/swiftpm-driver-inputs.sh`) and `--experimental-build-dylibs-as-frameworks`.
 - The project runs unsandboxed in the pod, as `swift build` does, because the pod has no user namespaces for bubblewrap. On a Linux host it runs in the usual sandbox.
@@ -388,6 +388,29 @@ tauri-cli starts `xcodebuild` with a filtered environment. The stand-in reads th
 - In an `inix` toolset pod (`INIX_POD=1`), `pod` comes from the pod's Ruby layer.
 - Tauri iOS (`components: swift rust tauri xcodeproj cocoapods`): the `pod` stand-in of the tauri component runs this CocoaPods, so `cargo tauri ios init` runs `pod install` for the pods that the app or a plugin declares. The `xcodebuild` stand-in then builds the CocoaPods workspace (the app's project and `Pods.xcodeproj`) with `inix-xcodebuild -workspace`. Without `cocoapods`, a project with pods stops at `pod install` with a message. Cell `tauri-apple-pods794-selftest` tests both stand-ins offline.
 
+## Run project tests on Linux
+
+Use the `swift dxrun xcodeproj` components. Keep the simulator enabled for iOS. From the root of this repository, run either example with the setup action or the public image and a complete Apple root.
+
+```sh
+inix-xcodebuild -project examples/test-apps/TestApps.xcodeproj \
+  -scheme DesktopTest -destination 'platform=macOS' test
+inix-xcodebuild -project examples/xctest-runner-ref/Ref.xcodeproj \
+  -scheme UIProbe -destination 'platform=iOS Simulator,name=iPhone 17' test
+```
+
+**macOS.** The `DesktopTest` scheme exercises three paths. To run one, add `-only-testing:` followed by its target name.
+
+- `DesktopTestTests` uses `import Testing`, `@Test` and `#expect`. Apple's `xctest` runs the Linux-built bundle under `dxrun`. The runner checks the binary for Swift test discovery records (`__swift5_tests`). When records are present, it requires a passing Swift Testing summary with at least one test. A successful XCTest phase with zero Swift tests cannot hide a discovery failure.
+- `DesktopTestUITests` uses `TEST_HOST`. The app loads its XCTest bundle in a private window session. The tests send mouse events and check AppKit controls.
+- `DesktopAutomationTests` is a separate Swift UI test target. Set `TEST_TARGET_NAME` to the app and include the app as a target dependency. The driver launches the app in a separate process. It reads the app's AppKit accessibility hierarchy and sends actions over a private socket pair. The driver applies only to the UI test build. It does not change system Accessibility permissions.
+
+The macOS driver provides a subset of `XCUIApplication` in the test module. It supports launch arguments, environment, launch, state and termination. Query buttons, static text, text fields, sliders, checkboxes and windows by identifier or label. Check `exists`, `waitForExistence(timeout:)`, `label` or `value`, and use `click()` for controls that accept a press. This path cannot drive system UI, other apps or macOS VoiceOver. It does not run Apple's full macOS automation service.
+
+**iOS simulator.** A standalone unit test uses `sim-xctest`. For a hosted unit test, `sim-launch --until-exit` starts the host with `libXCTestBundleInject.dylib` and an `XCTestConfiguration` file. For a UI target, the runner stages the target app and Apple's XCTRunner, starts SpringBoard and connects to `testmanagerd`. The example waits for the app's visible Ready label. A crash during launch can occur after XCTest reports the app in the foreground.
+
+For a VoiceOver UI target, set `INIX_SIM_VOICEOVER_GROUPS=1` in the job before you run `inix-xcodebuild test`. The simulator sets grouped navigation, waits for accessibility and the VoiceOver daemon, and starts XCTRunner only after the VoiceOver server accepts connections. The [VoiceOver probe](../examples/xctest-probe/Tests/UITests.swift) also waits for the app's own button and its spoken label. Each navigation action and the audit run once. An IPC error fails the test.
+
 ## Build a macOS app (`components: swift xcodeproj`)
 
 10.INIX-746. `inix-xcodebuild ... -destination 'platform=macOS' build` (also `generic/platform=macOS`, and `arch=arm64`) builds the scheme's macOS app with Swift Build, for arm64, as a Mac job does. The `dxrun` component is not needed.
@@ -395,7 +418,7 @@ tauri-cli starts `xcodebuild` with a filtered environment. The stand-in reads th
 - The product is a deep bundle: `Contents/Info.plist`, `Contents/MacOS/EXE`, `Contents/Resources` (compiled storyboards in `Base.lproj`, `Assets.car`, `AppIcon.icns`), `Contents/PlugIns/EXT.appex` for an embedded app extension (`dstSubfolder = PlugIns`, as Xcode 16 and later write it) and `Contents/PkgInfo`. The folder `Products/Debug` also holds the app extension and the `.swiftmodule` folders, as on the Mac.
 - A scheme need not be in `xcshareddata`: `-scheme NAME` names a native target when no shared scheme has that name, and builds it as the scheme Xcode makes for that target.
 - With `CODE_SIGNING_ALLOWED=NO` the bundle has no `_CodeSignature`, and the executables have the linker's ad hoc signature, as on the Mac.
-- `test` and `archive` for a macOS destination are refused with a message.
+- Add the `dxrun` component to run `test`. The `archive` action requires an iOS device destination.
 - Differences from the Mac:
   - A Debug build is one executable per target. Xcode splits it into `EXE`, `EXE.debug.dylib` and `__preview.dylib`. That split needs `libPreviewsJITStubExecutor.a` from `MacOSX.platform/Developer/usr/lib`, which the pinned Xcode inputs do not hold (the iOS simulator runtime brings its own). `inix-xcodebuild` asks for the split only when the developer folder has that library. The same applies to an iOS device build, which needs it from `iPhoneOS.platform/Developer/usr/lib` (10.INIX-794). For an app extension the split also needs an `-alias` for `_NSExtensionMain`, which `ld64.lld` refuses (it cannot alias a symbol of a dylib).
   - `DTXcode` and `DTXcodeBuild` name Xcode 27.1, and there is no `BuildMachineOSBuild`.
