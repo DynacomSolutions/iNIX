@@ -31,13 +31,14 @@ these commands automatically (using `remote-xros` for visionOS).
 
 ```text
 platform select remote-ios
-platform connect connect://127.0.0.1:<port>
-process attach --name dev.example.Demo
+process connect connect://127.0.0.1:<port>
 ```
 
-Target selection uses `--executable` (`target create` + `process launch`),
-`--pid` (`process attach --pid <pid>`), or `--bundle-id`
-(`process attach --name <bundle-id>`).
+Use `--pid <pid>` (`process attach --pid <pid>`), `--process-name <name>`
+(`process attach --name <name>`), or `--executable <path>` (emits
+`target create` before `process connect`, with optional `--remote-path` calling
+`SetPlatformFileSpec`). `--bundle-id` is validated for identification and is not
+passed to `process attach --name`.
 
 USB is the default transport. Add `--rsd-address` for the Remote Service
 Discovery endpoint used by iOS 17 and later.

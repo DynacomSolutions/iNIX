@@ -13,6 +13,7 @@ import argparse
 import os
 import re
 import shlex
+import signal
 import socket
 import subprocess
 import sys
@@ -99,6 +100,8 @@ class DebugConfig:
     lldb: str = "lldb"
     executable: str = ""
     pid: int = 0
+    process_name: str = ""
+    remote_path: str = ""
     startup_timeout: float = 10.0
 
 
@@ -128,27 +131,35 @@ def lldb_commands(
     *,
     bundle_id: str = "",
     pid: int = 0,
+    process_name: str = "",
     executable: str = "",
+    remote_path: str = "",
 ) -> list[str]:
     platform_name = PLATFORMS.get(platform.lower())
     if not platform_name:
         raise ValueError("platform must be ios, tvos, watchos, or visionos")
     validate_port(port)
-    commands = [
-        f"platform select {platform_name}",
-        f"platform connect connect://{HOST}:{port}",
-    ]
+    if remote_path and ("\x00" in remote_path or "\n" in remote_path or "\r" in remote_path):
+        raise ValueError("--remote-path contains invalid control characters")
+    commands = [f"platform select {platform_name}"]
     if executable:
         commands.append(f"target create {shlex.quote(executable)}")
-        commands.append("process launch")
-    elif pid:
+        if remote_path:
+            commands.append(
+                f"script lldb.target.module[0].SetPlatformFileSpec(lldb.SBFileSpec({remote_path!r}, False))"
+            )
+    commands.append(f"process connect connect://{HOST}:{port}")
+    if pid:
         if pid < 1:
             raise ValueError("--pid must be a positive integer")
         commands.append(f"process attach --pid {pid}")
-    elif bundle_id:
-        validate_bundle_id(bundle_id)
-        commands.append(f"process attach --name {shlex.quote(bundle_id)}")
+    elif process_name:
+        commands.append(f"process attach --name {shlex.quote(process_name)}")
     return commands
+
+
+def _restore_sigint() -> None:
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 
 class LoopbackForwarder:
@@ -266,6 +277,7 @@ def run_debug(config: DebugConfig, *, stdin=None, stdout=None, stderr=None) -> i
             stdin=subprocess.DEVNULL,
             stdout=stdout,
             stderr=stderr,
+            start_new_session=True,
         )
     try:
         if tunnel is not None:
@@ -275,12 +287,25 @@ def run_debug(config: DebugConfig, *, stdin=None, stdout=None, stderr=None) -> i
             port,
             bundle_id=config.bundle_id,
             pid=config.pid,
+            process_name=config.process_name,
             executable=config.executable,
+            remote_path=config.remote_path,
         )
         args = [config.lldb]
         for command in commands:
             args += ["-o", command]
-        lldb = subprocess.run(args, stdin=stdin, stdout=stdout, stderr=stderr, check=False)
+        prev_sigint = signal.signal(signal.SIGINT, signal.SIG_IGN)
+        try:
+            lldb = subprocess.run(
+                args,
+                stdin=stdin,
+                stdout=stdout,
+                stderr=stderr,
+                check=False,
+                preexec_fn=_restore_sigint,
+            )
+        finally:
+            signal.signal(signal.SIGINT, prev_sigint)
         if tunnel is not None:
             tunnel_rc = tunnel.poll()
             if tunnel_rc is not None and tunnel_rc != 0 and lldb.returncode == 0:
@@ -364,26 +389,31 @@ def self_test() -> None:
     ], usb_cmd
     assert parse_rsd_address("[::1]:58782") == ("::1", 58782)
 
-    # LLDB commands: platform mapping (incl. visionOS -> remote-xros) and attach/launch modes
+    # LLDB commands: process connect (not platform connect), visionOS -> remote-xros,
+    # never misuse bundle_id as process attach --name.
     assert lldb_commands("ios", 12345) == [
         "platform select remote-ios",
-        "platform connect connect://127.0.0.1:12345",
-    ]
-    assert lldb_commands("visionos", 12345, pid=42) == [
-        "platform select remote-xros",
-        "platform connect connect://127.0.0.1:12345",
-        "process attach --pid 42",
+        "process connect connect://127.0.0.1:12345",
     ]
     assert lldb_commands("ios", 12345, bundle_id="dev.inix.App") == [
         "platform select remote-ios",
-        "platform connect connect://127.0.0.1:12345",
-        "process attach --name dev.inix.App",
+        "process connect connect://127.0.0.1:12345",
     ]
-    assert lldb_commands("tvos", 12345, executable="/path/to/My App.app") == [
+    assert lldb_commands("visionos", 12345, pid=42) == [
+        "platform select remote-xros",
+        "process connect connect://127.0.0.1:12345",
+        "process attach --pid 42",
+    ]
+    assert lldb_commands("ios", 12345, process_name="MyApp") == [
+        "platform select remote-ios",
+        "process connect connect://127.0.0.1:12345",
+        "process attach --name MyApp",
+    ]
+    assert lldb_commands("tvos", 12345, executable="/path/to/My App.app", remote_path="/var/containers/Bundle/My App.app") == [
         "platform select remote-tvos",
-        "platform connect connect://127.0.0.1:12345",
         "target create '/path/to/My App.app'",
-        "process launch",
+        "script lldb.target.module[0].SetPlatformFileSpec(lldb.SBFileSpec('/var/containers/Bundle/My App.app', False))",
+        "process connect connect://127.0.0.1:12345",
     ]
 
     # Forwarder handshake and timeout cleared after connect
@@ -473,6 +503,78 @@ def self_test() -> None:
         else:
             raise AssertionError("expected RuntimeError when tunnel crashes during LLDB session")
 
+        # SIGINT sent to process group pauses stub LLDB without killing wrapper or tunnel
+        sigint_tunnel = os.path.join(tmp, "sigint_tunnel.py")
+        with open(sigint_tunnel, "w", encoding="utf-8") as fh:
+            fh.write(
+                "import signal, socket, sys, time\n"
+                "args = sys.argv[1:]\n"
+                "port = int(args[args.index('--local-port') + 1])\n"
+                "s = socket.socket()\n"
+                "s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)\n"
+                "s.bind(('127.0.0.1', port))\n"
+                "s.listen(2)\n"
+                "def on_term(_s, _f): sys.exit(0)\n"
+                "signal.signal(signal.SIGTERM, on_term)\n"
+                "while True:\n"
+                "    try:\n"
+                "        c, _ = s.accept()\n"
+                "        c.close()\n"
+                "    except OSError:\n"
+                "        break\n"
+            )
+        sigint_lldb = os.path.join(tmp, "sigint_lldb.py")
+        sigint_marker = os.path.join(tmp, "got_sigint")
+        with open(sigint_lldb, "w", encoding="utf-8") as fh:
+            fh.write(
+                "import signal, sys, time\n"
+                f"marker = {sigint_marker!r}\n"
+                f"ready_file = {os.path.join(tmp, 'lldb_ready')!r}\n"
+                "def handler(_s, _f):\n"
+                "    with open(marker, 'w', encoding='utf-8') as f: f.write('ok')\n"
+                "    sys.exit(0)\n"
+                "signal.signal(signal.SIGINT, handler)\n"
+                "with open(ready_file, 'w', encoding='utf-8') as f: f.write('ready')\n"
+                "time.sleep(5)\n"
+                "sys.exit(1)\n"
+            )
+        sigint_lldb_sh = os.path.join(tmp, "sigint_lldb.sh")
+        with open(sigint_lldb_sh, "w", encoding="utf-8") as fh:
+            fh.write(f"#!/bin/sh\nexec {shlex.quote(sys.executable)} -I {shlex.quote(sigint_lldb)}\n")
+        os.chmod(sigint_lldb_sh, 0o755)
+        driver = os.path.join(tmp, "driver.py")
+        with open(driver, "w", encoding="utf-8") as fh:
+            fh.write(
+                "import sys\n"
+                f"sys.path.insert(0, {os.path.dirname(os.path.abspath(__file__))!r})\n"
+                "import remote_lldb\n"
+                "raise SystemExit(remote_lldb.main(sys.argv[1:]))\n"
+            )
+        proc = subprocess.Popen(
+            [
+                sys.executable, "-I", driver,
+                "--udid", "00008101-000A1B2C3D4E001E",
+                "--bundle-id", "dev.inix.App",
+                "--pymobiledevice3", f"{shlex.quote(sys.executable)} -I {shlex.quote(sigint_tunnel)}",
+                "--lldb", sigint_lldb_sh,
+                "--startup-timeout", "2.0",
+            ],
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+        )
+        ready_path = os.path.join(tmp, "lldb_ready")
+        deadline = time.monotonic() + 3.0
+        while not os.path.exists(ready_path) and time.monotonic() < deadline:
+            assert proc.poll() is None, f"driver exited early: {proc.returncode}"
+            time.sleep(0.02)
+        assert os.path.exists(ready_path), "stub LLDB did not become ready"
+        os.killpg(proc.pid, signal.SIGINT)
+        _, stderr_out = proc.communicate(timeout=5)
+        assert proc.returncode == 0, f"expected clean exit 0 on SIGINT, got {proc.returncode}, stderr={stderr_out!r}"
+        assert "Traceback" not in (stderr_out or ""), stderr_out
+        assert os.path.exists(sigint_marker), "stub LLDB did not receive SIGINT"
+
     print("remote LLDB self-test passed")
 
 
@@ -488,8 +590,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--remote-port", type=int, default=0, help="remote debugserver port for the explicit forwarder")
     parser.add_argument("--pymobiledevice3", default=os.environ.get("INIX_PYMOBILEDEVICE3", ""), help="pymobiledevice3 command override")
     parser.add_argument("--lldb", default=os.environ.get("INIX_LLDB", "lldb"))
-    parser.add_argument("--executable", default="", help="optional local executable for target create + process launch")
+    parser.add_argument("--executable", default="", help="optional local executable for target create before process connect")
+    parser.add_argument("--remote-path", default="", help="optional remote device executable path for SetPlatformFileSpec")
     parser.add_argument("--pid", type=int, default=0, help="optional running process ID for process attach --pid")
+    parser.add_argument("--process-name", default="", help="optional running process name for process attach --name")
     parser.add_argument("--startup-timeout", type=float, default=10.0, help="seconds to wait for debugserver tunnel readiness")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args(argv)
@@ -512,9 +616,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.lldb,
             args.executable,
             args.pid,
+            args.process_name,
+            args.remote_path,
             args.startup_timeout,
         )
         return run_debug(config, stdin=sys.stdin, stdout=sys.stdout, stderr=sys.stderr)
+    except KeyboardInterrupt:
+        return 130
     except ValueError as exc:
         print(f"inix debug: {exc}", file=sys.stderr)
         return 2

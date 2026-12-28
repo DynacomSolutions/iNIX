@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"os/signal"
 
 	"github.com/spf13/cobra"
 )
@@ -14,7 +15,8 @@ pymobiledevice3 developer debugserver start-server. On iOS 17 and later,
 down the tunnel when LLDB exits. Python is invoked with -I.
 
 Options are --udid, --bundle-id, --platform, --port, --rsd-address, --network, --remote-host, --remote-port,
---pymobiledevice3, --lldb, --executable, --pid and --startup-timeout. Use --self-test for offline checks.`
+--pymobiledevice3, --lldb, --executable, --remote-path, --pid, --process-name and --startup-timeout.
+Use --self-test for offline checks.`
 
 var debugCmd = &cobra.Command{
 	Use:                "debug [options]",
@@ -26,6 +28,12 @@ var debugCmd = &cobra.Command{
 			_ = c.Help()
 			return
 		}
+		// Catch SIGINT in the Go wrapper so Ctrl-C pauses the debugged app in LLDB
+		// without terminating the wrapper. signal.Notify (not signal.Ignore) keeps
+		// SIG_DFL across execve for child processes.
+		sigCh := make(chan os.Signal, 1)
+		signal.Notify(sigCh, os.Interrupt)
+		defer signal.Stop(sigCh)
 		code, err := runPythonTool(c.InOrStdin(), c.OutOrStdout(), c.ErrOrStderr(), "scripts/debug/remote_lldb.py", args)
 		if err != nil {
 			fmt.Fprintln(c.ErrOrStderr(), "inix debug:", err)

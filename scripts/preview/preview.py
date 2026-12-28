@@ -105,14 +105,29 @@ def discover_previews(paths: Iterable[Path]) -> list[PreviewTarget]:
     return sorted(found, key=lambda p: (p.file, p.line, p.kind, p.symbol, p.title))
 
 
-def source_files(inputs: Sequence[str]) -> list[Path]:
+def source_files(inputs: Sequence[str], *, exclude_dirs: Sequence[Path] = ()) -> list[Path]:
+    excluded = tuple(Path(d).resolve() for d in exclude_dirs)
+
+    def _is_excluded(candidate: Path) -> bool:
+        if ".inix" in candidate.parts:
+            return True
+        if excluded:
+            resolved = candidate.resolve()
+            for ex in excluded:
+                if resolved == ex or resolved.is_relative_to(ex):
+                    return True
+        return False
+
     files: list[Path] = []
     for value in inputs:
         path = Path(value)
         if path.is_dir():
-            files.extend(p for p in path.rglob("*") if p.suffix in SWIFT_EXTENSIONS and p.is_file())
+            for p in path.rglob("*"):
+                if p.suffix in SWIFT_EXTENSIONS and p.is_file() and not _is_excluded(p):
+                    files.append(p)
         elif path.is_file():
-            files.append(path)
+            if not _is_excluded(path):
+                files.append(path)
         else:
             raise ValueError(f"source does not exist: {value}")
     return sorted(set(files), key=lambda p: p.as_posix())
@@ -168,7 +183,10 @@ def write_placeholder_png(path: Path, targets: Sequence[PreviewTarget], width: i
 
 def _render_command(template: str, output: Path, work: Path, platform: str, device: str, project: str, scheme: str) -> list[str]:
     values = {"output": str(output), "work": str(work), "platform": platform, "device": device, "project": project, "scheme": scheme}
-    return [part.format(**values) for part in shlex.split(template)]
+    try:
+        return [part.format(**values) for part in shlex.split(template)]
+    except (KeyError, ValueError, IndexError) as exc:
+        raise ValueError(f"unknown or invalid renderer placeholder: {exc}") from exc
 
 
 def render_snapshot(
@@ -191,6 +209,7 @@ def render_snapshot(
     _reject_symlink(raw_work, "work")
     resolved_output = raw_output.resolve()
     resolved_work = raw_work.resolve()
+    resolved_project = str(Path(project).resolve()) if project else ""
     if renderer:
         resolved_work.mkdir(parents=True, exist_ok=True)
         resolved_output.parent.mkdir(parents=True, exist_ok=True)
@@ -203,7 +222,7 @@ def render_snapshot(
         tmp_path = Path(tmp_name)
         tmp_path.unlink()
         try:
-            command = _render_command(renderer, tmp_path, resolved_work, platform, device, project, scheme)
+            command = _render_command(renderer, tmp_path, resolved_work, platform, device, resolved_project, scheme)
             completed = subprocess.run(command, cwd=resolved_work, check=False)
             if completed.returncode:
                 raise RuntimeError(f"preview renderer exited with {completed.returncode}")
@@ -365,6 +384,29 @@ def self_test() -> None:
         # Deleted file in _fingerprints does not raise FileNotFoundError
         missing = root / "deleted.swift"
         assert _fingerprints([source, missing]) == _fingerprints([source])
+
+        # Unknown renderer placeholder raises ValueError and exits 2 cleanly
+        try:
+            _render_command("true {foo}", out, root, "ios", "iPhone", "", "Demo")
+        except ValueError as exc:
+            assert "foo" in str(exc), exc
+        else:
+            raise AssertionError("expected ValueError for unknown renderer placeholder")
+        assert main([str(source), "--work", str(root / "badtmpl"), "--output", str(root / "bad.png"), "--renderer", "true {foo}"]) == 2
+
+        # work directory (and .inix/) excluded from discovery and watch rescans
+        proj_dir = root / "proj"
+        proj_dir.mkdir()
+        app_view = proj_dir / "AppView.swift"
+        app_view.write_text('import SwiftUI\n#Preview("Home") { Text("home") }\n', encoding="utf-8")
+        proj_work = proj_dir / "custom_work"
+        _write_harness(proj_work, harness)
+        inix_dir = proj_dir / ".inix" / "preview"
+        _write_harness(inix_dir, harness)
+        discovered_files = source_files([str(proj_dir)], exclude_dirs=[proj_work])
+        assert discovered_files == [app_view], discovered_files
+        assert all(p.name != "PreviewHarness.swift" for p in discovered_files)
+
     print("preview self-test passed")
 
 
@@ -394,15 +436,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--width and --height must be positive")
     try:
         validate_scheme(args.scheme)
-        paths = source_files(args.sources)
+        work = Path(args.work)
+        output = Path(args.output)
+        exclude = (work,)
+        paths = source_files(args.sources, exclude_dirs=exclude)
         targets = discover_previews(paths)
         if not targets:
             parser.error("no #Preview or PreviewProvider declarations found")
         if args.list:
             print(json.dumps([asdict(target) for target in targets], indent=2, sort_keys=True))
             return 0
-        work = Path(args.work)
-        output = Path(args.output)
         _write_harness(work, generate_harness(targets, args.platform, args.scheme))
 
         def render() -> None:
@@ -424,14 +467,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.watch:
             def scan_and_refresh() -> Sequence[Path]:
                 try:
-                    return source_files(args.sources)
+                    return source_files(args.sources, exclude_dirs=exclude)
                 except ValueError:
                     return ()
 
             def rerender() -> None:
                 nonlocal targets
                 try:
-                    current_paths = source_files(args.sources)
+                    current_paths = source_files(args.sources, exclude_dirs=exclude)
                 except ValueError:
                     return
                 current_targets = discover_previews(current_paths)
