@@ -33,13 +33,15 @@ def main():
         cat = td/"Cat.xcassets"; cat.mkdir()
         (cat/"Contents.json").write_text("""{"info":{"version":1,"author":"xcode"},"images":[]}\n""")
         for tag in ("one", "two"):
-            out = td/tag
+            out = td/tag; out.mkdir(parents=True)
             actool.main(["--compile", str(out), str(cat), "--platform", "iphoneos",
                          "--minimum-deployment-target", "17.0", "--output-partial-info-plist", str(out/"p.plist")])
         assert digest(td/"one/p.plist") == digest(td/"two/p.plist")
+        source = (ROOT/"examples/appletools-fixtures/Shader.metal").read_text()
         for tag in ("one", "two"):
-            run(["scripts/swiftbuild/standins/metal.py", "-c", "examples/appletools-fixtures/Shader.metal",
-                 "-target", "arm64-apple-ios17.0", "-o", td/(tag+".air")])
+            import msl
+            air, _, _, _ = msl.compile_unit_native(source, "iphoneos27", "Shader.metal", osver=17)
+            (td/(tag+".air")).write_bytes(air)
         assert digest(td/"one.air") == digest(td/"two.air")
         src = json.loads((ROOT/"examples/l10n-privacy/catalog/Localizable.xcstrings").read_text())
         assert l10n.compile_xcstrings(src) == l10n.compile_xcstrings(src)
