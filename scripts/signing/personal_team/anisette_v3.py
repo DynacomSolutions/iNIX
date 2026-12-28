@@ -6,13 +6,28 @@ import datetime as dt
 import hashlib
 import json
 import plistlib
+import ssl
 import urllib.parse
 import urllib.request
 import uuid
 
-from .anisette import AnisetteError, DEFAULT_TIMEOUT_SECONDS, _NO_REDIRECT_OPENER, validate_anisette_url
+from .anisette import (
+    AnisetteError,
+    DEFAULT_TIMEOUT_SECONDS,
+    _NO_REDIRECT_OPENER,
+    _NoRedirectHandler,
+    validate_anisette_url,
+)
 
 LOOKUP = "https://gsa.apple.com/grandslam/GsService2/lookup"
+GSA_HOST = "gsa.apple.com"
+MAX_RESPONSE_BYTES = 1 * 1024 * 1024
+MAX_WAIT_MESSAGES = 32
+
+
+def _is_gsa_url(url: str) -> bool:
+    parsed = urllib.parse.urlsplit(url)
+    return parsed.scheme == "https" and (parsed.hostname or "").lower() == GSA_HOST
 
 
 def _field(obj: dict, name: str) -> str:
@@ -22,12 +37,29 @@ def _field(obj: dict, name: str) -> str:
     return value
 
 
-def _send(url: str, headers: dict, data: bytes | None) -> bytes:
+def _send(
+    url: str,
+    headers: dict,
+    data: bytes | None,
+    *,
+    ssl_context: ssl.SSLContext | None = None,
+) -> bytes:
     request = urllib.request.Request(url, data=data, headers=headers)
-    with _NO_REDIRECT_OPENER.open(request, timeout=DEFAULT_TIMEOUT_SECONDS) as response:
+    opener = (
+        urllib.request.build_opener(
+            _NoRedirectHandler,
+            urllib.request.HTTPSHandler(context=ssl_context),
+        )
+        if ssl_context is not None and _is_gsa_url(url)
+        else _NO_REDIRECT_OPENER
+    )
+    with opener.open(request, timeout=DEFAULT_TIMEOUT_SECONDS) as response:
         if response.status != 200:
             raise AnisetteError("Provisioning request failed")
-        return response.read()
+        body = response.read(MAX_RESPONSE_BYTES + 1)
+    if len(body) > MAX_RESPONSE_BYTES:
+        raise AnisetteError("Provisioning response exceeded size limit")
+    return body
 
 
 def _connect(url: str):
@@ -54,16 +86,22 @@ def server_base(raw: str) -> str:
 class AnisetteV3:
     """Separate ADI state per bootstrap. The server gets no password, token or pairing data."""
 
-    def __init__(self, base: str, *, send=_send, connect=_connect):
+    def __init__(self, base: str, *, send=_send, connect=_connect, ssl_context: ssl.SSLContext | None = None):
         self.base = server_base(base)
         self.send = send
         self.connect = connect
+        self._ssl_context = ssl_context
         self.device = uuid.uuid4()
         self.identifier = base64.b64encode(self.device.bytes).decode("ascii")
-        self.client = json.loads(send(self.base + "/v3/client_info", {}, None))
+        self.client = json.loads(self._fetch(self.base + "/v3/client_info", {}, None))
         self.agent = _field(self.client, "user_agent")
-        self.urls = plistlib.loads(send(LOOKUP, self._common(), None))["urls"]
+        self.urls = plistlib.loads(self._fetch(LOOKUP, self._common(), None))["urls"]
         self.adi = self._provision()
+
+    def _fetch(self, url: str, headers: dict, data: bytes | None) -> bytes:
+        if self._ssl_context is not None and _is_gsa_url(url):
+            return self.send(url, headers, data, ssl_context=self._ssl_context)
+        return self.send(url, headers, data)
 
     def endpoint(self, key: str) -> str:
         value = _field(self.urls, key)
@@ -90,7 +128,7 @@ class AnisetteV3:
             headers = {**self._common(), "X-Apple-I-MD-RINFO": "17106176",
                        "Content-Type": "text/x-xml-plist"}
             data = plistlib.dumps({"Header": {}, "Request": payload})
-            result = plistlib.loads(self.send(self.endpoint(name), headers, data))["Response"]
+            result = plistlib.loads(self._fetch(self.endpoint(name), headers, data))["Response"]
             if result.get("Status", {}).get("ec", 0) != 0:
                 raise AnisetteError("Apple rejected ADI provisioning")
             return result
@@ -98,13 +136,20 @@ class AnisetteV3:
         url = self.base.replace("http", "ws", 1) + "/v3/provisioning_session"
         with self.connect(url) as socket:
             def expect(step):
+                waited = 0
                 while True:
-                    event = json.loads(socket.recv(timeout=DEFAULT_TIMEOUT_SECONDS))
+                    raw = socket.recv(timeout=DEFAULT_TIMEOUT_SECONDS)
+                    if len(raw) > MAX_RESPONSE_BYTES:
+                        raise AnisetteError("Provisioning message exceeded size limit")
+                    event = json.loads(raw)
                     state = event.get("result")
                     if state == step:
                         return event
                     if state not in ("Wait", "CurrentlyStartingProvisioning", "CurrentlyEndingProvisioning"):
                         raise AnisetteError(f"V3 provisioning failed at {step}")
+                    waited += 1
+                    if waited > MAX_WAIT_MESSAGES:
+                        raise AnisetteError(f"V3 provisioning exceeded wait limit at {step}")
 
             expect("GiveIdentifier")
             socket.send(json.dumps({"identifier": self.identifier}))
@@ -121,7 +166,7 @@ class AnisetteV3:
 
     def headers(self) -> dict[str, str]:
         data = json.dumps({"identifier": self.identifier, "adi_pb": self.adi}).encode()
-        reply = json.loads(self.send(self.base + "/v3/get_headers", {"Content-Type": "application/json"}, data))
+        reply = json.loads(self._fetch(self.base + "/v3/get_headers", {"Content-Type": "application/json"}, data))
         # Whitelist, never feed arbitrary remote header names to Apple.
         return {**self._common(), **{name: _field(reply, name) for name in
                                      ("X-Apple-I-MD", "X-Apple-I-MD-M", "X-Apple-I-MD-RINFO")}}

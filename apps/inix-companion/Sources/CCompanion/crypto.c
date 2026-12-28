@@ -17,14 +17,18 @@ int inix_equal(inix_bytes lhs, inix_bytes rhs) {
 inix_output inix_sha256(inix_bytes data) {
     uint8_t hash[32];
     if (!EVP_Digest(data.data, data.len, hash, NULL, EVP_sha256(), NULL)) return EMPTY;
-    return copy_bytes(hash, sizeof(hash));
+    inix_output result = copy_bytes(hash, sizeof(hash));
+    OPENSSL_cleanse(hash, sizeof(hash));
+    return result;
 }
 
 inix_output inix_hmac(inix_bytes key, inix_bytes data) {
     uint8_t mac[32];
     if (!key.len || key.len > INT_MAX ||
         !HMAC(EVP_sha256(), key.data, (int)key.len, data.data, data.len, mac, NULL)) return EMPTY;
-    return copy_bytes(mac, sizeof(mac));
+    inix_output result = copy_bytes(mac, sizeof(mac));
+    OPENSSL_cleanse(mac, sizeof(mac));
+    return result;
 }
 
 inix_output inix_kdf(inix_bytes password, inix_bytes salt, int rounds) {

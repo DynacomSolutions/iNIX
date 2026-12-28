@@ -3,13 +3,15 @@
 import argparse
 import os
 from pathlib import Path
+import plistlib
+import ssl
 import stat
 import sys
 import tempfile
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from personal_team import cli
+from personal_team import anisette_v3, cli, gsa, ipa
 from personal_team.anisette import AnisetteError
 from personal_team.anisette_v3 import server_base
 from personal_team.bootstrap import BootstrapError
@@ -68,7 +70,106 @@ def offline_checks():
             with check.assertRaises(FileExistsError):
                 cli.write_new(target, b"replacement")
         check.assertEqual(path.read_bytes(), b"original")
-    print("Personal Team selection, slot limits, registration order and private export checks passed")
+
+    # Apple SSL context keeps strict TLS verification and hostname checks enabled.
+    ctx = ipa.apple_ssl_context([])
+    check.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+    check.assertTrue(ctx.check_hostname)
+
+    # AnisetteV3 passes ssl_context ONLY for gsa.apple.com requests.
+    seen_calls = []
+
+    class FakeSocket:
+        def __init__(self, messages):
+            self._messages = iter(messages)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def recv(self, timeout=None):
+            return next(self._messages)
+
+        def send(self, data):
+            pass
+
+    def fake_send(url, headers, data, *, ssl_context=None):
+        seen_calls.append((url, ssl_context))
+        if url.endswith("/v3/client_info"):
+            return b'{"client_info":"<macOS;14>","user_agent":"test"}'
+        if url == anisette_v3.LOOKUP:
+            return plistlib.dumps({"urls": {
+                "midStartProvisioning": "https://gsa.apple.com/start",
+                "midFinishProvisioning": "https://gsa.apple.com/finish",
+            }})
+        if url.endswith("/start"):
+            return plistlib.dumps({"Response": {"Status": {"ec": 0}, "spim": "c3BpbQ=="}})
+        if url.endswith("/finish"):
+            return plistlib.dumps({"Response": {"Status": {"ec": 0}, "ptm": "cHRt", "tk": "dGs="}})
+        if url.endswith("/v3/get_headers"):
+            return b'{"X-Apple-I-MD":"md","X-Apple-I-MD-M":"mdm","X-Apple-I-MD-RINFO":"17106176"}'
+        raise AssertionError(url)
+
+    messages = [
+        '{"result":"GiveIdentifier"}',
+        '{"result":"GiveStartProvisioningData"}',
+        '{"result":"GiveEndProvisioningData","cpim":"Y3BpbQ=="}',
+        '{"result":"ProvisioningSuccess","adi_pb":"YWRp"}',
+    ]
+    provider = anisette_v3.AnisetteV3(
+        base, send=fake_send, connect=lambda _url: FakeSocket(messages), ssl_context=ctx
+    )
+    provider.headers()
+    for url, passed_ctx in seen_calls:
+        if url.startswith("https://gsa.apple.com/"):
+            check.assertIs(passed_ctx, ctx)
+        else:
+            check.assertIsNone(passed_ctx)
+
+    # GrandSlamClient passes ssl_context to default transports only for gsa.apple.com.
+    gsa_calls = []
+    with patch.object(gsa, "_default_transport", side_effect=lambda u, b, h, t, ssl_context=None: (gsa_calls.append((u, ssl_context)), (200, b""))[1]), \
+         patch.object(gsa, "_default_get_transport", side_effect=lambda u, h, t, ssl_context=None: (gsa_calls.append((u, ssl_context)), (200, b""))[1]):
+        client = gsa.GrandSlamClient({}, url="https://gsa.apple.com/grandslam/GsService2",
+                                     trusted_device_url="https://example.org/td",
+                                     validate_url="https://gsa.apple.com/grandslam/GsService2/validate",
+                                     ssl_context=ctx)
+        client._transport(client.url, b"", {}, 1.0)
+        client._get_transport(client.trusted_device_url, {}, 1.0)
+        client._get_transport(client.validate_url, {}, 1.0)
+    check.assertEqual(gsa_calls, [
+        ("https://gsa.apple.com/grandslam/GsService2", ctx),
+        ("https://example.org/td", None),
+        ("https://gsa.apple.com/grandslam/GsService2/validate", ctx),
+    ])
+
+    # Provisioning Wait loop stops after MAX_WAIT_MESSAGES.
+    too_many_waits = ['{"result":"Wait"}'] * (anisette_v3.MAX_WAIT_MESSAGES + 1)
+    with check.assertRaisesRegex(AnisetteError, "wait limit"):
+        anisette_v3.AnisetteV3(
+            base, send=fake_send, connect=lambda _url: FakeSocket(too_many_waits), ssl_context=ctx
+        )
+
+    # Provisioning message size limit is enforced.
+    oversized = ["x" * (anisette_v3.MAX_RESPONSE_BYTES + 1)]
+    with check.assertRaisesRegex(AnisetteError, "size limit"):
+        anisette_v3.AnisetteV3(
+            base, send=fake_send, connect=lambda _url: FakeSocket(oversized), ssl_context=ctx
+        )
+
+    # _send enforces MAX_RESPONSE_BYTES.
+    class FakeResponse:
+        status = 200
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self, n=-1): return b"a" * (anisette_v3.MAX_RESPONSE_BYTES + 1)
+    with patch.object(anisette_v3._NO_REDIRECT_OPENER, "open", return_value=FakeResponse()):
+        with check.assertRaisesRegex(AnisetteError, "size limit"):
+            anisette_v3._send(base + "/v3/client_info", {}, None)
+
+    print("Personal Team selection, slot limits, registration order, TLS scoping, bounds and private export checks passed")
 
 
 def main():

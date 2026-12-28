@@ -23,12 +23,15 @@ import hashlib
 import hmac
 import plistlib
 import secrets
+import ssl
 from typing import Callable
 import urllib.error
+import urllib.parse
 import urllib.request
 
 
 GSA_URL = "https://gsa.apple.com/grandslam/GsService2"
+GSA_HOST = "gsa.apple.com"
 GSA_TRUSTED_DEVICE_URL = "https://gsa.apple.com/auth/verify/trusteddevice"
 GSA_VALIDATE_URL = "https://gsa.apple.com/grandslam/GsService2/validate"
 XCODE_AUTH_APP_NAME = "com.apple.gs.xcode.auth"
@@ -290,15 +293,31 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
 _NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirectHandler)
 
 
+def _is_gsa_url(url: str) -> bool:
+    parsed = urllib.parse.urlsplit(url)
+    return parsed.scheme == "https" and (parsed.hostname or "").lower() == GSA_HOST
+
+
+def _opener_for(url: str, ssl_context: ssl.SSLContext | None) -> urllib.request.OpenerDirector:
+    if ssl_context is not None and _is_gsa_url(url):
+        return urllib.request.build_opener(
+            _NoRedirectHandler,
+            urllib.request.HTTPSHandler(context=ssl_context),
+        )
+    return _NO_REDIRECT_OPENER
+
+
 def _default_transport(
     url: str,
     body: bytes,
     headers: dict[str, str],
     timeout: float,
+    *,
+    ssl_context: ssl.SSLContext | None = None,
 ) -> tuple[int, bytes]:
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
-        with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:
+        with _opener_for(url, ssl_context).open(req, timeout=timeout) as resp:
             return int(resp.status), resp.read()
     except urllib.error.HTTPError as exc:
         data = exc.read() if exc.fp is not None else b""
@@ -311,10 +330,12 @@ def _default_get_transport(
     url: str,
     headers: dict[str, str],
     timeout: float,
+    *,
+    ssl_context: ssl.SSLContext | None = None,
 ) -> tuple[int, bytes]:
     req = urllib.request.Request(url, headers=headers, method="GET")
     try:
-        with _NO_REDIRECT_OPENER.open(req, timeout=timeout) as resp:
+        with _opener_for(url, ssl_context).open(req, timeout=timeout) as resp:
             return int(resp.status), resp.read()
     except urllib.error.HTTPError as exc:
         data = exc.read() if exc.fp is not None else b""
@@ -340,6 +361,7 @@ class GrandSlamClient:
         transport: TransportFn | None = None,
         get_transport: GetTransportFn | None = None,
         header_provider: Callable[[], dict[str, str]] | None = None,
+        ssl_context: ssl.SSLContext | None = None,
     ) -> None:
         self.url = url
         self.trusted_device_url = trusted_device_url
@@ -347,11 +369,23 @@ class GrandSlamClient:
         self.timeout = float(timeout)
         self.anisette_headers = dict(anisette_headers)
         self._header_provider = header_provider
-        self._transport = transport or _default_transport
+        self._ssl_context = ssl_context
+        if transport is not None:
+            self._transport = transport
+        elif ssl_context is not None:
+            self._transport = lambda u, b, h, t: _default_transport(
+                u, b, h, t, ssl_context=ssl_context if _is_gsa_url(u) else None
+            )
+        else:
+            self._transport = _default_transport
         if get_transport is not None:
             self._get_transport: GetTransportFn = get_transport
         elif transport is not None:
             self._get_transport = lambda u, h, t: transport(u, b"", h, t)
+        elif ssl_context is not None:
+            self._get_transport = lambda u, h, t: _default_get_transport(
+                u, h, t, ssl_context=ssl_context if _is_gsa_url(u) else None
+            )
         else:
             self._get_transport = _default_get_transport
 

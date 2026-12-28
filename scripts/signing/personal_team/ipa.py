@@ -5,6 +5,7 @@ import datetime as dt
 import hashlib
 import pathlib
 import plistlib
+import ssl
 import stat
 import struct
 import subprocess
@@ -32,6 +33,14 @@ def apple_roots() -> list[bytes]:
             raise BootstrapError("Apple root fingerprint mismatch")
         roots.append(raw)
     return roots
+
+
+def apple_ssl_context(roots: list[bytes]) -> ssl.SSLContext:
+    """Build a verifying TLS context augmented with hash-checked Apple root certs."""
+    context = ssl.create_default_context()
+    for root in roots:
+        context.load_verify_locations(cadata=root)
+    return context
 
 
 def unsigned_device_binary(data: bytes) -> None:
@@ -113,8 +122,11 @@ def verified_entitlements(work: pathlib.Path, raw: bytes, setup: dict, identifie
         input=raw, capture_output=True, check=True,
     )
     signers = x509.load_pem_x509_certificates(signer.read_bytes())
-    if len(signers) != 1 or not any("Provisioning Profile Signing" in item.value for item in
-                                    signers[0].subject.get_attributes_for_oid(x509.NameOID.COMMON_NAME)):
+    common_names = (
+        [item.value for item in signers[0].subject.get_attributes_for_oid(x509.NameOID.COMMON_NAME)]
+        if len(signers) == 1 else []
+    )
+    if common_names != ["Apple iPhone OS Provisioning Profile Signing"]:
         raise BootstrapError("Unexpected provisioning profile signer")
     profile = plistlib.loads(verified.stdout)
     team = setup["team"]

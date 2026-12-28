@@ -96,10 +96,12 @@ inix_output inix_verify_profile(inix_bytes raw, const inix_bytes *roots, size_t 
     if (CMS_verify(cms, NULL, store, NULL, out, CMS_BINARY) != 1) goto done;
     STACK_OF(X509) *signers = CMS_get0_signers(cms);
     if (signers && sk_X509_num(signers) == 1) {
+        static const char profile_signer_cn[] = "Apple iPhone OS Provisioning Profile Signing";
         X509_NAME *subject = X509_get_subject_name(sk_X509_value(signers, 0));
         char common[256];
-        if (X509_NAME_get_text_by_NID(subject, NID_commonName, common, sizeof(common)) > 0 &&
-            strstr(common, "Provisioning Profile Signing")) result = contents(out);
+        if (X509_NAME_get_text_by_NID(subject, NID_commonName, common, sizeof(common)) ==
+                (int)(sizeof(profile_signer_cn) - 1) &&
+            strcmp(common, profile_signer_cn) == 0) result = contents(out);
     }
     sk_X509_free(signers);
 done:

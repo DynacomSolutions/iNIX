@@ -24,7 +24,7 @@ from .anisette_v3 import AnisetteV3, server_base
 from .bootstrap import BootstrapError, validate_udid
 from .devservices import DevServicesClient, PERSONAL_TEAM_MAX_ACTIVE_APPS
 from .gsa import GrandSlamClient, GSATwoFactorRequired
-from .ipa import PRODUCTS, apple_roots, new_identity, read_product, sign_product
+from .ipa import PRODUCTS, apple_roots, apple_ssl_context, new_identity, read_product, sign_product
 
 MAGIC = b"INIXUSB1"
 # Version 1 fixes the OWASP PBKDF2-HMAC-SHA256 work factor for both readers.
@@ -47,12 +47,13 @@ def write_new(path: Path, data: bytes) -> None:
         os.fsync(stream.fileno())
 
 
-def request_services(url: str, account: str) -> DevServicesClient:
-    provider = AnisetteV3(url)
+def request_services(url: str, account: str, *, ssl_context=None) -> DevServicesClient:
+    provider = AnisetteV3(url, ssl_context=ssl_context)
     gsa = GrandSlamClient(
         anisette_headers={}, header_provider=provider.headers, url=provider.endpoint("gsService"),
         trusted_device_url=provider.endpoint("trustedDeviceSecondaryAuth"),
         validate_url=provider.endpoint("validateCode"),
+        ssl_context=ssl_context,
     )
     password = getpass.getpass("Apple ID password: ")
     if not account or not password:
@@ -132,6 +133,7 @@ async def bootstrap(args) -> None:
     if not passphrase or passphrase != getpass.getpass("Repeat the transfer passphrase: "):
         raise BootstrapError("Enter the same non-empty transfer passphrase twice")
     roots = apple_roots()
+    gsa_ssl_context = apple_ssl_context(roots)
     print("Unlock the selected USB device and accept the trust request if prompted.")
     async with await create_using_usbmux(serial=args.udid, connection_type="USB") as device:
         pair = device.pair_record
@@ -143,7 +145,7 @@ async def bootstrap(args) -> None:
         setup = {"pairing": pairing, "udid": args.udid, "anisette": args.anisette, "roots": roots}
         async with InstallationProxyService(device) as proxy:
             installed = await proxy.get_apps(application_type="User")
-        services = request_services(args.anisette, account)
+        services = request_services(args.anisette, account, ssl_context=gsa_ssl_context)
         setup["team"] = personal_team(services.list_teams(), args.team_id)
         print("Registering the device and apps, then requesting Personal Team profiles.")
         prepare(services, setup, installed, products)

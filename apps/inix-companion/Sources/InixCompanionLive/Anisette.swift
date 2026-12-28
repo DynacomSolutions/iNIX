@@ -64,6 +64,7 @@ final class DirectTransport: Transport {
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, response.url == url else { throw DriverError.invalidResponse }
         guard (200...299).contains(http.statusCode) else { throw DriverError.http(http.statusCode) }
+        guard data.count <= Anisette.maxResponseBytes else { throw DriverError.anisette }
         return data
     }
 
@@ -102,6 +103,9 @@ struct AppleEndpoints: Sendable {
 /// Omnisette v3. Keep a stable random device identifier and ADI blob for each
 /// endpoint. Anisette never handles an Apple login, signing key or pairing record.
 struct Anisette: Sendable {
+    static let maxResponseBytes = 1 * 1024 * 1024
+    static let maxWaitMessages = 32
+
     struct Provisioned: Codable, Sendable {
         let identifier: UUID
         let adi: Data
@@ -149,7 +153,8 @@ struct Anisette: Sendable {
     }
 
     private static func json(_ data: Data) throws -> [String: Any] {
-        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        guard data.count <= maxResponseBytes,
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw DriverError.anisette
         }
         return object
@@ -170,6 +175,7 @@ struct Anisette: Sendable {
 
         @discardableResult
         func expect(_ state: String) async throws -> [String: Any] {
+            var waited = 0
             while true {
                 try Task.checkCancellation()
                 let event = try await json(socket.receive())
@@ -177,6 +183,8 @@ struct Anisette: Sendable {
                 if result == state { return event }
                 guard ["Wait", "CurrentlyStartingProvisioning", "CurrentlyEndingProvisioning"].contains(result)
                 else { throw DriverError.anisette }
+                waited += 1
+                guard waited <= maxWaitMessages else { throw DriverError.anisette }
             }
         }
 
