@@ -12,33 +12,48 @@ Spins up:
 
 Deterministic controls:
   - Unit checks:
-    * ``anisette.py`` config validation (loopback-only plain HTTP, explicit override).
+    * ``anisette.py`` config validation (loopback-only plain HTTP, explicit override)
+      and ``AnisetteHeaders.__repr__`` secret redaction.
     * ``gsa.py`` RFC 5054 SRP-6a round-trip, PBKDF2 cap, ``B`` bounds, fail-closed
-      without ``cryptography`` (zero subprocess ``-K``/``-iv`` leak), and
-      ``GrandSlamClient`` mock tests (happy path, missing ``M2`` rejection,
-      ``trustedDeviceSecondaryAuth`` 2FA ``/validate`` + re-login, and app-token
-      ``spd['sk']`` HMAC checksum).
-    * ``bootstrap.py`` UDID validation, ``0600`` pairing file export, missing
-      record rejection, and ``-I`` flag on ``pymobiledevice3``.
+      without ``cryptography`` (for both ``SPD`` AES-CBC and ``et`` AES-GCM),
+      non-16-byte SPD ``GSAProtocolError``, and ``GrandSlamClient`` mock tests
+      (happy path, missing ``M2`` rejection, AltSign 2FA flow with
+      ``GET /auth/verify/trusteddevice`` + ``POST /validate`` empty body +
+      ``security-code`` header + ``base64(dsid:token)`` + top-level ``ec``,
+      and app-token ``spd['sk']`` HMAC checksum + ``et`` AES-GCM decryption).
+    * ``bootstrap.py`` UDID validation, ``0600`` pairing file export (including
+      tightening pre-existing ``0644`` files via ``fchmod`` before write),
+      missing record rejection, and ``-I`` flag on ``pymobiledevice3``.
     * HTTP 3xx redirect refusal across ``anisette``, ``gsa``, and ``devservices``.
   - Control 1 (Auto-Refresh OFF): clock at ``T0 + 61s`` -> ``ERR_PROFILE_EXPIRED``.
   - Control 2 (Auto-Refresh ON, ``refresh_before_expiry = 30s``): at ``T0 + 31s``,
-    ``RefreshEngine`` verifies CMS signature, refreshes ``E2 = T0 + 91s``, preserves
-    IPA mode, passes at ``T0 + 61s``; valid-future-date tamper (``2099-01-01T00:00:00Z``)
-    is rejected with ``ERR_INVALID_CMS_SIGNATURE``.
+    ``RefreshEngine`` requires ``profile_verifier`` by default, verifies CMS
+    signature via ``verify_provisioning_profile``, refreshes ``E2 = T0 + 91s``,
+    preserves IPA mode, passes at ``T0 + 61s``; valid-future-date tamper
+    (``2099-01-01T00:00:00Z``) is rejected with ``ERR_INVALID_CMS_SIGNATURE``;
+    ``UNSIGNED GARBAGE``, metadata mismatches, and mismatched/regressed expiries
+    are rejected.
   - Control 3 (Fault Injection, R7):
     * Anisette HTTP 503 at ``T0 + 31s`` -> atomic rollback, ``expiry_warning``,
       retry at ``T0 + 40s`` succeeds with ``E2 = T0 + 100s``.
-    * Mid-refresh failure after mutating target IPA -> atomic rollback restores
-      exact original bytes, original expiry, and leaves zero staged temp files.
-    * BadZipFile / failing event callback do not leave mismatched state.
+    * Mid-refresh failures (``RuntimeError``, ``subprocess.CalledProcessError``,
+      ``zlib.error``, ``zipfile.BadZipFile``) after mutating target IPA -> atomic
+      rollback restores exact original bytes/mode/expiry, leaves zero staged temp
+      files, emits ``expiry_warning``, and allows subsequent apps in ``run_tick``
+      to refresh.
+    * Failing event callback never aborts ``run_tick``; absent record raises
+      ``KeyError``; timezone-naive record expiry is normalized to UTC.
   - Control 4 (Slot Ceiling & Entitlements, R3/R6): 3-active-app & 10-App-ID weekly
     limits enforced; paid-only entitlements rejected; free-tier native APIs pass.
+
+Note: offline tests verify the AltSign wire protocol against mock servers;
+live Apple server authentication requires an interactive Apple ID credential run.
 
 Stdlib plus ``openssl`` CLI; zero network egress outside ``127.0.0.1``.
 """
 from __future__ import annotations
 
+import base64
 import builtins
 import datetime
 import hashlib
@@ -54,6 +69,7 @@ import tempfile
 import threading
 import uuid
 import zipfile
+import zlib
 
 # Support `python3 -I` execution directly from any cwd.
 _PKG_PARENT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -64,6 +80,7 @@ from personal_team.anisette import (  # noqa: E402
     AnisetteClient,
     AnisetteConfigError,
     AnisetteError,
+    AnisetteHeaders,
     validate_anisette_url,
 )
 from personal_team.bootstrap import (  # noqa: E402
@@ -96,10 +113,17 @@ from personal_team.gsa import (  # noqa: E402
     _h,
     _h_int,
     _pad,
+    decrypt_app_token_aes_gcm,
     decrypt_spd_aes_cbc,
     derive_s2k_password,
 )
-from personal_team.refresh_engine import AppRecord, RefreshEngine, RefreshEvent  # noqa: E402
+from personal_team.refresh_engine import (  # noqa: E402
+    AppRecord,
+    RefreshEngine,
+    RefreshError,
+    RefreshEvent,
+    verify_provisioning_profile,
+)
 
 
 TEAM_ID = "FREE0TEAM1"
@@ -437,22 +461,58 @@ def _verify_gsa_client_flows() -> None:
             raise AssertionError("decrypt_spd_aes_cbc must fail closed without cryptography")
         except GSAError as exc:
             assert "cryptography" in str(exc)
+        try:
+            decrypt_app_token_aes_gcm(b"XYZ" + b"\x00" * 32, b"k" * 32)
+            raise AssertionError("decrypt_app_token_aes_gcm must fail closed without cryptography")
+        except GSAError as exc:
+            assert "cryptography" in str(exc)
     finally:
         builtins.__import__ = real_import
 
-    # Helper to build a mock GrandSlam transport with optional missing M2 or 2FA
+    # Helper to build a mock GrandSlam transport with optional missing M2, 2FA, or encrypted et
     b_priv = 987654321098765432109876543210
     sk_key = b"app-token-sk-0123456789abcdef012"
+    expected_id_tok = base64.b64encode(b"00012345:tok-abc").decode("ascii")
 
-    def _make_mock_transport(*, omit_m2: bool = False, require_2fa_once: bool = False):
-        calls: list[tuple[str, dict[str, object], dict[str, str]]] = []
+    def _make_mock_transport(
+        *,
+        omit_m2: bool = False,
+        require_2fa_once: bool = False,
+        fail_2fa_ec: int | None = None,
+        use_top_level_ec: bool = True,
+        encrypted_et: bool = False,
+    ):
+        calls: list[tuple[str, str, dict[str, object] | None, dict[str, str]]] = []
         state = {"needs_2fa": require_2fa_once, "session_key": b"", "a_bytes": b""}
 
         def transport(url: str, body: bytes, headers: dict[str, str], timeout: float) -> tuple[int, bytes]:
+            # AltSign 2FA step 1: GET /auth/verify/trusteddevice (empty body)
+            if url.endswith("/auth/verify/trusteddevice"):
+                assert body == b"", "trusteddevice request must have empty body"
+                assert headers.get("X-Apple-Identity-Token") == expected_id_tok
+                assert headers.get("X-Apple-I-Identity-Id") == "00012345"
+                calls.append(("trusteddevice", url, None, headers))
+                return 200, b""
+
+            # AltSign 2FA step 2: POST /validate (empty body, security-code header)
+            if url.endswith("/validate"):
+                assert body == b"", "validate request must have empty body"
+                assert headers.get("X-Apple-Identity-Token") == expected_id_tok
+                assert headers.get("X-Apple-I-Identity-Id") == "00012345"
+                assert headers.get("security-code") == "123456"
+                calls.append(("validate", url, None, headers))
+                if fail_2fa_ec is not None:
+                    resp_2fa = {"ec": fail_2fa_ec, "em": "bad code"}
+                else:
+                    state["needs_2fa"] = False
+                    resp_2fa = {"ec": 0}
+                payload_2fa = resp_2fa if use_top_level_ec else {"Response": resp_2fa}
+                return 200, plistlib.dumps(payload_2fa, fmt=plistlib.FMT_XML)
+
             env = plistlib.loads(body)
             req = env["Request"]
             op = req["o"]
-            calls.append((url, req, headers))
+            calls.append((str(op), url, req, headers))
             if op == "init":
                 state["a_bytes"] = req["A2k"]
                 A = int.from_bytes(req["A2k"], "big")
@@ -489,16 +549,22 @@ def _verify_gsa_client_flows() -> None:
                 else:
                     resp["Status"] = {"ec": 0}
                 return 200, plistlib.dumps({"Response": resp}, fmt=plistlib.FMT_XML)
-            if op == "verify_2fa":
-                assert url.endswith("/validate"), f"expected /validate endpoint, got {url}"
-                assert headers.get("X-Apple-Identity-Token") == "tok-abc"
-                state["needs_2fa"] = False
-                return 200, plistlib.dumps({"Response": {"Status": {"ec": 0}}}, fmt=plistlib.FMT_XML)
             if op == "apptokens":
                 expected_cs = hmac.new(sk_key, b"apptokens00012345com.apple.gs.xcode.auth", "sha256").digest()
                 assert hmac.compare_digest(req["checksum"], expected_cs), "app-token checksum must use spd['sk']"
+                tok_plist = {"t": {"com.apple.gs.xcode.auth": {"token": "xcode-tok"}}}
+                if encrypted_et:
+                    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+                    hdr = b"XYZ"
+                    iv = b"0123456789abcdef"
+                    ct = AESGCM(state["session_key"]).encrypt(iv, plistlib.dumps(tok_plist, fmt=plistlib.FMT_XML), hdr)
+                    return 200, plistlib.dumps(
+                        {"Response": {"Status": {"ec": 0}, "et": hdr + iv + ct}},
+                        fmt=plistlib.FMT_XML,
+                    )
                 return 200, plistlib.dumps(
-                    {"Response": {"Status": {"ec": 0}, "t": {"com.apple.gs.xcode.auth": {"token": "xcode-tok"}}}},
+                    {"Response": {"Status": {"ec": 0}, **tok_plist}},
                     fmt=plistlib.FMT_XML,
                 )
             raise AssertionError(f"unexpected op {op}")
@@ -513,6 +579,14 @@ def _verify_gsa_client_flows() -> None:
     except ImportError:
         has_crypto = False
 
+    if has_crypto:
+        # Non-16-byte-multiple SPD ciphertext must raise GSAProtocolError, not raw ValueError.
+        try:
+            decrypt_spd_aes_cbc(b"not-16-bytes", b"k" * 32)
+            raise AssertionError("non-16-byte SPD must raise GSAProtocolError")
+        except GSAProtocolError:
+            pass
+
     # Missing M2 MUST be rejected even when Status.ec == 0
     t_nom2, _ = _make_mock_transport(omit_m2=True)
     gsa_nom2 = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_nom2)
@@ -523,9 +597,10 @@ def _verify_gsa_client_flows() -> None:
         assert "M2" in str(exc)
 
     # Test B2 & B3 mock GrandSlam flows unconditionally (even without `cryptography`).
-    # Real decrypt_spd_aes_cbc was already verified to fail closed without `cryptography` above;
-    # when `cryptography` is absent, patch decrypt_spd_aes_cbc strictly inside this test helper
-    # so happy-path, 2FA /validate + re-login, repr redaction, and spd['sk'] checksum are always exercised.
+    # Real decrypt_spd_aes_cbc / decrypt_app_token_aes_gcm were already verified to fail closed
+    # without `cryptography` above; when `cryptography` is absent, patch decrypt_spd_aes_cbc
+    # strictly inside this test helper so happy-path, AltSign 2FA + re-login, repr redaction,
+    # and spd['sk'] checksum are always exercised.
     import personal_team.gsa as gsa_mod
 
     orig_decrypt = gsa_mod.decrypt_spd_aes_cbc
@@ -551,6 +626,14 @@ def _verify_gsa_client_flows() -> None:
         assert app_tok.token == "xcode-tok"
         assert "xcode-tok" not in repr(app_tok), "GSAppToken repr must redact token"
 
+        # AES-256-GCM encrypted app-token 'et' (when cryptography is installed)
+        if has_crypto:
+            t_et, _ = _make_mock_transport(encrypted_et=True)
+            gsa_et = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_et)
+            sess_et = gsa_et.authenticate("user@example.com", "hunter2")
+            app_tok_et = gsa_et.fetch_app_token(sess_et)
+            assert app_tok_et.token == "xcode-tok"
+
         # 2FA trustedDeviceSecondaryAuth raises GSATwoFactorRequired when no code given
         t_2fa_req, _ = _make_mock_transport(require_2fa_once=True)
         gsa_2fa_req = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_req)
@@ -560,12 +643,28 @@ def _verify_gsa_client_flows() -> None:
         except GSATwoFactorRequired:
             pass
 
-        # 2FA with code posts to /validate and re-runs login
-        t_2fa_ok, calls_2fa = _make_mock_transport(require_2fa_once=True)
+        # 2FA with code requests /auth/verify/trusteddevice, posts empty body to /validate
+        # with security-code header + base64 identity token, accepts top-level ec=0, and re-runs login
+        t_2fa_ok, calls_2fa = _make_mock_transport(require_2fa_once=True, use_top_level_ec=True)
         gsa_2fa_ok = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_ok)
         sess_2fa = gsa_2fa_ok.authenticate("user@example.com", "hunter2", two_factor_code="123456")
         assert sess_2fa.adsid == "00012345"
-        assert [c[1]["o"] for c in calls_2fa] == ["init", "complete", "verify_2fa", "init", "complete"]
+        assert [c[0] for c in calls_2fa] == ["init", "complete", "trusteddevice", "validate", "init", "complete"]
+
+        # 2FA top-level non-zero ec fails closed
+        t_2fa_bad, _ = _make_mock_transport(require_2fa_once=True, fail_2fa_ec=-21669, use_top_level_ec=True)
+        gsa_2fa_bad = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_bad)
+        try:
+            gsa_2fa_bad.authenticate("user@example.com", "hunter2", two_factor_code="123456")
+            raise AssertionError("top-level non-zero ec must fail 2FA")
+        except GSAProtocolError as exc:
+            assert "bad code" in str(exc) or "-21669" in str(exc)
+
+        # 2FA Response-wrapped dict also works
+        t_2fa_wrap, _ = _make_mock_transport(require_2fa_once=True, use_top_level_ec=False)
+        gsa_2fa_wrap = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_wrap)
+        sess_2fa_wrap = gsa_2fa_wrap.authenticate("user@example.com", "hunter2", two_factor_code="123456")
+        assert sess_2fa_wrap.adsid == "00012345"
     finally:
         gsa_mod.decrypt_spd_aes_cbc = orig_decrypt
 
@@ -580,6 +679,18 @@ def _verify_module_unit_checks(workdir: str, redir_url: str) -> None:
             pass
     assert validate_anisette_url("http://127.0.0.1:6969/") == "http://127.0.0.1:6969"
     assert validate_anisette_url("http://anisette.example.com/", allow_insecure_http=True) == "http://anisette.example.com"
+
+    # Low: AnisetteHeaders.__repr__ redacts OTP / sensitive headers
+    ah = AnisetteHeaders(
+        headers={
+            "X-Apple-I-MD": "SUPER_SECRET_OTP",
+            "X-Apple-I-MD-M": "SUPER_SECRET_MACHINE",
+            "X-Apple-I-MD-RINFO": "17106176",
+        }
+    )
+    ah_repr = repr(ah)
+    assert "SUPER_SECRET_OTP" not in ah_repr and "SUPER_SECRET_MACHINE" not in ah_repr
+    assert "<REDACTED>" in ah_repr and "17106176" in ah_repr
 
     # M7: all three HTTP clients refuse 3xx redirects
     try:
@@ -630,10 +741,14 @@ def _verify_module_unit_checks(workdir: str, redir_url: str) -> None:
     assert "-I" in pair_cmd and "pymobiledevice3" in pair_cmd and "--udid" in pair_cmd
     assert "-I" in inst_cmd and "pymobiledevice3" in inst_cmd and "install" in inst_cmd
 
-    # Verify _write_private_file enforces 0600
+    # Verify _write_private_file enforces 0600 on new and pre-existing 0644 files (M1 fchmod)
     from personal_team.bootstrap import _write_private_file
 
     priv_path = os.path.join(workdir, "pairing-private.plist")
+    with open(priv_path, "wb") as fh:
+        fh.write(b"old-public-placeholder")
+    os.chmod(priv_path, 0o644)
+    assert stat.S_IMODE(os.stat(priv_path).st_mode) == 0o644
     _write_private_file(priv_path, b"secret-pairing")
     assert stat.S_IMODE(os.stat(priv_path).st_mode) == 0o600
     print("ok: unit checks (anisette, no-redirect M7, gsa B1-B3, bootstrap M1-M3)")
@@ -670,6 +785,63 @@ def main() -> int:
             print("ok: Control 1 (Auto-Refresh OFF) blocked at T0+61s with ERR_PROFILE_EXPIRED")
 
             # ---- Control 2: Auto-Refresh ON (refresh_before_expiry = 30s) ----
+            # M4: RefreshEngine requires profile_verifier by default unless opted out
+            try:
+                RefreshEngine(
+                    anisette_client=AnisetteClient(anisette_url, timeout=5.0),
+                    devservices_factory=lambda hdrs: DevServicesClient(
+                        adsid="0001",
+                        xcode_token="mock-tok",
+                        anisette_headers=hdrs,
+                        base_url=dev_url,
+                        timeout=5.0,
+                    ),
+                    resign_fn=resigner,
+                )
+                raise AssertionError("RefreshEngine must require profile_verifier by default")
+            except RefreshError:
+                pass
+
+            # M4: verify_provisioning_profile fails closed on missing ca_file, UNSIGNED GARBAGE,
+            # wrong team/bundle/uuid/udid, and expired profiles; passes on valid signed profile.
+            try:
+                verify_provisioning_profile(p1_bytes, t0)
+                raise AssertionError("verify_provisioning_profile must require ca_file by default")
+            except RefreshError:
+                pass
+            try:
+                verify_provisioning_profile(b"UNSIGNED GARBAGE", t0, ca_file=ca.root_pem)
+                raise AssertionError("UNSIGNED GARBAGE must fail CMS verification")
+            except RefreshError as exc:
+                assert "ERR_INVALID_CMS_SIGNATURE" in str(exc)
+            try:
+                verify_provisioning_profile(b"UNSIGNED GARBAGE", t0, allow_metadata_only=True)
+                raise AssertionError("UNSIGNED GARBAGE must fail metadata-only check")
+            except RefreshError:
+                pass
+            assert (
+                verify_provisioning_profile(
+                    p1_bytes,
+                    t0,
+                    expected_team_id=TEAM_ID,
+                    expected_bundle_id=BUNDLE_ID,
+                    expected_uuid=str(p1_plist["UUID"]),
+                    ca_file=ca.root_pem,
+                )
+                == e1
+            )
+            for kwargs in (
+                {"expected_team_id": "WRONGTEAM1"},
+                {"expected_bundle_id": "com.example.other"},
+                {"expected_uuid": "00000000-0000-0000-0000-000000000000"},
+                {"expected_udid": "00008110-001A2B3C4D5E6F78"},
+            ):
+                try:
+                    verify_provisioning_profile(p1_bytes, t0, ca_file=ca.root_pem, **kwargs)
+                    raise AssertionError(f"Expected RefreshError for {kwargs}")
+                except RefreshError:
+                    pass
+
             ipa_on = os.path.join(workdir, "probe_on.ipa")
             _write_test_ipa(ipa_on, p1_bytes, mode=0o640)
             clock._now = t0
@@ -684,7 +856,13 @@ def main() -> int:
                     timeout=5.0,
                 ),
                 resign_fn=resigner,
-                profile_verifier=gate.verify_and_extract_expiry,
+                profile_verifier=lambda b, ts: verify_provisioning_profile(
+                    b,
+                    ts,
+                    expected_team_id=TEAM_ID,
+                    expected_bundle_id=BUNDLE_ID,
+                    ca_file=ca.root_pem,
+                ),
                 refresh_before_expiry=datetime.timedelta(seconds=30),
                 clock=clock.now,
                 event_handler=events_c2.append,
@@ -698,6 +876,23 @@ def main() -> int:
                     expiration_date=e1,
                 )
             )
+            # Low: timezone-naive record expiry does not raise TypeError in should_refresh
+            naive_rec = AppRecord(
+                bundle_id="com.example.naive",
+                team_id=TEAM_ID,
+                app_id_id="APPIDN",
+                ipa_path=ipa_on,
+                expiration_date=e1.replace(tzinfo=None),
+            )
+            assert isinstance(engine_c2.should_refresh(naive_rec, t0), bool)
+
+            # Low: absent record raises KeyError
+            try:
+                engine_c2.refresh_app("com.example.does-not-exist", now=t0)
+                raise AssertionError("absent record must raise KeyError")
+            except KeyError:
+                pass
+
             clock.advance(31)  # T0 + 31s (29s left <= 30s threshold)
             res_c2 = engine_c2.run_tick()
             assert len(res_c2) == 1 and res_c2[0].kind == "refresh_succeeded", res_c2
@@ -706,6 +901,64 @@ def main() -> int:
             assert e2 == t0 + datetime.timedelta(seconds=91), e2
             ok2, code2, _ = gate.verify_ipa(ipa_on, t0 + datetime.timedelta(seconds=61))
             assert ok2 and code2 == "VALID", (ok2, code2)
+
+            # M4: reject mismatched expiry between verifier and resigner
+            def _mismatch_resigner(src_ipa: str, profile_bytes: bytes, dst_ipa: str) -> datetime.datetime:
+                exp = resigner(src_ipa, profile_bytes, dst_ipa)
+                return exp + datetime.timedelta(seconds=3600)
+
+            engine_mismatch = RefreshEngine(
+                anisette_client=AnisetteClient(anisette_url, timeout=5.0),
+                devservices_factory=lambda hdrs: DevServicesClient(
+                    adsid="0001",
+                    xcode_token="mock-tok",
+                    anisette_headers=hdrs,
+                    base_url=dev_url,
+                    timeout=5.0,
+                ),
+                resign_fn=_mismatch_resigner,
+                profile_verifier=gate.verify_and_extract_expiry,
+                refresh_before_expiry=datetime.timedelta(seconds=30),
+                clock=clock.now,
+            )
+            engine_mismatch.register_app(
+                AppRecord(
+                    bundle_id=BUNDLE_ID,
+                    team_id=TEAM_ID,
+                    app_id_id="APPID1",
+                    ipa_path=ipa_on,
+                    expiration_date=e1,
+                )
+            )
+            res_mm = engine_mismatch.refresh_app(BUNDLE_ID)
+            assert res_mm.kind == "refresh_failed_rollback" and "does not match" in res_mm.message, res_mm
+
+            # M4: reject regressed/non-advancing expiry
+            engine_regress = RefreshEngine(
+                anisette_client=AnisetteClient(anisette_url, timeout=5.0),
+                devservices_factory=lambda hdrs: DevServicesClient(
+                    adsid="0001",
+                    xcode_token="mock-tok",
+                    anisette_headers=hdrs,
+                    base_url=dev_url,
+                    timeout=5.0,
+                ),
+                resign_fn=resigner,
+                profile_verifier=gate.verify_and_extract_expiry,
+                refresh_before_expiry=datetime.timedelta(seconds=600),
+                clock=clock.now,
+            )
+            engine_regress.register_app(
+                AppRecord(
+                    bundle_id=BUNDLE_ID,
+                    team_id=TEAM_ID,
+                    app_id_id="APPID1",
+                    ipa_path=ipa_on,
+                    expiration_date=t0 + datetime.timedelta(seconds=500),
+                )
+            )
+            res_reg = engine_regress.refresh_app(BUNDLE_ID)
+            assert res_reg.kind == "refresh_failed_rollback" and "did not advance" in res_reg.message, res_reg
 
             # Tamper ExpirationDate with a VALID future ISO timestamp (proves CMS check, not malformed date)
             tampered = bytearray(p1_bytes)
@@ -797,7 +1050,82 @@ def main() -> int:
             assert engine_mid.get_app(BUNDLE_ID).expiration_date == e1, "expiry must stay unchanged on rollback"
             assert not [n for n in os.listdir(fault_dir) if n.startswith(".inix-")], "staged temp file leaked"
 
-            # 3c: Retry at T0 + 40s succeeds cleanly
+            # 3c: M6 — inject subprocess.CalledProcessError, zlib.error, and zipfile.BadZipFile
+            # after mutating target IPA; verify rollback, temp cleanup, warning event, and
+            # continued run_tick execution for subsequent apps.
+            ipa_second = os.path.join(fault_dir, "probe_second.ipa")
+            _write_test_ipa(ipa_second, p1_bytes, mode=0o640)
+            for label, exc_to_raise in (
+                ("CalledProcessError", subprocess.CalledProcessError(1, ["codesign"])),
+                ("zlib.error", zlib.error("Error -3 while decompressing")),
+                ("BadZipFile", zipfile.BadZipFile("corrupt zip")),
+            ):
+                _write_test_ipa(ipa_fault, p1_bytes, mode=0o640)
+                _write_test_ipa(ipa_second, p1_bytes, mode=0o640)
+                orig_sha_loop = _sha256(ipa_fault)
+                seen_events: list[RefreshEvent] = []
+
+                def _fail_first_only(
+                    src_ipa: str,
+                    profile_bytes: bytes,
+                    dst_ipa: str,
+                    _exc: Exception = exc_to_raise,
+                ) -> datetime.datetime:
+                    if src_ipa == ipa_fault:
+                        with open(src_ipa, "wb") as fh:
+                            fh.write(b"corrupted-by-" + label.encode("utf-8"))
+                        raise _exc
+                    return resigner(src_ipa, profile_bytes, dst_ipa)
+
+                def _flaky_handler(ev: RefreshEvent) -> None:
+                    seen_events.append(ev)
+                    if ev.kind == "expiry_warning":
+                        raise RuntimeError("observer callback boom")
+
+                engine_m6 = RefreshEngine(
+                    anisette_client=AnisetteClient(anisette_url, timeout=5.0),
+                    devservices_factory=lambda hdrs: DevServicesClient(
+                        adsid="0001",
+                        xcode_token="mock-tok",
+                        anisette_headers=hdrs,
+                        base_url=dev_url,
+                        timeout=5.0,
+                    ),
+                    resign_fn=_fail_first_only,
+                    profile_verifier=gate.verify_and_extract_expiry,
+                    refresh_before_expiry=datetime.timedelta(seconds=30),
+                    clock=clock.now,
+                    event_handler=_flaky_handler,
+                )
+                engine_m6.register_app(
+                    AppRecord(
+                        bundle_id="com.example.failfirst",
+                        team_id=TEAM_ID,
+                        app_id_id="APPID1",
+                        ipa_path=ipa_fault,
+                        expiration_date=e1,
+                    )
+                )
+                engine_m6.register_app(
+                    AppRecord(
+                        bundle_id="com.example.second",
+                        team_id=TEAM_ID,
+                        app_id_id="APPID2",
+                        ipa_path=ipa_second,
+                        expiration_date=e1,
+                    )
+                )
+                res_m6 = engine_m6.run_tick()
+                assert len(res_m6) == 2, res_m6
+                assert res_m6[0].kind == "refresh_failed_rollback", (label, res_m6[0])
+                assert res_m6[1].kind == "refresh_succeeded", (label, res_m6[1])
+                assert any(ev.kind == "expiry_warning" and ev.bundle_id == "com.example.failfirst" for ev in seen_events)
+                assert _sha256(ipa_fault) == orig_sha_loop, f"{label}: rollback must restore exact bytes"
+                assert stat.S_IMODE(os.stat(ipa_fault).st_mode) == 0o640, f"{label}: rollback must restore mode"
+                assert not [n for n in os.listdir(fault_dir) if n.startswith(".inix-")], f"{label}: temp file leaked"
+
+            # 3d: Retry at T0 + 40s succeeds cleanly
+            _write_test_ipa(ipa_fault, p1_bytes, mode=0o640)
             clock.advance(9)  # T0 + 40s
             res_retry = engine_c3.run_tick()
             assert res_retry[0].kind == "refresh_succeeded", res_retry
@@ -805,7 +1133,7 @@ def main() -> int:
             assert e3 == t0 + datetime.timedelta(seconds=100), e3
             ok_r, code_r, _ = gate.verify_ipa(ipa_fault, t0 + datetime.timedelta(seconds=61))
             assert ok_r and code_r == "VALID", (ok_r, code_r)
-            print("ok: Control 3 (Fault Injection) 503 + mid-refresh rollback restored bytes/mode/expiry, retry succeeded E2=T0+100s")
+            print("ok: Control 3 (Fault Injection) 503 + M6 rollback/continue + flaky callback + retry succeeded E2=T0+100s")
 
             # ---- Control 4: Slot Ceiling (R6) & Entitlement Validation (R3) ----
             quota = PersonalTeamQuotaTracker()

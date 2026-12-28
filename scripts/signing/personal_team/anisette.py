@@ -57,6 +57,17 @@ class AnisetteHTTPError(AnisetteError):
         super().__init__(f"Anisette server returned {detail}")
 
 
+REDACTED_HEADERS = frozenset(
+    {
+        "x-apple-i-md",
+        "x-apple-i-md-m",
+        "x-apple-i-md-lu",
+        "x-apple-i-srl-no",
+        "x-mme-device-id",
+    }
+)
+
+
 @dataclass(frozen=True)
 class AnisetteHeaders:
     """Validated Anisette v3 header bundle returned by the configured server."""
@@ -65,6 +76,13 @@ class AnisetteHeaders:
 
     def as_dict(self) -> dict[str, str]:
         return dict(self.headers)
+
+    def __repr__(self) -> str:
+        redacted = {
+            k: ("<REDACTED>" if k.lower() in REDACTED_HEADERS else v)
+            for k, v in self.headers.items()
+        }
+        return f"AnisetteHeaders(headers={redacted!r})"
 
 
 TransportFn = Callable[[str, dict[str, str], float], tuple[int, bytes]]

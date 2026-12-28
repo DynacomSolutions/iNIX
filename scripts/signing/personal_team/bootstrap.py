@@ -125,22 +125,29 @@ def build_install_command(
 
 
 def _write_private_file(out_path: str, data: bytes) -> None:
-    """Write sensitive pairing material with mode ``0600``."""
+    """Write sensitive pairing material with mode ``0600`` before writing any bytes."""
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    fd = os.open(out_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    fd = os.open(out_path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+    owns_fd = True
     try:
+        os.fchmod(fd, 0o600)
+        owns_fd = False
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
             fh.flush()
             os.fsync(fh.fileno())
     except Exception:
+        if owns_fd:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
         if os.path.exists(out_path):
             try:
                 os.unlink(out_path)
             except OSError:
                 pass
         raise
-    os.chmod(out_path, 0o600)
 
 
 def export_pairing_file(

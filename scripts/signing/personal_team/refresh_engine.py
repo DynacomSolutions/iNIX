@@ -7,30 +7,40 @@ Supports configurable ``refresh_before_expiry`` thresholds:
   - Layer B deterministic test override: e.g. ``30s`` on a ``60s``-TTL mock profile
 
 Guarantees:
-  - Optional CMS profile signature verifier (``profile_verifier``) run before
-    re-signing and replacement; fails closed on invalid or non-advancing expiry.
+  - Required CMS profile signature verifier (``profile_verifier``) run before
+    re-signing and replacement (unless ``allow_unverified_profile=True`` is
+    explicitly passed); fails closed on invalid, mismatched, or non-advancing expiry.
+  - Production ``verify_provisioning_profile`` helper verifies CMS signature via
+    ``openssl cms -verify`` (against ``ca_file``) and checks team ID, bundle ID,
+    UDID, UUID, and non-expired ``ExpirationDate``.
   - Atomic replacement preserving original ``.ipa`` file mode with rollback on
-    failure so existing valid ``.ipa`` artifacts remain intact.
+    any exception so existing valid ``.ipa`` artifacts remain intact.
   - Record state commits strictly after ``os.replace`` succeeds; event callbacks
-    always execute outside the rollback ``try:`` block.
+    execute outside the rollback ``try:`` block and swallow callback errors so a
+    faulty observer never aborts ``run_tick``.
 
-Stdlib only.
+Stdlib only (plus ``openssl`` CLI when ``verify_provisioning_profile`` checks CMS signatures).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 import datetime
 import os
+import plistlib
 import stat
+import subprocess
 import tempfile
 from typing import Callable, Mapping
-import zipfile
 
-from .anisette import AnisetteClient, AnisetteError
-from .devservices import DevServicesClient, DevServicesError
+from .anisette import AnisetteClient
+from .devservices import DevServicesClient
 
 
 DEFAULT_REFRESH_BEFORE_EXPIRY = datetime.timedelta(hours=24)
+
+
+class RefreshError(RuntimeError):
+    """Raised on refresh configuration, verification, or expiry validation failures."""
 
 
 @dataclass(frozen=True)
@@ -95,6 +105,134 @@ def _normalize_utc(dt: datetime.datetime) -> datetime.datetime:
     return dt
 
 
+def _extract_embedded_plist_bytes(profile_bytes: bytes) -> bytes:
+    start = profile_bytes.find(b"<plist")
+    end = profile_bytes.rfind(b"</plist>")
+    if start == -1 or end == -1 or end < start:
+        raise RefreshError("Provisioning profile does not contain an XML plist payload")
+    xml_start = profile_bytes.rfind(b"<?xml", 0, start)
+    begin = xml_start if xml_start != -1 else start
+    return profile_bytes[begin : end + len(b"</plist>")]
+
+
+def verify_provisioning_profile(
+    profile_bytes: bytes,
+    now: datetime.datetime,
+    *,
+    expected_team_id: str | None = None,
+    expected_bundle_id: str | None = None,
+    expected_udid: str | None = None,
+    expected_uuid: str | None = None,
+    ca_file: str | None = None,
+    allow_metadata_only: bool = False,
+    openssl_bin: str = "openssl",
+) -> datetime.datetime:
+    """Verify a DER PKCS#7/CMS ``.mobileprovision`` blob and return its UTC expiry.
+
+    Cryptographic verification mode:
+      - When ``ca_file`` is supplied, this verifies the CMS signature using
+        ``openssl cms -verify -inform DER -CAfile <ca_file> -purpose any``
+        (never ``-noverify``) and parses the verified output plist.
+      - When ``ca_file`` is ``None``, this fails closed unless
+        ``allow_metadata_only=True`` is explicitly passed. Metadata-only mode
+        extracts and checks plist fields WITHOUT cryptographic signature
+        verification and must not be used to trust untrusted profile bytes.
+
+    Metadata checks enforced in both modes:
+      - Non-expired ``ExpirationDate`` (``ExpirationDate > now``)
+      - Non-empty ``UUID`` (matching ``expected_uuid`` if supplied)
+      - ``TeamIdentifier`` containing ``expected_team_id`` (if supplied)
+      - ``Entitlements['application-identifier']`` matching ``expected_bundle_id``
+        (exact ``<team>.<bundle_id>`` when ``expected_team_id`` is also set,
+        otherwise exact suffix ``.<bundle_id>`` or wildcard ``.*``)
+      - ``ProvisionedDevices`` containing ``expected_udid`` (if supplied)
+    """
+    ts = _normalize_utc(now)
+    if not profile_bytes:
+        raise RefreshError("Provisioning profile payload is empty")
+
+    if ca_file is not None:
+        with tempfile.TemporaryDirectory(prefix="inix-cms-") as tmp:
+            in_cms = os.path.join(tmp, "embedded.mobileprovision")
+            out_plist = os.path.join(tmp, "verified.plist")
+            with open(in_cms, "wb") as fh:
+                fh.write(profile_bytes)
+            proc = subprocess.run(
+                [
+                    openssl_bin, "cms", "-verify", "-inform", "DER",
+                    "-in", in_cms, "-out", out_plist,
+                    "-CAfile", ca_file, "-purpose", "any",
+                ],
+                capture_output=True,
+                check=False,
+            )
+            if proc.returncode != 0:
+                stderr = proc.stderr.decode("utf-8", errors="replace").strip()
+                raise RefreshError(f"ERR_INVALID_CMS_SIGNATURE: {stderr or 'CMS verification failed'}")
+            with open(out_plist, "rb") as fh:
+                raw_plist = fh.read()
+    elif allow_metadata_only:
+        raw_plist = _extract_embedded_plist_bytes(profile_bytes)
+    else:
+        raise RefreshError(
+            "ca_file is required for CMS cryptographic signature verification "
+            "(pass allow_metadata_only=True only for explicit metadata-only inspection)"
+        )
+
+    try:
+        plist = plistlib.loads(raw_plist)
+    except Exception as exc:
+        raise RefreshError(f"Provisioning profile plist is invalid: {exc}") from exc
+    if not isinstance(plist, dict):
+        raise RefreshError("Provisioning profile plist root must be a dict")
+
+    uuid_val = plist.get("UUID")
+    if not isinstance(uuid_val, str) or not uuid_val.strip():
+        raise RefreshError("Provisioning profile missing required UUID")
+    if expected_uuid is not None and uuid_val.strip() != expected_uuid:
+        raise RefreshError(f"Provisioning profile UUID mismatch: got {uuid_val!r}, expected {expected_uuid!r}")
+
+    team_ids = plist.get("TeamIdentifier")
+    if not isinstance(team_ids, list) or not all(isinstance(t, str) and t.strip() for t in team_ids) or not team_ids:
+        raise RefreshError("Provisioning profile missing required TeamIdentifier")
+    if expected_team_id is not None and expected_team_id not in team_ids:
+        raise RefreshError(
+            f"Provisioning profile TeamIdentifier mismatch: {team_ids!r} does not contain {expected_team_id!r}"
+        )
+
+    if expected_bundle_id is not None:
+        entitlements = plist.get("Entitlements")
+        app_id = entitlements.get("application-identifier") if isinstance(entitlements, dict) else None
+        if not isinstance(app_id, str) or not app_id.strip():
+            raise RefreshError("Provisioning profile missing Entitlements.application-identifier")
+        prefix_ok = False
+        if expected_team_id is not None:
+            prefix_ok = app_id in (f"{expected_team_id}.{expected_bundle_id}", f"{expected_team_id}.*")
+        else:
+            prefix_ok = app_id.endswith(f".{expected_bundle_id}") or app_id.endswith(".*")
+        if not prefix_ok:
+            raise RefreshError(
+                f"Provisioning profile application-identifier mismatch: got {app_id!r} for bundle {expected_bundle_id!r}"
+            )
+
+    if expected_udid is not None:
+        devices = plist.get("ProvisionedDevices")
+        if not isinstance(devices, list) or expected_udid not in devices:
+            raise RefreshError(
+                f"Provisioning profile ProvisionedDevices does not include UDID {expected_udid!r}"
+            )
+
+    exp = plist.get("ExpirationDate")
+    if not isinstance(exp, datetime.datetime):
+        raise RefreshError("Provisioning profile missing valid ExpirationDate")
+    exp_utc = _normalize_utc(exp)
+    if ts >= exp_utc:
+        raise RefreshError(
+            f"ERR_PROFILE_EXPIRED: profile expired at {exp_utc.isoformat()} (now={ts.isoformat()})"
+        )
+    return exp_utc
+
+
 class RefreshEngine:
     """Evaluates expiry thresholds, fetches fresh profiles, and re-signs atomically."""
 
@@ -105,16 +243,22 @@ class RefreshEngine:
         devservices_factory: Callable[[Mapping[str, str]], DevServicesClient],
         resign_fn: ResignFn,
         profile_verifier: ProfileVerifierFn | None = None,
+        allow_unverified_profile: bool = False,
         refresh_before_expiry: datetime.timedelta = DEFAULT_REFRESH_BEFORE_EXPIRY,
         clock: ClockFn | None = None,
         event_handler: EventHandler | None = None,
     ) -> None:
         if refresh_before_expiry < datetime.timedelta(0):
             raise ValueError("refresh_before_expiry must be non-negative")
+        if profile_verifier is None and not allow_unverified_profile:
+            raise RefreshError(
+                "profile_verifier is required by default (pass allow_unverified_profile=True only to opt out explicitly)"
+            )
         self.anisette_client = anisette_client
         self.devservices_factory = devservices_factory
         self.resign_fn = resign_fn
         self.profile_verifier = profile_verifier
+        self.allow_unverified_profile = allow_unverified_profile
         self.refresh_before_expiry = refresh_before_expiry
         self.clock = clock or _default_clock
         self.event_handler = event_handler
@@ -130,23 +274,27 @@ class RefreshEngine:
     def _emit(self, event: RefreshEvent) -> None:
         self.events.append(event)
         if self.event_handler is not None:
-            self.event_handler(event)
+            try:
+                self.event_handler(event)
+            except Exception:
+                pass
 
     def should_refresh(self, record: AppRecord, now: datetime.datetime) -> bool:
         """Return True when ``now`` is within ``refresh_before_expiry`` of expiration."""
-        return (record.expiration_date - now) <= self.refresh_before_expiry
+        return (_normalize_utc(record.expiration_date) - _normalize_utc(now)) <= self.refresh_before_expiry
 
     def refresh_app(self, bundle_id: str, now: datetime.datetime | None = None) -> RefreshEvent:
         """Attempt an atomic refresh for a single registered app."""
         ts = _normalize_utc(now or self.clock())
         record = self._apps[bundle_id]
+        current_expiry = _normalize_utc(record.expiration_date)
         if not self.should_refresh(record, ts):
             ev = RefreshEvent(
                 kind="skipped_not_due",
                 bundle_id=bundle_id,
                 timestamp=ts,
-                message=f"profile valid until {record.expiration_date.isoformat()}",
-                expiration_date=record.expiration_date,
+                message=f"profile valid until {current_expiry.isoformat()}",
+                expiration_date=current_expiry,
             )
             self._emit(ev)
             return ev
@@ -178,32 +326,32 @@ class RefreshEngine:
                 verified_expiry = _normalize_utc(self.profile_verifier(profile_bytes, ts))
 
             resigned_expiry = _normalize_utc(self.resign_fn(record.ipa_path, profile_bytes, staged_ipa))
-            new_expiration = verified_expiry if verified_expiry is not None else resigned_expiry
+            if verified_expiry is not None:
+                if resigned_expiry != verified_expiry:
+                    raise RefreshError(
+                        f"verified profile expiry ({verified_expiry.isoformat()}) does not match "
+                        f"re-signer reported expiry ({resigned_expiry.isoformat()})"
+                    )
+                new_expiration = verified_expiry
+            else:
+                new_expiration = resigned_expiry
 
             if new_expiration <= ts:
-                raise RuntimeError(
+                raise RefreshError(
                     f"refreshed profile is already expired ({new_expiration.isoformat()} <= {ts.isoformat()})"
                 )
-            if new_expiration <= _normalize_utc(record.expiration_date):
-                raise RuntimeError(
+            if new_expiration <= current_expiry:
+                raise RefreshError(
                     f"refreshed profile expiration did not advance "
-                    f"({new_expiration.isoformat()} <= {record.expiration_date.isoformat()})"
+                    f"({new_expiration.isoformat()} <= {current_expiry.isoformat()})"
                 )
             if not os.path.isfile(staged_ipa) or os.path.getsize(staged_ipa) == 0:
-                raise RuntimeError("re-sign callback did not produce a non-empty staged .ipa")
+                raise RefreshError("re-sign callback did not produce a non-empty staged .ipa")
 
             if original_mode is not None:
                 os.chmod(staged_ipa, original_mode)
             os.replace(staged_ipa, record.ipa_path)
-        except (
-            AnisetteError,
-            DevServicesError,
-            zipfile.BadZipFile,
-            KeyError,
-            OSError,
-            RuntimeError,
-            ValueError,
-        ) as exc:
+        except Exception as exc:
             # Atomic rollback: clean staged output and guarantee original bytes/mode remain intact.
             if os.path.exists(staged_ipa):
                 try:
@@ -225,15 +373,15 @@ class RefreshEngine:
                 kind="expiry_warning",
                 bundle_id=bundle_id,
                 timestamp=ts,
-                message=f"renewal failed; existing app preserved until {record.expiration_date.isoformat()}: {reason}",
-                expiration_date=record.expiration_date,
+                message=f"renewal failed; existing app preserved until {current_expiry.isoformat()}: {reason}",
+                expiration_date=current_expiry,
             )
             result_event = RefreshEvent(
                 kind="refresh_failed_rollback",
                 bundle_id=bundle_id,
                 timestamp=ts,
                 message=reason,
-                expiration_date=record.expiration_date,
+                expiration_date=current_expiry,
             )
             events_to_emit.extend([warn, result_event])
         else:
