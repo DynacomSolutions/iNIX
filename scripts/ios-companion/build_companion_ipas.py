@@ -138,6 +138,9 @@ def self_test():
             check.assertEqual(info["CFBundleIdentifier"], bundle)
             check.assertEqual(info["CFBundleVersion"], "42")
             check.assertEqual(info["CFBundleShortVersionString"], "1.2.3")
+            # Only the probe makes its status snapshot available in Files.
+            for key in ("UIFileSharingEnabled", "LSSupportsOpeningDocumentsInPlace"):
+                check.assertIs(info.get(key, False), name == "InixRefreshProbe")
             with ZipFile(asset) as archive:
                 entry = archive.getinfo(f"Payload/{name}.app/{name}")
                 check.assertEqual(entry.external_attr >> 16, 0o100755)
