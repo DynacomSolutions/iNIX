@@ -102,7 +102,7 @@ jobs:
     needs: validate-inputs
     if: inputs.mode != 'validate'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,6 +117,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends build-essential cmake libssl-dev zlib1g-dev libbz2-dev uuid-dev
 
       - name: Compute MacOSX SDK cache key
+        if: inputs.mode == 'dry-run'
         id: tc-cache-key
         shell: bash
         run: |
@@ -125,11 +126,12 @@ jobs:
           echo "pin=${pin}" >> "$GITHUB_OUTPUT"
 
       - name: Restore LLVM 23.1.3 and MacOSX SDK cache
+        if: inputs.mode == 'dry-run'
         id: tc-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/tc
-          key: inix-macos27-tc-${{ runner.os }}-${{ runner.arch }}-${{ steps.tc-cache-key.outputs.pin }}-${{ env.LLVM_SHA }}-${{ env.LZFSE_SHA }}-${{ env.PIP_SHA }}
+          key: inix-macos27-tc-${{ runner.os }}-${{ runner.arch }}-${{ steps.tc-cache-key.outputs.pin }}-${{ env.LLVM_SHA }}-${{ env.LZFSE_SHA }}-${{ env.PIP_SHA }}-${{ hashFiles('scripts/sdk/lazy_sdks.py', 'scripts/ci/pip-fsapfs.txt') }}
 
       - name: Prepare public LLVM 23.1.3 and MacOSX SDK only
         shell: bash
