@@ -1,4 +1,7 @@
 import Foundation
+#if INIX_TEST_SIGNER
+import CCompanion
+#endif
 import InixCompanionCore
 @testable import InixCompanionLive
 import XCTest
@@ -116,6 +119,38 @@ final class LiveIntegrationTests: XCTestCase, @unchecked Sendable {
         XCTAssertThrowsError(try storage.load())
     }
 
+    #if INIX_TEST_SIGNER
+    // The FFI derives the team ID only for Apple-issued certificates. A local
+    // CA produces a valid detached signature without a team ID. Require both
+    // the cryptographic proof and a refusal to install that signature. The
+    // CLI fixtures below include an explicit team and exercise the positive case.
+    func testDeviceSignerForBothReleaseProducts() throws {
+        let (setup, _) = try prepare(TestVault())
+        for product in setup.apps {
+            let entitlements = try ProfileTrust.entitlements(team: setup.team, identifier: product.identifier)
+            let signed = try DeviceSigner().sign(product: product, profile: product.profile, entitlements: entitlements,
+                                                 pem: setup.privateKey, certificate: setup.certificate)
+            let signature = try MachOSignature(executable: signed.executable)
+            let directory = try XCTUnwrap(signature.blobs[0])
+            let cms = try Data(XCTUnwrap(signature.blobs[0x10000]).dropFirst(8))
+            let verified = directory.borrowed { data in cms.borrowed { message in
+                setup.certificate.borrowed { inix_verify_signature(data, message, $0) }
+            } }
+            XCTAssertEqual(verified, 1)
+            XCTAssertEqual(try directory.little(48, as: UInt32.self), 0)
+            XCTAssertThrowsError(try signature.verify(product: product, team: setup.team, resources: signed.resources,
+                                                       profile: product.profile, certificate: setup.certificate)) {
+                XCTAssertEqual($0 as? DriverError, .signature)
+            }
+            XCTAssertThrowsError(try DeviceSigner().sign(product: product, profile: product.profile,
+                                                        entitlements: entitlements, pem: setup.privateKey,
+                                                        certificate: setup.roots[0]))
+            try signed.archive(product, profile: product.profile)
+                .write(to: input.appendingPathComponent(product.name + ".signed.ipa"), options: .atomic)
+        }
+    }
+    #endif
+
     func testRealMachOSealsRejectMutations() throws {
         let (setup, _) = try prepare(TestVault())
         let product = try setup.product(for: values.string("probe"))
@@ -168,13 +203,14 @@ final class LiveIntegrationTests: XCTestCase, @unchecked Sendable {
     }
 
     func testCertificateRecoveryValidatesIdentityBeforeSaving() async throws {
-        let store = TestVault()
-        let (setup, trust) = try prepare(store)
+        let (setup, _) = try prepare(TestVault())
         let profile = try values.bytes("embedded.mobileprovision")
         let record = try XCTUnwrap(repository.loadApps().first { !$0.isCompanion })
-        try saveSession(store)
         let key = try DeveloperAccount.certificateAccount(setup)
         for certificate in [setup.roots[0], setup.certificate] {
+            let store = TestVault()
+            let (_, trust) = try prepare(store)
+            try saveSession(store)
             let transport = TestTransport(profile: profile, certificate: certificate)
             let account = DeveloperAccount(transport: transport, storage: SetupStorage(directory: work, store: store),
                                            trust: trust)

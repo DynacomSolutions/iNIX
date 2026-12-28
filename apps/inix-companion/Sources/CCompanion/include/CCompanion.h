@@ -25,9 +25,9 @@ int inix_verify_signature(inix_bytes message, inix_bytes cms, inix_bytes der);
 uint32_t inix_crc32(inix_bytes data);
 #if defined(__APPLE__)
 #include <TargetConditionals.h>
-#if TARGET_OS_IOS
-int inix_sign_bundle(const char *path, inix_bytes pem, inix_bytes der, inix_bytes entitlements);
 #endif
+#if (defined(__APPLE__) && TARGET_OS_IOS) || defined(INIX_TEST_SIGNER)
+int inix_sign_bundle(const char *path, inix_bytes pem, inix_bytes der, inix_bytes entitlements);
 #endif
 
 typedef struct inix_channel inix_channel;

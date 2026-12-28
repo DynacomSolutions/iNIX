@@ -73,7 +73,7 @@ protocol BundleSigner: Sendable {
     func sign(product: Product, profile: Data, entitlements: Data, pem: Data, certificate: Data) throws -> SignedBundle
 }
 
-#if os(iOS)
+#if os(iOS) || INIX_TEST_SIGNER
 struct DeviceSigner: BundleSigner {
     func sign(product: Product, profile: Data, entitlements: Data, pem: Data, certificate: Data) throws -> SignedBundle {
         let files = FileManager.default

@@ -127,7 +127,8 @@ actor TestTransport: Transport {
                 return try Data.plist(["resultCode": 0, "teams": [team]])
             case "submitDevelopmentCSR.action":
                 XCTAssertEqual(try params.string("teamId"), "A123BC456D")
-                let csr = try params.string("csrContent")
+                // A PEM request contains newlines, unlike a token or a header.
+                let csr = try XCTUnwrap(params["csrContent"] as? String)
                 XCTAssertTrue(csr.hasPrefix("-----BEGIN CERTIFICATE REQUEST-----"))
                 XCTAssertFalse(csr.contains("PRIVATE KEY"))
                 return try Data.plist(["resultCode": 0, "certRequest": ["certContent": XCTUnwrap(certificate)]])

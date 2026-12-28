@@ -1,6 +1,6 @@
 #include "internal.h"
 
-#if defined(__APPLE__) && TARGET_OS_IOS
+#if (defined(__APPLE__) && TARGET_OS_IOS) || defined(INIX_TEST_SIGNER)
 #include <rcodesign.h>
 
 // The caller owns a fresh, private staging directory. Require a real identity
