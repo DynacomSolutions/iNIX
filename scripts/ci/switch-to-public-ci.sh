@@ -85,13 +85,13 @@ for wf in "$PUBLIC_DIR"/*.yml "$PUBLIC_DIR"/*.yaml; do
   FOUND_PUBLIC=1
 
   RUNS_ON_COUNT=$(grep -cE '^[[:space:]]*runs-on:' "$wf" || true)
-  OK_RUNS_ON_COUNT=$(grep -E '^[[:space:]]*runs-on:' "$wf" | sed -E 's/^[[:space:]]*runs-on:[[:space:]]*//; s/[[:space:]]+#.*$//; s/[[:space:]]+$//; s/^"(.*)"$/\1/; s/^'\''(.*)'\''$/\1/' | grep -cx 'ubuntu-latest' || true)
+  OK_RUNS_ON_COUNT=$(grep -E '^[[:space:]]*runs-on:' "$wf" | sed -E 's/^[[:space:]]*runs-on:[[:space:]]*//; s/[[:space:]]+#.*$//; s/[[:space:]]+$//; s/^"(.*)"$/\1/; s/^'\''(.*)'\''$/\1/' | grep -Fcx -e ubuntu-latest -e ubuntu-24.04-arm || true)
   if [ "$RUNS_ON_COUNT" -eq 0 ]; then
-    echo "error: $wf must declare at least one runs-on: ubuntu-latest" >&2
+    echo "error: $wf must declare a GitHub-hosted Ubuntu runner" >&2
     exit 1
   fi
   if [ "$OK_RUNS_ON_COUNT" -ne "$RUNS_ON_COUNT" ]; then
-    echo "error: $wf has non-ubuntu-latest runs-on target (expected $RUNS_ON_COUNT ubuntu-latest, found $OK_RUNS_ON_COUNT)" >&2
+    echo "error: $wf must use ubuntu-latest or ubuntu-24.04-arm ($OK_RUNS_ON_COUNT of $RUNS_ON_COUNT recognised)" >&2
     exit 1
   fi
   if ! grep -q "^permissions:" "$wf"; then

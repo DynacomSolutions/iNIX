@@ -18,7 +18,7 @@ sh scripts/ci/switch-to-public-ci.sh --dry-run
 
 Confirm that:
 
-- Every workflow in `.github/public-workflows/` uses `ubuntu-latest` only.
+- Public workflows use GitHub-hosted `ubuntu-latest` or `ubuntu-24.04-arm`. The native ARM64 check uses only freestanding test programs.
 - Every workflow declares explicit top-level `permissions:`.
 - No workflow references private runner labels, private registries, internal IP ranges, `pull_request_target`, or `schedule:` triggers.
 - `SECURITY.md` and `CONTRIBUTING.md` pass hygiene checks.
@@ -39,7 +39,7 @@ Perform these steps immediately before changing the repository visibility to pub
 3. Inspect the diff with `git status` and `git diff --stat`.
 4. Commit the change on the cutover branch and merge it to `main`.
 5. Change the repository visibility to public in GitHub repository settings.
-6. Confirm the first `Public CI` run on `main` passes on `ubuntu-latest`.
+6. Confirm the first `Public CI` run on `main` passes its selected jobs and `ci-gate`.
 
 ## Rollback
 

@@ -125,6 +125,12 @@ def main():
         "/bad/latest/download/SHA256SUMS": f"{'0' * 64}  {asset}\n".encode("utf-8"),
     }
 
+    for target in ("linux-arm64", "linux-amd64", "darwin-arm64"):
+        name = f"inix-{target}.tar.gz"
+        if name != asset:
+            routes[f"/releases/latest/download/{name}"] = latest_tar
+            routes["/releases/latest/download/SHA256SUMS"] += f"{latest_sha}  {name}\n".encode()
+
     srv, port, seen = start_server(routes)
     tmp = tempfile.mkdtemp(prefix="selftest-install-sh.")
     try:
@@ -244,16 +250,29 @@ def main():
             f"rc={rc} out={out!r} err={err!r}",
         )
 
-        # 4b. Unsupported OS/arch combination (linux/arm64)
+        for system, machine, target in (("Linux", "aarch64", "linux-arm64"), ("Linux", "arm64", "linux-arm64"),
+                                        ("Linux", "x86_64", "linux-amd64"), ("Darwin", "arm64", "darwin-arm64")):
+            fake = os.path.join(tmp, f"fake-{system}-{machine}")
+            make_fake_uname(fake, system, machine)
+            seen.clear()
+            rc, out, err = run_installer({
+                "INIX_RELEASE_BASE_URL": base_ok,
+                "INIX_INSTALL_DIR": os.path.join(tmp, f"bin-{system}-{machine}"),
+            }, path_prefix=fake)
+            check(f"select {system}/{machine}", rc == 0 and
+                  f"/releases/latest/download/inix-{target}.tar.gz" in seen,
+                  f"rc={rc} err={err!r} seen={seen!r}")
+
+        # 4b. Unsupported OS/arch combination (darwin/amd64)
         fake_combo = os.path.join(tmp, "fake-combo")
-        make_fake_uname(fake_combo, "Linux", "aarch64")
+        make_fake_uname(fake_combo, "Darwin", "x86_64")
         rc, out, err = run_installer({
             "INIX_RELEASE_BASE_URL": base_ok,
             "INIX_INSTALL_DIR": os.path.join(tmp, "bin4b"),
         }, path_prefix=fake_combo)
         check(
             "unsupported platform combo rejected",
-            rc != 0 and "unsupported platform: linux/arm64" in err,
+            rc != 0 and "unsupported platform: darwin/amd64" in err,
             f"rc={rc} out={out!r} err={err!r}",
         )
 

@@ -27,7 +27,7 @@ The action `DynacomSolutions/iNIX/.github/actions/setup` installs iNIX's pinned 
 | `dxrun` (with `components: swift dxrun`) | this iNIX commit | `DXRUN`, `INIX_DXRUN` |
 | Cargo set-up for `aarch64-apple-darwin`, `aarch64-apple-ios`, `aarch64-apple-ios-sim` (with `components: swift dxrun rust`): linker, `CC_`/`CXX_`/`AR_` for the cc crate, an `xcrun` stand-in, and the dxrun test runner | this iNIX commit | `CARGO_TARGET_<TRIPLE>_LINKER`, `CARGO_TARGET_<TRIPLE>_RUNNER` |
 | Darwin root for `dxrun` (with `dxrun`) | macOS 26.6 shared cache and system files of the Xcode 27.1 Cirrus image, Darwin's `/bin` (`sh`, `bash`, `stty`, ...), XCTest runtime and Swift overlay of Xcode 27.1 | `DXROOT`, `INIX_XCTEST` |
-| Patched `qemu-aarch64` and the `dxtrap` plugin (with `dxrun`) | qemu 11.1.3 with iNIX patches 0001 and 0002 | `QEMU`, `INIX_DXTRAP` |
+| Patched `qemu-aarch64` and the `dxtrap` plugin (x86-64 or explicit `DXTRAP`) | qemu 11.1.3 with iNIX patches 0001 and 0002 | `QEMU`, `INIX_DXTRAP` |
 | `darwin-run SECONDS PROGRAM [ARGS...]` (with `dxrun`; on `PATH`) | `scripts/darwinuser/run.sh` | `INIX_DARWIN_RUN` |
 | iOS simulator runtime for `dxrun` (with `dxrun`, unless `simulator: false`) | iOS 27.0 (24A434) of the Xcode 27.1 Cirrus image; XCTest and Swift Testing of the Xcode 27.1 iPhoneSimulator platform | `SIMROOT`, `INIX_SIM_DEVELOPER`, `INIX_SIM_TEST_FLAGS` |
 | `sim-run SECONDS PROGRAM [ARGS...]` and `sim-xctest SECONDS BUNDLE.xctest` (with `dxrun`, unless `simulator: false`; on `PATH`) | `scripts/darwinuser/simrun.sh`, `simxctest.sh` | `INIX_SIM_RUN`, `INIX_SIM_XCTEST` |
@@ -70,7 +70,7 @@ On Linux, the `dmg-attach` action exports `INIX_ATTACH726` for read-only DMG ins
 
 > **Scope note:** `dxrun` (including `DXRUN_NOPATCH=1` mode) executes user-supplied Darwin binaries for Linux CI compatibility only. It does not bypass DRM, FairPlay, or code-signing enforcement.
 
-10.INIX-760. `darwin-run` runs a Linux-built `aarch64-apple-darwin` (or `arm64-apple-macos*`) program under `qemu-aarch64` and `dxrun`, with the Darwin root as its `/System`, `/usr/lib` and so on. The program's exit code and output pass through, so it works as a test runner:
+10.INIX-760. `darwin-run` runs an ARM64 Mach-O program through `dxrun`. [Linux ARM64](native-arm64.md) runs it directly. Linux x86-64 uses `qemu-aarch64`. Both use the Darwin root for `/System` and `/usr/lib`. The program's exit code and output pass through, so it works as a test runner:
 
 ```yaml
       - uses: DynacomSolutions/iNIX/.github/actions/setup@<commit SHA on iNIX main>

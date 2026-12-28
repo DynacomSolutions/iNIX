@@ -48,8 +48,8 @@ def text_of(obj):
         p += cs
     raise ValueError("no __text")
 
-def wrap(text):
-    """A static arm64e MH_EXECUTE: __PAGEZERO, __TEXT (r-x, __text at TEXT_VM), LC_UNIXTHREAD (ARM_THREAD_STATE64, pc = TEXT_VM)."""
+def wrap(text, subtype=SUB_ARM64E):
+    """A static arm64 MH_EXECUTE: __PAGEZERO, __TEXT (r-x, __text at TEXT_VM), LC_UNIXTHREAD (ARM_THREAD_STATE64, pc = TEXT_VM)."""
     if len(text) > PAGE: raise ValueError("text larger than a page")
     seg = lambda name, vm, vs, fo, fs, mx, ip, ns: struct.pack("<II16sQQQQIIII", 0x19, 72 + 80 * ns, name, vm, vs, fo, fs, mx, ip, ns, 0)
     pz = seg(b"__PAGEZERO", 0, 0x100000000, 0, 0, 0, 0, 0)
@@ -58,7 +58,7 @@ def wrap(text):
     state = [0] * 33; state[32] = TEXT_VM                     # x0..x28, fp, lr, sp, pc
     th = struct.pack("<IIII", 5, 16 + 272, 6, 68) + struct.pack("<33QII", *state, 0, 0)
     cmds = pz + tx + th
-    hdr = struct.pack("<IIIIIIII", 0xfeedfacf, CPU_ARM64, SUB_ARM64E, 2, 3, len(cmds), 1, 0)  # MH_EXECUTE, MH_NOUNDEFS
+    hdr = struct.pack("<IIIIIIII", 0xfeedfacf, CPU_ARM64, subtype, 2, 3, len(cmds), 1, 0)  # MH_EXECUTE, MH_NOUNDEFS
     img = bytearray(2 * PAGE); img[:len(hdr) + len(cmds)] = hdr + cmds; img[PAGE:PAGE + len(text)] = text
     return bytes(img)
 
