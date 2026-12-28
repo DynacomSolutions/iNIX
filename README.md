@@ -54,6 +54,8 @@ The full action reads prebuilt inputs from a private registry of Dynacom Solutio
 | --- | --- |
 | Apple builds | iOS, iPadOS, and macOS `arm64` builds via SwiftPM, Cargo, Clang, and `inix-xcodebuild`. Optional `arm64e` and `arm64e.x1` slices for iOS device links. |
 | iOS simulator unit tests | Standalone XCTest and Swift Testing bundles via `sim-xctest`. App-hosted unit tests via `inix-xcodebuild test`. |
+| macOS tests | `inix-xcodebuild test` runs XCTest, Swift Testing and hosted AppKit tests under `dxrun`. |
+| UI test targets | On the iOS simulator, Apple's XCTRunner and testmanagerd run XCUITest. On macOS, a Swift driver can launch a separate AppKit app, query controls and click buttons. See [test examples and limits](docs/consumer-ci.md#run-project-tests-on-linux). |
 | SpringBoard app launch and screenshots | Full-scene iOS simulator launch via `sim-launch --springboard`. Pixel-verified screenshots via `--screenshot`, `--io-screenshots`, and `simctl io screenshot`. |
 | CocoaPods | `pod install` and workspace builds via `inix-xcodebuild -workspace` for local `:path` pods. |
 | Tauri macOS and iOS | macOS `.app` builds, updater archives, and signed `.ipa` export via `cargo tauri ios build --export-method app-store-connect`. |
@@ -80,8 +82,8 @@ The full action reads prebuilt inputs from a private registry of Dynacom Solutio
 
 ## Current Limits
 
-- `inix-xcodebuild test` runs unit tests only. XCUITest runs through `scripts/darwinuser/xcuitest_run.py`.
-- `inix-xcodebuild` supports `build` only for macOS destinations. macOS `test` and `archive` are not supported yet.
+- The macOS UI driver supports a subset of `XCUIApplication` for the target app only. System UI, other apps and macOS VoiceOver automation are outside that subset.
+- `inix-xcodebuild` supports `build` and `test` for macOS destinations. `archive` requires an iOS device destination.
 - The consumer `setup` action exposes iOS, iPadOS, and macOS SDKs only by default and does not bundle Apple's Metal compiler. Optional native `x86-64` Metal compilation is available via the `metal-wine` component using a user-supplied `Metal_Developer_Tools*.exe` installer (or private CI cache) under offline Wine (`scripts/metal-wine/`).
 - Core ML runtime behaviour is unverified.
 - Public CocoaPods trunk repositories are untested. Only local `:path` pods are tested.
