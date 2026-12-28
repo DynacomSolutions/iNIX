@@ -30,7 +30,7 @@ import urllib.request
 
 GSA_URL = "https://gsa.apple.com/grandslam/GsService2"
 GSA_TRUSTED_DEVICE_URL = "https://gsa.apple.com/auth/verify/trusteddevice"
-GSA_VALIDATE_URL = "https://gsa.apple.com/auth/verify/trusteddevice/securitycode"
+GSA_VALIDATE_URL = "https://gsa.apple.com/grandslam/GsService2/validate"
 XCODE_AUTH_APP_NAME = "com.apple.gs.xcode.auth"
 MAX_PBKDF2_ITERATIONS = 1_000_000
 SECONDARY_AUTH_ERROR_CODE = -22421
@@ -468,7 +468,7 @@ class GrandSlamClient:
                 )
             if _is_retry:
                 raise GSAProtocolError("GrandSlam still requires 2FA after code verification")
-            self.verify_2fa(adsid, gsid, two_factor_code)
+            self.submit_2fa_code(adsid, gsid, two_factor_code)
             # Re-run SRP login after 2FA validation to obtain the authenticated session.
             return self.authenticate(apple_id, password, two_factor_code=two_factor_code, _is_retry=True)
 
@@ -498,9 +498,10 @@ class GrandSlamClient:
             raise GSAProtocolError(f"Trusted-device 2FA request failed: HTTP {td_status}")
 
     def submit_2fa_code(self, dsid: str, gsid: str, code: str) -> bool:
-        """Submit a 6-digit 2FA code via ``GET /auth/verify/trusteddevice/securitycode``.
+        """Submit a 6-digit 2FA code via ``GET /grandslam/GsService2/validate``.
 
-        Matches AltSign / SideStore / xtool: sends ``GET`` with an empty body,
+        Matches AltSign / SideStore / xtool (``validateCode`` in Apple's
+        ``GsService2/lookup``): sends ``GET`` with an empty body,
         ``X-Apple-Identity-Token: base64(f"{dsid}:{gsid}")``, and the 6-digit
         code in the ``security-code`` header. Accepts top-level ``ec`` directly
         as well as ``Response``-wrapped dicts.

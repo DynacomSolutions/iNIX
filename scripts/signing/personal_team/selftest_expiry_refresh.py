@@ -18,8 +18,8 @@ Deterministic controls:
       without ``cryptography`` (for both ``SPD`` AES-CBC and ``et`` AES-GCM),
       non-16-byte SPD ``GSAProtocolError``, and ``GrandSlamClient`` mock tests
       (happy path, missing ``M2`` rejection, AltSign 2FA flow with
-      ``GET /auth/verify/trusteddevice`` + ``POST /validate`` empty body +
-      ``security-code`` header + ``base64(dsid:token)`` + top-level ``ec``,
+      ``GET /auth/verify/trusteddevice`` + ``GET /grandslam/GsService2/validate``
+      with ``security-code`` header + ``base64(dsid:token)`` + top-level ``ec``,
       and app-token ``spd['sk']`` HMAC checksum + ``et`` AES-GCM decryption).
     * ``bootstrap.py`` UDID validation, ``0600`` pairing file export (including
       tightening pre-existing ``0644`` files via ``fchmod`` before write),
@@ -485,22 +485,20 @@ def _verify_gsa_client_flows() -> None:
         calls: list[tuple[str, str, dict[str, object] | None, dict[str, str]]] = []
         state = {"needs_2fa": require_2fa_once, "session_key": b"", "a_bytes": b""}
 
-        def transport(url: str, body: bytes, headers: dict[str, str], timeout: float) -> tuple[int, bytes]:
-            # AltSign 2FA step 1: GET /auth/verify/trusteddevice (empty body)
+        def get_transport(url: str, headers: dict[str, str], timeout: float) -> tuple[int, bytes]:
+            # AltSign 2FA step 1: GET /auth/verify/trusteddevice
             if url.endswith("/auth/verify/trusteddevice"):
-                assert body == b"", "trusteddevice request must have empty body"
                 assert headers.get("X-Apple-Identity-Token") == expected_id_tok
                 assert headers.get("X-Apple-I-Identity-Id") == "00012345"
-                calls.append(("trusteddevice", url, None, headers))
+                calls.append(("GET:trusteddevice", url, None, headers))
                 return 200, b""
 
-            # AltSign 2FA step 2: GET /auth/verify/trusteddevice/securitycode (empty body, security-code header)
-            if url.endswith("/auth/verify/trusteddevice/securitycode"):
-                assert body == b"", "securitycode request must have empty body"
+            # AltSign 2FA step 2: GET /grandslam/GsService2/validate (security-code header)
+            if url.endswith("/grandslam/GsService2/validate"):
                 assert headers.get("X-Apple-Identity-Token") == expected_id_tok
                 assert headers.get("X-Apple-I-Identity-Id") == "00012345"
                 assert headers.get("security-code") == "123456"
-                calls.append(("validate", url, None, headers))
+                calls.append(("GET:validate", url, None, headers))
                 if fail_2fa_ec is not None:
                     resp_2fa = {"ec": fail_2fa_ec, "em": "bad code"}
                 else:
@@ -508,6 +506,12 @@ def _verify_gsa_client_flows() -> None:
                     resp_2fa = {"ec": 0}
                 payload_2fa = resp_2fa if use_top_level_ec else {"Response": resp_2fa}
                 return 200, plistlib.dumps(payload_2fa, fmt=plistlib.FMT_XML)
+
+            raise AssertionError(f"unexpected GET URL {url}")
+
+        def transport(url: str, body: bytes, headers: dict[str, str], timeout: float) -> tuple[int, bytes]:
+            if url.endswith("/auth/verify/trusteddevice") or url.endswith("/grandslam/GsService2/validate"):
+                raise AssertionError(f"2FA endpoint {url} must use GET, not POST")
 
             env = plistlib.loads(body)
             req = env["Request"]
@@ -570,7 +574,7 @@ def _verify_gsa_client_flows() -> None:
                 )
             raise AssertionError(f"unexpected op {op}")
 
-        return transport, calls
+        return transport, get_transport, calls
 
     # Test real decrypt_spd_aes_cbc only if cryptography is installed in this interpreter.
     has_crypto = False
@@ -589,8 +593,8 @@ def _verify_gsa_client_flows() -> None:
             pass
 
     # Missing M2 MUST be rejected even when Status.ec == 0
-    t_nom2, _ = _make_mock_transport(omit_m2=True)
-    gsa_nom2 = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_nom2)
+    t_nom2, g_nom2, _ = _make_mock_transport(omit_m2=True)
+    gsa_nom2 = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_nom2, get_transport=g_nom2)
     try:
         gsa_nom2.authenticate("user@example.com", "hunter2")
         raise AssertionError("missing M2 must fail closed")
@@ -619,8 +623,8 @@ def _verify_gsa_client_flows() -> None:
 
     try:
         # Happy path + app-token spd['sk'] checksum
-        t_ok, _ = _make_mock_transport()
-        gsa_ok = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_ok)
+        t_ok, g_ok, _ = _make_mock_transport()
+        gsa_ok = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_ok, get_transport=g_ok)
         sess = gsa_ok.authenticate("user@example.com", "hunter2")
         assert "tok-abc" not in repr(sess), "GSASession repr must redact secrets"
         app_tok = gsa_ok.fetch_app_token(sess)
@@ -629,15 +633,15 @@ def _verify_gsa_client_flows() -> None:
 
         # AES-256-GCM encrypted app-token 'et' uses spd['sk'] (never SRP session_key)
         if has_crypto:
-            t_et, _ = _make_mock_transport(encrypted_et=True)
-            gsa_et = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_et)
+            t_et, g_et, _ = _make_mock_transport(encrypted_et=True)
+            gsa_et = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_et, get_transport=g_et)
             sess_et = gsa_et.authenticate("user@example.com", "hunter2")
             app_tok_et = gsa_et.fetch_app_token(sess_et)
             assert app_tok_et.token == "xcode-tok"
 
             # Sealing with SRP session_key instead of spd['sk'] MUST fail closed
-            t_et_bad, _ = _make_mock_transport(encrypted_et="wrong_key")
-            gsa_et_bad = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_et_bad)
+            t_et_bad, g_et_bad, _ = _make_mock_transport(encrypted_et="wrong_key")
+            gsa_et_bad = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_et_bad, get_transport=g_et_bad)
             sess_et_bad = gsa_et_bad.authenticate("user@example.com", "hunter2")
             try:
                 gsa_et_bad.fetch_app_token(sess_et_bad)
@@ -645,27 +649,27 @@ def _verify_gsa_client_flows() -> None:
             except GSAProtocolError:
                 pass
 
-        # 2FA trustedDeviceSecondaryAuth requests /auth/verify/trusteddevice BEFORE raising GSATwoFactorRequired
-        t_2fa_req, calls_2fa_req = _make_mock_transport(require_2fa_once=True)
-        gsa_2fa_req = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_req)
+        # 2FA trustedDeviceSecondaryAuth sends GET /auth/verify/trusteddevice BEFORE raising GSATwoFactorRequired
+        t_2fa_req, g_2fa_req, calls_2fa_req = _make_mock_transport(require_2fa_once=True)
+        gsa_2fa_req = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_req, get_transport=g_2fa_req)
         try:
             gsa_2fa_req.authenticate("user@example.com", "hunter2")
             raise AssertionError("trustedDeviceSecondaryAuth must raise GSATwoFactorRequired")
         except GSATwoFactorRequired:
             pass
-        assert [c[0] for c in calls_2fa_req] == ["init", "complete", "trusteddevice"], calls_2fa_req
+        assert [c[0] for c in calls_2fa_req] == ["init", "complete", "GET:trusteddevice"], calls_2fa_req
 
-        # 2FA with code requests /auth/verify/trusteddevice, posts empty body to /validate
-        # with security-code header + base64 identity token, accepts top-level ec=0, and re-runs login
-        t_2fa_ok, calls_2fa = _make_mock_transport(require_2fa_once=True, use_top_level_ec=True)
-        gsa_2fa_ok = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_ok)
+        # 2FA with code submits GET /grandslam/GsService2/validate with security-code header
+        # (no duplicate trusteddevice request), accepts top-level ec=0, and re-runs login
+        t_2fa_ok, g_2fa_ok, calls_2fa = _make_mock_transport(require_2fa_once=True, use_top_level_ec=True)
+        gsa_2fa_ok = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_ok, get_transport=g_2fa_ok)
         sess_2fa = gsa_2fa_ok.authenticate("user@example.com", "hunter2", two_factor_code="123456")
         assert sess_2fa.adsid == "00012345"
-        assert [c[0] for c in calls_2fa] == ["init", "complete", "trusteddevice", "validate", "init", "complete"]
+        assert [c[0] for c in calls_2fa] == ["init", "complete", "GET:validate", "init", "complete"], calls_2fa
 
         # 2FA top-level non-zero ec fails closed
-        t_2fa_bad, _ = _make_mock_transport(require_2fa_once=True, fail_2fa_ec=-21669, use_top_level_ec=True)
-        gsa_2fa_bad = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_bad)
+        t_2fa_bad, g_2fa_bad, _ = _make_mock_transport(require_2fa_once=True, fail_2fa_ec=-21669, use_top_level_ec=True)
+        gsa_2fa_bad = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_bad, get_transport=g_2fa_bad)
         try:
             gsa_2fa_bad.authenticate("user@example.com", "hunter2", two_factor_code="123456")
             raise AssertionError("top-level non-zero ec must fail 2FA")
@@ -673,8 +677,8 @@ def _verify_gsa_client_flows() -> None:
             assert "bad code" in str(exc) or "-21669" in str(exc)
 
         # 2FA Response-wrapped dict also works
-        t_2fa_wrap, _ = _make_mock_transport(require_2fa_once=True, use_top_level_ec=False)
-        gsa_2fa_wrap = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_wrap)
+        t_2fa_wrap, g_2fa_wrap, _ = _make_mock_transport(require_2fa_once=True, use_top_level_ec=False)
+        gsa_2fa_wrap = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_wrap, get_transport=g_2fa_wrap)
         sess_2fa_wrap = gsa_2fa_wrap.authenticate("user@example.com", "hunter2", two_factor_code="123456")
         assert sess_2fa_wrap.adsid == "00012345"
     finally:
