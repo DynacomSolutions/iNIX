@@ -4,6 +4,7 @@
 #include "volcap.h"
 #include "sysvsem.h"
 #include "setattrlist.h"
+#include "lseek.h"
 #include "sysnums.h"
 
 #define R(x) ({ long _r = (long)(x); _r < 0 && _r >= -4095 ? -dx_errno(_r) : _r; })
@@ -2181,7 +2182,11 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r)
             ((unsigned char *)a[2])[(p - s) >> 14] = (unsigned char)in;
         }
         return 0; }
-    case DS_lseek: return R(lsys3(L_lseek, a[0], a[1], a[2]));
+    case DS_lseek: {
+        int whence = dx_lseek_whence((int)a[2]);
+        if (whence < 0) return -22; /* EINVAL */
+        return R(lsys3(L_lseek, a[0], a[1], whence));
+    }
     case DS_pread: case DS_pread_nocancel: return R(lsys4(L_pread64, a[0], a[1], a[2], a[3]));
     case DS_pwrite: case DS_pwrite_nocancel: return R(lsys4(L_pwrite64, a[0], a[1], a[2], a[3]));
     case DS_readv: case DS_readv_nocancel: return R(wsys3(L_readv, a[0], a[1], a[2]));
