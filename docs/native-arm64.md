@@ -14,7 +14,9 @@ python3 -I scripts/darwinuser/arm64_benchmark.py
 ```
 
 The script builds a static Linux executable and a freestanding Mach-O program from the same assembly source.
-It builds `dxrun` unless you set `DXRUN`. It checks the Mach timebase, both commpage clock flags, inline counter reads, monotonicity and a 100 ms `mach_wait_until` against Linux.
+It builds `dxrun` unless you set `DXRUN`. It checks the Mach timebase, both commpage clock flags, inline counter reads and monotonicity.
+It measures a 100 ms `mach_wait_until` and 100 ms absolute and relative kqueue timers against Linux `CLOCK_MONOTONIC_RAW`.
+Public CI also builds the native CLI and checks its dependency list with a fixture root.
 A failure exits with a non-zero status.
 
 The JSON includes the host counter frequency, Mach frequency, clock ratio, page size, individual loop and process times in nanoseconds, and a checksum.

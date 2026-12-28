@@ -40,7 +40,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then BEFORE=HEAD^1; fi
           if [ -n "$BEFORE" ] && git rev-parse --verify -q "$BEFORE^{commit}" >/dev/null &&
              git diff --quiet "$BEFORE" HEAD -- \
-               scripts/darwinuser/ scripts/install.sh scripts/release/ internal/doctor{,_test}.go \
+               scripts/darwinuser/ scripts/install.sh scripts/release/ internal/doctor{,_test}.go cmd/doctor.go go.mod go.sum \
                scripts/ci/selftest_dxrun_dispatch.py .github/actions/setup/ .github/workflows/ci.yml; then
             selected=false
           fi
@@ -70,10 +70,10 @@ jobs:
       - name: Check shell script syntax
         run: |
           sh -n scripts/install.sh
+          sh -n .github/actions/setup/setup.sh
           sh -n scripts/darwinuser/run.sh
           sh -n scripts/release/build-cli.sh
           sh -n scripts/ci/switch-to-public-ci.sh
-          sh -n .github/actions/setup/setup.sh
           bash -n scripts/ci/metal-xctoolchain-cache.sh
 
       - name: Install pinned numpy for offline asset self-tests
@@ -97,6 +97,7 @@ jobs:
         run: |
           python3 -I scripts/ci/selftest_install_sh.py
           python3 -I scripts/ci/selftest_dxrun_dispatch.py
+          python3 -I scripts/ci/selftest_setup_local_root.py
           python3 -I scripts/ci/selftest_public_ci.py
           python3 -I scripts/ci/selftest_setup_pod.py
           bash scripts/ci/metal-xctoolchain-cache.sh --self-test
@@ -426,7 +427,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Run the freestanding Mach-O without QEMU or an Apple root
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - name: Check the native CLI and run the freestanding Mach-O without QEMU
         run: |
           test "$(uname -m)" = aarch64
           export PATH="/usr/lib/llvm-18/bin:$PATH"
@@ -436,8 +440,14 @@ jobs:
           fi
           export INIX_ROOT="$RUNNER_TEMP/inputs" INIX_HOME="$RUNNER_TEMP/install"
           mkdir -p "$INIX_ROOT/dxroot"
+          # Exercise doctor with the required marker only. The freestanding
+          # benchmark below creates its own root without any Apple inputs.
+          echo "fixture" > "$INIX_ROOT/dxroot/.inix-dxroot"
           INIX_COMPONENTS=dxrun INIX_SIMULATOR=false sh .github/actions/setup/setup.sh install
           source "$INIX_HOME/env.sh"
+          CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/inix" .
+          "$RUNNER_TEMP/inix" doctor --mode native --component dxrun --json | tee "$RUNNER_TEMP/doctor.json"
+          jq -e '.ok and (.checks | map(.name) | sort == ["DXROOT", "dxrun"])' "$RUNNER_TEMP/doctor.json"
           python3 -I scripts/darwinuser/arm64_benchmark.py --launcher "$INIX_DARWIN_RUN" | tee "$RUNNER_TEMP/clock.json"
           cat "$RUNNER_TEMP/clock.json" >> "$GITHUB_STEP_SUMMARY"
         shell: bash
