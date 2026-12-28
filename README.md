@@ -57,6 +57,7 @@ The full action reads prebuilt inputs from a private registry of Dynacom Solutio
 | SpringBoard app launch and screenshots | Full-scene iOS simulator launch via `sim-launch --springboard`. Pixel-verified screenshots via `--screenshot`, `--io-screenshots`, and `simctl io screenshot`. |
 | CocoaPods | `pod install` and workspace builds via `inix-xcodebuild -workspace` for local `:path` pods. |
 | Tauri macOS and iOS | macOS `.app` builds, updater archives, and signed `.ipa` export via `cargo tauri ios build --export-method app-store-connect`. |
+| Metal shader compilation (`metal-wine`) | Optional `metal-wine` component for native `x86-64` execution of user-supplied Apple Metal Developer Tools for Windows under offline Wine (`scripts/metal-wine/`). Bundles no Apple binaries. |
 | macOS runtime and WebView | `dxrun` macOS CLI execution, `launchd` agents via `launchctl`, `WKWebView` page specs and snapshots, Tauri `.app`/`.dmg` launch gated with `--require webview`, and `spctl --assess`. |
 
 ### 2. Reusable Distribution Workflow (`.github/workflows/apple-distribute.yml`)
@@ -81,7 +82,7 @@ The full action reads prebuilt inputs from a private registry of Dynacom Solutio
 
 - `inix-xcodebuild test` runs unit tests only. XCUITest runs through `scripts/darwinuser/xcuitest_run.py`.
 - `inix-xcodebuild` supports `build` only for macOS destinations. macOS `test` and `archive` are not supported yet.
-- The consumer `setup` action exposes iOS, iPadOS, and macOS SDKs only. It does not bundle the Metal compiler yet.
+- The consumer `setup` action exposes iOS, iPadOS, and macOS SDKs only by default and does not bundle Apple's Metal compiler. Optional native `x86-64` Metal compilation is available via the `metal-wine` component using a user-supplied `Metal_Developer_Tools*.exe` installer (or private CI cache) under offline Wine (`scripts/metal-wine/`).
 - Core ML runtime behaviour is unverified.
 - Public CocoaPods trunk repositories are untested. Only local `:path` pods are tested.
 - `OpenAppleMacrosServer` covers `SwiftUIMacros`, `FoundationModelsMacros`, and `PreviewsMacros` only. `SwiftData`, `TipKit`, `AppIntents`, and `#Predicate` are not covered in the consumer bundle yet.
