@@ -13,7 +13,7 @@
 # swift, dxrun (10.INIX-760: dxrun, the pinned qemu, the Darwin root, darwin-run; 10.INIX-761: the iOS simulator runtime, sim-run, sim-xctest;
 # 10.INIX-778: sim-launch with machbroker and lshost), rust (10.INIX-782: INIX_LD64_LLD is the patched ld64.lld of scripts/lld-arm64e, else the stock one), tauri (10.INIX-745: implies rust; INIX_TAURI_CLI, default 2.12.4), xcodeproj
 # (10.INIX-742, 10.INIX-743: inix-xcodebuild), launchd (10.INIX-751: implies dxrun; a launchctl stand-in that installs and runs launchd jobs, the job's
-# Mach-O program under dxrun), cocoapods (10.INIX-794: `pod`, CocoaPods 1.16.2 with its pinned Ruby: scripts/ci/cocoapods-inputs.sh); default swift), INIX_SIM_LOCALES (10.INIX-825: en, the default, or all; simroot-cache.sh), INIX_HOME (default $CI_SCRATCH/inix, else ${TMPDIR:-/tmp}/ci/inix).
+# Mach-O program under dxrun), cocoapods (10.INIX-794: `pod`, CocoaPods 1.16.2 with its pinned Ruby: scripts/ci/cocoapods-inputs.sh), metal-wine (native x86_64 Apple Metal tools under offline Wine: scripts/metal-wine/standin.py); default swift), INIX_SIM_LOCALES (10.INIX-825: en, the default, or all; simroot-cache.sh), INIX_HOME (default $CI_SCRATCH/inix, else ${TMPDIR:-/tmp}/ci/inix).
 # 10.INIX-882: INIX_POD=1 is the mode for an `inix` toolset pod (DynacomSolutions/.cluster agent-runtime/toolsets/README.md, "inix in a pod"). The pod mounts
 # the Apple SDKs, LLVM, rcodesign, Swift 6.4.1, the Darwin root, the simulator runtime and the patched qemu under /opt/inix and names them in INIX_CLANG,
 # INIX_LLVM_BIN, INIX_SWIFT_BIN, INIX_SDK_*, INIX_RCODESIGN, DXROOT, SIMROOT, SIMROOT_HOME and QEMU. With INIX_POD=1, install reuses them and does not pull the
@@ -41,7 +41,7 @@ roots() {
 # the requested components, checked
 components() {
   comps_in=$(echo "${INIX_COMPONENTS:-swift}" | tr ',' ' ')
-  for c in $comps_in; do case $c in swift|dxrun|rust|tauri|xcodeproj|launchd|cocoapods) ;; *) echo "inix setup: unknown component '$c' (known: swift, dxrun, rust, tauri, xcodeproj, launchd, cocoapods)" >&2; return 2 ;; esac; done
+  for c in $comps_in; do case $c in swift|dxrun|rust|tauri|xcodeproj|launchd|cocoapods|metal-wine) ;; *) echo "inix setup: unknown component '$c' (known: swift, dxrun, rust, tauri, xcodeproj, launchd, cocoapods, metal-wine)" >&2; return 2 ;; esac; done
   echo "$comps_in"
 }
 
@@ -299,6 +299,11 @@ install)
     (nfill inix-swbuild "$(sh "$REPO/scripts/ci/swbuild-inputs.sh" key)" swbfill > "$INIX_HOME/.fill-swbuild") &
     pids="$pids $!" ;;
   esac
+  case " $comps " in *" metal-wine "*)
+    mwfill() { export INIX_TOOLCHAINS_ROOT=$NF; sh "$REPO/scripts/ci/oras-replica-install.sh" "$NF" && sh "$REPO/scripts/ci/toolchains-inputs.sh" pull wine-11.19-amd64 metal-wine-cache; }
+    (nfill inix-metal-wine "$(sh "$REPO/scripts/ci/toolchains-inputs.sh" key)" mwfill > "$INIX_HOME/.fill-metal-wine") &
+    pids="$pids $!" ;;
+  esac
   case " $comps " in *" tauri "*)
     # 10.INIX-822: from the registry (scripts/ci/rust-inputs.sh, in-cluster) first; rustup's internet download only on a miss
     rsfill() { RI=$INIX_HOME/rust-inputs; [ -x "$RI/bin/oras.real" ] || sh "$REPO/scripts/ci/oras-replica-install.sh" "$RI" >&2
@@ -350,7 +355,7 @@ install)
   ttc=$(( $(date +%s) - s ))
   [ "$(readlink "$DL" 2>/dev/null)" = "$TC/downloads" ] || { rm -rf "$DL"; ln -s "$TC/downloads" "$DL"; }
   fi
-  for p in $pids; do wait "$p" || { echo "inix setup: a parallel pull (Darwin root, simulator runtime, qemu, xcodeproj tools, Rust) failed" >&2; exit 1; }; done
+  for p in $pids; do wait "$p" || { echo "inix setup: a parallel pull (Darwin root, simulator runtime, qemu, xcodeproj tools, metal-wine, Rust) failed" >&2; exit 1; }; done
   X=$DL/xcode-27-cirrus/sdks; SW=$DL/swift-6.4.1/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin; LL=$DL/llvm-23.1.3/LLVM-23.1.3-Linux-X64/bin
   [ -z "$pod" ] || { X=$XR/sdks; SW=$INIX_SWIFT_BIN; LL=$INIX_LLVM_BIN; }   # 10.INIX-882: the pod's own paths, not links to them
   # 10.INIX-782: the rust and tauri components link with the patched ld64.lld when the registry has it, else with the stock one
@@ -561,12 +566,46 @@ install)
     { echo "INIX_LAUNCHCTL=$INIX_HOME/launchd/bin/launchctl"; echo "INIX_LAUNCHD_STATE=$INIX_HOME/launchd/state"; } >> "$INIX_HOME/env"
     echo "inix setup: launchctl stand-in in $INIX_HOME/launchd/bin (jobs' Mach-O programs under dxrun)" >&2 ;;
   esac
+  case " $comps " in *" metal-wine "*)
+    # Native x86_64 Apple Metal tools under offline Wine (scripts/metal-wine/standin.py).
+    # Link each verified entry's ok.json and unpack into a job-local INIX_HOME/metal-wine-cache so toolchain.py writes
+    # its Wine prefix and .lock locally and never mutates the shared node cache.
+    mwc=$(cat "$INIX_HOME/.fill-metal-wine")
+    jmc=$INIX_HOME/metal-wine-cache
+    mkdir -p "$jmc"
+    for entry in "$mwc"/metal-wine-cache/*; do
+      [ -d "$entry" ] || continue
+      ename=$(basename "$entry")
+      case $ename in prefix|prefix-*) continue ;; esac
+      mkdir -p "$jmc/$ename"
+      for part in ok.json unpack; do
+        [ -e "$entry/$part" ] || continue
+        [ "$(readlink "$jmc/$ename/$part" 2>/dev/null || :)" = "$entry/$part" ] || { rm -rf "$jmc/$ename/$part"; ln -s "$entry/$part" "$jmc/$ename/$part"; }
+      done
+    done
+    mwbin=$INIX_HOME/metal-wine/bin
+    mkdir -p "$mwbin"
+    for tool in metal metallib metal-ar metal-as metal-dsymutil metal-libtool metal-link metal-lipo metal-lld metal-nm metal-objcopy metal-objdump metal-opt metal-ranlib metal-readobj metal-size metal-strip metal-vtool metal-config; do
+      printf '#!/bin/sh\nexec python3 -I '\''%s/scripts/metal-wine/standin.py'\'' '\''%s'\'' "$@"\n' "$REPO" "$tool" > "$mwbin/$tool"
+      chmod +x "$mwbin/$tool"
+    done
+    {
+      echo "INIX_WINE=$mwc/wine-11.19-amd64/bin/wine"
+      echo "INIX_METAL_CACHE=$jmc"
+      echo "INIX_METAL_BIN=$mwbin"
+    } >> "$INIX_HOME/env"
+    echo "inix setup: metal-wine shims in $mwbin (INIX_WINE=$mwc/wine-11.19-amd64/bin/wine, INIX_METAL_CACHE=$jmc)" >&2 ;;
+  esac
   sed 's/^\([A-Z0-9_]*\)=\(.*\)$/export \1='"'"'\2'"'"'/' "$INIX_HOME/env" > "$INIX_HOME/env.sh"
   echo "export PATH='$INIX_HOME/bin:$SW:$DL/rcodesign-0.29.0:$LL':\"\$PATH\"" >> "$INIX_HOME/env.sh"
   if [ -n "${GITHUB_ENV:-}" ]; then cat "$INIX_HOME/env" >> "$GITHUB_ENV"; printf '%s\n' "$LL" "$DL/rcodesign-0.29.0" "$SW" "$INIX_HOME/bin" >> "$GITHUB_PATH"; fi
   case " $comps " in *" launchd "*)
     echo "export PATH='$INIX_HOME/launchd/bin':\"\$PATH\"" >> "$INIX_HOME/env.sh"
     if [ -n "${GITHUB_PATH:-}" ]; then echo "$INIX_HOME/launchd/bin" >> "$GITHUB_PATH"; fi ;;
+  esac
+  case " $comps " in *" metal-wine "*)
+    echo "export PATH='$INIX_HOME/metal-wine/bin':\"\$PATH\"" >> "$INIX_HOME/env.sh"
+    if [ -n "${GITHUB_PATH:-}" ]; then echo "$INIX_HOME/metal-wine/bin" >> "$GITHUB_PATH"; fi ;;
   esac
   case " $comps " in *" rust "*)
     # 10.INIX-744: Cargo linker, C compiler and dxrun runner for the three Apple triples (scripts/cargo-apple, docs/research/inix-744-rust-apple-targets.md),
