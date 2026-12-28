@@ -40,6 +40,40 @@ jobs:
         run: |
           sh -n scripts/install.sh
           sh -n scripts/ci/switch-to-public-ci.sh
+          bash -n apps/inix-companion/scripts/verify_layer_a_device.sh
+
+      - name: Self-test Layer A device script input validation
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/layer-a-selftest"
+          mkdir -p "$WORK"
+          MARKER="$WORK/pwned"
+          PROBE="$WORK/probe.json"
+          printf '{"bundleIdentifier":"dev.dynacom.inix.probe","profileUUID":"u1","expirationDate":"2026-01-01T00:00:00Z","dataMarker":"m1"}' > "$PROBE"
+          if bash apps/inix-companion/scripts/verify_layer_a_device.sh --probe-json "$PROBE" --threshold-seconds "BASH_VERSINFO[\$(touch $MARKER)0]"; then
+            echo "ERROR: shell injection threshold was not rejected" >&2
+            exit 1
+          fi
+          test ! -e "$MARKER"
+          printf '{"bundleIdentifier":"dev.dynacom.inix.probe","profileUUID":"u1","expirationDate":"2026-01-01T00:00:00Z","dataMarker":"line1\\nline2"}' > "$WORK/newline.json"
+          if bash apps/inix-companion/scripts/verify_layer_a_device.sh --probe-json "$WORK/newline.json" --timeout-seconds 0 --poll-interval-seconds 1; then
+            echo "ERROR: newline-injected probe JSON was not rejected" >&2
+            exit 1
+          fi
+          printf '{"bundleIdentifier":"dev.dynacom.inix.probe","profileUUID":"u1","expirationDate":"2026-01-01T00:00:00Z","dataMarker":""}' > "$WORK/empty-marker.json"
+          if bash apps/inix-companion/scripts/verify_layer_a_device.sh --probe-json "$WORK/empty-marker.json" --timeout-seconds 0 --poll-interval-seconds 1; then
+            echo "ERROR: empty dataMarker was not rejected" >&2
+            exit 1
+          fi
+
+      - name: Run InixCompanionCore Swift tests
+        run: |
+          set -euo pipefail
+          if command -v swift >/dev/null 2>&1; then
+            swift test --package-path apps/inix-companion
+          else
+            echo "::notice::swift toolchain not installed on runner; skipping swift test"
+          fi
 
       - name: Install pinned numpy for offline asset self-tests
         run: |

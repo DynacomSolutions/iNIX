@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreFoundation)
+import CoreFoundation
+#endif
 
 public enum EntitlementValue: Equatable, Sendable {
     case string(String)
@@ -67,24 +70,36 @@ public struct ProvisioningProfile: Equatable, Sendable {
 
 public enum ProvisioningProfileParserError: Error, Equatable, Sendable {
     case emptyData
+    case unsignedPlistRejected
     case plistNotFound
     case malformedPlist(String)
     case missingRequiredField(String)
 }
 
+/// Extracts plist metadata from a `.mobileprovision` file.
+///
+/// SECURITY NOTE: This parser extracts plist metadata ONLY. It does NOT verify
+/// CMS/PKCS#7 cryptographic signatures, certificate chains, or Apple trust anchors.
+/// Callers must verify code signatures and provisioning trust separately before
+/// trusting extracted claims for installation.
 public enum ProvisioningProfileParser {
     private static let xmlHeaderToken = Data("<?xml".utf8)
     private static let plistStartToken = Data("<plist".utf8)
     private static let plistEndToken = Data("</plist>".utf8)
+    private static let asn1SequenceTag: UInt8 = 0x30
 
-    public static func parse(fileURL: URL) throws -> ProvisioningProfile {
+    public static func parse(fileURL: URL, allowUnsignedPlist: Bool = false) throws -> ProvisioningProfile {
         let data = try Data(contentsOf: fileURL)
-        return try parse(cmsData: data)
+        return try parse(cmsData: data, allowUnsignedPlist: allowUnsignedPlist)
     }
 
-    /// Safely extracts the embedded XML property list from a CMS-signed
-    /// `.mobileprovision` envelope without invoking external tools.
-    public static func extractPlistData(from cmsData: Data) throws -> Data {
+    /// Extracts the embedded XML property list bytes from a CMS-enveloped
+    /// `.mobileprovision` payload without invoking external tools.
+    ///
+    /// Does NOT perform CMS cryptographic signature verification.
+    /// Bare unsigned plists are rejected unless `allowUnsignedPlist` is `true`
+    /// (intended solely for unit test fixtures).
+    public static func extractPlistData(from cmsData: Data, allowUnsignedPlist: Bool = false) throws -> Data {
         guard !cmsData.isEmpty else {
             throw ProvisioningProfileParserError.emptyData
         }
@@ -104,11 +119,22 @@ public enum ProvisioningProfileParser {
             throw ProvisioningProfileParserError.plistNotFound
         }
 
+        if !allowUnsignedPlist {
+            // Require a CMS DER SEQUENCE envelope (0x30 prefix, non-empty envelope
+            // header before plist, and trailing signature bytes after </plist>).
+            // NOTE: This is a structural check only, NOT cryptographic verification.
+            let hasCMSPrefix = cmsData.first == asn1SequenceTag && startIndex > cmsData.startIndex
+            let hasCMSSuffix = endRange.upperBound < cmsData.endIndex
+            guard hasCMSPrefix && hasCMSSuffix else {
+                throw ProvisioningProfileParserError.unsignedPlistRejected
+            }
+        }
+
         return cmsData.subdata(in: startIndex..<endRange.upperBound)
     }
 
-    public static func parse(cmsData: Data) throws -> ProvisioningProfile {
-        let plistData = try extractPlistData(from: cmsData)
+    public static func parse(cmsData: Data, allowUnsignedPlist: Bool = false) throws -> ProvisioningProfile {
+        let plistData = try extractPlistData(from: cmsData, allowUnsignedPlist: allowUnsignedPlist)
 
         let rawObject: Any
         do {
@@ -160,8 +186,17 @@ public enum ProvisioningProfileParser {
     }
 
     private static func convertEntitlementValue(_ value: Any) -> EntitlementValue {
-        if let boolValue = value as? Bool {
+        // Distinguish Bool from integer NSNumber on both Darwin and Linux.
+        if type(of: value) == Bool.self, let boolValue = value as? Bool {
             return .bool(boolValue)
+        }
+        if let number = value as? NSNumber {
+            #if canImport(CoreFoundation)
+            if CFGetTypeID(number) == CFBooleanGetTypeID() {
+                return .bool(number.boolValue)
+            }
+            #endif
+            return .int(number.intValue)
         }
         if let intValue = value as? Int {
             return .int(intValue)

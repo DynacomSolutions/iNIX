@@ -55,14 +55,49 @@ public struct RefreshConfiguration: Codable, Equatable, Sendable {
         guard let scheme = url.scheme?.lowercased(), let host = url.host, !host.isEmpty else {
             return false
         }
+        // Reject embedded credentials (e.g. https://user:pass@host).
+        if url.user != nil || url.password != nil {
+            return false
+        }
+        let lowerHost = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        // Reject RFC 2606 / placeholder .invalid hosts.
+        if lowerHost == "invalid" || lowerHost.hasSuffix(".invalid") {
+            return false
+        }
+        // Reject control characters or whitespace in host.
+        if lowerHost.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7F || CharacterSet.whitespaces.contains($0) }) {
+            return false
+        }
         if scheme == "https" {
             return true
         }
         if scheme == "http" && allowInsecureLocalhost {
-            let lowerHost = host.lowercased()
             return lowerHost == "localhost" || lowerHost == "127.0.0.1" || lowerHost == "::1"
         }
         return false
+    }
+
+    /// Produces a safe, redacted, truncated representation of a URL string for
+    /// error messages and notifications (strips credentials, query, and fragment).
+    public static func redactedURLDescription(_ raw: String, maxLength: Int = 120) -> String {
+        let sanitized: String
+        if let components = URLComponents(string: raw) {
+            var copy = components
+            copy.user = nil
+            copy.password = nil
+            copy.query = nil
+            copy.fragment = nil
+            sanitized = copy.string ?? "<invalid-url>"
+        } else {
+            sanitized = "<invalid-url>"
+        }
+        let noControl = String(sanitized.unicodeScalars.map { scalar in
+            (scalar.value < 0x20 || scalar.value == 0x7F) ? "?" : Character(scalar)
+        })
+        if noControl.count <= maxLength {
+            return noControl
+        }
+        return String(noControl.prefix(maxLength)) + "..."
     }
 }
 
@@ -231,6 +266,7 @@ public enum RefreshState: Equatable, Sendable {
     case installing
     case succeeded(newExpiration: Date)
     case rolledBack(reason: String, preservedExpiration: Date)
+    case unverifiedRollback(reason: String, preservedExpiration: Date)
 }
 
 public enum NotificationDecision: Equatable, Sendable {
@@ -328,5 +364,10 @@ public struct RefreshStateMachine: Equatable, Sendable {
     public mutating func rollback(reason: String) {
         signatureVerified = false
         state = .rolledBack(reason: reason, preservedExpiration: preservedExpiration)
+    }
+
+    public mutating func markUnverifiedRollback(reason: String) {
+        signatureVerified = false
+        state = .unverifiedRollback(reason: reason, preservedExpiration: preservedExpiration)
     }
 }

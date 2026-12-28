@@ -4,29 +4,39 @@ import InixCompanionCore
 struct SettingsView: View {
     @ObservedObject var model: CompanionAppModel
     @State private var anisetteURLText: String = ""
+    @State private var anisetteValidationMessage: String?
     @State private var customThresholdText: String = ""
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Self-Hosted Anisette Server") {
-                    TextField("https://anisette.example.invalid", text: $anisetteURLText)
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .onChange(of: anisetteURLText) { _, newValue in
-                            if let url = URL(string: newValue.trimmingCharacters(in: .whitespacesAndNewlines)) {
-                                model.configuration.anisetteURL = url
+                    HStack {
+                        TextField("https://anisette.example.com", text: $anisetteURLText)
+                            .keyboardType(.URL)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .onSubmit {
+                                saveAnisetteURL()
                             }
+                        Button("Save") {
+                            saveAnisetteURL()
                         }
+                    }
 
-                    Text(
-                        model.configuration.isAnisetteURLValid()
-                            ? "Valid URL configured (no SaaS lock-in)."
-                            : "Enter an HTTPS URL (or HTTP localhost for testing)."
-                    )
-                    .font(.caption)
-                    .foregroundStyle(model.configuration.isAnisetteURLValid() ? Color.secondary : Color.red)
+                    if let message = anisetteValidationMessage {
+                        Text(message)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    } else {
+                        Text(
+                            model.configuration.isAnisetteURLValid()
+                                ? "Valid URL configured (no SaaS lock-in)."
+                                : "Enter an HTTPS URL (or HTTP localhost for testing). Placeholder .invalid hosts and embedded credentials are rejected."
+                        )
+                        .font(.caption)
+                        .foregroundStyle(model.configuration.isAnisetteURLValid() ? Color.secondary : Color.red)
+                    }
                 }
 
                 Section("Device Pairing File") {
@@ -34,6 +44,11 @@ struct SettingsView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     LabeledContent("Status", value: model.hasPairingFile ? "Found" : "Missing")
+                    Button("Import Pairing File from Current Path") {
+                        let trimmed = model.pairingFilePath.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !trimmed.isEmpty else { return }
+                        _ = model.importPairingFile(from: URL(fileURLWithPath: trimmed))
+                    }
                     Text("Used with the local loopback tunnel so refresh works while travelling without a PC or Mac.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -75,6 +90,16 @@ struct SettingsView: View {
                 anisetteURLText = model.configuration.anisetteURL.absoluteString
                 customThresholdText = String(Int(model.configuration.refreshBeforeExpiry))
             }
+        }
+    }
+
+    private func saveAnisetteURL() {
+        let accepted = model.updateAnisetteURL(anisetteURLText)
+        if accepted {
+            anisetteValidationMessage = nil
+        } else {
+            let safe = RefreshConfiguration.redactedURLDescription(anisetteURLText)
+            anisetteValidationMessage = "Invalid Anisette URL (\(safe)). Use HTTPS without credentials or .invalid hosts."
         }
     }
 }

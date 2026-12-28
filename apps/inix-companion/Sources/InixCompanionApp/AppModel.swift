@@ -9,11 +9,13 @@ public final class CompanionAppModel: ObservableObject {
         static let failureAlertThreshold = "dev.dynacom.inix.companion.failureAlertThreshold"
         static let liveContainerExport = "dev.dynacom.inix.companion.liveContainerExport"
         static let pairingFilePath = "dev.dynacom.inix.companion.pairingFilePath"
-        static let managedApps = "dev.dynacom.inix.companion.managedApps"
         static let lastProbeReport = "dev.dynacom.inix.companion.lastProbeReport"
     }
 
     private let defaults: UserDefaults
+    private let repository: AppStoreRepository
+    private let coordinator: LoopbackRefreshCoordinator
+    private let notifier: UserNotificationFailureNotifier
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
@@ -25,9 +27,7 @@ public final class CompanionAppModel: ObservableObject {
         didSet { defaults.set(pairingFilePath, forKey: DefaultsKey.pairingFilePath) }
     }
 
-    @Published public var apps: [ManagedAppRecord] {
-        didSet { saveApps() }
-    }
+    @Published public var apps: [ManagedAppRecord] = []
 
     @Published public var lastProbeReport: ProbeStatusReport? {
         didSet { saveProbeReport() }
@@ -36,8 +36,17 @@ public final class CompanionAppModel: ObservableObject {
     @Published public var isRefreshing: Bool = false
     @Published public var statusBanner: String = "Idle"
 
-    public init(defaults: UserDefaults = .standard) {
+    public init(
+        defaults: UserDefaults = .standard,
+        repository: AppStoreRepository? = nil,
+        bridge: (AnisetteClient & DeveloperServicesClient & AppResigner & SignatureVerifier & LoopbackInstaller)? = nil
+    ) {
         self.defaults = defaults
+        let concreteRepo = repository ?? FileBackedAppStoreRepository()
+        self.repository = concreteRepo
+        let concreteNotifier = UserNotificationFailureNotifier()
+        self.notifier = concreteNotifier
+
         encoder.dateEncodingStrategy = .iso8601
         decoder.dateDecodingStrategy = .iso8601
 
@@ -53,20 +62,17 @@ public final class CompanionAppModel: ObservableObject {
 
         let liveContainerEnabled = defaults.bool(forKey: DefaultsKey.liveContainerExport)
 
-        self.configuration = RefreshConfiguration(
+        let initialConfig = RefreshConfiguration(
             refreshBeforeExpiry: refreshThreshold,
             anisetteURL: anisetteURL,
             failureAlertThreshold: alertThreshold,
             liveContainerExportEnabled: liveContainerEnabled
         )
-        self.pairingFilePath = defaults.string(forKey: DefaultsKey.pairingFilePath) ?? ""
+        let initialPairingPath = defaults.string(forKey: DefaultsKey.pairingFilePath) ?? ""
 
-        if let data = defaults.data(forKey: DefaultsKey.managedApps),
-           let decoded = try? decoder.decode([ManagedAppRecord].self, from: data) {
-            self.apps = decoded
-        } else {
-            self.apps = []
-        }
+        self.configuration = initialConfig
+        self.pairingFilePath = initialPairingPath
+        self.apps = concreteRepo.loadApps()
 
         if let probeData = defaults.data(forKey: DefaultsKey.lastProbeReport),
            let decodedProbe = try? decoder.decode(ProbeStatusReport.self, from: probeData) {
@@ -74,6 +80,42 @@ public final class CompanionAppModel: ObservableObject {
         } else {
             self.lastProbeReport = nil
         }
+
+        let concreteBridge = bridge ?? LoopbackRefreshBridge(
+            pairingFileURLProvider: {
+                let path = defaults.string(forKey: DefaultsKey.pairingFilePath) ?? ""
+                return path.isEmpty ? nil : URL(fileURLWithPath: path)
+            }
+        )
+
+        self.coordinator = LoopbackRefreshCoordinator(
+            anisetteClient: concreteBridge,
+            developerServices: concreteBridge,
+            resigner: concreteBridge,
+            verifier: concreteBridge,
+            installer: concreteBridge,
+            repository: concreteRepo,
+            notifier: concreteNotifier,
+            configurationProvider: {
+                let stored = defaults.string(forKey: DefaultsKey.anisetteURL)
+                let url = stored.flatMap(URL.init(string:)) ?? RefreshConfiguration.defaultConfiguration.anisetteURL
+                let refresh = defaults.object(forKey: DefaultsKey.refreshBeforeExpiry) as? TimeInterval
+                    ?? RefreshPolicyConstants.defaultRefreshBeforeExpiry
+                let alert = defaults.object(forKey: DefaultsKey.failureAlertThreshold) as? TimeInterval
+                    ?? RefreshPolicyConstants.defaultFailureAlertThreshold
+                let live = defaults.bool(forKey: DefaultsKey.liveContainerExport)
+                return RefreshConfiguration(
+                    refreshBeforeExpiry: refresh,
+                    anisetteURL: url,
+                    failureAlertThreshold: alert,
+                    liveContainerExportEnabled: live
+                )
+            },
+            pairingFileAvailable: {
+                let path = defaults.string(forKey: DefaultsKey.pairingFilePath) ?? ""
+                return !path.isEmpty && FileManager.default.fileExists(atPath: path)
+            }
+        )
     }
 
     public var slotSummary: SlotSummary {
@@ -84,69 +126,210 @@ public final class CompanionAppModel: ObservableObject {
         !pairingFilePath.isEmpty && FileManager.default.fileExists(atPath: pairingFilePath)
     }
 
+    public func requestNotificationPermission() async {
+        await notifier.requestAuthorizationIfNeeded()
+    }
+
+    /// Validates and saves a user-entered Anisette server URL.
+    /// Returns `true` if accepted and persisted; `false` with an error banner otherwise.
+    @discardableResult
+    public func updateAnisetteURL(_ rawText: String) -> Bool {
+        let trimmed = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed),
+              RefreshConfiguration.validateAnisetteURL(url, allowInsecureLocalhost: configuration.allowInsecureLocalhost) else {
+            let safe = RefreshConfiguration.redactedURLDescription(trimmed)
+            statusBanner = "Rejected Anisette URL (\(safe)). Enter a valid HTTPS URL (no credentials or .invalid hosts)."
+            return false
+        }
+        configuration.anisetteURL = url
+        statusBanner = "Saved Anisette URL: \(RefreshConfiguration.redactedURLDescription(url.absoluteString))"
+        return true
+    }
+
+    /// Copies a device pairing file into Application Support and records its path.
+    @discardableResult
+    public func importPairingFile(from sourceURL: URL) -> Bool {
+        guard FileManager.default.fileExists(atPath: sourceURL.path) else {
+            statusBanner = "Pairing file not found."
+            return false
+        }
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        let destDir = base.appendingPathComponent("InixCompanion", isDirectory: true)
+        let destURL = destDir.appendingPathComponent("device-pairing.plist")
+        do {
+            try FileManager.default.createDirectory(at: destDir, withIntermediateDirectories: true)
+            if FileManager.default.fileExists(atPath: destURL.path) {
+                try FileManager.default.removeItem(at: destURL)
+            }
+            try FileManager.default.copyItem(at: sourceURL, to: destURL)
+            pairingFilePath = destURL.path
+            statusBanner = "Imported device pairing file."
+            return true
+        } catch {
+            statusBanner = "Failed to import pairing file: \(error.localizedDescription)"
+            return false
+        }
+    }
+
+    /// Registers a managed app in the file-backed repository after validating its bundle ID and team ID.
+    @discardableResult
+    public func registerApp(
+        bundleIdentifier: String,
+        displayName: String,
+        teamIdentifier: String,
+        profileUUID: String,
+        expiresAt: Date,
+        usesLiveContainer: Bool = false
+    ) -> Bool {
+        guard CompanionURLRouter.isValidBundleIdentifier(bundleIdentifier) else {
+            statusBanner = "Invalid bundle identifier: \(bundleIdentifier)"
+            return false
+        }
+        guard !teamIdentifier.isEmpty else {
+            statusBanner = "Team identifier is required."
+            return false
+        }
+        let record = ManagedAppRecord(
+            bundleIdentifier: bundleIdentifier,
+            displayName: displayName.isEmpty ? bundleIdentifier : displayName,
+            teamIdentifier: teamIdentifier,
+            profileUUID: profileUUID,
+            installedAt: Date(),
+            expiresAt: expiresAt,
+            usesLiveContainer: usesLiveContainer
+        )
+        let admission = SlotTracker.canInstall(app: record, existingApps: apps)
+        guard admission == .allowed else {
+            statusBanner = "Cannot register app: free Personal Team slot limit reached."
+            return false
+        }
+        var current = repository.loadApps()
+        if let idx = current.firstIndex(where: { $0.bundleIdentifier == bundleIdentifier }) {
+            current[idx] = record
+        } else {
+            current.append(record)
+        }
+        repository.saveApps(current)
+        apps = current
+        statusBanner = "Registered \(record.displayName) (\(record.bundleIdentifier))."
+        return true
+    }
+
+    public func removeApp(bundleIdentifier: String) {
+        var current = repository.loadApps()
+        current.removeAll { $0.bundleIdentifier == bundleIdentifier }
+        repository.saveApps(current)
+        apps = current
+        statusBanner = "Removed \(bundleIdentifier)."
+    }
+
     public func handleIncomingURL(_ url: URL) async {
         do {
             let route = try CompanionURLRouter.parse(url)
             switch route {
             case .refreshAll:
-                await refreshAll(force: true)
+                // External URL links never force-refresh without explicit in-app confirmation.
+                await refreshAll(force: false)
             case let .refresh(bundleIdentifier):
-                await refresh(bundleIdentifier: bundleIdentifier, force: true)
+                // Refresh only the named bundle ID and never force from an external URL.
+                await refresh(bundleIdentifier: bundleIdentifier, force: false)
             case .status:
                 statusBanner = statusSummaryText(at: Date())
             case let .probeReport(report):
+                // Preserve untrusted provenance; never mutate verified local app records.
                 lastProbeReport = report
-                statusBanner = "Probe report recorded for \(report.bundleIdentifier)"
+                statusBanner = "External (untrusted) probe report recorded for \(report.bundleIdentifier)"
             }
         } catch {
             statusBanner = "Invalid link: \(error.localizedDescription)"
         }
     }
 
-    public func refreshAll(force: Bool = false) async {
-        guard !isRefreshing else { return }
+    /// Runs `LoopbackRefreshCoordinator.refreshAll` and returns `true` only when
+    /// no app encountered an error or unverified rollback.
+    @discardableResult
+    public func refreshAll(force: Bool = false) async -> Bool {
+        guard !isRefreshing else {
+            statusBanner = "Refresh already in progress."
+            return false
+        }
         guard configuration.isAnisetteURLValid() else {
-            statusBanner = "Configure a valid HTTPS Anisette URL in Settings."
-            return
+            let safe = RefreshConfiguration.redactedURLDescription(configuration.anisetteURL.absoluteString)
+            statusBanner = "Configure a valid HTTPS Anisette URL in Settings (current: \(safe))."
+            return false
         }
         guard hasPairingFile else {
             statusBanner = "Import a device pairing file before refreshing."
-            return
+            return false
         }
 
         isRefreshing = true
         defer { isRefreshing = false }
 
-        let now = Date()
-        var dueCount = 0
-        for app in apps {
-            let decision = RefreshPolicy.evaluate(
-                expiresAt: app.expiresAt,
-                now: now,
-                refreshBeforeExpiry: configuration.refreshBeforeExpiry
-            )
-            if force || decision != .skip(remaining: app.remainingTTL(at: now)) {
-                dueCount += 1
-            }
-        }
+        let results = await coordinator.refreshAll(force: force)
+        apps = repository.loadApps()
 
-        if dueCount == 0 {
+        let failures = results.filter { $0.errorMessage != nil }
+        let refreshed = results.filter { !$0.skipped && $0.errorMessage == nil }
+
+        if let firstFailure = failures.first {
+            statusBanner = "Refresh failed for \(firstFailure.bundleIdentifier): \(firstFailure.errorMessage ?? "unknown error")"
+            return false
+        }
+        if refreshed.isEmpty {
             statusBanner = "All apps are valid outside the renewal window."
-            return
+            return true
         }
-
-        // Actual loopback tunnel + Anisette HTTP transport binds to platform-specific
-        // drivers provided during USB bootstrap. This app model enforces the atomic
-        // coordinator policy and surfaces status deterministically.
-        statusBanner = "Queued \(dueCount) app(s) for loopback refresh (threshold: \(Int(configuration.refreshBeforeExpiry))s)."
+        statusBanner = "Refreshed \(refreshed.count) app(s) over loopback."
+        return true
     }
 
-    public func refresh(bundleIdentifier: String, force: Bool = false) async {
+    /// Refreshes ONLY the named bundle identifier via `LoopbackRefreshCoordinator`.
+    @discardableResult
+    public func refresh(bundleIdentifier: String, force: Bool = false) async -> Bool {
+        guard CompanionURLRouter.isValidBundleIdentifier(bundleIdentifier) else {
+            statusBanner = "Invalid bundle identifier."
+            return false
+        }
+        guard !isRefreshing else {
+            statusBanner = "Refresh already in progress."
+            return false
+        }
         guard apps.contains(where: { $0.bundleIdentifier == bundleIdentifier }) else {
             statusBanner = "Unknown bundle identifier: \(bundleIdentifier)"
-            return
+            return false
         }
-        await refreshAll(force: force)
+        guard configuration.isAnisetteURLValid() else {
+            let safe = RefreshConfiguration.redactedURLDescription(configuration.anisetteURL.absoluteString)
+            statusBanner = "Configure a valid HTTPS Anisette URL in Settings (current: \(safe))."
+            return false
+        }
+        guard hasPairingFile else {
+            statusBanner = "Import a device pairing file before refreshing."
+            return false
+        }
+
+        isRefreshing = true
+        defer { isRefreshing = false }
+
+        do {
+            let result = try await coordinator.refresh(bundleIdentifier: bundleIdentifier, force: force)
+            apps = repository.loadApps()
+            if let errorMessage = result.errorMessage {
+                statusBanner = "Refresh failed for \(bundleIdentifier): \(errorMessage)"
+                return false
+            }
+            if result.skipped {
+                statusBanner = "\(bundleIdentifier) is valid outside the renewal window."
+            } else {
+                statusBanner = "Refreshed \(bundleIdentifier) over loopback."
+            }
+            return true
+        } catch {
+            statusBanner = "Refresh failed for \(bundleIdentifier): \(error.localizedDescription)"
+            return false
+        }
     }
 
     public func statusSummaryText(at now: Date) -> String {
@@ -169,12 +352,6 @@ public final class CompanionAppModel: ObservableObject {
         defaults.set(configuration.refreshBeforeExpiry, forKey: DefaultsKey.refreshBeforeExpiry)
         defaults.set(configuration.failureAlertThreshold, forKey: DefaultsKey.failureAlertThreshold)
         defaults.set(configuration.liveContainerExportEnabled, forKey: DefaultsKey.liveContainerExport)
-    }
-
-    private func saveApps() {
-        if let data = try? encoder.encode(apps) {
-            defaults.set(data, forKey: DefaultsKey.managedApps)
-        }
     }
 
     private func saveProbeReport() {

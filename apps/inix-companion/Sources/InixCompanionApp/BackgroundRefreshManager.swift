@@ -7,11 +7,35 @@ import BackgroundTasks
 import UserNotifications
 #endif
 
-public final class BackgroundRefreshManager {
+/// Thread-safe one-shot guard ensuring `BGTask.setTaskCompleted(success:)` is called at most once.
+private final class AtomicTaskCompletionGuard: @unchecked Sendable {
+    private let lock = NSLock()
+    private var completed = false
+
+    func tryComplete() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if completed {
+            return false
+        }
+        completed = true
+        return true
+    }
+}
+
+public final class BackgroundRefreshManager: @unchecked Sendable {
     public static let shared = BackgroundRefreshManager()
     public static let taskIdentifier = RefreshPolicyConstants.backgroundRefreshTaskIdentifier
 
     private init() {}
+
+    public static func expiryNotificationIdentifier(for bundleIdentifier: String) -> String {
+        "inix.expiry.\(bundleIdentifier)"
+    }
+
+    public static func failureNotificationIdentifier(for bundleIdentifier: String) -> String {
+        "inix.failure.\(bundleIdentifier)"
+    }
 
     public func registerTasks() {
         #if canImport(BackgroundTasks)
@@ -33,7 +57,19 @@ public final class BackgroundRefreshManager {
         #endif
     }
 
-    public func dispatchNotification(_ decision: NotificationDecision) async {
+    public func cancelNotifications(for bundleIdentifier: String) {
+        #if canImport(UserNotifications)
+        let identifiers = [
+            Self.expiryNotificationIdentifier(for: bundleIdentifier),
+            Self.failureNotificationIdentifier(for: bundleIdentifier),
+        ]
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+        center.removeDeliveredNotifications(withIdentifiers: identifiers)
+        #endif
+    }
+
+    public func dispatchNotification(_ decision: NotificationDecision, bundleIdentifier: String = "global") async {
         #if canImport(UserNotifications)
         let center = UNUserNotificationCenter.current()
         switch decision {
@@ -45,7 +81,7 @@ public final class BackgroundRefreshManager {
             content.body = body
             content.sound = .default
             let request = UNNotificationRequest(
-                identifier: "inix-refresh-failure-\(UUID().uuidString)",
+                identifier: Self.failureNotificationIdentifier(for: bundleIdentifier),
                 content: content,
                 trigger: nil
             )
@@ -58,7 +94,7 @@ public final class BackgroundRefreshManager {
             content.sound = .default
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
             let request = UNNotificationRequest(
-                identifier: "inix-expiry-warning-\(UUID().uuidString)",
+                identifier: Self.expiryNotificationIdentifier(for: bundleIdentifier),
                 content: content,
                 trigger: trigger
             )
@@ -71,15 +107,21 @@ public final class BackgroundRefreshManager {
     private func handle(_ task: BGAppRefreshTask) {
         scheduleNextRefresh()
 
+        let completionGuard = AtomicTaskCompletionGuard()
+
         let work = Task { @MainActor in
             let model = CompanionAppModel()
-            await model.refreshAll(force: false)
-            task.setTaskCompleted(success: true)
+            let succeeded = await model.refreshAll(force: false)
+            if completionGuard.tryComplete() {
+                task.setTaskCompleted(success: succeeded)
+            }
         }
 
         task.expirationHandler = {
             work.cancel()
-            task.setTaskCompleted(success: false)
+            if completionGuard.tryComplete() {
+                task.setTaskCompleted(success: false)
+            }
         }
     }
     #endif

@@ -59,6 +59,9 @@ struct DashboardView: View {
                         LabeledContent("Bundle ID", value: probe.bundleIdentifier)
                         LabeledContent("Profile UUID", value: probe.profileUUID)
                         LabeledContent("Expires", value: probe.expirationDate.formatted(date: .abbreviated, time: .shortened))
+                        if probe.untrustedExternalInput {
+                            LabeledContent("Provenance", value: "Untrusted external URL")
+                        }
                         if !probe.dataMarker.isEmpty {
                             LabeledContent("Data marker", value: probe.dataMarker)
                         }

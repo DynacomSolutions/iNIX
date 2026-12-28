@@ -4,11 +4,11 @@ import InixCompanionCore
 import AppIntents
 
 public struct RefreshInstalledAppsIntent: AppIntent {
-    public static var title: LocalizedStringResource = "Refresh Installed Apps"
-    public static var description = IntentDescription(
+    public static let title: LocalizedStringResource = "Refresh Installed Apps"
+    public static let description = IntentDescription(
         "Refreshes all iNIX-managed Personal Team apps over the local loopback tunnel."
     )
-    public static var openAppWhenRun: Bool = true
+    public static let openAppWhenRun: Bool = true
 
     public init() {}
 

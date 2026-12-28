@@ -6,9 +6,9 @@ set -euo pipefail
 # InixRefreshProbe, and polls until E2 > E1 within 1 hour with app data intact.
 
 BUNDLE_ID="dev.dynacom.inix.probe"
-THRESHOLD_SECONDS=604500
-TIMEOUT_SECONDS=3600
-POLL_INTERVAL_SECONDS=30
+THRESHOLD_SECONDS="604500"
+TIMEOUT_SECONDS="3600"
+POLL_INTERVAL_SECONDS="30"
 PROBE_JSON=""
 INITIAL_JSON=""
 UDID=""
@@ -39,38 +39,81 @@ Example:
 EOF
 }
 
+require_uint() {
+  local name="$1"
+  local value="$2"
+  if [[ ! "${value}" =~ ^[0-9]+$ ]]; then
+    echo "Error: ${name} must be a non-negative integer (got '${value}')" >&2
+    exit 2
+  fi
+}
+
+require_no_control_chars() {
+  local name="$1"
+  local value="$2"
+  if [[ "${value}" =~ [[:cntrl:]] ]]; then
+    echo "Error: ${name} must not contain control characters" >&2
+    exit 2
+  fi
+}
+
+require_bundle_id() {
+  local value="$1"
+  if [[ ${#value} -gt 255 || ! "${value}" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]]; then
+    echo "Error: --bundle-id must be a valid reverse-DNS identifier (got '${value}')" >&2
+    exit 2
+  fi
+}
+
+require_arg_value() {
+  local flag="$1"
+  if [[ $# -lt 2 ]]; then
+    echo "Error: ${flag} requires a value" >&2
+    usage >&2
+    exit 2
+  fi
+}
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --probe-json)
-      PROBE_JSON="${2:-}"
+      require_arg_value "$@"
+      PROBE_JSON="$2"
       shift 2
       ;;
     --initial-json)
-      INITIAL_JSON="${2:-}"
+      require_arg_value "$@"
+      INITIAL_JSON="$2"
       shift 2
       ;;
     --bundle-id)
-      BUNDLE_ID="${2:-}"
+      require_arg_value "$@"
+      BUNDLE_ID="$2"
       shift 2
       ;;
     --udid)
-      UDID="${2:-}"
+      require_arg_value "$@"
+      UDID="$2"
       shift 2
       ;;
     --anisette-url)
-      ANISETTED_URL="${2:-}"
+      require_arg_value "$@"
+      ANISETTED_URL="$2"
       shift 2
       ;;
     --threshold-seconds)
-      THRESHOLD_SECONDS="${2:-}"
+      require_arg_value "$@"
+      THRESHOLD_SECONDS="$2"
       shift 2
       ;;
     --timeout-seconds)
-      TIMEOUT_SECONDS="${2:-}"
+      require_arg_value "$@"
+      TIMEOUT_SECONDS="$2"
       shift 2
       ;;
-    --poll-interval-seconds)
-      POLL_INTERVAL_SECONDS="${2:-}"
+    --poll-interval-seconds|--poll-interval)
+      require_arg_value "$@"
+      POLL_INTERVAL_SECONDS="$2"
       shift 2
       ;;
     -h|--help)
@@ -91,28 +134,118 @@ if [[ -z "${PROBE_JSON}" ]]; then
   exit 2
 fi
 
+require_uint "--threshold-seconds" "${THRESHOLD_SECONDS}"
+require_uint "--timeout-seconds" "${TIMEOUT_SECONDS}"
+require_uint "--poll-interval-seconds" "${POLL_INTERVAL_SECONDS}"
+require_bundle_id "${BUNDLE_ID}"
+require_no_control_chars "--probe-json" "${PROBE_JSON}"
+require_no_control_chars "--initial-json" "${INITIAL_JSON}"
+require_no_control_chars "--udid" "${UDID}"
+require_no_control_chars "--anisette-url" "${ANISETTED_URL}"
+
+if [[ "${POLL_INTERVAL_SECONDS}" -lt 1 ]]; then
+  echo "Error: --poll-interval-seconds must be at least 1" >&2
+  exit 2
+fi
+
 if [[ "${THRESHOLD_SECONDS}" -ne 604500 ]]; then
   echo "Warning: Layer A short-cycle verification expects --threshold-seconds 604500 (got ${THRESHOLD_SECONDS})." >&2
 fi
 
-read_probe_fields() {
+# Emit 5 NUL-delimited fields:
+#   bundleIdentifier, profileUUID, expirationDate, expirationEpoch, dataMarker
+# Uses `python3 -I` so cwd modules cannot shadow stdlib imports.
+read_probe_fields_nul() {
   local json_path="$1"
-  python3 - "$json_path" <<'PY'
+  python3 -I - "$json_path" <<'PY'
 import datetime
 import json
 import sys
 
-with open(sys.argv[1], "r", encoding="utf-8") as fh:
-    data = json.load(fh)
+def fail(msg: str) -> None:
+    print(f"Error: {msg}", file=sys.stderr)
+    sys.exit(1)
 
-exp_raw = data["expirationDate"]
-exp_dt = datetime.datetime.fromisoformat(exp_raw.replace("Z", "+00:00"))
-print(data.get("bundleIdentifier", ""))
-print(data.get("profileUUID", ""))
-print(exp_raw)
-print(int(exp_dt.timestamp()))
-print(data.get("dataMarker", ""))
+def clean_str(data: dict, key: str, required: bool = False) -> str:
+    value = data.get(key, "")
+    if value is None:
+        value = ""
+    if not isinstance(value, str):
+        fail(f"field '{key}' must be a string")
+    if required and not value:
+        fail(f"field '{key}' is required and must be non-empty")
+    for ch in value:
+        code = ord(ch)
+        if code < 0x20 or code == 0x7F:
+            fail(f"field '{key}' contains forbidden control character")
+    return value
+
+try:
+    with open(sys.argv[1], "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+except (OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
+    fail(f"could not decode probe JSON '{sys.argv[1]}': {exc}")
+
+if not isinstance(data, dict):
+    fail("probe JSON root must be an object")
+
+bundle_id = clean_str(data, "bundleIdentifier", required=True)
+profile_uuid = clean_str(data, "profileUUID", required=False)
+exp_raw = clean_str(data, "expirationDate", required=True)
+data_marker = clean_str(data, "dataMarker", required=False)
+
+try:
+    exp_dt = datetime.datetime.fromisoformat(exp_raw.replace("Z", "+00:00"))
+except ValueError as exc:
+    fail(f"invalid ISO8601 expirationDate '{exp_raw}': {exc}")
+
+if exp_dt.tzinfo is None:
+    exp_dt = exp_dt.replace(tzinfo=datetime.timezone.utc)
+
+exp_epoch = int(exp_dt.timestamp())
+if exp_epoch < 0:
+    fail(f"expirationDate epoch must be non-negative (got {exp_epoch})")
+
+fields = [bundle_id, profile_uuid, exp_raw, str(exp_epoch), data_marker]
+sys.stdout.write("\0".join(fields) + "\0")
 PY
+}
+
+parse_probe_file() {
+  local json_path="$1"
+  local -a parsed=()
+  local field=""
+  local fd=""
+  local pid=""
+
+  exec {fd}< <(read_probe_fields_nul "${json_path}")
+  pid=$!
+  while IFS= read -r -d '' field <&"${fd}"; do
+    parsed+=("${field}")
+  done
+  exec {fd}<&-
+
+  if ! wait "${pid}"; then
+    return 1
+  fi
+
+  if [[ ${#parsed[@]} -ne 5 ]]; then
+    echo "Error: expected 5 fields from probe JSON '${json_path}', got ${#parsed[@]}" >&2
+    return 1
+  fi
+
+  PARSED_BUNDLE="${parsed[0]}"
+  PARSED_UUID="${parsed[1]}"
+  PARSED_EXP_RAW="${parsed[2]}"
+  PARSED_EXP_EPOCH="${parsed[3]}"
+  PARSED_MARKER="${parsed[4]}"
+
+  if [[ ! "${PARSED_EXP_EPOCH}" =~ ^[0-9]+$ ]]; then
+    echo "Error: parsed expirationEpoch is not a valid non-negative integer" >&2
+    return 1
+  fi
+
+  return 0
 }
 
 baseline_path="${INITIAL_JSON:-$PROBE_JSON}"
@@ -121,15 +254,32 @@ if [[ ! -f "${baseline_path}" ]]; then
   exit 1
 fi
 
-mapfile -t BASE < <(read_probe_fields "${baseline_path}")
-BASE_BUNDLE="${BASE[0]}"
-BASE_UUID="${BASE[1]}"
-BASE_EXP_RAW="${BASE[2]}"
-BASE_EXP_EPOCH="${BASE[3]}"
-BASE_MARKER="${BASE[4]}"
+PARSED_BUNDLE=""
+PARSED_UUID=""
+PARSED_EXP_RAW=""
+PARSED_EXP_EPOCH=""
+PARSED_MARKER=""
+
+if ! parse_probe_file "${baseline_path}"; then
+  echo "Error: failed to read baseline JSON: ${baseline_path}" >&2
+  exit 1
+fi
+
+BASE_BUNDLE="${PARSED_BUNDLE}"
+BASE_UUID="${PARSED_UUID}"
+BASE_EXP_RAW="${PARSED_EXP_RAW}"
+BASE_EXP_EPOCH="${PARSED_EXP_EPOCH}"
+BASE_MARKER="${PARSED_MARKER}"
+
+require_uint "baseline expirationEpoch" "${BASE_EXP_EPOCH}"
 
 if [[ "${BASE_BUNDLE}" != "${BUNDLE_ID}" ]]; then
   echo "Error: bundle mismatch (expected '${BUNDLE_ID}', got '${BASE_BUNDLE}')" >&2
+  exit 1
+fi
+
+if [[ -z "${BASE_MARKER}" ]]; then
+  echo "Error: baseline dataMarker is empty; refusing to skip app data preservation check" >&2
   exit 1
 fi
 
@@ -150,29 +300,35 @@ echo "Ensure USB and any host Wi-Fi refresh server are disconnected during the r
 echo "Waiting up to ${TIMEOUT_SECONDS}s (polling every ${POLL_INTERVAL_SECONDS}s) for E2 > E1..."
 
 start_epoch="$(date +%s)"
+require_uint "start_epoch" "${start_epoch}"
 deadline_epoch="$((start_epoch + TIMEOUT_SECONDS))"
 
 while true; do
   now_epoch="$(date +%s)"
-  if [[ -f "${PROBE_JSON}" ]]; then
-    mapfile -t CUR < <(read_probe_fields "${PROBE_JSON}")
-    cur_bundle="${CUR[0]}"
-    cur_uuid="${CUR[1]}"
-    cur_exp_raw="${CUR[2]}"
-    cur_exp_epoch="${CUR[3]}"
-    cur_marker="${CUR[4]}"
+  require_uint "now_epoch" "${now_epoch}"
 
-    if [[ "${cur_bundle}" == "${BUNDLE_ID}" && "${cur_exp_epoch}" -gt "${BASE_EXP_EPOCH}" ]]; then
-      if [[ -n "${BASE_MARKER}" && "${cur_marker}" != "${BASE_MARKER}" ]]; then
-        echo "FAIL: expiry renewed (${cur_exp_raw}) but dataMarker changed ('${BASE_MARKER}' -> '${cur_marker}')" >&2
-        exit 1
+  if [[ -f "${PROBE_JSON}" ]]; then
+    if parse_probe_file "${PROBE_JSON}"; then
+      cur_bundle="${PARSED_BUNDLE}"
+      cur_uuid="${PARSED_UUID}"
+      cur_exp_raw="${PARSED_EXP_RAW}"
+      cur_exp_epoch="${PARSED_EXP_EPOCH}"
+      cur_marker="${PARSED_MARKER}"
+
+      if [[ "${cur_bundle}" == "${BUNDLE_ID}" && "${cur_exp_epoch}" -gt "${BASE_EXP_EPOCH}" ]]; then
+        if [[ "${cur_marker}" != "${BASE_MARKER}" ]]; then
+          echo "FAIL: expiry renewed (${cur_exp_raw}) but dataMarker changed ('${BASE_MARKER}' -> '${cur_marker}')" >&2
+          exit 1
+        fi
+        elapsed="$((now_epoch - start_epoch))"
+        echo "PASS: E2 > E1 verified after ${elapsed}s with app data preserved."
+        echo "  uuid E2:    ${cur_uuid}"
+        echo "  expiry E2:  ${cur_exp_raw} (${cur_exp_epoch})"
+        echo "  dataMarker: ${cur_marker}"
+        exit 0
       fi
-      elapsed="$((now_epoch - start_epoch))"
-      echo "PASS: E2 > E1 verified after ${elapsed}s with app data preserved."
-      echo "  uuid E2:    ${cur_uuid}"
-      echo "  expiry E2:  ${cur_exp_raw} (${cur_exp_epoch})"
-      echo "  dataMarker: ${cur_marker}"
-      exit 0
+    else
+      echo "Warning: transient or malformed probe JSON at '${PROBE_JSON}'; retrying..." >&2
     fi
   fi
 

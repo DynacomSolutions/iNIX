@@ -8,6 +8,7 @@ public struct ProbeStatusReport: Codable, Equatable, Sendable {
     public let expirationDate: Date
     public let recordedAt: Date
     public let dataMarker: String
+    public let untrustedExternalInput: Bool
 
     public init(
         bundleIdentifier: String,
@@ -16,7 +17,8 @@ public struct ProbeStatusReport: Codable, Equatable, Sendable {
         creationDate: Date,
         expirationDate: Date,
         recordedAt: Date,
-        dataMarker: String
+        dataMarker: String,
+        untrustedExternalInput: Bool = false
     ) {
         self.bundleIdentifier = bundleIdentifier
         self.profileUUID = profileUUID
@@ -25,6 +27,7 @@ public struct ProbeStatusReport: Codable, Equatable, Sendable {
         self.expirationDate = expirationDate
         self.recordedAt = recordedAt
         self.dataMarker = dataMarker
+        self.untrustedExternalInput = untrustedExternalInput
     }
 }
 
@@ -39,23 +42,38 @@ public enum CompanionURLRouterError: Error, Equatable, Sendable {
     case unsupportedScheme(String?)
     case unknownHost(String?)
     case missingQueryItem(String)
+    case invalidBundleIdentifier(String)
     case invalidDate(String)
 }
 
 public enum CompanionURLRouter {
     public static let scheme = "inix"
+    public static let maxBundleIdentifierLength = 255
 
-    private static let isoFormatter: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter
-    }()
-
-    private static let fallbackISOFormatter: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter
-    }()
+    /// Strictly validates reverse-DNS bundle identifiers:
+    /// `^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$`, max length 255, ASCII only.
+    public static func isValidBundleIdentifier(_ value: String) -> Bool {
+        guard !value.isEmpty, value.utf8.count <= maxBundleIdentifierLength else {
+            return false
+        }
+        // Reject any non-ASCII, control, bidi, whitespace, or path characters outright.
+        for scalar in value.unicodeScalars {
+            let v = scalar.value
+            let isAlphaNum = (v >= 0x30 && v <= 0x39) || (v >= 0x41 && v <= 0x5A) || (v >= 0x61 && v <= 0x7A)
+            let isAllowedPunct = (v == 0x2D || v == 0x2E) // '-' or '.'
+            if !isAlphaNum && !isAllowedPunct {
+                return false
+            }
+        }
+        let labels = value.split(separator: ".", omittingEmptySubsequences: false)
+        guard labels.count >= 2 else {
+            return false
+        }
+        for label in labels where label.isEmpty {
+            return false
+        }
+        return true
+    }
 
     public static func parse(_ url: URL) throws -> CompanionRoute {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
@@ -74,6 +92,9 @@ public enum CompanionURLRouter {
             guard let bundleID = queryValue("bundleId", in: components), !bundleID.isEmpty else {
                 throw CompanionURLRouterError.missingQueryItem("bundleId")
             }
+            guard isValidBundleIdentifier(bundleID) else {
+                throw CompanionURLRouterError.invalidBundleIdentifier(bundleID)
+            }
             return .refresh(bundleIdentifier: bundleID)
 
         case "status":
@@ -82,6 +103,9 @@ public enum CompanionURLRouter {
         case "probe-status":
             guard let bundleID = queryValue("bundleId", in: components), !bundleID.isEmpty else {
                 throw CompanionURLRouterError.missingQueryItem("bundleId")
+            }
+            guard isValidBundleIdentifier(bundleID) else {
+                throw CompanionURLRouterError.invalidBundleIdentifier(bundleID)
             }
             guard let uuid = queryValue("uuid", in: components), !uuid.isEmpty else {
                 throw CompanionURLRouterError.missingQueryItem("uuid")
@@ -107,7 +131,8 @@ public enum CompanionURLRouter {
                 creationDate: creationDate,
                 expirationDate: expirationDate,
                 recordedAt: recordedDate,
-                dataMarker: queryValue("marker", in: components) ?? ""
+                dataMarker: queryValue("marker", in: components) ?? "",
+                untrustedExternalInput: true
             )
             return .probeReport(report)
 
@@ -155,10 +180,19 @@ public enum CompanionURLRouter {
     }
 
     private static func parseISODate(_ value: String) -> Date? {
-        isoFormatter.date(from: value) ?? fallbackISOFormatter.date(from: value)
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = fractional.date(from: value) {
+            return date
+        }
+        let standard = ISO8601DateFormatter()
+        standard.formatOptions = [.withInternetDateTime]
+        return standard.date(from: value)
     }
 
     private static func formatISODate(_ date: Date) -> String {
-        isoFormatter.string(from: date)
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.string(from: date)
     }
 }

@@ -180,10 +180,18 @@ final class RefreshPolicyTests: XCTestCase {
     }
 
     func testAnisetteURLValidation() {
-        XCTAssertTrue(RefreshConfiguration.validateAnisetteURL(URL(string: "https://anisette.example.invalid")!))
+        XCTAssertTrue(RefreshConfiguration.validateAnisetteURL(URL(string: "https://anisette.example.com")!))
         XCTAssertTrue(RefreshConfiguration.validateAnisetteURL(URL(string: "http://127.0.0.1:6969")!))
         XCTAssertTrue(RefreshConfiguration.validateAnisetteURL(URL(string: "http://localhost:6969")!))
-        XCTAssertFalse(RefreshConfiguration.validateAnisetteURL(URL(string: "http://remote.example.invalid")!))
-        XCTAssertFalse(RefreshConfiguration.validateAnisetteURL(URL(string: "ftp://anisette.example.invalid")!))
+        XCTAssertFalse(RefreshConfiguration.validateAnisetteURL(URL(string: "https://anisette.example.invalid")!))
+        XCTAssertFalse(RefreshConfiguration.validateAnisetteURL(URL(string: "https://user:pass@anisette.example.com")!))
+        XCTAssertFalse(RefreshConfiguration.validateAnisetteURL(URL(string: "http://remote.example.com")!))
+        XCTAssertFalse(RefreshConfiguration.validateAnisetteURL(URL(string: "ftp://anisette.example.com")!))
+
+        let redacted = RefreshConfiguration.redactedURLDescription("https://user:secret@anisette.example.com/a?token=123#frag")
+        XCTAssertFalse(redacted.contains("secret"))
+        XCTAssertFalse(redacted.contains("token=123"))
+        XCTAssertFalse(redacted.contains("frag"))
+        XCTAssertTrue(redacted.contains("anisette.example.com"))
     }
 }

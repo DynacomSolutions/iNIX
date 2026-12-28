@@ -66,6 +66,17 @@ public protocol SignatureVerifier: Sendable {
 
 public protocol LoopbackInstaller: Sendable {
     func installOverLoopback(artifact: SignedArtifact) async throws
+
+    /// Optional post-failure device check. Return `true` if the previous app
+    /// version/expiration is confirmed intact, `false` if altered, or `nil`
+    /// if device state could not be verified.
+    func verifyDeviceState(bundleIdentifier: String, expectedExpiration: Date) async -> Bool?
+}
+
+public extension LoopbackInstaller {
+    func verifyDeviceState(bundleIdentifier: String, expectedExpiration: Date) async -> Bool? {
+        nil
+    }
 }
 
 public protocol AppStoreRepository: AnyObject {
@@ -75,14 +86,28 @@ public protocol AppStoreRepository: AnyObject {
 
 public protocol FailureNotifier: Sendable {
     func notify(decision: NotificationDecision) async
+    func notify(decision: NotificationDecision, bundleIdentifier: String) async
+    func cancelNotifications(for bundleIdentifier: String) async
+}
+
+public extension FailureNotifier {
+    func notify(decision: NotificationDecision, bundleIdentifier: String) async {
+        await notify(decision: decision)
+    }
+
+    func cancelNotifications(for bundleIdentifier: String) async {}
 }
 
 public enum CoordinatorError: Error, Equatable, Sendable {
     case appNotFound(String)
     case invalidAnisetteURL(String)
     case missingPairingFile
+    case teamIdentifierMismatch(expected: String, actual: String)
+    case artifactMetadataMismatch(String)
     case nonMonotonicExpiration(previous: Date, renewed: Date)
     case signatureVerificationFailed(String)
+    case refreshAlreadyInProgress(String)
+    case cancelled
 }
 
 public struct RefreshAttemptResult: Equatable, Sendable {
@@ -116,17 +141,36 @@ public struct RefreshAttemptResult: Equatable, Sendable {
     }
 }
 
-public final class LoopbackRefreshCoordinator {
+/// Actor guard preventing overlapping refreshes for the same bundle identifier.
+private actor RefreshInFlightGuard {
+    private var activeBundles: Set<String> = []
+
+    func tryBegin(bundleIdentifier: String) -> Bool {
+        if activeBundles.contains(bundleIdentifier) {
+            return false
+        }
+        activeBundles.insert(bundleIdentifier)
+        return true
+    }
+
+    func finish(bundleIdentifier: String) {
+        activeBundles.remove(bundleIdentifier)
+    }
+}
+
+public final class LoopbackRefreshCoordinator: @unchecked Sendable {
     private let anisetteClient: AnisetteClient
     private let developerServices: DeveloperServicesClient
     private let resigner: AppResigner
     private let verifier: SignatureVerifier
     private let installer: LoopbackInstaller
     private let repository: AppStoreRepository
+    private let repositoryLock = NSLock()
     private let notifier: FailureNotifier
     private let configurationProvider: () -> RefreshConfiguration
     private let pairingFileAvailable: () -> Bool
     private let clock: () -> Date
+    private let inFlightGuard = RefreshInFlightGuard()
 
     public init(
         anisetteClient: AnisetteClient,
@@ -152,8 +196,14 @@ public final class LoopbackRefreshCoordinator {
         self.clock = clock
     }
 
+    private func loadAppsSynchronously() -> [ManagedAppRecord] {
+        repositoryLock.lock()
+        defer { repositoryLock.unlock() }
+        return repository.loadApps()
+    }
+
     public func refreshAll(force: Bool = false) async -> [RefreshAttemptResult] {
-        let apps = repository.loadApps()
+        let apps = loadAppsSynchronously()
         var results: [RefreshAttemptResult] = []
         results.reserveCapacity(apps.count)
         for app in apps {
@@ -164,7 +214,7 @@ public final class LoopbackRefreshCoordinator {
     }
 
     public func refresh(bundleIdentifier: String, force: Bool = false) async throws -> RefreshAttemptResult {
-        guard let app = repository.loadApps().first(where: { $0.bundleIdentifier == bundleIdentifier }) else {
+        guard let app = loadAppsSynchronously().first(where: { $0.bundleIdentifier == bundleIdentifier }) else {
             throw CoordinatorError.appNotFound(bundleIdentifier)
         }
         return await refresh(app: app, force: force)
@@ -191,11 +241,38 @@ public final class LoopbackRefreshCoordinator {
             )
         }
 
+        let acquired = await inFlightGuard.tryBegin(bundleIdentifier: app.bundleIdentifier)
+        guard acquired else {
+            let message = describe(CoordinatorError.refreshAlreadyInProgress(app.bundleIdentifier))
+            return RefreshAttemptResult(
+                bundleIdentifier: app.bundleIdentifier,
+                state: .idle,
+                previousExpiration: app.expiresAt,
+                resultingExpiration: app.expiresAt,
+                profileUUID: app.profileUUID,
+                skipped: true,
+                rolledBack: false,
+                errorMessage: message
+            )
+        }
+        defer {
+            let guardRef = inFlightGuard
+            let bundleID = app.bundleIdentifier
+            Task {
+                await guardRef.finish(bundleIdentifier: bundleID)
+            }
+        }
+
         var machine = RefreshStateMachine(preservedExpiration: app.expiresAt)
+        var installStarted = false
 
         do {
+            try Task.checkCancellation()
+
             guard config.isAnisetteURLValid() else {
-                throw CoordinatorError.invalidAnisetteURL(config.anisetteURL.absoluteString)
+                throw CoordinatorError.invalidAnisetteURL(
+                    RefreshConfiguration.redactedURLDescription(config.anisetteURL.absoluteString)
+                )
             }
             guard pairingFileAvailable() else {
                 throw CoordinatorError.missingPairingFile
@@ -204,12 +281,21 @@ public final class LoopbackRefreshCoordinator {
             machine.beginAnisetteFetch()
             let headers = try await anisetteClient.fetchHeaders(from: config.anisetteURL)
 
+            try Task.checkCancellation()
             machine.beginProfileRenewal()
             let renewed = try await developerServices.renewProfile(
                 for: app,
                 anisetteHeaders: headers,
                 now: now
             )
+
+            // Always bind trust to the stored app.teamIdentifier, never the renewed profile.
+            guard renewed.teamIdentifier == app.teamIdentifier else {
+                throw CoordinatorError.teamIdentifierMismatch(
+                    expected: app.teamIdentifier,
+                    actual: renewed.teamIdentifier
+                )
+            }
 
             guard renewed.expirationDate > app.expiresAt else {
                 throw CoordinatorError.nonMonotonicExpiration(
@@ -218,31 +304,60 @@ public final class LoopbackRefreshCoordinator {
                 )
             }
 
+            try Task.checkCancellation()
             machine.beginResign()
             let signed = try await resigner.resign(app: app, profile: renewed)
+
+            // Verify signed artifact metadata matches stored app & renewed profile before install.
+            guard signed.bundleIdentifier == app.bundleIdentifier else {
+                throw CoordinatorError.artifactMetadataMismatch(
+                    "bundle ID mismatch (expected \(app.bundleIdentifier), got \(signed.bundleIdentifier))"
+                )
+            }
+            guard signed.teamIdentifier == app.teamIdentifier else {
+                throw CoordinatorError.artifactMetadataMismatch(
+                    "team ID mismatch (expected \(app.teamIdentifier), got \(signed.teamIdentifier))"
+                )
+            }
+            guard signed.profileUUID == renewed.profileUUID else {
+                throw CoordinatorError.artifactMetadataMismatch(
+                    "profile UUID mismatch (expected \(renewed.profileUUID), got \(signed.profileUUID))"
+                )
+            }
+            guard signed.expirationDate == renewed.expirationDate else {
+                throw CoordinatorError.artifactMetadataMismatch(
+                    "expiration mismatch (expected \(renewed.expirationDate), got \(signed.expirationDate))"
+                )
+            }
 
             machine.beginSignatureVerification()
             try await verifier.verify(
                 artifact: signed,
-                expectedTeamID: renewed.teamIdentifier,
+                expectedTeamID: app.teamIdentifier,
                 expectedBundleID: app.bundleIdentifier
             )
             machine.markSignatureVerified()
+
+            guard !Task.isCancelled else {
+                throw CoordinatorError.cancelled
+            }
 
             guard machine.beginInstall() else {
                 throw CoordinatorError.signatureVerificationFailed("Atomic install guard rejected unverified artifact")
             }
 
+            installStarted = true
             try await installer.installOverLoopback(artifact: signed)
             machine.markSucceeded(newExpiration: renewed.expirationDate)
 
             updateStoredRecord(bundleIdentifier: app.bundleIdentifier) { record in
                 record.profileUUID = renewed.profileUUID
-                record.teamIdentifier = renewed.teamIdentifier
                 record.expiresAt = renewed.expirationDate
                 record.lastRefreshAt = now
                 record.lastRefreshError = nil
             }
+
+            await notifier.cancelNotifications(for: app.bundleIdentifier)
 
             return RefreshAttemptResult(
                 bundleIdentifier: app.bundleIdentifier,
@@ -254,8 +369,25 @@ public final class LoopbackRefreshCoordinator {
                 rolledBack: false
             )
         } catch {
-            let reason = describe(error)
-            machine.rollback(reason: reason)
+            let mappedError: Error = (error is CancellationError) ? CoordinatorError.cancelled : error
+            let reason = describe(mappedError)
+
+            let verifiedRollback: Bool
+            if installStarted {
+                let deviceIntact = await installer.verifyDeviceState(
+                    bundleIdentifier: app.bundleIdentifier,
+                    expectedExpiration: app.expiresAt
+                )
+                verifiedRollback = (deviceIntact == true)
+            } else {
+                verifiedRollback = true
+            }
+
+            if verifiedRollback {
+                machine.rollback(reason: reason)
+            } else {
+                machine.markUnverifiedRollback(reason: reason)
+            }
 
             updateStoredRecord(bundleIdentifier: app.bundleIdentifier) { record in
                 record.lastRefreshError = reason
@@ -269,7 +401,7 @@ public final class LoopbackRefreshCoordinator {
                 errorMessage: reason,
                 alertBeforeExpiry: config.failureAlertThreshold
             )
-            await notifier.notify(decision: alert)
+            await notifier.notify(decision: alert, bundleIdentifier: app.bundleIdentifier)
 
             return RefreshAttemptResult(
                 bundleIdentifier: app.bundleIdentifier,
@@ -278,7 +410,7 @@ public final class LoopbackRefreshCoordinator {
                 resultingExpiration: app.expiresAt,
                 profileUUID: app.profileUUID,
                 skipped: false,
-                rolledBack: true,
+                rolledBack: verifiedRollback,
                 errorMessage: reason
             )
         }
@@ -288,6 +420,8 @@ public final class LoopbackRefreshCoordinator {
         bundleIdentifier: String,
         mutate: (inout ManagedAppRecord) -> Void
     ) {
+        repositoryLock.lock()
+        defer { repositoryLock.unlock() }
         var apps = repository.loadApps()
         guard let index = apps.firstIndex(where: { $0.bundleIdentifier == bundleIdentifier }) else {
             return
@@ -299,13 +433,21 @@ public final class LoopbackRefreshCoordinator {
     private func describe(_ error: Error) -> String {
         switch error {
         case let CoordinatorError.invalidAnisetteURL(url):
-            return "Invalid Anisette URL: \(url)"
+            return "Invalid Anisette URL: \(RefreshConfiguration.redactedURLDescription(url))"
         case CoordinatorError.missingPairingFile:
             return "Stored device pairing file is missing"
+        case let CoordinatorError.teamIdentifierMismatch(expected, actual):
+            return "Team identifier mismatch (expected \(expected), got \(actual))"
+        case let CoordinatorError.artifactMetadataMismatch(detail):
+            return "Signed artifact metadata mismatch: \(detail)"
         case let CoordinatorError.nonMonotonicExpiration(previous, renewed):
             return "Renewed profile expiration (\(renewed)) is not newer than \(previous)"
         case let CoordinatorError.signatureVerificationFailed(detail):
             return "Signature verification failed: \(detail)"
+        case let CoordinatorError.refreshAlreadyInProgress(bundleID):
+            return "Refresh already in progress for \(bundleID)"
+        case CoordinatorError.cancelled:
+            return "Refresh cancelled before install"
         default:
             return error.localizedDescription
         }
