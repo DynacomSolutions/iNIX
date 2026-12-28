@@ -134,19 +134,31 @@ if [[ -z "${PROBE_JSON}" ]]; then
   exit 2
 fi
 
-require_uint "--threshold-seconds" "${THRESHOLD_SECONDS}"
-require_uint "--timeout-seconds" "${TIMEOUT_SECONDS}"
-require_uint "--poll-interval-seconds" "${POLL_INTERVAL_SECONDS}"
+require_uint_range() {
+  local name="$1"
+  local value="$2"
+  local min_val="$3"
+  local max_val="$4"
+  require_uint "${name}" "${value}"
+  # Force base-10 arithmetic so leading zeros (e.g. 08) are not parsed as octal.
+  local num=$((10#${value}))
+  if (( num < min_val || num > max_val )); then
+    echo "Error: ${name} must be between ${min_val} and ${max_val} (got '${value}')" >&2
+    exit 2
+  fi
+}
+
+require_uint_range "--threshold-seconds" "${THRESHOLD_SECONDS}" 0 604800
+require_uint_range "--timeout-seconds" "${TIMEOUT_SECONDS}" 0 604800
+require_uint_range "--poll-interval-seconds" "${POLL_INTERVAL_SECONDS}" 1 86400
+THRESHOLD_SECONDS="$((10#${THRESHOLD_SECONDS}))"
+TIMEOUT_SECONDS="$((10#${TIMEOUT_SECONDS}))"
+POLL_INTERVAL_SECONDS="$((10#${POLL_INTERVAL_SECONDS}))"
 require_bundle_id "${BUNDLE_ID}"
 require_no_control_chars "--probe-json" "${PROBE_JSON}"
 require_no_control_chars "--initial-json" "${INITIAL_JSON}"
 require_no_control_chars "--udid" "${UDID}"
 require_no_control_chars "--anisette-url" "${ANISETTED_URL}"
-
-if [[ "${POLL_INTERVAL_SECONDS}" -lt 1 ]]; then
-  echo "Error: --poll-interval-seconds must be at least 1" >&2
-  exit 2
-fi
 
 if [[ "${THRESHOLD_SECONDS}" -ne 604500 ]]; then
   echo "Warning: Layer A short-cycle verification expects --threshold-seconds 604500 (got ${THRESHOLD_SECONDS})." >&2
@@ -301,7 +313,7 @@ echo "Waiting up to ${TIMEOUT_SECONDS}s (polling every ${POLL_INTERVAL_SECONDS}s
 
 start_epoch="$(date +%s)"
 require_uint "start_epoch" "${start_epoch}"
-deadline_epoch="$((start_epoch + TIMEOUT_SECONDS))"
+deadline_epoch="$((10#${start_epoch} + 10#${TIMEOUT_SECONDS}))"
 
 while true; do
   now_epoch="$(date +%s)"
@@ -315,12 +327,12 @@ while true; do
       cur_exp_epoch="${PARSED_EXP_EPOCH}"
       cur_marker="${PARSED_MARKER}"
 
-      if [[ "${cur_bundle}" == "${BUNDLE_ID}" && "${cur_exp_epoch}" -gt "${BASE_EXP_EPOCH}" ]]; then
+      if [[ "${cur_bundle}" == "${BUNDLE_ID}" ]] && (( 10#${cur_exp_epoch} > 10#${BASE_EXP_EPOCH} )); then
         if [[ "${cur_marker}" != "${BASE_MARKER}" ]]; then
           echo "FAIL: expiry renewed (${cur_exp_raw}) but dataMarker changed ('${BASE_MARKER}' -> '${cur_marker}')" >&2
           exit 1
         fi
-        elapsed="$((now_epoch - start_epoch))"
+        elapsed="$((10#${now_epoch} - 10#${start_epoch}))"
         echo "PASS: E2 > E1 verified after ${elapsed}s with app data preserved."
         echo "  uuid E2:    ${cur_uuid}"
         echo "  expiry E2:  ${cur_exp_raw} (${cur_exp_epoch})"
@@ -332,7 +344,7 @@ while true; do
     fi
   fi
 
-  if [[ "${now_epoch}" -ge "${deadline_epoch}" ]]; then
+  if (( 10#${now_epoch} >= deadline_epoch )); then
     echo "FAIL: timed out after ${TIMEOUT_SECONDS}s waiting for E2 > E1 (${BASE_EXP_RAW})." >&2
     exit 1
   fi

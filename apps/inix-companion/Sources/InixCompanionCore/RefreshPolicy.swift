@@ -114,6 +114,7 @@ public struct ManagedAppRecord: Codable, Equatable, Identifiable, Sendable {
     public var appIDsUsed: [String]
     public var lastRefreshAt: Date?
     public var lastRefreshError: String?
+    public var lastRollbackVerified: Bool?
 
     public init(
         bundleIdentifier: String,
@@ -126,7 +127,8 @@ public struct ManagedAppRecord: Codable, Equatable, Identifiable, Sendable {
         usesLiveContainer: Bool = false,
         appIDsUsed: [String]? = nil,
         lastRefreshAt: Date? = nil,
-        lastRefreshError: String? = nil
+        lastRefreshError: String? = nil,
+        lastRollbackVerified: Bool? = nil
     ) {
         self.bundleIdentifier = bundleIdentifier
         self.displayName = displayName
@@ -139,6 +141,7 @@ public struct ManagedAppRecord: Codable, Equatable, Identifiable, Sendable {
         self.appIDsUsed = appIDsUsed ?? [bundleIdentifier]
         self.lastRefreshAt = lastRefreshAt
         self.lastRefreshError = lastRefreshError
+        self.lastRollbackVerified = lastRollbackVerified
     }
 
     public func remainingTTL(at now: Date) -> TimeInterval {

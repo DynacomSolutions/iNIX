@@ -1,6 +1,28 @@
 import Foundation
 import InixCompanionCore
 
+/// Thread-safe `Sendable` box for reading persisted settings without capturing
+/// non-`Sendable` `UserDefaults` across concurrency boundaries.
+private final class SendableDefaultsBox: @unchecked Sendable {
+    private let defaults: UserDefaults
+
+    init(_ defaults: UserDefaults) {
+        self.defaults = defaults
+    }
+
+    func string(forKey key: String) -> String? {
+        defaults.string(forKey: key)
+    }
+
+    func object(forKey key: String) -> Any? {
+        defaults.object(forKey: key)
+    }
+
+    func bool(forKey key: String) -> Bool {
+        defaults.bool(forKey: key)
+    }
+}
+
 @MainActor
 public final class CompanionAppModel: ObservableObject {
     private enum DefaultsKey {
@@ -81,9 +103,11 @@ public final class CompanionAppModel: ObservableObject {
             self.lastProbeReport = nil
         }
 
+        let defaultsBox = SendableDefaultsBox(defaults)
+
         let concreteBridge = bridge ?? LoopbackRefreshBridge(
             pairingFileURLProvider: {
-                let path = defaults.string(forKey: DefaultsKey.pairingFilePath) ?? ""
+                let path = defaultsBox.string(forKey: DefaultsKey.pairingFilePath) ?? ""
                 return path.isEmpty ? nil : URL(fileURLWithPath: path)
             }
         )
@@ -97,13 +121,13 @@ public final class CompanionAppModel: ObservableObject {
             repository: concreteRepo,
             notifier: concreteNotifier,
             configurationProvider: {
-                let stored = defaults.string(forKey: DefaultsKey.anisetteURL)
+                let stored = defaultsBox.string(forKey: DefaultsKey.anisetteURL)
                 let url = stored.flatMap(URL.init(string:)) ?? RefreshConfiguration.defaultConfiguration.anisetteURL
-                let refresh = defaults.object(forKey: DefaultsKey.refreshBeforeExpiry) as? TimeInterval
+                let refresh = defaultsBox.object(forKey: DefaultsKey.refreshBeforeExpiry) as? TimeInterval
                     ?? RefreshPolicyConstants.defaultRefreshBeforeExpiry
-                let alert = defaults.object(forKey: DefaultsKey.failureAlertThreshold) as? TimeInterval
+                let alert = defaultsBox.object(forKey: DefaultsKey.failureAlertThreshold) as? TimeInterval
                     ?? RefreshPolicyConstants.defaultFailureAlertThreshold
-                let live = defaults.bool(forKey: DefaultsKey.liveContainerExport)
+                let live = defaultsBox.bool(forKey: DefaultsKey.liveContainerExport)
                 return RefreshConfiguration(
                     refreshBeforeExpiry: refresh,
                     anisetteURL: url,
@@ -112,7 +136,7 @@ public final class CompanionAppModel: ObservableObject {
                 )
             },
             pairingFileAvailable: {
-                let path = defaults.string(forKey: DefaultsKey.pairingFilePath) ?? ""
+                let path = defaultsBox.string(forKey: DefaultsKey.pairingFilePath) ?? ""
                 return !path.isEmpty && FileManager.default.fileExists(atPath: path)
             }
         )
@@ -146,27 +170,41 @@ public final class CompanionAppModel: ObservableObject {
         return true
     }
 
-    /// Copies a device pairing file into Application Support and records its path.
+    /// Atomically copies a device pairing file into Application Support and records its path.
+    /// Safe when re-importing the same path and preserves any existing pairing file if copying fails.
     @discardableResult
     public func importPairingFile(from sourceURL: URL) -> Bool {
-        guard FileManager.default.fileExists(atPath: sourceURL.path) else {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: sourceURL.path) else {
             statusBanner = "Pairing file not found."
             return false
         }
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? FileManager.default.temporaryDirectory
+        let base = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? fm.temporaryDirectory
         let destDir = base.appendingPathComponent("InixCompanion", isDirectory: true)
         let destURL = destDir.appendingPathComponent("device-pairing.plist")
+
+        if sourceURL.standardizedFileURL == destURL.standardizedFileURL {
+            pairingFilePath = destURL.path
+            statusBanner = "Pairing file is already imported."
+            return true
+        }
+
+        let tempURL = destDir.appendingPathComponent("device-pairing.plist.tmp-\(UUID().uuidString)")
         do {
-            try FileManager.default.createDirectory(at: destDir, withIntermediateDirectories: true)
-            if FileManager.default.fileExists(atPath: destURL.path) {
-                try FileManager.default.removeItem(at: destURL)
+            try fm.createDirectory(at: destDir, withIntermediateDirectories: true)
+            let data = try Data(contentsOf: sourceURL)
+            try data.write(to: tempURL, options: [.atomic])
+            if fm.fileExists(atPath: destURL.path) {
+                _ = try fm.replaceItemAt(destURL, withItemAt: tempURL)
+            } else {
+                try fm.moveItem(at: tempURL, to: destURL)
             }
-            try FileManager.default.copyItem(at: sourceURL, to: destURL)
             pairingFilePath = destURL.path
             statusBanner = "Imported device pairing file."
             return true
         } catch {
+            try? fm.removeItem(at: tempURL)
             statusBanner = "Failed to import pairing file: \(error.localizedDescription)"
             return false
         }
@@ -263,12 +301,21 @@ public final class CompanionAppModel: ObservableObject {
             statusBanner = "Import a device pairing file before refreshing."
             return false
         }
+        guard !apps.isEmpty else {
+            statusBanner = "No managed apps registered."
+            return false
+        }
 
         isRefreshing = true
         defer { isRefreshing = false }
 
         let results = await coordinator.refreshAll(force: force)
         apps = repository.loadApps()
+
+        guard !results.isEmpty else {
+            statusBanner = "No managed apps registered."
+            return false
+        }
 
         let failures = results.filter { $0.errorMessage != nil }
         let refreshed = results.filter { !$0.skipped && $0.errorMessage == nil }

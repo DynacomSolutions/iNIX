@@ -6,8 +6,21 @@ final class LoopbackRefreshCoordinatorTests: XCTestCase {
     private let validAnisetteURL = URL(string: "https://anisette.example.com")!
 
     private final class MockRepository: AppStoreRepository {
-        var apps: [ManagedAppRecord]
-        init(apps: [ManagedAppRecord]) { self.apps = apps }
+        private let lock = NSLock()
+        private var storage: [ManagedAppRecord]
+        var apps: [ManagedAppRecord] {
+            get {
+                lock.lock()
+                defer { lock.unlock() }
+                return storage
+            }
+            set {
+                lock.lock()
+                defer { lock.unlock() }
+                storage = newValue
+            }
+        }
+        init(apps: [ManagedAppRecord]) { self.storage = apps }
         func loadApps() -> [ManagedAppRecord] { apps }
         func saveApps(_ apps: [ManagedAppRecord]) { self.apps = apps }
     }
@@ -255,6 +268,7 @@ final class LoopbackRefreshCoordinatorTests: XCTestCase {
 
         let results = await coordinator.refreshAll()
         XCTAssertFalse(results[0].rolledBack)
+        XCTAssertEqual(repo.apps[0].lastRollbackVerified, false)
         if case .unverifiedRollback = results[0].state {
             // Expected when device state cannot be verified post-install failure.
         } else {
@@ -290,6 +304,7 @@ final class LoopbackRefreshCoordinatorTests: XCTestCase {
 
         let results = await coordinator.refreshAll()
         XCTAssertTrue(results[0].rolledBack)
+        XCTAssertEqual(repo.apps[0].lastRollbackVerified, true)
         if case .rolledBack = results[0].state {
             // Expected when device state is verified intact.
         } else {
@@ -458,5 +473,90 @@ final class LoopbackRefreshCoordinatorTests: XCTestCase {
         let msg = results[0].errorMessage ?? ""
         XCTAssertFalse(msg.contains("secret"))
         XCTAssertFalse(msg.contains("token=xyz"))
+    }
+
+    func testTwoDistinctCoordinatorsShareFlightRegistryAndReleaseSynchronously() async throws {
+        let app = makeProbeApp()
+        let repo = MockRepository(apps: [app])
+        let installer = MockInstaller()
+        let notifier = MockNotifier()
+        let registry = RefreshFlightRegistry()
+
+        let coordinatorA = LoopbackRefreshCoordinator(
+            anisetteClient: MockAnisette(delayNanoseconds: 200_000_000),
+            developerServices: MockDevServices(),
+            resigner: MockResigner(),
+            verifier: MockVerifier(),
+            installer: installer,
+            repository: repo,
+            notifier: notifier,
+            configurationProvider: {
+                RefreshConfiguration(
+                    refreshBeforeExpiry: RefreshPolicyConstants.layerATestRefreshBeforeExpiry,
+                    anisetteURL: self.validAnisetteURL
+                )
+            },
+            pairingFileAvailable: { true },
+            clock: { self.baseDate.addingTimeInterval(300) },
+            flightRegistry: registry
+        )
+
+        let coordinatorB = LoopbackRefreshCoordinator(
+            anisetteClient: MockAnisette(delayNanoseconds: 200_000_000),
+            developerServices: MockDevServices(),
+            resigner: MockResigner(),
+            verifier: MockVerifier(),
+            installer: installer,
+            repository: repo,
+            notifier: notifier,
+            configurationProvider: {
+                RefreshConfiguration(
+                    refreshBeforeExpiry: RefreshPolicyConstants.layerATestRefreshBeforeExpiry,
+                    anisetteURL: self.validAnisetteURL
+                )
+            },
+            pairingFileAvailable: { true },
+            clock: { self.baseDate.addingTimeInterval(300) },
+            flightRegistry: registry
+        )
+
+        async let first = coordinatorA.refresh(bundleIdentifier: app.bundleIdentifier, force: true)
+        async let second = coordinatorB.refresh(bundleIdentifier: app.bundleIdentifier, force: true)
+        let r1 = try await first
+        let r2 = try await second
+
+        let concurrent = [r1, r2]
+        XCTAssertEqual(installer.installCallCount, 1)
+        XCTAssertEqual(
+            concurrent.filter { $0.skipped && ($0.errorMessage?.contains("already in progress") ?? false) }.count,
+            1
+        )
+        XCTAssertEqual(concurrent.filter { !$0.skipped && $0.errorMessage == nil }.count, 1)
+
+        // Immediate sequential second refresh with a later clock MUST succeed cleanly
+        // (proves the in-flight slot was released synchronously before returning).
+        let coordinatorSequential = LoopbackRefreshCoordinator(
+            anisetteClient: MockAnisette(),
+            developerServices: MockDevServices(),
+            resigner: MockResigner(),
+            verifier: MockVerifier(),
+            installer: installer,
+            repository: repo,
+            notifier: notifier,
+            configurationProvider: {
+                RefreshConfiguration(
+                    refreshBeforeExpiry: RefreshPolicyConstants.layerATestRefreshBeforeExpiry,
+                    anisetteURL: self.validAnisetteURL
+                )
+            },
+            pairingFileAvailable: { true },
+            clock: { self.baseDate.addingTimeInterval(600) },
+            flightRegistry: registry
+        )
+
+        let sequential = try await coordinatorSequential.refresh(bundleIdentifier: app.bundleIdentifier, force: true)
+        XCTAssertFalse(sequential.skipped)
+        XCTAssertNil(sequential.errorMessage)
+        XCTAssertEqual(installer.installCallCount, 2)
     }
 }

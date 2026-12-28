@@ -141,11 +141,15 @@ public struct RefreshAttemptResult: Equatable, Sendable {
     }
 }
 
-/// Actor guard preventing overlapping refreshes for the same bundle identifier.
-private actor RefreshInFlightGuard {
+/// Process-wide actor registry preventing overlapping refreshes for the same bundle identifier
+/// across distinct coordinator instances (UI, BackgroundRefreshManager, AppIntents).
+public actor RefreshFlightRegistry {
+    public static let shared = RefreshFlightRegistry()
     private var activeBundles: Set<String> = []
 
-    func tryBegin(bundleIdentifier: String) -> Bool {
+    public init() {}
+
+    public func tryBegin(bundleIdentifier: String) -> Bool {
         if activeBundles.contains(bundleIdentifier) {
             return false
         }
@@ -153,7 +157,7 @@ private actor RefreshInFlightGuard {
         return true
     }
 
-    func finish(bundleIdentifier: String) {
+    public func finish(bundleIdentifier: String) {
         activeBundles.remove(bundleIdentifier)
     }
 }
@@ -170,7 +174,7 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
     private let configurationProvider: () -> RefreshConfiguration
     private let pairingFileAvailable: () -> Bool
     private let clock: () -> Date
-    private let inFlightGuard = RefreshInFlightGuard()
+    private let flightRegistry: RefreshFlightRegistry
 
     public init(
         anisetteClient: AnisetteClient,
@@ -182,7 +186,8 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
         notifier: FailureNotifier,
         configurationProvider: @escaping () -> RefreshConfiguration = { .defaultConfiguration },
         pairingFileAvailable: @escaping () -> Bool = { true },
-        clock: @escaping () -> Date = { Date() }
+        clock: @escaping () -> Date = { Date() },
+        flightRegistry: RefreshFlightRegistry = .shared
     ) {
         self.anisetteClient = anisetteClient
         self.developerServices = developerServices
@@ -194,6 +199,7 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
         self.configurationProvider = configurationProvider
         self.pairingFileAvailable = pairingFileAvailable
         self.clock = clock
+        self.flightRegistry = flightRegistry
     }
 
     private func loadAppsSynchronously() -> [ManagedAppRecord] {
@@ -207,20 +213,52 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
         var results: [RefreshAttemptResult] = []
         results.reserveCapacity(apps.count)
         for app in apps {
-            let result = await refresh(app: app, force: force)
+            let result = await refresh(bundleIdentifier: app.bundleIdentifier, snapshot: app, force: force)
             results.append(result)
         }
         return results
     }
 
     public func refresh(bundleIdentifier: String, force: Bool = false) async throws -> RefreshAttemptResult {
-        guard let app = loadAppsSynchronously().first(where: { $0.bundleIdentifier == bundleIdentifier }) else {
+        guard let initial = loadAppsSynchronously().first(where: { $0.bundleIdentifier == bundleIdentifier }) else {
             throw CoordinatorError.appNotFound(bundleIdentifier)
         }
-        return await refresh(app: app, force: force)
+        return await refresh(bundleIdentifier: bundleIdentifier, snapshot: initial, force: force)
     }
 
-    private func refresh(app: ManagedAppRecord, force: Bool) async -> RefreshAttemptResult {
+    private func refresh(
+        bundleIdentifier: String,
+        snapshot: ManagedAppRecord,
+        force: Bool
+    ) async -> RefreshAttemptResult {
+        let acquired = await flightRegistry.tryBegin(bundleIdentifier: bundleIdentifier)
+        guard acquired else {
+            let message = describe(CoordinatorError.refreshAlreadyInProgress(bundleIdentifier))
+            return RefreshAttemptResult(
+                bundleIdentifier: bundleIdentifier,
+                state: .idle,
+                previousExpiration: snapshot.expiresAt,
+                resultingExpiration: snapshot.expiresAt,
+                profileUUID: snapshot.profileUUID,
+                skipped: true,
+                rolledBack: false,
+                errorMessage: message
+            )
+        }
+
+        let result = await performLockedRefresh(bundleIdentifier: bundleIdentifier, fallback: snapshot, force: force)
+        // Release synchronously on the await path before returning (never in a detached Task).
+        await flightRegistry.finish(bundleIdentifier: bundleIdentifier)
+        return result
+    }
+
+    private func performLockedRefresh(
+        bundleIdentifier: String,
+        fallback: ManagedAppRecord,
+        force: Bool
+    ) async -> RefreshAttemptResult {
+        // Reload the authoritative app record AFTER acquiring the in-flight slot.
+        let app = loadAppsSynchronously().first(where: { $0.bundleIdentifier == bundleIdentifier }) ?? fallback
         let now = clock()
         let config = configurationProvider()
         let decision = RefreshPolicy.evaluate(
@@ -239,28 +277,6 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
                 skipped: true,
                 rolledBack: false
             )
-        }
-
-        let acquired = await inFlightGuard.tryBegin(bundleIdentifier: app.bundleIdentifier)
-        guard acquired else {
-            let message = describe(CoordinatorError.refreshAlreadyInProgress(app.bundleIdentifier))
-            return RefreshAttemptResult(
-                bundleIdentifier: app.bundleIdentifier,
-                state: .idle,
-                previousExpiration: app.expiresAt,
-                resultingExpiration: app.expiresAt,
-                profileUUID: app.profileUUID,
-                skipped: true,
-                rolledBack: false,
-                errorMessage: message
-            )
-        }
-        defer {
-            let guardRef = inFlightGuard
-            let bundleID = app.bundleIdentifier
-            Task {
-                await guardRef.finish(bundleIdentifier: bundleID)
-            }
         }
 
         var machine = RefreshStateMachine(preservedExpiration: app.expiresAt)
@@ -355,6 +371,7 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
                 record.expiresAt = renewed.expirationDate
                 record.lastRefreshAt = now
                 record.lastRefreshError = nil
+                record.lastRollbackVerified = nil
             }
 
             await notifier.cancelNotifications(for: app.bundleIdentifier)
@@ -391,6 +408,7 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
 
             updateStoredRecord(bundleIdentifier: app.bundleIdentifier) { record in
                 record.lastRefreshError = reason
+                record.lastRollbackVerified = verifiedRollback
             }
 
             let alert = RefreshPolicy.notificationForRefreshFailure(

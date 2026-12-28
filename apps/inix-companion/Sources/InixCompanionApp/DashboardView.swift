@@ -3,6 +3,7 @@ import InixCompanionCore
 
 struct DashboardView: View {
     @ObservedObject var model: CompanionAppModel
+    @State private var showingRegisterSheet = false
 
     var body: some View {
         NavigationStack {
@@ -41,7 +42,7 @@ struct DashboardView: View {
 
                 Section("Installed Apps") {
                     if model.apps.isEmpty {
-                        Text("No apps registered yet. Run the one-time USB bootstrap to pair this device and import your first app.")
+                        Text("No managed apps registered. Tap Add App to register one after pairing this device.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {
@@ -51,6 +52,11 @@ struct DashboardView: View {
                                 refreshBeforeExpiry: model.configuration.refreshBeforeExpiry
                             )
                         }
+                    }
+                    Button {
+                        showingRegisterSheet = true
+                    } label: {
+                        Label("Add App", systemImage: "plus.circle")
                     }
                 }
 
@@ -69,6 +75,87 @@ struct DashboardView: View {
                 }
             }
             .navigationTitle("iNIX Companion")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingRegisterSheet = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Add App")
+                }
+            }
+            .sheet(isPresented: $showingRegisterSheet) {
+                RegisterAppSheet(model: model)
+            }
+        }
+    }
+}
+
+private struct RegisterAppSheet: View {
+    @ObservedObject var model: CompanionAppModel
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var bundleIdentifier = ""
+    @State private var displayName = ""
+    @State private var teamIdentifier = ""
+    @State private var profileUUID = ""
+    @State private var expiresAt = Date().addingTimeInterval(RefreshPolicyConstants.freeTeamProfileLifetime)
+    @State private var usesLiveContainer = false
+    @State private var validationError: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("App Identity") {
+                    TextField("Bundle ID (e.g. dev.example.app)", text: $bundleIdentifier)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    TextField("Display name", text: $displayName)
+                    TextField("Team identifier", text: $teamIdentifier)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                    TextField("Profile UUID", text: $profileUUID)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
+
+                Section("Expiry & Mode") {
+                    DatePicker("Expires at", selection: $expiresAt)
+                    Toggle("Hosted in LiveContainer", isOn: $usesLiveContainer)
+                }
+
+                if let validationError {
+                    Section {
+                        Text(validationError)
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                    }
+                }
+            }
+            .navigationTitle("Register App")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        let accepted = model.registerApp(
+                            bundleIdentifier: bundleIdentifier.trimmingCharacters(in: .whitespacesAndNewlines),
+                            displayName: displayName.trimmingCharacters(in: .whitespacesAndNewlines),
+                            teamIdentifier: teamIdentifier.trimmingCharacters(in: .whitespacesAndNewlines),
+                            profileUUID: profileUUID.trimmingCharacters(in: .whitespacesAndNewlines),
+                            expiresAt: expiresAt,
+                            usesLiveContainer: usesLiveContainer
+                        )
+                        if accepted {
+                            dismiss()
+                        } else {
+                            validationError = model.statusBanner
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -111,7 +198,10 @@ private struct AppRowView: View {
             .foregroundStyle(.secondary)
 
             if let error = app.lastRefreshError {
-                Text("Last error (rolled back): \(error)")
+                let rollbackLabel = (app.lastRollbackVerified == true)
+                    ? "rolled back"
+                    : "failed (rollback unverified)"
+                Text("Last error (\(rollbackLabel)): \(error)")
                     .font(.caption2)
                     .foregroundStyle(.red)
             }
