@@ -45,9 +45,11 @@ def preflight(svc):
     return hits[0]["id"], rows, "confirmed"
 
 
-def client_rules(path):
+def client_rules(path, art=None):
     """What altool decided from the file alone (8.INIX-263): refusals that need no upload. [] when none applies."""
     if path.endswith(".ipa"):
+        try: U.watch_container.check_upload(path, art, A.BUNDLE)
+        except (OSError, ValueError) as e: return [str(e)]
         with zipfile.ZipFile(path) as z:
             names = z.namelist(); roots = sorted({n.split("/")[1] for n in names if n.startswith("Payload/") and n.count("/") >= 2})
             if len(roots) != 1 or not roots[0].endswith(".app"): return [f"Payload holds {roots}, expected one .app"]
@@ -103,7 +105,7 @@ def run(svc, dirs, evidence, put, sleep, timeout, interval):
         for art in json.load(open(os.path.join(d, "manifest.json"))):
             path = os.path.join(d, art["file"]); name = art.get("label") or art["name"]; plat = art.get("platform") or PLATFORM[art["altool"]]
             row = {"name": name, "platform": plat, "build": art["build"], "sha256": art.get("sha256"), "size": os.path.getsize(path), "altool": ALTOOL.get(name)}
-            bad = client_rules(path)
+            bad = client_rules(path, dict(art, platform=plat))
             if bad:
                 row.update(verdict="REFUSED_OFFLINE", errors=[{"code": "", "message": x} for x in bad], agrees_with_altool=agrees(name, "INVALID")); A.say(f"{name} offline rules", False, bad[0][:200]); doc["artefacts"].append(row); continue
             try: r = U.upload_one(g, app_id, {**art, "platform": plat}, d, put, sleep, deadline, interval)

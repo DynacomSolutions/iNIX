@@ -54,7 +54,7 @@ Secret files are written 0600 under a 0700 directory in --keydir (default $RUNNE
 Values are never printed; tool output is passed through owner_devid.redact (submission ids, digests) and has the key directory masked.
 Exit: 0 ok, 1 step failed, 2 bad use or missing secret.
 """
-import argparse, base64, contextlib, glob, hashlib, importlib.util, json, os, plistlib, re, shutil, struct, subprocess, sys, tarfile, tempfile, urllib.request
+import argparse, base64, contextlib, glob, hashlib, importlib.util, json, os, plistlib, re, shutil, struct, subprocess, sys, tarfile, tempfile, urllib.request, zipfile
 
 HERE = os.path.dirname(os.path.realpath(__file__)); SCRIPTS = os.path.dirname(HERE); REPO = os.path.dirname(SCRIPTS)
 for d in ("asc-upload", "signing", "gatekeeper", "hfsdmg", "bundle"): sys.path.insert(0, os.path.join(SCRIPTS, d))
@@ -368,8 +368,8 @@ def cmd_watch_container(a):
 
 def cmd_watch_check(a):
     import watch_container as W
-    try: res = W.check(a.path)
-    except W.Refused as e: raise Fail(str(e))
+    try: res = W.check(a.path, require_signed=a.require_signed)
+    except (OSError, ValueError) as e: raise Fail(str(e))
     print("\n".join(W.report(res)))
     bad = sum(s == "FAIL" for _, s, _ in res); skip = sum(s == "SKIP" for _, s, _ in res)
     say("watch-check " + os.path.basename(a.path.rstrip("/")), not bad, f"{len(res)} rules, {bad} failed, {skip} skipped; offline, not Apple's verdict")
@@ -899,6 +899,11 @@ def cmd_upload(a):
     out = os.path.abspath(a.manifest); arts = json.load(open(os.path.join(out, "manifest.json")))
     for x in arts:
         if not os.path.isfile(os.path.join(out, x["file"])) or x["file"].rsplit(".", 1)[-1] not in U.UTI: raise Fail(f"{x['file']}: missing, or not an .ipa or .pkg")
+        path = os.path.join(out, x["file"])
+        # The documented fixture uses a text placeholder for a dry run or account lookup. It cannot be uploaded.
+        if a.mode == "real" or zipfile.is_zipfile(path):
+            try: U.watch_container.check_upload(path, x, a.bundle_id)
+            except (OSError, ValueError) as e: raise Fail(f"{x['file']}: {e}")
     if a.mode == "real" and os.path.realpath(out).startswith(os.path.join(HERE, "fixtures")): raise Usage("the fixture manifest is for validate mode only")
     if a.mode == "dry-run": say("upload", True, f"dry-run: {len(arts)} artefact(s) in the manifest; nothing sent"); return 0
     with Keys(a.keydir) as keys:
@@ -907,7 +912,7 @@ def cmd_upload(a):
         import time
         res = []; deadline = time.time() + a.timeout
         for art in arts:
-            try: res.append(U.upload_one(svc, app_id, art, out, a.put or U.http_put, a.sleep or time.sleep, deadline, a.interval))
+            try: res.append(U.upload_one(svc, app_id, art, out, a.put or U.http_put, a.sleep or time.sleep, deadline, a.interval, a.bundle_id))
             except Exception as e: say(f"{art['platform']} upload", False, redact(f"{type(e).__name__}: {str(e)[:300]}")); res.append({"platform": art["platform"], "build": art["build"], "error": redact(str(e)[:300])})
         json.dump(res, open(os.path.join(out, "results.json"), "w"), indent=1)
         return 0 if all(x.get("processing_state") == "VALID" for x in res) else 1
@@ -972,11 +977,12 @@ def parser():
     p("fixture-app", (["--out"], {"required": True}), (["--name"], {}), (["--bundle-id"], {}))
     p("batch", (["--file"], {"required": True}), (["--hfs-tools"], {}))
     p("verify", (["--path"], {"required": True}), (["--expect"], {"choices": ("pass",)}), (["--link"], {"action": "append", "metavar": "NAME=TARGET"}), VOLUME_ICON, *LAYOUT)
-    p("export")
+    p("export").epilog = ("Pass -archivePath, -exportPath and -exportOptionsPlist. A standalone watch archive needs --watch-stub EXE "
+                          "or --ios-sdk DIR. Optional overrides are --watch-icon PNG, --watch-container-id ID and --watch-bundle-id ID.")
     p("watch-container", (["--input"], {"required": True}), (["--out"], {"required": True}), (["--xcarchive"], {}), (["--ipa"], {}), (["--stub"], {}),
       (["--ios-sdk"], {"default": os.environ.get("INIX_SDK_IPHONEOS")}), (["--clang"], {}), (["--icon"], {}), (["--bundle-id"], {}), (["--watch-bundle-id"], {}),
       (["--ios-min"], {}), (["--name"], {}))
-    p("watch-check", (["--path"], {"required": True}))
+    p("watch-check", (["--path"], {"required": True}), (["--require-signed"], {"action": "store_true", "help": "require store profiles and signatures even if all signatures are absent"}))
     p("upload", (["--manifest"], {"required": True}), (["--bundle-id"], {"required": True}), (["--timeout"], {"type": int, "default": 2700}), (["--interval"], {"type": int, "default": 30}))
     p("release-macos", (["--app"], {"required": True}), (["--name"], {"required": True}), (["--hfs-tools"], {}), (["--out"], {"required": True}), (["--volname"], {}), APPS_LINK, VOLUME_ICON, *LAYOUT,
       (["--entitlements"], {"action": "append"}), (["--max-wait"], {"type": int, "default": 1500}))

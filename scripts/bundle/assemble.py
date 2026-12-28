@@ -13,7 +13,7 @@ SPEC is one JSON object (see docs/research/inix-022-bundle-layouts.md section 3)
 Child paths in a spec file are relative to the spec file. Output: OUT_DIR/<name>.<app|appex|framework|xpc|bundle>. An xpc gets a default XPCService {"ServiceType": "Application"}; a bundle has no PkgInfo.
 With --ipa FILE an app is also zipped as Payload/<name>.app (iOS-style archive; not for macOS).
 """
-import json, os, plistlib, shutil, stat, sys
+import json, os, plistlib, shutil, stat, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
 from common import PLATFORMS, PACKAGE_TYPE, WATCH_HOST, MACOS_ONLY_KINDS, layout
 import apple_pkg, ditto_zip, safe_extract, xcode_plist
@@ -148,16 +148,24 @@ def make_xcarchive(spec, out, scheme=None, dwarf=None, created=None, signing_ide
 
 def rel_path(p, base): return p if os.path.isabs(p) or base is None else os.path.join(base, p)
 
-EXPORT_METHODS = ("development", "ad-hoc", "app-store-connect", "release-testing", "enterprise", "debugging", "validation")
+STORE_METHODS = ("app-store", "app-store-connect", "validation")
+EXPORT_METHODS = ("development", "ad-hoc", *STORE_METHODS, "release-testing", "enterprise", "debugging")
 
-def export_ipa(archive, outdir, method="development"):
+def export_ipa(archive, outdir, method="development", **watch_options):
     """What `xcodebuild -exportArchive` leaves for an iOS-family archive, without signing: <outdir>/<Name>.ipa (Payload/, and for App Store Connect SwiftSupport/ when the archive has it) and
     ExportOptions.plist. The full export, signed, with all of Xcode's files, is export_archive.py."""
     if method not in EXPORT_METHODS: raise ValueError("unknown export method " + method)
     top = plistlib.loads(safe_extract.read_file(archive, "Info.plist")); path = os.path.join("Products", top["ApplicationProperties"]["ApplicationPath"]); app, sw = os.path.join(archive, path), os.path.join(archive, "SwiftSupport")
     if "/" in top["Name"] or not safe_extract.inside(archive, path) or os.path.islink(sw): raise ValueError("the archive leads out of its own folder: by its Name, its ApplicationPath or a link for SwiftSupport")
     os.makedirs(outdir, exist_ok=True)
-    ipa = make_ipa(app, os.path.join(outdir, top["Name"] + ".ipa"), {"SwiftSupport": sw} if os.path.isdir(sw) and method in ("app-store-connect", "validation") else None)
+    ipa = os.path.join(outdir, top["Name"] + ".ipa")
+    if method in STORE_METHODS:
+        sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "distribute"))
+        import watch_container
+        with tempfile.TemporaryDirectory(prefix="inix-watch-") as work:
+            result = watch_container.store_app(app, work, **watch_options)
+            make_ipa(result["app"] if result else app, ipa, {"SwiftSupport": sw} if os.path.isdir(sw) else None)
+    else: make_ipa(app, ipa)
     with open(os.path.join(outdir, "ExportOptions.plist"), "wb") as f: plistlib.dump({"method": method}, f, fmt=plistlib.FMT_XML)
     return ipa
 
