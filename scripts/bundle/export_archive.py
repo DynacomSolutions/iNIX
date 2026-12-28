@@ -53,6 +53,8 @@ import argparse, base64, datetime, glob, hashlib, os, plistlib, re, shutil, subp
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "signing")); sys.path.append(os.path.join(HERE, "..", "lib"))
 from assemble import make_ipa
+sys.path.append(os.path.join(HERE, "..", "distribute"))
+import watch_container as W
 from common import slices
 from ditto_zip import deflate_is_reference
 import apple_codesign as C
@@ -395,7 +397,7 @@ def summary_of(item, app, ident, team, team_name, signed):
     return out
 
 
-def watch_only_archive(archive, opts, work, watch_stub, ios_sdk, log, watch_icon=None):
+def watch_only_archive(archive, opts, work, watch_stub, ios_sdk, log, watch_icon=None, watch_container_id=None, watch_bundle_id=None):
     """mo-4zvmmv: the archive itself, or for an App Store method and an archive of one standalone watch app an archive of its iPhone container below work."""
     if METHOD_ALIAS.get(opts.get("method"), opts.get("method")) not in STORE: return archive
     try:
@@ -404,12 +406,11 @@ def watch_only_archive(archive, opts, work, watch_stub, ios_sdk, log, watch_icon
     except (safe_extract.Unsafe, OSError, KeyError, TypeError, ValueError): return archive  # resolve() says what is wrong
     if not path.endswith(".app") or not os.path.isdir(app) or not safe_extract.inside(archive, path): return archive  # resolve() refuses it
     links_stay(app)  # as in resolve(): before a file of the app is read
-    sys.path.append(os.path.join(HERE, "..", "distribute"))
-    import watch_container as W
-    if not W.is_standalone_watch_app(app): return archive
     if not (opts.get("teamID") or props.get("Team")): raise no_team()  # the team comes first, as for every archive
     try:
-        r = W.build(archive, os.path.join(work, "container", os.path.basename(app)), stub=watch_stub, ios_sdk=ios_sdk, icon=watch_icon)
+        r = W.store_app(app, os.path.join(work, "container"), stub=watch_stub, ios_sdk=ios_sdk, icon=watch_icon,
+                        bundle_id=watch_container_id, watch_bundle_id=watch_bundle_id)
+        if r is None: return archive
         out = W.write_archive(r["app"], os.path.join(work, "Container.xcarchive"), archive)
     except (ValueError, OSError, subprocess.TimeoutExpired) as e: raise Refusal(f"Watch-only archive: {e}")  # W.Refused is a ValueError
     log.append(f"watch-only archive: exported inside the iPhone container {r['container_id']} with Watch/ app {r['watch_id']}")
@@ -417,14 +418,14 @@ def watch_only_archive(archive, opts, work, watch_stub, ios_sdk, log, watch_icon
     return out
 
 
-def export(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir=None, ts="none", apple_root=None, xcode="27.0", when=None, watch_stub=None, ios_sdk=None, watch_icon=None):
+def export(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir=None, ts="none", apple_root=None, xcode="27.0", when=None, watch_stub=None, ios_sdk=None, watch_icon=None, watch_container_id=None, watch_bundle_id=None):
     """Returns (the .ipa path, the name of the archive); raises Refusal."""
     when = (when or now).astimezone(datetime.timezone.utc).replace(microsecond=0, tzinfo=None); stamp = int(when.replace(tzinfo=datetime.timezone.utc).timestamp())
     log = [f"iNIX exportArchive (9.INIX-681) {when:%Y-%m-%d %H:%M:%S} +0000", f"archive {archive}",
            "profile signatures verified against the given Apple root" if apple_root else "profile signatures NOT verified (no --apple-root)"]
     work = tempfile.mkdtemp(prefix="inix-681-w-")  # mo-4zvmmv: holds the container of a watch-only archive
     try:
-        archive = watch_only_archive(archive, opts, work, watch_stub, ios_sdk, log, watch_icon)
+        archive = watch_only_archive(archive, opts, work, watch_stub, ios_sdk, log, watch_icon, watch_container_id, watch_bundle_id)
         return export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir, ts, apple_root, xcode, when, stamp, log)
     finally: shutil.rmtree(work, ignore_errors=True)
 
@@ -457,7 +458,6 @@ def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir,
                 with open(p.path, "rb") as f: C.put(os.path.join(b, "embedded.mobileprovision"), f.read())
                 touched.append(os.path.join(b, "embedded.mobileprovision")); ents = signed_entitlements(archived_entitlements(exe), p, bid_of[src], team, method, opts.get("iCloudContainerEnvironment")); signed[b] = (p, ents); ents = plistlib.dumps(ents, fmt=plistlib.FMT_XML)
             if any(x[0] == "arm64e" for x in slices(exe)): log.append(f"gap: {rel} has an arm64e slice, which Xcode removes")
-            if any(x[0] == "arm64_32" for x in slices(exe)): log.append(f"gap: {rel} has an arm64_32 slice: the page size of its signature (2^14) is not yet compared with a Mac")
             try:
                 if no_signer or ts != "none": raise C.Refuse(no_signer or "--timestamp-url is given")
                 if not whole and rcodesign: raise C.Refuse("an issuer of the certificate is not known (--wwdr, --apple-root)")  # rcodesign knows more of Apple's certificates
@@ -468,6 +468,9 @@ def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir,
             # codesign writes a new file beside the old one, so the folder of a dylib gets the time too, as Frameworks/ has it in Xcode's exports
             touched += [exe] + ([os.path.join(b, "_CodeSignature", "CodeResources"), os.path.join(b, "_CodeSignature"), b] if os.path.isdir(b) else [os.path.dirname(b)])
             log.append(f"signed {rel} " + (f"bundle={bid_of[src]} profile={p.name} ({p.uuid}) " if p else "") + f"certificate={ident.cn} ({ident.sha1})")
+        if method in STORE and info_of(out_app).get("ITSWatchOnlyContainer") is True:
+            try: W.require_store_app(out_app, signed=True, now=now)
+            except (OSError, ValueError) as e: raise Refusal(f"Watch-only signing: {e}")
         for t in touched: os.utime(t, (stamp, stamp))
         for t, was in kept.items(): os.utime(t, ns=(was.st_atime_ns, was.st_mtime_ns))
         name = ipa_name(info_of(out_app), app) + ".ipa"; ipa = make_ipa(out_app, os.path.join(export_path, name), extra, times="disk", log=log)
@@ -513,8 +516,7 @@ def main(argv=None):
     a.add_argument("--identity", action="append", default=[]); a.add_argument("--profiles"); a.add_argument("--apple-root"); a.add_argument("--wwdr")
     a.add_argument("--rcodesign", default=os.environ.get("INIX_RCODESIGN")); a.add_argument("--timestamp-url", default="none")
     a.add_argument("--xcode", default="27.0", choices=("26.0", "27.0")); a.add_argument("--now"); a.add_argument("--signing-time")
-    a.add_argument("--watch-stub", default=os.environ.get("INIX_WATCH_STUB")); a.add_argument("--ios-sdk", default=os.environ.get("INIX_SDK_IPHONEOS"))
-    a.add_argument("--watch-icon", default=os.environ.get("INIX_WATCH_ICON"))
+    W.add_export_options(a)
     a = a.parse_args(argv)
     def date(s): d = datetime.datetime.fromisoformat(s.replace("Z", "+00:00")); return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
     when = date(a.signing_time) if a.signing_time else None; now = date(a.now) if a.now else when or datetime.datetime.now(datetime.timezone.utc)
@@ -522,7 +524,8 @@ def main(argv=None):
         opts = plistlib.load(open(a.exportOptionsPlist, "rb"))
         if a.allowProvisioningUpdates: opts["_allowProvisioningUpdates"] = True
         _, name = export(os.path.abspath(a.archivePath.rstrip("/")), a.exportPath, opts, load_identities(a.identity), load_profiles(a.profiles, a.apple_root),
-                         a.rcodesign, now, a.wwdr, a.timestamp_url, a.apple_root, a.xcode, when, a.watch_stub, a.ios_sdk, a.watch_icon)
+                         a.rcodesign, now, a.wwdr, a.timestamp_url, a.apple_root, a.xcode, when, a.watch_stub, a.ios_sdk, a.watch_icon,
+                         a.watch_container_id, a.watch_bundle_id)
     except Refusal as r:
         for x in r.all():
             print(f"error: exportArchive {x.line}")

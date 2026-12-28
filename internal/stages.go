@@ -384,9 +384,14 @@ func planXcodeBuild(r *buildReq, base string) (*plan, error) {
 
 type packageReq struct {
 	common
-	Spec   string `json:"spec"` // assemble.py app spec
-	OutDir string `json:"out_dir"`
-	Method string `json:"method"`
+	Spec             string `json:"spec"` // assemble.py app spec
+	OutDir           string `json:"out_dir"`
+	Method           string `json:"method"`
+	WatchStub        string `json:"watch_stub"`
+	IOSSDK           string `json:"ios_sdk"`
+	WatchIcon        string `json:"watch_icon"`
+	WatchContainerID string `json:"watch_container_id"`
+	WatchBundleID    string `json:"watch_bundle_id"`
 }
 
 func planPackage(raw []byte, base string) (*plan, error) {
@@ -402,7 +407,7 @@ func planPackage(raw []byte, base string) (*plan, error) {
 	if err != nil {
 		return nil, usagef("%v", err)
 	}
-	var s struct{ Kind, Name string }
+	var s struct{ Kind, Name, Platform string }
 	if json.Unmarshal(b, &s) != nil || s.Kind != "app" || s.Name == "" {
 		return nil, usagef("%s is not an app spec (kind app, with a name)", spec)
 	}
@@ -410,10 +415,23 @@ func planPackage(raw []byte, base string) (*plan, error) {
 		r.Method = "development"
 	}
 	ipa := filepath.Join(out, s.Name+".ipa")
+	export := []string{"python3", "scripts/bundle/dist.py", "export-ipa", filepath.Join(out, s.Name+".xcarchive"), out, "--method", r.Method}
+	for _, opt := range [][2]string{
+		{"--watch-stub", resolve(base, r.WatchStub)}, {"--ios-sdk", resolve(base, r.IOSSDK)},
+		{"--watch-icon", resolve(base, r.WatchIcon)}, {"--watch-container-id", r.WatchContainerID}, {"--watch-bundle-id", r.WatchBundleID},
+	} {
+		if opt[1] == "" {
+			continue
+		}
+		if s.Platform != "watchos" || (r.Method != "app-store" && r.Method != "app-store-connect" && r.Method != "validation") {
+			return nil, usagef("%s requires a watchos app and an App Store Connect or validation method", opt[0])
+		}
+		export = append(export, opt[0], opt[1])
+	}
 	return &plan{
 		steps: [][]string{
 			{"python3", "scripts/bundle/dist.py", "xcarchive", spec, out},
-			{"python3", "scripts/bundle/dist.py", "export-ipa", filepath.Join(out, s.Name+".xcarchive"), out, "--method", r.Method},
+			export,
 		},
 		outputs: map[string]string{"ipa": ipa},
 	}, nil
@@ -421,16 +439,17 @@ func planPackage(raw []byte, base string) (*plan, error) {
 
 type signReq struct {
 	common
-	IPA          string `json:"ipa"`
-	Out          string `json:"out"`
-	Rcodesign    string `json:"rcodesign"`
-	P12File      string `json:"p12_file"` // absent: ad hoc signature
-	P12Password  string `json:"p12_password_file"`
-	Profile      string `json:"provisioning_profile"`
-	Entitlements string `json:"entitlements"`
-	LaunchCheck  string `json:"launch_check"`   // INIX-607: warn (default), strict or off
-	SwiftSDKs    string `json:"swift_sdks"`     // default $INIX_SWIFT_SDKS: the SDK of the launch check; absent, the check reports unchecked
-	LaunchHostOS string `json:"launch_host_os"` // INIX-610: host OS version to judge against; default the SDK version
+	IPA           string `json:"ipa"`
+	Out           string `json:"out"`
+	WatchProfiles string `json:"watch_profiles"`
+	Rcodesign     string `json:"rcodesign"`
+	P12File       string `json:"p12_file"` // absent: ad hoc signature
+	P12Password   string `json:"p12_password_file"`
+	Profile       string `json:"provisioning_profile"`
+	Entitlements  string `json:"entitlements"`
+	LaunchCheck   string `json:"launch_check"`   // INIX-607: warn (default), strict or off
+	SwiftSDKs     string `json:"swift_sdks"`     // default $INIX_SWIFT_SDKS: the SDK of the launch check; absent, the check reports unchecked
+	LaunchHostOS  string `json:"launch_host_os"` // INIX-610: host OS version to judge against; default the SDK version
 }
 
 func planSign(raw []byte, base string) (*plan, error) {
@@ -439,7 +458,17 @@ func planSign(raw []byte, base string) (*plan, error) {
 		return nil, err
 	}
 	r.Rcodesign = orEnv(r.Rcodesign, "INIX_RCODESIGN")
-	if err := need("ipa", r.IPA, "out", r.Out, "rcodesign (or INIX_RCODESIGN)", r.Rcodesign); err != nil {
+	if err := need("ipa", r.IPA, "out", r.Out); err != nil {
+		return nil, err
+	}
+	if r.WatchProfiles != "" {
+		if err := need("p12_file", r.P12File, "p12_password_file", r.P12Password); err != nil {
+			return nil, err
+		}
+		if r.Profile != "" || r.Entitlements != "" {
+			return nil, usagef("watch_profiles supplies the store profiles for all bundles and cannot be combined with provisioning_profile or entitlements")
+		}
+	} else if err := need("rcodesign (or INIX_RCODESIGN)", r.Rcodesign); err != nil {
 		return nil, err
 	}
 	if _, err := os.Stat(resolve(base, r.IPA)); err != nil {
@@ -449,7 +478,13 @@ func planSign(raw []byte, base string) (*plan, error) {
 	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
 		return nil, usagef("%v", err)
 	}
-	s := []string{"python3", "scripts/signing/sign_ipa.py", "--rcodesign", resolve(base, r.Rcodesign)}
+	s := []string{"python3", "scripts/signing/sign_ipa.py"}
+	if r.Rcodesign != "" {
+		s = append(s, "--rcodesign", resolve(base, r.Rcodesign))
+	}
+	if r.WatchProfiles != "" {
+		s = append(s, "--watch-profiles", resolve(base, r.WatchProfiles))
+	}
 	for _, o := range [][2]string{{"--p12-file", r.P12File}, {"--p12-password-file", r.P12Password}, {"--profile", r.Profile}, {"--entitlements", r.Entitlements}} {
 		if o[1] != "" {
 			s = append(s, o[0], resolve(base, o[1]))
@@ -479,6 +514,7 @@ func planSign(raw []byte, base string) (*plan, error) {
 type distributeReq struct {
 	common
 	Dir      string `json:"dir"` // build_artefacts.py output: manifest.json and the artefacts
+	BundleID string `json:"bundle_id"`
 	Timeout  int    `json:"timeout_s"`
 	Interval int    `json:"interval_s"`
 }
@@ -496,6 +532,9 @@ func planDistribute(raw []byte, base string) (*plan, error) {
 		return nil, usagef("%v", err)
 	}
 	s := []string{"python3", "scripts/asc-upload/owner_upload.py", "--out", dir}
+	if r.BundleID != "" {
+		s = append(s, "--bundle-id", r.BundleID)
+	}
 	if r.Timeout > 0 {
 		s = append(s, "--timeout", strconv.Itoa(r.Timeout))
 	}

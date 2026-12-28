@@ -126,8 +126,14 @@ def check(path, platform=None, kind=None, parent=None, proc_dir=None, strict_mac
             if k == "app" and home == "Watch":
                 wi = plistlib.load(open(sub_info, "rb"))
                 wc = wi.get("WKCompanionAppBundleIdentifier")  # a stated companion id must be the host's even when the app runs independently (INIX-044)
-                ok("watch app has WKApplication true and WKCompanionAppBundleIdentifier of the host, or runs independently without one",
-                   wi.get("WKApplication") is True and (wc == info.get("CFBundleIdentifier") or (wc is None and wi.get("WKRunsIndependentlyOfCompanionApp") is True)))
+                if wi.get("WKWatchOnly") is True or info.get("ITSWatchOnlyContainer") is True:
+                    ok("WKWatchOnly needs a launch-prohibited iPhone container and no WKCompanionAppBundleIdentifier or independent flag",
+                       info.get("ITSWatchOnlyContainer") is True and info.get("LSApplicationLaunchProhibited") is True
+                       and wi.get("WKApplication") is True and wi.get("WKWatchOnly") is True
+                       and "WKCompanionAppBundleIdentifier" not in wi and "WKRunsIndependentlyOfCompanionApp" not in wi)
+                else:
+                    ok("watch app has WKApplication true and WKCompanionAppBundleIdentifier of the host, or runs independently without one",
+                       wi.get("WKApplication") is True and (wc == info.get("CFBundleIdentifier") or (wc is None and wi.get("WKRunsIndependentlyOfCompanionApp") is True)))
             if k == "xpc":
                 xs = plistlib.load(open(sub_info, "rb")).get("XPCService")
                 ok("xpc Info.plist has an XPCService dictionary with a ServiceType Application, User or System", isinstance(xs, dict) and xs.get("ServiceType", "Application") in ("Application", "User", "System"))
@@ -181,6 +187,9 @@ def swift_support(app, sw, tag, need_all):
     An archive needs every embedded one listed (need_all); an exported IPA may omit the folder, but what it lists must be embedded."""
     res = {}; fw = next((os.path.join(app, p) for p in ("Frameworks", "Contents/Frameworks") if os.path.isdir(os.path.join(app, p))), None)
     emb = {f for f in (os.listdir(fw) if fw else []) if f.startswith("libswift") and f.endswith(".dylib")}
+    # A watch-only export moves the app into Watch/ but keeps SwiftSupport/watchos at the IPA root.
+    for nested_fw in glob.glob(os.path.join(glob.escape(app), "Watch", "*.app", "Frameworks")):
+        if os.path.isdir(nested_fw): emb.update(f for f in os.listdir(nested_fw) if f.startswith("libswift") and f.endswith(".dylib"))
     listed = {f for dp, _, fn in os.walk(sw) for f in fn} if os.path.isdir(sw) else set()
     res[f"{tag}: every SwiftSupport dylib is embedded in the app" + (f" (extra {sorted(listed - emb)})" if listed - emb else "")] = listed <= emb
     if need_all: res[f"{tag}: every embedded libswift dylib is listed in SwiftSupport" + (f" (missing {sorted(emb - listed)})" if emb - listed else "")] = emb <= listed

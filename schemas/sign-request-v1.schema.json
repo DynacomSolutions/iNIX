@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/DynacomSolutions/iNIX/schemas/sign-request-v1.schema.json",
   "title": "iNIX sign stage request, version 1",
-  "description": "Sign the app inside an .ipa with rcodesign and write a new .ipa (scripts/signing/sign_ipa.py). No p12_file means an ad hoc signature, which is verified. Relative paths resolve against the request file's directory.",
+  "description": "Sign an .ipa with rcodesign or use the archive exporter for a watch-only container (watch_profiles). No p12_file means an ad hoc signature, which is verified. Relative paths resolve against the request file's directory.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -40,6 +40,11 @@
     "p12_password_file": {
       "type": "string",
       "minLength": 1
+    },
+    "watch_profiles": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Directory of iOS App Store profiles for a watch-only iPhone container, its watch app and any extensions. Requires p12_file and p12_password_file. Replaces provisioning_profile and entitlements for this mode."
     },
     "provisioning_profile": {
       "type": "string",
