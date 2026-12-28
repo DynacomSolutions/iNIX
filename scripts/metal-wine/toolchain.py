@@ -155,7 +155,8 @@ def ensure(env=os.environ):
             shutil.rmtree(prefix, ignore_errors=True)
         if not (prefix / "system.reg").exists():
             r = subprocess.run(_wrap(env, [wine, "wineboot", "-i"], 300), env=_wenv(env, prefix), capture_output=True, text=True)
-            if not (prefix / "system.reg").exists():
+            if r.returncode != 0 or not (prefix / "system.reg").exists():
+                shutil.rmtree(prefix, ignore_errors=True)
                 raise ToolError(f"creating the Wine prefix failed (rc={r.returncode}): {(r.stdout + r.stderr)[-300:]}")
             (prefix / "prefix.json").write_text(json.dumps(ident) + "\n")
     return bindir, prefix, wine
@@ -200,9 +201,14 @@ def keep_alive(env, prefix, wine):
 
 def run_tool(exe, args, env=os.environ, timeout=600, cwd=None):
     """Run bin/EXE with ARGS offline under Wine; returns (returncode, combined output). Safe to call in parallel: the calls share the prefix and its Wine server."""
+    if not exe or "/" in exe or "\\" in exe or exe in (".", "..") or not exe.endswith(".exe"):
+        raise ToolError(f"invalid tool executable name: {exe!r}")
     bindir, prefix, wine = ensure(env)
+    exe_path = (bindir / exe).resolve()
+    if exe_path.parent != bindir.resolve():
+        raise ToolError(f"tool path escapes bin directory: {exe!r}")
     keep_alive(env, prefix, wine)
-    cmd = _wrap(env, [wine, str(bindir / exe), *args], timeout)
+    cmd = _wrap(env, [wine, str(exe_path), *args], timeout)
     _log(env, cmd)
     # Output goes to a file, not a pipe: the first client of a Wine server starts services.exe and friends, which inherit the pipe and keep it open until the server
     # exits (3 s after the last client, or INIX_METAL_KEEPALIVE), so a pipe made every call wait for that (4.INIX-200).

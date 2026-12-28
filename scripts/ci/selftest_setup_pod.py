@@ -140,6 +140,8 @@ def main():
         check("value: INIX_POD=1 without a pod", rc == 2 and "needs INIX_CLANG from the inix toolset pod" in err, f"rc {rc} err {err!r}")
         rc, out, err = run(["install"], {}, extra={"INIX_POD": "0"})
         check("value: INIX_POD=0 is the normal mode (needs a registry user)", rc == 2 and "registry-user is empty" in err, f"rc {rc} err {err!r}")
+        rc, out, err = run(["install"], env, comps="metal-wine")
+        check("metal-wine: INIX_POD=1 checks REGISTRY_USER", rc == 2 and "registry-user is empty" in err, f"rc {rc} err {err!r}")
 
         nc_ok = tmp + "/node-cache"
         os.makedirs(nc_ok)

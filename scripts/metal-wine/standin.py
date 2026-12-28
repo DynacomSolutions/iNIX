@@ -1,4 +1,4 @@
-#!/usr/bin/env python3 -I
+#!/usr/bin/env python3
 """`metal` and `metallib` stand-ins for the build pipeline (4.INIX-169): the command line Swift Build, SwiftPM or a harness builds for Apple's tools is passed to
 Apple's metal.exe or metallib.exe under offline Wine (toolchain.py). Standard library only.
 
@@ -20,6 +20,28 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import textures, toolchain
 
 _METAL3_STD_RE = re.compile(r"^(?:macos|osx)-metal([3-9](?:\.\d+)?)$")
+VALID_TOOLS = frozenset({
+    "TextureConverter",
+    "metal",
+    "metallib",
+    "metal-ar",
+    "metal-as",
+    "metal-config",
+    "metal-dsymutil",
+    "metal-libtool",
+    "metal-link",
+    "metal-lipo",
+    "metal-lld",
+    "metal-nm",
+    "metal-objcopy",
+    "metal-objdump",
+    "metal-opt",
+    "metal-ranlib",
+    "metal-readobj",
+    "metal-size",
+    "metal-strip",
+    "metal-vtool",
+})
 
 
 def _normalize_std(val):
@@ -76,6 +98,9 @@ def native_texture(args):
 
 
 def main(tool, argv):
+    if tool not in VALID_TOOLS:
+        print(f"standin: error: unsupported tool '{tool}'", file=sys.stderr)
+        return 2
     args = translate(argv)
     if tool == "TextureConverter":  # 4.INIX-232: refuse the (compressor, format) pairs that Apple's tool cannot do; the guard stays, the tool is tc27
         why = textures.guard(args)

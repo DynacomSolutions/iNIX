@@ -254,8 +254,8 @@ install)
   1) pod=1; XR=$(pod_check "$comps") || exit 2 ;;
   *) echo "inix setup: INIX_POD must be 1 or empty, not '$INIX_POD'" >&2; exit 2 ;;
   esac
-  # the registry holds only the xcodeproj component's artefacts in pod mode
-  podreg=1; [ -z "$pod" ] || case " $comps " in *" xcodeproj "*) ;; *) podreg= ;; esac
+  # the registry holds the xcodeproj and metal-wine components' artefacts in pod mode
+  podreg=1; [ -z "$pod" ] || case " $comps " in *" xcodeproj "* | *" metal-wine "*) ;; *) podreg= ;; esac
   [ -z "$podreg" ] || [ -n "${REGISTRY_USER:-}" ] || { echo "inix setup: no registry account: the runner pod has no REGISTRY_USER, and registry-user is empty; pass secrets.INIX_REGISTRY_USER and secrets.INIX_REGISTRY_PASSWORD (docs/consumer-ci.md)" >&2; exit 2; }
   mkdir -p "$INIX_HOME/bin"; t0=$(date +%s)
   # reads go through the pull-through replica on the CI node, with the primary as fallback (13.INIX-689)
@@ -585,8 +585,9 @@ install)
     done
     mwbin=$INIX_HOME/metal-wine/bin
     mkdir -p "$mwbin"
+    esc_repo=$(printf '%s' "$REPO" | sed "s/'/'\\\\''/g")
     for tool in metal metallib metal-ar metal-as metal-dsymutil metal-libtool metal-link metal-lipo metal-lld metal-nm metal-objcopy metal-objdump metal-opt metal-ranlib metal-readobj metal-size metal-strip metal-vtool metal-config; do
-      printf '#!/bin/sh\nexec python3 -I '\''%s/scripts/metal-wine/standin.py'\'' '\''%s'\'' "$@"\n' "$REPO" "$tool" > "$mwbin/$tool"
+      printf '#!/bin/sh\nexec python3 -I '\''%s/scripts/metal-wine/standin.py'\'' '\''%s'\'' "$@"\n' "$esc_repo" "$tool" > "$mwbin/$tool"
       chmod +x "$mwbin/$tool"
     done
     {

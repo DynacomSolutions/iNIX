@@ -143,6 +143,8 @@ def main():
         # 5b. direct CLI entrypoint (`python3 -I scripts/metal-wine/standin.py <tool> [args...]`)
         p_usage = subprocess.run([sys.executable, "-I", str(HERE / "standin.py")], capture_output=True, text=True, env=os.environ)
         ok("CLI entrypoint without tool exits 2 with usage", p_usage.returncode == 2 and "usage:" in p_usage.stderr, p_usage.stderr)
+        p_bad_tool = subprocess.run([sys.executable, "-I", str(HERE / "standin.py"), "../../evil"], capture_output=True, text=True, env=os.environ)
+        ok("CLI entrypoint rejects non-allowlisted tool name", p_bad_tool.returncode == 2 and "unsupported tool" in p_bad_tool.stderr, p_bad_tool.stderr)
         p_cli = subprocess.run([sys.executable, "-I", str(HERE / "standin.py"), "metal", "--version"], capture_output=True, text=True, env=os.environ)
         ok("CLI entrypoint runs standin.py metal and reports unpinned installer error",
            p_cli.returncode == 1 and "metal: error: Apple Metal Developer Tools for Windows installer not found" in p_cli.stderr, p_cli.stderr)
