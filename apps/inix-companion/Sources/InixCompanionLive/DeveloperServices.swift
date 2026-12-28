@@ -75,6 +75,7 @@ actor DeveloperAccount: AnisetteClient, DeveloperServicesClient {
     private let transport: Transport
     private let storage: SetupStorage
     private let trust: ProfileTrust
+    private let clock: @Sendable () -> Date
     private var provider: Anisette?
     private var pending: (Login, GrandSlam, GrandSlam.Challenge)?
     private var renewing: Task<Data, Error>?
@@ -87,10 +88,12 @@ actor DeveloperAccount: AnisetteClient, DeveloperServicesClient {
         guard session == id else { throw DriverError.account }
     }
 
-    init(transport: Transport, storage: SetupStorage, trust: ProfileTrust) {
+    init(transport: Transport, storage: SetupStorage, trust: ProfileTrust,
+         clock: @escaping @Sendable () -> Date = { Date() }) {
         self.transport = transport
         self.storage = storage
         self.trust = trust
+        self.clock = clock
     }
 
     nonisolated var signedIn: Bool { storage.store.data(forAccount: Self.account) != nil }
@@ -215,6 +218,8 @@ actor DeveloperAccount: AnisetteClient, DeveloperServicesClient {
         try checkSession(id)
         let raw = try await service.profile(for: product, setup: setup)
         try checkSession(id)
-        return try trust.validate(raw, setup: setup, product: product, certificate: certificate, now: now)
+        // Apple may issue the profile after the refresh started. Evaluate
+        // both validity boundaries when the signed response arrives.
+        return try trust.validate(raw, setup: setup, product: product, certificate: certificate, now: clock())
     }
 }

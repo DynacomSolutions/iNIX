@@ -202,6 +202,32 @@ final class LiveIntegrationTests: XCTestCase, @unchecked Sendable {
         XCTAssertEqual(actions.last, "listTeams.action")
     }
 
+    func testProfileValidityUsesResponseTime() async throws {
+        let store = TestVault()
+        let (setup, trust) = try prepare(store)
+        try saveSession(store)
+        let record = try XCTUnwrap(repository.loadApps().first { !$0.isCompanion })
+        let profile = try values.bytes("embedded.mobileprovision")
+        let issued = try trust.validate(profile, setup: setup, product: setup.product(for: record.id),
+                                        certificate: setup.certificate, now: Date())
+        let start = issued.creationDate.addingTimeInterval(-1)
+        let transport = TestTransport(profile: profile)
+        for received in [start, issued.creationDate, issued.expirationDate] {
+            let account = DeveloperAccount(transport: transport,
+                                           storage: SetupStorage(directory: work, store: store),
+                                           trust: trust, clock: { received })
+            let headers = try await account.fetchHeaders(from: TestTransport.base)
+            do {
+                let result = try await account.renewProfile(for: record, anisetteHeaders: headers, now: start)
+                XCTAssertEqual(received, issued.creationDate)
+                XCTAssertEqual(result, issued)
+            } catch {
+                XCTAssertNotEqual(received, issued.creationDate)
+                XCTAssertEqual(error as? DriverError, .profile)
+            }
+        }
+    }
+
     func testCertificateRecoveryValidatesIdentityBeforeSaving() async throws {
         let (setup, _) = try prepare(TestVault())
         let profile = try values.bytes("embedded.mobileprovision")

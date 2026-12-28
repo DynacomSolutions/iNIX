@@ -44,7 +44,7 @@ public actor LiveCompanion: AnisetteClient, DeveloperServicesClient, AppResigner
          now: @escaping @Sendable () -> Date = { Date() }) {
         let storage = SetupStorage(directory: directory, store: store)
         self.storage = storage
-        self.account = DeveloperAccount(transport: transport, storage: storage, trust: trust)
+        self.account = DeveloperAccount(transport: transport, storage: storage, trust: trust, clock: now)
         self.trust = trust
         self.signer = signer
         self.dial = dial
