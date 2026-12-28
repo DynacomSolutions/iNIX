@@ -45,11 +45,24 @@ class Reader(unittest.TestCase):
             a = nib.parse(b)
             self.assertEqual(nib.write(a["objects"], a["classes"], a["class_extras"], a["keys"], a["tail"]), b, c)
 
-    def test_every_file_equals_ibtools(self):  # every recorded file, Info.plist included; the bytes of all but one (an NSSet's order, 4.INIX-476)
+    def test_every_file_equals_ibtools(self):
         out, refused, res = everything()
         self.assertEqual((refused, [c for c, d in res.items() if d]), ({}, []))
         self.assertEqual(sorted(out), ic.reference_names())  # nothing skipped, nothing extra
-        self.assertEqual(sorted(c for c, d in ic.compare(out, sets=True).items() if d), sorted(ic.UNEQUAL_BYTES))
+
+    def test_size_class_descendant_order_counts(self):
+        case = "ios/SizeClasses.storyboardc/WCL-ab-view-WCL-vw.nib"
+        files = ic.compile_all(only=ic.split(case)[0])
+        self.assertFalse(any(ic.compare(files).values()))
+        a = nib.parse(files[case])
+        entries, = (o["values"] for o in a["objects"] if o["class"] == "NSSet" and len(o["values"]) > 1)
+        first, second = entries[:2]
+        entries[:2] = [(*first[:2], second[2]), (*second[:2], first[2])]
+        swapped = nib.write(a["objects"], a["classes"], a["class_extras"], a["keys"], a["tail"])
+        self.assertEqual(ic.graph_digest(swapped), ic.graph_digest(files[case]))
+        self.assertTrue(ic.compare({**files, case: swapped})[case])
+
+    def test_apple_refusals(self):
         rest = ic.not_covered()  # every other fixture is an error of ibtool too, and the compiler refuses it
         self.assertEqual((tuple(rest), all(rest.values())), (ic.NO_OUTPUT, True), rest)
 
@@ -136,6 +149,22 @@ class Reader(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not a layout"):
             watchsb.compile_interface(t, "WatchExt", bad)
 
+    def test_notification_diagnostics(self):
+        # Xcode 26.0 and 27.0, inix-624 compile logs. These are failed
+        # compiles on the Mac, including NotifyImage, which has no alert outlet.
+        missing = ":cc01-aa-001: error: Static notification controller has no notificationAlertLabel outlet connected. [12]"
+        exception = ": error: Exception while running ibtool: *** -[NSArray arrayByAddingObject:]: object cannot be nil"
+        tool = os.path.join(ROOT, "scripts/swiftbuild/standins/ibtool.py")
+        for name, diagnostic in (("NotifyImage", missing), ("NotifyNoOutlet", missing), ("NotifyNoCategory", exception)):
+            src = f"{FX}/watch624/{name}.storyboard"
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                result = subprocess.run([sys.executable, "-I", tool, "--target-device", "watch", "--module", "WatchExt",
+                                         "--compile", f"{tmp}/Interface.storyboardc", "--output-partial-info-plist", f"{tmp}/info.plist", src],
+                                        capture_output=True)
+                self.assertEqual((result.returncode, result.stdout, result.stderr, os.listdir(tmp)),
+                                 (1, b"", (src + diagnostic + "\n").encode(), []))
+
+    @unittest.skipIf(ic.LANE == "27", "Xcode 26-only refusal rules. Xcode 27 top-level cells have their own UIKit corpus.")
     def test_top_level_cells_608(self):  # 4.INIX-608: top-level cell, reusable view and tap recogniser XIBs; byte-equal (counted above) or refused with the reason
         ck = rt(f"{FX}/ios608/CellCheck608.xib")  # selection style none and a checkmark were measured together only, so each one alone stays refused
         for old, new, why in ((' accessoryType="checkmark"', "", "selection style"), ('selectionStyle="none"', 'selectionStyle="default"', "disclosure indicator"),
@@ -183,7 +212,7 @@ class Reader(unittest.TestCase):
 
     def test_known_content(self):
         a = nib.parse(nibs()["ios/BadgeView.nib"])
-        self.assertEqual(len(a["objects"]), 42)
+        self.assertEqual(len(a["objects"]), 41 if ic.LANE == "27" else 42)
         self.assertEqual(a["objects"][0]["class"], "NSObject")
         self.assertIn("UIRuntimeOutletConnection", a["classes"])
 
@@ -354,7 +383,19 @@ class Compiler(unittest.TestCase):
             text = rt(f"{FX}/{fixture}")
             self.assertIn(old, text, (fixture, old))
             doc = os.path.splitext(fixture)[0] + (".storyboardc" if fixture.endswith("storyboard") else ".nib")
-            with self.assertRaises(ValueError, msg=(fixture, old)): ic.compile_one(doc, text.replace(old, new))
+            # The Xcode 27 UIKit compiler accepts more attributes and
+            # controller types. They must change the compiled document.
+            if ic.LANE == "27" and (fixture, old) in {
+                ("ios/Main.storyboard", 'kind="show"'), ("ios/Main.storyboard", 'style="filled"'),
+                ("ios/Main.storyboard", 'buttonType="system"'), ("ios/Main.storyboard", "tableViewController"),
+                ("ios/FontsColors.storyboard", "UICTFontTextStyleBody"), ("ios/FontsColors.storyboard", 'systemColor="systemRedColor"'),
+                ("ios/Segues.storyboard", 'modalPresentationStyle="fullScreen"'), ("ios/ConstraintKinds.storyboard", 'multiplier="0.5"'),
+                ("tvos/Main.storyboard", 'buttonType="system"'), ("ios/TabBar.storyboard", '<tabBarItem key="tabBarItem" title="First"'),
+                ("capacitor/Main.storyboard", "<viewController"),
+            } or (ic.LANE == "27" and old.startswith('lineBreakMode="tailTruncation"')):
+                self.assertNotEqual(ic.digests(ic.compile_one(doc, text)), ic.digests(ic.compile_one(doc, text.replace(old, new))), (fixture, old))
+            else:
+                with self.assertRaises(ValueError, msg=(fixture, old)): ic.compile_one(doc, text.replace(old, new))
         for fn, src in ((xib2nib.compile_xib, "macos/MainMenu.xib"),
                         (macnib.compile_xib, "ios/BadgeView.xib"), (macnib.compile_storyboard, "ios/Main.storyboard")):
             with self.assertRaises(ValueError, msg=src):

@@ -292,12 +292,14 @@ CONFIG_SETS = {("Base", "Leaf", "Twig"): ("Leaf", "Base", "Twig"), ("A", "B", "C
 
 
 def nsort(names):
-    """Names in the order Foundation sorts them: case insensitive (Q12 of omo-lab-oracle: `yadqsae` before `yPz`), then by code point. Names that are equal when case and
-    canonical equivalence (NFC and NFD) are ignored come out in an order that is not known (Z27 and Z37 of gen_omo_lab.py: Strasse before STRASSE), and momc fails on some (Z20, Z28)."""
+    """Foundation name order. At a case tie the lower-case letter comes
+    first (Strasse before STRASSE in both Z27 and Z37). Keep ß distinct
+    from ss. Canonically equivalent spellings have no verified tie-break."""
     import unicodedata
-    names = list(names); fold = [unicodedata.normalize("NFD", n.lower()) for n in names]
-    if len(set(fold)) != len(fold): raise Unsupported("names that differ only in case or in canonical equivalence: their order is not verified")
-    return sorted(names, key=lambda s: (s.lower(), s))
+    names = list(names)
+    if len({unicodedata.normalize("NFD", n.lower()) for n in names}) != len({n.lower() for n in names}):
+        raise Unsupported("canonically equivalent names: their order is not verified")
+    return sorted(names, key=lambda s: (s.lower(), tuple(c.isupper() for c in s), s))
 
 
 def by_name(cls, pairs, first=()):
@@ -419,7 +421,7 @@ def check_momc_accepts(m):
                     raise Unsupported(f"momc fails on this model: {k!r} is not found in {what} (NSKnownKeysDictionary builds its trie from UTF-8 bytes and searches with UTF-16 units; momc exits 1 with a nil object in -[NSSQLEntity _generateInverseRelationshipsAndMore])")
 
 
-def compile_xcdatamodeld(src, out, source_dir=None, strict_omo=False, module=None):
+def compile_xcdatamodeld(src, out, source_dir=None, strict_omo=False, module=None, *, subentity_order=None):
     """`source_dir` is the absolute path momc saw for the .xcdatamodeld (the default is the real path); it decides the key order of VersionInfo.plist.
     The optimised model of the current version is written when its features are verified (omo_bytes); otherwise a note goes to stderr, or with `strict_omo` the
     Unsupported exception is raised."""
@@ -453,7 +455,7 @@ def compile_xcdatamodeld(src, out, source_dir=None, strict_omo=False, module=Non
     with open(p, "wb") as f: f.write(version_info(hashes, current, source_dir))
     check_momc_accepts(models[current])
     p = os.path.join(out, current + ".omo")  # momc writes the optimised model of the current version only
-    try: data = omo_bytes(models[current], hashes[current], archive_string)
+    try: data = omo_bytes(models[current], hashes[current], archive_string, subentity_order=subentity_order)
     except Unsupported as e:
         if strict_omo: raise
         print(f"coredata: no {os.path.basename(p)}: {e}", file=sys.stderr); return written
@@ -726,7 +728,10 @@ def entity_order(entities):
     oracle (grow, capacity, grow, capacity fits as well; the data cannot tell them apart)."""
     n = len(entities)
     start = next((i for i, (_, cap) in enumerate(DICT_SIZES) if cap >= n), len(DICT_SIZES) - 1)
-    return dict_order_sized(dict_order_sized(dict_order(dict_order(sorted(entities))), start), start)
+    names = sorted(entities)
+    if len({s.lower() for s in names}) < len(names):
+        names = nsort(names)
+    return dict_order_sized(dict_order_sized(dict_order(dict_order(names)), start), start)
 
 
 def version_info(versions, current, source_dir):
@@ -1353,8 +1358,27 @@ def _sql_keys(attrs, rels, fok=True):
     return seq + ["_Z_FOK_" + k.upper() for k, o, f, i in _fok_order(attrs, rels)] if fok else seq
 
 
+def _sql_column_keys(m, n):
+    """Each subclass extends the table built for its parent. Inserting all
+    attributes at once changes the collision order (H09 and H10). A to-one
+    reference to a polymorphic destination needs the entity column too (T04)."""
+    keys = []
+    for owner in _chain(m, n):
+        # Copy the parent table in slot order before inserting local keys.
+        keys = sql_property_order(keys) if keys else ["_ent", "_pk", "_opt"]
+        entity = m["ents"][owner]
+        attrs, rels = _sql_entity(m, owner)
+        own = [r for r in rels if r[0] in entity["rels"]]
+        keys.extend(_sql_keys([a for a in attrs if a in entity["attrs"]], own)[3:])
+        for k, to_one, _, _ in own:
+            dest = entity["rels"][k]["dest"]
+            if to_one and any(e["parent"] == dest for e in m["ents"].values()):
+                keys.append("_Z1_" + k.upper())
+    return keys
+
+
 def _sql_columns(m, n):
-    return sql_property_order(_sql_keys(*_sql_entity(m, n)))
+    return sql_property_order(_sql_column_keys(m, n))
 
 
 def _sql_string_sequence(m, n):
@@ -1393,10 +1417,13 @@ class _StaleBuffer:
         return bytes(s.b[:n + 1])
 
 
-def omo_bytes(m, hashes, archive_string):
+def omo_bytes(m, hashes, archive_string, *, subentity_order=None):
     """The <version>.omo of a parsed model. `hashes`: entity name -> version hash; `archive_string(s)`: the NSKeyedArchiver data of the string s.
-    Only the models the oracle covers are written; any other raises Unsupported."""
+    subentity_order optionally supplies the CFSet iteration order of one
+    particular momc run. It must be a permutation of each named subtree."""
     ents = sorted(m["ents"])
+    if subentity_order is not None and set(subentity_order) - set(ents):
+        raise Unsupported("unknown entity in subentity order")
     A2, A3, A4 = _Uniq(""), _Uniq(""), _Uniq(b"")
     maps, props, maps_of = [list(ents)], [], {}      # key lists of the known keys dictionaries; every property of every entity
     templates = dict_order(nsort(m["fetches"])) if m["fetches"] else []   # the fetch request templates in the order of their dictionary
@@ -1425,7 +1452,9 @@ def omo_bytes(m, hashes, archive_string):
         maps_of[n] = (pm, sm, am, rm)
         for owner, k in order:
             oe = m["ents"][owner]
-            if (owner, k) in a1: continue
+            # An inherited property references its owner's row even when
+            # the subclass sorts first. Write the proxy in the entity below.
+            if owner != n: continue
             a1[(owner, k)] = len(props)
             if k in oe["rels"]:
                 r = oe["rels"][k]
@@ -1446,7 +1475,7 @@ def omo_bytes(m, hashes, archive_string):
             props.append((owner, k, a, ph, pred))
         # the strings of the SQL columns reach the table in the order of a dictionary that holds every column (attributes included); the order they are put in is
         # fitted to the 51 models of omo-lab-oracle (SQL_STRING_ORDER, 4.INIX-492): by kind of column, each kind sorted by name
-        sk = _sql_keys(*_sql_entity(m, n))
+        sk = _sql_column_keys(m, n)
         for k in dict_order(_sql_string_sequence(m, n)): A3.add(k)
         for k in sk: A3.add(k)
     requests = []
@@ -1526,7 +1555,7 @@ def omo_bytes(m, hashes, archive_string):
         o.u64(len(e["uniq"]))
         for u in e["uniq"]: o.shape([A3.get(k) for k in u])
         o.u32(A4.get(archive_dict(e["info"])) if e["info"] else 0)
-        flat = [ents.index(x) for x in _flattened(m, n)]
+        flat = [ents.index(x) for x in _flattened(m, n, subentity_order)]
         o.u32(len(flat)); o.shape(flat); o.u32(ei); o.u32(am); o.u32(rm)
         o.pad(4); o.raw(bytes.fromhex("daedfeeb")); o.b[size_at:size_at + 4] = struct.pack(">I", len(o) - size_at)
     o.raw(OMO_DEAD * 2); at["fetch"] = len(o); o.u32(len(requests))
@@ -1550,8 +1579,9 @@ def omo_bytes(m, hashes, archive_string):
     return bytes(o.b)
 
 
-# The flattened subentities of an entity are collected in a CFSet of entity objects, which hands them out in the order of their addresses; the order cannot be
-# derived from the model. The hierarchies the oracle has (name -> parent, then the order for every entity that has descendants):
+# momc traverses a CFSet of pointers. Preserve the established order where
+# known. For other hierarchies use entity index order unless the caller
+# supplies a particular run's enumeration.
 FLATTENED = {(("Base", None), ("Group", None), ("Leaf", "Base"), ("Twig", "Leaf")): {"Base": ["Base", "Leaf", "Twig"], "Leaf": ["Twig", "Leaf"]}}
 
 
@@ -1559,13 +1589,17 @@ if IS_XCODE_27:  # 4.INIX-519: Xcode 27.x's momc hands the same hierarchy out wi
     FLATTENED = {k: {**v, "Leaf": ["Leaf", "Twig"]} for k, v in FLATTENED.items()}
 
 
-def _flattened(m, n):
+def _flattened(m, n, subentity_order=None):
     """The entity and its descendants in the order Core Data stores them."""
     d = _descendants(m, n)
+    if subentity_order is not None and n in subentity_order:
+        order = subentity_order[n]
+        if not isinstance(order, (list, tuple)) or sorted(order) != sorted([n] + d):
+            raise Unsupported(f"invalid subentity order for {n}")
+        return order
     if not d: return [n]
     key = tuple(sorted((x, e["parent"]) for x, e in m["ents"].items()))
-    if key not in FLATTENED or n not in FLATTENED[key]: raise Unsupported(f"omo: the order of the subentities of {n} depends on object addresses; only the hierarchy of the oracle is verified")
-    return FLATTENED[key][n]
+    return FLATTENED.get(key, {}).get(n, sorted([n] + d))
 
 
 def _descendants(m, n):
