@@ -61,6 +61,17 @@ class RunnerTests(unittest.TestCase):
           <TestableReference skipped="YES"><BuildableReference BlueprintName="DesktopTestTests"/></TestableReference>
           </Testables></TestAction></Scheme>""")
         self.assertEqual(xc.testables(project, ingest.parse_scheme(str(path)), []), [])
+        # Schemes using TestPlans often keep an empty Testables element; fall back to BuildAction.
+        plan_scheme = self.work / "Plan.xcscheme"
+        plan_scheme.write_text("""<Scheme><BuildAction><BuildActionEntries>
+          <BuildActionEntry buildForTesting="YES"><BuildableReference BlueprintName="AppTests"/></BuildActionEntry>
+          </BuildActionEntries></BuildAction><TestAction><TestPlans>
+          <TestPlanReference reference="container:App.xctestplan" default="YES"/>
+          </TestPlans><Testables></Testables></TestAction></Scheme>""")
+        app_proj = {"targets": [{"name": "AppTests", "product_type": xc.UNIT_TEST}]}
+        parsed_plan = ingest.parse_scheme(str(plan_scheme))
+        self.assertIsNone(parsed_plan["testables"])
+        self.assertEqual(xc.testables(app_proj, parsed_plan, []), ["AppTests"])
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as err:
             xc.testables(project, scheme, ["DesktopTest"])
         self.assertEqual(err.exception.code, 64)

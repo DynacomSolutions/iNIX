@@ -41,6 +41,7 @@ if [ -n "$test_platform" ]; then
   if [ "$test_platform" = macos ]; then
     mac=$dr_mac
     [ -f "$DXROOT$dr_xctest" ] && [ -d "$mac/Library/Frameworks" ] || die "missing macOS test tools. Refresh dxroot with 'inix pull'."
+    dr_has_testing "$mac" || echo "inix-xcodebuild: note: dxroot lacks macOS Swift Testing modules. Refresh dxroot with 'inix pull' for @Test targets." >&2
     export INIX_XCTEST="$dr_xctest"
   else
     export SIMROOT_HOME="$ROOT/simroot" SIMROOT="$ROOT/simroot/Runtime.simruntime/Contents/Resources/RuntimeRoot"

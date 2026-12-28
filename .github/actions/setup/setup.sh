@@ -67,10 +67,14 @@ dxrun_broker() {
   if [ -n "$pod" ] && [ -f "$INIX_HOME/dxqemu/BUILDINFO" ]; then
     want=$(sh "$REPO/scripts/ci/dxqemu-inputs.sh" key) || return 1
     if ! grep -Fqx "key $want" "$INIX_HOME/dxqemu/BUILDINFO"; then
-      echo "inix setup: the mounted dxqemu differs from this checkout. Building the matching Mach broker." >&2
-      src=$REPO/scripts/darwinuser/machbroker
-      broker=$INIX_HOME/bin/machbroker
-      CGO_ENABLED=0 GOTOOLCHAIN=local GO111MODULE=off go build -trimpath -o "$broker" "$src/main.go" "$src/broker.go" || return 1
+      if command -v go >/dev/null 2>&1; then
+        echo "inix setup: the mounted dxqemu differs from this checkout. Building the matching Mach broker." >&2
+        src=$REPO/scripts/darwinuser/machbroker
+        broker=$INIX_HOME/bin/machbroker
+        CGO_ENABLED=0 GOTOOLCHAIN=local GO111MODULE=off go build -trimpath -o "$broker" "$src/main.go" "$src/broker.go" || return 1
+      else
+        echo "inix setup: note: the mounted dxqemu differs from this checkout and 'go' is not installed; keeping prebuilt $broker" >&2
+      fi
     fi
   fi
   echo "$broker"
