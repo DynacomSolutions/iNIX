@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"fmt"
 	"net"
-	"path/filepath"
 	"testing"
 	"time"
 )
@@ -19,13 +18,21 @@ type client struct {
 
 func start(t *testing.T) string {
 	t.Helper()
-	sock := filepath.Join(t.TempDir(), "b.sock")
+	return startBroker(t, NewBroker())
+}
+
+func startBroker(t *testing.T, b *Broker) string {
+	t.Helper()
+	// Bind and connect with a relative name. On CI even the temporary
+	// directory alone can exceed the capacity of sockaddr_un.sun_path.
+	t.Chdir(t.TempDir())
+	const sock = "b.sock"
 	l, err := net.Listen("unix", sock)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { l.Close() })
-	go NewBroker().Serve(l)
+	go b.Serve(l)
 	return sock
 }
 

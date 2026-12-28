@@ -10,7 +10,7 @@ SELF=$(realpath "$0"); REPO=$(dirname "$(dirname "$(dirname "$SELF")")")
 XCB=$REPO/scripts/xcodeproj-ingest/inix_xcodebuild.py
 die() { echo "inix-xcodebuild: error: $*" >&2; exit 64; }
 
-python3 -I "$XCB" --check-args "$@"
+test_platform=$(python3 -I "$XCB" --check-args "$@")
 
 ROOT=${INIX_ROOT:-${INIX_LOCAL_ROOT:-/inix-root}}
 [ -d "$ROOT" ] || die "no Apple root at $ROOT. Run 'inix pull <user@host>' or 'inix pull <archive>' on the host, then 'inix run -- inix-xcodebuild ...', which mounts it."
@@ -32,6 +32,22 @@ for p in AppleTVOS AppleTVSimulator XROS XRSimulator WatchOS WatchSimulator; do
   [ -n "$found" ] && [ -f "$X/sdks/$p.platform/Info.plist" ] || extra=
 done
 sim=$ROOT/simroot/Developer; [ -d "$sim" ] || sim=
+mac=
+. "$REPO/scripts/xcodeproj-ingest/developer_root.sh"
+if [ -n "$test_platform" ]; then
+  export DXROOT="$ROOT/dxroot" DXRUN_NO_SCOPE=1
+  [ -f "$DXROOT/.inix-dxroot" ] || die "test needs the dxroot component of 'inix pull' at $ROOT"
+  dr_mac_tests "$DXROOT"
+  if [ "$test_platform" = macos ]; then
+    mac=$dr_mac
+    [ -f "$DXROOT$dr_xctest" ] && [ -d "$mac/Library/Frameworks" ] || die "missing macOS test tools. Refresh dxroot with 'inix pull'."
+    dr_has_testing "$mac" || echo "inix-xcodebuild: note: dxroot lacks macOS Swift Testing modules. Refresh dxroot with 'inix pull' for @Test targets." >&2
+    export INIX_XCTEST="$dr_xctest"
+  else
+    export SIMROOT_HOME="$ROOT/simroot" SIMROOT="$ROOT/simroot/Runtime.simruntime/Contents/Resources/RuntimeRoot"
+    [ -n "$sim" ] && [ -d "$SIMROOT" ] || die "iOS Simulator test needs the simroot component of 'inix pull' at $ROOT"
+  fi
+fi
 
 cache=${INIX_CACHE_DIR:-${XDG_CACHE_HOME:-${HOME:-/nonexistent}/.cache}/inix}
 mkdir -p "$cache" 2>/dev/null && [ -w "$cache" ] || die "cannot write the cache folder $cache. Set INIX_CACHE_DIR to a writable folder."
@@ -39,7 +55,7 @@ cache=$(realpath "$cache")
 # IMAGE_ID is written by Dockerfile.inix. The root's part: the files that are copied into generated files, and the names that are linked.
 key=$({
   cat "$REPO/IMAGE_ID" 2>/dev/null || echo "no IMAGE_ID: a checkout"
-  printf '%s\n' "$cache" "$ROOT" "$INIX_SWIFT_BIN" "$INIX_LLVM_BIN" "$INIX_RCODESIGN" "$INIX_OPENAPPLEMACROS" "$INIX_VIRAPTOR_ACTOOL" "$extra" "$sim"
+  printf '%s\n' "$cache" "$ROOT" "$INIX_SWIFT_BIN" "$INIX_LLVM_BIN" "$INIX_RCODESIGN" "$INIX_OPENAPPLEMACROS" "$INIX_VIRAPTOR_ACTOOL" "$extra" "$sim" "$test_platform" "$mac"
   cat "$X/meta/version.plist" "$X"/sdks/*.platform/Info.plist "$X"/sdks/*.platform/Developer/SDKs/*.sdk/SDKSettings.json 2>/dev/null || :
   ls "$X"/sdks/*.platform/Developer/SDKs "$X/toolchain/usr/lib" "$X"/toolchain/usr/lib/*
   [ -z "$sim" ] || find "$sim" -maxdepth 3 | LC_ALL=C sort
@@ -52,7 +68,6 @@ if [ ! -f "$C/.ready" ]; then
     [ ! -f "$C/.ready" ] || exit 0
     echo "inix-xcodebuild: preparing the Apple root $ROOT (first use, cache $C)" >&2
     [ -n "$extra" ] || echo "inix-xcodebuild: note: the root does not hold all tvOS, visionOS and watchOS SDKs, so targets for those platforms do not build" >&2
-    . "$REPO/scripts/xcodeproj-ingest/developer_root.sh"
     # a folder without .ready is the rest of a run that stopped
     rm -rf "$C"; mkdir -p "$C"
     dr_link_downloads "$C/downloads" "$X" "$(dirname "$INIX_SWIFT_BIN")" "$INIX_LLVM_BIN" "$INIX_RCODESIGN"
@@ -60,7 +75,19 @@ if [ ! -f "$C/.ready" ]; then
     DR_XCODE_SDKS=$extra
     dr_sdk_bundle "$C/downloads" "$C/swift-sdks/darwin.artifactbundle" "$INIX_LLVM_BIN"
     dr_xcodeproj "$C/swift-sdks/darwin.artifactbundle" "$X" "$INIX_SWIFT_BIN" "$INIX_LLVM_BIN" "$INIX_RCODESIGN" "$INIX_VIRAPTOR_ACTOOL" \
-      "$C/xcodeproj-sdks" "$C/developer" "$sim"
+      "$C/xcodeproj-sdks" "$C/developer" "$sim" "$mac"
+    if [ -n "$test_platform" ]; then
+      mkdir -p "$C/bin" "$C/lib"
+      cp "$REPO/scripts/darwinuser/run.sh" "$C/bin/darwin-run"
+      chmod +x "$C/bin/darwin-run"
+      if [ "$test_platform" = macos ]; then
+        dr_mac_tools "$C" "$X/sdks" "$INIX_LLVM_BIN"
+        dr_mac_test_tools "$C" "$X/sdks" "$INIX_LLVM_BIN"
+      else
+        dr_sim_tools "$C" "$X/sdks" "$INIX_LLVM_BIN" "$INIX_RCODESIGN"
+        dr_sim_xcconfig "$C" "$X/sdks" "$INIX_LLVM_BIN"
+      fi
+    fi
     : > "$C/.ready"
   )
 fi
@@ -68,6 +95,18 @@ fi
 export INIX_SWIFT_BIN INIX_LLVM_BIN INIX_RCODESIGN INIX_SWBUILD INIX_SWIFT_BUILD INIX_VIRAPTOR_ACTOOL
 export INIX_DEVELOPER_DIR="$C/developer" INIX_XCODEPROJ_SDKS="$C/xcodeproj-sdks" INIX_XCODE_VERSION_PLIST="$X/meta/version.plist"
 [ -z "$sim" ] || export INIX_SIM_DEVELOPER="$sim"
+if [ -n "$test_platform" ]; then
+  export PATH="$C/bin:$PATH" INIX_DARWIN_RUN="$C/bin/darwin-run"
+  if [ "$test_platform" = macos ]; then
+    export INIX_LSHOST_MACOS="$C/lib/lshost-macos" INIX_WSHOST_MACOS="$C/lib/wshost-macos" INIX_XCCONFIG_MACOS="$C/lib/xcconfig-macos"
+    export INIX_APPKIT_AGENT="$C/lib/AppKitAgent.dylib"
+  else
+    export INIX_XCCONFIG="$C/lib/xcconfig" INIX_SIM_RUN="$C/bin/sim-run" INIX_SIM_LAUNCH="$C/bin/sim-launch"
+    export INIX_SIM_CATALOGUE="$C/lib/coresim_catalogue.json" INIX_LSHOST="$C/lib/lshost-iphoneos" INIX_NOTIFYHOST="$C/lib/notifyhost-iphoneos"
+    export INIX_SIMBRIDGE="$C/lib/simbridge" INIX_SIM_FRAMEBUFFER="$C/lib/SimFramebuffer.framework/SimFramebuffer"
+    export INIX_IOSURFACE="$C/lib/libinix_iosurface.dylib" INIX_SIM_SOFTMTL="$C/lib/libinix_softmtl.dylib" INIX_SPRINGBOARD_GUARD="$C/lib/springboard.dylib"
+  fi
+fi
 case " $* " in *" -derivedDataPath "* | *" -list "*) ;; *)
   [ -z "${INIX_IN_CONTAINER:-}" ] || echo "inix-xcodebuild: note: without -derivedDataPath the products stay in the container. Name a folder in the workspace to keep them." >&2 ;;
 esac

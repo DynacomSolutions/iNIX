@@ -29,6 +29,7 @@
  * 10.INIX-730, for a shell's steps run one after the other (scripts/gatekeeper/live730.py; the Darwin root has no shell):
  *   LSHOST_GAP     seconds between a client's exit and the next client's start (`sleep 5` between two steps)
  *   LSHOST_CLIENT_TIMEOUT  a client still running after this many seconds gets SIGTERM, then SIGKILL 5 s later; its status is logged
+ *   LSHOST_FINAL_AFTER_NAME  start the last client only after the previous client succeeds and this service checks in
  * mo-jd0wzg, for a service that empties a folder at its start, which other services use (simlaunch.py staging_gate):
  *   LSHOST_UNTIL_GONE  "LABEL=PATH": once the service LABEL has started, no further program starts until PATH is gone or LABEL has ended
  * Built for a tvOS or watchOS simulator with -D__TVOS_PROHIBITED= -D__TVOS_UNAVAILABLE= (or the WATCHOS pair): the SDK marks
@@ -297,6 +298,15 @@ static int port_is_dead(mach_port_t p)
     mach_port_type_t pt = 0;
     kern_return_t kr = mach_port_type(mach_task_self(), p, &pt);
     return kr != KERN_SUCCESS || (pt & MACH_PORT_TYPE_DEAD_NAME) || !(pt & MACH_PORT_TYPE_SEND);
+}
+
+/* An on-demand service has a port before it has a receiver. Its running
+ * preference may also precede check-in. Recheck ownership after a restart. */
+static int final_client_ready(const char *name)
+{
+    if (!name) return 1;
+    int e = find_reg(name);
+    return e >= 0 && reg[e].moved && !port_is_dead(reg[e].port);
 }
 
 static int lookup_ax_service(const char *name, const char *global_name, const char *key,
@@ -3500,12 +3510,14 @@ int main(int argc, char **argv)
     time_t cstart = 0, cend = 0; int termed = 0;
     pid_t early_svc_pid = -1; int early_svc_st = 0; const char *early_svc_name = NULL;
     int gate = 0;  /* mo-jd0wzg: the service that LSHOST_UNTIL_GONE names */
+    const char *final_after = getenv("LSHOST_FINAL_AFTER_NAME");
     long long last_poll_ns = 0;
     for (;;) {
         if (!ready && (getenv("LSHOST_AFTER_NAME") ? after_name_seen : ncheckin >= after)) ready = time(NULL);
         /* Spawn at most one service per serve_one() pass so early daemons (cfprefsd, notifyhost, containermanagerd)
          * can check in and be served before later daemons start, avoiding cold-boot thundering-herd exits. */
         if (cur < 0 && next < ng && (next < nsvc || (ready && time(NULL) >= ready + delay && (!cend || time(NULL) >= cend + gap)))
+            && (next != ng - 1 || final_client_ready(final_after))
             && !until_gone_waits(svc[gate] > 0, mono_ns())) {
 #if TARGET_OS_SIMULATOR
             /* 10.INIX-694: launchd gives its jobs XPC_FLAGS=0x0 (Mac oracle); without LSHOST_XPC_FLAGS that is the value here too */
@@ -3571,6 +3583,10 @@ int main(int argc, char **argv)
         if (cur > 0 && waitpid(cur, &st, WNOHANG) == cur) {
             fprintf(stderr, "lshost: pid %d exited status 0x%x\n", cur, st); ljob_exited(cur, st); cur = -1; cend = time(NULL);
             if (st) rc = 1;
+            if (final_after && next == ng - 1) {
+                if (st) { fprintf(stderr, "lshost: prerequisite failed, skipping the last client\n"); break; }
+                fprintf(stderr, "lshost: last client requires %s\n", final_after);
+            }
             /* 10.INIX-926: LSHOST_CLIENT_EXIT: the exit code of the last client is lshost's own (simctl spawn's program ends with its code) */
             if (getenv("LSHOST_CLIENT_EXIT") && next == ng) rc = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
             if (next == ng) break;

@@ -1392,13 +1392,17 @@ def screenshot_test():
         open(w2, "wb").write(b"not a png at all, but long enough")
         try: png_size(w2); bad.append("png_size accepted a file that is not a PNG")
         except ValueError: pass
-        # the setup action copies this file alone to $INIX_HOME/bin/sim-launch, so it must copy the module it imports beside it too (PR 1050, first run)
+        # Both the setup action and image use dr_sim_tools to install sim-launch and its imports.
         if os.path.isfile(sp):
             with open(sp) as f:
                 setup = f.read()
+            if 'dr_sim_tools "$INIX_HOME"' not in setup:
+                bad.append("setup.sh does not install simulator tools")
+            with open(os.path.join(HERE, "..", "xcodeproj-ingest", "developer_root.sh")) as f:
+                installer = f.read()
             for module in ("sfbraw2png.py", "iosnap.py"):
-                if f'{module}" "$INIX_HOME/bin/' not in setup:
-                    bad.append(f"setup.sh does not copy {module} beside sim-launch")
+                if f'{module}" "$1/bin/{module}"' not in installer:
+                    bad.append(f"dr_sim_tools does not copy {module} beside sim-launch")
     finally:
         shutil.rmtree(base, ignore_errors=True)
     print("simlaunch self-test: %s (--screenshot: frame choice, PNG, size check, usage)" % ("FAIL" if bad else "ok"))
@@ -1504,6 +1508,20 @@ def exit_status(line, pid):
     if prefix != b"lshost:" and not prefix.startswith(b"lshost: job "): return None
     try: return int(line[i + len(marker):].split()[0], 16)
     except (IndexError, ValueError): return None
+
+
+def target_crash(lines, target_id):
+    """XCTRunner can exit successfully even if the target crashed after reaching the foreground.
+    Inspect only its UIKit jobs. A normal terminate() can send SIGTERM or SIGKILL."""
+    marker = b"lshost: job UIKitApplication:" + target_id.encode() + b"["
+    for line in lines:
+        if marker not in line: continue
+        match = re.search(rb" pid (\d+) exited status 0x([a-fA-F0-9]+)\b", line)
+        if not match: continue
+        st = int(match[2], 16)
+        if os.WIFSIGNALED(st) and os.WTERMSIG(st) not in (signal.SIGKILL, signal.SIGTERM):
+            return "%s (pid %d) crashed with signal %d" % (target_id, int(match[1]), os.WTERMSIG(st))
+    return None
 
 
 def xcuitest_test():
@@ -2074,13 +2092,30 @@ def join_relays(relays):
             t.join(5)
 
 
+def broker_socket_path(directory, name):
+    """Keep the broker in the caller's temporary directory even with a long TMPDIR.
+
+    Linux sockaddr_un.sun_path holds 108 bytes including the terminating NUL.
+    As in broker.sh, use an open directory for the short name. The launcher
+    lives through broker restarts and owns the descriptor until shutdown.
+    """
+    path = os.path.join(directory, name)
+    if sys.platform == "linux" and len(os.fsencode(path)) >= 108:
+        fd = os.open(directory, os.O_DIRECTORY | os.O_RDONLY)
+        atexit.register(os.close, fd)
+        return "/proc/%d/fd/%d/%s" % (os.getpid(), fd, name)
+    return path
+
+
 def halt_socket_ownership_test():
     """mo-9691yn: stopping launch A's broker must not unlink a newer broker's socket on the same path."""
     import socket as _socket
     base = tempfile.mkdtemp(prefix="simlaunch-sockown.")
     bk_a = bk_b = None
     try:
-        sock_path = os.path.join(base, "b.sock")
+        directory = os.path.join(base, "long-" + "x" * 108) if sys.platform == "linux" else base
+        os.makedirs(directory, exist_ok=True)
+        sock_path = broker_socket_path(directory, "b.sock")
         broker_code = (
             "import os, signal, socket, sys\n"
             "path = sys.argv[1]\n"
@@ -2109,6 +2144,7 @@ def halt_socket_ownership_test():
                                 stdout=subprocess.PIPE, start_new_session=True)
         id_a = bk_a.stdout.readline().decode().strip()
         assert id_a, "broker A did not report socket identity"
+        assert os.path.samefile(sock_path, os.path.join(directory, "b.sock"))
 
         bk_b = subprocess.Popen(["python3", "-I", "-c", broker_code, sock_path],
                                 stdout=subprocess.PIPE, start_new_session=True)
@@ -2323,6 +2359,14 @@ def bridge_mode(xcuitest, by_shell):
     """The bridge's words for a UI test run: install and wait for accessibility, then end (lshost starts the runner), or then open the runner."""
     if by_shell: return ["INIX_BRIDGE_WAIT_AX=1"]
     return ["INIX_BRIDGE_INSTALL_ONLY=1"] if xcuitest else []
+
+
+def runner_prerequisites(platform, bridge, xcuitest, by_shell, voiceover):
+    # On iOS the bridge enables VoiceOver. Only the following XCTRunner
+    # client needs its server, so waiting before the bridge would deadlock.
+    if platform == "iOS" and bridge and xcuitest and not by_shell and voiceover:
+        return {"LSHOST_FINAL_AFTER_NAME": "com.apple.accessibility.AXVoiceOverServer"}
+    return {}
 
 
 def bridge_shown(cat):
@@ -3225,6 +3269,7 @@ def main(argv):
         merge_lshost_extensions(env, webkit_extension_prefixes(bid))
     if voiceover_groups:
         merge_lshost_extensions(env, voiceover_extension_prefixes())
+        env.update(runner_prerequisites(rplat, bridge, xcuitest, by_shell, voiceover_groups))
     if sharesheet:
         merge_lshost_extensions(env, sharesheet_extension_prefixes([src] + install_apps))
     # WebKit, Mobile Safari, and ShareSheet submit separate jobs through lshost. Give those
@@ -3250,7 +3295,7 @@ def main(argv):
             if v: env[k] = v
             else: env.pop(k, None)   # an empty value removes it (LSHOST_QUIET= : lshost dumps every message)
 
-    sock = os.path.join(tempfile.gettempdir(), "inix-sim-%s.sock" % udid[:8])
+    sock = broker_socket_path(tempfile.gettempdir(), "inix-sim-%s.sock" % udid[:8])
     to = shutil.which("timeout") or "timeout"
     ds_bound = os.environ.get("INIX_SIM_DS_BOUND")  # 10.INIX-877: seconds to wait for display.services before the one restart; 0 turns it off
     try: ds_bound = float(ds_bound) if ds_bound else DS_BOUND
@@ -3409,6 +3454,10 @@ def main(argv):
         if st is None: stop(1, "%s (pid %d) still running after --timeout %d s" % (bid, pid, limit))
         if st == -1: stop(1, "%s (pid %d) ended without an exit status in the launch log" % (bid, pid))
         for t in relays: t.join(10)  # the app's last lines before this command's own
+        target_id = os.environ.get("SIMCTL_CHILD_INIX_TARGET_APP_ID")
+        if xcuitest and target_id and not st:
+            with open(log, "rb") as f: crash = target_crash(f, target_id)
+            if crash: stop(1, crash)
         if st & 0x7f: print("killed by signal %d" % (st & 0x7f), flush=True); stop(128 + (st & 0x7f))
         print("exited %d" % ((st >> 8) & 0xff), flush=True); stop((st >> 8) & 0xff)
     if wait_logs:  # 13.INIX-895: a loaded job's demand launch can come after the app's start; its line is in the launch log

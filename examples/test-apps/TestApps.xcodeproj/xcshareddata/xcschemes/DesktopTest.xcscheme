@@ -48,6 +48,20 @@
                ReferencedContainer = "container:TestApps.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "7E5700030000000000000007"
+               BuildableName = "DesktopAutomationTests.xctest"
+               BlueprintName = "DesktopAutomationTests"
+               ReferencedContainer = "container:TestApps.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -73,6 +87,16 @@
                BlueprintIdentifier = "7E5700030000000000000003"
                BuildableName = "DesktopTestUITests.xctest"
                BlueprintName = "DesktopTestUITests"
+               ReferencedContainer = "container:TestApps.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "7E5700030000000000000007"
+               BuildableName = "DesktopAutomationTests.xctest"
+               BlueprintName = "DesktopAutomationTests"
                ReferencedContainer = "container:TestApps.xcodeproj">
             </BuildableReference>
          </TestableReference>

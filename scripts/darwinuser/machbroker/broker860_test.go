@@ -1,23 +1,13 @@
 package main
 
-import (
-	"net"
-	"path/filepath"
-	"testing"
-)
+import "testing"
 
 // 10.INIX-860: dxrun destroys a memory entry that left its maker once no other task holds a send right (NOSENDERS after ARM). The broker
 // then drops the gid's record and its snapshot, though the receiver, a holder once, lives on (backboardd takes IOSurface entries for the
 // whole session). An entry a task still holds keeps its snapshot after the owner destroys it (the maker died: memGet answers).
 func TestMemEntryGoneOnNoSenders(t *testing.T) {
-	sock := filepath.Join(t.TempDir(), "b.sock")
-	l, err := net.Listen("unix", sock)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { l.Close() })
 	b := NewBroker()
-	go b.Serve(l)
+	sock := startBroker(t, b)
 	own, rcv := connect(t, sock, 1), connect(t, sock, 2)
 	rq := rcv.export()
 	if rc := own.st(opAdopt, u64s(rq)); rc != kernSuccess {

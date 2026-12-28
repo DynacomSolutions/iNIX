@@ -58,6 +58,9 @@ func makeSyntheticMac(t *testing.T) syntheticMac {
 
 	// Consumer data & simulator developer files inside Xcode.
 	writeFile(t, filepath.Join(xcode, "Contents", "Developer", "usr", "bin", "xctest"), "xctest-bin", 0o755)
+	for _, name := range []string{"Testing", "_Testing_Foundation", "Unrelated"} {
+		writeFile(t, filepath.Join(xcode, moduleInterface(name)), "interface of "+name, 0o644)
+	}
 	writeFile(t, filepath.Join(xcode, "Contents", "Developer", "Platforms", "iPhoneSimulator.platform", "Developer", "Library", "Frameworks", "XCTest.framework", "XCTest"), "xctest-fw", 0o755)
 	writeFile(t, filepath.Join(xcode, "Contents", "Developer", "Platforms", "iPhoneSimulator.platform", "Developer", "Library", "Frameworks", "XCTest.framework.dSYM", "ignored"), "dsym", 0o644)
 
@@ -97,6 +100,11 @@ func makeSyntheticMac(t *testing.T) syntheticMac {
 		simRuntimeRoot:  simVol,
 		metalAssetsRoot: metalAssets,
 	}
+}
+
+func moduleInterface(name string) string {
+	return filepath.Join("Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+		name+".framework", "Versions/A/Modules", name+".swiftmodule", "arm64-apple-macos.swiftinterface")
 }
 
 func TestPackUnpackPostProcessAndDoctorRoundTrip(t *testing.T) {
@@ -145,6 +153,19 @@ func TestPackUnpackPostProcessAndDoctorRoundTrip(t *testing.T) {
 		t.Fatalf("unpacked schema mismatch: %q", unpacked.Schema)
 	}
 
+	// A root with only the framework executable can run old bundles, but
+	// cannot compile import Testing or the Foundation cross-import overlay.
+	for _, name := range []string{"Testing", "_Testing_Foundation", "Unrelated"} {
+		p := filepath.Join(destRoot, "dxroot", "Applications", filepath.Base(mac.xcodeApp), moduleInterface(name))
+		b, err := os.ReadFile(p)
+		if name == "Unrelated" {
+			if !os.IsNotExist(err) {
+				t.Errorf("unexpected unrelated Swift module %s (err=%v)", p, err)
+			}
+		} else if err != nil || string(b) != "interface of "+name {
+			t.Errorf("Swift Testing interface %s did not survive pack and unpack: %v", p, err)
+		}
+	}
 	// Verify relative symlink preserved.
 	linkTarget, err := os.Readlink(filepath.Join(destRoot, "dxroot", "System", "Library", "Frameworks", "Foundation.framework", "Versions", "Current"))
 	if err != nil || linkTarget != "C" {

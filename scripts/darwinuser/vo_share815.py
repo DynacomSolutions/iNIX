@@ -305,8 +305,8 @@ def discover_simroot(simroot, app_bundles=()):
     }
 
 
-# 2.INIX-506 VoiceOver gate checker (matches docs/research/artifacts/inix-506-final.txt).
-_VO_OUT = r"<XCUIVoiceOverOutput:[ \t]*[^>\n]*[^>\s][ \t]*>"
+# A live VoiceOver check represents a single navigation and audit in UIProbe.
+_VO_OUT = re.compile(r"\bINIX506 (moveForward|currentSpeech|moveBackward|moveIn|moveOut):[ \t]+<XCUIVoiceOverOutput:[ \t]*([^>\n]+)>")
 
 _SHARE_FLOW_METHODS = {
     "testShareOneFileToSample",
@@ -320,21 +320,16 @@ def check_voiceover_log(text):
     errors = []
     if "requires VoiceOver Navigation Style to be set to Groups" in text:
         errors.append("VoiceOver Navigation Style was not set to Groups (AXSVoiceOverNavigationStyle=1)")
-    lines = text.splitlines()
-
-    def has_output(action):
-        return any(re.search(r"\bINIX506 " + action + r":[ \t]+" + _VO_OUT, line) for line in lines)
-
-    if not has_output(r"moveForward(?: attempt \d+)?"):
-        errors.append("missing successful INIX506 moveForward output")
-    if not has_output("currentSpeech"):
-        errors.append("missing INIX506 currentSpeech output")
-    if not has_output("moveIn"):
-        errors.append("missing INIX506 moveIn output")
-    if not has_output("moveOut"):
-        errors.append("missing INIX506 moveOut output")
-    if not any(line.rstrip().endswith("INIX506 audit default ok") for line in lines):
-        errors.append("missing INIX506 audit default ok")
+    if re.search(r"\bINIX506 .*(?:\battempts?\b|\bfailed:)", text):
+        errors.append("VoiceOver command failed or was retried")
+    events = _VO_OUT.findall(text)
+    if [name for name, _ in events] != ["moveForward", "currentSpeech", "moveBackward", "moveIn", "moveOut"]:
+        errors.append("expected one complete VoiceOver navigation sequence")
+    for name, utterance in events:
+        if "Back button" not in utterance:
+            errors.append(f"{name} did not read the app's Back button")
+    if len(re.findall(r"\bINIX506 audit default ok\s*$", text, re.MULTILINE)) != 1:
+        errors.append("expected one successful accessibility audit")
     return not errors, errors
 
 
@@ -561,9 +556,9 @@ def self_test():
 
         # 3. VoiceOver 2.INIX-506 output verifier (positive + negative + real fixture if present).
         good_vo = "\n".join([
-            "INIX506 moveForward attempt 1 failed: Error Domain=AXVoiceOverAutomationErrorDomain Code=3",
-            "INIX506 moveForward attempt 2: <XCUIVoiceOverOutput: Back button>",
+            "INIX506 moveForward: <XCUIVoiceOverOutput: Back button>",
             "INIX506 currentSpeech: <XCUIVoiceOverOutput: Back button>",
+            "INIX506 moveBackward: <XCUIVoiceOverOutput: Back button>",
             "INIX506 moveIn: <XCUIVoiceOverOutput: Back button>",
             "INIX506 moveOut: <XCUIVoiceOverOutput: Back button>",
             "INIX506 audit default ok",
@@ -579,15 +574,18 @@ def self_test():
         assert not ok and any("Groups" in e for e in errs), (ok, errs)
         for bad_line in (
             "INIX506 moveForward attempt 2 failed: <XCUIVoiceOverOutput: Back button>",
-            "INIX506 moveForward attempt 2: <XCUIVoiceOverOutput:   >",
+            "INIX506 moveForward: <XCUIVoiceOverOutput:   >",
+            "INIX506 moveForward: <XCUIVoiceOverOutput: Home Screen>",
+            "INIX506 moveForward attempt 1 failed: Code=3\nINIX506 moveForward: <XCUIVoiceOverOutput: Back button>",
         ):
-            bad_vo = good_vo.replace("INIX506 moveForward attempt 2: <XCUIVoiceOverOutput: Back button>", bad_line)
+            bad_vo = good_vo.replace("INIX506 moveForward: <XCUIVoiceOverOutput: Back button>", bad_line)
             assert not check_voiceover_log(bad_vo)[0], bad_vo
 
         final_log = os.path.join(HERE, "..", "..", "docs", "research", "artifacts", "inix-506-final.txt")
         if os.path.isfile(final_log):
             ok, errs = check_voiceover_log(open(final_log, errors="replace").read())
-            assert ok, (final_log, errs)
+            # This historical measurement contains retries and must not satisfy the live check.
+            assert not ok and any("retried" in e for e in errs), (final_log, errs)
 
         # 4. ShareSheet output verifier (positive + negative).
         for method in ("testShareOneFileToSample", "testShareTwoFilesToSample", "testZZShareFileThenUploadFromFilesToCore"):

@@ -957,7 +957,16 @@ def parse_scheme(path):
         return [{"stage": stage, "title": a.get("title"), "script": a.get("scriptText"), "shell": a.get("shellToInvoke") or "/bin/sh",
                  "environment_target": next((b.get("BlueprintName") for b in a.findall("./EnvironmentBuildable/BuildableReference")), None)}
                 for a in r.findall("./BuildAction/%s/ExecutionAction/ActionContent" % tag)]
+    testables_elem = r.find("./TestAction/Testables")
+    refs = r.findall("./TestAction/Testables/TestableReference")
+    has_test_plans = r.find("./TestAction/TestPlans") is not None
     return {"name": os.path.basename(path)[:-len(".xcscheme")],
+            # A test target can be absent from BuildAction (Xcode infers the dependency).
+            # Preserve an explicit empty selection, including one with only skipped targets,
+            # unless the scheme uses TestPlans alongside an empty Testables element.
+            "testables": [b.get("BlueprintName") for ref in refs
+                          if ref.get("skipped") != "YES" for b in ref.findall("./BuildableReference")]
+                         if testables_elem is not None and not (has_test_plans and not refs) else None,
             "build_entries": [{"target": e.find("BuildableReference").get("BlueprintName"),
                                "for": [k[8:].lower() for k, v in e.attrib.items() if v == "YES"]}
                               for e in r.findall("./BuildAction/BuildActionEntries/BuildActionEntry") if e.find("BuildableReference") is not None],  # 4.INIX-574: an entry with no BuildableReference (wikipedia-ios) builds nothing
