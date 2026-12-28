@@ -16,15 +16,17 @@ def build(profile, cert_der, out, root=None, now=None):
     now = now or datetime.datetime.now(datetime.timezone.utc)
     p = S.decode_profile(profile, root)
     pem = S.sh(["openssl", "x509", "-inform", "DER"], cert_der); ci = S.cert_info(pem)
-    if ci["not_after"] < now or ci["not_before"] > now: raise S.Reject("signing certificate is not valid now")
+    if not S.certificate_valid_at(ci["not_before"], ci["not_after"], now): raise S.Reject("signing certificate is not valid now")
     if ci["sha1"] not in {S.cert_info(S.sh(["openssl", "x509", "-inform", "DER"], bytes(c)))["sha1"] for c in p.get("DeveloperCertificates", [])}: raise S.Reject("the profile does not list the signing certificate")
-    if p["ExpirationDate"].replace(tzinfo=datetime.timezone.utc) < now: raise S.Reject("profile has expired")
+    if p.get("ExpirationDate") is None: raise S.Reject("profile has no ExpirationDate")
+    if not S.profile_valid_at(p["ExpirationDate"], now): raise S.Reject("profile has expired")
     if ci["team"] not in p["TeamIdentifier"]: raise S.Reject(f"certificate team {ci['team']} is not the profile team {p['TeamIdentifier']}")
     os.makedirs(out, exist_ok=True)
     shutil.copyfile(profile, os.path.join(out, "profile.mobileprovision"))
     j = {"codeSignIdentity": ci["cn"].split(":")[0], "identityName": ci["cn"], "identityHash": ci["sha1"], "profileSpecifier": p["Name"], "profileName": p["Name"],
          "profileUUID": p["UUID"], "teamID": ci["team"], "entitlements": p["Entitlements"]}
-    json.dump(j, open(os.path.join(out, "inputs.json"), "w"), indent=1)
+    with open(os.path.join(out, "inputs.json"), "w") as inputs:
+        json.dump(j, inputs, indent=1)
     return j
 
 def self_test():
@@ -32,13 +34,15 @@ def self_test():
         k, c, pf, pl = (os.path.join(t, n) for n in ("k", "c.pem", "p.mobileprovision", "p.plist"))
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", k, "-out", c, "-days", "30", "-subj", "/CN=Apple Distribution: Test (TEAM123456)/OU=TEAM123456"], check=True, capture_output=True)
         der = subprocess.run(["openssl", "x509", "-in", c, "-outform", "DER"], check=True, capture_output=True).stdout
+        now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
         import plistlib
         def mk(certs, exp=datetime.datetime(2099, 1, 1)):
             open(pl, "wb").write(plistlib.dumps({"Name": "T", "UUID": "U", "TeamIdentifier": ["TEAM123456"], "ExpirationDate": exp, "DeveloperCertificates": certs, "Entitlements": {"application-identifier": "TEAM123456.x", "get-task-allow": False}}))
             subprocess.run(["openssl", "cms", "-sign", "-signer", c, "-inkey", k, "-in", pl, "-out", pf, "-outform", "DER", "-nodetach"], check=True, capture_output=True)
         mk([der]); j = build(pf, der, os.path.join(t, "o"))
         assert j["codeSignIdentity"] == "Apple Distribution" and j["teamID"] == "TEAM123456" and len(j["identityHash"]) == 40 and os.path.isfile(os.path.join(t, "o/profile.mobileprovision"))
-        for what, fn, msg in (("other cert", lambda: mk([b"x"]) or build(pf, der, t + "/o2"), "does not list"), ("expired profile", lambda: mk([der], datetime.datetime(2000, 1, 1)) or build(pf, der, t + "/o3"), "expired")):
+        for what, fn, msg in (("other cert", lambda: mk([b"x"]) or build(pf, der, t + "/o2"), "does not list"), ("expired profile", lambda: mk([der], datetime.datetime(2000, 1, 1)) or build(pf, der, t + "/o3"), "expired"),
+                              ("profile at exact expiry", lambda: mk([der], now.replace(tzinfo=None)) or build(pf, der, t + "/o4", now=now), "expired")):
             try: fn(); raise AssertionError(what + " accepted")
             except (S.Reject, subprocess.CalledProcessError) as e: assert what == "other cert" or msg in str(e), e
     print("self-test ok")
