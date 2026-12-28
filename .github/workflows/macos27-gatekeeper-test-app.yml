@@ -160,6 +160,7 @@ jobs:
             export INIX_PYDEPS="$tc/pydeps"
             export INIX_LIBLZFSE="$tc/lib/liblzfse.so"
             export INIX_LAYER_CACHE="$tc/layers"
+            export INIX_LAYER_CACHE_MAX_BYTES=12884901888  # 12 GiB (24 x 512 MiB layers)
             stable_args=$(python3 -I scripts/sdk/xcode_images.py stable-args)
             # Extract MacOSX platform SDK only (avoids downloading all 9 platforms).
             python3 -I scripts/sdk/lazy_sdks.py extract --out "$tc/xcode" --platforms MacOSX $stable_args --layers 4 --stats "$tc/lazy-stats.json"

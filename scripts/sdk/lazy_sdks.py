@@ -9,7 +9,7 @@ A file object over the disk.v2 layers feeds apfs_extract.py. A layer is download
 checked against its blob digest and its uncompressed digest, decoded, and kept in a small LRU (--layers, 512 MiB each). Nothing but the extracted
 SDK files is written to disk. Bytes downloaded (and so any re-download after an eviction) are counted in --stats. Needs pyfsapfs and pyliblzfse.
 """
-import bisect, collections, concurrent.futures, hashlib, http.client as httpclient, json, mmap, os, sys, threading, urllib.error, urllib.request
+import bisect, collections, concurrent.futures, hashlib, http.client as httpclient, json, mmap, os, shutil, sys, threading, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -21,7 +21,24 @@ REPO = "cirruslabs/macos-tahoe-xcode"  # 9.INIX-684: Registry reads the reposito
 VOLUME, PREFIX = "Data", "/Applications/Xcode_27.app/Contents/Developer/Platforms"
 PLATFORMS = ("iPhoneOS", "AppleTVOS", "WatchOS", "XROS")
 PATHS = [f"{p}.platform/{x}" for p in PLATFORMS for x in ("Developer/SDKs", "Info.plist")]
-DEFAULT_DECODED_CACHE_MAX_BYTES = 4 << 30  # 4 GiB default cap for <INIX_LAYER_CACHE>/decoded
+DECODED_CACHE_MIN_BYTES = 4 << 30  # 4 GiB floor for <INIX_LAYER_CACHE>/decoded
+DECODED_CACHE_FREE_HEADROOM = 4 << 30  # Keep at least 4 GiB free on the cache filesystem
+
+
+def _default_decoded_cache_max_bytes(cache_dir, existing_bytes=0):
+    """Size the decoded cache cap from available disk space, keeping 4 GiB headroom."""
+    probe = os.path.abspath(cache_dir)
+    while not os.path.exists(probe):
+        parent = os.path.dirname(probe)
+        if parent == probe:
+            return DECODED_CACHE_MIN_BYTES
+        probe = parent
+    try:
+        free_bytes = shutil.disk_usage(probe).free
+    except OSError:
+        return DECODED_CACHE_MIN_BYTES
+    avail_bytes = free_bytes + max(0, existing_bytes)
+    return max(DECODED_CACHE_MIN_BYTES, avail_bytes - DECODED_CACHE_FREE_HEADROOM)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -106,7 +123,8 @@ class LazyDisk:
 
     When INIX_LAYER_CACHE is set, decoded layers are cached atomically under
     <INIX_LAYER_CACHE>/decoded/<digest_hex> with an LRU disk-size cap
-    (INIX_LAYER_CACHE_MAX_BYTES, default 4 GiB) and served via read-only mmap.
+    (INIX_LAYER_CACHE_MAX_BYTES, or dynamic free-space cap keeping 4 GiB
+    headroom) and served via read-only mmap.
     """
     def __init__(self, fetch, manifest, keep=6):
         self.fetch, self.layers, self.keep, self.cache, self.pos = fetch, [l for l in manifest["layers"] if l["mediaType"].endswith("disk.v2")], keep, collections.OrderedDict(), 0
@@ -115,8 +133,6 @@ class LazyDisk:
         self.size = sum(self.sizes); self.loads = 0
         self.cache_dir = os.environ.get("INIX_LAYER_CACHE")
         self.decoded_dir = os.path.join(self.cache_dir, "decoded") if self.cache_dir else None
-        raw_cap = os.environ.get("INIX_LAYER_CACHE_MAX_BYTES", "")
-        self.max_decoded_bytes = max(0, int(raw_cap)) if raw_cap.strip() else DEFAULT_DECODED_CACHE_MAX_BYTES
         self._mmaps = collections.OrderedDict()  # digest -> (fd, mmap_obj | None)
         self._disk_lru = collections.OrderedDict()  # digest_hex -> size_bytes (oldest first)
         self._lock = threading.Lock()
@@ -137,6 +153,13 @@ class LazyDisk:
                 pass
             for _, name, sz in sorted(entries):
                 self._disk_lru[name] = sz
+        raw_cap = os.environ.get("INIX_LAYER_CACHE_MAX_BYTES", "")
+        if raw_cap.strip():
+            self.max_decoded_bytes = max(0, int(raw_cap))
+        elif self.cache_dir:
+            self.max_decoded_bytes = _default_decoded_cache_max_bytes(self.cache_dir, sum(self._disk_lru.values()))
+        else:
+            self.max_decoded_bytes = DECODED_CACHE_MIN_BYTES
 
     def _layer_lock(self, digest):
         with self._lock:
@@ -417,6 +440,26 @@ def self_test():
                 with LazyDisk(blobs.__getitem__, m, keep=4) as d7:
                     d7.seek(0); assert d7.read(100) == lits[0]
                     assert disk_bytes() == 100 and len(os.listdir(decoded_dir)) == 1
+            # 8. Dynamic default cap scales with free disk space and honors explicit override
+            with tempfile.TemporaryDirectory() as cdir5:
+                os.environ["INIX_LAYER_CACHE"] = cdir5
+                os.environ.pop("INIX_LAYER_CACHE_MAX_BYTES", None)
+                orig_du = shutil.disk_usage
+                FakeDU = collections.namedtuple("FakeDU", ["total", "used", "free"])
+                try:
+                    shutil.disk_usage = lambda _: FakeDU(100 << 30, 80 << 30, 20 << 30)
+                    assert _default_decoded_cache_max_bytes(cdir5, existing_bytes=2 << 30) == 18 << 30
+                    with LazyDisk(blobs.__getitem__, m, keep=4) as d8:
+                        assert d8.max_decoded_bytes == 16 << 30  # 20 GiB free - 4 GiB headroom
+                    shutil.disk_usage = lambda _: FakeDU(10 << 30, 5 << 30, 5 << 30)
+                    with LazyDisk(blobs.__getitem__, m, keep=4) as d9:
+                        assert d9.max_decoded_bytes == DECODED_CACHE_MIN_BYTES  # 4 GiB floor
+                    os.environ["INIX_LAYER_CACHE_MAX_BYTES"] = str(12 << 30)
+                    shutil.disk_usage = lambda _: FakeDU(100 << 30, 80 << 30, 20 << 30)
+                    with LazyDisk(blobs.__getitem__, m, keep=4) as d10:
+                        assert d10.max_decoded_bytes == 12 << 30  # explicit override wins
+                finally:
+                    shutil.disk_usage = orig_du
     finally:
         if old_cache is None: os.environ.pop("INIX_LAYER_CACHE", None)
         else: os.environ["INIX_LAYER_CACHE"] = old_cache
