@@ -162,7 +162,7 @@ jobs:
             export INIX_LAYER_CACHE="$tc/layers"
             stable_args=$(python3 -I scripts/sdk/xcode_images.py stable-args)
             # Extract MacOSX platform SDK only (avoids downloading all 9 platforms).
-            python3 -I scripts/sdk/lazy_sdks.py extract --out "$tc/xcode" --platforms MacOSX $stable_args --layers 16 --stats "$tc/lazy-stats.json"
+            python3 -I scripts/sdk/lazy_sdks.py extract --out "$tc/xcode" --platforms MacOSX $stable_args --layers 4 --stats "$tc/lazy-stats.json"
             rm -rf "$tc/layers"
           fi
 
