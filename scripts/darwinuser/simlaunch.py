@@ -1392,13 +1392,17 @@ def screenshot_test():
         open(w2, "wb").write(b"not a png at all, but long enough")
         try: png_size(w2); bad.append("png_size accepted a file that is not a PNG")
         except ValueError: pass
-        # the setup action copies this file alone to $INIX_HOME/bin/sim-launch, so it must copy the module it imports beside it too (PR 1050, first run)
+        # Both the setup action and image use dr_sim_tools to install sim-launch and its imports.
         if os.path.isfile(sp):
             with open(sp) as f:
                 setup = f.read()
+            if 'dr_sim_tools "$INIX_HOME"' not in setup:
+                bad.append("setup.sh does not install simulator tools")
+            with open(os.path.join(HERE, "..", "xcodeproj-ingest", "developer_root.sh")) as f:
+                installer = f.read()
             for module in ("sfbraw2png.py", "iosnap.py"):
-                if f'{module}" "$INIX_HOME/bin/' not in setup:
-                    bad.append(f"setup.sh does not copy {module} beside sim-launch")
+                if f'{module}" "$1/bin/{module}"' not in installer:
+                    bad.append(f"dr_sim_tools does not copy {module} beside sim-launch")
     finally:
         shutil.rmtree(base, ignore_errors=True)
     print("simlaunch self-test: %s (--screenshot: frame choice, PNG, size check, usage)" % ("FAIL" if bad else "ok"))
@@ -2088,13 +2092,30 @@ def join_relays(relays):
             t.join(5)
 
 
+def broker_socket_path(directory, name):
+    """Keep the broker in the caller's temporary directory even with a long TMPDIR.
+
+    Linux sockaddr_un.sun_path holds 108 bytes including the terminating NUL.
+    As in broker.sh, use an open directory for the short name. The launcher
+    lives through broker restarts and owns the descriptor until shutdown.
+    """
+    path = os.path.join(directory, name)
+    if sys.platform == "linux" and len(os.fsencode(path)) >= 108:
+        fd = os.open(directory, os.O_DIRECTORY | os.O_RDONLY)
+        atexit.register(os.close, fd)
+        return "/proc/%d/fd/%d/%s" % (os.getpid(), fd, name)
+    return path
+
+
 def halt_socket_ownership_test():
     """mo-9691yn: stopping launch A's broker must not unlink a newer broker's socket on the same path."""
     import socket as _socket
     base = tempfile.mkdtemp(prefix="simlaunch-sockown.")
     bk_a = bk_b = None
     try:
-        sock_path = os.path.join(base, "b.sock")
+        directory = os.path.join(base, "long-" + "x" * 108) if sys.platform == "linux" else base
+        os.makedirs(directory, exist_ok=True)
+        sock_path = broker_socket_path(directory, "b.sock")
         broker_code = (
             "import os, signal, socket, sys\n"
             "path = sys.argv[1]\n"
@@ -2123,6 +2144,7 @@ def halt_socket_ownership_test():
                                 stdout=subprocess.PIPE, start_new_session=True)
         id_a = bk_a.stdout.readline().decode().strip()
         assert id_a, "broker A did not report socket identity"
+        assert os.path.samefile(sock_path, os.path.join(directory, "b.sock"))
 
         bk_b = subprocess.Popen(["python3", "-I", "-c", broker_code, sock_path],
                                 stdout=subprocess.PIPE, start_new_session=True)
@@ -3273,7 +3295,7 @@ def main(argv):
             if v: env[k] = v
             else: env.pop(k, None)   # an empty value removes it (LSHOST_QUIET= : lshost dumps every message)
 
-    sock = os.path.join(tempfile.gettempdir(), "inix-sim-%s.sock" % udid[:8])
+    sock = broker_socket_path(tempfile.gettempdir(), "inix-sim-%s.sock" % udid[:8])
     to = shutil.which("timeout") or "timeout"
     ds_bound = os.environ.get("INIX_SIM_DS_BOUND")  # 10.INIX-877: seconds to wait for display.services before the one restart; 0 turns it off
     try: ds_bound = float(ds_bound) if ds_bound else DS_BOUND
