@@ -157,15 +157,20 @@ def verify_provisioning_profile(
             out_plist = os.path.join(tmp, "verified.plist")
             with open(in_cms, "wb") as fh:
                 fh.write(profile_bytes)
-            proc = subprocess.run(
-                [
-                    openssl_bin, "cms", "-verify", "-inform", "DER",
-                    "-in", in_cms, "-out", out_plist,
-                    "-CAfile", ca_file, "-purpose", "any",
-                ],
-                capture_output=True,
-                check=False,
-            )
+            try:
+                proc = subprocess.run(
+                    [
+                        openssl_bin, "cms", "-verify", "-inform", "DER",
+                        "-in", in_cms, "-out", out_plist,
+                        "-CAfile", ca_file, "-no-CApath", "-no-CAstore",
+                        "-purpose", "any",
+                    ],
+                    capture_output=True,
+                    check=False,
+                    timeout=30,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise RefreshError("ERR_CMS_VERIFY_TIMEOUT: openssl cms -verify timed out") from exc
             if proc.returncode != 0:
                 stderr = proc.stderr.decode("utf-8", errors="replace").strip()
                 raise RefreshError(f"ERR_INVALID_CMS_SIGNATURE: {stderr or 'CMS verification failed'}")
@@ -301,19 +306,21 @@ class RefreshEngine:
 
         original_bytes: bytes | None = None
         original_mode: int | None = None
-        if os.path.isfile(record.ipa_path):
-            original_mode = stat.S_IMODE(os.stat(record.ipa_path).st_mode)
-            with open(record.ipa_path, "rb") as fh:
-                original_bytes = fh.read()
-
-        parent = os.path.dirname(os.path.abspath(record.ipa_path))
-        fd, staged_ipa = tempfile.mkstemp(prefix=".inix-resign-", suffix=".ipa", dir=parent)
-        os.close(fd)
+        staged_ipa: str | None = None
 
         events_to_emit: list[RefreshEvent] = []
         result_event: RefreshEvent
 
         try:
+            if os.path.isfile(record.ipa_path):
+                original_mode = stat.S_IMODE(os.stat(record.ipa_path).st_mode)
+                with open(record.ipa_path, "rb") as fh:
+                    original_bytes = fh.read()
+
+            parent = os.path.dirname(os.path.abspath(record.ipa_path))
+            fd, staged_ipa = tempfile.mkstemp(prefix=".inix-resign-", suffix=".ipa", dir=parent)
+            os.close(fd)
+
             anisette_bundle = self.anisette_client.fetch_headers()
             dev = self.devservices_factory(anisette_bundle.as_dict())
             profile_bytes = dev.download_team_provisioning_profile(
@@ -353,11 +360,12 @@ class RefreshEngine:
             os.replace(staged_ipa, record.ipa_path)
         except Exception as exc:
             # Atomic rollback: clean staged output and guarantee original bytes/mode remain intact.
-            if os.path.exists(staged_ipa):
+            if staged_ipa is not None and os.path.exists(staged_ipa):
                 try:
                     os.unlink(staged_ipa)
                 except OSError:
                     pass
+            restore_err: str | None = None
             if original_bytes is not None:
                 try:
                     with open(record.ipa_path, "rb") as fh:
@@ -365,9 +373,12 @@ class RefreshEngine:
                 except OSError:
                     current = b""
                 if current != original_bytes:
-                    _atomic_replace_bytes(record.ipa_path, original_bytes, mode=original_mode)
+                    try:
+                        _atomic_replace_bytes(record.ipa_path, original_bytes, mode=original_mode)
+                    except OSError as r_exc:
+                        restore_err = str(r_exc)
 
-            reason = str(exc)
+            reason = str(exc) if restore_err is None else f"{exc} (rollback restore failed: {restore_err})"
             record.last_error = reason
             warn = RefreshEvent(
                 kind="expiry_warning",

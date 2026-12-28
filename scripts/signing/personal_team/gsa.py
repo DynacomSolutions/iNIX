@@ -30,7 +30,7 @@ import urllib.request
 
 GSA_URL = "https://gsa.apple.com/grandslam/GsService2"
 GSA_TRUSTED_DEVICE_URL = "https://gsa.apple.com/auth/verify/trusteddevice"
-GSA_VALIDATE_URL = "https://gsa.apple.com/grandslam/GsService2/validate"
+GSA_VALIDATE_URL = "https://gsa.apple.com/auth/verify/trusteddevice/securitycode"
 XCODE_AUTH_APP_NAME = "com.apple.gs.xcode.auth"
 MAX_PBKDF2_ITERATIONS = 1_000_000
 SECONDARY_AUTH_ERROR_CODE = -22421
@@ -180,12 +180,13 @@ def decrypt_spd_aes_cbc(spd_blob: bytes, session_key: bytes) -> dict[str, object
     return parsed
 
 
-def decrypt_app_token_aes_gcm(et_blob: bytes, session_key: bytes) -> dict[str, object]:
+def decrypt_app_token_aes_gcm(et_blob: bytes, sk: bytes) -> dict[str, object]:
     """Decrypt an AES-256-GCM encrypted GrandSlam ``et`` app-token blob in-process.
 
-    Format (per AltSign / GrandSlam): ``header (3 bytes, AAD) || iv (16 bytes) ||
-    ciphertext || tag (16 bytes)``. Fails closed when ``cryptography`` is absent
-    or when authentication/parsing fails.
+    Uses ``spd["sk"]`` (Apple's app-token key, matching AltSign/SideStore/xtool),
+    never the SRP session key ``K``. Format: ``header (3 bytes, AAD) ||
+    iv (16 bytes) || ciphertext || tag (16 bytes)``. Fails closed when
+    ``cryptography`` is absent or when authentication/parsing fails.
     """
     if len(et_blob) < 3 + 16 + 16:
         raise GSAProtocolError("Encrypted app token 'et' payload is too short")
@@ -201,7 +202,7 @@ def decrypt_app_token_aes_gcm(et_blob: bytes, session_key: bytes) -> dict[str, o
     iv = et_blob[3:19]
     ciphertext_and_tag = et_blob[19:]
     try:
-        plaintext = AESGCM(session_key).decrypt(iv, ciphertext_and_tag, header)
+        plaintext = AESGCM(sk).decrypt(iv, ciphertext_and_tag, header)
     except (InvalidTag, ValueError) as exc:
         raise GSAProtocolError(f"Failed to decrypt app token 'et' payload: {exc}") from exc
 
@@ -459,6 +460,7 @@ class GrandSlamClient:
 
         if needs_2fa:
             if not two_factor_code:
+                self.request_2fa_code(adsid, gsid)
                 raise GSATwoFactorRequired(
                     "Apple ID requires 2FA verification code (trusted device or SMS)",
                     auth_token=gsid,
@@ -478,33 +480,36 @@ class GrandSlamClient:
             spd=spd,
         )
 
-    def verify_2fa(self, dsid: str, gsid: str, code: str) -> bool:
-        """Request a trusted-device 2FA code and submit it via ``security-code`` header.
-
-        Aligns with the real Apple / AltSign protocol:
-          1. ``GET /auth/verify/trusteddevice`` with ``X-Apple-Identity-Token:
-             base64(f"{dsid}:{gsid}")``.
-          2. ``POST /validate`` with an empty body and the 6-digit code in the
-             ``security-code`` header.
-        Accepts top-level ``ec`` directly as well as ``Response``-wrapped dicts.
-        """
-        cleaned = code.strip()
-        if len(cleaned) != 6 or not cleaned.isdigit():
-            raise GSAProtocolError("2FA verification code must be 6 digits")
+    def _two_factor_headers(self, dsid: str, gsid: str) -> dict[str, str]:
         identity_token = base64.b64encode(f"{dsid}:{gsid}".encode("utf-8")).decode("ascii")
-        base_headers = {
+        return {
             "Accept": "*/*",
             "User-Agent": "akd/1.0 CFNetwork/978.0.7 Darwin/18.7.0",
             "X-Apple-Identity-Token": identity_token,
             "X-Apple-I-Identity-Id": dsid,
             **self.anisette_headers,
         }
+
+    def request_2fa_code(self, dsid: str, gsid: str) -> None:
+        """Request a trusted-device 2FA code via ``GET /auth/verify/trusteddevice``."""
+        base_headers = self._two_factor_headers(dsid, gsid)
         td_status, _ = self._get_transport(self.trusted_device_url, base_headers, self.timeout)
         if td_status != 200:
             raise GSAProtocolError(f"Trusted-device 2FA request failed: HTTP {td_status}")
 
-        validate_headers = {**base_headers, "security-code": cleaned}
-        status, raw = self._transport(self.validate_url, b"", validate_headers, self.timeout)
+    def submit_2fa_code(self, dsid: str, gsid: str, code: str) -> bool:
+        """Submit a 6-digit 2FA code via ``GET /auth/verify/trusteddevice/securitycode``.
+
+        Matches AltSign / SideStore / xtool: sends ``GET`` with an empty body,
+        ``X-Apple-Identity-Token: base64(f"{dsid}:{gsid}")``, and the 6-digit
+        code in the ``security-code`` header. Accepts top-level ``ec`` directly
+        as well as ``Response``-wrapped dicts.
+        """
+        cleaned = code.strip()
+        if len(cleaned) != 6 or not cleaned.isdigit():
+            raise GSAProtocolError("2FA verification code must be 6 digits")
+        validate_headers = {**self._two_factor_headers(dsid, gsid), "security-code": cleaned}
+        status, raw = self._get_transport(self.validate_url, validate_headers, self.timeout)
         if status != 200:
             raise GSAProtocolError(f"2FA verification HTTP {status}")
         if raw.strip():
@@ -524,6 +529,11 @@ class GrandSlamClient:
                 if isinstance(st, dict) and st.get("ec", 0) != 0:
                     raise GSAProtocolError(f"2FA verification failed: {st.get('em', st.get('ec'))}")
         return True
+
+    def verify_2fa(self, dsid: str, gsid: str, code: str) -> bool:
+        """Convenience wrapper that requests a trusted-device code and submits ``code``."""
+        self.request_2fa_code(dsid, gsid)
+        return self.submit_2fa_code(dsid, gsid, code)
 
     def fetch_app_token(
         self,
@@ -563,7 +573,7 @@ class GrandSlamClient:
             et_blob = resp.get("et")
             if not isinstance(et_blob, (bytes, bytearray)):
                 raise GSAProtocolError("Response field 'et' must be bytes")
-            decrypted = decrypt_app_token_aes_gcm(bytes(et_blob), session.session_key)
+            decrypted = decrypt_app_token_aes_gcm(bytes(et_blob), bytes(sk))
             tokens = decrypted.get("t")
         else:
             tokens = resp.get("t")

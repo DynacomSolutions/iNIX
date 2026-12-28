@@ -494,9 +494,9 @@ def _verify_gsa_client_flows() -> None:
                 calls.append(("trusteddevice", url, None, headers))
                 return 200, b""
 
-            # AltSign 2FA step 2: POST /validate (empty body, security-code header)
-            if url.endswith("/validate"):
-                assert body == b"", "validate request must have empty body"
+            # AltSign 2FA step 2: GET /auth/verify/trusteddevice/securitycode (empty body, security-code header)
+            if url.endswith("/auth/verify/trusteddevice/securitycode"):
+                assert body == b"", "securitycode request must have empty body"
                 assert headers.get("X-Apple-Identity-Token") == expected_id_tok
                 assert headers.get("X-Apple-I-Identity-Id") == "00012345"
                 assert headers.get("security-code") == "123456"
@@ -558,7 +558,8 @@ def _verify_gsa_client_flows() -> None:
 
                     hdr = b"XYZ"
                     iv = b"0123456789abcdef"
-                    ct = AESGCM(state["session_key"]).encrypt(iv, plistlib.dumps(tok_plist, fmt=plistlib.FMT_XML), hdr)
+                    seal_key = state["session_key"] if encrypted_et == "wrong_key" else sk_key
+                    ct = AESGCM(seal_key).encrypt(iv, plistlib.dumps(tok_plist, fmt=plistlib.FMT_XML), hdr)
                     return 200, plistlib.dumps(
                         {"Response": {"Status": {"ec": 0}, "et": hdr + iv + ct}},
                         fmt=plistlib.FMT_XML,
@@ -626,7 +627,7 @@ def _verify_gsa_client_flows() -> None:
         assert app_tok.token == "xcode-tok"
         assert "xcode-tok" not in repr(app_tok), "GSAppToken repr must redact token"
 
-        # AES-256-GCM encrypted app-token 'et' (when cryptography is installed)
+        # AES-256-GCM encrypted app-token 'et' uses spd['sk'] (never SRP session_key)
         if has_crypto:
             t_et, _ = _make_mock_transport(encrypted_et=True)
             gsa_et = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_et)
@@ -634,14 +635,25 @@ def _verify_gsa_client_flows() -> None:
             app_tok_et = gsa_et.fetch_app_token(sess_et)
             assert app_tok_et.token == "xcode-tok"
 
-        # 2FA trustedDeviceSecondaryAuth raises GSATwoFactorRequired when no code given
-        t_2fa_req, _ = _make_mock_transport(require_2fa_once=True)
+            # Sealing with SRP session_key instead of spd['sk'] MUST fail closed
+            t_et_bad, _ = _make_mock_transport(encrypted_et="wrong_key")
+            gsa_et_bad = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_et_bad)
+            sess_et_bad = gsa_et_bad.authenticate("user@example.com", "hunter2")
+            try:
+                gsa_et_bad.fetch_app_token(sess_et_bad)
+                raise AssertionError("et sealed with SRP session_key instead of spd['sk'] must fail")
+            except GSAProtocolError:
+                pass
+
+        # 2FA trustedDeviceSecondaryAuth requests /auth/verify/trusteddevice BEFORE raising GSATwoFactorRequired
+        t_2fa_req, calls_2fa_req = _make_mock_transport(require_2fa_once=True)
         gsa_2fa_req = GrandSlamClient({"X-Apple-I-MD": "m"}, transport=t_2fa_req)
         try:
             gsa_2fa_req.authenticate("user@example.com", "hunter2")
             raise AssertionError("trustedDeviceSecondaryAuth must raise GSATwoFactorRequired")
         except GSATwoFactorRequired:
             pass
+        assert [c[0] for c in calls_2fa_req] == ["init", "complete", "trusteddevice"], calls_2fa_req
 
         # 2FA with code requests /auth/verify/trusteddevice, posts empty body to /validate
         # with security-code header + base64 identity token, accepts top-level ec=0, and re-runs login
@@ -1123,6 +1135,128 @@ def main() -> int:
                 assert _sha256(ipa_fault) == orig_sha_loop, f"{label}: rollback must restore exact bytes"
                 assert stat.S_IMODE(os.stat(ipa_fault).st_mode) == 0o640, f"{label}: rollback must restore mode"
                 assert not [n for n in os.listdir(fault_dir) if n.startswith(".inix-")], f"{label}: temp file leaked"
+
+            # 3c-2: Missing IPA parent directory must NOT abort run_tick for later apps
+            missing_dir_ipa = os.path.join(fault_dir, "nonexistent-subdir", "missing.ipa")
+            _write_test_ipa(ipa_second, p1_bytes, mode=0o640)
+            engine_missing = RefreshEngine(
+                anisette_client=AnisetteClient(anisette_url, timeout=5.0),
+                devservices_factory=lambda hdrs: DevServicesClient(
+                    adsid="0001",
+                    xcode_token="mock-tok",
+                    anisette_headers=hdrs,
+                    base_url=dev_url,
+                    timeout=5.0,
+                ),
+                resign_fn=resigner,
+                profile_verifier=gate.verify_and_extract_expiry,
+                refresh_before_expiry=datetime.timedelta(seconds=30),
+                clock=clock.now,
+            )
+            engine_missing.register_app(
+                AppRecord(
+                    bundle_id="com.example.missingdir",
+                    team_id=TEAM_ID,
+                    app_id_id="APPID1",
+                    ipa_path=missing_dir_ipa,
+                    expiration_date=e1,
+                )
+            )
+            engine_missing.register_app(
+                AppRecord(
+                    bundle_id="com.example.second",
+                    team_id=TEAM_ID,
+                    app_id_id="APPID2",
+                    ipa_path=ipa_second,
+                    expiration_date=e1,
+                )
+            )
+            res_missing = engine_missing.run_tick()
+            assert len(res_missing) == 2, res_missing
+            assert res_missing[0].kind == "refresh_failed_rollback", res_missing[0]
+            assert res_missing[1].kind == "refresh_succeeded", res_missing[1]
+
+            # 3c-3: M4 CA pinning regression: unrelated CA in SSL_CERT_DIR MUST be rejected
+            forger_dir = os.path.join(workdir, "forger-ca")
+            os.makedirs(forger_dir, exist_ok=True)
+            forger_key = os.path.join(forger_dir, "forger.key")
+            forger_cert = os.path.join(forger_dir, "forger.crt")
+            _run_openssl(
+                [
+                    "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+                    "-keyout", forger_key, "-out", forger_cert,
+                    "-days", "7", "-subj", "/CN=Untrusted Forger CA",
+                    "-addext", "basicConstraints=critical,CA:TRUE",
+                ]
+            )
+            forger_leaf_key = os.path.join(forger_dir, "leaf.key")
+            forger_leaf_csr = os.path.join(forger_dir, "leaf.csr")
+            forger_leaf_crt = os.path.join(forger_dir, "leaf.crt")
+            _run_openssl(
+                [
+                    "req", "-newkey", "rsa:2048", "-nodes",
+                    "-keyout", forger_leaf_key, "-out", forger_leaf_csr,
+                    "-subj", "/CN=Forged TLS Server",
+                ]
+            )
+            _run_openssl(
+                [
+                    "x509", "-req", "-in", forger_leaf_csr,
+                    "-CA", forger_cert, "-CAkey", forger_key, "-CAcreateserial",
+                    "-out", forger_leaf_crt, "-days", "7",
+                ]
+            )
+            forged_plist = plistlib.dumps(
+                {
+                    "AppIDName": "Forged",
+                    "CreationDate": t0,
+                    "ExpirationDate": datetime.datetime(2099, 1, 1, tzinfo=datetime.timezone.utc),
+                    "Entitlements": {"application-identifier": f"{TEAM_ID}.{BUNDLE_ID}"},
+                    "ProvisionedDevices": ["00008110-001A2B3C4D5E6F78"],
+                    "TeamIdentifier": [TEAM_ID],
+                    "UUID": "FORGED-UUID-9999",
+                },
+                fmt=plistlib.FMT_XML,
+            )
+            forged_in = os.path.join(forger_dir, "forged.plist")
+            forged_cms = os.path.join(forger_dir, "forged.mobileprovision")
+            with open(forged_in, "wb") as fh:
+                fh.write(forged_plist)
+            _run_openssl(
+                [
+                    "cms", "-sign", "-nodetach", "-binary", "-outform", "DER",
+                    "-in", forged_in, "-out", forged_cms,
+                    "-signer", forger_leaf_crt, "-inkey", forger_leaf_key,
+                    "-certfile", forger_cert,
+                ]
+            )
+            with open(forged_cms, "rb") as fh:
+                forged_bytes = fh.read()
+            ssl_dir = os.path.join(forger_dir, "ssl_cert_dir")
+            os.makedirs(ssl_dir, exist_ok=True)
+            ca_hash = _run_openssl(["x509", "-noout", "-subject_hash", "-in", forger_cert]).decode("ascii").strip()
+            with open(forger_cert, "rb") as src_fh, open(os.path.join(ssl_dir, f"{ca_hash}.0"), "wb") as dst_fh:
+                dst_fh.write(src_fh.read())
+            prev_ssl_dir = os.environ.get("SSL_CERT_DIR")
+            os.environ["SSL_CERT_DIR"] = ssl_dir
+            try:
+                try:
+                    verify_provisioning_profile(
+                        forged_bytes,
+                        t0,
+                        ca_file=ca.root_pem,
+                        expected_team_id=TEAM_ID,
+                        expected_bundle_id=BUNDLE_ID,
+                        expected_udid="00008110-001A2B3C4D5E6F78",
+                    )
+                    raise AssertionError("Forged profile from SSL_CERT_DIR CA must be rejected when ca_file is pinned")
+                except RefreshError as exc:
+                    assert "ERR_INVALID_CMS_SIGNATURE" in str(exc), exc
+            finally:
+                if prev_ssl_dir is None:
+                    os.environ.pop("SSL_CERT_DIR", None)
+                else:
+                    os.environ["SSL_CERT_DIR"] = prev_ssl_dir
 
             # 3d: Retry at T0 + 40s succeeds cleanly
             _write_test_ipa(ipa_fault, p1_bytes, mode=0o640)
