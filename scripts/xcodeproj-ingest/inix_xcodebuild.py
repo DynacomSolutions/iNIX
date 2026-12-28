@@ -283,7 +283,6 @@ def run_tests(t, a, proj, sch, dd):
         say("inix-xcodebuild: test destination: %s (%s), iOS %s, %s" % (dev, kv["TARGET_DEVICE_MODEL"], kv["TARGET_DEVICE_OS_VERSION"], udid))
         synthesized += tuple(keys)
     timeout = a.get("test-timeout") or "1800"
-    runners = os.path.join(REPO, "scripts", "darwinuser")
     ok = True
     for name in names:
         target = next(t for t in proj["targets"] if t["name"] == name)
@@ -303,14 +302,14 @@ def run_tests(t, a, proj, sch, dd):
             app = ui_host(proj, target, cfg, overrides, xt, platform)
             if not app: return False
         if platform == "macos":
-            cmd = [sys.executable, "-I", os.path.join(runners, "macxctest.py"), *common]
+            cmd = [sys.executable, "-I", os.path.join(REPO, "scripts", "darwinuser", "macxctest.py"), *common]
             if ui:
                 cmd += ["--target-app", app]
             elif host and os.path.basename(host) == "Contents":
                 cmd += ["--host-app", os.path.dirname(host)]
             rc = subprocess.run(cmd).returncode
         elif ui:
-            cmd = [sys.executable, "-I", os.path.join(runners, "xcuitest_run.py"), *common,
+            cmd = [sys.executable, "-I", os.path.join(REPO, "scripts", "darwinuser", "xcuitest_run.py"), *common,
                    "--host-app", app, "--springboard", "--device", dev, "--udid", udid]
             env = dict(os.environ)
             env.update(("SIMCTL_CHILD_" + k, v) for k, v in (x.split("=", 1) for x in runner_env()))
@@ -362,12 +361,16 @@ def device_keys(dev, udid):
     in sorted key order: the model identifier from the catalogue (INIX_SIM_CATALOGUE, else sim-launch's own) and the OS version from the runtime's
     SystemVersion.plist ($SIMROOT). None, with a message on stderr, when one is missing: the test action then fails; no key is left out."""
     try:
-        cat = json.load(open(os.environ.get("INIX_SIM_CATALOGUE") or os.path.join(REPO, "scripts", "darwinuser", "coresim_catalogue.json")))
+        catalogue = os.environ.get("INIX_SIM_CATALOGUE") or os.path.join(REPO, "scripts", "darwinuser", "coresim_catalogue.json")
+        with open(catalogue) as f:
+            cat = json.load(f)
         model = next(x["modelIdentifier"] for x in cat["devicetypes"] if x.get("inix") and dev in (x["name"], x.get("identifier")))
     except (OSError, ValueError, KeyError, StopIteration):
         sys.stderr.write("inix-xcodebuild: no model identifier for device type %r in the simulator catalogue (INIX_SIM_CATALOGUE)\n" % dev); return None
     simroot = os.environ.get("SIMROOT")
-    try: ver = plistlib.load(open(os.path.join(simroot or "", "System", "Library", "CoreServices", "SystemVersion.plist"), "rb"))["ProductVersion"]
+    try:
+        with open(os.path.join(simroot or "", "System", "Library", "CoreServices", "SystemVersion.plist"), "rb") as f:
+            ver = plistlib.load(f)["ProductVersion"]
     except (OSError, ValueError, KeyError, plistlib.InvalidFileException):
         sys.stderr.write("inix-xcodebuild: SIMROOT (%s) has no System/Library/CoreServices/SystemVersion.plist with a ProductVersion; the test destination's OS version is unknown\n" % simroot); return None
     kv = {"ASSETCATALOG_FILTER_FOR_DEVICE_MODEL": model, "ASSETCATALOG_FILTER_FOR_DEVICE_OS_VERSION": ver, "ASSETCATALOG_FILTER_FOR_THINNING_DEVICE_CONFIGURATION": model,
@@ -384,7 +387,8 @@ def sim_device(dest):
     if not m: return None
     name = m.group(1).strip()
     try:
-        cat = json.load(open(os.environ.get("INIX_SIM_CATALOGUE") or ""))
+        with open(os.environ.get("INIX_SIM_CATALOGUE") or "") as f:
+            cat = json.load(f)
         known = [t["name"] for t in cat["devicetypes"] if t.get("inix")]
     except (OSError, ValueError, KeyError): return None
     if name in known: return name

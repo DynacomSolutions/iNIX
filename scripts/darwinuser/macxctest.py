@@ -150,7 +150,8 @@ def run(args):
         with log.open("w") as out:
             rc = subprocess.run(cmd, env=env, stdout=out, stderr=subprocess.STDOUT).returncode
     # Keep diagnostics, but do not count interleaved launchd logs as test output.
-    text = "".join(line for line in log.open(errors="replace") if not line.startswith(("wshost:", "lshost:")))
+    with log.open(errors="replace") as f:
+        text = "".join(line for line in f if not line.startswith(("wshost:", "lshost:")))
     sys.stdout.write(text)
     ok, note = verdict(text, swift)
     if rc or not ok:
