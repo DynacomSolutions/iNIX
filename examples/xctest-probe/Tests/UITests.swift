@@ -45,7 +45,8 @@ final class UITests: XCTestCase {
             guard ProcessInfo.processInfo.systemUptime - start < limit else {
                 return XCTFail("VoiceOver did not read the Back button within \(limit) s. Last speech: \(phrase)")
             }
-            if let output = try? voiceOver.currentSpeech() { phrase = output.utterance }
+            // A stale utterance is a readiness condition. An IPC error is a test failure.
+            phrase = try voiceOver.currentSpeech().utterance
             if !phrase.contains("Back button") { Thread.sleep(forTimeInterval: 0.5) }
         }
         print("INIX506 VoiceOver read the element: \(phrase)")

@@ -37,11 +37,11 @@ final class XCUIApplication {
             XCTFail("socketpair: \(String(cString: strerror(errno)))")
             return
         }
-        defer { close(pair[1]) }
         var yes: Int32 = 1
         _ = setsockopt(pair[0], SOL_SOCKET, SO_NOSIGPIPE, &yes, socklen_t(MemoryLayout.size(ofValue: yes)))
         guard fcntl(pair[0], F_SETFD, FD_CLOEXEC) == 0, let stream = fdopen(pair[0], "r") else {
             close(pair[0])
+            close(pair[1])
             XCTFail("Could not open the AppKit channel")
             return
         }
@@ -52,6 +52,9 @@ final class XCUIApplication {
         let envp = environment.map { strdup("\($0.key)=\($0.value)") } + [nil]
         defer { (argv + envp).forEach { free($0) } }
         let result = posix_spawn(&pid, executable, nil, nil, argv, envp)
+        // Only the app can keep the peer open. If it exits before the first
+        // reply, the state request must see EOF immediately.
+        close(pair[1])
         guard result == 0 else {
             fclose(stream)
             pid = 0
@@ -60,8 +63,11 @@ final class XCUIApplication {
         }
         channel = stream
         let reply = request("state")
-        XCTAssertEqual(reply["bundle"] as? String, identifier)
-        XCTAssertEqual(reply["pid"] as? Int32, pid)
+        guard reply["bundle"] as? String == identifier, reply["pid"] as? Int32 == pid else {
+            if !reply.isEmpty { XCTFail("Unexpected process on the AppKit channel") }
+            terminate()
+            return
+        }
     }
 
     var state: State {
