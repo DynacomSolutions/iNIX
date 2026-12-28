@@ -1,5 +1,6 @@
 import Foundation
 import InixCompanionCore
+import InixCompanionLive
 #if canImport(Security)
 import Security
 #endif
@@ -7,28 +8,8 @@ import Security
 import UserNotifications
 #endif
 
-public enum LoopbackBridgeError: Error, LocalizedError, Equatable, Sendable {
-    case notConfigured(String)
-    case tunnelUnavailable(String)
-    case invalidEndpoint(String)
-    case invalidResponse(Int)
-
-    public var errorDescription: String? {
-        switch self {
-        case let .notConfigured(detail):
-            return "Loopback refresh not configured: \(detail)"
-        case let .tunnelUnavailable(detail):
-            return "Loopback tunnel unavailable: \(detail)"
-        case let .invalidEndpoint(detail):
-            return "Invalid endpoint: \(detail)"
-        case let .invalidResponse(statusCode):
-            return "Unexpected Anisette HTTP status: \(statusCode)"
-        }
-    }
-}
-
 /// Minimal Keychain-backed credential adapter for pairing/account secrets on Apple platforms.
-public final class KeychainCredentialStore: Sendable {
+public final class KeychainCredentialStore: CredentialStore {
     public let service: String
 
     public init(service: String = "dev.dynacom.inix.companion") {
@@ -42,7 +23,9 @@ public final class KeychainCredentialStore: Sendable {
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
         ]
-        SecItemDelete(query as CFDictionary)
+        let update = [kSecValueData as String: data] as CFDictionary
+        let status = SecItemUpdate(query as CFDictionary, update)
+        if status != errSecItemNotFound { return status == errSecSuccess }
         var attributes = query
         attributes[kSecValueData as String] = data
         attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
@@ -79,105 +62,6 @@ public final class KeychainCredentialStore: Sendable {
         ]
         SecItemDelete(query as CFDictionary)
         #endif
-    }
-}
-
-/// Concrete `LoopbackRefreshCoordinator` transport bridge.
-///
-/// Calls the configured self-hosted Anisette endpoint via `URLSession` and
-/// fails closed with explicit `.notConfigured` / `.tunnelUnavailable` errors
-/// when no local loopback tunnel or Developer Services driver is bound.
-/// Never fabricates successful renewals or installs.
-public final class LoopbackRefreshBridge: AnisetteClient, DeveloperServicesClient, AppResigner, SignatureVerifier, LoopbackInstaller, Sendable {
-    private let session: URLSession
-    private let credentialStore: KeychainCredentialStore
-    private let pairingFileURLProvider: @Sendable () -> URL?
-
-    public init(
-        session: URLSession = .shared,
-        credentialStore: KeychainCredentialStore = KeychainCredentialStore(),
-        pairingFileURLProvider: @escaping @Sendable () -> URL? = { nil }
-    ) {
-        self.session = session
-        self.credentialStore = credentialStore
-        self.pairingFileURLProvider = pairingFileURLProvider
-    }
-
-    public func fetchHeaders(from anisetteURL: URL) async throws -> [String: String] {
-        guard RefreshConfiguration.validateAnisetteURL(anisetteURL) else {
-            throw LoopbackBridgeError.invalidEndpoint(
-                RefreshConfiguration.redactedURLDescription(anisetteURL.absoluteString)
-            )
-        }
-        var request = URLRequest(url: anisetteURL)
-        request.httpMethod = "GET"
-        request.timeoutInterval = 15
-
-        let (data, response): (Data, URLResponse)
-        do {
-            (data, response) = try await session.data(for: request)
-        } catch {
-            throw LoopbackBridgeError.tunnelUnavailable(
-                "Anisette endpoint unreachable: \(error.localizedDescription)"
-            )
-        }
-
-        guard let http = response as? HTTPURLResponse else {
-            throw LoopbackBridgeError.invalidResponse(-1)
-        }
-        guard (200...299).contains(http.statusCode) else {
-            throw LoopbackBridgeError.invalidResponse(http.statusCode)
-        }
-        guard let decoded = try? JSONSerialization.jsonObject(with: data) as? [String: String],
-              !decoded.isEmpty else {
-            throw LoopbackBridgeError.invalidResponse(http.statusCode)
-        }
-        return decoded
-    }
-
-    public func renewProfile(
-        for app: ManagedAppRecord,
-        anisetteHeaders: [String: String],
-        now: Date
-    ) async throws -> RenewedProfileResult {
-        guard credentialStore.data(forAccount: "apple-session") != nil else {
-            throw LoopbackBridgeError.notConfigured(
-                "No Apple session credentials stored in Keychain."
-            )
-        }
-        throw LoopbackBridgeError.notConfigured(
-            "Developer Services renewal driver is not attached in this build."
-        )
-    }
-
-    public func resign(app: ManagedAppRecord, profile: RenewedProfileResult) async throws -> SignedArtifact {
-        throw LoopbackBridgeError.notConfigured(
-            "On-device resigner driver is not attached in this build."
-        )
-    }
-
-    public func verify(artifact: SignedArtifact, expectedTeamID: String, expectedBundleID: String) async throws {
-        guard artifact.bundleIdentifier == expectedBundleID,
-              artifact.teamIdentifier == expectedTeamID else {
-            throw CoordinatorError.signatureVerificationFailed(
-                "Artifact identity mismatch before cryptographic verification"
-            )
-        }
-        throw LoopbackBridgeError.notConfigured(
-            "Cryptographic signature verifier driver is not attached in this build."
-        )
-    }
-
-    public func installOverLoopback(artifact: SignedArtifact) async throws {
-        guard let pairingURL = pairingFileURLProvider(),
-              FileManager.default.fileExists(atPath: pairingURL.path) else {
-            throw LoopbackBridgeError.tunnelUnavailable(
-                "No valid device pairing file configured for loopback install."
-            )
-        }
-        throw LoopbackBridgeError.tunnelUnavailable(
-            "Local loopback tunnel driver is not attached in this build."
-        )
     }
 }
 

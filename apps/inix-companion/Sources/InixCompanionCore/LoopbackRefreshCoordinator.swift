@@ -197,7 +197,8 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
     }
 
     public func refreshAll(force: Bool = false) async -> [RefreshAttemptResult] {
-        let apps = repository.loadApps()
+        // iOS can terminate the running companion during a self-update.
+        let apps = repository.loadApps().sorted { !$0.isCompanion && $1.isCompanion }
         var results: [RefreshAttemptResult] = []
         results.reserveCapacity(apps.count)
         for app in apps {
