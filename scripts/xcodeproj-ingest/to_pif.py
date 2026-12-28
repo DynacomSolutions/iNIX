@@ -545,11 +545,31 @@ def xcode_version(plist):
             **({"__DIAGNOSE_INVALID_DEPLOYMENT_TARGET_AS_ERROR": "NO"} if maj < 27 else {})}
 
 
+def appkit_driver(pif, guid, out):
+    """Give only the UI test bundle a Swift driver. Do not change the app or its project."""
+    target = next(o["contents"] for o in pif if o["type"] == "target" and o["contents"]["guid"] == guid)
+    if target.get("productTypeIdentifier") != "com.apple.product-type.bundle.ui-testing":
+        return
+    project = next(o["contents"] for o in pif if o["type"] == "project" and guid in o["contents"]["targets"])
+    sources = next((p for p in target["buildPhases"] if p["type"] == "com.apple.buildphase.sources"), None)
+    if not sources or not sources["buildFiles"]:
+        refuse("expected sources in macOS UI test target " + target["name"])
+    # The generated PIF directory is visible to Swift Build inside the sandbox.
+    path = os.path.abspath(os.path.join(out, "InixAppKitDriver.swift"))
+    shutil.copyfile(os.path.join(HERE, "..", "darwinuser", "macui", "AppKitDriver.swift"), path)
+    ref = guid + ":AppKitDriver"
+    project["groupTree"]["children"].append({"guid": ref, "type": "file", "fileType": EXT_TYPE[".swift"],
+                                              "sourceTree": "<absolute>", "path": path})
+    sources["buildFiles"].append({"guid": ref + ":B", "fileReference": ref})
+
+
 def write(out, a):
     sdk = TRIPLE_SDK.get(a.triple) or refuse(f"no platform for triple {a.triple}")
     os.makedirs(out, exist_ok=True)
-    pif, note, over, _ = build_pif(a.project, a.target, sdk, a.identity, a.setting, a.packages, int(a.xcode_major) if a.xcode_major else None, a.config,
-                                   os.path.join(out, "xcode26-infoplist"), a.workspace_project, a.workspace)
+    pif, note, over, guid = build_pif(a.project, a.target, sdk, a.identity, a.setting, a.packages, int(a.xcode_major) if a.xcode_major else None, a.config,
+                                      os.path.join(out, "xcode26-infoplist"), a.workspace_project, a.workspace)
+    if sdk == "macosx" and over.get("USES_XCTRUNNER") == "NO":
+        appkit_driver(pif, guid, out)
     json.dump(pif, open(os.path.join(out, "pif.json"), "w"), indent=1)
     p = app_pif.params(a.sdk_manifest, a.triple, a.host_swift_bin)
     p["configurationName"] = a.config

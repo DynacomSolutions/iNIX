@@ -1506,6 +1506,20 @@ def exit_status(line, pid):
     except (IndexError, ValueError): return None
 
 
+def target_crash(lines, target_id):
+    """XCTRunner can exit successfully even if the target crashed after reaching the foreground.
+    Inspect only its UIKit jobs. A normal terminate() can send SIGTERM or SIGKILL."""
+    marker = b"lshost: job UIKitApplication:" + target_id.encode() + b"["
+    for line in lines:
+        if marker not in line: continue
+        match = re.search(rb" pid (\d+) exited status 0x([a-fA-F0-9]+)\b", line)
+        if not match: continue
+        st = int(match[2], 16)
+        if os.WIFSIGNALED(st) and os.WTERMSIG(st) not in (signal.SIGKILL, signal.SIGTERM):
+            return "%s (pid %d) crashed with signal %d" % (target_id, int(match[1]), os.WTERMSIG(st))
+    return None
+
+
 def xcuitest_test():
     """14.INIX-813: testmanagerd_jobs() merges Sockets and remote.runner into MachServices, deduplicates loaded_jobs, parses job exit status, and --install-app requires --springboard."""
     base = tempfile.mkdtemp(prefix="simlaunch-xcuitest.")
@@ -2323,6 +2337,14 @@ def bridge_mode(xcuitest, by_shell):
     """The bridge's words for a UI test run: install and wait for accessibility, then end (lshost starts the runner), or then open the runner."""
     if by_shell: return ["INIX_BRIDGE_WAIT_AX=1"]
     return ["INIX_BRIDGE_INSTALL_ONLY=1"] if xcuitest else []
+
+
+def runner_prerequisites(platform, bridge, xcuitest, by_shell, voiceover):
+    # On iOS the bridge enables VoiceOver. Only the following XCTRunner
+    # client needs its server, so waiting before the bridge would deadlock.
+    if platform == "iOS" and bridge and xcuitest and not by_shell and voiceover:
+        return {"LSHOST_FINAL_AFTER_NAME": "com.apple.accessibility.AXVoiceOverServer"}
+    return {}
 
 
 def bridge_shown(cat):
@@ -3210,6 +3232,7 @@ def main(argv):
         merge_lshost_extensions(env, webkit_extension_prefixes(bid))
     if voiceover_groups:
         merge_lshost_extensions(env, voiceover_extension_prefixes())
+        env.update(runner_prerequisites(rplat, bridge, xcuitest, by_shell, voiceover_groups))
     if sharesheet:
         merge_lshost_extensions(env, sharesheet_extension_prefixes([src] + install_apps))
     # WebKit, Mobile Safari, and ShareSheet submit separate jobs through lshost. Give those
@@ -3400,6 +3423,10 @@ def main(argv):
         if st is None: stop(1, "%s (pid %d) still running after --timeout %d s" % (bid, pid, limit))
         if st == -1: stop(1, "%s (pid %d) ended without an exit status in the launch log" % (bid, pid))
         for t in relays: t.join(10)  # the app's last lines before this command's own
+        target_id = os.environ.get("SIMCTL_CHILD_INIX_TARGET_APP_ID")
+        if xcuitest and target_id and not st:
+            with open(log, "rb") as f: crash = target_crash(f, target_id)
+            if crash: stop(1, crash)
         if st & 0x7f: print("killed by signal %d" % (st & 0x7f), flush=True); stop(128 + (st & 0x7f))
         print("exited %d" % ((st >> 8) & 0xff), flush=True); stop((st >> 8) & 0xff)
     if wait_logs:  # 13.INIX-895: a loaded job's demand launch can come after the app's start; its line is in the launch log

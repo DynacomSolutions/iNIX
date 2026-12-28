@@ -32,12 +32,16 @@ def jobs_of(root):
     return jobs
 
 
-def shell(root):
+def launch(root):
     jobs = jobs_of(root)
     argv = []
     for i, j in enumerate(jobs):
         argv += (["--"] if i else []) + j["argv"]
-    env = mac688.lshost_env(jobs)
+    return argv, mac688.lshost_env(jobs)
+
+
+def shell(root):
+    argv, env = launch(root)
     out = ["JARGV=(" + " ".join(shlex.quote(a) for a in argv) + ")"]
     out += [f"export {k}={shlex.quote(v)}" for k, v in env.items()]
     return "\n".join(out)

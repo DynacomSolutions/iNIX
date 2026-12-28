@@ -381,7 +381,7 @@ static void enable_app_accessibility(void)
            (unsigned long long)cxb, (unsigned long long)cxa);
 }
 
-static void warm_voiceover(void)
+static BOOL warm_voiceover(NSTimeInterval wait)
 {
     void *axh = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW);
     int (*vo_get)(void) = axh ? (int (*)(void))dlsym(axh, "_AXSVoiceOverTouchEnabled") : NULL;
@@ -392,7 +392,7 @@ static void warm_voiceover(void)
     void (*vo_no_home)(int) = axh ? (void (*)(int))dlsym(axh, "_AXSVoiceOverTouchSetUserHasReadNoHomeButtonGestureDescription") : NULL;
     if (!vo_set) {
         printf("simbridge: warm_voiceover: _AXSVoiceOverTouchSetEnabled missing\n");
-        return;
+        return NO;
     }
     if (vo_usage) vo_usage(1);
     if (vo_tut) vo_tut(1);
@@ -403,7 +403,7 @@ static void warm_voiceover(void)
     /* Wait for vot to boot and set VOTIsRunningKey so XCUIVoiceOverService.enable()
      * does not hit its ~25 s XCTFuture timeout while vot cold-boots under QEMU. */
     int running = 0;
-    NSDate *end = [NSDate dateWithTimeIntervalSinceNow:120];
+    NSDate *end = [NSDate dateWithTimeIntervalSinceNow:wait];
     while (!running && [end timeIntervalSinceNow] > 0) {
         CFPreferencesAppSynchronize(CFSTR("com.apple.Accessibility"));
         CFPropertyListRef v = CFPreferencesCopyAppValue(CFSTR("VOTIsRunningKey"), CFSTR("com.apple.Accessibility"));
@@ -423,6 +423,7 @@ static void warm_voiceover(void)
     }
     printf("simbridge: warm_voiceover enabled=%d ui=%d tut=%d no_home=%d running=%d after %.0f s\n",
            vo_get ? vo_get() : -1, vo_ui != NULL, vo_tut != NULL, vo_no_home != NULL, running, -[t0 timeIntervalSinceNow]);
+    return running;
 }
 
 static int install_app(const char *path)
@@ -539,8 +540,13 @@ int main(int argc, char **argv)
             notify_cancel(ax_tok);
             if (ax_ready) {
                 enable_app_accessibility();
-                if (getenv("INIX_BRIDGE_WARM_VOICEOVER") && *getenv("INIX_BRIDGE_WARM_VOICEOVER"))
-                    warm_voiceover();
+                // Do not let the install-only bridge release XCTRunner on the SpringBoard
+                // notification alone. The VoiceOver daemon starts in a separate process.
+                if (getenv("INIX_BRIDGE_WARM_VOICEOVER") && *getenv("INIX_BRIDGE_WARM_VOICEOVER") &&
+                    !warm_voiceover([aend timeIntervalSinceNow])) {
+                    fprintf(stderr, "simbridge: VoiceOver did not become ready before the accessibility deadline\n");
+                    return 1;
+                }
             }
             printf("simbridge: ax_ready=%d after %.0f s%s\n", ax_ready, -[at0 timeIntervalSinceNow], install_only ? ", exiting install-only" : "");
             if (install_only || !ax_ready) return ax_ready ? 0 : 1;

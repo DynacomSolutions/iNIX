@@ -108,7 +108,7 @@ def wrapper_part(t):
     rc, out, err = run(repo, env, ["-project", "P", "-scheme", "S", "-destination", "platform=visionOS"])
     ok(rc == 64 and "is not supported" in err and not folders(cache), f"usage: destination, rc {rc} {err}")
     rc, out, err = run(repo, env, ["-project", "P", "-scheme", "S", "-destination", "platform=iOS Simulator", "test"])
-    ok(rc == 64 and "test needs sim-run" in err, f"usage: test without the simulator commands, rc {rc} {err}")
+    ok(rc == 64 and "test needs the dxroot" in err, f"usage: test without a Darwin root, rc {rc} {err}")
 
     rc, out, err = run(repo, env_of(tools, t + "/none", cache))
     ok(rc == 64 and len(err.splitlines()) == 1 and "no Apple root" in err and "inix pull" in err, f"root: missing, rc {rc} {err}")

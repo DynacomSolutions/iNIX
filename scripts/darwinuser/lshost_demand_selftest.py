@@ -40,7 +40,7 @@ typedef struct { unsigned mps_msgcount; } mach_port_status_t;
 
 enum { MACH_PORT_NULL, MACH_PORT_RIGHT_RECEIVE, MACH_MSG_TYPE_MAKE_SEND,
        MACH_PORT_RECEIVE_STATUS, MACH_PORT_RECEIVE_STATUS_COUNT };
-enum { KERN_SUCCESS = 0, MACH_PORT_TYPE_SEND = 1, MACH_PORT_TYPE_DEAD_NAME = 2 };
+enum { KERN_SUCCESS = 0, MACH_PORT_TYPE_SEND = 1, MACH_PORT_TYPE_DEAD_NAME = 2, MACH_PORT_TYPE_RECEIVE = 4 };
 static int g_set, g_ind_e;
 static int mach_task_self(void) { return 1; }
 static int ports, checks, starts, queued, searches;
@@ -49,6 +49,7 @@ static time_t now = 100;
 #define time(unused) now
 
 static void mach_port_allocate(int task, int right, mach_port_t *port) { *port = ++ports; }
+static void mach_port_deallocate(int task, int port) { assert(port != MACH_PORT_NULL); }
 static void mach_port_insert_right(int task, int name, int port, int right) {}
 static void mach_port_insert_member(int task, int port, int set) {}
 static kern_return_t mach_port_type(int task, mach_port_t port, mach_port_type_t *type)
@@ -120,6 +121,16 @@ static void check_ax_registry(void)
     assert(global >= 0 && shell >= 0 && global != shell);
     reg[global].port = 101;
     reg[shell].port = 102;
+    assert(final_client_ready(NULL));
+    assert(!final_client_ready("missing"));
+    assert(!final_client_ready(name));  /* preallocated, checker not running */
+    reg[global].moved = 1;
+    assert(final_client_ready(name));
+    dead_port = reg[global].port;
+    assert(!final_client_ready(name));
+    dead_port = 0;
+    reg[global].moved = 0;
+    assert(!final_client_ready(name));  /* the service exited */
 
     int app = register_scoped_service(name, 200);
     assert(app >= 0 && app != global && app != shell);
@@ -624,7 +635,7 @@ sdup_line = re.search(r"^static char \*sdup\(.*$", source, re.MULTILINE)[0]
 xstr_line = re.search(r"^static const char \*xstr\(.*$", source, re.MULTILINE)[0]
 lookup = function("ljob_of_name").replace("{", "{\n    searches++;", 1)
 functions = ("ljob_is_nonlaunching", "is_app_service", "served", "find_scoped_reg", "find_reg", "new_reg", "add_service_port", "service_entry",
-             "port_is_dead", "lookup_ax_service", "ax_lookup_scoped", "resolve_ax_lookup", "register_scoped_service",
+             "port_is_dead", "final_client_ready", "lookup_ax_service", "ax_lookup_scoped", "resolve_ax_lookup", "register_scoped_service",
              "demand_watch_active", "demand_check", "prewarm_check", "housekeeping_due", "ljob_names_reset", "sjob_names_reset", "job_denied",
              "label_listed", "env_defaults", "job_lowprio", "apply_lowprio_env", "apply_nolog_env",
              "xsize", "xfind", "xdict_names", "xdict_subsvcs", "xext_label", "xext_is_multi", "ext_lookup_name")
@@ -706,7 +717,8 @@ assert 0 < serve.index("is_noroutine(reg[e].name)) { refuse_routine(&m.h); retur
 main_body = source[source.index("int main("):]
 assert "if (cur < 0 && next < ng && (next < nsvc ||" in main_body, "lshost main must spawn one service per serve_one() pass"
 assert "while (cur < 0 && next < ng && (next < nsvc ||" not in main_body, "lshost main must not burst-spawn all services before serve_one()"
-assert "&& !until_gone_waits(svc[gate] > 0, mono_ns())) {" in main_body, "lshost main must not start a program while LSHOST_UNTIL_GONE waits"
+assert "&& !until_gone_waits(svc[gate] > 0, mono_ns())" in main_body, "lshost main must not start a program while LSHOST_UNTIL_GONE waits"
+assert "&& (next != ng - 1 || final_client_ready(final_after))" in main_body, "only the final client waits for the service"
 assert "if (next < nsvc && until_gone_begin(jlabel, mono_ns())) gate = next;" in main_body, "lshost main must begin the wait when it starts the service"
 assert "g_ind_client || g_until_gone ? 20 :" in source, "lshost must look at the path of LSHOST_UNTIL_GONE every 20 ms"
 assert "lshost: ended before client ran: service %s pid %d exited status 0x%x" in main_body, "lshost must log early service exit at shutdown tail"

@@ -2,6 +2,7 @@ package main
 
 import (
 	"net"
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -10,7 +11,14 @@ import (
 // then drops the gid's record and its snapshot, though the receiver, a holder once, lives on (backboardd takes IOSurface entries for the
 // whole session). An entry a task still holds keeps its snapshot after the owner destroys it (the maker died: memGet answers).
 func TestMemEntryGoneOnNoSenders(t *testing.T) {
-	sock := filepath.Join(t.TempDir(), "b.sock")
+	// Darwin limits AF_UNIX names to 104 bytes. The CI scratch path plus the
+	// test name can exceed that limit when t.TempDir is used directly.
+	dir, err := os.MkdirTemp(os.TempDir(), "inix-mb-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(dir) })
+	sock := filepath.Join(dir, "b.sock")
 	l, err := net.Listen("unix", sock)
 	if err != nil {
 		t.Fatal(err)

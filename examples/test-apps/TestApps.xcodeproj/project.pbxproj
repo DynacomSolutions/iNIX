@@ -14,12 +14,20 @@
 			remoteGlobalIDString = 7E5700030000000000000001;
 			remoteInfo = DesktopTest;
 		};
+		7E5700090000000000000007 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7E5700010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7E5700030000000000000001;
+			remoteInfo = DesktopTest;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		7E5700040000000000000001 /* DesktopTest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DesktopTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E5700040000000000000002 /* DesktopTestTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DesktopTestTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E5700040000000000000003 /* DesktopTestUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DesktopTestUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E5700040000000000000007 /* DesktopAutomationTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DesktopAutomationTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E5700040000000000000004 /* WatchTest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WatchTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E5700040000000000000005 /* TVTest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TVTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E5700040000000000000006 /* VisionTest.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VisionTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -30,6 +38,7 @@
 		7E5700050000000000000002 /* Model */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Model; sourceTree = "<group>"; };
 		7E5700050000000000000003 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Tests; sourceTree = "<group>"; };
 		7E5700050000000000000004 /* UITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = UITests; sourceTree = "<group>"; };
+		7E5700050000000000000009 /* AutomationTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = AutomationTests; sourceTree = "<group>"; };
 		7E5700050000000000000005 /* watchOS */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = watchOS; sourceTree = "<group>"; };
 		7E5700050000000000000006 /* tvOS */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = tvOS; sourceTree = "<group>"; };
 		7E5700050000000000000007 /* visionOS */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = visionOS; sourceTree = "<group>"; };
@@ -52,6 +61,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		7E5700070000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700070000000000000007 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -100,6 +116,7 @@
 				7E5700040000000000000001 /* DesktopTest.app */,
 				7E5700040000000000000002 /* DesktopTestTests.xctest */,
 				7E5700040000000000000003 /* DesktopTestUITests.xctest */,
+				7E5700040000000000000007 /* DesktopAutomationTests.xctest */,
 				7E5700040000000000000004 /* WatchTest.app */,
 				7E5700040000000000000005 /* TVTest.app */,
 				7E5700040000000000000006 /* VisionTest.app */,
@@ -114,6 +131,7 @@
 				7E5700050000000000000002 /* Model */,
 				7E5700050000000000000003 /* Tests */,
 				7E5700050000000000000004 /* UITests */,
+				7E5700050000000000000009 /* AutomationTests */,
 			);
 			path = macOS;
 			sourceTree = "<group>";
@@ -183,6 +201,27 @@
 			productName = DesktopTestUITests;
 			productReference = 7E5700040000000000000003 /* DesktopTestUITests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		7E5700030000000000000007 /* DesktopAutomationTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E57000B0000000000000007 /* Build configuration list for PBXNativeTarget "DesktopAutomationTests" */;
+			buildPhases = (
+				7E5700060000000000000007 /* Sources */,
+				7E5700070000000000000007 /* Frameworks */,
+				7E5700080000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7E57000A0000000000000007 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7E5700050000000000000009 /* AutomationTests */,
+			);
+			name = DesktopAutomationTests;
+			productName = DesktopAutomationTests;
+			productReference = 7E5700040000000000000007 /* DesktopAutomationTests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 		7E5700030000000000000004 /* WatchTest */ = {
 			isa = PBXNativeTarget;
@@ -273,6 +312,7 @@
 				7E5700030000000000000001 /* DesktopTest */,
 				7E5700030000000000000002 /* DesktopTestTests */,
 				7E5700030000000000000003 /* DesktopTestUITests */,
+				7E5700030000000000000007 /* DesktopAutomationTests */,
 				7E5700030000000000000004 /* WatchTest */,
 				7E5700030000000000000005 /* TVTest */,
 				7E5700030000000000000006 /* VisionTest */,
@@ -296,6 +336,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		7E5700080000000000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700080000000000000007 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -347,6 +394,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E5700060000000000000007 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7E5700060000000000000004 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -375,6 +429,11 @@
 			isa = PBXTargetDependency;
 			target = 7E5700030000000000000001 /* DesktopTest */;
 			targetProxy = 7E5700090000000000000003 /* PBXContainerItemProxy */;
+		};
+		7E57000A0000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7E5700030000000000000001 /* DesktopTest */;
+			targetProxy = 7E5700090000000000000007 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -492,6 +551,18 @@
 			};
 			name = Debug;
 		};
+		7E57000C0000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.desktop.automationtests;
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = DesktopTest;
+			};
+			name = Debug;
+		};
 		7E57000D0000000000000003 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -502,6 +573,18 @@
 				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.desktop.uitests;
 				SDKROOT = macosx;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DesktopTest.app/Contents/MacOS/DesktopTest";
+			};
+			name = Release;
+		};
+		7E57000D0000000000000007 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = solutions.dynacom.inix.test.desktop.automationtests;
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = DesktopTest;
 			};
 			name = Release;
 		};
@@ -638,6 +721,15 @@
 			buildConfigurations = (
 				7E57000C0000000000000003 /* Debug */,
 				7E57000D0000000000000003 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E57000B0000000000000007 /* Build configuration list for PBXNativeTarget "DesktopAutomationTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E57000C0000000000000007 /* Debug */,
+				7E57000D0000000000000007 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

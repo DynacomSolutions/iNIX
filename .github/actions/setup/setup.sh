@@ -53,6 +53,24 @@ dxrun_key() {
   } | sha256sum | cut -c1-32
 }
 
+# A toolset pod can mount an older broker than the dxrun sources in this
+# checkout. The port-destroyed reply changed size. A mismatched broker
+# disconnects on the first LaunchServices check-in, before XCTest can run.
+dxrun_broker() {
+  broker=$INIX_HOME/dxqemu/bin/machbroker
+  [ -x "$broker" ] || { echo "inix setup: the dxqemu artefact has no machbroker" >&2; return 1; }
+  if [ -n "$pod" ] && [ -f "$INIX_HOME/dxqemu/BUILDINFO" ]; then
+    want=$(sh "$REPO/scripts/ci/dxqemu-inputs.sh" key) || return 1
+    if ! grep -Fqx "key $want" "$INIX_HOME/dxqemu/BUILDINFO"; then
+      echo "inix setup: the mounted dxqemu differs from this checkout. Building the matching Mach broker." >&2
+      src=$REPO/scripts/darwinuser/machbroker
+      broker=$INIX_HOME/bin/machbroker
+      CGO_ENABLED=0 GOTOOLCHAIN=local GO111MODULE=off go build -trimpath -o "$broker" "$src/main.go" "$src/broker.go" || return 1
+    fi
+  fi
+  echo "$broker"
+}
+
 # 14.806: node-shared dxrun patched-segment cache when the node cache is writable, else under INIX_HOME.
 dxrun_cache_dir() {
   c=${INIX_NODE_CACHE:-$INIX_HOME/cache}/inix-dxrun-cache
@@ -414,62 +432,38 @@ install)
     DXRUN_CACHE_DIR=$(dxrun_cache_dir)
     export DXRUN_CACHE_DIR
     if [ -n "$simroot" ]; then
-    cp "$REPO/scripts/darwinuser/simrun.sh" "$INIX_HOME/bin/sim-run"; cp "$REPO/scripts/darwinuser/simxctest.sh" "$INIX_HOME/bin/sim-xctest"
-    chmod +x "$INIX_HOME/bin/sim-run" "$INIX_HOME/bin/sim-xctest"
-    # 10.INIX-778: sim-launch (scripts/darwinuser/simlaunch.py) installs and launches an iOS simulator app with the runtime's backboardd, as
-    # 10.INIX-770: machbroker from the dxqemu artefact, the bootstrap stand-in fixtures/lshost.c built here for the simulator
-    # (coresim_catalogue.json simTarget) and the catalogue's job set (launchDaemons backboardd, launchOnDemand gamecontrollerd)
-    cp "$REPO/scripts/darwinuser/simlaunch.py" "$INIX_HOME/bin/sim-launch"; chmod +x "$INIX_HOME/bin/sim-launch"
-    # 14.INIX-810: sim-launch --screenshot imports these modules from its own folder.
-    cp "$REPO/scripts/darwinuser/sfbraw2png.py" "$INIX_HOME/bin/sfbraw2png.py"
-    cp "$REPO/scripts/darwinuser/iosnap.py" "$INIX_HOME/bin/iosnap.py"
-    cp "$REPO/scripts/darwinuser/coresim_catalogue.json" "$INIX_HOME/lib/coresim_catalogue.json"
-    # 14.INIX-811, 14.INIX-812: sim-ui, the idb-shaped commands for the device sim-launch started: describe-all and describe-point (sim_ui.py), tap, swipe, key and text (sim_input.py, beside it)
-    cp "$REPO/scripts/darwinuser/sim_ui.py" "$INIX_HOME/bin/sim-ui"; cp "$REPO/scripts/darwinuser/sim_input.py" "$INIX_HOME/bin/sim_input.py"; cp "$REPO/scripts/darwinuser/sim_axt.py" "$INIX_HOME/bin/sim_axt.py"; chmod +x "$INIX_HOME/bin/sim-ui"
-    # 10.INIX-754: the device types' capabilities.plist as the Mac captured them; sim-launch reads them beside the catalogue
-    rm -rf "$INIX_HOME/lib/devicetypes"; cp -R "$REPO/scripts/darwinuser/devicetypes" "$INIX_HOME/lib/devicetypes"
-    "$LL/clang" --target=arm64-apple-ios18.0-simulator -isysroot "$X/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" -fuse-ld=lld -O1 \
-      -o "$INIX_HOME/lib/lshost-iphoneos" "$REPO/scripts/darwinuser/fixtures/lshost.c" >&2
-    # 14.INIX-809 A2: the notifyd stand-in for the simulator, which has no Darwin notify server; sim-launch starts it as the first service
-    "$LL/clang" --target=arm64-apple-ios18.0-simulator -isysroot "$X/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" -fuse-ld=lld -O1 \
-      -o "$INIX_HOME/lib/notifyhost-iphoneos" "$REPO/scripts/darwinuser/fixtures/notifyhost.c" >&2
-    # 14.INIX-865: the CoreSimulatorBridge stand-in (scripts/darwinuser/simbridge); sim-launch --springboard runs it to install and open the app
-    INIX_CLANG="$LL/clang" INIX_SDK_IPHONESIMULATOR="$X/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" \
-      bash "$REPO/scripts/darwinuser/simbridge/build.sh" "$INIX_HOME/lib/simbridge" >&2
-    # 14.INIX-807: the iNIX SimFramebuffer stand-in (backboardd's display) and IOSurface stand-in (inserted into the jobs and the app), built here
-    # for the simulator; sim-launch uses them through INIX_SIM_FRAMEBUFFER and INIX_IOSURFACE
-    mkdir -p "$INIX_HOME/lib/SimFramebuffer.framework"
-    INIX_CLANG="$LL/clang" INIX_SDK_IPHONESIMULATOR="$X/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" \
-      sh "$REPO/scripts/darwinuser/simfb/build.sh" "$INIX_HOME/lib/SimFramebuffer.framework/SimFramebuffer" >&2
-    INIX_CLANG="$LL/clang" INIX_SDK_IPHONESIMULATOR="$X/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" \
-      sh "$REPO/scripts/darwinuser/iosurf/build.sh" "$INIX_HOME/lib/libinix_iosurface.dylib" >&2
-    INIX_CLANG="$LL/clang" INIX_SDK_IPHONESIMULATOR="$X/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" \
-      sh "$REPO/scripts/darwinuser/softmtl/build.sh" --sim "$INIX_HOME/lib/libinix_softmtl.dylib" >&2
-    # mo-86of8b: SpringBoard BKHIDUISensorService guard dylib; sim-launch --springboard loads it from INIX_SPRINGBOARD_GUARD or ../lib/springboard.dylib
-    "$LL/clang" --target=arm64-apple-ios17.0-simulator -isysroot "$X/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" \
-      -O1 -fobjc-arc -dynamiclib -fuse-ld=lld -mlinker-version=1000 \
-      -framework Foundation -install_name @rpath/springboard.dylib \
-      -o "$INIX_HOME/lib/springboard.dylib" "$REPO/scripts/darwinuser/xcuitest787_springboard.m" >&2
-    "$DL/rcodesign-0.29.0/rcodesign" sign "$INIX_HOME/lib/springboard.dylib" >&2
+      dr_sim_tools "$INIX_HOME" "$X" "$LL" "$DL/rcodesign-0.29.0/rcodesign"
     else rm -f "$INIX_HOME/bin/sim-run" "$INIX_HOME/bin/sim-xctest" "$INIX_HOME/bin/sim-launch" "$INIX_HOME/bin/sim-ui" "$INIX_HOME/bin/sim_input.py" "$INIX_HOME/bin/sim_axt.py" "$INIX_HOME/lib/springboard.dylib"
     fi
     # 10.INIX-753: darwin-run's macOS session (scripts/darwinuser/session.sh): Apple's securityd under lshost, built here for macOS, started by the
     # first darwin-run of the job in $RUNNER_TEMP/darwin-session and shared by the later ones, so keychain calls and `security` work as on the Mac runner
-    "$LL/clang" --target=arm64-apple-macos15.0 -isysroot "$X/MacOSX.platform/Developer/SDKs/MacOSX.sdk" -fuse-ld=lld -O1 \
-      -o "$INIX_HOME/lib/lshost-macos" "$REPO/scripts/darwinuser/fixtures/lshost.c" >&2
-    # 10.INIX-804: WindowServer protocol stand-in (scripts/darwinuser/ws752/wshost.c) for darwin-run's macOS session
-    "$LL/clang" --target=arm64-apple-macos15.0 -isysroot "$X/MacOSX.platform/Developer/SDKs/MacOSX.sdk" -fuse-ld=lld -O1 \
-      -o "$INIX_HOME/lib/wshost-macos" "$REPO/scripts/darwinuser/ws752/wshost.c" >&2
+    dr_mac_tools "$INIX_HOME" "$X" "$LL"
     cp "$REPO/scripts/darwinuser/session.sh" "$INIX_HOME/bin/darwin-session"; chmod +x "$INIX_HOME/bin/darwin-session"
-    [ -x "$INIX_HOME/dxqemu/bin/machbroker" ] || { echo "inix setup: the dxqemu artefact has no machbroker" >&2; exit 1; }
+    mb=$(dxrun_broker)
     SD=; [ -z "$simroot" ] || SD=$simroot/Developer
+    dr_mac_tests "$dxroot"
+    # Older read-only pod mounts have the Testing runtime but no Swift modules.
+    # Reuse the complete root for this revision when it is already in the node
+    # cache. Keep pod setup offline for the Darwin root, including on a miss.
+    case " $comps " in *" xcodeproj "*)
+      if [ -n "$pod" ] && ! dr_has_testing "$dr_mac"; then
+        dk=$(sh "$REPO/scripts/ci/dxroot-inputs.sh" key)
+        dc=$INIX_DXROOT_CACHE/$dk
+        if [ -f "$dc/.ready" ] && grep -Fqx "key $dk" "$dc/root/.inix-dxroot"; then
+          dxroot=$dc/root
+          dr_mac_tests "$dxroot"
+          echo "inix setup: using the cached Darwin root with Swift Testing modules" >&2
+        fi
+        dr_has_testing "$dr_mac" || echo "inix setup: this pod lacks macOS Swift Testing modules. Use DXROOT from scripts/ci/dxroot-inputs.sh pull for @Test targets." >&2
+      fi ;;
+    esac
     {
       echo "DXRUN=$INIX_HOME/bin/dxrun"; echo "INIX_DXRUN=$INIX_HOME/bin/dxrun"
       echo "DXROOT=$dxroot"
       echo "QEMU=$INIX_HOME/dxqemu/bin/qemu-aarch64"
       echo "INIX_DXTRAP=$INIX_HOME/dxqemu/lib/dxtrap.so"
       echo "INIX_DARWIN_RUN=$INIX_HOME/bin/darwin-run"
-      echo "INIX_XCTEST=/Applications/$(sed -n 's/^app //p' "$dxroot/.inix-dxroot")/Contents/Developer/usr/bin/xctest"
+      echo "INIX_XCTEST=$dr_xctest"
       echo "DXRUN_NO_SCOPE=1"
       echo "DXRUN_CACHE_DIR=$DXRUN_CACHE_DIR"
       [ -z "$simroot" ] || echo "SIMROOT=$SR"
@@ -487,7 +481,7 @@ install)
       [ -z "$simroot" ] || echo "INIX_IOSURFACE=$INIX_HOME/lib/libinix_iosurface.dylib"
       [ -z "$simroot" ] || echo "INIX_SIM_SOFTMTL=$INIX_HOME/lib/libinix_softmtl.dylib"
       [ -z "$simroot" ] || echo "INIX_SPRINGBOARD_GUARD=$INIX_HOME/lib/springboard.dylib"
-      echo "INIX_MACHBROKER=$INIX_HOME/dxqemu/bin/machbroker"
+      echo "INIX_MACHBROKER=$mb"
       echo "INIX_LSHOST_MACOS=$INIX_HOME/lib/lshost-macos"
       echo "INIX_WSHOST_MACOS=$INIX_HOME/lib/wshost-macos"
       echo "INIX_DARWIN_SESSION=$INIX_HOME/bin/darwin-session"
@@ -535,14 +529,18 @@ install)
     for b in swbuild SWBBuildServiceBundle; do cmp -s "$swb/$b" "$T/swift-build-relocatable/$b" || cp "$swb/$b" "$T/swift-build-relocatable/$b"; done
     # 10.INIX-882: in a pod the pod's own Xcode tree (XR), not the link to it
     XS=$INIX_HOME/xcodeproj-sdks
-    dr_xcodeproj "$B" "${XR:-$DL/xcode-27-cirrus}" "$SW" "$LL" "$DL/rcodesign-0.29.0/rcodesign" "$T/viraptor-actool/actool" "$XS" "$INIX_HOME/developer" "${SD:-}"
+    dr_xcodeproj "$B" "${XR:-$DL/xcode-27-cirrus}" "$SW" "$LL" "$DL/rcodesign-0.29.0/rcodesign" "$T/viraptor-actool/actool" "$XS" "$INIX_HOME/developer" "${SD:-}" "${dr_mac:-}"
     printf '#!/bin/sh\nexec python3 -I %s/scripts/xcodeproj-ingest/inix_xcodebuild.py "$@"\n' "$REPO" > "$INIX_HOME/bin/inix-xcodebuild"; chmod +x "$INIX_HOME/bin/inix-xcodebuild"
     # 10.INIX-746: the Safari Web Extension converter (scripts/safari-ext/convert.py, the Linux stand-in for `xcrun safari-web-extension-converter`) beside it: its project is built by inix-xcodebuild
     printf '#!/bin/sh\nexec python3 -I %s/scripts/safari-ext/convert.py "$@"\n' "$REPO" > "$INIX_HOME/bin/inix-safari-web-extension-converter"; chmod +x "$INIX_HOME/bin/inix-safari-web-extension-converter"
     if [ -n "${SD:-}" ]; then
-      "$LL/clang" --target=arm64-apple-ios18.0-simulator -isysroot "$X/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk" -fuse-ld=lld -O1 \
-        -framework Foundation -lobjc -o "$INIX_HOME/lib/xcconfig" "$REPO/scripts/darwinuser/fixtures/xcconfig.m" >&2
+      dr_sim_xcconfig "$INIX_HOME" "$X" "$LL"
       echo "INIX_XCCONFIG=$INIX_HOME/lib/xcconfig" >> "$INIX_HOME/env"
+    fi
+    if [ -n "${dr_mac:-}" ]; then
+      dr_mac_test_tools "$INIX_HOME" "$X" "$LL"
+      echo "INIX_XCCONFIG_MACOS=$INIX_HOME/lib/xcconfig-macos" >> "$INIX_HOME/env"
+      echo "INIX_APPKIT_AGENT=$INIX_HOME/lib/AppKitAgent.dylib" >> "$INIX_HOME/env"
     fi
     {
       echo "INIX_SWBUILD=$T/swift-build-relocatable/swbuild"

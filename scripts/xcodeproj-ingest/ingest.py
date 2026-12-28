@@ -958,6 +958,11 @@ def parse_scheme(path):
                  "environment_target": next((b.get("BlueprintName") for b in a.findall("./EnvironmentBuildable/BuildableReference")), None)}
                 for a in r.findall("./BuildAction/%s/ExecutionAction/ActionContent" % tag)]
     return {"name": os.path.basename(path)[:-len(".xcscheme")],
+            # A test target can be absent from BuildAction (Xcode infers the dependency).
+            # Preserve an explicit empty selection, including one with only skipped targets.
+            "testables": [b.get("BlueprintName") for ref in r.findall("./TestAction/Testables/TestableReference")
+                          if ref.get("skipped") != "YES" for b in ref.findall("./BuildableReference")]
+                         if r.find("./TestAction/Testables") is not None else None,
             "build_entries": [{"target": e.find("BuildableReference").get("BlueprintName"),
                                "for": [k[8:].lower() for k, v in e.attrib.items() if v == "YES"]}
                               for e in r.findall("./BuildAction/BuildActionEntries/BuildActionEntry") if e.find("BuildableReference") is not None],  # 4.INIX-574: an entry with no BuildableReference (wikipedia-ios) builds nothing

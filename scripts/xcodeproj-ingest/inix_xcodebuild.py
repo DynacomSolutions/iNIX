@@ -6,23 +6,23 @@
 
 The arguments are xcodebuild's, so a Mac job's command line carries over. ACTION is one or more of:
   build    the scheme's launch target (scripts/xcodeproj-ingest/build_project.py, Swift Build on Linux)
-  test     each unit-test target of the scheme's build entries for testing (or -only-testing:TARGET), for an iOS Simulator destination. The build
+  test     each unit-test or UI-test target selected by the scheme (or -only-testing:TARGET), for an iOS Simulator or macOS destination. The build
            request carries the destination's device keys (TARGET_DEVICE_*, ASSETCATALOG_FILTER_FOR_*, BUILD_ACTIVE_RESOURCES_ONLY) as Xcode's does
            (10.INIX-849, Mac run 43694394691); the actool stand-in accepts the filter options but does not thin. An app-hosted
            bundle (TEST_HOST, built into HOST.app/PlugIns) runs inside its host app in the iOS simulator runtime under dxrun: `sim-launch --until-exit`
            starts the host with the platform's libXCTestBundleInject.dylib and an XCTestConfiguration file (written by `xcconfig`, 10.INIX-662),
-           as `xcodebuild test` starts it on the Mac without testmanagerd. A bundle with no host runs under sim-xctest. XCTest's own output is printed.
+           as `xcodebuild test` starts it on the Mac without testmanagerd. An unhosted bundle runs under sim-xctest or macOS xctest. iOS UI tests use
+           XCTRunner and testmanagerd. AppKit tests use the macOS host's WindowServer session.
   archive  the scheme's archive configuration (default Release) for a generic/platform=iOS destination with CODE_SIGNING_ALLOWED=NO: Swift Build's
            install action (DSTROOT, strip, dSYM), then A.xcarchive laid out as Xcode 27.1 lays it out (scripts/xcodeproj-ingest/oracle742.sh, run
            43195061378): Info.plist, Products/Applications/APP.app, dSYMs/APP.app.dSYM. The app is unsigned, as Xcode leaves it.
 Destinations: platform=iOS Simulator[,...] and generic/platform=iOS Simulator (ios-simulator), generic/platform=iOS (ios); 10.INIX-746: platform=macOS[,arch=arm64] and
-generic/platform=macOS for build only (a macOS app, arm64; test and archive refuse it). `-scheme NAME` names a target when the project has no shared scheme of that name. KEY=VALUE are build setting
+  generic/platform=macOS for build and test (a macOS app, arm64; archive refuses it). `-scheme NAME` names a target when the project has no shared scheme of that name. KEY=VALUE are build setting
 overrides, as with xcodebuild. TEST_RUNNER_NAME=value in the environment reaches the tests as NAME=value, as with xcodebuild.
 Prints `** BUILD|TEST|ARCHIVE SUCCEEDED **` or `** ... FAILED **`; exit 0, or 65 as xcodebuild (64 for a usage error).
 
 Tools come from the consumer entry (components: swift dxrun xcodeproj): INIX_SWBUILD, INIX_SWIFT_BUILD, INIX_SWIFT_BIN, INIX_DEVELOPER_DIR, INIX_XCODEPROJ_SDKS,
-INIX_RCODESIGN, INIX_LLVM_BIN, INIX_VIRAPTOR_ACTOOL, INIX_XCODE_VERSION_PLIST, INIX_PYDEPS (numpy for the app icon); for test also INIX_SIM_DEVELOPER, INIX_XCCONFIG and sim-launch / sim-xctest /
-sim-run on PATH. The project is the caller's own: in a pod with no bubblewrap the build runs unsandboxed (INIX_SANDBOX_NONE=consumer), as `swift build` does.
+INIX_RCODESIGN, INIX_LLVM_BIN, INIX_VIRAPTOR_ACTOOL, INIX_XCODE_VERSION_PLIST, INIX_PYDEPS (numpy for the app icon); for test also the dxrun commands and frameworks for the destination. The project is the caller's own: in a pod with no bubblewrap the build runs unsandboxed (INIX_SANDBOX_NONE=consumer), as `swift build` does.
 """
 import datetime, json, os, plistlib, re, shutil, struct, subprocess, sys, uuid
 
@@ -67,6 +67,8 @@ def parse(argv):
     for k in (("project",) if a.get("list") else ("project", "scheme")):
         if k not in a: usage("-%s is required" % k)
     if not a["actions"]: a["actions"] = ["build"]
+    if "test-timeout" in a and not re.fullmatch("[1-9][0-9]*", a["test-timeout"]):
+        usage("-test-timeout needs a positive number of seconds")
     return a
 
 
@@ -74,13 +76,13 @@ def platform_of(dest, action):
     d = dest or ""
     if re.match(r"^(generic/)?platform=iOS Simulator(,|$)", d): return "ios-simulator"
     if d == "generic/platform=iOS": return "ios"
-    if re.match(r"^(generic/)?platform=macOS(,|$)", d):  # 10.INIX-746: build only, arm64 (the Mac runner's host architecture)
+    if re.match(r"^(generic/)?platform=macOS(,|$)", d):  # 10.INIX-746: arm64 (the Mac runner's host architecture)
         keys = dict(kv.split("=", 1) for kv in d.replace("generic/", "", 1).split(",") if "=" in kv)
         if "variant" in keys: usage("destination %r: variant=%s is not supported (Mac Catalyst is not built here)" % (dest, keys["variant"]))
         if keys.get("arch", "arm64") != "arm64": usage("destination %r: only arch=arm64 is built for macOS" % dest)
         return "macos"
     if not d and action == "archive": return "ios"
-    usage("destination %r is not supported (use 'platform=iOS Simulator,...', 'generic/platform=iOS Simulator', 'generic/platform=iOS' or, to build, 'platform=macOS')" % dest)
+    usage("destination %r is not supported (use 'platform=iOS Simulator,...', 'generic/platform=iOS Simulator', 'generic/platform=iOS' or 'platform=macOS')" % dest)
 
 
 def tools():
@@ -187,6 +189,8 @@ def build(t, a, work, platform, scheme=None, target=None, configuration=None, ac
     r = subprocess.run(argv, cwd="/", env=sandbox_env())
     try: res = json.load(open(out))
     except (OSError, ValueError): res = {"status": "failed", "reason": "build_project.py wrote no result (rc %d)" % r.returncode}
+    if r.returncode and res.get("status") == "built":
+        res = {"status": "failed", "reason": "build_project.py exited with status %s" % r.returncode}
     if res.get("status") != "built":
         sys.stderr.write("inix-xcodebuild: %s %s: %s\n" % (res.get("status"), res.get("stage", ""), res.get("reason") or "; ".join(res.get("errors") or [])))
         log = os.path.join(work, "build.log")
@@ -205,12 +209,19 @@ def scheme_of(a):
     usage("no shared scheme %r in %s" % (a["scheme"], a["project"]))
 
 
+UNIT_TEST = "com.apple.product-type.bundle.unit-test"
+UI_TEST = "com.apple.product-type.bundle.ui-testing"
+
+
 def testables(proj, sch, only):
     types = {t["name"]: t.get("product_type") for t in proj["targets"]}
-    got = [e["target"] for e in sch["build_entries"] if "testing" in e["for"] and types.get(e["target"]) == "com.apple.product-type.bundle.unit-test"]
+    entries = sch.get("testables")
+    if entries is None:
+        entries = [e["target"] for e in sch["build_entries"] if "testing" in e["for"]]
+    got = list(dict.fromkeys(name for name in entries if types.get(name) in (UNIT_TEST, UI_TEST)))
     if only:
         bad = [x for x in only if x not in got]
-        if bad: usage("-only-testing: %s is not a unit-test target of scheme %s (it has: %s)" % (", ".join(bad), sch["name"], ", ".join(got) or "none"))
+        if bad: usage("-only-testing: %s is not a test target of scheme %s (it has: %s)" % (", ".join(bad), sch["name"], ", ".join(got) or "none"))
         got = [x for x in got if x in only]
     return got
 
@@ -221,32 +232,93 @@ def runner_env():
 
 
 def sim_tools():
-    """mo-v3vqcw: `test` needs the simulator commands of the setup action's dxrun component. The public image has none of them."""
+    """The setup action and image wrapper prepare these commands for simulator tests."""
     miss = [x for x in ("sim-run", "sim-launch", "sim-xctest") if not shutil.which(x)]
     if miss: usage("test needs %s on PATH (component dxrun of .github/actions/setup); this installation can only build and archive" % ", ".join(miss))
 
 
+def test_tools(platform):
+    if platform == "ios-simulator":
+        sim_tools()
+    elif platform == "macos":
+        miss = [x for x in ("INIX_DARWIN_RUN", "INIX_XCTEST", "DXROOT") if not os.environ.get(x)]
+        if miss: usage("macOS test needs %s (component dxrun of .github/actions/setup)" % ", ".join(miss))
+    else:
+        usage("test needs an iOS Simulator or macOS destination")
+
+
+def ui_host(proj, target, cfg, overrides, bundle, platform):
+    """TEST_TARGET_NAME names a target, not necessarily the product on disk."""
+    from sandboxed_build import product_names
+    def settings(t):
+        by_sdk = t["resolved"][cfg]
+        entry = by_sdk.get("macosx") if platform == "macos" else by_sdk.get("iphonesimulator") or by_sdk.get("iphoneos")
+        return (entry or {}).get("settings", {})
+    name = overrides.get("TEST_TARGET_NAME", settings(target).get("TEST_TARGET_NAME"))
+    apps = [t for t in proj["targets"] if t["product_type"] == "com.apple.product-type.application"
+            and (t["name"] == name if name else t["name"] in target["dependencies"])]
+    if len(apps) != 1:
+        usage("%s needs an unambiguous TEST_TARGET_NAME application" % target["name"])
+    app = apps[0]
+    for product in product_names(settings(app), overrides, app["name"], app["product_type"]):
+        path = os.path.join(os.path.dirname(bundle), product)
+        if os.path.basename(product) == product and os.path.isdir(path): return path
+    sys.stderr.write("inix-xcodebuild: %s did not build its target app %s alongside %s\n" % (target["name"], app["name"], bundle))
+    return None
+
+
 def run_tests(t, a, proj, sch, dd):
-    if platform_of(a.get("destination"), "test") != "ios-simulator": usage("test needs an iOS Simulator destination")
+    platform = platform_of(a.get("destination"), "test")
     cfg = a.get("configuration") or sch["configurations"].get("TestAction") or "Debug"
     names = testables(proj, sch, a["only"])
-    if not names: say("inix-xcodebuild: scheme %s has no unit-test targets to run" % sch["name"]); return False
-    # once (sim_device prints a note): the device sim-launch runs, so that the keys name it; INIX_SIM_DEVICE as sim-launch reads it
-    dev = sim_device(a.get("destination")) or os.environ.get("INIX_SIM_DEVICE") or DEFAULT_DEVICE
-    udid = destination_udid(a.get("destination"))
-    keys = device_keys(dev, udid)
-    if keys is None: return False
-    kv = dict(k.split("=", 1) for k in keys)
-    say("inix-xcodebuild: test destination: %s (%s), iOS %s, %s" % (dev, kv["TARGET_DEVICE_MODEL"], kv["TARGET_DEVICE_OS_VERSION"], udid))
+    if not names: say("inix-xcodebuild: scheme %s has no test targets to run" % sch["name"]); return False
+    synthesized = synthesized_for(t, platform) if platform == "macos" else XCODE_SYNTHESIZED
+    if platform == "ios-simulator":
+        # The build request, the host and XCTRunner must all refer to the same simulator.
+        dev = sim_device(a.get("destination")) or os.environ.get("INIX_SIM_DEVICE") or DEFAULT_DEVICE
+        udid = destination_udid(a.get("destination"))
+        keys = device_keys(dev, udid)
+        if keys is None: return False
+        kv = dict(k.split("=", 1) for k in keys)
+        say("inix-xcodebuild: test destination: %s (%s), iOS %s, %s" % (dev, kv["TARGET_DEVICE_MODEL"], kv["TARGET_DEVICE_OS_VERSION"], udid))
+        synthesized += tuple(keys)
+    timeout = a.get("test-timeout") or "1800"
+    runners = os.path.join(REPO, "scripts", "darwinuser")
     ok = True
     for name in names:
-        res = build(t, a, os.path.join(dd, "test-" + name), "ios-simulator", target=name, configuration=cfg, synthesized=XCODE_SYNTHESIZED + tuple(keys))
+        target = next(t for t in proj["targets"] if t["name"] == name)
+        ui = target["product_type"] == UI_TEST
+        work = os.path.join(dd, "test-" + name)
+        # Stage the simulator runner ourselves (Swift Build would call Darwin strip).
+        # On macOS we use xctest and an AppKit channel to the target process.
+        settings = ["USES_XCTRUNNER=NO"] if ui else []
+        res = build(t, a, work, platform, target=name, configuration=cfg, synthesized=synthesized, settings=settings)
         if res.get("status") != "built": return False
         xt = res["product"]
-        host = os.path.dirname(os.path.dirname(xt)) if os.path.basename(os.path.dirname(xt)) == "PlugIns" else None
-        timeout = a.get("test-timeout") or "1800"
-        if host and host.endswith(".app"): rc = hosted(xt, host, name, timeout, dd, dev, udid)
-        else: rc = subprocess.run(["sim-xctest", timeout, xt], env=dict(os.environ, SIM_EXTRA_ENV=" ".join(runner_env()))).returncode
+        parent = os.path.dirname(xt)
+        host = os.path.dirname(parent) if os.path.basename(parent) == "PlugIns" else None
+        common = ["--xctest", xt, "--work", work, "--timeout", timeout]
+        if ui:
+            overrides = dict(kv.split("=", 1) for kv in a["settings"])
+            app = ui_host(proj, target, cfg, overrides, xt, platform)
+            if not app: return False
+        if platform == "macos":
+            cmd = [sys.executable, "-I", os.path.join(runners, "macxctest.py"), *common]
+            if ui:
+                cmd += ["--target-app", app]
+            elif host and os.path.basename(host) == "Contents":
+                cmd += ["--host-app", os.path.dirname(host)]
+            rc = subprocess.run(cmd).returncode
+        elif ui:
+            cmd = [sys.executable, "-I", os.path.join(runners, "xcuitest_run.py"), *common,
+                   "--host-app", app, "--springboard", "--device", dev, "--udid", udid]
+            env = dict(os.environ)
+            env.update(("SIMCTL_CHILD_" + k, v) for k, v in (x.split("=", 1) for x in runner_env()))
+            rc = subprocess.run(cmd, env=env).returncode
+        elif host and host.endswith(".app"):
+            rc = hosted(xt, host, name, timeout, dd, dev, udid)
+        else:
+            rc = subprocess.run(["sim-xctest", timeout, xt], env=dict(os.environ, SIM_EXTRA_ENV=" ".join(runner_env()))).returncode
         ok = ok and rc == 0
     return ok
 
@@ -457,7 +529,7 @@ def workspace_part():
 
 
 def destination_part():
-    """10.INIX-746: the destinations platform_of accepts (build only for macOS, arm64), and the refusals; returns the number of checks."""
+    """10.INIX-746: the destinations platform_of accepts (build and test for macOS, arm64), and the refusals; returns the number of checks."""
     for d, want in (("platform=macOS", "macos"), ("generic/platform=macOS", "macos"), ("platform=macOS,arch=arm64", "macos"), ("platform=macOS,name=My Mac", "macos"),
                     ("platform=iOS Simulator,name=iPhone 17", "ios-simulator"), ("generic/platform=iOS Simulator", "ios-simulator"), ("generic/platform=iOS", "ios")):
         assert platform_of(d, "build") == want, d
@@ -586,7 +658,10 @@ def main(argv):
         a = parse(argv[1:])
         if not a.get("list"):
             for act in a["actions"]: platform_of(a.get("destination"), act)
-            if "test" in a["actions"]: sim_tools()
+            if "test" in a["actions"]:
+                platform = platform_of(a.get("destination"), "test")
+                if platform == "ios": usage("test needs an iOS Simulator or macOS destination")
+                print(platform)  # the image prepares only the requested guest tools
         return
     a = parse(argv)
     if a.get("list"): list_project(tools(), a); return
@@ -598,7 +673,9 @@ def main(argv):
             p = platform_of(a.get("destination"), act)
             ok = build(t, a, os.path.join(dd, "build-" + p), p, scheme=a["scheme"], configuration=a.get("configuration"),
                        synthesized=synthesized_for(t, p)).get("status") == "built"
-        elif act == "test": sim_tools(); ok = run_tests(t, a, proj, sch, dd)
+        elif act == "test":
+            test_tools(platform_of(a.get("destination"), act))
+            ok = run_tests(t, a, proj, sch, dd)
         else: ok = archive(t, a, proj, sch, dd)
         say("** %s %s **" % (act.upper(), "SUCCEEDED" if ok else "FAILED"))
         if not ok: sys.exit(FAILED)

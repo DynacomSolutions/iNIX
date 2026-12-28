@@ -105,7 +105,7 @@ var DxrootSystemSpecs = []PathSpec{
 // DxrootConsumerDataSpecs mirrors scripts/darwinuser/root/consumer-data.txt.
 // Entries with FromXcode=true resolve Source relative to the detected Xcode.app
 // and place them under dxroot/Applications/<XcodeAppName>/<Dest>.
-var DxrootConsumerDataSpecs = []PathSpec{
+var DxrootConsumerDataSpecs = append([]PathSpec{
 	{
 		Kind:            "tree",
 		Source:          "Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
@@ -162,6 +162,17 @@ var DxrootConsumerDataSpecs = []PathSpec{
 		Dest:            "Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/Platforms/iphoneos/Library/PrivateFrameworks",
 		ExcludeSuffixes: []string{".dSYM"},
 	},
+}, swiftTestingModules()...)
+
+// The general runtime rule skips compiler modules. Restore the Swift Testing
+// interfaces and cross-import overlays which the project compiler needs.
+func swiftTestingModules() []PathSpec {
+	var specs []PathSpec
+	for _, name := range []string{"Testing", "_Testing_AppKit", "_Testing_CoreGraphics", "_Testing_CoreImage", "_Testing_CoreTransferable", "_Testing_Foundation"} {
+		dir := "Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks/" + name + ".framework/Versions/A/Modules"
+		specs = append(specs, PathSpec{Kind: "tree", Source: dir, Dest: dir, FromXcode: true})
+	}
+	return specs
 }
 
 // DxrootCryptexPaths mirrors scripts/darwinuser/root/cryptex.txt.

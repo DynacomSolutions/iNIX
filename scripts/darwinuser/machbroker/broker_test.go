@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"fmt"
 	"net"
+	"os"
 	"path/filepath"
 	"testing"
 	"time"
@@ -19,7 +20,16 @@ type client struct {
 
 func start(t *testing.T) string {
 	t.Helper()
-	sock := filepath.Join(t.TempDir(), "b.sock")
+	// Unix-domain socket names are limited to 104 bytes on Darwin. Go's
+	// t.TempDir includes the full test name, which makes the port-destroyed
+	// cases exceed that limit on the CI scratch path. Keep the socket parent
+	// independent of the test name while retaining automatic cleanup.
+	dir, err := os.MkdirTemp(os.TempDir(), "inix-mb-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.RemoveAll(dir) })
+	sock := filepath.Join(dir, "b.sock")
 	l, err := net.Listen("unix", sock)
 	if err != nil {
 		t.Fatal(err)
