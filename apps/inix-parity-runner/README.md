@@ -32,6 +32,16 @@ On macOS:
 ./apps/inix-parity-runner/build.sh --out ./dist --version 1.0.0 --build 1
 ```
 
+## Signing & Gatekeeper
+
+CI release builds are **ad-hoc signed** and **not notarised**. Because macOS Gatekeeper rejects ad-hoc signed apps downloaded from the internet, use right-click **Open** or clear the quarantine attribute before launch:
+
+```bash
+xattr -dr com.apple.quarantine "iNIX Parity Runner.app"
+```
+
+Set `INIX_REQUIRE_SIGN=1` (enabled in the release workflow) to make `build.sh` fail if signing tooling is unavailable instead of producing an unsigned bundle.
+
 ## Offline self-tests
 
 ```bash

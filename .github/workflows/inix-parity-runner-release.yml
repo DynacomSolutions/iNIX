@@ -100,22 +100,16 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends build-essential cmake libssl-dev zlib1g-dev libbz2-dev uuid-dev zip
 
-      - name: Compute MacOSX SDK cache key
-        if: steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
-        id: tc-cache-key
-        shell: bash
-        run: |
-          set -euo pipefail
-          pin=$(python3 -I -c 'import sys; sys.path.insert(0, "scripts/sdk"); import xcode_images as X; print(X.STABLE["pin"] + "-" + X.PINS[X.STABLE["pin"]]["manifest"].replace("sha256:", "")[:16])')
-          echo "pin=${pin}" >> "$GITHUB_OUTPUT"
-
-      - name: Restore LLVM 23.1.3 and MacOSX SDK cache
+      - name: Restore LLVM 23.1.3 and host toolchain cache (no Apple SDK)
         if: steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
         id: tc-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.temp }}/tc
-          key: inix-parity-tc-${{ runner.os }}-${{ runner.arch }}-${{ steps.tc-cache-key.outputs.pin }}-${{ env.LLVM_SHA }}-${{ env.LZFSE_SHA }}-${{ env.PIP_SHA }}-${{ hashFiles('scripts/sdk/lazy_sdks.py', 'scripts/sdk/tart_reassemble.py', 'scripts/ci/pip-fsapfs.txt') }}
+          path: |
+            ${{ runner.temp }}/tc/llvm
+            ${{ runner.temp }}/tc/lib
+            ${{ runner.temp }}/tc/pydeps
+          key: inix-parity-tools-${{ runner.os }}-${{ runner.arch }}-${{ env.LLVM_SHA }}-${{ env.LZFSE_SHA }}-${{ env.PIP_SHA }}-${{ hashFiles('scripts/ci/pip-fsapfs.txt') }}
 
       - name: Prepare LLVM 23.1.3 and MacOSX SDK (fallback)
         if: steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
@@ -123,33 +117,40 @@ jobs:
         run: |
           set -euo pipefail
           tc="$RUNNER_TEMP/tc"
-          if [ "${{ steps.tc-cache.outputs.cache-hit }}" != "true" ]; then
-            mkdir -p "$tc/dl" "$tc/llvm" "$tc/src" "$tc/lib" "$tc/xcode" "$tc/layers"
+          mkdir -p "$tc/dl" "$tc/xcode" "$tc/layers"
 
+          if [ ! -x "$tc/llvm/LLVM-23.1.3-Linux-X64/bin/clang" ]; then
+            mkdir -p "$tc/llvm"
             curl -fsSL "$LLVM_URL" -o "$tc/dl/llvm.tar.xz"
             printf '%s  %s\n' "$LLVM_SHA" "$tc/dl/llvm.tar.xz" | sha256sum -c -
             tar -xJf "$tc/dl/llvm.tar.xz" -C "$tc/llvm"
             rm -f "$tc/dl/llvm.tar.xz"
+          fi
 
+          if [ ! -f "$tc/lib/liblzfse.so" ]; then
+            mkdir -p "$tc/src" "$tc/lib"
             curl -fsSL "$LZFSE_URL" -o "$tc/dl/lzfse.tgz"
             printf '%s  %s\n' "$LZFSE_SHA" "$tc/dl/lzfse.tgz" | sha256sum -c -
             tar -xzf "$tc/dl/lzfse.tgz" -C "$tc/src"
             gcc -O2 -shared -fPIC -o "$tc/lib/liblzfse.so" $(ls "$tc"/src/lzfse-lzfse-1.0/src/*.c | grep -v lzfse_main)
             rm -rf "$tc/dl/lzfse.tgz" "$tc/src"
+          fi
 
+          if [ ! -d "$tc/pydeps" ]; then
             curl -fsSL "$PIP_URL" -o "$tc/dl/pip.pyz"
             printf '%s  %s\n' "$PIP_SHA" "$tc/dl/pip.pyz" | sha256sum -c -
             python3 "$tc/dl/pip.pyz" install --quiet --break-system-packages --target "$tc/pydeps" --require-hashes -r scripts/ci/pip-fsapfs.txt
             rm -f "$tc/dl/pip.pyz"
-
-            export INIX_PYDEPS="$tc/pydeps"
-            export INIX_LIBLZFSE="$tc/lib/liblzfse.so"
-            export INIX_LAYER_CACHE="$tc/layers"
-            export INIX_LAYER_CACHE_MAX_BYTES=12884901888
-            stable_args=$(python3 -I scripts/sdk/xcode_images.py stable-args)
-            python3 -I scripts/sdk/lazy_sdks.py extract --out "$tc/xcode" --platforms MacOSX $stable_args --layers 4 --stats "$tc/lazy-stats.json"
-            rm -rf "$tc/layers"
           fi
+
+          # Never cache Apple SDKs in a public repository's Actions cache (fork PRs can restore caches from main).
+          export INIX_PYDEPS="$tc/pydeps"
+          export INIX_LIBLZFSE="$tc/lib/liblzfse.so"
+          export INIX_LAYER_CACHE="$tc/layers"
+          export INIX_LAYER_CACHE_MAX_BYTES=12884901888
+          stable_args=$(python3 -I scripts/sdk/xcode_images.py stable-args)
+          python3 -I scripts/sdk/lazy_sdks.py extract --out "$tc/xcode" --platforms MacOSX $stable_args --layers 4 --stats "$tc/lazy-stats.json"
+          rm -rf "$tc/layers"
 
           mac_sdk=$(find "$tc/xcode" -maxdepth 6 -type d -name 'MacOSX*.sdk' | sort | tail -n 1)
           test -n "$mac_sdk"
@@ -185,7 +186,7 @@ jobs:
           out="$RUNNER_TEMP/release-assets"
           mkdir -p "$dist" "$out"
 
-          bash apps/inix-parity-runner/build.sh \
+          INIX_REQUIRE_SIGN=1 bash apps/inix-parity-runner/build.sh \
             --out "$dist" \
             --version "$APP_VERSION" \
             --build "$GITHUB_RUN_NUMBER" \
@@ -241,9 +242,11 @@ jobs:
           cd "$RUNNER_TEMP/release-assets"
           sha256sum -c SHA256SUMS
           gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
             --draft \
             --title "iNIX Parity Runner v${APP_VERSION}" \
-            --notes "Native macOS ARM64 parity test harness built on Linux with iNIX." \
+            --notes "Native macOS ARM64 parity test harness built on Linux with iNIX. Note: CI release builds are ad-hoc signed and not notarised. macOS Gatekeeper rejects unsigned/ad-hoc apps by default; right-click Open or run 'xattr -dr com.apple.quarantine \"iNIX Parity Runner.app\"' unless you re-sign with a Developer ID." \
             iNIX-Parity-Runner-*.zip \
             iNIX-Parity-Runner-*.dmg \
             SHA256SUMS

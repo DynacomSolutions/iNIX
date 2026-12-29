@@ -96,6 +96,9 @@ if [[ "$HOST_OS" == "Darwin" ]]; then
   chmod 0755 "$CONTENTS/MacOS/$EXEC_NAME"
   if command -v codesign >/dev/null 2>&1; then
     codesign --force --deep --sign - "$APP"
+  elif [[ "${INIX_REQUIRE_SIGN:-0}" == "1" ]]; then
+    echo "error: INIX_REQUIRE_SIGN=1 but codesign is not available" >&2
+    exit 1
   fi
 else
   LLVM_BIN="${INIX_LLVM_BIN:-}"
@@ -141,6 +144,9 @@ else
   if [[ -n "${INIX_RCODESIGN:-}" && -x "$INIX_RCODESIGN" ]]; then
     echo "Ad-hoc signing with rcodesign: $INIX_RCODESIGN"
     "$INIX_RCODESIGN" sign "$APP"
+  elif [[ "${INIX_REQUIRE_SIGN:-0}" == "1" ]]; then
+    echo "error: INIX_REQUIRE_SIGN=1 but INIX_RCODESIGN is not set or not executable" >&2
+    exit 1
   else
     echo "note: INIX_RCODESIGN not set; leaving bundle unsigned"
   fi

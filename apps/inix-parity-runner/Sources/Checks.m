@@ -1,5 +1,12 @@
 #import "ParityRunner.h"
 #import <CoreText/CoreText.h>
+#import <errno.h>
+#import <signal.h>
+#import <stdlib.h>
+#import <string.h>
+#import <unistd.h>
+
+static const NSTimeInterval kPRCommandTimeoutSeconds = 60.0;
 
 @interface PRCommandOutput : NSObject
 @property (assign, nonatomic) int exitCode;
@@ -7,12 +14,35 @@
 @property (copy, nonatomic) NSString *stderrText;
 @property (copy, nonatomic) NSString *combinedText;
 @property (assign, nonatomic) BOOL failedToLaunch;
+@property (assign, nonatomic) BOOL timedOut;
 @end
 
 @implementation PRCommandOutput
 @end
 
-static PRCommandOutput *PRRunCommand(NSString *launchPath, NSArray<NSString *> *arguments) {
+static NSString *PRRedactHomePath(NSString *text) {
+    if (text.length == 0) return @"";
+    NSString *result = text;
+    NSString *home = NSHomeDirectory();
+    if (home.length > 1) {
+        result = [result stringByReplacingOccurrencesOfString:home withString:@"~"];
+    }
+    NSError *regexErr = nil;
+    NSRegularExpression *re = [NSRegularExpression regularExpressionWithPattern:@"/Users/[^/\\s\"':)\\]]+"
+                                                                        options:0
+                                                                          error:&regexErr];
+    if (re) {
+        result = [re stringByReplacingMatchesInString:result
+                                              options:0
+                                                range:NSMakeRange(0, result.length)
+                                         withTemplate:@"~"];
+    }
+    return result;
+}
+
+static PRCommandOutput *PRRunCommandWithTimeout(NSString *launchPath,
+                                                NSArray<NSString *> *arguments,
+                                                NSTimeInterval timeoutSeconds) {
     PRCommandOutput *result = [[PRCommandOutput alloc] init];
     NSTask *task = [[NSTask alloc] init];
     task.executableURL = [NSURL fileURLWithPath:launchPath];
@@ -22,6 +52,11 @@ static PRCommandOutput *PRRunCommand(NSString *launchPath, NSArray<NSString *> *
     NSPipe *errPipe = [NSPipe pipe];
     task.standardOutput = outPipe;
     task.standardError = errPipe;
+
+    dispatch_semaphore_t exitSem = dispatch_semaphore_create(0);
+    task.terminationHandler = ^(__unused NSTask *t) {
+        dispatch_semaphore_signal(exitSem);
+    };
 
     NSError *error = nil;
     if (![task launchAndReturnError:&error]) {
@@ -33,21 +68,64 @@ static PRCommandOutput *PRRunCommand(NSString *launchPath, NSArray<NSString *> *
         return result;
     }
 
-    NSData *outData = [[outPipe fileHandleForReading] readDataToEndOfFile];
-    NSData *errData = [[errPipe fileHandleForReading] readDataToEndOfFile];
-    [task waitUntilExit];
+    __block NSData *outData = nil;
+    __block NSData *errData = nil;
+    NSFileHandle *outHandle = [outPipe fileHandleForReading];
+    NSFileHandle *errHandle = [errPipe fileHandleForReading];
 
-    NSString *outStr = [[NSString alloc] initWithData:outData encoding:NSUTF8StringEncoding] ?: @"";
-    NSString *errStr = [[NSString alloc] initWithData:errData encoding:NSUTF8StringEncoding] ?: @"";
-    result.exitCode = task.terminationStatus;
+    dispatch_group_t ioGroup = dispatch_group_create();
+    dispatch_queue_t ioQueue = dispatch_get_global_queue(QOS_CLASS_UTILITY, 0);
+
+    dispatch_group_async(ioGroup, ioQueue, ^{
+        @autoreleasepool {
+            outData = [outHandle readDataToEndOfFile];
+        }
+    });
+    dispatch_group_async(ioGroup, ioQueue, ^{
+        @autoreleasepool {
+            errData = [errHandle readDataToEndOfFile];
+        }
+    });
+
+    dispatch_time_t deadline = dispatch_time(DISPATCH_TIME_NOW,
+                                             (int64_t)(timeoutSeconds * (double)NSEC_PER_SEC));
+    BOOL timedOut = (dispatch_semaphore_wait(exitSem, deadline) != 0);
+    if (timedOut) {
+        result.timedOut = YES;
+        pid_t pid = task.processIdentifier;
+        [task terminate];
+        dispatch_time_t grace = dispatch_time(DISPATCH_TIME_NOW, 2 * (int64_t)NSEC_PER_SEC);
+        if (dispatch_semaphore_wait(exitSem, grace) != 0 && pid > 0) {
+            kill(pid, SIGKILL);
+            dispatch_semaphore_wait(exitSem, dispatch_time(DISPATCH_TIME_NOW, 1 * (int64_t)NSEC_PER_SEC));
+        }
+    }
+
+    // Drain concurrently read pipe data with a bounded wait so stray child FDs cannot hang.
+    dispatch_group_wait(ioGroup, dispatch_time(DISPATCH_TIME_NOW, 2 * (int64_t)NSEC_PER_SEC));
+
+    NSString *outStr = outData ? ([[NSString alloc] initWithData:outData encoding:NSUTF8StringEncoding] ?: @"") : @"";
+    NSString *errStr = errData ? ([[NSString alloc] initWithData:errData encoding:NSUTF8StringEncoding] ?: @"") : @"";
+    result.exitCode = timedOut ? -1 : task.terminationStatus;
     result.stdoutText = [outStr stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     result.stderrText = [errStr stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
 
     NSMutableArray<NSString *> *parts = [NSMutableArray array];
     if (result.stdoutText.length > 0) [parts addObject:result.stdoutText];
     if (result.stderrText.length > 0) [parts addObject:result.stderrText];
+    if (timedOut) {
+        NSString *timeoutMsg = [NSString stringWithFormat:@"ERROR: command timed out after %.0fs and was terminated", timeoutSeconds];
+        [parts addObject:timeoutMsg];
+        result.stderrText = result.stderrText.length > 0
+            ? [result.stderrText stringByAppendingFormat:@"\n%@", timeoutMsg]
+            : timeoutMsg;
+    }
     result.combinedText = [parts componentsJoinedByString:@"\n"];
     return result;
+}
+
+static PRCommandOutput *PRRunCommand(NSString *launchPath, NSArray<NSString *> *arguments) {
+    return PRRunCommandWithTimeout(launchPath, arguments, kPRCommandTimeoutSeconds);
 }
 
 static NSString *PRHtmlEscape(NSString *value) {
@@ -103,9 +181,9 @@ static NSString *PRNowISO8601(void) {
         @"title": [PRLocalizer text:self.titleKey language:language],
         @"status": [PRLocalizer statusKey:self.status],
         @"statusLabel": [PRLocalizer statusLabel:self.status language:language],
-        @"summary": self.summaryDetail ?: [PRLocalizer text:self.summaryKey language:language],
+        @"summary": PRRedactHomePath(self.summaryDetail ?: [PRLocalizer text:self.summaryKey language:language]),
         @"durationSeconds": @(self.durationSeconds),
-        @"diagnostics": self.diagnostics ?: @"",
+        @"diagnostics": PRRedactHomePath(self.diagnostics ?: @""),
     };
 }
 
@@ -261,36 +339,63 @@ static NSString *PRNowISO8601(void) {
                                                        @[@"--verify", @"--deep", @"--strict", @"--verbose=2", path]);
                     [log addObject:[NSString stringWithFormat:@"$ codesign --verify (exit %d)\n%@", cs.exitCode, cs.combinedText]];
                     if (cs.exitCode != 0) {
-                        status = PRWorstStatus(status, PRCheckStatusWarn);
+                        status = PRWorstStatus(status, PRCheckStatusFail);
                     }
                 }
 
-                NSString *spctlType = isInstaller ? @"install" : @"execute";
-                PRCommandOutput *sp = PRRunCommand(@"/usr/sbin/spctl",
-                                                   @[@"--assess", @"--type", spctlType, @"-vv", path]);
-                [log addObject:[NSString stringWithFormat:@"$ spctl --assess --type %@ (exit %d)\n%@", spctlType, sp.exitCode, sp.combinedText]];
+                NSArray<NSString *> *spctlArgs = nil;
+                NSString *spctlDesc = nil;
+                if (isInstaller) {
+                    spctlArgs = @[@"--assess", @"--type", @"install", @"-vv", path];
+                    spctlDesc = @"--type install";
+                } else if (isDmg) {
+                    spctlArgs = @[@"--assess", @"--type", @"open", @"--context", @"context:primary-signature", @"-vv", path];
+                    spctlDesc = @"--type open --context context:primary-signature";
+                } else {
+                    spctlArgs = @[@"--assess", @"--type", @"execute", @"-vv", path];
+                    spctlDesc = @"--type execute";
+                }
+                PRCommandOutput *sp = PRRunCommand(@"/usr/sbin/spctl", spctlArgs);
+                [log addObject:[NSString stringWithFormat:@"$ spctl --assess %@ (exit %d)\n%@", spctlDesc, sp.exitCode, sp.combinedText]];
                 if (sp.exitCode != 0) {
                     status = PRWorstStatus(status, PRCheckStatusWarn);
                 }
 
                 if (runQuarantineProbe && isApp) {
-                    NSString *tmpRoot = [NSTemporaryDirectory() stringByAppendingPathComponent:
-                                         [NSString stringWithFormat:@"inix-quarantine-%@", [NSUUID UUID].UUIDString]];
-                    NSString *tmpCopy = [tmpRoot stringByAppendingPathComponent:path.lastPathComponent];
-                    NSFileManager *fm = [NSFileManager defaultManager];
-                    [fm createDirectoryAtPath:tmpRoot withIntermediateDirectories:YES attributes:nil error:nil];
-                    PRCommandOutput *ditto = PRRunCommand(@"/usr/bin/ditto", @[path, tmpCopy]);
-                    [log addObject:[NSString stringWithFormat:@"$ ditto copy (exit %d)\n%@", ditto.exitCode, ditto.combinedText]];
-                    if (ditto.exitCode == 0) {
-                        NSString *qval = @"0081;658f0000;Safari;00000000-0000-0000-0000-000000000000";
-                        PRCommandOutput *xa = PRRunCommand(@"/usr/bin/xattr",
-                                                           @[@"-w", @"com.apple.quarantine", qval, tmpCopy]);
-                        [log addObject:[NSString stringWithFormat:@"$ xattr -w com.apple.quarantine (exit %d)\n%@", xa.exitCode, xa.combinedText]];
-                        PRCommandOutput *qsp = PRRunCommand(@"/usr/sbin/spctl",
-                                                            @[@"--assess", @"--type", @"execute", @"-vv", tmpCopy]);
-                        [log addObject:[NSString stringWithFormat:@"$ spctl quarantined copy (exit %d)\n%@", qsp.exitCode, qsp.combinedText]];
+                    NSString *tmplStr = [NSTemporaryDirectory() stringByAppendingPathComponent:@"inix-quarantine-XXXXXX"];
+                    char *tmpl = strdup(tmplStr.fileSystemRepresentation);
+                    if (!tmpl) {
+                        status = PRWorstStatus(status, PRCheckStatusWarn);
+                        [log addObject:@"WARN: unable to allocate temporary directory template for quarantine probe."];
+                    } else {
+                        char *created = mkdtemp(tmpl);
+                        if (!created) {
+                            int savedErrno = errno;
+                            status = PRWorstStatus(status, PRCheckStatusWarn);
+                            [log addObject:[NSString stringWithFormat:@"WARN: mkdtemp failed for quarantine probe: %s", strerror(savedErrno)]];
+                        } else {
+                            NSString *tmpRoot = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:created length:strlen(created)];
+                            NSString *tmpCopy = [tmpRoot stringByAppendingPathComponent:path.lastPathComponent];
+                            NSFileManager *fm = [NSFileManager defaultManager];
+                            PRCommandOutput *ditto = PRRunCommand(@"/usr/bin/ditto", @[path, tmpCopy]);
+                            [log addObject:[NSString stringWithFormat:@"$ ditto copy (exit %d)\n%@", ditto.exitCode, ditto.combinedText]];
+                            if (ditto.exitCode == 0) {
+                                NSString *qval = @"0081;658f0000;Safari;00000000-0000-0000-0000-000000000000";
+                                PRCommandOutput *xa = PRRunCommand(@"/usr/bin/xattr",
+                                                                   @[@"-w", @"com.apple.quarantine", qval, tmpCopy]);
+                                [log addObject:[NSString stringWithFormat:@"$ xattr -w com.apple.quarantine (exit %d)\n%@", xa.exitCode, xa.combinedText]];
+                                PRCommandOutput *qsp = PRRunCommand(@"/usr/sbin/spctl",
+                                                                    @[@"--assess", @"--type", @"execute", @"-vv", tmpCopy]);
+                                [log addObject:[NSString stringWithFormat:@"$ spctl quarantined copy (exit %d)\n%@", qsp.exitCode, qsp.combinedText]];
+                            }
+                            NSError *rmErr = nil;
+                            if (![fm removeItemAtPath:tmpRoot error:&rmErr]) {
+                                [log addObject:[NSString stringWithFormat:@"WARN: failed to remove quarantine temp dir: %@",
+                                                rmErr.localizedDescription ?: @"unknown error"]];
+                            }
+                        }
+                        free(tmpl);
                     }
-                    [fm removeItemAtPath:tmpRoot error:nil];
                 }
             }
             detail = [NSString stringWithFormat:@"Checked %lu target(s) with codesign/spctl%@",
@@ -317,7 +422,25 @@ static NSString *PRNowISO8601(void) {
         [log addObject:[NSString stringWithFormat:@"Screen: %@", screenDesc]];
         [log addObject:[NSString stringWithFormat:@"CoreText EN/TH sample: \"%@\"", sampleText]];
         [log addObject:[NSString stringWithFormat:@"CoreText glyph count: %ld, width: %.1f pt", (long)glyphCount, lineWidth]];
-        [log addObject:[NSString stringWithFormat:@"Main thread responsive: yes"]];
+        NSString *mainThreadStatus = nil;
+        if ([NSThread isMainThread]) {
+            mainThreadStatus = @"running on main thread (process alive; external stall probe skipped)";
+        } else {
+            dispatch_semaphore_t pingSem = dispatch_semaphore_create(0);
+            CFAbsoluteTime pingStart = CFAbsoluteTimeGetCurrent();
+            dispatch_async(dispatch_get_main_queue(), ^{
+                dispatch_semaphore_signal(pingSem);
+            });
+            dispatch_time_t pingDeadline = dispatch_time(DISPATCH_TIME_NOW, 2 * (int64_t)NSEC_PER_SEC);
+            if (dispatch_semaphore_wait(pingSem, pingDeadline) == 0) {
+                double pingMs = (CFAbsoluteTimeGetCurrent() - pingStart) * 1000.0;
+                mainThreadStatus = [NSString stringWithFormat:@"yes (main-queue dispatch probe %.1f ms)", pingMs];
+            } else {
+                mainThreadStatus = @"no (main-queue dispatch probe timed out after 2.0 s)";
+                status = PRWorstStatus(status, PRCheckStatusWarn);
+            }
+        }
+        [log addObject:[NSString stringWithFormat:@"Main thread responsive: %@", mainThreadStatus]];
 
         if (glyphCount <= 0 || lineWidth <= 0.0) {
             status = PRCheckStatusFail;
@@ -395,15 +518,16 @@ static NSString *PRNowISO8601(void) {
     }
 
     NSProcessInfo *pi = [NSProcessInfo processInfo];
-    return @{
+    BOOL includeHostName = [pi.environment[@"INIX_INCLUDE_HOSTNAME"] isEqualToString:@"1"];
+    id reportTarget = targetPath.length > 0 ? targetPath.lastPathComponent : [NSNull null];
+    NSMutableDictionary<NSString *, id> *report = [@{
         @"schema": @"inix.parity-runner.report.v1",
         @"generatedAt": PRNowISO8601(),
         @"language": [PRLocalizer codeForLanguage:language],
         @"bundleIdentifier": [NSBundle mainBundle].bundleIdentifier ?: @"dev.inix.parity-runner",
         @"bundleVersion": [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleShortVersionString"] ?: @"1.0.0",
         @"hostOS": pi.operatingSystemVersionString ?: @"unknown",
-        @"hostName": pi.hostName ?: @"unknown",
-        @"targetPath": targetPath ?: [NSNull null],
+        @"targetPath": reportTarget,
         @"summary": @{
             @"total": @(results.count),
             @"pass": @(passCount),
@@ -412,7 +536,11 @@ static NSString *PRNowISO8601(void) {
             @"skipped": @(skipCount),
         },
         @"checks": items,
-    };
+    } mutableCopy];
+    if (includeHostName) {
+        report[@"hostName"] = pi.hostName ?: @"unknown";
+    }
+    return report;
 }
 
 + (NSString *)renderHTMLReport:(NSDictionary<NSString *, id> *)report
@@ -442,7 +570,7 @@ static NSString *PRNowISO8601(void) {
          PRHtmlEscape([PRLocalizer text:@"report.duration" language:language]),
          r.durationSeconds,
          PRHtmlEscape([PRLocalizer text:@"report.diagnostics" language:language]),
-         PRHtmlEscape(r.diagnostics ?: @"")];
+         PRHtmlEscape(PRRedactHomePath(r.diagnostics ?: @""))];
     }
 
     NSString *langCode = [PRLocalizer codeForLanguage:language];

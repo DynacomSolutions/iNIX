@@ -8,7 +8,7 @@ set -euo pipefail
 #   --headless    Boot the VM headlessly, run iNIXParityRunner --headless via tart exec, extract reports
 #   --self-test   Offline validation mode (runs cleanly on Linux without Tart or macOS)
 
-IMAGE="${INIX_VM_IMAGE:-ghcr.io/cirruslabs/macos-sequoia-base:latest}"
+IMAGE="${INIX_VM_IMAGE:-ghcr.io/cirruslabs/macos-sequoia-base@sha256:9221c8e58f8c16d20571fd17ea6ede7655cfb0256a9a5efc947bf81280949738}"
 VM_PREFIX="inix-parity"
 MODE="headless"
 APP_PATH=""
@@ -23,7 +23,7 @@ Usage: run-parity-vm.sh [options]
 
 Options:
   --image <ref>       Tart base VM image or local golden VM name
-                      (default: ghcr.io/cirruslabs/macos-sequoia-base:latest)
+                      (default: ghcr.io/cirruslabs/macos-sequoia-base@sha256:9221c8e58f8c16d20571fd17ea6ede7655cfb0256a9a5efc947bf81280949738)
   --app <path>        Path to iNIX Parity Runner.app to mount read-only
   --target <path>     Optional .app / .dmg / .pkg artifact directory or file to mount read-only
   --report-dir <dir>  Local directory to copy exported JSON/HTML reports into (default: ./inix-parity-reports)
@@ -58,16 +58,26 @@ run_self_test() {
     echo "ERROR: unknown flag was not rejected" >&2
     exit 1
   fi
+  # Validate argument parsing rejects missing option value cleanly
+  local missing_err
+  if missing_err="$(bash "$script_path" --lang 2>&1)"; then
+    echo "ERROR: missing --lang value was not rejected" >&2
+    exit 1
+  fi
+  if [[ "$missing_err" == *"unbound variable"* ]]; then
+    echo "ERROR: missing --lang value produced unbound variable: $missing_err" >&2
+    exit 1
+  fi
   echo "OK: run-parity-vm.sh self-test passed"
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --image) IMAGE="$2"; shift 2 ;;
-    --app) APP_PATH="$2"; shift 2 ;;
-    --target) TARGET_PATH="$2"; shift 2 ;;
-    --report-dir) REPORT_DIR="$2"; shift 2 ;;
-    --lang) LANG_CODE="$2"; shift 2 ;;
+    --image) IMAGE="${2:?error: --image requires a value}"; shift 2 ;;
+    --app) APP_PATH="${2:?error: --app requires a value}"; shift 2 ;;
+    --target) TARGET_PATH="${2:?error: --target requires a value}"; shift 2 ;;
+    --report-dir) REPORT_DIR="${2:?error: --report-dir requires a value}"; shift 2 ;;
+    --lang) LANG_CODE="${2:?error: --lang requires a value}"; shift 2 ;;
     --gui) MODE="gui"; shift ;;
     --headless) MODE="headless"; shift ;;
     --keep-vm) KEEP_VM=1; shift ;;
@@ -99,37 +109,104 @@ if [[ -z "$APP_PATH" || ! -d "$APP_PATH" ]]; then
 fi
 
 APP_ABS="$(cd "$(dirname "$APP_PATH")" && pwd)/$(basename "$APP_PATH")"
-APP_PARENT="$(dirname "$APP_ABS")"
 APP_NAME="$(basename "$APP_ABS")"
 mkdir -p "$REPORT_DIR"
 REPORT_ABS="$(cd "$REPORT_DIR" && pwd)"
 
+STAGE_APP=""
+STAGE_TARGET=""
+STAGE_REPORTS=""
 VM_NAME="${VM_PREFIX}-$(date +%Y%m%d-%H%M%S)-$$"
 VM_PID=""
+VM_CLONED=0
+
+copy_staged_reports() {
+  local src_dir="$1"
+  local dst_dir="$2"
+  [[ -n "$src_dir" && -d "$src_dir" ]] || return 0
+  local f base copied=0
+  shopt -s nullglob
+  for f in "$src_dir"/*; do
+    base="$(basename "$f")"
+    if [[ -L "$f" ]]; then
+      echo "warning: refusing symlink in VM report output: $base" >&2
+      continue
+    fi
+    if [[ ! -f "$f" ]]; then
+      continue
+    fi
+    case "$base" in
+      *.json|*.html|*.txt) ;;
+      *)
+        echo "warning: skipping unexpected file type in VM report output: $base" >&2
+        continue
+        ;;
+    esac
+    if [[ -L "$dst_dir/$base" ]]; then
+      echo "warning: refusing to overwrite symlink in report dir: $base" >&2
+      continue
+    fi
+    cp -p -- "$f" "$dst_dir/$base"
+    copied=$((copied + 1))
+  done
+  shopt -u nullglob
+  if [[ "$copied" -gt 0 ]]; then
+    echo "Copied $copied report file(s) to: $dst_dir"
+  fi
+}
 
 cleanup() {
   local rc=$?
   if [[ -n "$VM_PID" ]] && kill -0 "$VM_PID" >/dev/null 2>&1; then
     echo "Stopping VM $VM_NAME..."
-    tart stop "$VM_NAME" >/dev/null 2>&1 || true
+    if ! tart stop "$VM_NAME" >/dev/null 2>&1; then
+      echo "warning: tart stop failed for $VM_NAME" >&2
+    fi
     wait "$VM_PID" >/dev/null 2>&1 || true
   fi
-  if [[ "$KEEP_VM" -eq 0 ]]; then
-    echo "Deleting ephemeral VM clone $VM_NAME..."
-    tart delete "$VM_NAME" >/dev/null 2>&1 || true
-  else
-    echo "Keeping VM clone $VM_NAME (--keep-vm)"
+  if [[ -n "$STAGE_REPORTS" && -d "$STAGE_REPORTS" ]]; then
+    copy_staged_reports "$STAGE_REPORTS" "$REPORT_ABS" || echo "warning: failed to copy report files from staging directory" >&2
+  fi
+  if [[ "$VM_CLONED" -eq 1 ]]; then
+    if [[ "$KEEP_VM" -eq 0 ]]; then
+      echo "Deleting ephemeral VM clone $VM_NAME..."
+      if ! tart delete "$VM_NAME" >/dev/null 2>&1; then
+        echo "warning: failed to delete ephemeral VM clone $VM_NAME" >&2
+      fi
+    else
+      echo "Keeping VM clone $VM_NAME (--keep-vm)"
+    fi
+  fi
+  if [[ -n "$STAGE_APP" && -d "$STAGE_APP" ]]; then
+    rm -rf -- "$STAGE_APP"
+  fi
+  if [[ -n "$STAGE_TARGET" && -d "$STAGE_TARGET" ]]; then
+    rm -rf -- "$STAGE_TARGET"
+  fi
+  if [[ -n "$STAGE_REPORTS" && -d "$STAGE_REPORTS" ]]; then
+    rm -rf -- "$STAGE_REPORTS"
   fi
   exit "$rc"
 }
 trap cleanup EXIT INT TERM
 
-echo "Cloning isolated ARM64 VM '$VM_NAME' from '$IMAGE'..."
-tart clone "$IMAGE" "$VM_NAME"
+stage_artifact() {
+  local src="$1"
+  local dst="$2"
+  if command -v ditto >/dev/null 2>&1; then
+    ditto "$src" "$dst"
+  else
+    cp -R -- "$src" "$dst"
+  fi
+}
+
+STAGE_APP="$(mktemp -d "${TMPDIR:-/tmp}/inix-parity-app.XXXXXX")"
+STAGE_REPORTS="$(mktemp -d "${TMPDIR:-/tmp}/inix-parity-reports.XXXXXX")"
+stage_artifact "$APP_ABS" "$STAGE_APP/$APP_NAME"
 
 MOUNT_ARGS=(
-  "--dir=inix-parity:${APP_PARENT}:ro"
-  "--dir=inix-reports:${REPORT_ABS}"
+  "--dir=inix-parity:${STAGE_APP}:ro"
+  "--dir=inix-reports:${STAGE_REPORTS}"
 )
 TARGET_GUEST_ARG=""
 if [[ -n "$TARGET_PATH" ]]; then
@@ -138,15 +215,25 @@ if [[ -n "$TARGET_PATH" ]]; then
     exit 2
   fi
   TARGET_ABS="$(cd "$(dirname "$TARGET_PATH")" && pwd)/$(basename "$TARGET_PATH")"
-  TARGET_PARENT="$(dirname "$TARGET_ABS")"
   TARGET_NAME="$(basename "$TARGET_ABS")"
-  MOUNT_ARGS+=("--dir=inix-target:${TARGET_PARENT}:ro")
+  STAGE_TARGET="$(mktemp -d "${TMPDIR:-/tmp}/inix-parity-target.XXXXXX")"
+  stage_artifact "$TARGET_ABS" "$STAGE_TARGET/$TARGET_NAME"
+  MOUNT_ARGS+=("--dir=inix-target:${STAGE_TARGET}:ro")
   TARGET_GUEST_ARG="/Volumes/My Shared Files/inix-target/${TARGET_NAME}"
 fi
 
+echo "Cloning isolated ARM64 VM '$VM_NAME' from '$IMAGE'..."
+tart clone "$IMAGE" "$VM_NAME"
+VM_CLONED=1
+
 if [[ "$MODE" == "gui" ]]; then
   echo "Launching VM in GUI mode."
-  echo "Inside the VM, open /Volumes/My Shared Files/inix-parity/ and double-click '${APP_NAME}'."
+  echo "Inside the VM, run:"
+  if [[ -n "$TARGET_GUEST_ARG" ]]; then
+    echo "  open -a '/Volumes/My Shared Files/inix-parity/${APP_NAME}' --args --lang '${LANG_CODE}' --target '${TARGET_GUEST_ARG}'"
+  else
+    echo "  open -a '/Volumes/My Shared Files/inix-parity/${APP_NAME}' --args --lang '${LANG_CODE}'"
+  fi
   tart run "${MOUNT_ARGS[@]}" "$VM_NAME"
   exit 0
 fi
