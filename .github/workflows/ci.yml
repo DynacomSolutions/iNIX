@@ -80,6 +80,7 @@ jobs:
           sh -n scripts/ci/switch-to-public-ci.sh
           sh -n scripts/ci/use_private_sdk_image.sh
           bash -n scripts/ci/metal-xctoolchain-cache.sh
+          bash -n scripts/ios-companion/prepare_linux.sh
           bash -n apps/inix-companion/scripts/verify_layer_a_device.sh
           bash -n apps/inix-parity-runner/build.sh
           bash -n scripts/macos-vm/run-parity-vm.sh
@@ -90,6 +91,9 @@ jobs:
           python3 -I apps/inix-parity-runner/scripts/selftest.py
           bash apps/inix-parity-runner/build.sh --dry-run
           bash scripts/macos-vm/run-parity-vm.sh --self-test
+
+      - name: Check iOS companion download pins
+        run: bash scripts/ios-companion/prepare_linux.sh --check-pins
 
       - name: Self-test Layer A device script input validation
         run: |
