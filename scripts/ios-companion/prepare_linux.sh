@@ -1,26 +1,68 @@
 #!/usr/bin/env bash
-# Use the same download pins as iNIX. Never execute or source the CI provider script.
+# Use the same download pins as iNIX. Never execute or source xcode-inputs.sh.
 set -euo pipefail
 
-stage=$1
-work=$2
+resolve_pin() {
+    local name=$1 source_file url digest
+    case "$name" in
+        PIP|LZFSE)
+            source_file="scripts/ci/xcode-inputs.sh"
+            url=$(sed -n "s/^${name}_URL=//p" "$source_file")
+            digest=$(sed -n "s/^${name}_SHA=//p" "$source_file")
+            ;;
+        LLVM|SWIFT|OAM)
+            source_file="scripts/ci/linux-host.sh"
+            {
+                read -r url
+                read -r digest
+            } < <(
+                # shellcheck source=scripts/ci/linux-host.sh
+                set -eu
+                . "$source_file" >/dev/null
+                url_var="${name}_URL"
+                sha_var="${name}_SHA"
+                printf '%s\n%s\n' "${!url_var:-}" "${!sha_var:-}"
+            )
+            ;;
+        *)
+            echo "Unknown pin name: $name" >&2
+            exit 2
+            ;;
+    esac
+    [[ "$url" == https://* && "$digest" =~ ^[a-f0-9]{64}$ ]] || {
+        echo "Missing or invalid $name pin in $source_file" >&2
+        exit 1
+    }
+    PIN_URL=$url
+    PIN_SHA=$digest
+}
+
+fetch() {
+    local name=$1 path=$2
+    resolve_pin "$name"
+    curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location \
+        --retry 3 --output "$path" "$PIN_URL"
+    printf '%s  %s\n' "$PIN_SHA" "$path" | sha256sum --check
+}
+
+stage=${1:-}
+if [[ "$stage" == "--check-pins" ]]; then
+    for pin in PIP LZFSE LLVM SWIFT OAM; do
+        resolve_pin "$pin"
+        echo "ok  $pin  $PIN_SHA  $PIN_URL"
+    done
+    exit 0
+fi
+
+work=${2:-}
+if [[ -z "$stage" || -z "$work" ]]; then
+    echo "Usage: $0 {sdk|tools} DESTINATION | --check-pins" >&2
+    exit 2
+fi
 mkdir -p "$work"
 work=$(realpath "$work")
 scratch=$(mktemp -d "$work/fetch.XXXXXXXX")
 trap 'python3 -I -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$scratch"' EXIT
-
-fetch() {
-    local name=$1 path=$2 url digest
-    url=$(sed -n "s/^$1_URL=//p" scripts/ci/xcode-inputs.sh)
-    digest=$(sed -n "s/^$1_SHA=//p" scripts/ci/xcode-inputs.sh)
-    [[ "$url" == https://* && "$digest" =~ ^[a-f0-9]{64}$ ]] || {
-        echo "Missing $name pin in xcode-inputs.sh" >&2
-        exit 1
-    }
-    curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location \
-        --retry 3 --output "$path" "$url"
-    printf '%s  %s\n' "$digest" "$path" | sha256sum --check
-}
 
 case "$stage" in
     sdk)
@@ -51,7 +93,7 @@ case "$stage" in
         chmod +x "$work/bin/OpenAppleMacrosServer"
         ;;
     *)
-        echo "Usage: $0 {sdk|tools} DESTINATION" >&2
+        echo "Usage: $0 {sdk|tools} DESTINATION | --check-pins" >&2
         exit 2
         ;;
 esac
