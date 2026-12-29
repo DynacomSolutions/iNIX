@@ -78,3 +78,34 @@ bash apps/inix-companion/scripts/verify_layer_a_device.sh \
 ```
 
 The script checks for a later expiry on the same bundle with an unchanged, non-empty `dataMarker`. Restore **Use Default** in Settings after the test. If the companion cannot verify the previous install after an error, inspect the installed profile before retrying.
+
+## Forced-Expiry Automated & Real-Device Test Prompt
+
+Use the automated forced-expiry harness to test renewal triggers, rollback recovery, Personal Team slot limits, and data preservation before releasing a build.
+
+### Automated Verification
+
+```bash
+# Run deterministic offline forced-expiry verification (PASS, wiped dataMarker FAIL, non-advancing expiry FAIL).
+bash apps/inix-companion/scripts/test_forced_expiry.sh --offline
+
+# Run the Swift unit test suite when Swift 6 is available on the host.
+swift test --package-path apps/inix-companion --filter ForcedExpiryRenewalTests
+```
+
+### Real-Device Test Prompt
+
+Print the full step-by-step device prompt for an operator testing on a paired iPhone or iPad:
+
+```bash
+bash apps/inix-companion/scripts/test_forced_expiry.sh --device-prompt
+```
+
+1. Confirm both apps show crisp icons and the labels **iNIX Companion** and **iNIX Probe**.
+2. Test the country-flag dropdown language selector in **Dashboard** and **Settings**. Switch to **ไทย**, confirm text wraps cleanly without clipping, then switch back to **English (UK)**.
+3. Copy `Documents/inix-refresh-probe-status.json` from **iNIX Probe** to `before.json`. Record `PROBE_ID`, `profileUUID`, `expirationDate`, and `dataMarker`.
+4. In **iNIX Companion > Settings > Refresh Policy**, select **Use Layer A Test Override (`6d 23h 55m = 604500s`)**. Disconnect USB and keep only the device-local VPN active.
+5. After the profile is at least five minutes old, trigger `inix://refresh-all` from Shortcuts or tap **Refresh All Apps**.
+6. Optional failure drill: disable Anisette or the local VPN, run a refresh, confirm rollback status and notification alert, then restore connectivity and retry.
+7. Copy the updated `Documents/inix-refresh-probe-status.json` to `after.json` and run `verify_layer_a_device.sh`. Confirm `E2 > E1`, a new `profileUUID`, and an unchanged `dataMarker`.
+8. Restore **Use Default (`24h = 86400s`)** in Settings when the check finishes.

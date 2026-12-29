@@ -34,6 +34,7 @@ public final class CompanionAppModel: ObservableObject {
         static let liveContainerExport = "dev.dynacom.inix.companion.liveContainerExport"
         static let tunnelAddress = "dev.dynacom.inix.companion.tunnelAddress"
         static let lastProbeReport = "dev.dynacom.inix.companion.lastProbeReport"
+        static let language = AppLanguage.defaultsKey
     }
 
     // One process can have several models (UI, intents and scheduled tasks).
@@ -67,7 +68,24 @@ public final class CompanionAppModel: ObservableObject {
     }
 
     @Published public var isRefreshing: Bool = false
-    @Published public var statusBanner: String = "Idle"
+    @Published public var language: AppLanguage {
+        didSet {
+            defaults.set(language.rawValue, forKey: DefaultsKey.language)
+            if statusBanner == CompanionLocalizer.text("banner.idle", language: oldValue) {
+                statusBanner = tr("banner.idle")
+            }
+        }
+    }
+    @Published public var statusBanner: String = CompanionLocalizer.text("banner.idle", language: .enGB)
+
+    public func tr(_ key: String) -> String {
+        CompanionLocalizer.text(key, language: language)
+    }
+
+    public func trf(_ key: String, _ arguments: CVarArg...) -> String {
+        let template = CompanionLocalizer.text(key, language: language)
+        return String(format: template, locale: language.locale, arguments: arguments)
+    }
 
     public init(
         defaults: UserDefaults = .standard,
@@ -107,6 +125,10 @@ public final class CompanionAppModel: ObservableObject {
                 defaultsBox.string(forKey: DefaultsKey.tunnelAddress) ?? ""
             }
         self.drivers = liveDrivers
+        let storedLanguage = defaults.string(forKey: DefaultsKey.language)
+        let resolvedLanguage = AppLanguage.resolve(storedValue: storedLanguage)
+        self.language = resolvedLanguage
+        self.statusBanner = CompanionLocalizer.text("banner.idle", language: resolvedLanguage)
         self.configuration = initialConfig
         self.tunnelAddress = defaults.string(forKey: DefaultsKey.tunnelAddress) ?? ""
         self.hasPairingFile = liveDrivers.configured
@@ -165,11 +187,11 @@ public final class CompanionAppModel: ObservableObject {
         guard let url = URL(string: trimmed),
               RefreshConfiguration.validateAnisetteURL(url, allowInsecureLocalhost: configuration.allowInsecureLocalhost) else {
             let safe = RefreshConfiguration.redactedURLDescription(trimmed)
-            statusBanner = "Rejected Anisette URL (\(safe)). Enter a valid HTTPS URL (no credentials or .invalid hosts)."
+            statusBanner = trf("banner.anisette_rejected", safe)
             return false
         }
         configuration.anisetteURL = url
-        statusBanner = "Saved Anisette URL: \(RefreshConfiguration.redactedURLDescription(url.absoluteString))"
+        statusBanner = trf("banner.anisette_saved", RefreshConfiguration.redactedURLDescription(url.absoluteString))
         return true
     }
 
@@ -188,13 +210,13 @@ public final class CompanionAppModel: ObservableObject {
                 hasPairingFile = drivers.configured
                 signedIn = drivers.signedIn
                 needsCode = false
-                statusBanner = "USB setup imported. Sign in to enable refresh."
+                statusBanner = tr("banner.usb_imported")
             } else {
                 try await drivers.importPairing(from: source)
-                statusBanner = "Device pairing record updated."
+                statusBanner = tr("banner.pairing_updated")
             }
         } catch {
-            statusBanner = (error as? LocalizedError)?.errorDescription ?? "Could not import the selected file."
+            statusBanner = (error as? LocalizedError)?.errorDescription ?? tr("banner.import_failed")
         }
     }
 
@@ -210,9 +232,9 @@ public final class CompanionAppModel: ObservableObject {
                                                       server: configuration.anisetteURL)
             }
             signedIn = drivers.signedIn
-            statusBanner = needsCode ? "Enter the code from your trusted device." : "Signed in to your Personal Team."
+            statusBanner = needsCode ? tr("banner.auth_code_prompt") : tr("banner.auth_signed_in")
         } catch {
-            statusBanner = (error as? LocalizedError)?.errorDescription ?? "Could not authenticate with Apple."
+            statusBanner = (error as? LocalizedError)?.errorDescription ?? tr("banner.auth_failed")
         }
     }
 
@@ -220,7 +242,7 @@ public final class CompanionAppModel: ObservableObject {
         await drivers.signOut()
         needsCode = false
         signedIn = drivers.signedIn
-        statusBanner = signedIn ? "Unlock your device and try again." : "Signed out."
+        statusBanner = signedIn ? tr("banner.sign_out_locked") : tr("banner.signed_out")
     }
 
     public func reloadInstalledProfile() async {
@@ -229,7 +251,7 @@ public final class CompanionAppModel: ObservableObject {
             do {
                 try await drivers.reconcileSelf(bundleID: id, embedded: profile, repository: repository)
             } catch {
-                statusBanner = "Could not verify the installed companion profile."
+                statusBanner = tr("banner.profile_verify_failed")
             }
         }
         apps = repository.loadApps()
@@ -246,11 +268,11 @@ public final class CompanionAppModel: ObservableObject {
         usesLiveContainer: Bool = false
     ) -> Bool {
         guard CompanionURLRouter.isValidBundleIdentifier(bundleIdentifier) else {
-            statusBanner = "Invalid bundle identifier: \(bundleIdentifier)"
+            statusBanner = trf("banner.invalid_bundle_id", bundleIdentifier)
             return false
         }
         guard !teamIdentifier.isEmpty else {
-            statusBanner = "Team identifier is required."
+            statusBanner = tr("banner.team_id_required")
             return false
         }
         let record = ManagedAppRecord(
@@ -265,13 +287,13 @@ public final class CompanionAppModel: ObservableObject {
         do {
             apps = try repository.register(record)
         } catch RegistrationError.slotLimit {
-            statusBanner = "Cannot register app: free Personal Team slot limit reached."
+            statusBanner = tr("banner.slot_limit")
             return false
         } catch {
-            statusBanner = "Cannot save the managed app."
+            statusBanner = tr("banner.save_app_failed")
             return false
         }
-        statusBanner = "Registered \(record.displayName) (\(record.bundleIdentifier))."
+        statusBanner = trf("banner.registered_app", record.displayName, record.bundleIdentifier)
         return true
     }
 
@@ -281,9 +303,9 @@ public final class CompanionAppModel: ObservableObject {
                 current.removeAll { $0.bundleIdentifier == bundleIdentifier }
                 return current
             }
-            statusBanner = "Removed \(bundleIdentifier)."
+            statusBanner = trf("banner.removed_app", bundleIdentifier)
         } catch {
-            statusBanner = "Cannot remove the managed app."
+            statusBanner = tr("banner.remove_app_failed")
         }
     }
 
@@ -302,10 +324,10 @@ public final class CompanionAppModel: ObservableObject {
             case let .probeReport(report):
                 // Preserve untrusted provenance; never mutate verified local app records.
                 lastProbeReport = report
-                statusBanner = "External (untrusted) probe report recorded for \(report.bundleIdentifier)"
+                statusBanner = trf("banner.probe_recorded", report.bundleIdentifier)
             }
         } catch {
-            statusBanner = "Invalid link: \(error.localizedDescription)"
+            statusBanner = trf("banner.invalid_link", error.localizedDescription)
         }
     }
 
@@ -314,20 +336,20 @@ public final class CompanionAppModel: ObservableObject {
     @discardableResult
     public func refreshAll(force: Bool = false) async -> Bool {
         guard !isRefreshing else {
-            statusBanner = "Refresh already in progress."
+            statusBanner = tr("banner.refresh_in_progress")
             return false
         }
         guard configuration.isAnisetteURLValid() else {
             let safe = RefreshConfiguration.redactedURLDescription(configuration.anisetteURL.absoluteString)
-            statusBanner = "Configure a valid HTTPS Anisette URL in Settings (current: \(safe))."
+            statusBanner = trf("banner.configure_anisette", safe)
             return false
         }
         guard hasPairingFile else {
-            statusBanner = "Import your encrypted USB setup in Settings."
+            statusBanner = tr("banner.import_usb_first")
             return false
         }
         guard !apps.isEmpty else {
-            statusBanner = "No managed apps registered."
+            statusBanner = tr("banner.no_managed_apps")
             return false
         }
 
@@ -338,7 +360,7 @@ public final class CompanionAppModel: ObservableObject {
         apps = repository.loadApps()
 
         guard !results.isEmpty else {
-            statusBanner = "No managed apps registered."
+            statusBanner = tr("banner.no_managed_apps")
             return false
         }
 
@@ -346,14 +368,18 @@ public final class CompanionAppModel: ObservableObject {
         let refreshed = results.filter { !$0.skipped && $0.errorMessage == nil }
 
         if let firstFailure = failures.first {
-            statusBanner = "Refresh failed for \(firstFailure.bundleIdentifier): \(firstFailure.errorMessage ?? "unknown error")"
+            statusBanner = trf(
+                "banner.refresh_failed",
+                firstFailure.bundleIdentifier,
+                firstFailure.errorMessage ?? tr("banner.unknown_error")
+            )
             return false
         }
         if refreshed.isEmpty {
-            statusBanner = "All apps are valid outside the renewal window."
+            statusBanner = tr("banner.all_apps_valid")
             return true
         }
-        statusBanner = "Refreshed \(refreshed.count) app(s) over loopback."
+        statusBanner = trf("banner.refreshed_count", refreshed.count)
         return true
     }
 
@@ -361,24 +387,24 @@ public final class CompanionAppModel: ObservableObject {
     @discardableResult
     public func refresh(bundleIdentifier: String, force: Bool = false) async -> Bool {
         guard CompanionURLRouter.isValidBundleIdentifier(bundleIdentifier) else {
-            statusBanner = "Invalid bundle identifier."
+            statusBanner = tr("banner.invalid_bundle_id_short")
             return false
         }
         guard !isRefreshing else {
-            statusBanner = "Refresh already in progress."
+            statusBanner = tr("banner.refresh_in_progress")
             return false
         }
         guard apps.contains(where: { $0.bundleIdentifier == bundleIdentifier }) else {
-            statusBanner = "Unknown bundle identifier: \(bundleIdentifier)"
+            statusBanner = trf("banner.unknown_bundle_id", bundleIdentifier)
             return false
         }
         guard configuration.isAnisetteURLValid() else {
             let safe = RefreshConfiguration.redactedURLDescription(configuration.anisetteURL.absoluteString)
-            statusBanner = "Configure a valid HTTPS Anisette URL in Settings (current: \(safe))."
+            statusBanner = trf("banner.configure_anisette", safe)
             return false
         }
         guard hasPairingFile else {
-            statusBanner = "Import your encrypted USB setup in Settings."
+            statusBanner = tr("banner.import_usb_first")
             return false
         }
 
@@ -389,34 +415,41 @@ public final class CompanionAppModel: ObservableObject {
             let result = try await coordinator.refresh(bundleIdentifier: bundleIdentifier, force: force)
             apps = repository.loadApps()
             if let errorMessage = result.errorMessage {
-                statusBanner = "Refresh failed for \(bundleIdentifier): \(errorMessage)"
+                statusBanner = trf("banner.refresh_failed", bundleIdentifier, errorMessage)
                 return false
             }
             if result.skipped {
-                statusBanner = "\(bundleIdentifier) is valid outside the renewal window."
+                statusBanner = trf("banner.bundle_valid", bundleIdentifier)
             } else {
-                statusBanner = "Refreshed \(bundleIdentifier) over loopback."
+                statusBanner = trf("banner.refreshed_bundle", bundleIdentifier)
             }
             return true
         } catch {
-            statusBanner = "Refresh failed for \(bundleIdentifier): \(error.localizedDescription)"
+            statusBanner = trf("banner.refresh_failed", bundleIdentifier, error.localizedDescription)
             return false
         }
     }
 
     public func statusSummaryText(at now: Date) -> String {
         let summary = slotSummary
-        return "Active \(summary.activeAppsUsed)/\(summary.activeAppsLimit), App IDs \(summary.appIDsUsed)/\(summary.appIDsLimit), Threshold \(Int(configuration.refreshBeforeExpiry))s"
+        return trf(
+            "banner.status_summary",
+            summary.activeAppsUsed,
+            summary.activeAppsLimit,
+            summary.appIDsUsed,
+            summary.appIDsLimit,
+            Int(configuration.refreshBeforeExpiry)
+        )
     }
 
     public func applyLayerATestThreshold() {
         configuration.refreshBeforeExpiry = RefreshPolicyConstants.layerATestRefreshBeforeExpiry
-        statusBanner = "Layer A short-cycle threshold set (6d 23h 55m = 604500s)."
+        statusBanner = tr("banner.threshold_layer_a")
     }
 
     public func applyDefaultThreshold() {
         configuration.refreshBeforeExpiry = RefreshPolicyConstants.defaultRefreshBeforeExpiry
-        statusBanner = "Default threshold set (24h = 86400s)."
+        statusBanner = tr("banner.threshold_default")
     }
 
     private func saveConfiguration() {

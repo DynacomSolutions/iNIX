@@ -8,24 +8,46 @@ struct DashboardView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Personal Team Slots") {
+                Section(model.tr("dashboard.section.slots")) {
                     let summary = model.slotSummary
-                    LabeledContent("Active apps", value: "\(summary.activeAppsUsed) / \(summary.activeAppsLimit)")
-                    LabeledContent("App IDs (7-day window)", value: "\(summary.appIDsUsed) / \(summary.appIDsLimit)")
-                    if summary.liveContainerApps > 0 {
-                        LabeledContent("LiveContainer hosted", value: "\(summary.liveContainerApps)")
-                    }
-                    LabeledContent("Pairing file", value: model.hasPairingFile ? "Configured" : "Missing")
                     LabeledContent(
-                        "Renewal threshold",
-                        value: SlotTracker.formatRemainingTTL(model.configuration.refreshBeforeExpiry)
+                        model.tr("dashboard.slots.active_apps"),
+                        value: "\(summary.activeAppsUsed) / \(summary.activeAppsLimit)"
+                    )
+                    LabeledContent(
+                        model.tr("dashboard.slots.app_ids"),
+                        value: "\(summary.appIDsUsed) / \(summary.appIDsLimit)"
+                    )
+                    if summary.liveContainerApps > 0 {
+                        LabeledContent(
+                            model.tr("dashboard.slots.live_container"),
+                            value: "\(summary.liveContainerApps)"
+                        )
+                    }
+                    LabeledContent {
+                        StatusTextBadge(
+                            text: model.hasPairingFile ? model.tr("common.configured") : model.tr("common.missing"),
+                            tint: model.hasPairingFile ? .green : .red
+                        )
+                    } label: {
+                        Text(model.tr("dashboard.slots.pairing_file"))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    LabeledContent(
+                        model.tr("dashboard.slots.renewal_threshold"),
+                        value: CompanionLocalizer.formatRemainingTTL(
+                            model.configuration.refreshBeforeExpiry,
+                            language: model.language
+                        )
                     )
                 }
 
-                Section("Status") {
+                Section(model.tr("dashboard.section.status")) {
                     Text(model.statusBanner)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     Button {
                         Task {
@@ -33,56 +55,72 @@ struct DashboardView: View {
                         }
                     } label: {
                         Label(
-                            model.isRefreshing ? "Refreshing..." : "Refresh All Apps",
+                            model.isRefreshing
+                                ? model.tr("dashboard.action.refreshing")
+                                : model.tr("dashboard.action.refresh_all"),
                             systemImage: "arrow.clockwise"
                         )
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                     .disabled(model.isRefreshing)
                 }
 
-                Section("Installed Apps") {
+                Section(model.tr("dashboard.section.installed_apps")) {
                     if model.apps.isEmpty {
-                        Text("Import the encrypted USB setup in Settings to register the companion and probe.")
+                        Text(model.tr("dashboard.empty_apps"))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                            .lineLimit(nil)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else {
                         ForEach(model.apps) { app in
                             AppRowView(
                                 app: app,
-                                refreshBeforeExpiry: model.configuration.refreshBeforeExpiry
+                                refreshBeforeExpiry: model.configuration.refreshBeforeExpiry,
+                                language: model.language
                             )
                         }
                     }
                     Button {
                         showingRegisterSheet = true
                     } label: {
-                        Label("Add App", systemImage: "plus.circle")
+                        Label(model.tr("dashboard.action.add_app"), systemImage: "plus.circle")
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
                 if let probe = model.lastProbeReport {
-                    Section("Last Probe Report") {
-                        LabeledContent("Bundle ID", value: probe.bundleIdentifier)
-                        LabeledContent("Profile UUID", value: probe.profileUUID)
-                        LabeledContent("Expires", value: probe.expirationDate.formatted(date: .abbreviated, time: .shortened))
+                    Section(model.tr("dashboard.section.probe_report")) {
+                        LabeledContent(model.tr("dashboard.probe.bundle_id"), value: probe.bundleIdentifier)
+                        LabeledContent(model.tr("dashboard.probe.profile_uuid"), value: probe.profileUUID)
+                        LabeledContent(
+                            model.tr("dashboard.probe.expires"),
+                            value: probe.expirationDate.formatted(date: .abbreviated, time: .shortened)
+                        )
                         if probe.untrustedExternalInput {
-                            LabeledContent("Provenance", value: "Untrusted external URL")
+                            LabeledContent(
+                                model.tr("dashboard.probe.provenance"),
+                                value: model.tr("dashboard.probe.provenance_untrusted")
+                            )
                         }
                         if !probe.dataMarker.isEmpty {
-                            LabeledContent("Data marker", value: probe.dataMarker)
+                            LabeledContent(model.tr("dashboard.probe.data_marker"), value: probe.dataMarker)
                         }
                     }
                 }
             }
-            .navigationTitle("iNIX Companion")
+            .navigationTitle(model.tr("app.companion.title"))
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    LanguageDropdownMenu(language: $model.language)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showingRegisterSheet = true
                     } label: {
                         Image(systemName: "plus")
                     }
-                    .accessibilityLabel("Add App")
+                    .accessibilityLabel(model.tr("dashboard.action.add_app"))
                 }
             }
             .sheet(isPresented: $showingRegisterSheet) {
@@ -107,22 +145,22 @@ private struct RegisterAppSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("App Identity") {
-                    TextField("Bundle ID (e.g. dev.example.app)", text: $bundleIdentifier)
+                Section(model.tr("register.section.identity")) {
+                    TextField(model.tr("register.field.bundle_id"), text: $bundleIdentifier)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    TextField("Display name", text: $displayName)
-                    TextField("Team identifier", text: $teamIdentifier)
+                    TextField(model.tr("register.field.display_name"), text: $displayName)
+                    TextField(model.tr("register.field.team_id"), text: $teamIdentifier)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
-                    TextField("Profile UUID", text: $profileUUID)
+                    TextField(model.tr("register.field.profile_uuid"), text: $profileUUID)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
 
-                Section("Expiry & Mode") {
-                    DatePicker("Expires at", selection: $expiresAt)
-                    Toggle("Hosted in LiveContainer", isOn: $usesLiveContainer)
+                Section(model.tr("register.section.expiry_mode")) {
+                    DatePicker(model.tr("register.field.expires_at"), selection: $expiresAt)
+                    Toggle(model.tr("register.field.live_container"), isOn: $usesLiveContainer)
                 }
 
                 if let validationError {
@@ -130,16 +168,18 @@ private struct RegisterAppSheet: View {
                         Text(validationError)
                             .font(.caption)
                             .foregroundStyle(.red)
+                            .lineLimit(nil)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-            .navigationTitle("Register App")
+            .navigationTitle(model.tr("register.title"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(model.tr("common.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button(model.tr("common.save")) {
                         let accepted = model.registerApp(
                             bundleIdentifier: bundleIdentifier.trimmingCharacters(in: .whitespacesAndNewlines),
                             displayName: displayName.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -163,6 +203,7 @@ private struct RegisterAppSheet: View {
 private struct AppRowView: View {
     let app: ManagedAppRecord
     let refreshBeforeExpiry: TimeInterval
+    let language: AppLanguage
 
     var body: some View {
         let now = Date()
@@ -171,53 +212,59 @@ private struct AppRowView: View {
             now: now,
             refreshBeforeExpiry: refreshBeforeExpiry
         )
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 8) {
                 Text(app.displayName)
                     .font(.headline)
-                Spacer()
-                Text(statusText(for: decision))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(statusColor(for: decision))
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                StatusTextBadge(
+                    text: CompanionLocalizer.statusLabel(for: decision, language: language),
+                    tint: statusColor(for: decision)
+                )
             }
 
             Text(app.bundleIdentifier)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
 
-            HStack {
-                Text("TTL: \(SlotTracker.formatRemainingTTL(app.remainingTTL(at: now)))")
-                Spacer()
-                if app.usesLiveContainer {
-                    Text("LiveContainer export")
-                } else {
-                    Text("Native slot")
-                }
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(
+                    CompanionLocalizer.format(
+                        "row.ttl_format",
+                        language: language,
+                        CompanionLocalizer.formatRemainingTTL(app.remainingTTL(at: now), language: language)
+                    )
+                )
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Text(
+                    CompanionLocalizer.text(
+                        app.usesLiveContainer ? "row.mode.live_container" : "row.mode.native",
+                        language: language
+                    )
+                )
+                .fixedSize(horizontal: false, vertical: true)
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
 
             if let error = app.lastRefreshError {
-                let rollbackLabel = (app.lastRollbackVerified == true)
-                    ? "rolled back"
-                    : "failed (rollback unverified)"
-                Text("Last error (\(rollbackLabel)): \(error)")
+                let rollbackLabel = CompanionLocalizer.text(
+                    (app.lastRollbackVerified == true) ? "row.rollback.verified" : "row.rollback.unverified",
+                    language: language
+                )
+                Text(CompanionLocalizer.format("row.last_error_format", language: language, rollbackLabel, error))
                     .font(.caption2)
                     .foregroundStyle(.red)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 2)
-    }
-
-    private func statusText(for decision: RefreshDecision) -> String {
-        switch decision {
-        case .skip:
-            return "Valid"
-        case .refreshDue:
-            return "Due"
-        case .expired:
-            return "Expired"
-        }
+        .padding(.vertical, 3)
     }
 
     private func statusColor(for decision: RefreshDecision) -> Color {
