@@ -1,13 +1,172 @@
 package cmd
 
 import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
 	"fmt"
+	"io"
 	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
 
 	"github.com/spf13/cobra"
+
+	"inix/inix/internal"
+	deviceassets "inix/inix/scripts/device"
 )
 
 const deviceToolScript = "scripts/device/cli.py"
+
+func deviceAssetsHash() string {
+	h := sha256.New()
+	fmt.Fprintf(h, "cli.py\x00%d\x00", len(deviceassets.CliPy))
+	h.Write(deviceassets.CliPy)
+	fmt.Fprintf(h, "\x00requirements.txt\x00%d\x00", len(deviceassets.RequirementsTxt))
+	h.Write(deviceassets.RequirementsTxt)
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+func deviceCacheBase() (string, error) {
+	if xdg := strings.TrimSpace(os.Getenv("XDG_CACHE_HOME")); xdg != "" {
+		return xdg, nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("resolve cache home: %w", err)
+	}
+	return filepath.Join(home, ".cache"), nil
+}
+
+func ensureSafeDir(dir string) error {
+	info, err := os.Lstat(dir)
+	if err != nil {
+		if os.IsNotExist(err) {
+			if mkErr := os.Mkdir(dir, 0o700); mkErr != nil && !os.IsExist(mkErr) {
+				return mkErr
+			}
+			info, err = os.Lstat(dir)
+			if err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+	}
+	if info.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("refusing to follow symlinked cache directory: %s", dir)
+	}
+	if !info.IsDir() {
+		return fmt.Errorf("cache path is not a directory: %s", dir)
+	}
+	return nil
+}
+
+func writeEmbeddedFile(dir, name string, data []byte) error {
+	target := filepath.Join(dir, name)
+	if info, err := os.Lstat(target); err == nil {
+		if info.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("refusing to follow symlinked cache file: %s", target)
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("cache path is not a regular file: %s", target)
+		}
+		if info.Size() == int64(len(data)) {
+			existing, readErr := os.ReadFile(target)
+			if readErr == nil && bytes.Equal(existing, data) {
+				return nil
+			}
+		}
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+
+	tmp, err := os.CreateTemp(dir, name+".tmp-*")
+	if err != nil {
+		return err
+	}
+	tmpPath := tmp.Name()
+	cleanup := true
+	defer func() {
+		if cleanup {
+			_ = os.Remove(tmpPath)
+		}
+	}()
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Chmod(0o600); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := os.Rename(tmpPath, target); err != nil {
+		return err
+	}
+	cleanup = false
+	return nil
+}
+
+func ensureEmbeddedDeviceTool() (string, error) {
+	base, err := deviceCacheBase()
+	if err != nil {
+		return "", err
+	}
+	if err := os.MkdirAll(base, 0o700); err != nil {
+		return "", fmt.Errorf("create cache base directory %s: %w", base, err)
+	}
+	dir := base
+	for _, part := range []string{"inix", "tools", "device", deviceAssetsHash()} {
+		dir = filepath.Join(dir, part)
+		if err := ensureSafeDir(dir); err != nil {
+			return "", err
+		}
+	}
+	for _, asset := range []struct {
+		name string
+		data []byte
+	}{
+		{name: "cli.py", data: deviceassets.CliPy},
+		{name: "requirements.txt", data: deviceassets.RequirementsTxt},
+	} {
+		if err := writeEmbeddedFile(dir, asset.name, asset.data); err != nil {
+			return "", err
+		}
+	}
+	return filepath.Join(dir, "cli.py"), nil
+}
+
+func resolveDeviceScript() (string, error) {
+	if repo, err := internal.RepoRoot(); err == nil {
+		candidate := filepath.Join(repo, deviceToolScript)
+		if info, statErr := os.Stat(candidate); statErr == nil && !info.IsDir() {
+			return candidate, nil
+		}
+	}
+	return ensureEmbeddedDeviceTool()
+}
+
+func runDeviceTool(stdin io.Reader, stdout, stderr io.Writer, args []string) (int, error) {
+	scriptPath, err := resolveDeviceScript()
+	if err != nil {
+		return internal.ExitFail, err
+	}
+	command := exec.Command("python3", append([]string{"-I", scriptPath}, args...)...)
+	command.Stdin, command.Stdout, command.Stderr = stdin, stdout, stderr
+	if err := command.Run(); err != nil {
+		var exitErr *exec.ExitError
+		if errors.As(err, &exitErr) {
+			return exitErr.ExitCode(), nil
+		}
+		return internal.ExitFail, fmt.Errorf("run %s: %w", deviceToolScript, err)
+	}
+	return 0, nil
+}
 
 var deviceCmd = &cobra.Command{
 	Use:   "device",
@@ -27,8 +186,8 @@ func newDeviceSubcommand(use, short, details string) *cobra.Command {
 		Long:               details,
 		DisableFlagParsing: true,
 		Run: func(cmd *cobra.Command, args []string) {
-			code, err := runPythonTool(cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr(),
-				deviceToolScript, append([]string{cmd.Name()}, args...))
+			code, err := runDeviceTool(cmd.InOrStdin(), cmd.OutOrStdout(), cmd.ErrOrStderr(),
+				append([]string{cmd.Name()}, args...))
 			if err != nil {
 				fmt.Fprintln(cmd.ErrOrStderr(), "inix device:", err)
 			}
