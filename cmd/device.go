@@ -40,7 +40,7 @@ func deviceCacheBase() (string, error) {
 	return filepath.Join(home, ".cache"), nil
 }
 
-func ensureSafeDir(dir string) error {
+func ensureSafeDir(dir string, forbidMask os.FileMode) error {
 	info, err := os.Lstat(dir)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -61,7 +61,7 @@ func ensureSafeDir(dir string) error {
 	if !info.IsDir() {
 		return fmt.Errorf("cache path is not a directory: %s", dir)
 	}
-	if err := checkCacheOwnership(info, dir); err != nil {
+	if err := checkCacheOwnership(info, dir, forbidMask); err != nil {
 		return err
 	}
 	return nil
@@ -76,7 +76,7 @@ func writeEmbeddedFile(dir, name string, data []byte) error {
 		if !info.Mode().IsRegular() {
 			return fmt.Errorf("cache path is not a regular file: %s", target)
 		}
-		if err := checkCacheOwnership(info, target); err != nil {
+		if err := checkCacheOwnership(info, target, 0o077); err != nil {
 			return err
 		}
 		if info.Size() == int64(len(data)) {
@@ -127,9 +127,17 @@ func ensureEmbeddedDeviceTool() (string, error) {
 		return "", fmt.Errorf("create cache base directory %s: %w", base, err)
 	}
 	dir := base
-	for _, part := range []string{"inix", "tools", "device", deviceAssetsHash()} {
-		dir = filepath.Join(dir, part)
-		if err := ensureSafeDir(dir); err != nil {
+	for _, entry := range []struct {
+		part       string
+		forbidMask os.FileMode
+	}{
+		{part: "inix", forbidMask: 0o022},
+		{part: "tools", forbidMask: 0o022},
+		{part: "device", forbidMask: 0o022},
+		{part: deviceAssetsHash(), forbidMask: 0o077},
+	} {
+		dir = filepath.Join(dir, entry.part)
+		if err := ensureSafeDir(dir, entry.forbidMask); err != nil {
 			return "", err
 		}
 	}

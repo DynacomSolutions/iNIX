@@ -192,6 +192,30 @@ func TestDeviceEmbeddedRejectsSymlinksInCacheDir(t *testing.T) {
 }
 
 func TestDeviceEmbeddedRejectsOverlyPermissiveModes(t *testing.T) {
+	t.Run("shared 0755 inix parent directory is accepted", func(t *testing.T) {
+		cacheHome := t.TempDir()
+		inixDir := filepath.Join(cacheHome, "inix")
+		if err := os.Mkdir(inixDir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(inixDir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("XDG_CACHE_HOME", cacheHome)
+		script, err := ensureEmbeddedDeviceTool()
+		if err != nil {
+			t.Fatalf("expected 0755 shared inix dir to be accepted, got: %v", err)
+		}
+		toolDir := filepath.Dir(script)
+		info, err := os.Lstat(toolDir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if info.Mode().Perm() != 0o700 {
+			t.Fatalf("expected tool dir mode 0700, got %04o", info.Mode().Perm())
+		}
+	})
+
 	t.Run("world-readable tool directory", func(t *testing.T) {
 		cacheHome := t.TempDir()
 		toolDir := filepath.Join(cacheHome, "inix", "tools", "device", deviceAssetsHash())
