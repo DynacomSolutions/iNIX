@@ -299,6 +299,7 @@ jobs:
           python3 -I scripts/swiftbuild/standins/selftest.py --skip-visionos
           python3 -I scripts/bundle/pkg_oracle.py --self-test
           python3 -I scripts/bundle/apple_pkg.py --self-test
+          python3 -I scripts/bundle/productsign.py --self-test
           python3 -I scripts/bundle/selftest.py
           python3 -I scripts/bundle/selftest124.py
           python3 -I scripts/hfsdmg/udif_info.py --self-test
