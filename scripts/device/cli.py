@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import importlib.util
 import ipaddress
 import json
@@ -197,6 +198,10 @@ def venv_python_path(venv_dir: Path) -> Path:
     return venv_dir / "bin" / "python3"
 
 
+def _requirements_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def ensure_device_venv(
     *,
     venv_dir: Path | None = None,
@@ -208,6 +213,11 @@ def ensure_device_venv(
     target = default_venv_dir() if venv_dir is None else venv_dir
     requirements = requirements_file() if req_path is None else req_path
     vpy = venv_python_path(target)
+    stamp_path = target / ".requirements.sha256"
+
+    if not requirements.is_file():
+        raise DeviceError(f"Pinned requirements file not found: {requirements}")
+    expected_hash = _requirements_sha256(requirements)
 
     if not vpy.exists():
         print(
@@ -215,22 +225,24 @@ def ensure_device_venv(
             file=stderr,
         )
         target.parent.mkdir(parents=True, exist_ok=True)
-        res = runner([sys.executable, "-m", "venv", str(target)], check=False)
+        res = runner([sys.executable, "-I", "-m", "venv", str(target)], check=False)
         if res.returncode != 0:
             raise DeviceError(
                 f"Failed to create virtualenv at {target} "
                 "(on Debian/Ubuntu, install python3-venv)."
             )
 
+    stamp_matches = (
+        stamp_path.is_file()
+        and stamp_path.read_text(encoding="utf-8").strip() == expected_hash
+    )
     probe = runner(
         [str(vpy), "-I", "-c", "import pymobiledevice3"],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         check=False,
     )
-    if probe.returncode != 0:
-        if not requirements.is_file():
-            raise DeviceError(f"Pinned requirements file not found: {requirements}")
+    if probe.returncode != 0 or not stamp_matches:
         print(
             f"Installing pinned device dependencies from {requirements} into {target} ...",
             file=stderr,
@@ -238,6 +250,7 @@ def ensure_device_venv(
         res = runner(
             [
                 str(vpy),
+                "-I",
                 "-m",
                 "pip",
                 "install",
@@ -252,6 +265,7 @@ def ensure_device_venv(
                 f"Failed to install pinned dependencies into {target}. "
                 "Check network access and Python build tools."
             )
+        stamp_path.write_text(expected_hash + "\n", encoding="utf-8")
     return vpy
 
 
@@ -391,6 +405,29 @@ def probe_tcp_port(host: str, port: int, timeout: float = 2.0) -> bool:
 # Subcommand implementations
 # ---------------------------------------------------------------------------
 
+def _device_name(device: Any) -> str | None:
+    all_values = getattr(device, "all_values", None)
+    if isinstance(all_values, dict):
+        value = all_values.get("DeviceName")
+        if isinstance(value, str) and value:
+            return value
+    fallback = getattr(device, "device_name", None)
+    return fallback if isinstance(fallback, str) and fallback else None
+
+
+def _require_paired(device: Any, mode: str) -> None:
+    if getattr(device, "paired", False) is not True:
+        if mode == "tcp":
+            raise DeviceError(
+                "Device rejected the pairing record or is not paired over TCP. "
+                "Re-pair over USB with `inix device pair --enable-wifi` and retry."
+            )
+        raise DeviceError(
+            "Device is not paired yet. Unlock the device, trust this computer, "
+            "or run `inix device pair` over USB."
+        )
+
+
 async def cmd_list(args: argparse.Namespace) -> dict[str, Any]:
     check_usbmuxd()
     from pymobiledevice3.lockdown import create_using_usbmux
@@ -415,7 +452,7 @@ async def cmd_list(args: argparse.Namespace) -> dict[str, Any]:
                 connection_type=conn_type,
                 autopair=False,
             ) as device:
-                entry["name"] = getattr(device, "device_name", None)
+                entry["name"] = _device_name(device)
                 entry["ios_version"] = getattr(device, "product_version", None)
                 entry["product_type"] = getattr(device, "product_type", None)
                 entry["developer_mode"] = await query_developer_mode_state(device)
@@ -428,13 +465,14 @@ async def cmd_list(args: argparse.Namespace) -> dict[str, Any]:
 async def cmd_status(args: argparse.Namespace) -> dict[str, Any]:
     mode, client_or_ctx = await open_lockdown_client(args)
     async with client_or_ctx as device:
+        _require_paired(device, mode)
         dev_mode = await query_developer_mode_state(device)
         wifi_enabled = await query_wifi_lockdown_state(device)
         result: dict[str, Any] = {
             "ok": True,
             "connection_mode": mode,
             "udid": getattr(device, "udid", None),
-            "name": getattr(device, "device_name", None),
+            "name": _device_name(device),
             "ios_version": getattr(device, "product_version", None),
             "product_type": getattr(device, "product_type", None),
             "developer_mode": dev_mode,
@@ -520,7 +558,10 @@ async def cmd_reveal_developer_mode(args: argparse.Namespace) -> dict[str, Any]:
         await amfi.reveal_developer_mode_option_in_ui()
         enabled_requested = False
         if args.enable:
-            await amfi.enable_developer_mode()
+            if mode == "tcp":
+                await amfi.enable_developer_mode(enable_post_restart=False)
+            else:
+                await amfi.enable_developer_mode()
             enabled_requested = True
         return {
             "ok": True,

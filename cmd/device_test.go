@@ -20,8 +20,8 @@ func TestDeviceSubcommandsForwardArgumentsToIsolatedHelper(t *testing.T) {
 			want: "list|--json",
 		},
 		{
-			args: []string{"reveal-developer-mode", "--host", "100.64.0.10", "--pairing", "/path/device.mobiledevicepairing"},
-			want: "reveal-developer-mode|--host|100.64.0.10|--pairing|/path/device.mobiledevicepairing",
+			args: []string{"reveal-developer-mode", "--host", "192.0.2.10", "--pairing", "/path/device.mobiledevicepairing"},
+			want: "reveal-developer-mode|--host|192.0.2.10|--pairing|/path/device.mobiledevicepairing",
 		},
 		{
 			args: []string{"pair", "--udid", "00008110-00123456789ABCDE", "--output", "device.mobiledevicepairing", "--enable-wifi"},

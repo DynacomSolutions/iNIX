@@ -54,7 +54,7 @@ def test_validation() -> None:
         expect_error(lambda b=bad: cli.validate_udid(b), "Invalid Apple device UDID")
 
     assert cli.validate_host("192.168.1.42") == "192.168.1.42"
-    assert cli.validate_host("100.64.0.10") == "100.64.0.10"
+    assert cli.validate_host("192.0.2.10") == "192.0.2.10"
     assert cli.validate_host("[fd7a:115c:a1e0::1]") == "fd7a:115c:a1e0::1"
     assert cli.validate_host("iphone.local") == "iphone.local"
     for bad in ("", "bad host", "192.168.1.1/24", "host@evil", "a\nb", "-bad.local"):
@@ -140,10 +140,14 @@ def test_venv_and_usbmuxd() -> None:
         err = io.StringIO()
         vpy = cli.ensure_device_venv(venv_dir=venv, req_path=req, runner=fake_run, stderr=err)
         assert vpy == cli.venv_python_path(venv)
-        assert any("venv" in c for c in calls)
-        assert any("pip" in c and "install" in c for c in calls)
+        venv_calls = [c for c in calls if "venv" in c]
+        pip_calls = [c for c in calls if "pip" in c and "install" in c]
+        assert venv_calls and "-I" in venv_calls[0], f"expected -I in venv call: {venv_calls}"
+        assert pip_calls and "-I" in pip_calls[0], f"expected -I in pip call: {pip_calls}"
+        stamp_file = venv / ".requirements.sha256"
+        assert stamp_file.is_file()
 
-        # Second run with import succeeding skips venv creation and pip install.
+        # Second run with import succeeding and matching stamp skips venv creation and pip install.
         calls.clear()
 
         def fake_run_warm(cmd, **kwargs):
@@ -152,6 +156,13 @@ def test_venv_and_usbmuxd() -> None:
 
         cli.ensure_device_venv(venv_dir=venv, req_path=req, runner=fake_run_warm, stderr=err)
         assert len(calls) == 1 and "-c" in calls[0]
+
+        # Changing requirements.txt invalidates the stamp and triggers pip -I install.
+        req.write_text("pymobiledevice3==11.84.1\n", encoding="utf-8")
+        calls.clear()
+        cli.ensure_device_venv(venv_dir=venv, req_path=req, runner=fake_run_warm, stderr=err)
+        pip_calls = [c for c in calls if "pip" in c and "install" in c]
+        assert pip_calls and "-I" in pip_calls[0], f"expected -I pip resync: {calls}"
 
         missing_sock = root / "no-usbmuxd"
         expect_error(
@@ -171,24 +182,29 @@ def test_connection_mode_rules() -> None:
     args_usb = parser.parse_args(["status"])
     assert cli.resolve_connection_mode(args_usb) == "usb"
 
-    args_host_only = parser.parse_args(["reveal-developer-mode", "--host", "100.64.0.10"])
+    args_host_only = parser.parse_args(["reveal-developer-mode", "--host", "192.0.2.10"])
     expect_error(lambda: cli.resolve_connection_mode(args_host_only), "Trust This Computer")
 
     args_pair_only = parser.parse_args(["install", "--ipa", "app.ipa", "--pairing", "p.plist"])
     expect_error(lambda: cli.resolve_connection_mode(args_pair_only), "requires --host")
 
     args_tcp = parser.parse_args(
-        ["install", "--ipa", "app.ipa", "--host", "100.64.0.10", "--pairing", "p.plist"]
+        ["install", "--ipa", "app.ipa", "--host", "192.0.2.10", "--pairing", "p.plist"]
     )
     assert cli.resolve_connection_mode(args_tcp) == "tcp"
 
 
 class _FakeDevice:
-    def __init__(self, udid: str, *, dev_mode: bool = True, wifi: bool = False):
+    def __init__(self, udid: str, *, dev_mode: bool = True, wifi: bool = False, paired: bool = True):
         self.udid = udid
-        self.device_name = "Test iPhone"
+        self.all_values = {
+            "DeviceName": "Test iPhone",
+            "ProductVersion": "18.2",
+            "ProductType": "iPhone16,1",
+        }
         self.product_version = "18.2"
         self.product_type = "iPhone16,1"
+        self.paired = paired
         self.pair_record = sample_pair_record(extra=True)
         self._dev_mode = dev_mode
         self._wifi = wifi
@@ -244,8 +260,9 @@ def _install_fake_pymobiledevice3(recorder: dict[str, object]):
         async def reveal_developer_mode_option_in_ui(self):
             recorder["revealed"] = True
 
-        async def enable_developer_mode(self):
+        async def enable_developer_mode(self, **kwargs):
             recorder["enabled_dm"] = True
+            recorder["enable_dm_kwargs"] = kwargs
 
     class FakeInstallationProxyService:
         def __init__(self, dev):
@@ -303,6 +320,7 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
             assert rc == 0
             listed = json.loads(buf.getvalue())
             assert len(listed["devices"]) == 1
+            assert listed["devices"][0]["name"] == "Test iPhone"
             assert listed["devices"][0]["developer_mode"] is True
 
             # pair with --enable-wifi and export 0600 clean plist
@@ -327,22 +345,28 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
             wifi_res = asyncio.run(cli.cmd_enable_wifi(wifi_args))
             assert wifi_res["wifi_lockdown_enabled"] is True
 
-            # status over TCP (Tailscale IP)
+            # status over TCP (RFC 5737 doc IP)
             status_args = parser.parse_args(
-                ["status", "--host", "100.64.0.10", "--pairing", str(pairing_path)]
+                ["status", "--host", "192.0.2.10", "--pairing", str(pairing_path)]
             )
             status_res = asyncio.run(cli.cmd_status(status_args))
             assert status_res["connection_mode"] == "tcp"
+            assert status_res["name"] == "Test iPhone"
             assert status_res["port"] == 62078
-            assert recorder["tcp_kwargs"]["hostname"] == "100.64.0.10"
+            assert recorder["tcp_kwargs"]["hostname"] == "192.0.2.10"
             assert recorder["tcp_kwargs"]["autopair"] is False
 
-            # reveal-developer-mode over TCP with --enable
+            # status fails closed when device is not paired
+            recorder["device"].paired = False
+            expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "not paired")
+            recorder["device"].paired = True
+
+            # reveal-developer-mode over TCP with --enable passes enable_post_restart=False
             reveal_args = parser.parse_args(
                 [
                     "reveal-developer-mode",
                     "--host",
-                    "100.64.0.10",
+                    "192.0.2.10",
                     "--pairing",
                     str(pairing_path),
                     "--enable",
@@ -353,6 +377,7 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
             assert reveal_res["enable_requested"] is True
             assert recorder.get("revealed") is True
             assert recorder.get("enabled_dm") is True
+            assert recorder.get("enable_dm_kwargs") == {"enable_post_restart": False}
 
             # install over TCP
             install_args = parser.parse_args(
@@ -361,7 +386,7 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
                     "--ipa",
                     str(ipa_path),
                     "--host",
-                    "100.64.0.10",
+                    "192.0.2.10",
                     "--pairing",
                     str(pairing_path),
                 ]
