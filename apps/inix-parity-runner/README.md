@@ -32,15 +32,13 @@ On macOS:
 ./apps/inix-parity-runner/build.sh --out ./dist --version 1.0.0 --build 1
 ```
 
-## Signing & Gatekeeper
+## Signing, Gatekeeper & Self-Update
 
-CI release builds are **ad-hoc signed** and **not notarised**. Because macOS Gatekeeper rejects ad-hoc signed apps downloaded from the internet, use right-click **Open** or clear the quarantine attribute before launch:
+Release builds dispatched from `main` are **Developer ID signed, Apple notarised, and stapled** 100% on Linux CI (`environment: macos-notarise` with `scripts/distribute/dist.py release-macos --mode real --applications-link`). Non-`main` dispatches stay ad-hoc signed for dry-run testing without secrets.
 
-```bash
-xattr -dr com.apple.quarantine "iNIX Parity Runner.app"
-```
+The app includes built-in self-update (reading `CFBundleShortVersionString` and `CFBundleVersion` dynamically from `Info.plist`). Updates are downloaded over HTTPS from published non-prerelease GitHub Releases (`inix-parity-runner-v*`), verified against `SHA256SUMS`, checked for matching bundle identifier, pinned Team ID (`codesign --verify --deep --strict -R=...`), and Gatekeeper (`spctl --assess --type execute`), and swapped atomically after verifying the install location is writable and not App Translocated.
 
-Set `INIX_REQUIRE_SIGN=1` (enabled in the release workflow) to make `build.sh` fail if signing tooling is unavailable instead of producing an unsigned bundle.
+Set `INIX_REQUIRE_SIGN=1` (used in the ad-hoc non-`main` path) to make `build.sh` fail if signing tooling is unavailable instead of producing an unsigned bundle.
 
 ## Offline self-tests
 

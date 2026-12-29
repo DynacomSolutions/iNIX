@@ -40,6 +40,7 @@ CONTENTS="$APP/Contents"
 SOURCES=(
   "$APP_DIR/Sources/Localization.m"
   "$APP_DIR/Sources/Checks.m"
+  "$APP_DIR/Sources/UpdateChecker.m"
   "$APP_DIR/Sources/AppDelegate.m"
   "$APP_DIR/Sources/main.m"
 )
@@ -91,6 +92,7 @@ if [[ "$HOST_OS" == "Darwin" ]]; then
     -framework Foundation \
     -framework AppKit \
     -framework CoreText \
+    -framework Security \
     "${SOURCES[@]}" \
     -o "$CONTENTS/MacOS/$EXEC_NAME"
   chmod 0755 "$CONTENTS/MacOS/$EXEC_NAME"
@@ -135,6 +137,7 @@ else
     -framework Foundation \
     -framework AppKit \
     -framework CoreText \
+    -framework Security \
     -lobjc \
     -lSystem \
     "${OBJS[@]}" \
