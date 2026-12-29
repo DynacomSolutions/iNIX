@@ -117,6 +117,10 @@ def test_venv_and_usbmuxd() -> None:
         "/custom/cache/inix/device-venv"
     )
     assert cli.default_venv_dir({}) == Path.home() / ".cache" / "inix" / "device-venv"
+    for rel in ("-c", "rel/cache", "./cache"):
+        assert cli.default_venv_dir({"XDG_CACHE_HOME": rel}) == (
+            Path.home() / ".cache" / "inix" / "device-venv"
+        ), f"relative XDG_CACHE_HOME={rel!r} must be ignored"
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
