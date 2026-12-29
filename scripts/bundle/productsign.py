@@ -23,6 +23,7 @@ import shutil
 import struct
 import subprocess
 import tempfile
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -48,6 +49,9 @@ HASH_OID_TO_NAME = {
 
 MAX_TOC_BYTES = 64 * 1024 * 1024  # 64 MiB
 MAX_TSA_RESPONSE_BYTES = 1024 * 1024  # 1 MiB
+MAX_ASN1_DEPTH = 64
+MIN_TS_EPOCH = 946684800  # 2000-01-01T00:00:00Z
+ALLOWED_MEMBER_CKSUM_ALGS = frozenset({"sha1", "sha256", "sha512", "md5"})
 
 XMLDSIG_NS = "http://www.w3.org/2000/09/xmldsig#"
 
@@ -103,11 +107,13 @@ def _der(tag, *parts):
     return bytes([tag]) + _der_len(len(body)) + body
 
 
-def _der_read_tlv_full(data, offset=0):
+def _der_read_tlv_full(data, offset=0, _depth=0, max_depth=MAX_ASN1_DEPTH):
     """Read a DER or BER (including indefinite-length constructed) TLV.
 
     Returns (tag, content_start, content_end, next_offset).
     """
+    if _depth > max_depth:
+        raise SigningError(f"ASN.1 nesting depth exceeds maximum ({max_depth})")
     if offset >= len(data):
         raise SigningError("DER truncated at offset %d" % offset)
     tag = data[offset]
@@ -130,7 +136,7 @@ def _der_read_tlv_full(data, offset=0):
                 raise SigningError("unterminated indefinite-length BER at offset %d" % offset)
             if data[scan] == 0x00 and data[scan + 1] == 0x00:
                 return tag, pos, scan, scan + 2
-            _, _, _, scan = _der_read_tlv_full(data, scan)
+            _, _, _, scan = _der_read_tlv_full(data, scan, _depth=_depth + 1, max_depth=max_depth)
     nbytes = first & 0x7F
     if pos + nbytes > len(data):
         raise SigningError("DER length overflows buffer at offset %d" % offset)
@@ -1105,8 +1111,11 @@ def _verify_rsa_sig(digest_bytes, sig_bytes, leaf_der, algo):
 
 def _verify_cms_sig(digest_bytes, cms_der, ca_file=None, attime=None):
     """Verify CMS SignedData and return (ok, err_msg, signer_cert_der_or_none)."""
-    norm_cms = _normalize_cms_to_der(cms_der)
-    cms_certs = _extract_certs_from_cms(norm_cms)
+    try:
+        norm_cms = _normalize_cms_to_der(cms_der)
+        cms_certs = _extract_certs_from_cms(norm_cms)
+    except SigningError as e:
+        return False, str(e), None
     if cms_certs:
         crit_ok, crit_err = _check_critical_extensions(cms_certs)
         if not crit_ok:
@@ -1151,6 +1160,15 @@ def _verify_cms_sig(digest_bytes, cms_der, ca_file=None, attime=None):
 
 
 def _verify_timestamp_token_against_data(ts_token_der, data_bytes, ca_file):
+    try:
+        tst_info = _parse_tst_info(ts_token_der)
+    except SigningError as e:
+        return False, f"invalid TSTInfo: {e}"
+    gen_time = tst_info["gen_time"]
+    now_epoch = int(time.time())
+    if gen_time < MIN_TS_EPOCH or gen_time > now_epoch + 86400:
+        return False, f"timestamp genTime out of sane range ({gen_time})"
+
     work = tempfile.mkdtemp(prefix="inix-vts2-", dir=os.environ.get("INIX_TEST_TMPDIR") or None)
     try:
         data_path = os.path.join(work, "data.bin")
@@ -1161,9 +1179,18 @@ def _verify_timestamp_token_against_data(ts_token_der, data_bytes, ca_file):
             f.write(data_bytes)
         with open(tok_path, "wb") as f:
             f.write(_normalize_cms_to_der(ts_token_der))
-        # openssl ts -verify does not accept -no-CApath/-no-CAstore; pin with empty -CApath and sanitized env
+        # openssl ts -verify does not accept -no-CApath/-no-CAstore; pin with empty -CApath and sanitized env.
+        # Pass -attime <genTime> so real packages signed before TSA cert expiry still verify.
         r = subprocess.run(
-            ["openssl", "ts", "-verify", "-in", tok_path, "-token_in", "-data", data_path, "-CAfile", ca_file, "-CApath", empty_capath],
+            [
+                "openssl", "ts", "-verify",
+                "-in", tok_path,
+                "-token_in",
+                "-data", data_path,
+                "-CAfile", ca_file,
+                "-CApath", empty_capath,
+                "-attime", str(int(gen_time)),
+            ],
             capture_output=True,
             env=_sanitized_openssl_env(),
         )
@@ -1174,6 +1201,55 @@ def _verify_timestamp_token_against_data(ts_token_der, data_bytes, ca_file):
         return False, str(e)
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def _verify_blob_checksums(el, label, heap, errors):
+    """Verify offset/length/checksums for a XAR <data> or <ea> element. Returns True if valid."""
+    try:
+        off = int(el.findtext("offset", "0"))
+        ln = int(el.findtext("length", "0"))
+    except ValueError:
+        errors.append(f"invalid offset/length: {label}")
+        return False
+    if off < 0 or ln < 0 or off + ln > len(heap):
+        errors.append(f"blob out of bounds: {label}")
+        return False
+    archived = heap[off:off + ln]
+    arch_ck_el = el.find("archived-checksum")
+    ext_ck_el = el.find("extracted-checksum")
+    has_arch_ck = arch_ck_el is not None and bool((arch_ck_el.text or "").strip())
+    has_ext_ck = ext_ck_el is not None and bool((ext_ck_el.text or "").strip())
+    if not has_arch_ck and not has_ext_ck:
+        errors.append(f"missing checksum: {label}")
+        return False
+    if has_arch_ck:
+        a_alg = arch_ck_el.get("style", "sha1").lower()
+        if a_alg not in ALLOWED_MEMBER_CKSUM_ALGS:
+            errors.append(f"disallowed archived checksum algorithm '{a_alg}': {label}")
+            return False
+        actual_arch = hashlib.new(a_alg, archived).hexdigest()
+        if actual_arch != arch_ck_el.text.strip().lower():
+            errors.append(f"archived checksum mismatch: {label}")
+            return False
+    enc_el = el.find("encoding")
+    if enc_el is not None and enc_el.get("style") == "application/x-gzip":
+        try:
+            extracted = zlib.decompress(archived)
+        except zlib.error as e:
+            errors.append(f"decompress failed ({label}): {e}")
+            return False
+    else:
+        extracted = archived
+    if has_ext_ck:
+        e_alg = ext_ck_el.get("style", "sha1").lower()
+        if e_alg not in ALLOWED_MEMBER_CKSUM_ALGS:
+            errors.append(f"disallowed extracted checksum algorithm '{e_alg}': {label}")
+            return False
+        actual_ext = hashlib.new(e_alg, extracted).hexdigest()
+        if actual_ext != ext_ck_el.text.strip().lower():
+            errors.append(f"extracted checksum mismatch: {label}")
+            return False
+    return True
 
 
 def verify_pkg_signature(
@@ -1221,66 +1297,19 @@ def verify_pkg_signature(
         return res
     res["checksum_valid"] = True
 
-    # Verify all member archived/extracted checksums (require at least one checksum per <file><data>)
+    # Verify all member <data> and <ea> archived/extracted checksums (require at least one checksum each)
     members_ok = True
     for f_el in toc_el.iter("file"):
         name = f_el.findtext("name") or "<unnamed>"
         d_el = f_el.find("data")
-        if d_el is None:
-            continue
-        try:
-            off = int(d_el.findtext("offset", "0"))
-            ln = int(d_el.findtext("length", "0"))
-        except ValueError:
-            res["errors"].append(f"invalid member offset/length: {name}")
-            members_ok = False
-            continue
-        if off < 0 or ln < 0 or off + ln > len(heap):
-            res["errors"].append(f"member out of bounds: {name}")
-            members_ok = False
-            continue
-        archived = heap[off:off + ln]
-        arch_ck_el = d_el.find("archived-checksum")
-        ext_ck_el = d_el.find("extracted-checksum")
-        has_arch_ck = arch_ck_el is not None and bool((arch_ck_el.text or "").strip())
-        has_ext_ck = ext_ck_el is not None and bool((ext_ck_el.text or "").strip())
-        if not has_arch_ck and not has_ext_ck:
-            res["errors"].append(f"member missing checksum: {name}")
-            members_ok = False
-            continue
-        if has_arch_ck:
-            a_alg = arch_ck_el.get("style", "sha1").lower()
-            try:
-                actual_arch = hashlib.new(a_alg, archived).hexdigest()
-            except ValueError:
-                res["errors"].append(f"unknown archived checksum algorithm '{a_alg}': {name}")
+        if d_el is not None:
+            if not _verify_blob_checksums(d_el, name, heap, res["errors"]):
                 members_ok = False
-                continue
-            if actual_arch != arch_ck_el.text.strip().lower():
-                res["errors"].append(f"archived checksum mismatch: {name}")
-                members_ok = False
-                continue
-        enc_el = d_el.find("encoding")
-        if enc_el is not None and enc_el.get("style") == "application/x-gzip":
-            try:
-                extracted = zlib.decompress(archived)
-            except zlib.error as e:
-                res["errors"].append(f"member decompress failed ({name}): {e}")
-                members_ok = False
-                continue
-        else:
-            extracted = archived
-        if has_ext_ck:
-            e_alg = ext_ck_el.get("style", "sha1").lower()
-            try:
-                actual_ext = hashlib.new(e_alg, extracted).hexdigest()
-            except ValueError:
-                res["errors"].append(f"unknown extracted checksum algorithm '{e_alg}': {name}")
-                members_ok = False
-                continue
-            if actual_ext != ext_ck_el.text.strip().lower():
-                res["errors"].append(f"extracted checksum mismatch: {name}")
-                members_ok = False
+        for ea_el in f_el.findall("ea"):
+            ea_name = ea_el.findtext("name") or "<ea>"
+            if ea_el.find("offset") is not None or ea_el.find("length") is not None or ea_el.find("archived-checksum") is not None or ea_el.find("extracted-checksum") is not None:
+                if not _verify_blob_checksums(ea_el, f"{name} [ea:{ea_name}]", heap, res["errors"]):
+                    members_ok = False
     res["members_valid"] = members_ok
 
     # Extract and verify <signature style="RSA">
@@ -1836,7 +1865,7 @@ def self_test():
         v_nock = verify_pkg_signature(nock_pkg, require_signature=False)
         ok(not v_nock["ok"] and not v_nock["members_valid"], "checksumless member rejected")
 
-        # 13. Preserve <ea> blob and reject damaged input when signing
+        # 13. Preserve <ea> blob, verify <ea> checksums, and detect 1-byte <ea> tamper
         ea_data = b"extended-attr-blob"
         file_data = b"file-body-bytes"
         ea_toc = (
@@ -1844,7 +1873,10 @@ def self_test():
             '<xar><toc>'
             '<checksum style="sha256"><offset>0</offset><size>32</size></checksum>'
             '<file id="1"><name>with-ea</name><type>file</type>'
-            f'<ea id="1"><name>com.apple.test</name><length>{len(ea_data)}</length><offset>32</offset><size>{len(ea_data)}</size></ea>'
+            f'<ea id="1"><name>com.apple.test</name><length>{len(ea_data)}</length><offset>32</offset><size>{len(ea_data)}</size>'
+            f'<extracted-checksum style="sha256">{hashlib.sha256(ea_data).hexdigest()}</extracted-checksum>'
+            f'<archived-checksum style="sha256">{hashlib.sha256(ea_data).hexdigest()}</archived-checksum>'
+            '</ea>'
             f'<data><length>{len(file_data)}</length><offset>{32 + len(ea_data)}</offset><size>{len(file_data)}</size>'
             f'<extracted-checksum style="sha256">{hashlib.sha256(file_data).hexdigest()}</extracted-checksum>'
             f'<archived-checksum style="sha256">{hashlib.sha256(file_data).hexdigest()}</archived-checksum>'
@@ -1858,12 +1890,24 @@ def self_test():
         )
         ea_signed = os.path.join(work, "ea-signed.pkg")
         sign_pkg(ea_pkg, ea_signed, cert_path=pki["leaf_cert"], key_path=pki["leaf_key"], chain_path=pki["inter_cert"])
-        _, _, ea_s_toc, ea_s_heap = _parse_xar(open(ea_signed, "rb").read())
+        ea_raw = open(ea_signed, "rb").read()
+        _, _, ea_s_toc, ea_s_heap = _parse_xar(ea_raw)
         ea_root = ET.fromstring(ea_s_toc.decode("utf-8"))
         ea_el = ea_root.find(".//ea")
         ea_off = int(ea_el.findtext("offset"))
         ea_len = int(ea_el.findtext("length"))
-        ok(ea_s_heap[ea_off:ea_off + ea_len] == ea_data, "<ea> heap blob preserved and offset shifted when signing")
+        v_ea_ok = verify_pkg_signature(ea_signed, ca_file=pki["root_cert"], check_dev_id=True)
+        ok(ea_s_heap[ea_off:ea_off + ea_len] == ea_data and v_ea_ok["ok"],
+           f"<ea> heap blob preserved, offset shifted, and verified (errors={v_ea_ok['errors']})")
+
+        # B3: 1-byte tamper in <ea> blob must fail verification
+        _, ea_hs, _, ea_clen, _, _ = struct.unpack(">4sHHQQI", ea_raw[:XAR_HEADER_SIZE])
+        ea_tamper = bytearray(ea_raw)
+        ea_tamper[ea_hs + ea_clen + ea_off + 2] ^= 0x01
+        ea_tamper_pkg = os.path.join(work, "ea-tamper.pkg")
+        open(ea_tamper_pkg, "wb").write(ea_tamper)
+        v_ea_bad = verify_pkg_signature(ea_tamper_pkg, ca_file=pki["root_cert"], check_dev_id=True)
+        ok(not v_ea_bad["ok"] and not v_ea_bad["members_valid"], "1-byte <ea> tamper rejected")
 
         # Damaged input XAR rejected by sign_pkg
         damaged_ok = False
@@ -1922,6 +1966,170 @@ def self_test():
         ber_seq = b"\x30\x80" + inner + b"\x00\x00"
         bt, bs, be, bnxt = _der_read_tlv_full(ber_seq, 0)
         ok(bt == 0x30 and ber_seq[bs:be] == inner and bnxt == len(ber_seq), "BER indefinite-length SEQUENCE parsed cleanly")
+
+        # 18. B2: shake_128 checksum style rejected cleanly with structured ok=False
+        shake_toc = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<xar><toc><checksum style="sha256"><offset>0</offset><size>32</size></checksum>'
+            '<file id="1"><name>x</name><type>file</type><data><length>1</length><offset>32</offset><size>1</size>'
+            '<extracted-checksum style="shake_128">00</extracted-checksum>'
+            '</data></file></toc></xar>'
+        ).encode("utf-8")
+        shake_ct = zlib.compress(shake_toc, 9)
+        shake_pkg = os.path.join(work, "shake.pkg")
+        open(shake_pkg, "wb").write(
+            struct.pack(">4sHHQQI", XAR_MAGIC, XAR_HEADER_SIZE, XAR_VERSION, len(shake_ct), len(shake_toc), 3)
+            + shake_ct + hashlib.sha256(shake_ct).digest() + b"x"
+        )
+        v_shake = verify_pkg_signature(shake_pkg, require_signature=False)
+        ok(not v_shake["ok"] and not v_shake["members_valid"] and any("shake_128" in e for e in v_shake["errors"]),
+           "shake_128 checksum style rejected cleanly")
+
+        # 19. B2: deeply nested BER triggers depth guard (SigningError, not RecursionError)
+        deep_ber = b"\x30\x80" * (MAX_ASN1_DEPTH + 10) + b"\x02\x01\x01" + b"\x00\x00" * (MAX_ASN1_DEPTH + 10)
+        depth_caught = False
+        try:
+            _der_read_tlv_full(deep_ber, 0)
+        except SigningError:
+            depth_caught = True
+        ok(depth_caught, "deeply nested BER raises SigningError instead of RecursionError")
+
+        deep_toc = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<xar><toc><checksum style="sha256"><offset>0</offset><size>32</size></checksum>'
+            f'<x-signature style="CMS"><offset>32</offset><size>{len(deep_ber)}</size></x-signature>'
+            '</toc></xar>'
+        ).encode("utf-8")
+        deep_ct = zlib.compress(deep_toc, 9)
+        deep_pkg = os.path.join(work, "deep-ber.pkg")
+        open(deep_pkg, "wb").write(
+            struct.pack(">4sHHQQI", XAR_MAGIC, XAR_HEADER_SIZE, XAR_VERSION, len(deep_ct), len(deep_toc), 3)
+            + deep_ct + hashlib.sha256(deep_ct).digest() + deep_ber
+        )
+        v_deep = verify_pkg_signature(deep_pkg, ca_file=pki["root_cert"])
+        ok(not v_deep["ok"] and v_deep["cms_valid"] is False, "deeply nested BER in CMS returns structured ok=False")
+
+        # 20. B1: expired TSA cert verifies when TSTInfo genTime is within TSA validity window
+        exp_root_key = os.path.join(work, "exp-root.key")
+        exp_root_cert = os.path.join(work, "exp-root.pem")
+        _run_openssl(["genrsa", "-out", exp_root_key, "2048"])
+        _run_openssl([
+            "req", "-x509", "-new", "-nodes",
+            "-key", exp_root_key, "-sha256",
+            "-not_before", "20190101000000Z", "-not_after", "20350101000000Z",
+            "-subj", "/CN=iNIX Exp Test Root CA/O=iNIX Test/C=US",
+            "-addext", "basicConstraints=critical,CA:TRUE",
+            "-addext", "keyUsage=critical,keyCertSign,cRLSign",
+            "-out", exp_root_cert,
+        ])
+        exp_tsa_key = os.path.join(work, "exp-tsa.key")
+        exp_tsa_csr = os.path.join(work, "exp-tsa.csr")
+        exp_tsa_cert = os.path.join(work, "exp-tsa.pem")
+        exp_tsa_ext = os.path.join(work, "exp-tsa.ext")
+        with open(exp_tsa_ext, "w", encoding="ascii") as f:
+            f.write("basicConstraints=CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=critical,timeStamping\n")
+        _run_openssl(["genrsa", "-out", exp_tsa_key, "2048"])
+        _run_openssl(["req", "-new", "-key", exp_tsa_key, "-subj", "/CN=iNIX Expired TSA/O=iNIX Test/C=US", "-out", exp_tsa_csr])
+        _run_openssl([
+            "x509", "-req", "-in", exp_tsa_csr,
+            "-CA", exp_root_cert, "-CAkey", exp_root_key, "-CAcreateserial",
+            "-not_before", "20200101000000Z", "-not_after", "20210101000000Z",
+            "-sha256", "-extfile", exp_tsa_ext, "-out", exp_tsa_cert,
+        ])
+        sample_data = b"inix-expired-tsa-test"
+        sample_dig = hashlib.sha256(sample_data).digest()
+        sha256_alg_id = _der(0x30, _der(0x06, _oid_bytes("2.16.840.1.101.3.4.2.1")), b"\x05\x00")
+        msg_imprint = _der(0x30, sha256_alg_id, _der(0x04, sample_dig))
+        tst_info_der = _der(
+            0x30,
+            _der(0x02, b"\x01"),                       # version 1
+            _der(0x06, _oid_bytes("1.2.3.4.1")),       # policy
+            msg_imprint,                               # messageImprint
+            _der(0x02, b"\x01"),                       # serialNumber
+            _der(0x18, b"20200601000000Z"),            # genTime inside 2020-2021 window
+        )
+        # Build a valid RFC 3161 TimeStampToken with id-aa-signingCertificateV2 signed by exp_tsa_key
+        exp_tsa_der = _run_openssl(["x509", "-in", exp_tsa_cert, "-outform", "DER"])
+        ess_cert_id_v2 = _der(0x30, _der(0x04, hashlib.sha256(exp_tsa_der).digest()))
+        signing_cert_v2 = _der(0x30, _der(0x30, ess_cert_id_v2))
+        signed_attrs_set = _der(
+            0x31,
+            _der(0x30, _der(0x06, _oid_bytes("1.2.840.113549.1.9.3")), _der(0x31, _der(0x06, OID_CT_TST_INFO))),
+            _der(0x30, _der(0x06, _oid_bytes("1.2.840.113549.1.9.4")), _der(0x31, _der(0x04, hashlib.sha256(tst_info_der).digest()))),
+            _der(0x30, _der(0x06, _oid_bytes("1.2.840.113549.1.9.16.2.47")), _der(0x31, signing_cert_v2)),
+        )
+        # Sign the DER SET of signedAttrs with exp_tsa_key (SHA-256)
+        sa_path = os.path.join(work, "sa.der")
+        with open(sa_path, "wb") as f:
+            f.write(signed_attrs_set)
+        sa_sig = _run_openssl(["dgst", "-sha256", "-sign", exp_tsa_key, sa_path])
+        # Extract issuer and serialNumber from exp_tsa_der TBSCertificate
+        _, t_s, t_e = _der_read_tlv(exp_tsa_der, 0)
+        t_kids = _der_children(exp_tsa_der, t_s, t_e)
+        _, tbs_s, tbs_e = t_kids[0][0], t_kids[0][2], t_kids[0][3]
+        tbs_kids = _der_children(exp_tsa_der, tbs_s, tbs_e)
+        serial_tlv = exp_tsa_der[tbs_kids[1][1]:tbs_kids[1][3]]
+        issuer_tlv = exp_tsa_der[tbs_kids[3][1]:tbs_kids[3][3]]
+        sid_tlv = _der(0x30, issuer_tlv, serial_tlv)
+        signed_attrs_implicit = bytes([0xA0]) + signed_attrs_set[1:]
+        rsa_alg_id = _der(0x30, _der(0x06, _oid_bytes("1.2.840.113549.1.1.1")), b"\x05\x00")
+        signer_info = _der(
+            0x30,
+            _der(0x02, b"\x01"),
+            sid_tlv,
+            sha256_alg_id,
+            signed_attrs_implicit,
+            rsa_alg_id,
+            _der(0x04, sa_sig),
+        )
+        signed_data = _der(
+            0x30,
+            _der(0x02, b"\x03"),
+            _der(0x31, sha256_alg_id),
+            _der(0x30, _der(0x06, OID_CT_TST_INFO), _der(0xA0, _der(0x04, tst_info_der))),
+            _der(0xA0, exp_tsa_der),
+            _der(0x31, signer_info),
+        )
+        exp_tok_der = _der(0x30, _der(0x06, OID_CONTENT_TYPE_SIGNED_DATA), _der(0xA0, signed_data))
+        exp_ok, exp_err = _verify_timestamp_token_against_data(exp_tok_der, sample_data, exp_root_cert)
+        ok(exp_ok, f"expired TSA cert verifies at TSTInfo genTime via -attime (err={exp_err})")
+
+        # Verify negative: without -attime, openssl ts -verify MUST reject the expired TSA cert
+        exp_tok_path = os.path.join(work, "exp-ts.tok")
+        exp_data_path = os.path.join(work, "exp-data.bin")
+        exp_empty_ca = os.path.join(work, "exp-empty-ca")
+        os.makedirs(exp_empty_ca, exist_ok=True)
+        open(exp_tok_path, "wb").write(exp_tok_der)
+        open(exp_data_path, "wb").write(sample_data)
+        r_no_attime = subprocess.run(
+            ["openssl", "ts", "-verify", "-in", exp_tok_path, "-token_in", "-data", exp_data_path, "-CAfile", exp_root_cert, "-CApath", exp_empty_ca],
+            capture_output=True,
+            env=_sanitized_openssl_env(),
+        )
+        ok(r_no_attime.returncode != 0, "expired TSA cert is rejected without -attime (confirms test validity)")
+
+        # Out-of-range genTime (year 1999) rejected before calling openssl ts -verify
+        bad_tst_der = _der(
+            0x30,
+            _der(0x02, b"\x01"),
+            _der(0x06, _oid_bytes("1.2.3.4.1")),
+            msg_imprint,
+            _der(0x02, b"\x01"),
+            _der(0x18, b"19990101000000Z"),
+        )
+        bad_tst_path = os.path.join(work, "bad-tst.der")
+        bad_tok_path = os.path.join(work, "bad-ts.tok")
+        with open(bad_tst_path, "wb") as f:
+            f.write(bad_tst_der)
+        _run_openssl([
+            "cms", "-sign", "-binary", "-nodetach", "-md", "sha256",
+            "-econtent_type", "1.2.840.113549.1.9.16.1.4",
+            "-signer", exp_tsa_cert, "-inkey", exp_tsa_key,
+            "-in", bad_tst_path, "-outform", "DER", "-out", bad_tok_path,
+            "-nosmimecap",
+        ])
+        bad_ts_ok, bad_ts_err = _verify_timestamp_token_against_data(open(bad_tok_path, "rb").read(), sample_data, exp_root_cert)
+        ok(not bad_ts_ok and "range" in bad_ts_err, "out-of-range TSTInfo genTime rejected")
 
     finally:
         shutil.rmtree(work, ignore_errors=True)
