@@ -28,7 +28,7 @@ VALUED = {"--compile", "--output-format", "--export-dependency-info", "--output-
           "--leaderboard-identifier-prefix", "--leaderboard-set-identifier-prefix"}
 FLAGS = {"--warnings", "--errors", "--notices", "--compress-pngs", "--include-all-app-icons", "--skip-app-store-deployment", "--include-sticker-content", "--version", "--print-asset-tag-combinations"}
 # Not implemented by the Linux writer: reject instead of ignoring when set.
-REJECT_IF_SET = ("--asset-pack-output-specifications", "--sticker-pack-strings-file", "--stickers-icon-role", "--include-sticker-content")
+REJECT_IF_SET = ("--asset-pack-output-specifications",)
 PLATFORMS = {"iphoneos": {"universal", "iphone", "ipad"}, "iphonesimulator": {"universal", "iphone", "ipad"}, "macosx": {"universal", "mac"}}
 IMG_KEYS = {"filename", "idiom", "scale"}
 DARK = [{"appearance": "luminosity", "value": "dark"}]
@@ -236,7 +236,9 @@ def deliver(o, docs, platform, one, files, partial, before="", copies=()):
     out = one("--compile"); words = left_out(o, docs, platform, one, before)  # first: it can refuse a set that the platform has no use for
     partial = {**partial, **colour_keys(o, docs, platform, one)}; os.makedirs(out, exist_ok=True); at = lambda n: os.path.abspath(os.path.join(out, n)); res = [at(n) for n in files] + [at(n) for _, n in copies]
     for n, data in files.items():
-        with open(at(n), "wb") as f: f.write(data)
+        dst = at(n)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        with open(dst, "wb") as f: f.write(data)
     for src, n in copies: shutil.copyfile(src, at(n))
     cgbi_icons([at(n) for n in files if n.endswith(".png")], platform, o, docs[0])  # 10.INIX-799
     pp = one("--output-partial-info-plist")
@@ -464,7 +466,8 @@ MOBILE_OPTIONS = {"--compile", "--platform", "--minimum-deployment-target", "--a
                   "--development-region", "--bundle-identifier", "--target-name", "--enable-incremental-distill", "--enable-on-demand-resources", "--notices", "--warnings", "--errors", "--compress-pngs", "--skip-app-store-deployment",
                   "--widget-background-color", "--include-language", "--include-partial-info-plist-localizations", "--optimization", "--ui-framework-family",
                   "--leaderboard-identifier-prefix", "--leaderboard-set-identifier-prefix"}  # Swift Build passes the last two to every tvOS target; they name Game Center sets, a kind of asset that is an error (c552 i_tvos, i_tvos_ext)
-UNIFIED_OPTIONS = {"--alternate-app-icon", "--include-all-app-icons", "--standalone-icon-behavior", "--launch-image", "--complication"}  # what scripts/assets/unicar.py reads as well
+UNIFIED_OPTIONS = {"--alternate-app-icon", "--include-all-app-icons", "--standalone-icon-behavior", "--launch-image", "--complication",
+                   "--sticker-pack-identifier-prefix", "--sticker-pack-strings-file", "--stickers-icon-role", "--include-sticker-content"}  # what scripts/assets/unicar.py / stickercar.py read as well
 SYMBOL_OPTIONS = ("--generate-swift-asset-symbols", "--generate-objc-asset-symbols", "--generate-asset-symbol-index")
 LOW_MAC = "unsupported macOS catalogue at --minimum-deployment-target {}: actool adds an older form of each image for releases before 10.15, which was not compared (INIX-608, INIX-569, mo-u65lcr)"
 OLDEST = {"iphoneos": (13,), "iphonesimulator": (13,), "appletvos": (13,), "appletvsimulator": (13,), "watchos": (6,), "watchsimulator": (6,), "macosx": (10, 15)}  # the first release without a second, older form of each image in actool's car
@@ -637,7 +640,7 @@ def main(argv):
     if not docs: die(TOOL, "no input .xcassets given")
     for d in docs:
         if not os.path.isdir(d): die(d, "asset catalogue not found")
-        if os.path.splitext(d.rstrip("/"))[1] not in (".xcassets", ".icon"): die(d, f"unsupported input '{os.path.basename(d)}' (only .xcassets catalogues and .icon bundles; .xcstickers is not supported)")
+        if os.path.splitext(d.rstrip("/"))[1] not in (".xcassets", ".icon", ".xcstickers"): die(d, f"unsupported input '{os.path.basename(d)}' (expected .xcassets, .xcstickers, or .icon)")
     if "--print-asset-tag-combinations" in o:
         # Swift Build asks this of every app target (SWBApplePlatform/AssetCatalogCompiler.swift). Without on-demand-resource tags the answer is an empty list;
         # a tagged asset would need the real combinations, so it is rejected rather than answered wrongly (3.INIX-121).
@@ -651,6 +654,46 @@ def main(argv):
     if platform not in PLATFORMS and platform not in WATCH_PLATFORMS + VISION_PLATFORMS + TV_PLATFORMS: die(docs[0], f"unsupported platform '{platform}' (this Linux actool handles iphoneos, iphonesimulator, macosx, watchos, watchsimulator, appletvos, appletvsimulator, xros, xrsimulator)")
     if any(k in o for k in SYMBOL_OPTIONS): return symbol_run(o, docs, platform, one)
     if not one("--compile"): die(docs[0], "--compile is required")
+    sticker_docs = [d for d in docs if d.rstrip("/").endswith(".xcstickers")]
+    if sticker_docs:
+        import stickercar
+        try:
+            s_files, s_partial, s_notes = stickercar.compile_xcstickers(
+                sticker_docs, platform, mdt=one("--minimum-deployment-target") or "17.0",
+                id_prefix=one("--sticker-pack-identifier-prefix"),
+                strings_file=one("--sticker-pack-strings-file"),
+                icon_role=one("--stickers-icon-role"),
+                app_icon=one("--app-icon"),
+            )
+        except stickercar.W.SecurityError as e:
+            print(e, file=sys.stderr); return 1
+        except stickercar.CarError as e:
+            die(e.path, e.msg)
+        other_docs = [d for d in docs if not d.rstrip("/").endswith(".xcstickers")]
+        if not other_docs:
+            out = one("--compile"); os.makedirs(out, exist_ok=True)
+            res = []
+            for n, data in sorted(s_files.items()):
+                dst = os.path.abspath(os.path.join(out, n))
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                with open(dst, "wb") as f: f.write(data)
+                res.append(dst)
+            pp = one("--output-partial-info-plist")
+            if pp:
+                with open(pp, "wb") as f: f.write(plistlib.dumps(s_partial, fmt=plistlib.FMT_XML))
+                res.append(os.path.abspath(pp))
+            res.sort()
+            if one("--export-dependency-info"):
+                with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), docs, res))
+            for note in s_notes: print(note, file=sys.stderr)
+            sys.stdout.write("/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
+            return 0
+        # Mixed .xcstickers + .xcassets run: write sticker outputs and continue compiling .xcassets
+        out = one("--compile"); os.makedirs(out, exist_ok=True)
+        for n, data in s_files.items():
+            dst = os.path.join(out, n); os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(dst, "wb") as f: f.write(data)
+        docs = other_docs
     if "--launch-image" in o and not ios and platform not in TV_PLATFORMS: die(docs[0], f"unsupported option --launch-image for {platform}")
     if "--complication" in o and platform not in WATCH_PLATFORMS: die(docs[0], "unsupported option --complication outside watchOS (INIX-141)")
     if one("--enable-on-demand-resources") == "YES" and tagged(docs): die(docs[0], "unsupported option --enable-on-demand-resources YES with on-demand-resource-tags (INIX-078 stand-in)")

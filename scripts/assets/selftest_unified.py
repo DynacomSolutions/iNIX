@@ -12,7 +12,7 @@ run first."""
 import ast, base64, concurrent.futures, contextlib, hashlib, io, json, os, plistlib, re, struct, sys, tempfile, zlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "swiftbuild", "standins")]
 sys.dont_write_bytecode = True; os.environ.update(INIX_ACTOOL_XCODE="27", INIX_VIRAPTOR_ACTOOL="")  # before the first import of watchcar.py, which reads it
-MODULES = ("jpegfile", "vraster", "vstroke", "svgdraw", "pdfdraw", "vectorcar", "symbolcar", "syscolours")
+MODULES = ("jpegfile", "heicfile", "stickercar", "vraster", "vstroke", "svgdraw", "pdfdraw", "vectorcar", "symbolcar", "syscolours")
 PLATFORMS = {"ios": ("iphoneos", "18.0", ("iphone", "ipad")), "mac": ("macosx", "14.0", ("mac",)), "tv": ("appletvos", "18.0", ("tv",)), "watch": ("watchos", "11.0", ("watch",)), "vision": ("xros", "2.0", ("vision",)), "catalyst": ("macosx", "18.0", ("ipad",))}
 INFO = {"author": "xcode", "version": 1}
 sha = lambda d: hashlib.sha256(d).hexdigest()
@@ -600,7 +600,7 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
                                    "Comp.complicationset/Circular.imageset/Contents.json": js(imageset([image("b.png", "2x", "watch")])), "Comp.complicationset/Circular.imageset/b.png": flat(4, 4, (3, 2, 1))}, "ios", "'role' in 'assets' has a value of the wrong type"),  # a kind that iOS leaves out, read for the warnings alone
            "json-nan": (lambda: {"One.imageset/Contents.json": b'{"images": [], "info": {"version": NaN}}'}, "tv", "NaN is not valid JSON"),
            "device-mac": (one("a.png", flat(4, 4, (1, 2, 3))), "ios", "target device 'mac' in a car for iOS"), "device-odd": (one("a.png", flat(4, 4, (1, 2, 3))), "tv", "unknown target device 'foo'"),
-           "stickers": (lambda: {"Pack.stickerpack/Contents.json": js({"info": INFO})}, "ios", "stickerpack")}
+           "stickers-bad-grid": (lambda: {"Pack.stickerpack/Contents.json": js({"info": INFO, "properties": {"grid-size": "invalid"}})}, "ios", "grid-size")}
 
 NOTED = {"curves": (curves, "ios", FAINT), "group-edge": (one("a.svg", SVG.format(9.4, 9, "9.4 9", '<g opacity=".5"><path d="M0 0h20v20h-20z"/></g>').encode()), "ios", FAINT), "shape-edge": (one("a.svg", SVG.format(10.5, 10.5, "10.5 10.5", '<rect x="2" y="2" width="20" height="6" fill="red" stroke="blue" stroke-width=".25" stroke-dasharray="16 4 2 4 16 4 2 4" stroke-dashoffset="-2" opacity=".5"/>').encode()), "ios", FAINT), "symbol-arc": (glyphs(Regular_M=slab(), Bold_M='<path d="M0 0L40 0A20 20 0 0 1 0 -20Z"/>'), "ios", FAINT), "symbol-guess": (unguided("Bold-L", glyphs(**ways(lambda i: slab(60 + i)), Bold_L=slab(80))), "ios", FAINT),
          "symbol-round": (glyphs(**ways(lambda i: f'<rect x="1" y="-41" width="{60 + i}" height="40" rx="0"/>')), "ios", FAINT), "symbol-far": (glyphs(**ways(lambda i: slab(3100 + i))), "ios", FAINT), "pdf-grey": (one("a.pdf", pdf("0.25 g 1 1 6 6 re f", 9, 9)), "ios", "the copy of this PDF file in the car can differ from actool's: it has a plain grey profile"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension"),
@@ -655,7 +655,7 @@ def bundle_case(target, strict):
     return "" if (code, set(files), "'CFBundleIconName': 'My Icon'" in keys) == want and all(files.values()) and says in err.getvalue() else f"exit {code}, {files}, {keys}: {err.getvalue()[-300:]}"
 
 def module(name):
-    import jpegfile, pdfdraw, svgdraw, symbolcar, syscolours, vectorcar, vraster, vstroke  # by name: scripts/runner/run.py reads the imports to find the files that this cell needs
+    import heicfile, jpegfile, pdfdraw, stickercar, svgdraw, symbolcar, syscolours, vectorcar, vraster, vstroke  # by name: scripts/runner/run.py reads the imports to find the files that this cell needs
     locals()[name].self_test(); return "ok"
 
 def namesakes():

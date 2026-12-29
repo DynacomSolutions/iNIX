@@ -186,8 +186,19 @@ class T(unittest.TestCase):
             rc, _, err = run("actool", c, "--compile", self.t + "/o", *args, env=env)
             self.assertEqual(rc, 1); self.assertIn(why, err)
         rc, _, err = run("actool", os.path.join(self.t, "S.xcstickers"), "--compile", self.t + "/o"); self.assertEqual(rc, 1)
-        os.mkdir(os.path.join(self.t, "S.xcstickers"))
-        rc, _, err = run("actool", os.path.join(self.t, "S.xcstickers"), "--compile", self.t + "/o"); self.assertIn("unsupported input", err)
+        st_cat = os.path.join(self.t, "S.xcstickers"); pack = os.path.join(st_cat, "Pack.stickerpack"); st = os.path.join(pack, "a.sticker")
+        os.makedirs(st)
+        json.dump({"info": {"author": "xcode", "version": 1}}, open(os.path.join(st_cat, "Contents.json"), "w"))
+        json.dump({"info": {"author": "xcode", "version": 1}, "properties": {"grid-size": "regular"}, "stickers": [{"filename": "a.sticker"}]}, open(os.path.join(pack, "Contents.json"), "w"))
+        json.dump({"info": {"author": "xcode", "version": 1}, "properties": {"filename": "a.png"}}, open(os.path.join(st, "Contents.json"), "w"))
+        sys.path.insert(0, os.path.join(REPO, "scripts/assets")); import stickercar
+        open(os.path.join(st, "a.png"), "wb").write(stickercar._tiny_png(16, 16))
+        out_s = os.path.join(self.t, "o-stickers"); pp_s = os.path.join(self.t, "s-partial.plist")
+        rc, _, err = run("actool", st_cat, "--compile", out_s, "--platform", "iphoneos", "--output-partial-info-plist", pp_s, "--sticker-pack-identifier-prefix", "com.example.")
+        self.assertEqual(rc, 0, err)
+        self.assertTrue(os.path.isfile(os.path.join(out_s, "Pack.stickerpack", "Info.plist")))
+        self.assertTrue(os.path.isfile(os.path.join(out_s, "Pack.stickerpack", "a.png")))
+        self.assertEqual(plistlib.load(open(pp_s, "rb"))["NSStickerPacks"], ["com.example.Pack"])
 
     def test_actool_leaves_out_the_images_of_other_platforms(self):  # 3.INIX-122, mo-u65lcr: one of the images is for the platform, actool warns about the others
         sys.path.insert(0, os.path.join(REPO, "scripts/assets")); import car; c = self.cat("Variant-Platforms.imageset")
