@@ -334,6 +334,25 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Install pinned numpy for offline asset self-tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$(python3 -I -S -c 'import sys; print("cp%d%d" % sys.version_info[:2])')
+          nsha=$(awk -v t="$tag" -v a="$(uname -m)" '$1 == t && $2 == a { print $3 }' scripts/ci/numpy-wheels.txt)
+          nurl=$(awk -v t="$tag" -v a="$(uname -m)" '$1 == t && $2 == a { print $4 }' scripts/ci/numpy-wheels.txt)
+          test -n "$nsha" && test -n "$nurl"
+          grep -q "sha256:$nsha" scripts/ci/numpy-requirements.txt
+          pydeps="$RUNNER_TEMP/inix-pydeps"
+          whl="$RUNNER_TEMP/numpy.whl"
+          curl -fsSL "$nurl" -o "$whl"
+          printf '%s  %s\n' "$nsha" "$whl" | sha256sum -c -
+          mkdir -p "$pydeps"
+          python3 -I -S -m zipfile -e "$whl" "$pydeps"
+          rm -f "$whl"
+          INIX_PYDEPS="$pydeps" python3 -I -c 'import os, sys; sys.path.insert(0, os.environ["INIX_PYDEPS"]); import numpy; assert os.path.realpath(numpy.__file__).startswith(os.path.realpath(os.environ["INIX_PYDEPS"]) + os.sep), numpy.__file__'
+          echo "INIX_PYDEPS=$pydeps" >> "$GITHUB_ENV"
+
       - name: Run Linux-side signing, entitlement, DMG, and distribution checks
         shell: bash
         run: |
