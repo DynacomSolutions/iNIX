@@ -41,6 +41,11 @@ on:
           - both
           - dmg
           - zip
+      draft_release:
+        description: 'Publish notarised real build assets to a draft GitHub release on main'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -461,3 +466,46 @@ jobs:
           path: ${{ runner.temp }}/upload
           if-no-files-found: error
           retention-days: 30
+
+  draft-release:
+    name: Create draft GitHub release
+    needs: signed
+    if: inputs.mode == 'real' && inputs.draft_release && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.app_name }}-macos27-gatekeeper-real
+          path: ${{ runner.temp }}/release-assets
+
+      - name: Verify release asset checksums
+        shell: bash
+        working-directory: ${{ runner.temp }}/release-assets
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+
+      - name: Create draft release
+        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
+        with:
+          token: ${{ github.token }}
+          tag_name: macos27-gatekeeper-test-${{ github.run_number }}
+          draft: true
+          name: ${{ inputs.app_name }} macOS 27 Gatekeeper Test (build ${{ github.run_number }})
+          body: |
+            Developer ID signed, Apple notarised, and stapled macOS 27 Gatekeeper test app built 100% on Linux via iNIX.
+
+            Built from commit: ${{ github.sha }}
+
+            Verification:
+            1. Download the release assets and verify checksums:
+               `shasum -a 256 -c SHA256SUMS`
+            2. Double-click the `.dmg` on macOS 27 with `com.apple.quarantine` intact to verify Gatekeeper accepts the notarised and stapled app without bypass.
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          files: |
+            ${{ runner.temp }}/release-assets/*
