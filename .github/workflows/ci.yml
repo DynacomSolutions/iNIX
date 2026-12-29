@@ -150,6 +150,8 @@ jobs:
           bash scripts/ci/metal-xctoolchain-cache.sh --self-test
           python3 -I scripts/metal-wine/standin_selftest.py
           python3 -I scripts/ci/resource_feature_matrix.py --self-test
+          python3 -I scripts/ci/test_arm_modular_and_cache.py --self-test
+          python3 -I scripts/ci/test_arm_cache_parallel.py --self-test
           python3 -I scripts/texture-native/ci_oracle.py --check-expect
           python3 -I scripts/texture-native/ci_oracle.py --self-test
           python3 -I scripts/hfsdmg/udif_info.py --self-test
