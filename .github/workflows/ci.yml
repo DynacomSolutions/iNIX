@@ -81,6 +81,15 @@ jobs:
           sh -n scripts/ci/use_private_sdk_image.sh
           bash -n scripts/ci/metal-xctoolchain-cache.sh
           bash -n apps/inix-companion/scripts/verify_layer_a_device.sh
+          bash -n apps/inix-parity-runner/build.sh
+          bash -n scripts/macos-vm/run-parity-vm.sh
+
+      - name: Self-test iNIX Parity Runner bundle and VM script
+        run: |
+          set -euo pipefail
+          python3 -I apps/inix-parity-runner/scripts/selftest.py
+          bash apps/inix-parity-runner/build.sh --dry-run
+          bash scripts/macos-vm/run-parity-vm.sh --self-test
 
       - name: Self-test Layer A device script input validation
         run: |
