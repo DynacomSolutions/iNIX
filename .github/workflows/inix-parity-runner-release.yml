@@ -232,21 +232,30 @@ jobs:
           name: inix-parity-runner-${{ inputs.version }}
           path: ${{ runner.temp }}/release-assets
 
-      - name: Create draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: inix-parity-runner-v${{ inputs.version }}
+      - name: Verify release asset checksums
         shell: bash
+        working-directory: ${{ runner.temp }}/release-assets
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/release-assets"
           sha256sum -c SHA256SUMS
-          gh release create "$TAG" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --draft \
-            --title "iNIX Parity Runner v${APP_VERSION}" \
-            --notes "Native macOS ARM64 parity test harness built on Linux with iNIX. Note: CI release builds are ad-hoc signed and not notarised. macOS Gatekeeper rejects unsigned/ad-hoc apps by default; right-click Open or run 'xattr -dr com.apple.quarantine \"iNIX Parity Runner.app\"' unless you re-sign with a Developer ID." \
-            iNIX-Parity-Runner-*.zip \
-            iNIX-Parity-Runner-*.dmg \
-            SHA256SUMS
+
+      - name: Create draft release
+        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
+        with:
+          token: ${{ github.token }}
+          tag_name: inix-parity-runner-v${{ inputs.version }}-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          draft: true
+          name: iNIX Parity Runner v${{ inputs.version }} (build ${{ github.run_number }})
+          body: >-
+            Native macOS ARM64 parity test harness built on Linux with iNIX.
+            Note: CI release builds are ad-hoc signed and not notarised.
+            macOS Gatekeeper rejects unsigned/ad-hoc apps by default;
+            right-click Open or run 'xattr -dr com.apple.quarantine "iNIX Parity Runner.app"'
+            unless you re-sign with a Developer ID.
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          files: |
+            ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-${{ inputs.version }}-arm64.zip
+            ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-${{ inputs.version }}-arm64.dmg
+            ${{ runner.temp }}/release-assets/SHA256SUMS
