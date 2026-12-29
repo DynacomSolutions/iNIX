@@ -294,6 +294,7 @@ jobs:
           python3 -I scripts/ib/selftest_uikit.py
           python3 -I scripts/l10n/selftest.py
           python3 -I scripts/metal-linux/selftest.py
+          python3 -I scripts/reality/reality710.py selftest
           python3 -I scripts/metal-wine/standin_selftest.py
           python3 -I scripts/appletools/selftest.py General540
           python3 -I scripts/swiftbuild/standins/selftest.py --skip-visionos

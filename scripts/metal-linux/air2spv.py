@@ -4901,7 +4901,12 @@ class Tx:
     # ---- control flow -------------------------------------------------------------------------------------------------------------------------------------------------------
     def phi_stores(self, bname):
         for res, v in self.phi_edges.get(bname, ()):
-            self.e(f"OpStore {self.phivar[res]} {self.to_gen(v, self.kind.get(res))}")
+            kind = self.kind.get(res)
+            if v[0] == "const" and v[1][0] == "ptr" and v[2] in ("null", "zero", "undef", "poison"):
+                val = self.s.null(self.sty(v[1], kind))
+            else:
+                val = self.to_gen(v, kind)
+            self.e(f"OpStore {self.phivar[res]} {val}")
 
     def terminator(self, i, bname):
         if bname is None: return
