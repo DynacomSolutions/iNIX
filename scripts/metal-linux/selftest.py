@@ -4646,38 +4646,77 @@ class RealityKitFragmentParity(unittest.TestCase):   # mo-nfcgwc: fsUnlit & fsRe
             with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
                 air2spv.assemble(text, os.path.join(t, "fsRealityPbr.spv"))
 
-    def test_phi_of_global_pointer_and_null_uses_u32_null(self):
-        src = """target triple = "air64_v26-apple-macosx14.0.0"
-@tbl = internal unnamed_addr addrspace(2) constant float 3.0
-define <4 x float> @fsNullPhi(ptr addrspace(2) %flagp) {
-entry:
-  %flag = load i32, ptr addrspace(2) %flagp, align 4
-  %cond = icmp ne i32 %flag, 0
-  br i1 %cond, label %then, label %else
+    def test_phi_and_select_of_word_array_pointer_and_null_promote_to_gen(self):
+        cases = (
+            ("global", '@tbl = internal unnamed_addr addrspace(2) constant float 3.0\n', "ptr addrspace(2) @tbl", "addrspace(2)", 2),
+            ("private", "", "ptr %priv", "", 4),
+            ("threadgroup", "@tg = internal addrspace(3) global float undef, align 4\n", "ptr addrspace(3) @tg", "addrspace(3)", 8),
+        )
+        for kind, decl, ptr_ref, ptr_as, gentag in cases:
+            alloc = "  %priv = alloca float, align 4\n  store float 3.0, ptr %priv, align 4\n" if kind == "private" else ""
+            for op in ("phi", "select"):
+                with self.subTest(kind=kind, op=op):
+                    if op == "phi":
+                        merge = f"""  br i1 %cond, label %then, label %else
 then:
   br label %join
 else:
   br label %join
 join:
-  %p = phi ptr addrspace(2) [ @tbl, %then ], [ null, %else ]
-  %v = load float, ptr addrspace(2) %p, align 4
-  %r = insertelement <4 x float> zeroinitializer, float %v, i32 0
-  ret <4 x float> %r
-}
-!air.fragment = !{!0}
-!0 = !{ptr @fsNullPhi, !1, !2}
+  %p = phi ptr {ptr_as} [ {ptr_ref.split()[-1]}, %then ], [ null, %else ]"""
+                    else:
+                        merge = f"  %p = select i1 %cond, {ptr_ref}, ptr {ptr_as} null"
+                    if kind == "threadgroup":
+                        sig = "define void @fsNullMerge(ptr addrspace(1) %out, ptr addrspace(2) %flagp)"
+                        ret = "  store float %checked, ptr addrspace(1) %out, align 4\n  ret void"
+                        meta = """!air.kernel = !{!0}
+!0 = !{ptr @fsNullMerge, !1, !2}
+!1 = !{}
+!2 = !{!3, !4}
+!3 = !{i32 0, !"air.buffer", !"air.location_index", i32 0, i32 1, !"air.read_write", !"air.address_space", i32 1, !"air.arg_type_size", i32 4, !"air.arg_type_align_size", i32 4, !"air.arg_type_name", !"float", !"air.arg_name", !"out"}
+!4 = !{i32 1, !"air.buffer", !"air.location_index", i32 1, i32 1, !"air.read", !"air.address_space", i32 2, !"air.arg_type_size", i32 4, !"air.arg_type_align_size", i32 4, !"air.arg_type_name", !"uint", !"air.arg_name", !"flag"}"""
+                    else:
+                        sig = "define <4 x float> @fsNullMerge(ptr addrspace(2) %flagp)"
+                        ret = "  %r = insertelement <4 x float> zeroinitializer, float %checked, i32 0\n  ret <4 x float> %r"
+                        meta = """!air.fragment = !{!0}
+!0 = !{ptr @fsNullMerge, !1, !2}
 !1 = !{!3}
 !2 = !{!4}
 !3 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"float4"}
-!4 = !{i32 0, !"air.buffer", !"air.location_index", i32 0, i32 1, !"air.read", !"air.address_space", i32 2, !"air.arg_type_size", i32 4, !"air.arg_type_align_size", i32 4, !"air.arg_type_name", !"uint", !"air.arg_name", !"flag"}
+!4 = !{i32 0, !"air.buffer", !"air.location_index", i32 0, i32 1, !"air.read", !"air.address_space", i32 2, !"air.arg_type_size", i32 4, !"air.arg_type_align_size", i32 4, !"air.arg_type_name", !"uint", !"air.arg_name", !"flag"}"""
+                    src = f"""target triple = "air64_v26-apple-macosx14.0.0"
+{decl}{sig} {{
+entry:
+{alloc}  %flag = load i32, ptr addrspace(2) %flagp, align 4
+  %cond = icmp ne i32 %flag, 0
+{merge}
+  %is_null = icmp eq ptr {ptr_as} %p, null
+  %not_null = icmp ne ptr {ptr_as} %p, null
+  %v = load float, ptr {ptr_as} %p, align 4
+  %safe = select i1 %is_null, float 0.0, float %v
+  %checked = select i1 %not_null, float %safe, float 0.0
+{ret}
+}}
+{meta}
 """
-        tx = air2spv.Tx(llparse.parse(src), "fsNullPhi")
-        text, _, _ = tx.run()
-        self.assertEqual(tx.kind["p"], "global")
-        self.assertRegex(text, r"OpConstantNull %u32\b")
-        if TOOLS:
-            with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
-                air2spv.assemble(text, os.path.join(t, "fsNullPhi.spv"))
+                    tx = air2spv.Tx(llparse.parse(src), "fsNullMerge")
+                    text, refl, _ = tx.run()
+                    self.assertEqual(tx.kind["p"], "gen")
+                    self.assertEqual(tx.gen_srcs, {kind})
+                    self.assertIn(f"gentag {gentag}", refl)
+                    self.assertRegex(text, r"OpConstantNull %u64\b")
+                    self.assertNotRegex(text, r"OpConstantNull %u32\b")
+                    self.assertRegex(text, rf"OpDecorate %genxor\d+ SpecId {air2spv.SPEC_GEN_XOR}\b")
+                    self.assertIn("OpIEqual %bool", text)
+                    self.assertIn("OpINotEqual %bool", text)
+                    # Check that the tagged pointer (with bit 32 marker) never equals gen null (0) for any gen_xor in 0..3.
+                    tag = air2spv.GEN_TAG[kind] >> 62
+                    for gen_xor in range(4):
+                        tagged = (1 << 32) | ((tag ^ gen_xor) << 62)
+                        self.assertNotEqual(tagged, 0)
+                    if TOOLS:
+                        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as t:
+                            air2spv.assemble(text, os.path.join(t, f"{kind}_{op}.spv"))
 
     def test_negative_mixed_fc_and_buffer_pointer_refused(self):
         src = FS_REALITY_PBR_SHAPE.replace(
