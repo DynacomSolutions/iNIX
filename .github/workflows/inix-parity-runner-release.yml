@@ -1,0 +1,249 @@
+name: iNIX Parity Runner release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Marketing version (e.g. 1.0.0)'
+        required: true
+        type: string
+        default: '1.0.0'
+      bundle_id:
+        description: 'CFBundleIdentifier'
+        required: true
+        type: string
+        default: 'dev.inix.parity-runner'
+      draft_release:
+        description: 'Attach verified packages to a draft GitHub release on the default branch'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inix-parity-runner-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  APP_VERSION: ${{ inputs.version }}
+  BUNDLE_ID: ${{ inputs.bundle_id }}
+  LLVM_URL: https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.3/LLVM-23.1.3-Linux-X64.tar.xz
+  LLVM_SHA: ca9fe385a5d9e2d88132dc0e23a00e9f87f38fa75f67207b5e457d208e71d013
+  RCS_URL: https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz
+  RCS_SHA: dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
+  RCS_BIN_SHA: dab9a7465f96aba3c81e793775510f745b91a46b6418e89f7317b5d8fc7bcea2
+  LZFSE_URL: https://github.com/lzfse/lzfse/archive/refs/tags/lzfse-1.0.tar.gz
+  LZFSE_SHA: cf85f373f09e9177c0b21dbfbb427efaedc02d035d2aade65eb58a3cbf9ad267
+  PIP_URL: https://bootstrap.pypa.io/pip/zipapp/pip-26.2.2.pyz
+  PIP_SHA: e5ef64ef63ff89a746014ad81658b76c1940385fdcdbc4fcbfa6e3ef1887352d
+
+jobs:
+  build:
+    name: Build iNIX Parity Runner.app on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I - "$APP_VERSION" "$BUNDLE_ID" <<'PY'
+          import re, sys
+          version, bundle_id = sys.argv[1:3]
+          if not re.fullmatch(r"\A[0-9]+(\.[0-9]+){0,2}\Z", version):
+              print("error: invalid version", file=sys.stderr)
+              sys.exit(2)
+          if not re.fullmatch(r"\A[A-Za-z0-9][A-Za-z0-9.-]*\Z", bundle_id) or ".." in bundle_id or bundle_id.endswith("."):
+              print("error: invalid bundle_id", file=sys.stderr)
+              sys.exit(2)
+          PY
+
+      - name: Run offline app and VM self-tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I apps/inix-parity-runner/scripts/selftest.py
+          bash -n apps/inix-parity-runner/build.sh
+          bash scripts/macos-vm/run-parity-vm.sh --self-test
+
+      - name: Try pre-baked private macOS SDK CI image
+        id: private-sdk
+        shell: bash
+        env:
+          INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN }}
+          INIX_MACOS_CI_IMAGE_OVERRIDE: ${{ vars.INIX_MACOS_CI_IMAGE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${INIX_MACOS_CI_IMAGE_OVERRIDE:-}" ]; then
+            echo "INIX_MACOS_CI_IMAGE is not set; falling back to SHA-verified lazy_sdks.py extract."
+            echo "INIX_SDK_IMAGE_USED=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          export INIX_SDK_IMAGE="$INIX_MACOS_CI_IMAGE_OVERRIDE"
+          rc=0
+          sh scripts/ci/use_private_sdk_image.sh || rc=$?
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 10 ]; then
+            exit "$rc"
+          fi
+
+      - name: Install build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends build-essential cmake libssl-dev zlib1g-dev libbz2-dev uuid-dev zip
+
+      - name: Compute MacOSX SDK cache key
+        if: steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
+        id: tc-cache-key
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin=$(python3 -I -c 'import sys; sys.path.insert(0, "scripts/sdk"); import xcode_images as X; print(X.STABLE["pin"] + "-" + X.PINS[X.STABLE["pin"]]["manifest"].replace("sha256:", "")[:16])')
+          echo "pin=${pin}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore LLVM 23.1.3 and MacOSX SDK cache
+        if: steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
+        id: tc-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tc
+          key: inix-parity-tc-${{ runner.os }}-${{ runner.arch }}-${{ steps.tc-cache-key.outputs.pin }}-${{ env.LLVM_SHA }}-${{ env.LZFSE_SHA }}-${{ env.PIP_SHA }}-${{ hashFiles('scripts/sdk/lazy_sdks.py', 'scripts/sdk/tart_reassemble.py', 'scripts/ci/pip-fsapfs.txt') }}
+
+      - name: Prepare LLVM 23.1.3 and MacOSX SDK (fallback)
+        if: steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tc="$RUNNER_TEMP/tc"
+          if [ "${{ steps.tc-cache.outputs.cache-hit }}" != "true" ]; then
+            mkdir -p "$tc/dl" "$tc/llvm" "$tc/src" "$tc/lib" "$tc/xcode" "$tc/layers"
+
+            curl -fsSL "$LLVM_URL" -o "$tc/dl/llvm.tar.xz"
+            printf '%s  %s\n' "$LLVM_SHA" "$tc/dl/llvm.tar.xz" | sha256sum -c -
+            tar -xJf "$tc/dl/llvm.tar.xz" -C "$tc/llvm"
+            rm -f "$tc/dl/llvm.tar.xz"
+
+            curl -fsSL "$LZFSE_URL" -o "$tc/dl/lzfse.tgz"
+            printf '%s  %s\n' "$LZFSE_SHA" "$tc/dl/lzfse.tgz" | sha256sum -c -
+            tar -xzf "$tc/dl/lzfse.tgz" -C "$tc/src"
+            gcc -O2 -shared -fPIC -o "$tc/lib/liblzfse.so" $(ls "$tc"/src/lzfse-lzfse-1.0/src/*.c | grep -v lzfse_main)
+            rm -rf "$tc/dl/lzfse.tgz" "$tc/src"
+
+            curl -fsSL "$PIP_URL" -o "$tc/dl/pip.pyz"
+            printf '%s  %s\n' "$PIP_SHA" "$tc/dl/pip.pyz" | sha256sum -c -
+            python3 "$tc/dl/pip.pyz" install --quiet --break-system-packages --target "$tc/pydeps" --require-hashes -r scripts/ci/pip-fsapfs.txt
+            rm -f "$tc/dl/pip.pyz"
+
+            export INIX_PYDEPS="$tc/pydeps"
+            export INIX_LIBLZFSE="$tc/lib/liblzfse.so"
+            export INIX_LAYER_CACHE="$tc/layers"
+            export INIX_LAYER_CACHE_MAX_BYTES=12884901888
+            stable_args=$(python3 -I scripts/sdk/xcode_images.py stable-args)
+            python3 -I scripts/sdk/lazy_sdks.py extract --out "$tc/xcode" --platforms MacOSX $stable_args --layers 4 --stats "$tc/lazy-stats.json"
+            rm -rf "$tc/layers"
+          fi
+
+          mac_sdk=$(find "$tc/xcode" -maxdepth 6 -type d -name 'MacOSX*.sdk' | sort | tail -n 1)
+          test -n "$mac_sdk"
+          test -x "$tc/llvm/LLVM-23.1.3-Linux-X64/bin/clang"
+          echo "INIX_LLVM_BIN=$tc/llvm/LLVM-23.1.3-Linux-X64/bin" >> "$GITHUB_ENV"
+          echo "INIX_MACOS_SDK=$mac_sdk" >> "$GITHUB_ENV"
+
+      - name: Install pinned rcodesign 0.29.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/tools"
+          mkdir -p "$work/rcs"
+          curl -fsSL "$RCS_URL" -o "$work/rcs.tgz"
+          printf '%s  %s\n' "$RCS_SHA" "$work/rcs.tgz" | sha256sum -c -
+          tar -xzf "$work/rcs.tgz" -C "$work/rcs"
+          cp "$work"/rcs/*/rcodesign "$work/rcodesign"
+          chmod +x "$work/rcodesign"
+          printf '%s  %s\n' "$RCS_BIN_SHA" "$work/rcodesign" | sha256sum -c -
+          echo "INIX_RCODESIGN=$work/rcodesign" >> "$GITHUB_ENV"
+
+      - name: Build pinned HFS+ DMG tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I scripts/distribute/dist.py hfs-tools --work "$RUNNER_TEMP/hfs-tools"
+
+      - name: Build iNIX Parity Runner.app and package zip + dmg
+        shell: bash
+        run: |
+          set -euo pipefail
+          dist="$RUNNER_TEMP/dist"
+          out="$RUNNER_TEMP/release-assets"
+          mkdir -p "$dist" "$out"
+
+          bash apps/inix-parity-runner/build.sh \
+            --out "$dist" \
+            --version "$APP_VERSION" \
+            --build "$GITHUB_RUN_NUMBER" \
+            --bundle-id "$BUNDLE_ID"
+
+          (cd "$dist" && zip -r -y "$out/iNIX-Parity-Runner-${APP_VERSION}-arm64.zip" "iNIX Parity Runner.app")
+
+          python3 -I scripts/distribute/dist.py dmg \
+            --mode dry-run \
+            --rcodesign "$INIX_RCODESIGN" \
+            --app "$dist/iNIX Parity Runner.app" \
+            --out "$out/iNIX-Parity-Runner-${APP_VERSION}-arm64.dmg" \
+            --volname "iNIX Parity Runner" \
+            --applications-link \
+            --volume-icon "$dist/iNIX Parity Runner.app/Contents/Resources/AppIcon.icns" \
+            --hfs-tools "$RUNNER_TEMP/hfs-tools"
+
+          (cd "$out" && sha256sum iNIX-Parity-Runner-*.zip iNIX-Parity-Runner-*.dmg > SHA256SUMS && sha256sum -c SHA256SUMS)
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inix-parity-runner-${{ inputs.version }}
+          path: |
+            ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.zip
+            ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.dmg
+            ${{ runner.temp }}/release-assets/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  draft-release:
+    name: Create draft GitHub release
+    needs: build
+    if: inputs.draft_release == true && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: inix-parity-runner-${{ inputs.version }}
+          path: ${{ runner.temp }}/release-assets
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: inix-parity-runner-v${{ inputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/release-assets"
+          sha256sum -c SHA256SUMS
+          gh release create "$TAG" \
+            --draft \
+            --title "iNIX Parity Runner v${APP_VERSION}" \
+            --notes "Native macOS ARM64 parity test harness built on Linux with iNIX." \
+            iNIX-Parity-Runner-*.zip \
+            iNIX-Parity-Runner-*.dmg \
+            SHA256SUMS
