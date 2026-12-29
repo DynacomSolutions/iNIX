@@ -33,6 +33,60 @@ DURATION_TYPES = ("fps", "fixed")
 STICKER_EXTS = (".png", ".jpg", ".jpeg", ".gif", ".apng", ".heic", ".heif")
 ICON_EXTS = (".png",)
 MAX_STICKER_BYTES = 500 * 1024  # 500 KB Apple iMessage sticker asset limit
+MAX_SEQUENCE_BYTES = 500 * 1024  # 500 KB total Apple iMessage sticker sequence limit
+MAX_SEQUENCE_FRAMES = 60
+MAX_CATALOG_DEPTH = 32
+
+_SIZE_RE = re.compile(r"^[0-9]+(?:\.[0-9]+)?x[0-9]+(?:\.[0-9]+)?$")
+_SCALE_RE = re.compile(r"^[1-9][0-9]*x$")
+_IDIOM_RE = re.compile(r"^[A-Za-z0-9-]+$")
+_XML_INVALID_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+
+
+def _check_safe_name(folder, name, label="filename"):
+    """Reject empty names, NULs, absolute paths, separators, and traversal segments."""
+    if not isinstance(name, str) or not name or "\0" in name:
+        raise W.SecurityError(folder, f"invalid {label} {name!r}")
+    if name in (".", "..") or "/" in name or "\\" in name or os.path.isabs(name):
+        raise W.SecurityError(folder, f"{label} '{name}' must not contain path separators or traversal")
+    return name
+
+
+def _check_rel_key(rel_path, label="output"):
+    """Validate a relative output key in the compiled files dict."""
+    if not isinstance(rel_path, str) or not rel_path or "\0" in rel_path:
+        raise W.SecurityError(str(rel_path), f"invalid {label} path {rel_path!r}")
+    if os.path.isabs(rel_path) or rel_path.startswith(("/", "\\")) or "\\" in rel_path:
+        raise W.SecurityError(rel_path, f"{label} path '{rel_path}' escapes output directory")
+    parts = [p for p in rel_path.split("/") if p]
+    if not parts or any(p in (".", "..") for p in parts):
+        raise W.SecurityError(rel_path, f"{label} path '{rel_path}' escapes output directory")
+    return rel_path
+
+
+def confine_output_path(out_dir, rel_path, label="output"):
+    """Resolve `rel_path` strictly inside `out_dir`, raising SecurityError on escape."""
+    _check_rel_key(rel_path, label=label)
+    base = os.path.realpath(out_dir)
+    dst = os.path.realpath(os.path.join(base, rel_path))
+    try:
+        common = os.path.commonpath([base, dst])
+    except ValueError:
+        raise W.SecurityError(rel_path, f"{label} path '{rel_path}' escapes output directory")
+    if common != base or dst == base:
+        raise W.SecurityError(rel_path, f"{label} path '{rel_path}' escapes output directory")
+    return dst
+
+
+def _put_file(files, rel_path, data, label="output"):
+    _check_rel_key(rel_path, label=label)
+    files[rel_path] = data
+
+
+def _validate_accessibility_label(folder, label):
+    if _XML_INVALID_RE.search(label):
+        raise CarError(folder, "accessibility-label contains invalid XML control characters")
+    return label
 
 
 def _load_contents(folder, doc):
@@ -75,20 +129,21 @@ def _sanitize_id(name):
     return cleaned or "sticker-pack"
 
 
-def compile_sticker(folder, doc, out_prefix, files):
+def compile_sticker(folder, doc, out_prefix, files, out_rel=None):
     """Compile a .sticker bundle. Returns its Info.plist entry dict."""
     c = _load_contents(folder, doc)
     props = c.get("properties") or {}
     if not isinstance(props, dict):
         raise CarError(folder, "sticker 'properties' must be an object")
-    fn = props.get("filename")
+    fn = _check_safe_name(folder, props.get("filename"), "sticker filename")
     raw = _validate_media(folder, fn, doc, "sticker")
-    rel_out = f"{out_prefix}/{fn}"
-    files[rel_out] = raw
-    entry = {"filename": fn}
+    rel_in_pack = out_rel if out_rel is not None else fn
+    rel_out = f"{out_prefix}/{rel_in_pack}"
+    _put_file(files, rel_out, raw, "sticker")
+    entry = {"filename": rel_in_pack}
     label = props.get("accessibility-label")
     if isinstance(label, str) and label:
-        entry["accessibility-label"] = label
+        entry["accessibility-label"] = _validate_accessibility_label(folder, label)
     return entry
 
 
@@ -111,16 +166,22 @@ def compile_sticker_sequence(folder, doc, out_prefix, files):
     frames = c.get("frames")
     if not isinstance(frames, list) or not frames:
         raise CarError(folder, "stickersequence must define a non-empty 'frames' list")
+    if len(frames) > MAX_SEQUENCE_FRAMES:
+        raise CarError(folder, f"stickersequence has {len(frames)} frames, exceeding limit of {MAX_SEQUENCE_FRAMES}")
 
-    seq_name = os.path.basename(folder.rstrip("/"))
+    seq_name = _check_safe_name(folder, os.path.basename(folder.rstrip("/")), "stickersequence name")
     seq_prefix = f"{out_prefix}/{seq_name}"
     frame_names = []
+    total_bytes = 0
     for fentry in frames:
         if not isinstance(fentry, dict):
             raise CarError(folder, f"invalid stickersequence frame entry {fentry!r}")
-        fn = fentry.get("filename")
+        fn = _check_safe_name(folder, fentry.get("filename"), "stickersequence frame filename")
         raw = _validate_media(folder, fn, doc, "stickersequence frame")
-        files[f"{seq_prefix}/{fn}"] = raw
+        total_bytes += len(raw)
+        if total_bytes > MAX_SEQUENCE_BYTES:
+            raise CarError(folder, f"stickersequence total size ({total_bytes} bytes) exceeds the {MAX_SEQUENCE_BYTES}-byte (500 KB) iMessage sticker limit")
+        _put_file(files, f"{seq_prefix}/{fn}", raw, "stickersequence frame")
         frame_names.append(fn)
 
     entry = {
@@ -133,7 +194,7 @@ def compile_sticker_sequence(folder, doc, out_prefix, files):
     }
     label = props.get("accessibility-label")
     if isinstance(label, str) and label:
-        entry["accessibility-label"] = label
+        entry["accessibility-label"] = _validate_accessibility_label(folder, label)
     return entry
 
 
@@ -156,23 +217,53 @@ def validate_stickerpack(folder, doc=None):
 def compile_stickerpack(folder, doc, files, id_prefix=None, strings_file=None):
     """Compile a .stickerpack bundle into files dict. Returns metadata dict."""
     c, grid_size, stickers = validate_stickerpack(folder, doc)
-    pack_dir = os.path.basename(folder.rstrip("/"))
+    pack_dir = _check_safe_name(folder, os.path.basename(folder.rstrip("/")), "stickerpack name")
     pack_stem = os.path.splitext(pack_dir)[0]
     compiled = []
+
+    # Pre-scan .sticker media filenames so colliding names get disambiguated cleanly.
+    sticker_fn_counts = {}
+    for item in stickers:
+        if not isinstance(item, dict):
+            continue
+        fn = item.get("filename")
+        if isinstance(fn, str) and os.path.splitext(fn)[1].lower() == ".sticker":
+            try:
+                child = W.safe_path(folder, fn, root=doc)
+                if os.path.isdir(child) and W.safe_isfile(child, "Contents.json", root=doc):
+                    sc = W.load(os.path.join(child, "Contents.json"))
+                    sfn = (sc.get("properties") or {}).get("filename") if isinstance(sc, dict) else None
+                    if isinstance(sfn, str) and sfn:
+                        sticker_fn_counts[sfn] = sticker_fn_counts.get(sfn, 0) + 1
+            except CarError:
+                pass
+    used_rel = set()
 
     for item in stickers:
         if not isinstance(item, dict):
             raise CarError(folder, f"invalid stickerpack entry {item!r}")
-        fn = item.get("filename")
-        if not isinstance(fn, str) or not fn:
-            raise CarError(folder, f"stickerpack entry missing filename: {item!r}")
+        fn = _check_safe_name(folder, item.get("filename"), "stickerpack entry filename")
         child = W.safe_path(folder, fn, root=doc)
         if not os.path.isdir(child):
             raise CarError(folder, f"sticker entry '{fn}' not found in sticker pack")
-        _, ext = os.path.splitext(fn)
+        stem, ext = os.path.splitext(fn)
         ext = ext.lower()
         if ext == ".sticker":
-            compiled.append(compile_sticker(child, doc, pack_dir, files))
+            sc = _load_contents(child, doc)
+            sprops = sc.get("properties") or {}
+            sfn = sprops.get("filename") if isinstance(sprops, dict) else None
+            out_rel = None
+            if isinstance(sfn, str) and sticker_fn_counts.get(sfn, 0) > 1:
+                safe_stem = _check_safe_name(folder, stem, "sticker name")
+                candidate = f"{safe_stem}/{sfn}"
+                n = 2
+                while candidate in used_rel:
+                    candidate = f"{safe_stem}-{n}/{sfn}"
+                    n += 1
+                out_rel = candidate
+            entry = compile_sticker(child, doc, pack_dir, files, out_rel=out_rel)
+            used_rel.add(entry["filename"])
+            compiled.append(entry)
         elif ext == ".stickersequence":
             compiled.append(compile_sticker_sequence(child, doc, pack_dir, files))
         else:
@@ -182,7 +273,7 @@ def compile_stickerpack(folder, doc, files, id_prefix=None, strings_file=None):
         if not os.path.isfile(strings_file):
             raise CarError(strings_file, f"sticker pack strings file '{strings_file}' not found")
         with open(strings_file, "rb") as f:
-            files[f"{pack_dir}/Localizable.strings"] = f.read()
+            _put_file(files, f"{pack_dir}/Localizable.strings", f.read(), "Localizable.strings")
 
     bundle_id = f"{id_prefix}{_sanitize_id(pack_stem)}" if id_prefix else _sanitize_id(pack_stem)
     info = {
@@ -192,7 +283,7 @@ def compile_stickerpack(folder, doc, files, id_prefix=None, strings_file=None):
         "StickerGridSize": grid_size,
         "Stickers": compiled,
     }
-    files[f"{pack_dir}/Info.plist"] = plistlib.dumps(info, fmt=plistlib.FMT_XML)
+    _put_file(files, f"{pack_dir}/Info.plist", plistlib.dumps(info, fmt=plistlib.FMT_XML), "Info.plist")
     return info
 
 
@@ -205,7 +296,7 @@ def _png_dimensions(data):
 def compile_stickersiconset(folder, doc, files, role=None):
     """Compile a .stickersiconset into loose PNG files and CFBundleIcons dict."""
     c = _load_contents(folder, doc)
-    icon_stem = os.path.splitext(os.path.basename(folder.rstrip("/")))[0]
+    icon_stem = _check_safe_name(folder, os.path.splitext(os.path.basename(folder.rstrip("/")))[0], "stickersiconset name")
     images = c.get("images") or []
     if not isinstance(images, list):
         raise CarError(folder, "stickersiconset 'images' must be a list")
@@ -216,7 +307,8 @@ def compile_stickersiconset(folder, doc, files, role=None):
         fn = entry.get("filename")
         if not fn:
             continue
-        ext = os.path.splitext(str(fn))[1].lower()
+        fn = _check_safe_name(folder, fn, "stickersiconset filename")
+        ext = os.path.splitext(fn)[1].lower()
         if ext not in ICON_EXTS:
             raise CarError(folder, f"unsupported stickersiconset image format '{fn}' (expected PNG)")
         if not W.safe_isfile(folder, fn, root=doc):
@@ -225,15 +317,22 @@ def compile_stickersiconset(folder, doc, files, role=None):
         dims = _png_dimensions(raw)
         if dims is None:
             raise CarError(folder, f"stickersiconset image '{fn}' is not a valid PNG file")
+        idiom = entry.get("idiom")
+        if idiom is not None and (not isinstance(idiom, str) or not _IDIOM_RE.match(idiom)):
+            raise CarError(folder, f"invalid stickersiconset idiom {idiom!r}")
         size_str = entry.get("size")
         scale_str = entry.get("scale", "1x")
-        if size_str and "x" in size_str:
+        if not isinstance(scale_str, str) or not _SCALE_RE.match(scale_str):
+            raise CarError(folder, f"invalid stickersiconset scale {scale_str!r}")
+        sc = int(scale_str[:-1])
+        if size_str is not None:
+            if not isinstance(size_str, str) or not _SIZE_RE.match(size_str):
+                raise W.SecurityError(folder, f"invalid stickersiconset size {size_str!r}")
             pw_s, ph_s = size_str.split("x", 1)
-            sc = int(scale_str.rstrip("x")) if scale_str.rstrip("x").isdigit() else 1
             out_name = f"{icon_stem}{pw_s}x{ph_s}" + ("" if sc == 1 else f"@{sc}x") + ".png"
         else:
             out_name = fn
-        files[out_name] = raw
+        _put_file(files, out_name, raw, "stickersiconset icon")
         emitted.append(os.path.splitext(out_name)[0])
 
     if not emitted:
@@ -244,7 +343,7 @@ def compile_stickersiconset(folder, doc, files, role=None):
     return {"CFBundleIcons": {"CFBundlePrimaryIcon": primary}}
 
 
-def compile_xcstickers(docs, platform, mdt="17.0", id_prefix=None, strings_file=None, icon_role=None, app_icon=None):
+def compile_xcstickers(docs, platform, mdt="17.0", id_prefix=None, strings_file=None, icon_role=None, app_icon=None, _visited=None, _depth=0):
     """Compile one or more .xcstickers catalogues.
 
     Returns (files_dict, partial_plist, notes_list).
@@ -254,14 +353,32 @@ def compile_xcstickers(docs, platform, mdt="17.0", id_prefix=None, strings_file=
     notes = []
     packs = []
 
+    if _depth > MAX_CATALOG_DEPTH:
+        target = docs[0] if docs else "."
+        raise W.SecurityError(target, f"directory nesting exceeds maximum depth ({MAX_CATALOG_DEPTH}) in .xcstickers catalogue")
+
     for doc in docs:
         if not os.path.isdir(doc):
             raise CarError(doc, "sticker catalogue not found")
+        if _visited is None:
+            visited_ids = set()
+            visited_paths = set()
+        else:
+            visited_ids, visited_paths = _visited
+        st = os.stat(doc)
+        doc_key = (st.st_dev, st.st_ino)
+        doc_real = os.path.realpath(doc)
+        if doc_key in visited_ids or doc_real in visited_paths:
+            raise W.SecurityError(doc, "symlink loop or repeated directory in .xcstickers catalogue")
+        visited_ids.add(doc_key)
+        visited_paths.add(doc_real)
         if os.path.isfile(os.path.join(doc, "Contents.json")):
             W.load(os.path.join(doc, "Contents.json"))
         for entry in sorted(os.listdir(doc)):
-            p = os.path.join(doc, entry)
-            if not os.path.isdir(p):
+            raw_p = os.path.join(doc, entry)
+            if os.path.islink(raw_p):
+                W.safe_path(doc, entry, root=doc)
+            if not os.path.isdir(raw_p):
                 continue
             p = W.safe_path(doc, entry, root=doc)
             stem, ext = os.path.splitext(entry)
@@ -279,8 +396,11 @@ def compile_xcstickers(docs, platform, mdt="17.0", id_prefix=None, strings_file=
                 sub_files, sub_partial, sub_notes = compile_xcstickers(
                     [p], platform, mdt=mdt, id_prefix=id_prefix,
                     strings_file=strings_file, icon_role=icon_role, app_icon=app_icon,
+                    _visited=(visited_ids, visited_paths), _depth=_depth + 1,
                 )
                 files.update(sub_files)
+                if "NSStickerPacks" in sub_partial:
+                    packs.extend(sub_partial.pop("NSStickerPacks"))
                 partial.update(sub_partial)
                 notes.extend(sub_notes)
             else:
@@ -420,6 +540,146 @@ def self_test():
             raise AssertionError("empty stickersequence should have been rejected")
         except CarError as e:
             assert "non-empty" in str(e)
+
+        # Negative: path traversal via size in .stickersiconset
+        trav_cat = os.path.join(tmp, "Trav.xcstickers")
+        trav_icon = os.path.join(trav_cat, "I.stickersiconset")
+        os.makedirs(trav_icon)
+        with open(os.path.join(trav_icon, "icon.png"), "wb") as f:
+            f.write(_tiny_png(60, 45))
+        with open(os.path.join(trav_icon, "Contents.json"), "w") as f:
+            json.dump({"info": info, "images": [{"idiom": "iphone", "size": "../../escape", "scale": "1x", "filename": "icon.png"}]}, f)
+        try:
+            compile_xcstickers([trav_cat], "iphoneos")
+            raise AssertionError("size traversal should have been rejected")
+        except W.SecurityError:
+            pass
+
+        # Negative: non-ASCII scale "²x" in .stickersiconset
+        ns_cat = os.path.join(tmp, "NonAsciiScale.xcstickers")
+        ns_icon = os.path.join(ns_cat, "I.stickersiconset")
+        os.makedirs(ns_icon)
+        with open(os.path.join(ns_icon, "icon.png"), "wb") as f:
+            f.write(_tiny_png(60, 45))
+        with open(os.path.join(ns_icon, "Contents.json"), "w") as f:
+            json.dump({"info": info, "images": [{"idiom": "iphone", "size": "60x45", "scale": "²x", "filename": "icon.png"}]}, f)
+        try:
+            compile_xcstickers([ns_cat], "iphoneos")
+            raise AssertionError("non-ASCII scale should have been rejected")
+        except CarError as e:
+            assert "scale" in str(e)
+
+        # Negative: confine_output_path rejects escape keys
+        out_check = os.path.join(tmp, "out-check")
+        os.makedirs(out_check)
+        for bad_rel in ("../escape.png", "/etc/passwd", "a\\b.png", "a/../../b.png", "."):
+            try:
+                confine_output_path(out_check, bad_rel)
+                raise AssertionError(f"confine_output_path should have rejected {bad_rel!r}")
+            except W.SecurityError:
+                pass
+
+        # Negative: symlink loop (loop -> .) in .xcstickers
+        loop_cat = os.path.join(tmp, "Loop.xcstickers")
+        os.makedirs(loop_cat)
+        os.symlink(".", os.path.join(loop_cat, "loop"))
+        try:
+            compile_xcstickers([loop_cat], "iphoneos")
+            raise AssertionError("symlink loop should have been rejected")
+        except W.SecurityError:
+            pass
+
+        # Negative: sequence total size exceeding 500 KB (each frame < 500 KB)
+        bseq_cat = os.path.join(tmp, "BigSeq.xcstickers")
+        bseq_pack = os.path.join(bseq_cat, "P.stickerpack")
+        bseq = os.path.join(bseq_pack, "s.stickersequence")
+        os.makedirs(bseq)
+        half = b"\x89PNG\r\n\x1a\n" + bytes(300 * 1024)
+        for fn in ("f1.png", "f2.png"):
+            with open(os.path.join(bseq, fn), "wb") as f:
+                f.write(half)
+        with open(os.path.join(bseq_pack, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": [{"filename": "s.stickersequence"}]}, f)
+        with open(os.path.join(bseq, "Contents.json"), "w") as f:
+            json.dump({"info": info, "properties": {"duration": 10}, "frames": [{"filename": "f1.png"}, {"filename": "f2.png"}]}, f)
+        try:
+            compile_xcstickers([bseq_cat], "iphoneos")
+            raise AssertionError("oversized sequence total should have been rejected")
+        except CarError as e:
+            assert "total size" in str(e)
+
+        # Negative: sequence frame count exceeding MAX_SEQUENCE_FRAMES
+        mseq_cat = os.path.join(tmp, "ManySeq.xcstickers")
+        mseq_pack = os.path.join(mseq_cat, "P.stickerpack")
+        mseq = os.path.join(mseq_pack, "s.stickersequence")
+        os.makedirs(mseq)
+        with open(os.path.join(mseq, "f.png"), "wb") as f:
+            f.write(png)
+        with open(os.path.join(mseq_pack, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": [{"filename": "s.stickersequence"}]}, f)
+        with open(os.path.join(mseq, "Contents.json"), "w") as f:
+            json.dump({"info": info, "properties": {"duration": 10}, "frames": [{"filename": "f.png"}] * (MAX_SEQUENCE_FRAMES + 1)}, f)
+        try:
+            compile_xcstickers([mseq_cat], "iphoneos")
+            raise AssertionError("too many sequence frames should have been rejected")
+        except CarError as e:
+            assert "frames" in str(e)
+
+        # Negative: XML-invalid control char in accessibility-label
+        xml_cat = os.path.join(tmp, "BadXml.xcstickers")
+        xml_pack = os.path.join(xml_cat, "P.stickerpack")
+        xml_st = os.path.join(xml_pack, "x.sticker")
+        os.makedirs(xml_st)
+        with open(os.path.join(xml_st, "x.png"), "wb") as f:
+            f.write(png)
+        with open(os.path.join(xml_pack, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": [{"filename": "x.sticker"}]}, f)
+        with open(os.path.join(xml_st, "Contents.json"), "w") as f:
+            json.dump({"info": info, "properties": {"filename": "x.png", "accessibility-label": "bad\x07label"}}, f)
+        try:
+            compile_xcstickers([xml_cat], "iphoneos")
+            raise AssertionError("XML-invalid accessibility-label should have been rejected")
+        except CarError as e:
+            assert "XML" in str(e)
+
+        # Regression: two stickers sharing the same media filename do not overwrite each other
+        dup_cat = os.path.join(tmp, "DupName.xcstickers")
+        dup_pack = os.path.join(dup_cat, "Dup.stickerpack")
+        d1, d2 = os.path.join(dup_pack, "one.sticker"), os.path.join(dup_pack, "two.sticker")
+        os.makedirs(d1)
+        os.makedirs(d2)
+        png1 = _tiny_png(8, 8)
+        png2 = _tiny_png(12, 12)
+        with open(os.path.join(d1, "image.png"), "wb") as f:
+            f.write(png1)
+        with open(os.path.join(d2, "image.png"), "wb") as f:
+            f.write(png2)
+        with open(os.path.join(d1, "Contents.json"), "w") as f:
+            json.dump({"info": info, "properties": {"filename": "image.png"}}, f)
+        with open(os.path.join(d2, "Contents.json"), "w") as f:
+            json.dump({"info": info, "properties": {"filename": "image.png"}}, f)
+        with open(os.path.join(dup_pack, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": [{"filename": "one.sticker"}, {"filename": "two.sticker"}]}, f)
+        dfiles, _, _ = compile_xcstickers([dup_cat], "iphoneos")
+        dinfo = plistlib.loads(dfiles["Dup.stickerpack/Info.plist"])
+        assert len(dinfo["Stickers"]) == 2
+        fn1, fn2 = dinfo["Stickers"][0]["filename"], dinfo["Stickers"][1]["filename"]
+        assert fn1 != fn2
+        assert dfiles[f"Dup.stickerpack/{fn1}"] == png1
+        assert dfiles[f"Dup.stickerpack/{fn2}"] == png2
+
+        # Regression: sticker packs in subfolders AND root are all included in NSStickerPacks
+        sub_cat = os.path.join(tmp, "Sub.xcstickers")
+        rp_dir = os.path.join(sub_cat, "Root.stickerpack")
+        sp_dir = os.path.join(sub_cat, "Group", "Nested.stickerpack")
+        os.makedirs(rp_dir)
+        os.makedirs(sp_dir)
+        with open(os.path.join(rp_dir, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": []}, f)
+        with open(os.path.join(sp_dir, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": []}, f)
+        _, sub_partial, _ = compile_xcstickers([sub_cat], "iphoneos", id_prefix="com.test.")
+        assert sorted(sub_partial["NSStickerPacks"]) == ["com.test.Nested", "com.test.Root"]
 
     return "ok"
 

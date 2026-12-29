@@ -967,7 +967,7 @@ def iconic(car, folder):
 
 def walk(car, roots, icons, launch, skip=()):
     """Adds the assets of folders, but for those in skip (see each_set()); icons: {kind: {name: (folder, name with its prefix)}} of the sets that an option has to name."""
-    for p, prefix, _, stem, ext in each_set(roots, skip):
+    for p, prefix, doc, stem, ext in each_set(roots, skip):
         if ext == ".imageset": imageset(car, p, prefix + stem)
         elif ext == ".colorset": colorset(car, p, prefix + stem)
         elif ext == ".dataset": dataset(car, p, prefix + stem)
@@ -994,11 +994,15 @@ def walk(car, roots, icons, launch, skip=()):
                 if at: imageset(car, at, f"{prefix}{stem}/{layer}/Content")
         elif ext == ".stickerpack":
             import stickercar
-            info = stickercar.compile_stickerpack(p, os.path.dirname(p), car.loose)
+            info = stickercar.compile_stickerpack(
+                p, doc, car.sticker_loose,
+                id_prefix=car.sticker_id_prefix,
+                strings_file=car.sticker_strings_file,
+            )
             car.sticker_packs = getattr(car, "sticker_packs", []) + [info["CFBundleIdentifier"]]
         elif ext == ".stickersiconset" and any(f != "Contents.json" for _, _, fs in os.walk(p) for f in fs):
             import stickercar
-            ip = stickercar.compile_stickersiconset(p, os.path.dirname(p), car.loose)
+            ip = stickercar.compile_stickersiconset(p, doc, car.sticker_loose, role=car.sticker_icon_role)
             if ip: car.sticker_partial = {**getattr(car, "sticker_partial", {}), **ip}
         elif ext == "":
             if "." in stem and os.path.isfile(os.path.join(p, "Contents.json")) and any(isinstance(v, list) and v for v in contents(p).values()): refuse(p, f"asset type of '{stem}'")  # a type that this module does not know
@@ -1178,11 +1182,12 @@ def symbol_sets(docs, platform, devices=None, icon=None, comp=None):
             elif ext and ext not in SYMBOLLESS: refuse(p, f"asset type '{ext}' in a symbol run")
     go([(d, "", d) for d in map(os.path.abspath, catalogues(docs))]); return out
 
-def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=None, comp=None, alternates=(), standalone="default"):
+def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=None, comp=None, alternates=(), standalone="default",
+                       sticker_id_prefix=None, sticker_strings_file=None, sticker_icon_role=None):
     """(Assets.car bytes or None when nothing is compiled, partial Info.plist dict, Car: its notes, doubts() and loose files). docs may hold Icon Composer bundles. alternates: names of further app icons, True for
     all of them; standalone: which icon files go next to the car (--standalone-icon-behavior none, default or all)."""
     if platform not in PLATFORM: raise CarError(docs[0] if docs else ".", f"unsupported platform '{platform}'")
-    old = W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0]; car = Car(PLATS[PLATFORM[platform]], mdt, devices); name = car.plat.name; icons, partial = {}, {}; car.loose = {}; car.every_file = standalone == "all"
+    old = W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0]; car = Car(PLATS[PLATFORM[platform]], mdt, devices); name = car.plat.name; icons, partial = {}, {}; car.loose = {}; car.sticker_loose = {}; car.sticker_id_prefix = sticker_id_prefix; car.sticker_strings_file = sticker_strings_file; car.sticker_icon_role = sticker_icon_role; car.every_file = standalone == "all"
     if name == "ios" and not car.plat.thin and "mac" in car.abroad: raise CarError(docs[0], "unsupported target device 'mac' in a car for iOS (not compared with actool, mo-u65lcr)")
     try:
         W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0] = "608", 2 if W.XCODE == 26 and name == "watch" else 3, True, name in ("ios", "mac"), name == "mac", png_pixels
@@ -1229,6 +1234,7 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
         if comp and comp not in sets: raise CarError(docs[0], f"complication '{comp}' not found in the catalogue")
         if comp and name == "watch": complicationset(car, *sets[comp]); partial["CLKComplicationDefaultImagesAssetName"] = comp
         if car.launch: partial["UILaunchImages"] = car.launch
+        if car.sticker_loose: car.loose = {**car.loose, **car.sticker_loose}
         if getattr(car, "sticker_packs", None): partial["NSStickerPacks"] = car.sticker_packs
         if getattr(car, "sticker_partial", None): partial.update(car.sticker_partial)
         return (car.write() if car.rend or car.bitmaps else None), partial, car

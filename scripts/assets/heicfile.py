@@ -30,6 +30,9 @@ HEIC_BRANDS = frozenset({
 HEIF_BRANDS = HEIC_BRANDS | frozenset({b"mif1", b"msf1", b"heif", b"avic", b"avis"})
 HEIF_EXTS = (".heic", ".heif")
 _MAX_DEPTH = 16
+_MAX_COMPAT_BRANDS = 256
+_MAX_IPCO_PROPS = 1024
+_MAX_IPMA_ENTRIES = 1024
 
 
 def is_heif_ext(filename):
@@ -49,7 +52,8 @@ def is_heic(data):
     if major in HEIF_BRANDS:
         return True
     compat = data[16:size]
-    for i in range(0, len(compat) - 3, 4):
+    limit = min(len(compat) - 3, _MAX_COMPAT_BRANDS * 4)
+    for i in range(0, limit, 4):
         if bytes(compat[i:i + 4]) in HEIF_BRANDS:
             return True
     return False
@@ -80,10 +84,13 @@ def _iter_boxes(buf, start, end, path, depth=0):
         pos += size
 
 
-def _parse_ftyp(buf, s, e):
+def _parse_ftyp(buf, s, e, path="<heic>"):
     if e - s < 8:
         return None, ()
     major = bytes(buf[s:s + 4])
+    n_brands = max(0, (e - (s + 8)) // 4)
+    if n_brands > _MAX_COMPAT_BRANDS:
+        raise W.SecurityError(path, f"HEIC/HEIF compatible brand count {n_brands} exceeds limit ({_MAX_COMPAT_BRANDS})")
     compat = tuple(bytes(buf[i:i + 4]) for i in range(s + 8, e - 3, 4))
     return major, compat
 
@@ -113,6 +120,8 @@ def _parse_meta(buf, s, e, path, info, depth):
                     ipco_ispes = {}
                     for ctype, cs, ce in _iter_boxes(buf, ps, pe, path, depth + 3):
                         prop_idx += 1
+                        if prop_idx > _MAX_IPCO_PROPS:
+                            raise W.SecurityError(path, f"HEIC/HEIF property count exceeds limit ({_MAX_IPCO_PROPS})")
                         if ctype == b"ispe" and ce - cs >= 12:
                             w, h = struct.unpack(">II", buf[cs + 4:cs + 12])
                             ipco_ispes[prop_idx] = (w, h)
@@ -138,6 +147,8 @@ def _parse_meta(buf, s, e, path, info, depth):
                     if pe - ps >= 8:
                         ver, flags = buf[ps], int.from_bytes(buf[ps + 1:ps + 4], "big")
                         count = struct.unpack(">I", buf[ps + 4:ps + 8])[0]
+                        if count > _MAX_IPMA_ENTRIES:
+                            raise W.SecurityError(path, f"HEIC/HEIF ipma entry count {count} exceeds limit ({_MAX_IPMA_ENTRIES})")
                         cur = ps + 8
                         for _ in range(count):
                             if ver < 1:
@@ -206,7 +217,7 @@ def parse_heic(data, path="<heic>"):
     has_meta = False
     for btype, bs, be in _iter_boxes(buf, 0, len(buf), path, 0):
         if btype == b"ftyp":
-            info["major_brand"], info["compatible_brands"] = _parse_ftyp(buf, bs, be)
+            info["major_brand"], info["compatible_brands"] = _parse_ftyp(buf, bs, be, path)
         elif btype == b"meta":
             has_meta = True
             _parse_meta(buf, bs, be, path, info, 0)
@@ -218,7 +229,8 @@ def parse_heic(data, path="<heic>"):
         raise W.SecurityError(path, f"HEIC/HEIF dimensions {w}x{h} exceed pixel limit")
     brands = {info["major_brand"], *info["compatible_brands"]}
     info["uti"] = "public.heic" if (brands & HEIC_BRANDS) else "public.heif"
-    info["exif_orientation"] = {0: 1, 90: 6, 180: 3, 270: 8}.get(info["rotation"], 1)
+    # ISOBMFF irot specifies anticlockwise rotation: 90 CCW -> EXIF 8, 270 CCW -> EXIF 6.
+    info["exif_orientation"] = {0: 1, 90: 8, 180: 3, 270: 6}.get(info["rotation"], 1)
     return info
 
 
@@ -244,7 +256,7 @@ def available_decoder():
         exe = shutil.which(cmd)
         if exe:
             try:
-                r = subprocess.run([exe, "-list", "format"], capture_output=True, text=True, timeout=10)
+                r = subprocess.run([exe, "-list", "format"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10)
                 if any(tok in r.stdout.upper() for tok in ("HEIC", "HEIF")):
                     return cmd
             except (OSError, subprocess.SubprocessError):
@@ -260,10 +272,10 @@ def _decode_with_pillow_heif(data, path):
     import pillow_heif
     pillow_heif.register_heif_opener()
     with PIL.Image.open(BytesIO(data)) as im:
-        im = im.convert("RGBA")
         w, h = im.size
         if w <= 0 or h <= 0 or w * h > W.MAX_PIXELS:
             raise W.SecurityError(path, f"HEIC/HEIF dimensions {w}x{h} exceed pixel limit")
+        im = im.convert("RGBA")
         raw = im.tobytes()
     px = W.Rgba(raw)
     px.gray = W.is_gray(px)
@@ -279,7 +291,7 @@ def _decode_via_png_tool(data, path, cmd_builder, name):
             f.write(data)
         cmd = cmd_builder(src, dst)
         try:
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
         except (OSError, subprocess.SubprocessError) as e:
             raise CarError(path, f"HEIC decoder {name} failed: {e}")
         if r.returncode != 0 or not os.path.isfile(dst):
@@ -298,15 +310,17 @@ def decode_rgba(data, path="<heic>"):
     decoders (pillow-heif, heif-convert, ImageMagick, ffmpeg). Raises CarError
     with a clear diagnostic if decoding fails or no decoder is available.
     """
-    info = parse_heic(data, path)
+    heic_size(data, path)
     errors = []
 
     try:
         import PIL.Image  # noqa: F401
         import pillow_heif  # noqa: F401
         w, h, px = _decode_with_pillow_heif(data, path)
-        px.turn = info["exif_orientation"]
+        px.turn = 1  # decoders apply ISOBMFF irot during decode
         return w, h, px
+    except W.SecurityError:
+        raise
     except ImportError:
         errors.append("pillow-heif not installed")
     except Exception as e:
@@ -324,8 +338,10 @@ def decode_rgba(data, path="<heic>"):
     for name, builder in tools:
         try:
             w, h, px = _decode_via_png_tool(data, path, builder, name)
-            px.turn = info["exif_orientation"]
+            px.turn = 1  # decoders apply ISOBMFF irot during decode
             return w, h, px
+        except W.SecurityError:
+            raise
         except CarError as e:
             errors.append(str(e))
 
@@ -374,10 +390,16 @@ def self_test():
     assert info["major_brand"] == b"heic"
     assert info["width"] == 640 and info["height"] == 480
     assert info["has_alpha"] is True
-    assert info["rotation"] == 90 and info["exif_orientation"] == 6
+    # ISOBMFF irot is anticlockwise: 90 CCW -> EXIF 8, 270 CCW -> EXIF 6.
+    assert info["rotation"] == 90 and info["exif_orientation"] == 8
     assert info["bit_depth"] == 10
     assert info["uti"] == "public.heic"
     assert heic_size(d, "test.heic") == (640, 480)
+
+    d270 = make_synthetic_heic(640, 480, brand=b"heic", rotation=270)
+    assert parse_heic(d270, "rot270.heic")["exif_orientation"] == 6
+    d180 = make_synthetic_heic(640, 480, brand=b"heic", rotation=180)
+    assert parse_heic(d180, "rot180.heic")["exif_orientation"] == 3
 
     # HEIF mif1 brand
     h = make_synthetic_heic(128, 96, brand=b"mif1")
@@ -399,6 +421,45 @@ def self_test():
             raise AssertionError(f"parse_heic should have rejected {why}")
         except CarError:
             pass
+
+    # Negative: 0x0 dimensions rejected by heic_size and decode_rgba
+    zero_heic = make_synthetic_heic(0, 0)
+    for fn in (heic_size, decode_rgba):
+        try:
+            fn(zero_heic, "zero.heic")
+            raise AssertionError(f"{fn.__name__} should have rejected 0x0 HEIC")
+        except CarError:
+            pass
+
+    # Negative: compatible brands cap
+    many_brands = _box(b"ftyp", b"heic" + struct.pack(">I", 0) + b"mif1" * (_MAX_COMPAT_BRANDS + 1)) + _box(b"meta", bytes(4))
+    try:
+        parse_heic(many_brands, "many-brands.heic")
+        raise AssertionError("excessive compatible brands should have been rejected")
+    except W.SecurityError:
+        pass
+
+    # Negative: ipco property count cap
+    many_props = _box(b"ipco", _box(b"ispe", bytes(4) + struct.pack(">II", 1, 1)) * (_MAX_IPCO_PROPS + 1))
+    many_meta = _box(b"meta", bytes(4) + _box(b"iprp", many_props))
+    many_prop_heic = _box(b"ftyp", b"heic" + struct.pack(">I", 0) + b"mif1") + many_meta
+    try:
+        parse_heic(many_prop_heic, "many-props.heic")
+        raise AssertionError("excessive ipco properties should have been rejected")
+    except W.SecurityError:
+        pass
+
+    # Regression: non-UTF-8 stderr from a decoder tool does not raise UnicodeDecodeError
+    try:
+        _decode_via_png_tool(
+            d,
+            "nonutf8.heic",
+            lambda s, dst: [sys.executable, "-c", "import sys; sys.stderr.buffer.write(b'bad:\\xff\\xfe\\n'); sys.exit(1)"],
+            "fake-nonutf8",
+        )
+        raise AssertionError("failing decoder should have raised CarError")
+    except CarError as e:
+        assert "fake-nonutf8" in str(e)
 
     # Decoder discovery should return None or a known string
     dec = available_decoder()

@@ -200,6 +200,31 @@ class T(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(out_s, "Pack.stickerpack", "a.png")))
         self.assertEqual(plistlib.load(open(pp_s, "rb"))["NSStickerPacks"], ["com.example.Pack"])
 
+        # Mixed .xcstickers + .xcassets run: partial plist merges NSStickerPacks and dep info records sticker outputs/inputs.
+        out_m = os.path.join(self.t, "o-mixed"); pp_m = os.path.join(self.t, "m-partial.plist"); dep_m = os.path.join(self.t, "m-dep")
+        rc, _, err = run("actool", st_cat, c, "--compile", out_m, "--platform", "iphoneos",
+                         "--output-partial-info-plist", pp_m, "--export-dependency-info", dep_m,
+                         "--sticker-pack-identifier-prefix", "com.example.")
+        self.assertEqual(rc, 0, err)
+        self.assertTrue(os.path.isfile(os.path.join(out_m, "Assets.car")))
+        self.assertTrue(os.path.isfile(os.path.join(out_m, "Pack.stickerpack", "Info.plist")))
+        self.assertEqual(plistlib.load(open(pp_m, "rb"))["NSStickerPacks"], ["com.example.Pack"])
+        dep_bytes = open(dep_m, "rb").read()
+        self.assertIn(b"\x40" + os.path.abspath(os.path.join(out_m, "Pack.stickerpack", "a.png")).encode() + b"\0", dep_bytes)
+        self.assertIn(b"\x10" + os.path.abspath(st_cat).encode() + b"\0", dep_bytes)
+
+        # .stickerpack inside .xcassets with --app-icon keeps loose pack files and honours --sticker-pack-identifier-prefix.
+        mix_cat = os.path.join(self.t, "Mix.xcassets")
+        shutil.copytree(os.path.join(FIX, "Assets.xcassets"), mix_cat)
+        shutil.copytree(pack, os.path.join(mix_cat, "Pack.stickerpack"))
+        out_mi = os.path.join(self.t, "o-mix-icon"); pp_mi = os.path.join(self.t, "mi-partial.plist")
+        rc, _, err = run("actool", mix_cat, "--compile", out_mi, "--platform", "iphoneos", "--app-icon", "AppIcon",
+                         "--output-partial-info-plist", pp_mi, "--sticker-pack-identifier-prefix", "com.mix.")
+        self.assertEqual(rc, 0, err)
+        self.assertTrue(os.path.isfile(os.path.join(out_mi, "Pack.stickerpack", "Info.plist")))
+        self.assertTrue(os.path.isfile(os.path.join(out_mi, "Pack.stickerpack", "a.png")))
+        self.assertEqual(plistlib.load(open(pp_mi, "rb"))["NSStickerPacks"], ["com.mix.Pack"])
+
     def test_actool_leaves_out_the_images_of_other_platforms(self):  # 3.INIX-122, mo-u65lcr: one of the images is for the platform, actool warns about the others
         sys.path.insert(0, os.path.join(REPO, "scripts/assets")); import car; c = self.cat("Variant-Platforms.imageset")
         for plat in ("iphoneos", "macosx"):
