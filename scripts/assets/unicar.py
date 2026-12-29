@@ -648,6 +648,17 @@ def image_bitmaps(car, folder, done, base, flags, colour=False):
             rect = insets(folder, e["alignment-insets"], *size) if e.get("alignment-insets") else None
             for key in ([at] if not own or (plain(k), False) not in slots else []) + ([{**at, GAMUT: 1}] if own else []): car.add(key, W.jpeg_csi(fn, flags, *size, at[SCALE] * 100, data, lay, slices and slices(*size), rect)); car.note(key)
             continue
+        if low.endswith((".heic", ".heif")):
+            import heicfile
+            path = os.path.join(folder, fn); data = read(folder, fn); lay, cut, slices = slicing(folder, e["resizing"]) if e.get("resizing") else (12, None, None); rect = None
+            w0, h0, px = heicfile.decode_rgba(data, path); turn = getattr(px, "turn", 1); w, h, px = carve(px, w0, h0, cut)
+            if e.get("alignment-insets"):
+                if slices: refuse(folder, f"alignment insets of a sliced image '{fn}'")
+                rect = insets(folder, e["alignment-insets"], w, h)
+            _, _, rows, fmt, opaque = stored(w, h, px); rows = stored_rows(px, w, h, False) if colour and fmt == W.GA8 else rows; rest = slices(w, h) if slices else None, rect, lay
+            if not own or (plain(k), False) not in slots: out.append(Bmp(at, fn, flags, w, h, rows, fmt, opaque, *rest, turn=turn)); car.note(at)
+            if own: out.append(Bmp({**at, GAMUT: 1}, fn, flags, w, h, rows, fmt, opaque, *rest, turn=turn)); car.note(at)
+            continue
         if not low.endswith(".png"): refuse(folder, f"image format of '{fn}'")
         path = os.path.join(folder, fn); data = read(folder, fn); space = p3_profile(data, path); lay, cut, slices = slicing(folder, e["resizing"]) if e.get("resizing") else (12, None, None); rect = None
         if not space: W.colour_check(data, path)
@@ -718,7 +729,7 @@ def colorset(car, folder, name):
 
 # ---- data sets ----
 UTIS = {"json": "public.json", "txt": "public.plain-text", "text": "public.plain-text", "xml": "public.xml", "html": "public.html", "htm": "public.html", "css": "public.css", "js": "com.netscape.javascript-source", "csv": "public.comma-separated-values-text",
-        "plist": "com.apple.property-list", "rtf": "public.rtf", "pdf": "com.adobe.pdf", "png": "public.png", "jpg": "public.jpeg", "jpeg": "public.jpeg", "gif": "com.compuserve.gif", "heic": "public.heic", "svg": "public.svg-image", "webp": "org.webmproject.webp",
+        "plist": "com.apple.property-list", "rtf": "public.rtf", "pdf": "com.adobe.pdf", "png": "public.png", "jpg": "public.jpeg", "jpeg": "public.jpeg", "gif": "com.compuserve.gif", "heic": "public.heic", "heif": "public.heif", "svg": "public.svg-image", "webp": "org.webmproject.webp",
         "mp3": "public.mp3", "wav": "com.microsoft.waveform-audio", "mp4": "public.mpeg-4", "mov": "com.apple.quicktime-movie", "ttf": "public.truetype-ttf-font", "otf": "public.opentype-font", "zip": "public.zip-archive", "yaml": "public.yaml", "yml": "public.yaml",
         "geojson": "public.geojson", "usdz": "com.pixar.universal-scene-description-mobile"}
 
@@ -736,7 +747,6 @@ def inferred_uti(car, folder, fn):
 def dataset(car, folder, name):
     c = contents(folder); props = c.get("properties") or {}
     if set(props) - {"localizable", "on-demand-resource-tags"}: refuse(folder, f"data set property {sorted(props)}")
-    if any(isinstance(e, dict) and str(e.get("filename")).lower().endswith(".heic") for e in c.get("data", [])): refuse(folder, "HEIC data file (actool adds a second rendition for one deployment target)")
     es = [{k: v for k, v in e.items() if k != "appearances"} for e in filed(folder, [{"idiom": "universal", **e} for e in c.get("data", []) if isinstance(e, dict)], ".dataset")]; ident = None  # a data set has no slot for an appearance
     for k, e in assign(car, folder, es, "data set", frozenset({"memory", "graphics-feature-set"})):
         data = read(folder, e["filename"]); uti = e.get("universal-type-identifier") or inferred_uti(car, folder, e["filename"])
@@ -957,7 +967,7 @@ def iconic(car, folder):
 
 def walk(car, roots, icons, launch, skip=()):
     """Adds the assets of folders, but for those in skip (see each_set()); icons: {kind: {name: (folder, name with its prefix)}} of the sets that an option has to name."""
-    for p, prefix, _, stem, ext in each_set(roots, skip):
+    for p, prefix, doc, stem, ext in each_set(roots, skip):
         if ext == ".imageset": imageset(car, p, prefix + stem)
         elif ext == ".colorset": colorset(car, p, prefix + stem)
         elif ext == ".dataset": dataset(car, p, prefix + stem)
@@ -982,6 +992,26 @@ def walk(car, roots, icons, launch, skip=()):
             import tvcar
             for layer, at in tvcar.layer_folders(p):
                 if at: imageset(car, at, f"{prefix}{stem}/{layer}/Content")
+        elif ext == ".stickerpack":
+            import stickercar
+            pack_dir = os.path.basename(p.rstrip("/"))
+            seen = getattr(car, "seen_sticker_packs", None)
+            if seen is None:
+                seen = set()
+                car.seen_sticker_packs = seen
+            if pack_dir in seen:
+                raise CarError(p, f"duplicate sticker pack '{pack_dir}' across .xcassets catalogues")
+            seen.add(pack_dir)
+            info = stickercar.compile_stickerpack(
+                p, doc, car.sticker_loose,
+                id_prefix=car.sticker_id_prefix,
+                strings_file=car.sticker_strings_file,
+            )
+            car.sticker_packs = getattr(car, "sticker_packs", []) + [info["CFBundleIdentifier"]]
+        elif ext == ".stickersiconset" and any(f != "Contents.json" for _, _, fs in os.walk(p) for f in fs):
+            import stickercar
+            ip = stickercar.compile_stickersiconset(p, doc, car.sticker_loose, role=car.sticker_icon_role)
+            if ip: car.sticker_partial = {**getattr(car, "sticker_partial", {}), **ip}
         elif ext == "":
             if "." in stem and os.path.isfile(os.path.join(p, "Contents.json")) and any(isinstance(v, list) and v for v in contents(p).values()): refuse(p, f"asset type of '{stem}'")  # a type that this module does not know
         elif not any(f != "Contents.json" for _, _, fs in os.walk(p) for f in fs) and ext in IGNORED: pass  # Xcode's empty templates
@@ -1160,11 +1190,12 @@ def symbol_sets(docs, platform, devices=None, icon=None, comp=None):
             elif ext and ext not in SYMBOLLESS: refuse(p, f"asset type '{ext}' in a symbol run")
     go([(d, "", d) for d in map(os.path.abspath, catalogues(docs))]); return out
 
-def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=None, comp=None, alternates=(), standalone="default"):
+def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=None, comp=None, alternates=(), standalone="default",
+                       sticker_id_prefix=None, sticker_strings_file=None, sticker_icon_role=None):
     """(Assets.car bytes or None when nothing is compiled, partial Info.plist dict, Car: its notes, doubts() and loose files). docs may hold Icon Composer bundles. alternates: names of further app icons, True for
     all of them; standalone: which icon files go next to the car (--standalone-icon-behavior none, default or all)."""
     if platform not in PLATFORM: raise CarError(docs[0] if docs else ".", f"unsupported platform '{platform}'")
-    old = W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0]; car = Car(PLATS[PLATFORM[platform]], mdt, devices); name = car.plat.name; icons, partial = {}, {}; car.loose = {}; car.every_file = standalone == "all"
+    old = W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0]; car = Car(PLATS[PLATFORM[platform]], mdt, devices); name = car.plat.name; icons, partial = {}, {}; car.loose = {}; car.sticker_loose = {}; car.sticker_id_prefix = sticker_id_prefix; car.sticker_strings_file = sticker_strings_file; car.sticker_icon_role = sticker_icon_role; car.every_file = standalone == "all"
     if name == "ios" and not car.plat.thin and "mac" in car.abroad: raise CarError(docs[0], "unsupported target device 'mac' in a car for iOS (not compared with actool, mo-u65lcr)")
     try:
         W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0] = "608", 2 if W.XCODE == 26 and name == "watch" else 3, True, name in ("ios", "mac"), name == "mac", png_pixels
@@ -1211,6 +1242,13 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
         if comp and comp not in sets: raise CarError(docs[0], f"complication '{comp}' not found in the catalogue")
         if comp and name == "watch": complicationset(car, *sets[comp]); partial["CLKComplicationDefaultImagesAssetName"] = comp
         if car.launch: partial["UILaunchImages"] = car.launch
+        if car.sticker_loose: car.loose = {**car.loose, **car.sticker_loose}
+        if getattr(car, "sticker_packs", None): partial["NSStickerPacks"] = car.sticker_packs
+        if getattr(car, "sticker_partial", None):
+            sp = car.sticker_partial
+            if app_icon and "CFBundleIcons" in partial and "CFBundleIcons" in sp:
+                sp = {k: v for k, v in sp.items() if k != "CFBundleIcons"}
+            partial.update(sp)
         return (car.write() if car.rend or car.bitmaps else None), partial, car
     finally: W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0] = old
 

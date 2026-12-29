@@ -28,7 +28,7 @@ VALUED = {"--compile", "--output-format", "--export-dependency-info", "--output-
           "--leaderboard-identifier-prefix", "--leaderboard-set-identifier-prefix"}
 FLAGS = {"--warnings", "--errors", "--notices", "--compress-pngs", "--include-all-app-icons", "--skip-app-store-deployment", "--include-sticker-content", "--version", "--print-asset-tag-combinations"}
 # Not implemented by the Linux writer: reject instead of ignoring when set.
-REJECT_IF_SET = ("--asset-pack-output-specifications", "--sticker-pack-strings-file", "--stickers-icon-role", "--include-sticker-content")
+REJECT_IF_SET = ("--asset-pack-output-specifications",)
 PLATFORMS = {"iphoneos": {"universal", "iphone", "ipad"}, "iphonesimulator": {"universal", "iphone", "ipad"}, "macosx": {"universal", "mac"}}
 IMG_KEYS = {"filename", "idiom", "scale"}
 DARK = [{"appearance": "luminosity", "value": "dark"}]
@@ -230,22 +230,66 @@ def left_out(o, docs, platform, one, more="", symbols=False):
     return (ERRORS + errors if errors else "") + more + ("" if not notices else notices if NOTICES in more else NOTICES + notices)
 
 
-def deliver(o, docs, platform, one, files, partial, before="", copies=()):
+def _merge_partial(base, extra):
+    """Merge sticker partial Info.plist entries into a catalogue partial Info.plist."""
+    merged = dict(base)
+    for k, v in (extra or {}).items():
+        if k == "NSStickerPacks" and isinstance(v, list):
+            existing = list(merged.get(k) or [])
+            for pack_id in v:
+                if pack_id not in existing:
+                    existing.append(pack_id)
+            merged[k] = existing
+        elif k == "CFBundleIcons" and isinstance(v, dict) and isinstance(merged.get(k), dict):
+            icons = dict(merged[k])
+            if isinstance(v.get("CFBundlePrimaryIcon"), dict) and isinstance(icons.get("CFBundlePrimaryIcon"), dict):
+                icons["CFBundlePrimaryIcon"] = {**icons["CFBundlePrimaryIcon"], **v["CFBundlePrimaryIcon"]}
+            for ik, iv in v.items():
+                if ik != "CFBundlePrimaryIcon":
+                    icons[ik] = iv
+            merged[k] = icons
+        else:
+            merged[k] = v
+    return merged
+
+
+def deliver(o, docs, platform, one, files, partial, before="", copies=(), extra_files=None, all_docs=None):
     """Writes the compiled files ({name: bytes} and the (source, name) pairs of `copies`) into the --compile folder, the partial Info.plist and the dependency file, and lists them as actool does on every platform:
     sorted, with an empty line at the end (242 of 242 live runs of actool 25098; c552 i_macos and c569 m_*, n_* for Xcode 26.0). before: the document warnings and notices that precede the list."""
     out = one("--compile"); words = left_out(o, docs, platform, one, before)  # first: it can refuse a set that the platform has no use for
-    partial = {**partial, **colour_keys(o, docs, platform, one)}; os.makedirs(out, exist_ok=True); at = lambda n: os.path.abspath(os.path.join(out, n)); res = [at(n) for n in files] + [at(n) for _, n in copies]
+    partial = {**partial, **colour_keys(o, docs, platform, one)}; os.makedirs(out, exist_ok=True); at = lambda n: os.path.abspath(os.path.join(out, n))
+    extra_files = extra_files or {}
+    s_packs = {n.split("/", 1)[0] for n in extra_files if n.split("/", 1)[0].lower().endswith(".stickerpack")}
+    a_packs = {n.split("/", 1)[0] for n in files if n.split("/", 1)[0].lower().endswith(".stickerpack")}
+    dup_packs = sorted(s_packs & a_packs)
+    if dup_packs:
+        import unicar
+        raise unicar.CarError(docs[0], f"duplicate sticker pack '{dup_packs[0]}' across .xcstickers and .xcassets catalogues")
+    all_files = {**files, **extra_files}
+    res = [at(n) for n in all_files] + [at(n) for _, n in copies]
+    if extra_files or files:
+        import stickercar
+        for n in all_files:
+            stickercar.confine_output_path(out, n)
+    if extra_files:
+        import stickercar
+        for n, data in extra_files.items():
+            dst = stickercar.confine_output_path(out, n)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(dst, "wb") as f: f.write(data)
     for n, data in files.items():
-        with open(at(n), "wb") as f: f.write(data)
+        dst = stickercar.confine_output_path(out, n)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        with open(dst, "wb") as f: f.write(data)
     for src, n in copies: shutil.copyfile(src, at(n))
-    cgbi_icons([at(n) for n in files if n.endswith(".png")], platform, o, docs[0])  # 10.INIX-799
+    cgbi_icons([at(n) for n in all_files if n.endswith(".png")], platform, o, docs[0])  # 10.INIX-799
     pp = one("--output-partial-info-plist")
     if pp:
         with open(pp, "wb") as f: f.write(plistlib.dumps(partial, fmt=plistlib.FMT_XML))
         res.append(os.path.abspath(pp))
     res.sort()
     if one("--export-dependency-info"):
-        with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), docs, res))
+        with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), all_docs or docs, res))
     section = lambda k: f"/* com.apple.actool.{k} */\n{SAID[k]}" if SAID[k] else ""
     sys.stdout.write(section("errors") + words + section("notices") + "/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
     return 1 if SAID["errors"] else 0
@@ -464,7 +508,8 @@ MOBILE_OPTIONS = {"--compile", "--platform", "--minimum-deployment-target", "--a
                   "--development-region", "--bundle-identifier", "--target-name", "--enable-incremental-distill", "--enable-on-demand-resources", "--notices", "--warnings", "--errors", "--compress-pngs", "--skip-app-store-deployment",
                   "--widget-background-color", "--include-language", "--include-partial-info-plist-localizations", "--optimization", "--ui-framework-family",
                   "--leaderboard-identifier-prefix", "--leaderboard-set-identifier-prefix"}  # Swift Build passes the last two to every tvOS target; they name Game Center sets, a kind of asset that is an error (c552 i_tvos, i_tvos_ext)
-UNIFIED_OPTIONS = {"--alternate-app-icon", "--include-all-app-icons", "--standalone-icon-behavior", "--launch-image", "--complication"}  # what scripts/assets/unicar.py reads as well
+UNIFIED_OPTIONS = {"--alternate-app-icon", "--include-all-app-icons", "--standalone-icon-behavior", "--launch-image", "--complication",
+                   "--sticker-pack-identifier-prefix", "--sticker-pack-strings-file", "--stickers-icon-role", "--include-sticker-content"}  # what scripts/assets/unicar.py / stickercar.py read as well
 SYMBOL_OPTIONS = ("--generate-swift-asset-symbols", "--generate-objc-asset-symbols", "--generate-asset-symbol-index")
 LOW_MAC = "unsupported macOS catalogue at --minimum-deployment-target {}: actool adds an older form of each image for releases before 10.15, which was not compared (INIX-608, INIX-569, mo-u65lcr)"
 OLDEST = {"iphoneos": (13,), "iphonesimulator": (13,), "appletvos": (13,), "appletvsimulator": (13,), "watchos": (6,), "watchsimulator": (6,), "macosx": (10, 15)}  # the first release without a second, older form of each image in actool's car
@@ -481,7 +526,7 @@ def aged(docs, platform, mdt):
     return before(mdt, OLDEST[platform]) and bool(kinds - {"", ".xcassets", ".textureset", ".mipmapset"})
 
 
-def unified_car(o, docs, platform, one):
+def unified_car(o, docs, platform, one, extra_files=None, extra_partial=None, extra_notes=(), all_docs=None):
     """mo-u65lcr: Assets.car from scripts/assets/unicar.py, which writes every asset kind on all five platforms and on Mac Catalyst. A drawing that can differ from actool's and a type that was inferred give a
     note, an option that was not compared gives a warning; INIX_ACTOOL_STRICT=1 refuses all three."""
     import unicar, icnsmac, icnscat
@@ -492,7 +537,10 @@ def unified_car(o, docs, platform, one):
     try:
         if platform == "macosx" and plat != "catalyst" and aged(docs, platform, mdt or "14.0"): raise unicar.CarError(docs[0], LOW_MAC.format(mdt))
         car, partial, got = unicar.compile_catalogues(docs, mdt or {"watch": "10.0", "vision": "1.0"}.get(unicar.PLATFORM[plat], "15.0"), plat, devices, launch if platform in TV_PLATFORMS else None, icon, one("--complication"),
-                                                      "--include-all-app-icons" in o or o.get("--alternate-app-icon", []), one("--standalone-icon-behavior") or "default")
+                                                      "--include-all-app-icons" in o or o.get("--alternate-app-icon", []), one("--standalone-icon-behavior") or "default",
+                                                      sticker_id_prefix=one("--sticker-pack-identifier-prefix"),
+                                                      sticker_strings_file=one("--sticker-pack-strings-file"),
+                                                      sticker_icon_role=one("--stickers-icon-role"))
         files = {**({"Assets.car": car} if car else {}), **got.loose}
         if got.icon_set and platform == "macosx":  # the file has the name of the icon (n4-cat-named, 4.INIX-569 m_named: Mac Icon.icns); an Icon Composer bundle is no set and brought its own file (ic-cat)
             scaled = []; files[icon + ".icns"] = (icnscat if plat == "catalyst" and not got.mac_icon else icnsmac).compile_set(got.icon_set, scaled); doubts += [(p, "note", t) for p, t in scaled]
@@ -500,18 +548,21 @@ def unified_car(o, docs, platform, one):
     except (unicar.CarError, icnsmac.IcnsError, icnscat.IcnsError) as e: print(e, file=sys.stderr); return None
     doubts += [(p, "note", t) for p, t in got.doubts()]
     for path, kind, text in doubts: print(f"{path}: {'error' if strict else kind}: {text}" + (" (refused: INIX_ACTOOL_STRICT=1)" if strict else ""), file=sys.stderr)
+    for note in extra_notes: print(note, file=sys.stderr)
     if strict and doubts: return None
     if got.unfit: SAID["errors"] += f'{got.unfit + ": " if len(docs) == 1 else ""}error: The stickers icon set, app icon set, or icon stack named "{icon}" did not have any applicable content.\n'
     if got.notes: said = WARNINGS + "".join(n + "\n" for n in got.notes) + said.removeprefix(WARNINGS)
-    try: return deliver(o, docs, platform, one, files, {**partial, **keys}, said, copies)
+    merged_partial = _merge_partial({**partial, **keys}, extra_partial) if extra_partial else {**partial, **keys}
+    try: return deliver(o, docs, platform, one, files, merged_partial, said, copies, extra_files=extra_files, all_docs=all_docs)
     except unicar.W.SecurityError: raise
     except unicar.CarError as e: print(e, file=sys.stderr); return None
 
 
-def viraptor_car(o, docs, platform, one, g):
+def viraptor_car(o, docs, platform, one, g, extra_files=None, extra_partial=None, extra_notes=(), all_docs=None):
     """The last resort for iOS and macOS outside strict mode: viraptor/actool, whose Assets.car has Apple's keys and layouts but not its bytes."""
     import watchcar
     doc = docs[0] if len(docs) == 1 else merged(docs); out = one("--compile")
+    extra_files = extra_files or {}
     try:
         guard_catalogues([doc])
         os.makedirs(out, exist_ok=True); cmd = [doc, "--output-format", "human-readable-text"]
@@ -531,11 +582,29 @@ def viraptor_car(o, docs, platform, one, g):
             try: n = len(carmod.parse(open(car, "rb").read())["renditions"])
             except Exception as e: die(docs[0], f"no usable Assets.car was produced ({e})")
             if n == 0: die(docs[0], "Assets.car holds no renditions although the catalogue has assets")
+        extra_paths = []
+        if extra_files:
+            import stickercar
+            for n, data in sorted(extra_files.items()):
+                dst = stickercar.confine_output_path(out, n)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                with open(dst, "wb") as f: f.write(data)
+                extra_paths.append(dst)
+        for note in extra_notes: print(note, file=sys.stderr)
         sys.stdout.write(stdout)
-        if one("--output-partial-info-plist") and not os.path.exists(one("--output-partial-info-plist")):
-            with open(one("--output-partial-info-plist"), "wb") as f: plistlib.dump({}, f)
-        if one("--export-dependency-info") and not os.path.exists(one("--export-dependency-info")):
-            with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), docs, [car] if os.path.exists(car) else []))
+        pp = one("--output-partial-info-plist")
+        if pp:
+            if extra_partial:
+                base = {}
+                if os.path.exists(pp):
+                    with open(pp, "rb") as f: base = plistlib.load(f)
+                with open(pp, "wb") as f: f.write(plistlib.dumps(_merge_partial(base, extra_partial), fmt=plistlib.FMT_XML))
+            elif not os.path.exists(pp):
+                with open(pp, "wb") as f: plistlib.dump({}, f)
+        dep = one("--export-dependency-info")
+        if dep and (extra_files or (all_docs and len(all_docs) > len(docs)) or not os.path.exists(dep)):
+            outs = ([car] if os.path.exists(car) else []) + extra_paths + ([os.path.abspath(pp)] if pp and os.path.exists(pp) else [])
+            with open(dep, "wb") as f: f.write(dependency_info(dep_version(), all_docs or docs, sorted(set(outs))))
         return 0
     finally:
         if doc != docs[0]: shutil.rmtree(os.path.dirname(doc), ignore_errors=True)
@@ -637,7 +706,7 @@ def main(argv):
     if not docs: die(TOOL, "no input .xcassets given")
     for d in docs:
         if not os.path.isdir(d): die(d, "asset catalogue not found")
-        if os.path.splitext(d.rstrip("/"))[1] not in (".xcassets", ".icon"): die(d, f"unsupported input '{os.path.basename(d)}' (only .xcassets catalogues and .icon bundles; .xcstickers is not supported)")
+        if os.path.splitext(d.rstrip("/"))[1] not in (".xcassets", ".icon", ".xcstickers"): die(d, f"unsupported input '{os.path.basename(d)}' (expected .xcassets, .xcstickers, or .icon)")
     if "--print-asset-tag-combinations" in o:
         # Swift Build asks this of every app target (SWBApplePlatform/AssetCatalogCompiler.swift). Without on-demand-resource tags the answer is an empty list;
         # a tagged asset would need the real combinations, so it is rejected rather than answered wrongly (3.INIX-121).
@@ -651,13 +720,57 @@ def main(argv):
     if platform not in PLATFORMS and platform not in WATCH_PLATFORMS + VISION_PLATFORMS + TV_PLATFORMS: die(docs[0], f"unsupported platform '{platform}' (this Linux actool handles iphoneos, iphonesimulator, macosx, watchos, watchsimulator, appletvos, appletvsimulator, xros, xrsimulator)")
     if any(k in o for k in SYMBOL_OPTIONS): return symbol_run(o, docs, platform, one)
     if not one("--compile"): die(docs[0], "--compile is required")
+    sticker_docs = [d for d in docs if d.rstrip("/").endswith(".xcstickers")]
+    all_docs = list(docs)
+    s_files, s_partial, s_notes = {}, {}, []
+    if sticker_docs:
+        import stickercar
+        try:
+            s_files, s_partial, s_notes = stickercar.compile_xcstickers(
+                sticker_docs, platform, mdt=one("--minimum-deployment-target") or "17.0",
+                id_prefix=one("--sticker-pack-identifier-prefix"),
+                strings_file=one("--sticker-pack-strings-file"),
+                icon_role=one("--stickers-icon-role"),
+                app_icon=one("--app-icon"),
+            )
+            out = one("--compile")
+            for n in s_files:
+                stickercar.confine_output_path(out, n)
+        except stickercar.W.SecurityError as e:
+            print(e, file=sys.stderr); return 1
+        except stickercar.CarError as e:
+            die(e.path, e.msg)
+        other_docs = [d for d in docs if not d.rstrip("/").endswith(".xcstickers")]
+        if not other_docs:
+            out = one("--compile"); os.makedirs(out, exist_ok=True)
+            res = []
+            try:
+                for n, data in sorted(s_files.items()):
+                    dst = stickercar.confine_output_path(out, n)
+                    os.makedirs(os.path.dirname(dst), exist_ok=True)
+                    with open(dst, "wb") as f: f.write(data)
+                    res.append(dst)
+            except stickercar.W.SecurityError as e:
+                print(e, file=sys.stderr); return 1
+            pp = one("--output-partial-info-plist")
+            if pp:
+                with open(pp, "wb") as f: f.write(plistlib.dumps(s_partial, fmt=plistlib.FMT_XML))
+                res.append(os.path.abspath(pp))
+            res.sort()
+            if one("--export-dependency-info"):
+                with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), docs, res))
+            for note in s_notes: print(note, file=sys.stderr)
+            sys.stdout.write("/* com.apple.actool.compilation-results */\n" + "".join(x + "\n" for x in res) + "\n")
+            return 0
+        # Mixed .xcstickers + .xcassets run: merge sticker outputs, partial plist, notes and deps into unified_car.
+        docs = other_docs
     if "--launch-image" in o and not ios and platform not in TV_PLATFORMS: die(docs[0], f"unsupported option --launch-image for {platform}")
     if "--complication" in o and platform not in WATCH_PLATFORMS: die(docs[0], "unsupported option --complication outside watchOS (INIX-141)")
     if one("--enable-on-demand-resources") == "YES" and tagged(docs): die(docs[0], "unsupported option --enable-on-demand-resources YES with on-demand-resource-tags (INIX-078 stand-in)")
     import unicar
     try: check_names(o, docs, platform, one)
     except unicar.CarError as e: die(e.path, e.msg)
-    rc, said = attempt(unified_car, o, docs, platform, one)
+    rc, said = attempt(unified_car, o, docs, platform, one, s_files, s_partial, s_notes, all_docs)
     if rc is None and platform in PLATFORMS and not (uikit or any(d.rstrip("/").endswith(".icon") for d in docs)) and os.environ.get("INIX_VIRAPTOR_ACTOOL") and os.environ.get("INIX_ACTOOL_STRICT") != "1":
         import watchcar
         try:
@@ -668,7 +781,7 @@ def main(argv):
             print(e, file=sys.stderr); return 1
         if not (g.single or g.mac or g.dark or g.errors):
             print(f"{docs[0]}: warning: {said.strip().splitlines()[-1]}; falling back to viraptor/actool, whose Assets.car is not byte-equal to actool's", file=sys.stderr)
-            try: return viraptor_car(o, docs, platform, one, g)
+            try: return viraptor_car(o, docs, platform, one, g, s_files, s_partial, s_notes, all_docs)
             except watchcar.SecurityError as e: print(e, file=sys.stderr); return 1
     sys.stderr.write(said); return 1 if rc is None else rc
 

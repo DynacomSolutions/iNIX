@@ -101,7 +101,7 @@ def main():
             except watchcar.CarError as e: expect(text in str(e), f"refused: {text}")
         import json
         refuses("c01-lab", lambda c: open(c + "/Brand.colorset/Contents.json", "w").write(json.dumps({"colors": [{"idiom": "universal", "color": {"color-space": "display-p4", "components": {"red": "1", "green": "1", "blue": "1", "alpha": "1"}}}]})), "unsupported colour space")
-        refuses("c01-lab", lambda c: os.makedirs(c + "/Sticker.stickerpack"), "unsupported asset type")
+        refuses("c01-lab", lambda c: (os.makedirs(c + "/Sticker.stickerpack"), open(c + "/Sticker.stickerpack/Contents.json", "w").write(json.dumps({"info": {"author": "xcode", "version": 1}, "properties": {"grid-size": "huge"}}))), "grid-size")
         refuses("c01-lab", lambda c: None if False else open(c + "/AppIcon.appiconset/Contents.json", "w").write(json.dumps({"images": [{"idiom": "mac", "size": "16x16", "scale": "1x", "filename": "x.png"}]})), "unsupported icon idiom")
         try: catalystcar.compile_catalogues([cat("c01-lab")], "25.0", "AppIcon"); expect(False, "deployment 25.0 not refused")
         except watchcar.CarError as e: expect("only 26.0 and 27.0" in str(e), "refused: a deployment target that was not measured")
