@@ -14,7 +14,7 @@ library plus the openssl CLI.
 import argparse
 import base64
 import binascii
-import calendar
+import datetime
 import hashlib
 import os
 import re
@@ -177,6 +177,8 @@ def _decode_oid(oid_bytes):
     in_arc = False
     for b in oid_bytes[1:]:
         val = (val << 7) | (b & 0x7F)
+        if val.bit_length() > 128:
+            raise SigningError("OID arc exceeds maximum bit length (128)")
         if b & 0x80:
             in_arc = True
         else:
@@ -426,12 +428,19 @@ def _extract_ts_token_from_resp(ts_resp_der):
 
 
 def _parse_generalized_time(gt_bytes):
-    s = gt_bytes.decode("ascii")
+    try:
+        s = gt_bytes.decode("ascii")
+    except UnicodeDecodeError as e:
+        raise SigningError(f"GeneralizedTime is not valid ASCII: {e}") from e
     m = re.match(r"^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\.\d+)?Z$", s)
     if not m:
         raise SigningError(f"unsupported GeneralizedTime format: {s}")
     year, month, day, hour, minute, second = (int(g) for g in m.groups())
-    return calendar.timegm((year, month, day, hour, minute, second, 0, 0, 0))
+    try:
+        dt = datetime.datetime(year, month, day, hour, minute, second, tzinfo=datetime.timezone.utc)
+        return int(dt.timestamp())
+    except (ValueError, OverflowError) as e:
+        raise SigningError(f"invalid GeneralizedTime calendar value '{s}': {e}") from e
 
 
 def _parse_tst_info(ts_token_der):
@@ -2130,6 +2139,48 @@ def self_test():
         ])
         bad_ts_ok, bad_ts_err = _verify_timestamp_token_against_data(open(bad_tok_path, "rb").read(), sample_data, exp_root_cert)
         ok(not bad_ts_ok and "range" in bad_ts_err, "out-of-range TSTInfo genTime rejected")
+
+        # 21. R3-1: malformed genTime (bad month, non-ASCII byte) and huge OID arc rejected cleanly
+        def _wrap_tst_token(tst_bytes):
+            sd = _der(
+                0x30,
+                _der(0x02, b"\x03"),
+                _der(0x31, sha256_alg_id),
+                _der(0x30, _der(0x06, OID_CT_TST_INFO), _der(0xA0, _der(0x04, tst_bytes))),
+                _der(0x31),
+            )
+            return _der(0x30, _der(0x06, OID_CONTENT_TYPE_SIGNED_DATA), _der(0xA0, sd))
+
+        bad_month_tst = _der(
+            0x30, _der(0x02, b"\x01"), _der(0x06, _oid_bytes("1.2.3.4.1")),
+            msg_imprint, _der(0x02, b"\x01"), _der(0x18, b"20201301000000Z"),
+        )
+        bm_ok, bm_err = _verify_timestamp_token_against_data(_wrap_tst_token(bad_month_tst), sample_data, exp_root_cert)
+        ok(not bm_ok and "invalid TSTInfo" in bm_err, "bad month in TSTInfo genTime returns clean failure")
+
+        non_ascii_tst = _der(
+            0x30, _der(0x02, b"\x01"), _der(0x06, _oid_bytes("1.2.3.4.1")),
+            msg_imprint, _der(0x02, b"\x01"), _der(0x18, b"2020060100000\xffZ"),
+        )
+        na_ok, na_err = _verify_timestamp_token_against_data(_wrap_tst_token(non_ascii_tst), sample_data, exp_root_cert)
+        ok(not na_ok and "invalid TSTInfo" in na_err, "non-ASCII byte in TSTInfo genTime returns clean failure")
+
+        huge_oid_bytes = b"\x2a" + b"\x81" * 2000 + b"\x01"
+        huge_oid_caught = False
+        try:
+            _decode_oid(huge_oid_bytes)
+        except SigningError:
+            huge_oid_caught = True
+        ok(huge_oid_caught, "_decode_oid rejects huge OID arc with SigningError")
+
+        huge_alg_id = _der(0x30, _der(0x06, huge_oid_bytes), b"\x05\x00")
+        huge_imprint = _der(0x30, huge_alg_id, _der(0x04, sample_dig))
+        huge_oid_tst = _der(
+            0x30, _der(0x02, b"\x01"), _der(0x06, _oid_bytes("1.2.3.4.1")),
+            huge_imprint, _der(0x02, b"\x01"), _der(0x18, b"20200601000000Z"),
+        )
+        ho_ok, ho_err = _verify_timestamp_token_against_data(_wrap_tst_token(huge_oid_tst), sample_data, exp_root_cert)
+        ok(not ho_ok and "invalid TSTInfo" in ho_err, "huge OID arc in TSTInfo returns clean failure")
 
     finally:
         shutil.rmtree(work, ignore_errors=True)
