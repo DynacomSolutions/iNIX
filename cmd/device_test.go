@@ -190,3 +190,83 @@ func TestDeviceEmbeddedRejectsSymlinksInCacheDir(t *testing.T) {
 		}
 	})
 }
+
+func TestDeviceEmbeddedRejectsOverlyPermissiveModes(t *testing.T) {
+	t.Run("world-readable tool directory", func(t *testing.T) {
+		cacheHome := t.TempDir()
+		toolDir := filepath.Join(cacheHome, "inix", "tools", "device", deviceAssetsHash())
+		if err := os.MkdirAll(filepath.Dir(toolDir), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Mkdir(toolDir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(toolDir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("XDG_CACHE_HOME", cacheHome)
+		if _, err := ensureEmbeddedDeviceTool(); err == nil || !strings.Contains(err.Error(), "permissive mode") {
+			t.Fatalf("expected mode rejection for tool dir, got: %v", err)
+		}
+	})
+
+	t.Run("group-writable parent cache directory", func(t *testing.T) {
+		cacheHome := t.TempDir()
+		inixDir := filepath.Join(cacheHome, "inix")
+		if err := os.Mkdir(inixDir, 0o770); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(inixDir, 0o770); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("XDG_CACHE_HOME", cacheHome)
+		if _, err := ensureEmbeddedDeviceTool(); err == nil || !strings.Contains(err.Error(), "permissive mode") {
+			t.Fatalf("expected mode rejection for inix dir, got: %v", err)
+		}
+	})
+
+	t.Run("world-readable cli.py file", func(t *testing.T) {
+		cacheHome := t.TempDir()
+		toolDir := filepath.Join(cacheHome, "inix", "tools", "device", deviceAssetsHash())
+		for _, p := range []string{
+			filepath.Join(cacheHome, "inix"),
+			filepath.Join(cacheHome, "inix", "tools"),
+			filepath.Join(cacheHome, "inix", "tools", "device"),
+			toolDir,
+		} {
+			if err := os.Mkdir(p, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Chmod(p, 0o700); err != nil {
+				t.Fatal(err)
+			}
+		}
+		cliPath := filepath.Join(toolDir, "cli.py")
+		if err := os.WriteFile(cliPath, deviceassets.CliPy, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(cliPath, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("XDG_CACHE_HOME", cacheHome)
+		if _, err := ensureEmbeddedDeviceTool(); err == nil || !strings.Contains(err.Error(), "permissive mode") {
+			t.Fatalf("expected mode rejection for cli.py, got: %v", err)
+		}
+	})
+}
+
+func TestDeviceCacheBaseIgnoresRelativeXDGCacheHome(t *testing.T) {
+	home := t.TempDir()
+	want := filepath.Join(home, ".cache")
+	t.Setenv("HOME", home)
+	for _, rel := range []string{"-c", "rel/cache", "./cache"} {
+		t.Setenv("XDG_CACHE_HOME", rel)
+		got, err := deviceCacheBase()
+		if err != nil {
+			t.Fatalf("deviceCacheBase(%q): %v", rel, err)
+		}
+		if got != want {
+			t.Fatalf("deviceCacheBase(%q) = %q, want %q", rel, got, want)
+		}
+	}
+}

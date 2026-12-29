@@ -30,7 +30,7 @@ func deviceAssetsHash() string {
 }
 
 func deviceCacheBase() (string, error) {
-	if xdg := strings.TrimSpace(os.Getenv("XDG_CACHE_HOME")); xdg != "" {
+	if xdg := strings.TrimSpace(os.Getenv("XDG_CACHE_HOME")); xdg != "" && filepath.IsAbs(xdg) {
 		return xdg, nil
 	}
 	home, err := os.UserHomeDir()
@@ -61,6 +61,9 @@ func ensureSafeDir(dir string) error {
 	if !info.IsDir() {
 		return fmt.Errorf("cache path is not a directory: %s", dir)
 	}
+	if err := checkCacheOwnership(info, dir); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -72,6 +75,9 @@ func writeEmbeddedFile(dir, name string, data []byte) error {
 		}
 		if !info.Mode().IsRegular() {
 			return fmt.Errorf("cache path is not a regular file: %s", target)
+		}
+		if err := checkCacheOwnership(info, target); err != nil {
+			return err
 		}
 		if info.Size() == int64(len(data)) {
 			existing, readErr := os.ReadFile(target)

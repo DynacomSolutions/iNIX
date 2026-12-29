@@ -79,6 +79,9 @@ COPY internal ./internal
 COPY scripts/embed.go ./scripts/embed.go
 COPY scripts/darwinuser/mkroot.py ./scripts/darwinuser/mkroot.py
 COPY scripts/darwinuser/machbroker ./scripts/darwinuser/machbroker
+COPY scripts/device/embed.go ./scripts/device/embed.go
+COPY scripts/device/cli.py ./scripts/device/cli.py
+COPY scripts/device/requirements.txt ./scripts/device/requirements.txt
 RUN set -eu; \
     mkdir -p /out/bin; \
     LDFLAGS="-s -w -X inix/inix/cmd.Version=${INIX_VERSION} -X inix/inix/cmd.Commit=${INIX_COMMIT} -X inix/inix/cmd.BuildDate=${INIX_BUILD_DATE}"; \

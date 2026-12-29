@@ -180,7 +180,7 @@ def redact_error_message(exc: BaseException) -> str:
 def default_venv_dir(env: dict[str, str] | None = None) -> Path:
     mapping = os.environ if env is None else env
     xdg = mapping.get("XDG_CACHE_HOME", "").strip()
-    base = Path(xdg) if xdg else Path.home() / ".cache"
+    base = Path(xdg) if xdg and os.path.isabs(xdg) else Path.home() / ".cache"
     return base / "inix" / "device-venv"
 
 
