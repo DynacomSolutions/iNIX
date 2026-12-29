@@ -16,7 +16,7 @@ on:
           - gatekeeper
           - gui-sim
       run_macos_oracle:
-        description: 'Request macOS oracle comparison notice (public CI runs Linux ARM64 and x86-64 only)'
+        description: 'Request macOS oracle comparison notice (public CI runs Linux runners only)'
         required: false
         type: boolean
         default: false
@@ -28,10 +28,14 @@ on:
         type: string
         default: all
       run_macos_oracle:
-        description: 'Request macOS oracle comparison notice (public CI runs Linux ARM64 and x86-64 only)'
+        description: 'Request macOS oracle comparison notice (public CI runs Linux runners only)'
         required: false
         type: boolean
         default: false
+    secrets:
+      INIX_GHCR_READ_TOKEN:
+        description: 'Optional GHCR read token for private linux/amd64 SDK CI images'
+        required: false
 
 permissions:
   contents: read
@@ -41,9 +45,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-inputs:
+    name: Validate suite input
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      suite: ${{ steps.check.outputs.suite }}
+    steps:
+      - name: Validate suite selector
+        id: check
+        shell: bash
+        env:
+          SUITE_INPUT: ${{ inputs.suite || 'all' }}
+        run: |
+          set -euo pipefail
+          case "$SUITE_INPUT" in
+            all|platforms|modular-cache|resources|gatekeeper|gui-sim)
+              echo "suite=$SUITE_INPUT" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "error: invalid suite '$SUITE_INPUT' (expected one of: all, platforms, modular-cache, resources, gatekeeper, gui-sim)" >&2
+              exit 2
+              ;;
+          esac
+
   platforms:
     name: Platform (${{ matrix.target }})
-    if: (inputs.suite || 'all') == 'all' || (inputs.suite || 'all') == 'platforms'
+    needs: validate-inputs
+    if: needs.validate-inputs.outputs.suite == 'all' || needs.validate-inputs.outputs.suite == 'platforms'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     strategy:
@@ -51,24 +80,34 @@ jobs:
       matrix:
         include:
           - target: iphone-ios-arm64
-            runner: ubuntu-24.04-arm
+            device_family: iphone
+            runner: ubuntu-latest
             sdk_var: INIX_IOS_CI_IMAGE
+            sdk_available: 'true'
             selftest: python3 -I scripts/ios-lab/selftest.py
           - target: ipad-ipados-arm64
-            runner: ubuntu-24.04-arm
+            device_family: ipad
+            runner: ubuntu-latest
             sdk_var: INIX_IOS_CI_IMAGE
+            sdk_available: 'true'
             selftest: python3 -I scripts/ios-lab/selftest.py
           - target: tvos-arm64
+            device_family: apple-tv
             runner: ubuntu-24.04-arm
-            sdk_var: INIX_IOS_CI_IMAGE
+            sdk_var: ''
+            sdk_available: 'false'
             selftest: python3 -I scripts/tvos-lab/selftest.py
           - target: macos-arm64
-            runner: ubuntu-24.04-arm
+            device_family: mac
+            runner: ubuntu-latest
             sdk_var: INIX_MACOS_CI_IMAGE
+            sdk_available: 'true'
             selftest: python3 -I scripts/macos-lab/selftest.py
           - target: watchos-arm64
+            device_family: apple-watch
             runner: ubuntu-24.04-arm
-            sdk_var: INIX_IOS_CI_IMAGE
+            sdk_var: ''
+            sdk_available: 'false'
             selftest: python3 -I scripts/watchos-lab/selftest.py
     steps:
       - name: Check out repository
@@ -76,16 +115,18 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Try private GHCR SDK CI image
+      - name: Try private GHCR SDK CI image (linux/amd64 targets only)
         id: private-sdk
+        if: matrix.sdk_available == 'true'
         shell: bash
         env:
           INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN }}
+          INIX_SDK_VAR: ${{ matrix.sdk_var }}
           INIX_SDK_IMAGE: ${{ vars[matrix.sdk_var] }}
         run: |
           set -euo pipefail
           if [ -z "${INIX_SDK_IMAGE:-}" ]; then
-            echo "No ${matrix.sdk_var} variable set; running offline platform checks only."
+            echo "No ${INIX_SDK_VAR} variable set; running offline platform checks only."
             echo "INIX_SDK_IMAGE_USED=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -98,20 +139,30 @@ jobs:
       - name: Run platform ARM64 lab verification
         id: check
         shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          DEVICE_FAMILY: ${{ matrix.device_family }}
+          SDK_AVAILABLE: ${{ matrix.sdk_available }}
+          SDK_USED: ${{ steps.private-sdk.outputs.INIX_SDK_IMAGE_USED || 'false' }}
+          SELFTEST_CMD: ${{ matrix.selftest }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/report"
-          ${{ matrix.selftest }}
-          python3 -I - "${{ matrix.target }}" "${{ steps.private-sdk.outputs.INIX_SDK_IMAGE_USED || 'false' }}" "$RUNNER_TEMP/report/platform-${{ matrix.target }}.json" <<'PY'
+          eval "$SELFTEST_CMD"
+          python3 -I - "$TARGET" "$DEVICE_FAMILY" "$SDK_AVAILABLE" "$SDK_USED" "$RUNNER_TEMP/report/platform-${TARGET}.json" <<'PY'
           import json, platform, sys
           from pathlib import Path
-          target, sdk_used, out_path = sys.argv[1:4]
+          target, family, sdk_avail, sdk_used, out_path = sys.argv[1:6]
+          mode = "private-sdk" if sdk_used == "true" else ("offline-only-no-dedicated-sdk-image" if sdk_avail != "true" else "offline-fallback")
           Path(out_path).write_text(json.dumps({
               "suite": "platforms",
               "target": target,
+              "device_family": family,
               "deferred_targets": ["macos-x86_64"],
               "runner_arch": platform.machine(),
+              "dedicated_sdk_image_available": sdk_avail == "true",
               "private_sdk_image_used": sdk_used == "true",
+              "mode": mode,
               "status": "pass",
           }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           PY
@@ -127,8 +178,9 @@ jobs:
 
   modular-graph:
     name: Large multi-modal and modular app graph
-    if: (inputs.suite || 'all') == 'all' || (inputs.suite || 'all') == 'modular-cache'
-    runs-on: ubuntu-24.04-arm
+    needs: validate-inputs
+    if: needs.validate-inputs.outputs.suite == 'all' || needs.validate-inputs.outputs.suite == 'modular-cache'
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - name: Check out repository
@@ -173,7 +225,8 @@ jobs:
 
   cache-parallel:
     name: Caching and parallelization regression
-    if: (inputs.suite || 'all') == 'all' || (inputs.suite || 'all') == 'modular-cache'
+    needs: validate-inputs
+    if: needs.validate-inputs.outputs.suite == 'all' || needs.validate-inputs.outputs.suite == 'modular-cache'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 25
     steps:
@@ -187,10 +240,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/report"
-          python3 -I scripts/ci/test_arm_cache_parallel.py --self-test --jobs 8 --json "$RUNNER_TEMP/report/cache-parallel.json"
-          sh scripts/darwinuser/dxrun_cache_test.sh
+          python3 -I scripts/ci/test_arm_cache_parallel.py --self-test --jobs 8 --with-inix-cache --json "$RUNNER_TEMP/report/cache-parallel.json"
           sh scripts/darwinuser/dxrun_lseek_test.sh
-          python3 -I scripts/ci/selftest_cache_keys_and_dxinputs.py
 
       - name: Upload cache and parallel report
         if: ${{ !cancelled() }}
@@ -203,7 +254,8 @@ jobs:
 
   resources:
     name: Resource compilers and bundle parity
-    if: (inputs.suite || 'all') == 'all' || (inputs.suite || 'all') == 'resources'
+    needs: validate-inputs
+    if: needs.validate-inputs.outputs.suite == 'all' || needs.validate-inputs.outputs.suite == 'resources'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -272,7 +324,8 @@ jobs:
 
   gatekeeper:
     name: Gatekeeper and signing verification
-    if: (inputs.suite || 'all') == 'all' || (inputs.suite || 'all') == 'gatekeeper'
+    needs: validate-inputs
+    if: needs.validate-inputs.outputs.suite == 'all' || needs.validate-inputs.outputs.suite == 'gatekeeper'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -300,6 +353,7 @@ jobs:
           Path(sys.argv[1]).write_text(json.dumps({
               "suite": "gatekeeper",
               "checks": ["apple_codesign", "signing", "expiry_parity", "provisioning_inputs", "dmg_read", "distribute", "asc_validate"],
+              "signed_artifact_workflow": ".github/workflows/macos27-gatekeeper-test-app.yml",
               "manual_macos_spctl_command": "spctl --assess --type execute --verbose=4 /path/to/App.app",
               "status": "pass",
           }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -316,7 +370,8 @@ jobs:
 
   gui-sim:
     name: GUI, XCTest, Swift Testing, and Simulator harnesses
-    if: (inputs.suite || 'all') == 'all' || (inputs.suite || 'all') == 'gui-sim'
+    needs: validate-inputs
+    if: needs.validate-inputs.outputs.suite == 'all' || needs.validate-inputs.outputs.suite == 'gui-sim'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 25
     steps:
@@ -359,7 +414,7 @@ jobs:
   summary:
     name: Aggregate full Apple ARM regression summary
     if: ${{ always() }}
-    needs: [platforms, modular-graph, cache-parallel, resources, gatekeeper, gui-sim]
+    needs: [validate-inputs, platforms, modular-graph, cache-parallel, resources, gatekeeper, gui-sim]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -373,8 +428,9 @@ jobs:
 
       - name: Write summary Markdown and combined JSON report
         env:
-          SUITE: ${{ inputs.suite || 'all' }}
+          SUITE: ${{ needs.validate-inputs.outputs.suite || inputs.suite || 'all' }}
           RUN_MACOS_ORACLE: ${{ inputs.run_macos_oracle || false }}
+          RES_VALIDATE: ${{ needs.validate-inputs.result }}
           RES_PLATFORMS: ${{ needs.platforms.result }}
           RES_MODULAR: ${{ needs.modular-graph.result }}
           RES_CACHE: ${{ needs.cache-parallel.result }}
@@ -387,7 +443,9 @@ jobs:
           import json, os
           from pathlib import Path
 
+          suite = os.environ["SUITE"]
           jobs = {
+              "validate-inputs": os.environ["RES_VALIDATE"],
               "platforms": os.environ["RES_PLATFORMS"],
               "modular-graph": os.environ["RES_MODULAR"],
               "cache-parallel": os.environ["RES_CACHE"],
@@ -395,6 +453,21 @@ jobs:
               "gatekeeper": os.environ["RES_GATEKEEPER"],
               "gui-sim": os.environ["RES_GUISIM"],
           }
+          expected_by_suite = {
+              "all": ["validate-inputs", "platforms", "modular-graph", "cache-parallel", "resources", "gatekeeper", "gui-sim"],
+              "platforms": ["validate-inputs", "platforms"],
+              "modular-cache": ["validate-inputs", "modular-graph", "cache-parallel"],
+              "resources": ["validate-inputs", "resources"],
+              "gatekeeper": ["validate-inputs", "gatekeeper"],
+              "gui-sim": ["validate-inputs", "gui-sim"],
+          }
+          expected = expected_by_suite.get(suite)
+          if expected is None:
+              raise SystemExit(f"Invalid suite value: {suite}")
+
+          failed = [k for k in expected if jobs[k] != "success"]
+          unexpected_ran = [k for k, v in jobs.items() if k not in expected and v not in ("skipped",)]
+
           reports = {}
           rdir = Path("arm-regression-reports")
           if rdir.is_dir():
@@ -404,11 +477,10 @@ jobs:
                   except Exception as exc:
                       reports[p.stem] = {"status": "error", "detail": str(exc)}
 
-          failed = [k for k, v in jobs.items() if v not in ("success", "skipped")]
           combined = {
               "schema": 1,
               "task": "mo-ao6s0c",
-              "suite": os.environ["SUITE"],
+              "suite": suite,
               "commit": os.environ["GITHUB_SHA"],
               "run_macos_oracle": os.environ["RUN_MACOS_ORACLE"] == "true",
               "supported_targets": [
@@ -420,8 +492,9 @@ jobs:
               ],
               "deferred_targets": ["macos-x86_64"],
               "jobs": jobs,
+              "expected_jobs": expected,
               "reports": reports,
-              "status": "fail" if failed else "pass",
+              "status": "fail" if (failed or unexpected_ran) else "pass",
           }
           out_dir = Path("arm-regression-summary")
           out_dir.mkdir(parents=True, exist_ok=True)
@@ -432,16 +505,17 @@ jobs:
           lines = [
               "## Full Apple ARM Regression Suite",
               "",
-              f"- Suite: `{combined['suite']}`",
+              f"- Suite: `{suite}`",
               f"- Commit: `{combined['commit']}`",
               f"- Deferred targets: `macos-x86_64`",
               f"- Overall: **{combined['status'].upper()}**",
               "",
-              "| Job | Result |",
-              "| --- | --- |",
+              "| Job | Result | Required |",
+              "| --- | --- | --- |",
           ]
           for k, v in jobs.items():
-              lines.append(f"| `{k}` | `{v}` |")
+              req = "yes" if k in expected else "no"
+              lines.append(f"| `{k}` | `{v}` | {req} |")
 
           if combined["run_macos_oracle"]:
               lines.extend([
@@ -454,7 +528,9 @@ jobs:
               fh.write("\n".join(lines) + "\n")
 
           if failed:
-              raise SystemExit(f"One or more regression jobs failed: {failed}")
+              raise SystemExit(f"Required regression job(s) did not succeed: {failed}")
+          if unexpected_ran:
+              raise SystemExit(f"Unexpected non-skipped job(s) for suite={suite}: {unexpected_ran}")
           PY
         shell: bash
 
