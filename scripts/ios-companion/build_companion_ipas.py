@@ -19,6 +19,11 @@ sys.path.insert(0, str(ROOT / "scripts/signing"))
 from personal_team.ipa import PRODUCTS, BootstrapError, read_product, unsigned_device_binary
 
 TARGET = "arm64-apple-ios17.0"
+APP_ICON_FILES = (
+    "AppIcon60x60@2x.png",
+    "AppIcon60x60@3x.png",
+    "AppIcon76x76@2x~ipad.png",
+)
 
 
 def command(*args):
@@ -102,8 +107,17 @@ def package(work: Path, output: Path, version: str, build: str) -> None:
                     LSRequiresIPhoneOS=True, UILaunchScreen={}, DTPlatformName="iphoneos")
         target = output / (product + ".ipa")
         with ZipFile(target, "w") as archive:
-            for name, data, mode in ((product, binary, 0o100755),
-                                     ("Info.plist", plistlib.dumps(info, fmt=plistlib.FMT_BINARY), 0o100644)):
+            entries = [
+                (product, binary, 0o100755),
+                ("Info.plist", plistlib.dumps(info, fmt=plistlib.FMT_BINARY), 0o100644),
+            ]
+            icon_dir = SRC / product / "Icons"
+            for icon_name in APP_ICON_FILES:
+                icon_path = icon_dir / icon_name
+                if not icon_path.is_file():
+                    raise FileNotFoundError(f"Missing required app icon: {icon_path}")
+                entries.append((icon_name, icon_path.read_bytes(), 0o100644))
+            for name, data, mode in entries:
                 entry = ZipInfo(f"Payload/{product}.app/{name}")
                 entry.create_system = 3
                 entry.external_attr = mode << 16
@@ -145,8 +159,27 @@ def self_test():
                 entry = archive.getinfo(f"Payload/{name}.app/{name}")
                 check.assertEqual(entry.external_attr >> 16, 0o100755)
                 check.assertEqual(archive.read(entry), device)
+                for icon_name in APP_ICON_FILES:
+                    icon_entry = archive.getinfo(f"Payload/{name}.app/{icon_name}")
+                    check.assertEqual(icon_entry.external_attr >> 16, 0o100644)
+                    check.assertTrue(archive.read(icon_entry).startswith(b"\x89PNG\r\n\x1a\n"))
+            check.assertEqual(
+                info.get("CFBundleDisplayName"),
+                "iNIX Companion" if name == "InixCompanionApp" else "iNIX Probe",
+            )
+            check.assertEqual(info.get("CFBundleLocalizations"), ["en-GB", "th"])
             sums.append(f"{hashlib.sha256(asset.read_bytes()).hexdigest()}  {asset.name}")
         check.assertEqual((out / "SHA256SUMS").read_text().splitlines(), sums)
+        # Duplicate ZIP entries must be rejected by read_product.
+        dup_ipa = work / "InixCompanionApp-dup.ipa"
+        info_bytes = plistlib.dumps(read_product(out / "InixCompanionApp.ipa", "InixCompanionApp")["info"],
+                                    fmt=plistlib.FMT_BINARY)
+        with ZipFile(dup_ipa, "w") as dup_archive:
+            dup_archive.writestr("Payload/InixCompanionApp.app/InixCompanionApp", device)
+            dup_archive.writestr("Payload/InixCompanionApp.app/Info.plist", info_bytes)
+            dup_archive.writestr("Payload/InixCompanionApp.app/Info.plist", info_bytes)
+        with check.assertRaises(BootstrapError):
+            read_product(dup_ipa, "InixCompanionApp")
         with check.assertRaises(ValueError):
             package(work, out, "../invalid", "42")
     print("Both IPA archives, permissions, checksums and invalid input checks passed")

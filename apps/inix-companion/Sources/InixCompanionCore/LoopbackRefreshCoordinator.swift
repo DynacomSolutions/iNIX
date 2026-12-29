@@ -168,6 +168,7 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
     private let configurationProvider: () -> RefreshConfiguration
     private let pairingFileAvailable: () -> Bool
     private let clock: () -> Date
+    private let languageProvider: () -> AppLanguage
     private let flightRegistry: RefreshFlightRegistry
 
     public init(
@@ -181,6 +182,7 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
         configurationProvider: @escaping () -> RefreshConfiguration = { .defaultConfiguration },
         pairingFileAvailable: @escaping () -> Bool = { true },
         clock: @escaping () -> Date = { Date() },
+        languageProvider: @escaping () -> AppLanguage = { .enGB },
         flightRegistry: RefreshFlightRegistry = .shared
     ) {
         self.anisetteClient = anisetteClient
@@ -193,6 +195,7 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
         self.configurationProvider = configurationProvider
         self.pairingFileAvailable = pairingFileAvailable
         self.clock = clock
+        self.languageProvider = languageProvider
         self.flightRegistry = flightRegistry
     }
 
@@ -380,7 +383,9 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
                 profileUUID: renewed.profileUUID,
                 skipped: false,
                 rolledBack: false,
-                errorMessage: saved ? nil : "Installed the app but could not update its local record."
+                errorMessage: saved
+                    ? nil
+                    : CompanionLocalizer.text("coordinator.error.local_record_update_failed", language: languageProvider())
             )
         } catch {
             let mappedError: Error = (error is CancellationError) ? CoordinatorError.cancelled : error
@@ -418,7 +423,8 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
                 expiresAt: app.expiresAt,
                 now: now,
                 errorMessage: reason,
-                alertBeforeExpiry: config.failureAlertThreshold
+                alertBeforeExpiry: config.failureAlertThreshold,
+                language: languageProvider()
             )
             await notifier.notify(decision: alert, bundleIdentifier: app.bundleIdentifier)
 
@@ -457,23 +463,37 @@ public final class LoopbackRefreshCoordinator: @unchecked Sendable {
     }
 
     private func describe(_ error: Error) -> String {
+        let language = languageProvider()
         switch error {
         case let CoordinatorError.invalidAnisetteURL(url):
-            return "Invalid Anisette URL: \(RefreshConfiguration.redactedURLDescription(url))"
+            return CompanionLocalizer.format(
+                "coordinator.error.invalid_anisette_url",
+                language: language,
+                RefreshConfiguration.redactedURLDescription(url)
+            )
         case CoordinatorError.missingPairingFile:
-            return "Stored device pairing file is missing"
+            return CompanionLocalizer.text("coordinator.error.missing_pairing_file", language: language)
         case let CoordinatorError.teamIdentifierMismatch(expected, actual):
-            return "Team identifier mismatch (expected \(expected), got \(actual))"
+            return CompanionLocalizer.format("coordinator.error.team_mismatch", language: language, expected, actual)
         case let CoordinatorError.artifactMetadataMismatch(detail):
-            return "Signed artifact metadata mismatch: \(detail)"
+            return CompanionLocalizer.format("coordinator.error.metadata_mismatch", language: language, detail)
         case let CoordinatorError.nonMonotonicExpiration(previous, renewed):
-            return "Renewed profile expiration (\(renewed)) is not newer than \(previous)"
+            return CompanionLocalizer.format(
+                "coordinator.error.non_monotonic_expiration",
+                language: language,
+                CompanionLocalizer.formatDate(renewed, language: language),
+                CompanionLocalizer.formatDate(previous, language: language)
+            )
         case let CoordinatorError.signatureVerificationFailed(detail):
-            return "Signature verification failed: \(detail)"
+            return CompanionLocalizer.format(
+                "coordinator.error.signature_verification_failed",
+                language: language,
+                detail
+            )
         case let CoordinatorError.refreshAlreadyInProgress(bundleID):
-            return "Refresh already in progress for \(bundleID)"
+            return CompanionLocalizer.format("coordinator.error.refresh_in_progress", language: language, bundleID)
         case CoordinatorError.cancelled:
-            return "Refresh cancelled before install"
+            return CompanionLocalizer.text("coordinator.error.cancelled", language: language)
         default:
             return error.localizedDescription
         }

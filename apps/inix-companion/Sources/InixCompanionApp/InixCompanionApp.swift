@@ -14,14 +14,15 @@ struct InixCompanionApp: App {
             TabView {
                 DashboardView(model: model)
                     .tabItem {
-                        Label("Dashboard", systemImage: "arrow.triangle.2.circlepath")
+                        Label(model.tr("tab.dashboard"), systemImage: "arrow.triangle.2.circlepath")
                     }
 
                 SettingsView(model: model)
                     .tabItem {
-                        Label("Settings", systemImage: "gearshape")
+                        Label(model.tr("tab.settings"), systemImage: "gearshape")
                     }
             }
+            .environment(\.locale, model.language.locale)
             .onOpenURL { url in
                 Task {
                     await model.handleIncomingURL(url)

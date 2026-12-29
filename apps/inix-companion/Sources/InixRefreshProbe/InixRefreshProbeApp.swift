@@ -5,64 +5,138 @@ import InixCompanionCore
 struct InixRefreshProbeApp: App {
     @State private var report: ProbeStatusReport?
     @State private var errorMessage: String?
+    @State private var language: AppLanguage = AppLanguage.resolve(
+        storedValue: UserDefaults.standard.string(forKey: AppLanguage.defaultsKey)
+    )
     @Environment(\.openURL) private var openURL
 
     var body: some Scene {
         WindowGroup {
             NavigationStack {
                 List {
-                    Section("Embedded Provisioning Profile") {
+                    Section(tr("probe.section.profile")) {
                         if let report {
-                            LabeledContent("Bundle ID", value: report.bundleIdentifier)
-                            LabeledContent("Profile UUID", value: report.profileUUID)
+                            let decision = RefreshPolicy.evaluate(
+                                expiresAt: report.expirationDate,
+                                now: Date(),
+                                refreshBeforeExpiry: RefreshPolicyConstants.defaultRefreshBeforeExpiry
+                            )
+                            LabeledContent {
+                                Text(CompanionLocalizer.statusLabel(for: decision, language: language))
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(statusColor(for: decision))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(statusColor(for: decision).opacity(0.14), in: Capsule())
+                            } label: {
+                                Text(tr("probe.field.status"))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            LabeledContent(tr("probe.field.bundle_id"), value: report.bundleIdentifier)
+                            LabeledContent(tr("probe.field.profile_uuid"), value: report.profileUUID)
                             if let teamID = report.teamIdentifier {
-                                LabeledContent("Team ID", value: teamID)
+                                LabeledContent(tr("probe.field.team_id"), value: teamID)
                             }
                             LabeledContent(
-                                "Created",
-                                value: report.creationDate.formatted(date: .abbreviated, time: .shortened)
+                                tr("probe.field.created"),
+                                value: CompanionLocalizer.formatDate(report.creationDate, language: language)
                             )
                             LabeledContent(
-                                "Expires",
-                                value: report.expirationDate.formatted(date: .abbreviated, time: .shortened)
+                                tr("probe.field.expires"),
+                                value: CompanionLocalizer.formatDate(report.expirationDate, language: language)
                             )
                             LabeledContent(
-                                "Remaining TTL",
-                                value: SlotTracker.formatRemainingTTL(report.expirationDate.timeIntervalSinceNow)
+                                tr("probe.field.remaining_ttl"),
+                                value: CompanionLocalizer.formatRemainingTTL(
+                                    report.expirationDate.timeIntervalSinceNow,
+                                    language: language
+                                )
                             )
-                            LabeledContent("Data marker", value: report.dataMarker)
+                            LabeledContent(tr("probe.field.data_marker"), value: report.dataMarker)
                         } else if let errorMessage {
                             Text(errorMessage)
                                 .foregroundStyle(.red)
+                                .lineLimit(nil)
+                                .fixedSize(horizontal: false, vertical: true)
                         } else {
-                            Text("Reading embedded.mobileprovision...")
+                            Text(tr("probe.reading"))
                                 .foregroundStyle(.secondary)
+                                .lineLimit(nil)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
                     if let report {
-                        Section("Layer A Verification") {
-                            Text("Status JSON written to Documents/inix-refresh-probe-status.json")
+                        Section(tr("probe.section.verification")) {
+                            Text(tr("probe.json_path_hint"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                            Button("Send Report to iNIX Companion") {
+                                .lineLimit(nil)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button(tr("probe.send_report")) {
                                 let callbackURL = CompanionURLRouter.url(for: .probeReport(report))
                                 openURL(callbackURL)
                             }
+                            .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
-                .navigationTitle("InixRefreshProbe")
+                .navigationTitle(tr("app.probe.title"))
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            ForEach(AppLanguage.allCases) { option in
+                                Button {
+                                    language = option
+                                    UserDefaults.standard.set(option.rawValue, forKey: AppLanguage.defaultsKey)
+                                } label: {
+                                    HStack {
+                                        Text("\(option.flagEmoji) \(option.nativeDisplayName)")
+                                        if option == language {
+                                            Image(systemName: "checkmark")
+                                        }
+                                    }
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(language.flagEmoji)
+                                Image(systemName: "chevron.down")
+                                    .font(.caption2.weight(.semibold))
+                            }
+                        }
+                        .accessibilityLabel(tr("language.picker.accessibility"))
+                    }
+                }
                 .onAppear {
+                    language = AppLanguage.resolve(
+                        storedValue: UserDefaults.standard.string(forKey: AppLanguage.defaultsKey)
+                    )
                     loadAndPersistReport()
                 }
             }
+            .environment(\.locale, language.locale)
+        }
+    }
+
+    private func tr(_ key: String) -> String {
+        CompanionLocalizer.text(key, language: language)
+    }
+
+    private func statusColor(for decision: RefreshDecision) -> Color {
+        switch decision {
+        case .skip:
+            return .green
+        case .refreshDue:
+            return .orange
+        case .expired:
+            return .red
         }
     }
 
     private func loadAndPersistReport() {
         guard let profileURL = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision") else {
-            errorMessage = "embedded.mobileprovision not found in app bundle."
+            errorMessage = tr("probe.error.missing_profile")
             return
         }
 
@@ -81,7 +155,11 @@ struct InixRefreshProbeApp: App {
             self.report = probeReport
             try writeStatusJSON(probeReport)
         } catch {
-            errorMessage = "Failed to parse profile: \(error.localizedDescription)"
+            errorMessage = CompanionLocalizer.format(
+                "probe.error.parse_failed",
+                language: language,
+                error.localizedDescription
+            )
         }
     }
 

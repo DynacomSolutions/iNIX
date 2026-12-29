@@ -9,10 +9,46 @@ struct Product: Codable, Sendable {
     let info: Data
     let executable: Data
     let profile: Data
+    let icons: [String: Data]
 
     static let companion = "InixCompanionApp"
     static let probe = "InixRefreshProbe"
     static let bundles = [companion: "dev.dynacom.inix.companion", probe: "dev.dynacom.inix.probe"]
+    static let allowedIconFiles: Set<String> = [
+        "AppIcon60x60@2x.png",
+        "AppIcon60x60@3x.png",
+        "AppIcon76x76@2x~ipad.png",
+    ]
+    static let pngSignature = Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])
+
+    init(
+        name: String,
+        identifier: String,
+        appId: String,
+        info: Data,
+        executable: Data,
+        profile: Data,
+        icons: [String: Data] = [:]
+    ) {
+        self.name = name
+        self.identifier = identifier
+        self.appId = appId
+        self.info = info
+        self.executable = executable
+        self.profile = profile
+        self.icons = icons
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.name = try container.decode(String.self, forKey: .name)
+        self.identifier = try container.decode(String.self, forKey: .identifier)
+        self.appId = try container.decode(String.self, forKey: .appId)
+        self.info = try container.decode(Data.self, forKey: .info)
+        self.executable = try container.decode(Data.self, forKey: .executable)
+        self.profile = try container.decode(Data.self, forKey: .profile)
+        self.icons = try container.decodeIfPresent([String: Data].self, forKey: .icons) ?? [:]
+    }
 
     func validate(team: String) throws {
         let plist = try info.plist()
@@ -22,6 +58,10 @@ struct Product: Codable, Sendable {
               executable.count >= 32, try executable.little(0, as: UInt32.self) == 0xfeedfacf,
               try executable.little(4, as: UInt32.self) == 0x0100000c,
               try executable.little(12, as: UInt32.self) == 2 else { throw DriverError.setupMismatch }
+        for (iconName, iconData) in icons {
+            guard Self.allowedIconFiles.contains(iconName),
+                  iconData.starts(with: Self.pngSignature) else { throw DriverError.setupMismatch }
+        }
     }
 }
 

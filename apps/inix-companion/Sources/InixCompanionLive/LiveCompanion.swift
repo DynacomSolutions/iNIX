@@ -106,8 +106,9 @@ public actor LiveCompanion: AnisetteClient, DeveloperServicesClient, AppResigner
         let entitlements = try ProfileTrust.entitlements(team: setup.team, identifier: app.id)
         let signed = try signer.sign(product: product, profile: profile.mobileprovisionData,
                                      entitlements: entitlements, pem: setup.privateKey, certificate: cert)
-        // Verify all seals before constructing the archive. Only these four
-        // known files enter the ZIP, in memory, from the verified bytes.
+        // Verify all seals before constructing the archive. Only the executable,
+        // Info.plist, provisioning profile, CodeResources, and verified app icons
+        // enter the ZIP, in memory, from the verified bytes.
         try MachOSignature(executable: signed.executable)
             .verify(product: product, team: setup.team, resources: signed.resources,
                     profile: profile.mobileprovisionData, certificate: cert)

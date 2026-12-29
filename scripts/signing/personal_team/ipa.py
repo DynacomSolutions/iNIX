@@ -67,23 +67,44 @@ def unsigned_device_binary(data: bytes) -> None:
         raise BootstrapError("Expected an iOS device build")
 
 
+APP_ICON_FILES = (
+    "AppIcon60x60@2x.png",
+    "AppIcon60x60@3x.png",
+    "AppIcon76x76@2x~ipad.png",
+)
+
+
 def read_product(path: pathlib.Path, name: str) -> dict:
     """Never extract a caller-supplied archive to the filesystem."""
     prefix = f"Payload/{name}.app/"
+    required = {prefix + "Info.plist", prefix + name}
+    allowed_icons = {prefix + icon for icon in APP_ICON_FILES}
     with zipfile.ZipFile(path) as archive:
-        members = [entry.filename for entry in archive.infolist() if not entry.is_dir()]
-        if sorted(members) != sorted([prefix + "Info.plist", prefix + name]):
+        entries = archive.infolist()
+        file_names = [entry.filename for entry in entries if not entry.is_dir()]
+        members = set(file_names)
+        if len(file_names) != len(members):
+            raise BootstrapError(f"Duplicate ZIP entries are not allowed in {name}")
+        if not required.issubset(members) or not members.issubset(required | allowed_icons):
             raise BootstrapError(f"Expected the unsigned {name} release asset")
-        for entry in archive.infolist():
+        for entry in entries:
             if stat.S_ISLNK(entry.external_attr >> 16):
                 raise BootstrapError("Links are not allowed in a bootstrap IPA")
         info = plistlib.loads(archive.read(prefix + "Info.plist"))
         binary = archive.read(prefix + name)
+        icons = {}
+        for icon in APP_ICON_FILES:
+            member = prefix + icon
+            if member in members:
+                data = archive.read(member)
+                if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                    raise BootstrapError(f"Invalid PNG icon {icon} in {name}")
+                icons[icon] = data
     unsigned_device_binary(binary)
     if (info.get("CFBundleExecutable") != name or info.get("CFBundleIdentifier") != PRODUCTS[name]
             or info.get("CFBundlePackageType") != "APPL" or info.get("CFBundleSupportedPlatforms") != ["iPhoneOS"]):
         raise BootstrapError(f"Invalid arm64 application {name}")
-    return {"name": name, "info": info, "executable": binary}
+    return {"name": name, "info": info, "executable": binary, "icons": icons}
 
 
 def new_identity(services, team: str) -> tuple[bytes, bytes]:
@@ -155,6 +176,9 @@ def sign_product(work: pathlib.Path, rcodesign: str, setup: dict, product: dict)
     (app / "Info.plist").write_bytes(product["info"])
     (app / name).write_bytes(product["executable"])
     (app / name).chmod(0o755)
+    for icon_name, icon_data in product.get("icons", {}).items():
+        (app / icon_name).write_bytes(icon_data)
+        (app / icon_name).chmod(0o644)
     (app / "embedded.mobileprovision").write_bytes(product["profile"])
     entitlements = work / "entitlements.plist"
     entitlements.write_bytes(verified_entitlements(work, product["profile"], setup, product["identifier"]))

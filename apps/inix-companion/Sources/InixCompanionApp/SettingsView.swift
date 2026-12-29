@@ -18,52 +18,90 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("USB Setup") {
-                    LabeledContent("Companion and probe", value: model.hasPairingFile ? "Configured" : "Setup required")
-                    SecureField("Transfer passphrase", text: $transferPassphrase)
-                    Button("Import encrypted setup") {
+                Section(model.tr("settings.section.language")) {
+                    LabeledContent {
+                        LanguageDropdownMenu(language: $model.language)
+                    } label: {
+                        Text(model.tr("language.title"))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(model.tr("settings.language.hint"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Section(model.tr("settings.section.usb_setup")) {
+                    LabeledContent {
+                        StatusTextBadge(
+                            text: model.hasPairingFile
+                                ? model.tr("common.configured")
+                                : model.tr("common.setup_required"),
+                            tint: model.hasPairingFile ? .green : .orange
+                        )
+                    } label: {
+                        Text(model.tr("settings.usb.companion_probe"))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    SecureField(model.tr("settings.usb.passphrase"), text: $transferPassphrase)
+                    Button(model.tr("settings.usb.import_button")) {
                         importingSetup = true
                         choosingFile = true
                     }
                     .disabled(transferPassphrase.isEmpty || model.configuring)
-                    Text("Enter the passphrase you chose on the computer, then select iNIX.inixsetup in Files.")
+                    Text(model.tr("settings.usb.hint"))
                         .font(.caption)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
                     if model.configuring { ProgressView() }
-                    Text(model.statusBanner).font(.footnote).foregroundStyle(.secondary)
+                    Text(model.statusBanner)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if model.hasPairingFile {
-                    Section("Local tunnel") {
-                        TextField("Device IPv4 address", text: $model.tunnelAddress)
+                    Section(model.tr("settings.section.tunnel")) {
+                        TextField(model.tr("settings.tunnel.ipv4"), text: $model.tunnelAddress)
                             .keyboardType(.numbersAndPunctuation)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                        Text("Start the local VPN and enter the device address from its configuration. Keep it connected during refresh.")
+                        Text(model.tr("settings.tunnel.hint"))
                             .font(.caption)
-                        Button("Replace device pairing record") {
+                            .lineLimit(nil)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(model.tr("settings.tunnel.replace_pairing")) {
                             importingSetup = false
                             choosingFile = true
                         }
                         .disabled(model.configuring)
                     }
-                    Section("Apple Account") {
+                    Section(model.tr("settings.section.account")) {
                         if model.signedIn {
-                            Button("Sign out", role: .destructive) { Task { await model.signOut() } }
+                            Button(model.tr("settings.account.sign_out"), role: .destructive) {
+                                Task { await model.signOut() }
+                            }
                         } else {
                             if model.needsCode {
-                                TextField("Verification code", text: $code)
+                                TextField(model.tr("settings.account.verification_code"), text: $code)
                                     .textContentType(.oneTimeCode)
                                     .keyboardType(.numberPad)
                             } else {
-                                TextField("Apple Account", text: $account)
+                                TextField(model.tr("settings.account.email"), text: $account)
                                     .textContentType(.username)
                                     .keyboardType(.emailAddress)
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
-                                SecureField("Password", text: $password)
+                                SecureField(model.tr("settings.account.password"), text: $password)
                                     .textContentType(.password)
                             }
-                            Button(model.needsCode ? "Verify code" : "Sign in") {
+                            Button(
+                                model.needsCode
+                                    ? model.tr("settings.account.verify_code")
+                                    : model.tr("settings.account.sign_in")
+                            ) {
                                 Task {
                                     await model.authenticate(name: account, password: password, code: code)
                                     password = ""
@@ -72,25 +110,29 @@ struct SettingsView: View {
                             }
                             .disabled(model.configuring || (model.needsCode ? code.isEmpty : account.isEmpty || password.isEmpty))
                             if model.needsCode {
-                                Button("Cancel verification", role: .cancel) { Task { await model.signOut() } }
-                                    .disabled(model.configuring)
+                                Button(model.tr("settings.account.cancel_verification"), role: .cancel) {
+                                    Task { await model.signOut() }
+                                }
+                                .disabled(model.configuring)
                             }
-                            Text("Use the same account as the USB setup. The device Keychain stores the password for background renewal. Sign out to remove it.")
+                            Text(model.tr("settings.account.hint"))
                                 .font(.caption)
+                                .lineLimit(nil)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
 
-                Section("Anisette Server") {
+                Section(model.tr("settings.section.anisette")) {
                     HStack {
-                        TextField("https://anisette.example.com", text: $anisetteURLText)
+                        TextField(model.tr("settings.anisette.placeholder"), text: $anisetteURLText)
                             .keyboardType(.URL)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .onSubmit {
                                 saveAnisetteURL()
                             }
-                        Button("Save") {
+                        Button(model.tr("common.save")) {
                             saveAnisetteURL()
                         }
                     }
@@ -99,34 +141,40 @@ struct SettingsView: View {
                         Text(message)
                             .font(.caption)
                             .foregroundStyle(.red)
+                            .lineLimit(nil)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text(
                             model.configuration.isAnisetteURLValid()
-                                ? "Valid URL configured."
-                                : "Enter an HTTPS URL (or HTTP localhost for testing). Placeholder .invalid hosts and embedded credentials are rejected."
+                                ? model.tr("settings.anisette.valid")
+                                : model.tr("settings.anisette.invalid_hint")
                         )
                         .font(.caption)
                         .foregroundStyle(model.configuration.isAnisetteURLValid() ? Color.secondary : Color.red)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
-                Section("Refresh Policy") {
+                Section(model.tr("settings.section.refresh_policy")) {
                     LabeledContent(
-                        "Current threshold",
+                        model.tr("settings.policy.current_threshold"),
                         value: "\(Int(model.configuration.refreshBeforeExpiry))s"
                     )
-                    Button("Use Default (24h = 86400s)") {
+                    Button(model.tr("settings.policy.use_default")) {
                         model.applyDefaultThreshold()
                         customThresholdText = String(Int(model.configuration.refreshBeforeExpiry))
                     }
-                    Button("Use Layer A Test Override (6d 23h 55m = 604500s)") {
+                    .fixedSize(horizontal: false, vertical: true)
+                    Button(model.tr("settings.policy.use_layer_a")) {
                         model.applyLayerATestThreshold()
                         customThresholdText = String(Int(model.configuration.refreshBeforeExpiry))
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     HStack {
-                        TextField("Custom seconds", text: $customThresholdText)
+                        TextField(model.tr("settings.policy.custom_seconds"), text: $customThresholdText)
                             .keyboardType(.numberPad)
-                        Button("Apply") {
+                        Button(model.tr("common.apply")) {
                             if let seconds = TimeInterval(customThresholdText), seconds >= 0 {
                                 model.configuration.refreshBeforeExpiry = seconds
                             }
@@ -134,14 +182,19 @@ struct SettingsView: View {
                     }
                 }
 
-                Section("Optional LiveContainer Mode") {
-                    Toggle("Export LiveContainer-compatible .ipa", isOn: $model.configuration.liveContainerExportEnabled)
-                        Text("Hosts extra apps inside LiveContainer to stay under the Personal Team app ceiling.")
+                Section(model.tr("settings.section.live_container")) {
+                    Toggle(
+                        model.tr("settings.live_container.toggle"),
+                        isOn: $model.configuration.liveContainerExportEnabled
+                    )
+                    Text(model.tr("settings.live_container.hint"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle(model.tr("settings.title"))
             .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.data]) { result in
                 guard case .success(let url) = result else { return }
                 Task {
@@ -163,7 +216,7 @@ struct SettingsView: View {
             anisetteValidationMessage = nil
         } else {
             let safe = RefreshConfiguration.redactedURLDescription(anisetteURLText)
-            anisetteValidationMessage = "Invalid Anisette URL (\(safe)). Use HTTPS without credentials or .invalid hosts."
+            anisetteValidationMessage = model.trf("settings.anisette.invalid_error", safe)
         }
     }
 }

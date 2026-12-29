@@ -5,9 +5,11 @@ import AppIntents
 
 public struct RefreshInstalledAppsIntent: AppIntent {
     public static let title: LocalizedStringResource = "Refresh Installed Apps"
+
     public static let description = IntentDescription(
         "Refreshes all iNIX-managed Personal Team apps over the local loopback tunnel."
     )
+
     public static let openAppWhenRun: Bool = true
 
     public init() {}
@@ -22,15 +24,17 @@ public struct RefreshInstalledAppsIntent: AppIntent {
 
 public struct CompanionShortcutsProvider: AppShortcutsProvider {
     public static var appShortcuts: [AppShortcut] {
-        AppShortcut(
-            intent: RefreshInstalledAppsIntent(),
-            phrases: [
-                "Refresh apps with \(.applicationName)",
-                "Renew iOS profiles in \(.applicationName)",
-            ],
-            shortTitle: "Refresh Apps",
-            systemImageName: "arrow.triangle.2.circlepath"
-        )
+        [
+            AppShortcut(
+                intent: RefreshInstalledAppsIntent(),
+                phrases: [
+                    "Refresh apps with \(.applicationName)",
+                    "Renew iOS profiles in \(.applicationName)",
+                ],
+                shortTitle: "Refresh Apps",
+                systemImageName: "arrow.triangle.2.circlepath"
+            )
+        ]
     }
 }
 #endif

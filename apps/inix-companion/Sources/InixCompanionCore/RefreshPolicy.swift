@@ -300,22 +300,34 @@ public enum RefreshPolicy {
         expiresAt: Date,
         now: Date,
         errorMessage: String,
-        alertBeforeExpiry: TimeInterval = RefreshPolicyConstants.defaultFailureAlertThreshold
+        alertBeforeExpiry: TimeInterval = RefreshPolicyConstants.defaultFailureAlertThreshold,
+        language: AppLanguage = .enGB
     ) -> NotificationDecision {
         let remaining = expiresAt.timeIntervalSince(now)
         if remaining <= alertBeforeExpiry {
-            let ttlText = SlotTracker.formatRemainingTTL(remaining)
+            let ttlText = CompanionLocalizer.formatRemainingTTL(remaining, language: language)
             return .sendImmediateFailureAlert(
-                title: "Refresh failed for \(appName)",
-                body: "\(bundleIdentifier) could not renew (\(errorMessage)). Remaining validity: \(ttlText)."
+                title: CompanionLocalizer.format("notification.failure.title", language: language, appName),
+                body: CompanionLocalizer.format(
+                    "notification.failure.body",
+                    language: language,
+                    bundleIdentifier,
+                    errorMessage,
+                    ttlText
+                )
             )
         }
 
         let fireAt = expiresAt.addingTimeInterval(-alertBeforeExpiry)
         return .scheduleExpiryWarning(
             fireAt: fireAt,
-            title: "App expiry warning: \(appName)",
-            body: "\(bundleIdentifier) failed to renew earlier (\(errorMessage)). Open iNIX Companion to retry."
+            title: CompanionLocalizer.format("notification.expiry_warning.title", language: language, appName),
+            body: CompanionLocalizer.format(
+                "notification.expiry_warning.body",
+                language: language,
+                bundleIdentifier,
+                errorMessage
+            )
         )
     }
 }

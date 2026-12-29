@@ -148,8 +148,11 @@ class Device:
         root = f"Payload/{name}.app/"
         with ZipFile(path) as archive:
             assert archive.testzip() is None
-            assert set(archive.namelist()) == {root + k for k in
-                                               (name, "Info.plist", "embedded.mobileprovision", "_CodeSignature/CodeResources")}
+            required = {root + k for k in
+                        (name, "Info.plist", "embedded.mobileprovision", "_CodeSignature/CodeResources")}
+            allowed_icons = {root + icon for icon in ipa.APP_ICON_FILES}
+            members = set(archive.namelist())
+            assert required.issubset(members) and members.issubset(required | allowed_icons)
             assert archive.getinfo(root + name).external_attr >> 16 & stat.S_IXUSR
             info = plistlib.loads(archive.read(root + "Info.plist"))
             identifier = info["CFBundleIdentifier"]
