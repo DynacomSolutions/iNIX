@@ -62,6 +62,7 @@ The full action reads prebuilt inputs from a private registry of Dynacom Solutio
 | Metal shader compilation (`metal-wine`) | Optional `metal-wine` component for native `x86-64` execution of user-supplied Apple Metal Developer Tools for Windows under offline Wine (`scripts/metal-wine/`). Bundles no Apple binaries. |
 | macOS runtime and WebView | `dxrun` macOS CLI execution, `launchd` agents via `launchctl`, `WKWebView` page specs and snapshots, Tauri `.app`/`.dmg` launch gated with `--require webview`, and `spctl --assess`. |
 | SwiftUI previews and device debugging | `inix preview` discovers `#Preview` and `PreviewProvider` targets and writes a placeholder PNG unless an external SwiftUI renderer (`--renderer`) is supplied. `inix debug` forwards a `pymobiledevice3` debugserver tunnel to host LLDB. |
+| Physical iOS device management | `inix device` lists, pairs, enables Wi-Fi lockdown, reveals Developer Mode, checks status, and installs signed `.ipa` files over USB (`usbmuxd` / macOS) or Wi-Fi/Tailscale TCP (`--host` + `--pairing`). See [docs/device-cli.md](docs/device-cli.md). |
 
 ### 2. Reusable Distribution Workflow (`.github/workflows/apple-distribute.yml`)
 
@@ -97,5 +98,6 @@ Preview and debugger command details are in [docs/preview-debugger.md](docs/prev
 ## Documentation
 
 - [Consumer CI guide](docs/consumer-ci.md)
+- [Physical device CLI (`inix device`)](docs/device-cli.md)
 - [Reusable Apple distribution workflow](.github/workflows/apple-distribute.yml)
 - [Platform and API capability matrix (INIX-038)](docs/research/inix-038-capability-matrix.md)
