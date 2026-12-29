@@ -715,8 +715,14 @@ class Tx:
                             fields = set()
                     elif i.op == "inttoptr": r = "addr64"
                     elif i.op in ("phi", "select") and i.ty[0] == "ptr":
-                        ks = {kind_of(a) for a in (i.args if i.op == "phi" else i.args[1:])} - {None}
-                        r = self.gen_merge(i.res, ks)
+                        arms = i.args if i.op == "phi" else i.args[1:]
+                        ks = {kind_of(a) for a in arms} - {None}
+                        has_null = any(a[0] == "const" and a[2] in ("null", "zero", "undef", "poison") for a in arms)
+                        if has_null and ks & set(GEN_TAG) and ks <= set(GEN_TAG) | {"addr64", "gen"}:
+                            self.gen_srcs |= ks & set(GEN_TAG)
+                            r = "gen"
+                        else:
+                            r = self.gen_merge(i.res, ks)
                     elif i.op in ("phi", "select", "freeze") and i.ty[0] in ("struct", "array"):
                         for a in i.args[1:] if i.op == "select" else i.args:
                             fields.update(self.tagged_fields(i.ty, a))
@@ -1827,8 +1833,10 @@ class Tx:
             else: r = self.op(self.sty(i.ty), FCMP[pred], a, b)
             self.vals[i.res] = r; return
         if op == "select":
-            rt = self.sty(i.ty, self.kind.get(i.res))
-            c, a, b = (self.s.null(rt) if x[0] == "const" and x[2] in ("null", "zero", "undef", "poison") and i.ty[0] == "ptr" else self.to_gen(x, self.kind.get(i.res)) for x in i.args)
+            kind = self.kind.get(i.res)
+            rt = self.sty(i.ty, kind)
+            c = self.val(i.args[0])
+            a, b = (self.s.null(rt) if x[0] == "const" and x[2] in ("null", "zero", "undef", "poison") and i.ty[0] == "ptr" else self.to_gen(x, kind) for x in i.args[1:])
             self.vals[i.res] = self.op(rt, "OpSelect", c, a, b); return
         if op in CASTS_: self.cast(i); return
         if op == "freeze": self.vals[i.res] = self.val(i.args[0]); return
@@ -4901,7 +4909,12 @@ class Tx:
     # ---- control flow -------------------------------------------------------------------------------------------------------------------------------------------------------
     def phi_stores(self, bname):
         for res, v in self.phi_edges.get(bname, ()):
-            self.e(f"OpStore {self.phivar[res]} {self.to_gen(v, self.kind.get(res))}")
+            kind = self.kind.get(res)
+            if v[0] == "const" and v[1][0] == "ptr" and v[2] in ("null", "zero", "undef", "poison"):
+                val = self.s.null(self.sty(v[1], kind))
+            else:
+                val = self.to_gen(v, kind)
+            self.e(f"OpStore {self.phivar[res]} {val}")
 
     def terminator(self, i, bname):
         if bname is None: return
