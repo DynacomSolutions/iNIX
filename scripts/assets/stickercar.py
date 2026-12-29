@@ -35,12 +35,20 @@ ICON_EXTS = (".png",)
 MAX_STICKER_BYTES = 500 * 1024  # 500 KB Apple iMessage sticker asset limit
 MAX_SEQUENCE_BYTES = 500 * 1024  # 500 KB total Apple iMessage sticker sequence limit
 MAX_SEQUENCE_FRAMES = 60
+MAX_PACK_STICKERS = 256
+MAX_PACK_BYTES = 50 * 1024 * 1024  # 50 MB total compiled sticker pack limit
 MAX_CATALOG_DEPTH = 32
 
-_SIZE_RE = re.compile(r"^[0-9]+(?:\.[0-9]+)?x[0-9]+(?:\.[0-9]+)?$")
-_SCALE_RE = re.compile(r"^[1-9][0-9]*x$")
-_IDIOM_RE = re.compile(r"^[A-Za-z0-9-]+$")
+_SIZE_RE = re.compile(r"\A[0-9]+(?:\.[0-9]+)?x[0-9]+(?:\.[0-9]+)?\Z")
+_SCALE_RE = re.compile(r"\A[1-9][0-9]{0,2}x\Z")
+_IDIOM_RE = re.compile(r"\A[A-Za-z0-9-]+\Z")
 _XML_INVALID_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+
+
+def _validate_xml_text(folder, value, label="text"):
+    if _XML_INVALID_RE.search(value):
+        raise CarError(folder, f"{label} contains invalid XML control characters")
+    return value
 
 
 def _check_safe_name(folder, name, label="filename"):
@@ -49,6 +57,7 @@ def _check_safe_name(folder, name, label="filename"):
         raise W.SecurityError(folder, f"invalid {label} {name!r}")
     if name in (".", "..") or "/" in name or "\\" in name or os.path.isabs(name):
         raise W.SecurityError(folder, f"{label} '{name}' must not contain path separators or traversal")
+    _validate_xml_text(folder, name, label=label)
     return name
 
 
@@ -65,9 +74,16 @@ def _check_rel_key(rel_path, label="output"):
 
 
 def confine_output_path(out_dir, rel_path, label="output"):
-    """Resolve `rel_path` strictly inside `out_dir`, raising SecurityError on escape."""
+    """Resolve `rel_path` strictly inside `out_dir`, refusing symlinks and escapes."""
     _check_rel_key(rel_path, label=label)
     base = os.path.realpath(out_dir)
+    cur = base
+    for part in rel_path.split("/"):
+        if not part:
+            continue
+        cur = os.path.join(cur, part)
+        if os.path.islink(cur):
+            raise W.SecurityError(rel_path, f"{label} path '{rel_path}' traverses a symlink in output directory")
     dst = os.path.realpath(os.path.join(base, rel_path))
     try:
         common = os.path.commonpath([base, dst])
@@ -217,9 +233,14 @@ def validate_stickerpack(folder, doc=None):
 def compile_stickerpack(folder, doc, files, id_prefix=None, strings_file=None):
     """Compile a .stickerpack bundle into files dict. Returns metadata dict."""
     c, grid_size, stickers = validate_stickerpack(folder, doc)
+    if len(stickers) > MAX_PACK_STICKERS:
+        raise CarError(folder, f"stickerpack has {len(stickers)} entries, exceeding limit of {MAX_PACK_STICKERS}")
     pack_dir = _check_safe_name(folder, os.path.basename(folder.rstrip("/")), "stickerpack name")
     pack_stem = os.path.splitext(pack_dir)[0]
+    _validate_xml_text(folder, pack_stem, "stickerpack name")
     compiled = []
+    pack_files = {}
+    seen_entries = set()
 
     # Pre-scan .sticker media filenames so colliding names get disambiguated cleanly.
     sticker_fn_counts = {}
@@ -228,6 +249,8 @@ def compile_stickerpack(folder, doc, files, id_prefix=None, strings_file=None):
             continue
         fn = item.get("filename")
         if isinstance(fn, str) and os.path.splitext(fn)[1].lower() == ".sticker":
+            if fn in sticker_fn_counts:
+                continue
             try:
                 child = W.safe_path(folder, fn, root=doc)
                 if os.path.isdir(child) and W.safe_isfile(child, "Contents.json", root=doc):
@@ -238,16 +261,21 @@ def compile_stickerpack(folder, doc, files, id_prefix=None, strings_file=None):
             except CarError:
                 pass
     used_rel = set()
+    pack_bytes = 0
 
     for item in stickers:
         if not isinstance(item, dict):
             raise CarError(folder, f"invalid stickerpack entry {item!r}")
         fn = _check_safe_name(folder, item.get("filename"), "stickerpack entry filename")
+        if fn in seen_entries:
+            raise CarError(folder, f"duplicate sticker entry '{fn}' in sticker pack")
+        seen_entries.add(fn)
         child = W.safe_path(folder, fn, root=doc)
         if not os.path.isdir(child):
             raise CarError(folder, f"sticker entry '{fn}' not found in sticker pack")
         stem, ext = os.path.splitext(fn)
         ext = ext.lower()
+        before = len(pack_files)
         if ext == ".sticker":
             sc = _load_contents(child, doc)
             sprops = sc.get("properties") or {}
@@ -261,19 +289,27 @@ def compile_stickerpack(folder, doc, files, id_prefix=None, strings_file=None):
                     candidate = f"{safe_stem}-{n}/{sfn}"
                     n += 1
                 out_rel = candidate
-            entry = compile_sticker(child, doc, pack_dir, files, out_rel=out_rel)
+            entry = compile_sticker(child, doc, pack_dir, pack_files, out_rel=out_rel)
             used_rel.add(entry["filename"])
             compiled.append(entry)
         elif ext == ".stickersequence":
-            compiled.append(compile_sticker_sequence(child, doc, pack_dir, files))
+            compiled.append(compile_sticker_sequence(child, doc, pack_dir, pack_files))
         else:
             raise CarError(folder, f"unsupported stickerpack item '{fn}' (expected .sticker or .stickersequence)")
+        if len(pack_files) > before:
+            pack_bytes = sum(len(v) for v in pack_files.values())
+            if pack_bytes > MAX_PACK_BYTES:
+                raise CarError(folder, f"stickerpack total size ({pack_bytes} bytes) exceeds limit of {MAX_PACK_BYTES} bytes")
 
     if strings_file:
         if not os.path.isfile(strings_file):
             raise CarError(strings_file, f"sticker pack strings file '{strings_file}' not found")
         with open(strings_file, "rb") as f:
-            _put_file(files, f"{pack_dir}/Localizable.strings", f.read(), "Localizable.strings")
+            sdata = f.read()
+        pack_bytes += len(sdata)
+        if pack_bytes > MAX_PACK_BYTES:
+            raise CarError(folder, f"stickerpack total size ({pack_bytes} bytes) exceeds limit of {MAX_PACK_BYTES} bytes")
+        _put_file(pack_files, f"{pack_dir}/Localizable.strings", sdata, "Localizable.strings")
 
     bundle_id = f"{id_prefix}{_sanitize_id(pack_stem)}" if id_prefix else _sanitize_id(pack_stem)
     info = {
@@ -283,7 +319,8 @@ def compile_stickerpack(folder, doc, files, id_prefix=None, strings_file=None):
         "StickerGridSize": grid_size,
         "Stickers": compiled,
     }
-    _put_file(files, f"{pack_dir}/Info.plist", plistlib.dumps(info, fmt=plistlib.FMT_XML), "Info.plist")
+    _put_file(pack_files, f"{pack_dir}/Info.plist", plistlib.dumps(info, fmt=plistlib.FMT_XML), "Info.plist")
+    files.update(pack_files)
     return info
 
 
@@ -318,15 +355,15 @@ def compile_stickersiconset(folder, doc, files, role=None):
         if dims is None:
             raise CarError(folder, f"stickersiconset image '{fn}' is not a valid PNG file")
         idiom = entry.get("idiom")
-        if idiom is not None and (not isinstance(idiom, str) or not _IDIOM_RE.match(idiom)):
+        if idiom is not None and (not isinstance(idiom, str) or not _IDIOM_RE.fullmatch(idiom)):
             raise CarError(folder, f"invalid stickersiconset idiom {idiom!r}")
         size_str = entry.get("size")
         scale_str = entry.get("scale", "1x")
-        if not isinstance(scale_str, str) or not _SCALE_RE.match(scale_str):
+        if not isinstance(scale_str, str) or not _SCALE_RE.fullmatch(scale_str):
             raise CarError(folder, f"invalid stickersiconset scale {scale_str!r}")
         sc = int(scale_str[:-1])
         if size_str is not None:
-            if not isinstance(size_str, str) or not _SIZE_RE.match(size_str):
+            if not isinstance(size_str, str) or not _SIZE_RE.fullmatch(size_str):
                 raise W.SecurityError(folder, f"invalid stickersiconset size {size_str!r}")
             pw_s, ph_s = size_str.split("x", 1)
             out_name = f"{icon_stem}{pw_s}x{ph_s}" + ("" if sc == 1 else f"@{sc}x") + ".png"
@@ -343,7 +380,7 @@ def compile_stickersiconset(folder, doc, files, role=None):
     return {"CFBundleIcons": {"CFBundlePrimaryIcon": primary}}
 
 
-def compile_xcstickers(docs, platform, mdt="17.0", id_prefix=None, strings_file=None, icon_role=None, app_icon=None, _visited=None, _depth=0):
+def compile_xcstickers(docs, platform, mdt="17.0", id_prefix=None, strings_file=None, icon_role=None, app_icon=None, _visited=None, _depth=0, _seen_packs=None):
     """Compile one or more .xcstickers catalogues.
 
     Returns (files_dict, partial_plist, notes_list).
@@ -352,6 +389,7 @@ def compile_xcstickers(docs, platform, mdt="17.0", id_prefix=None, strings_file=
     partial = {}
     notes = []
     packs = []
+    seen_packs = _seen_packs if _seen_packs is not None else set()
 
     if _depth > MAX_CATALOG_DEPTH:
         target = docs[0] if docs else "."
@@ -384,6 +422,9 @@ def compile_xcstickers(docs, platform, mdt="17.0", id_prefix=None, strings_file=
             stem, ext = os.path.splitext(entry)
             ext = ext.lower()
             if ext == ".stickerpack":
+                if entry in seen_packs:
+                    raise CarError(p, f"duplicate sticker pack '{entry}' across .xcstickers catalogues")
+                seen_packs.add(entry)
                 info = compile_stickerpack(p, doc, files, id_prefix=id_prefix, strings_file=strings_file)
                 packs.append(info["CFBundleIdentifier"])
             elif ext == ".stickersiconset":
@@ -397,6 +438,7 @@ def compile_xcstickers(docs, platform, mdt="17.0", id_prefix=None, strings_file=
                     [p], platform, mdt=mdt, id_prefix=id_prefix,
                     strings_file=strings_file, icon_role=icon_role, app_icon=app_icon,
                     _visited=(visited_ids, visited_paths), _depth=_depth + 1,
+                    _seen_packs=seen_packs,
                 )
                 files.update(sub_files)
                 if "NSStickerPacks" in sub_partial:
@@ -680,6 +722,94 @@ def self_test():
             json.dump({"info": info, "stickers": []}, f)
         _, sub_partial, _ = compile_xcstickers([sub_cat], "iphoneos", id_prefix="com.test.")
         assert sorted(sub_partial["NSStickerPacks"]) == ["com.test.Nested", "com.test.Root"]
+
+        # Negative (item 1): duplicate .sticker entry inside same .stickerpack rejected
+        dup_ent_cat = os.path.join(tmp, "DupEnt.xcstickers")
+        dup_ent_pack = os.path.join(dup_ent_cat, "P.stickerpack")
+        dup_ent_st = os.path.join(dup_ent_pack, "a.sticker")
+        os.makedirs(dup_ent_st)
+        with open(os.path.join(dup_ent_st, "a.png"), "wb") as f:
+            f.write(png)
+        with open(os.path.join(dup_ent_st, "Contents.json"), "w") as f:
+            json.dump({"info": info, "properties": {"filename": "a.png"}}, f)
+        with open(os.path.join(dup_ent_pack, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": [{"filename": "a.sticker"}, {"filename": "a.sticker"}]}, f)
+        try:
+            compile_xcstickers([dup_ent_cat], "iphoneos")
+            raise AssertionError("duplicate sticker entry should have been rejected")
+        except CarError as e:
+            assert "duplicate sticker entry" in str(e)
+
+        # Negative (item 1): pack entry count cap (> MAX_PACK_STICKERS)
+        many_cat = os.path.join(tmp, "ManyPack.xcstickers")
+        many_pack = os.path.join(many_cat, "P.stickerpack")
+        os.makedirs(many_pack)
+        with open(os.path.join(many_pack, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": [{"filename": f"s{i}.sticker"} for i in range(MAX_PACK_STICKERS + 1)]}, f)
+        try:
+            compile_xcstickers([many_cat], "iphoneos")
+            raise AssertionError("oversized sticker pack entry count should have been rejected")
+        except CarError as e:
+            assert "exceeding limit" in str(e)
+
+        # Negative (item 3): trailing newline in size/scale/idiom and huge digit scale
+        for bad_img, why in (
+            ({"idiom": "iphone", "size": "60x45\n", "scale": "1x", "filename": "icon.png"}, "size newline"),
+            ({"idiom": "iphone", "size": "60x45", "scale": "1x\n", "filename": "icon.png"}, "scale newline"),
+            ({"idiom": "iphone\n", "size": "60x45", "scale": "1x", "filename": "icon.png"}, "idiom newline"),
+            ({"idiom": "iphone", "size": "60x45", "scale": ("9" * 5000) + "x", "filename": "icon.png"}, "huge scale"),
+        ):
+            nl_cat = os.path.join(tmp, f"Bad_{why.replace(' ', '_')}.xcstickers")
+            nl_icon = os.path.join(nl_cat, "I.stickersiconset")
+            os.makedirs(nl_icon)
+            with open(os.path.join(nl_icon, "icon.png"), "wb") as f:
+                f.write(_tiny_png(60, 45))
+            with open(os.path.join(nl_icon, "Contents.json"), "w") as f:
+                json.dump({"info": info, "images": [bad_img]}, f)
+            try:
+                compile_xcstickers([nl_cat], "iphoneos")
+                raise AssertionError(f"{why} should have been rejected")
+            except CarError:
+                pass
+
+        # Negative (item 3): XML-invalid control char in pack name
+        xpack_cat = os.path.join(tmp, "BadXmlPack.xcstickers")
+        xpack = os.path.join(xpack_cat, "Bad\x07.stickerpack")
+        os.makedirs(xpack)
+        with open(os.path.join(xpack, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": []}, f)
+        try:
+            compile_xcstickers([xpack_cat], "iphoneos")
+            raise AssertionError("XML-invalid pack name should have been rejected")
+        except CarError as e:
+            assert "XML" in str(e)
+
+        # Negative (item 4): confine_output_path refuses symlink inside output dir
+        sym_out = os.path.join(tmp, "sym-out")
+        os.makedirs(sym_out)
+        os.makedirs(os.path.join(sym_out, "real"))
+        os.symlink(os.path.join(sym_out, "real"), os.path.join(sym_out, "link.stickerpack"))
+        try:
+            confine_output_path(sym_out, "link.stickerpack/Info.plist")
+            raise AssertionError("confine_output_path should have rejected symlink inside output dir")
+        except W.SecurityError:
+            pass
+
+        # Negative (item 8): duplicate .stickerpack names across subfolders
+        duppack_cat = os.path.join(tmp, "DupPack.xcstickers")
+        p1 = os.path.join(duppack_cat, "Same.stickerpack")
+        p2 = os.path.join(duppack_cat, "Sub", "Same.stickerpack")
+        os.makedirs(p1)
+        os.makedirs(p2)
+        with open(os.path.join(p1, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": []}, f)
+        with open(os.path.join(p2, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": []}, f)
+        try:
+            compile_xcstickers([duppack_cat], "iphoneos")
+            raise AssertionError("duplicate sticker pack name should have been rejected")
+        except CarError as e:
+            assert "duplicate sticker pack" in str(e)
 
     return "ok"
 

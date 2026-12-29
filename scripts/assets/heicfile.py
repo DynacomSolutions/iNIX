@@ -117,10 +117,12 @@ def _parse_meta(buf, s, e, path, info, depth):
             for ptype, ps, pe in _iter_boxes(buf, bs, be, path, depth + 2):
                 if ptype == b"ipco":
                     prop_idx = 0
+                    total_props = info.get("_prop_count", 0)
                     ipco_ispes = {}
                     for ctype, cs, ce in _iter_boxes(buf, ps, pe, path, depth + 3):
                         prop_idx += 1
-                        if prop_idx > _MAX_IPCO_PROPS:
+                        total_props += 1
+                        if total_props > _MAX_IPCO_PROPS:
                             raise W.SecurityError(path, f"HEIC/HEIF property count exceeds limit ({_MAX_IPCO_PROPS})")
                         if ctype == b"ispe" and ce - cs >= 12:
                             w, h = struct.unpack(">II", buf[cs + 4:cs + 12])
@@ -142,6 +144,7 @@ def _parse_meta(buf, s, e, path, info, depth):
                         elif ctype == b"irot" and ce - cs >= 1:
                             angle = buf[cs] & 3
                             rotation = angle * 90
+                    info["_prop_count"] = total_props
                     info["_ipco_ispes"] = ipco_ispes
                 elif ptype == b"ipma" and primary_id is not None and "_ipco_ispes" in info:
                     if pe - ps >= 8:
@@ -222,6 +225,7 @@ def parse_heic(data, path="<heic>"):
             has_meta = True
             _parse_meta(buf, bs, be, path, info, 0)
 
+    info.pop("_prop_count", None)
     if not has_meta:
         raise CarError(path, "HEIC/HEIF container missing meta box")
     w, h = info["width"], info["height"]
@@ -316,7 +320,10 @@ def decode_rgba(data, path="<heic>"):
     try:
         import PIL.Image  # noqa: F401
         import pillow_heif  # noqa: F401
-        w, h, px = _decode_with_pillow_heif(data, path)
+        try:
+            w, h, px = _decode_with_pillow_heif(data, path)
+        except PIL.Image.DecompressionBombError as e:
+            raise W.SecurityError(path, f"HEIC/HEIF decompression bomb rejected: {e}")
         px.turn = 1  # decoders apply ISOBMFF irot during decode
         return w, h, px
     except W.SecurityError:
@@ -439,7 +446,7 @@ def self_test():
     except W.SecurityError:
         pass
 
-    # Negative: ipco property count cap
+    # Negative: ipco property count cap (single box)
     many_props = _box(b"ipco", _box(b"ispe", bytes(4) + struct.pack(">II", 1, 1)) * (_MAX_IPCO_PROPS + 1))
     many_meta = _box(b"meta", bytes(4) + _box(b"iprp", many_props))
     many_prop_heic = _box(b"ftyp", b"heic" + struct.pack(">I", 0) + b"mif1") + many_meta
@@ -448,6 +455,46 @@ def self_test():
         raise AssertionError("excessive ipco properties should have been rejected")
     except W.SecurityError:
         pass
+
+    # Negative (item 6): cumulative ipco property count cap across multiple ipco boxes
+    half_count = (_MAX_IPCO_PROPS // 2) + 1
+    half_ipco = _box(b"ipco", _box(b"ispe", bytes(4) + struct.pack(">II", 1, 1)) * half_count)
+    multi_meta = _box(b"meta", bytes(4) + _box(b"iprp", half_ipco + half_ipco))
+    multi_prop_heic = _box(b"ftyp", b"heic" + struct.pack(">I", 0) + b"mif1") + multi_meta
+    try:
+        parse_heic(multi_prop_heic, "multi-ipco.heic")
+        raise AssertionError("cumulative ipco properties should have been rejected")
+    except W.SecurityError:
+        pass
+
+    # Negative (item 5): DecompressionBombError from Pillow raises SecurityError (never falls through)
+    import types
+    saved_pil = sys.modules.get("PIL")
+    saved_pil_img = sys.modules.get("PIL.Image")
+    saved_ph = sys.modules.get("pillow_heif")
+    saved_dec = globals()["_decode_with_pillow_heif"]
+    try:
+        class _BombError(Exception):
+            pass
+        fake_img_mod = types.SimpleNamespace(DecompressionBombError=_BombError)
+        sys.modules["PIL"] = types.SimpleNamespace(Image=fake_img_mod)
+        sys.modules["PIL.Image"] = fake_img_mod
+        sys.modules["pillow_heif"] = types.SimpleNamespace()
+        def _raise_bomb(_data, _path):
+            raise _BombError("bomb")
+        globals()["_decode_with_pillow_heif"] = _raise_bomb
+        try:
+            decode_rgba(d, "bomb.heic")
+            raise AssertionError("DecompressionBombError should have raised SecurityError")
+        except W.SecurityError:
+            pass
+    finally:
+        globals()["_decode_with_pillow_heif"] = saved_dec
+        for name, mod in (("PIL", saved_pil), ("PIL.Image", saved_pil_img), ("pillow_heif", saved_ph)):
+            if mod is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = mod
 
     # Regression: non-UTF-8 stderr from a decoder tool does not raise UnicodeDecodeError
     try:

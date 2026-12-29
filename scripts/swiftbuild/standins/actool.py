@@ -261,6 +261,10 @@ def deliver(o, docs, platform, one, files, partial, before="", copies=(), extra_
     extra_files = extra_files or {}
     all_files = {**files, **extra_files}
     res = [at(n) for n in all_files] + [at(n) for _, n in copies]
+    if extra_files or files:
+        import stickercar
+        for n in all_files:
+            stickercar.confine_output_path(out, n)
     if extra_files:
         import stickercar
         for n, data in extra_files.items():
@@ -268,7 +272,7 @@ def deliver(o, docs, platform, one, files, partial, before="", copies=(), extra_
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             with open(dst, "wb") as f: f.write(data)
     for n, data in files.items():
-        dst = at(n)
+        dst = stickercar.confine_output_path(out, n)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         with open(dst, "wb") as f: f.write(data)
     for src, n in copies: shutil.copyfile(src, at(n))
@@ -548,10 +552,11 @@ def unified_car(o, docs, platform, one, extra_files=None, extra_partial=None, ex
     except unicar.CarError as e: print(e, file=sys.stderr); return None
 
 
-def viraptor_car(o, docs, platform, one, g):
+def viraptor_car(o, docs, platform, one, g, extra_files=None, extra_partial=None, extra_notes=(), all_docs=None):
     """The last resort for iOS and macOS outside strict mode: viraptor/actool, whose Assets.car has Apple's keys and layouts but not its bytes."""
     import watchcar
     doc = docs[0] if len(docs) == 1 else merged(docs); out = one("--compile")
+    extra_files = extra_files or {}
     try:
         guard_catalogues([doc])
         os.makedirs(out, exist_ok=True); cmd = [doc, "--output-format", "human-readable-text"]
@@ -571,11 +576,29 @@ def viraptor_car(o, docs, platform, one, g):
             try: n = len(carmod.parse(open(car, "rb").read())["renditions"])
             except Exception as e: die(docs[0], f"no usable Assets.car was produced ({e})")
             if n == 0: die(docs[0], "Assets.car holds no renditions although the catalogue has assets")
+        extra_paths = []
+        if extra_files:
+            import stickercar
+            for n, data in sorted(extra_files.items()):
+                dst = stickercar.confine_output_path(out, n)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                with open(dst, "wb") as f: f.write(data)
+                extra_paths.append(dst)
+        for note in extra_notes: print(note, file=sys.stderr)
         sys.stdout.write(stdout)
-        if one("--output-partial-info-plist") and not os.path.exists(one("--output-partial-info-plist")):
-            with open(one("--output-partial-info-plist"), "wb") as f: plistlib.dump({}, f)
-        if one("--export-dependency-info") and not os.path.exists(one("--export-dependency-info")):
-            with open(one("--export-dependency-info"), "wb") as f: f.write(dependency_info(dep_version(), docs, [car] if os.path.exists(car) else []))
+        pp = one("--output-partial-info-plist")
+        if pp:
+            if extra_partial:
+                base = {}
+                if os.path.exists(pp):
+                    with open(pp, "rb") as f: base = plistlib.load(f)
+                with open(pp, "wb") as f: f.write(plistlib.dumps(_merge_partial(base, extra_partial), fmt=plistlib.FMT_XML))
+            elif not os.path.exists(pp):
+                with open(pp, "wb") as f: plistlib.dump({}, f)
+        dep = one("--export-dependency-info")
+        if dep and (extra_files or (all_docs and len(all_docs) > len(docs)) or not os.path.exists(dep)):
+            outs = ([car] if os.path.exists(car) else []) + extra_paths + ([os.path.abspath(pp)] if pp and os.path.exists(pp) else [])
+            with open(dep, "wb") as f: f.write(dependency_info(dep_version(), all_docs or docs, sorted(set(outs))))
         return 0
     finally:
         if doc != docs[0]: shutil.rmtree(os.path.dirname(doc), ignore_errors=True)
@@ -752,7 +775,7 @@ def main(argv):
             print(e, file=sys.stderr); return 1
         if not (g.single or g.mac or g.dark or g.errors):
             print(f"{docs[0]}: warning: {said.strip().splitlines()[-1]}; falling back to viraptor/actool, whose Assets.car is not byte-equal to actool's", file=sys.stderr)
-            try: return viraptor_car(o, docs, platform, one, g)
+            try: return viraptor_car(o, docs, platform, one, g, s_files, s_partial, s_notes, all_docs)
             except watchcar.SecurityError as e: print(e, file=sys.stderr); return 1
     sys.stderr.write(said); return 1 if rc is None else rc
 

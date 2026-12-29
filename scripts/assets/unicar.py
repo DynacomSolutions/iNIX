@@ -1236,7 +1236,11 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
         if car.launch: partial["UILaunchImages"] = car.launch
         if car.sticker_loose: car.loose = {**car.loose, **car.sticker_loose}
         if getattr(car, "sticker_packs", None): partial["NSStickerPacks"] = car.sticker_packs
-        if getattr(car, "sticker_partial", None): partial.update(car.sticker_partial)
+        if getattr(car, "sticker_partial", None):
+            sp = car.sticker_partial
+            if app_icon and "CFBundleIcons" in partial and "CFBundleIcons" in sp:
+                sp = {k: v for k, v in sp.items() if k != "CFBundleIcons"}
+            partial.update(sp)
         return (car.write() if car.rend or car.bitmaps else None), partial, car
     finally: W.FORM[0], W.CHUNK_WAYS, W.SMALL_CHUNK, W.COLOUR_CHECK[0], W.MAC_ICON_GA8[0], W.PNG_READER[0] = old
 

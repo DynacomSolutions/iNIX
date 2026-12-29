@@ -225,6 +225,72 @@ class T(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(out_mi, "Pack.stickerpack", "a.png")))
         self.assertEqual(plistlib.load(open(pp_mi, "rb"))["NSStickerPacks"], ["com.mix.Pack"])
 
+        # Item 7: .stickersiconset inside .xcassets must not overwrite --app-icon CFBundlePrimaryIcon.
+        si_dir = os.path.join(mix_cat, "StickerIcon.stickersiconset")
+        os.makedirs(si_dir)
+        open(os.path.join(si_dir, "si.png"), "wb").write(stickercar._tiny_png(60, 45))
+        json.dump({"info": {"author": "xcode", "version": 1}, "images": [{"idiom": "iphone", "size": "60x45", "scale": "1x", "filename": "si.png"}]}, open(os.path.join(si_dir, "Contents.json"), "w"))
+        out_si = os.path.join(self.t, "o-mix-sicon"); pp_si = os.path.join(self.t, "si-partial.plist")
+        rc, _, err = run("actool", mix_cat, "--compile", out_si, "--platform", "iphoneos", "--app-icon", "AppIcon",
+                         "--output-partial-info-plist", pp_si, "--sticker-pack-identifier-prefix", "com.mix.")
+        self.assertEqual(rc, 0, err)
+        si_plist = plistlib.load(open(pp_si, "rb"))
+        self.assertEqual(si_plist["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconName"], "AppIcon")
+
+        # Item 4: deliver refuses symlink inside output dir for .xcassets .stickerpack writes.
+        out_sym = os.path.join(self.t, "o-sym")
+        os.makedirs(os.path.join(out_sym, "real"))
+        os.symlink(os.path.join(out_sym, "real"), os.path.join(out_sym, "Pack.stickerpack"))
+        rc, _, err = run("actool", mix_cat, "--compile", out_sym, "--platform", "iphoneos", "--app-icon", "AppIcon")
+        self.assertEqual(rc, 1)
+        self.assertIn("symlink", err)
+
+        # Item 2: mixed .xcstickers + .xcassets viraptor_car fallback still writes stickers, merges partial plist, and records deps.
+        fb_cat = self.cat("Image-Scales.imageset")
+        fb_json_p = os.path.join(fb_cat, "Image-Scales.imageset", "Contents.json")
+        fb_d = json.load(open(fb_json_p)); fb_d["properties"] = {"compression-type": "gpu-optimized-best"}; json.dump(fb_d, open(fb_json_p, "w"))
+        fake_v = os.path.join(self.t, "fake-viraptor")
+        open(fake_v, "w").write(
+            "#!/usr/bin/env python3\nimport os, sys, plistlib\n"
+            "args = sys.argv[1:]\n"
+            "out = args[args.index('--compile') + 1]\n"
+            "os.makedirs(out, exist_ok=True)\n"
+            "open(os.path.join(out, 'Assets.car'), 'wb').write(b'fake')\n"
+            "pp = args[args.index('--output-partial-info-plist') + 1]\n"
+            "open(pp, 'wb').write(plistlib.dumps({'NSAccentColorName': 'Accent'}))\n"
+        )
+        os.chmod(fake_v, 0o755)
+        out_fb = os.path.join(self.t, "o-fb"); pp_fb = os.path.join(self.t, "fb.plist"); dep_fb = os.path.join(self.t, "fb.d")
+        # Pass --compile without triggering the empty car check (Image-Scales has assets, so fake car fails carmod.parse);
+        # call viraptor_car directly to test mixed fallback output preservation cleanly.
+        sys.path.insert(0, os.path.join(REPO, "scripts/swiftbuild/standins"))
+        import actool as actool_mod
+        class _EmptyGate:
+            assets = set(); icons = set()
+        os.makedirs(out_fb, exist_ok=True)
+        env_old = os.environ.get("INIX_VIRAPTOR_ACTOOL")
+        os.environ["INIX_VIRAPTOR_ACTOOL"] = fake_v
+        try:
+            rc_fb = actool_mod.viraptor_car(
+                {"--compile": [out_fb], "--platform": ["iphoneos"], "--output-partial-info-plist": [pp_fb], "--export-dependency-info": [dep_fb]},
+                [fb_cat], "iphoneos", lambda k: {"--compile": out_fb, "--platform": "iphoneos", "--output-partial-info-plist": pp_fb, "--export-dependency-info": dep_fb}.get(k),
+                _EmptyGate(),
+                extra_files={"Pack.stickerpack/Info.plist": b"<plist/>", "Pack.stickerpack/a.png": stickercar._tiny_png(4, 4)},
+                extra_partial={"NSStickerPacks": ["com.fb.Pack"]},
+                all_docs=[st_cat, fb_cat],
+            )
+        finally:
+            if env_old is None: os.environ.pop("INIX_VIRAPTOR_ACTOOL", None)
+            else: os.environ["INIX_VIRAPTOR_ACTOOL"] = env_old
+        self.assertEqual(rc_fb, 0)
+        self.assertTrue(os.path.isfile(os.path.join(out_fb, "Pack.stickerpack", "Info.plist")))
+        fb_plist = plistlib.load(open(pp_fb, "rb"))
+        self.assertEqual(fb_plist["NSAccentColorName"], "Accent")
+        self.assertEqual(fb_plist["NSStickerPacks"], ["com.fb.Pack"])
+        fb_dep = open(dep_fb, "rb").read()
+        self.assertIn(b"\x10" + os.path.abspath(st_cat).encode() + b"\0", fb_dep)
+        self.assertIn(b"\x40" + os.path.abspath(os.path.join(out_fb, "Pack.stickerpack", "a.png")).encode() + b"\0", fb_dep)
+
     def test_actool_leaves_out_the_images_of_other_platforms(self):  # 3.INIX-122, mo-u65lcr: one of the images is for the platform, actool warns about the others
         sys.path.insert(0, os.path.join(REPO, "scripts/assets")); import car; c = self.cat("Variant-Platforms.imageset")
         for plat in ("iphoneos", "macosx"):
