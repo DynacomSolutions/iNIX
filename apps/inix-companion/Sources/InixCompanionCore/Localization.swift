@@ -110,6 +110,14 @@ public enum CompanionLocalizer {
         }
     }
 
+    public static func formatDate(_ date: Date, language: AppLanguage) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = language.locale
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
+    }
+
     public static func allKeys(for language: AppLanguage) -> Set<String> {
         switch language {
         case .enGB:
@@ -256,6 +264,21 @@ public enum CompanionLocalizer {
         "banner.status_summary": "Active %d/%d, App IDs %d/%d, Threshold %ds",
         "banner.threshold_layer_a": "Layer A short-cycle threshold set (6d 23h 55m = 604500s).",
         "banner.threshold_default": "Default threshold set (24h = 86400s).",
+
+        // Notifications & coordinator errors
+        "notification.failure.title": "Refresh failed for %@",
+        "notification.failure.body": "%@ could not renew (%@). Remaining validity: %@.",
+        "notification.expiry_warning.title": "App expiry warning: %@",
+        "notification.expiry_warning.body": "%@ failed to renew earlier (%@). Open iNIX Companion to retry.",
+        "coordinator.error.invalid_anisette_url": "Invalid Anisette URL: %@",
+        "coordinator.error.missing_pairing_file": "Stored device pairing file is missing",
+        "coordinator.error.team_mismatch": "Team identifier mismatch (expected %@, got %@)",
+        "coordinator.error.metadata_mismatch": "Signed artifact metadata mismatch: %@",
+        "coordinator.error.non_monotonic_expiration": "Renewed profile expiration (%@) is not newer than %@",
+        "coordinator.error.signature_verification_failed": "Signature verification failed: %@",
+        "coordinator.error.refresh_in_progress": "Refresh already in progress for %@",
+        "coordinator.error.cancelled": "Refresh cancelled before install",
+        "coordinator.error.local_record_update_failed": "Installed the app but could not update its local record.",
 
         // App Intents
         "intent.refresh.title": "Refresh Installed Apps",
@@ -417,6 +440,21 @@ public enum CompanionLocalizer {
         "banner.status_summary": "ใช้งานอยู่ %d/%d, App IDs %d/%d, เกณฑ์ %ds",
         "banner.threshold_layer_a": "ตั้งค่าเกณฑ์ทดสอบรอบสั้น Layer A แล้ว (6 วัน 23 ชม. 55 นาที = 604500s)",
         "banner.threshold_default": "ตั้งค่าเกณฑ์เริ่มต้นแล้ว (24 ชม. = 86400s)",
+
+        // Notifications & coordinator errors
+        "notification.failure.title": "ต่ออายุ %@ ไม่สำเร็จ",
+        "notification.failure.body": "ไม่สามารถต่ออายุ %@ ได้ (%@) เวลาคงเหลือ: %@",
+        "notification.expiry_warning.title": "แจ้งเตือนวันหมดอายุแอป: %@",
+        "notification.expiry_warning.body": "ต่ออายุ %@ ก่อนหน้านี้ไม่สำเร็จ (%@) เปิด iNIX Companion เพื่อลองใหม่",
+        "coordinator.error.invalid_anisette_url": "URL ของ Anisette ไม่ถูกต้อง: %@",
+        "coordinator.error.missing_pairing_file": "ไม่พบไฟล์จับคู่เครื่องที่บันทึกไว้",
+        "coordinator.error.team_mismatch": "Team identifier ไม่ตรงกัน (คาดหวัง %@, ได้รับ %@)",
+        "coordinator.error.metadata_mismatch": "ข้อมูลไฟล์แอปที่ลงนามไม่ตรงกัน: %@",
+        "coordinator.error.non_monotonic_expiration": "วันหมดอายุของโปรไฟล์ใหม่ (%@) ไม่ใหม่กว่า %@",
+        "coordinator.error.signature_verification_failed": "ตรวจสอบลายเซ็นไม่ผ่าน: %@",
+        "coordinator.error.refresh_in_progress": "กำลังต่ออายุ %@ อยู่แล้ว",
+        "coordinator.error.cancelled": "ยกเลิกการต่ออายุก่อนการติดตั้ง",
+        "coordinator.error.local_record_update_failed": "ติดตั้งแอปแล้ว แต่ไม่สามารถอัปเดตข้อมูลในเครื่องได้",
 
         // App Intents
         "intent.refresh.title": "ต่ออายุแอปที่ติดตั้ง",

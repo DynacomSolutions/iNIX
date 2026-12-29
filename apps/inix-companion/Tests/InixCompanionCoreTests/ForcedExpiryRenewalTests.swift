@@ -1,5 +1,6 @@
 import XCTest
 @testable import InixCompanionCore
+@testable import InixCompanionLive
 
 final class ForcedExpiryRenewalTests: XCTestCase, @unchecked Sendable {
     private let baseDate = Date(timeIntervalSince1970: 1_735_000_000)
@@ -39,7 +40,7 @@ final class ForcedExpiryRenewalTests: XCTestCase, @unchecked Sendable {
         }
     }
 
-    private struct FlakyAnisette: AnisetteClient, @unchecked Sendable {
+    private final class FlakyAnisette: AnisetteClient, @unchecked Sendable {
         private let lock = NSLock()
         private var remainingFailures: Int
 
@@ -102,12 +103,16 @@ final class ForcedExpiryRenewalTests: XCTestCase, @unchecked Sendable {
 
     private final class DataPreservingInstaller: LoopbackInstaller, @unchecked Sendable {
         var dataMarkerByBundle: [String: String]
+        let expectedMarkerByBundle: [String: String]
+        var mutateMarkerOnInstall = false
+        var dropMarkerOnInstall = false
         var installHistory: [SignedArtifact] = []
         var failNextInstall = false
         var deviceStateOnFailure: Bool? = true
 
         init(dataMarkerByBundle: [String: String]) {
             self.dataMarkerByBundle = dataMarkerByBundle
+            self.expectedMarkerByBundle = dataMarkerByBundle
         }
 
         func installOverLoopback(artifact: SignedArtifact) async throws {
@@ -117,6 +122,19 @@ final class ForcedExpiryRenewalTests: XCTestCase, @unchecked Sendable {
                     domain: "InixForcedExpiryTest",
                     code: 54,
                     userInfo: [NSLocalizedDescriptionKey: "Loopback lockdown reset"]
+                )
+            }
+            if dropMarkerOnInstall {
+                dataMarkerByBundle.removeValue(forKey: artifact.bundleIdentifier)
+            } else if mutateMarkerOnInstall {
+                dataMarkerByBundle[artifact.bundleIdentifier] = "mutated-marker-\(artifact.profileUUID)"
+            }
+            guard let expected = expectedMarkerByBundle[artifact.bundleIdentifier],
+                  dataMarkerByBundle[artifact.bundleIdentifier] == expected else {
+                throw NSError(
+                    domain: "InixForcedExpiryTest",
+                    code: 70,
+                    userInfo: [NSLocalizedDescriptionKey: "dataMarker changed or dropped during renewal"]
                 )
             }
             installHistory.append(artifact)
@@ -316,7 +334,7 @@ final class ForcedExpiryRenewalTests: XCTestCase, @unchecked Sendable {
         XCTAssertEqual(notifier.cancelledBundleIDs, [app.bundleIdentifier])
     }
 
-    func testPersonalTeamLimitsRespectedDuringForcedExpiryRenewal() throws {
+    func testPersonalTeamLimitsRespectedDuringForcedExpiryRenewal() async throws {
         let expiresAt = baseDate.addingTimeInterval(RefreshPolicyConstants.freeTeamProfileLifetime)
         let companion = makeApp(
             bundleID: "dev.dynacom.inix.companion",
@@ -334,21 +352,53 @@ final class ForcedExpiryRenewalTests: XCTestCase, @unchecked Sendable {
             displayName: "Third App",
             expiresAt: expiresAt
         )
-        let existing = [companion, probe, third]
+        let tempURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("inix-slot-limit-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+        let fileRepo = FileBackedAppStoreRepository(fileURL: tempURL)
+        try fileRepo.register(companion)
+        try fileRepo.register(probe)
+        try fileRepo.register(third)
+        let existing = fileRepo.loadApps()
 
-        // Renewing an existing app in place MUST be allowed even at 3/3 active apps.
+        // Renewing an existing app in place MUST succeed via LoopbackRefreshCoordinator even at 3/3 active apps.
         XCTAssertEqual(SlotTracker.canInstall(app: probe, existingApps: existing), .allowed)
+        let installer = DataPreservingInstaller(dataMarkerByBundle: [probe.bundleIdentifier: "marker-slot-ok"])
+        let coordinator = LoopbackRefreshCoordinator(
+            anisetteClient: FlakyAnisette(failuresBeforeSuccess: 0),
+            developerServices: MockDevServices(nextUUID: "uuid-slot-renewed"),
+            resigner: MockResigner(),
+            verifier: MockVerifier(),
+            installer: installer,
+            repository: fileRepo,
+            notifier: RecordingNotifier(),
+            configurationProvider: {
+                RefreshConfiguration(
+                    refreshBeforeExpiry: RefreshPolicyConstants.layerATestRefreshBeforeExpiry,
+                    anisetteURL: self.validAnisetteURL
+                )
+            },
+            pairingFileAvailable: { true },
+            clock: { self.baseDate.addingTimeInterval(300) },
+            flightRegistry: RefreshFlightRegistry()
+        )
+        let renewed = try await coordinator.refresh(bundleIdentifier: probe.bundleIdentifier, force: true)
+        XCTAssertFalse(renewed.rolledBack)
+        XCTAssertEqual(renewed.profileUUID, "uuid-slot-renewed")
 
-        // Adding a fourth native app during forced-expiry renewal MUST be denied.
+        // Adding a fourth native app during forced-expiry renewal MUST be denied by both SlotTracker and repository.
         let fourth = makeApp(
             bundleID: "dev.dynacom.inix.fourth",
             displayName: "Fourth App",
             expiresAt: expiresAt
         )
         XCTAssertEqual(
-            SlotTracker.canInstall(app: fourth, existingApps: existing),
+            SlotTracker.canInstall(app: fourth, existingApps: fileRepo.loadApps()),
             .deniedAppLimit(used: 4, limit: RefreshPolicyConstants.maxActiveFreeTeamApps)
         )
+        XCTAssertThrowsError(try fileRepo.register(fourth)) { error in
+            XCTAssertEqual(error as? RegistrationError, .slotLimit)
+        }
 
         // Exceeding the 10-App-ID rolling 7-day ceiling MUST be denied.
         let oversized = makeApp(
@@ -358,9 +408,92 @@ final class ForcedExpiryRenewalTests: XCTestCase, @unchecked Sendable {
             appIDsUsed: (1...9).map { "dev.dynacom.inix.ext\($0)" }
         )
         XCTAssertEqual(
-            SlotTracker.canInstall(app: oversized, existingApps: existing),
+            SlotTracker.canInstall(app: oversized, existingApps: fileRepo.loadApps()),
             .deniedAppIDLimit(used: 11, limit: RefreshPolicyConstants.maxFreeTeamAppIDs)
         )
+    }
+
+    func testMutatedOrDroppedDataMarkerFailsRenewalAndRollsBack() async throws {
+        let nearExpiry = baseDate.addingTimeInterval(3600)
+        for drop in [false, true] {
+            let app = makeApp(uuid: "uuid-marker-before", expiresAt: nearExpiry)
+            let repo = MockRepository(apps: [app])
+            let installer = DataPreservingInstaller(dataMarkerByBundle: [app.bundleIdentifier: "marker-keep"])
+            installer.dropMarkerOnInstall = drop
+            installer.mutateMarkerOnInstall = !drop
+            let notifier = RecordingNotifier()
+            let coordinator = LoopbackRefreshCoordinator(
+                anisetteClient: FlakyAnisette(failuresBeforeSuccess: 0),
+                developerServices: MockDevServices(nextUUID: "uuid-marker-after"),
+                resigner: MockResigner(),
+                verifier: MockVerifier(),
+                installer: installer,
+                repository: repo,
+                notifier: notifier,
+                configurationProvider: {
+                    RefreshConfiguration(
+                        refreshBeforeExpiry: RefreshPolicyConstants.layerATestRefreshBeforeExpiry,
+                        anisetteURL: self.validAnisetteURL
+                    )
+                },
+                pairingFileAvailable: { true },
+                clock: { self.baseDate },
+                flightRegistry: RefreshFlightRegistry()
+            )
+            let result = try await coordinator.refresh(bundleIdentifier: app.bundleIdentifier, force: true)
+            XCTAssertTrue(result.rolledBack)
+            XCTAssertEqual(result.profileUUID, "uuid-marker-before")
+            XCTAssertEqual(result.resultingExpiration, nearExpiry)
+            XCTAssertTrue(result.errorMessage?.contains("dataMarker") == true)
+            XCTAssertEqual(installer.installHistory.count, 0)
+        }
+    }
+
+    func testProductIconsSurviveCodableRoundTripAndArchive() throws {
+        let team = "TEAM123456"
+        let bundleID = "dev.dynacom.inix.probe.\(team.lowercased())"
+        let pngBytes = Product.pngSignature + Data([0x00, 0x00, 0x00, 0x0D])
+        var infoDict: [String: Any] = [
+            "CFBundleExecutable": Product.probe,
+            "CFBundleIdentifier": bundleID,
+            "CFBundlePackageType": "APPL",
+            "CFBundleDisplayName": "iNIX Probe",
+        ]
+        infoDict["CFBundleShortVersionString"] = "1.0"
+        let infoData = try PropertyListSerialization.data(fromPropertyList: infoDict, format: .binary, options: 0)
+        var executable = Data(count: 32)
+        executable.replaceSubrange(0..<4, with: withUnsafeBytes(of: UInt32(0xfeedfacf).littleEndian) { Data($0) })
+        executable.replaceSubrange(4..<8, with: withUnsafeBytes(of: UInt32(0x0100000c).littleEndian) { Data($0) })
+        executable.replaceSubrange(12..<16, with: withUnsafeBytes(of: UInt32(2).littleEndian) { Data($0) })
+
+        let icons = [
+            "AppIcon60x60@2x.png": pngBytes,
+            "AppIcon60x60@3x.png": pngBytes + Data([1]),
+            "AppIcon76x76@2x~ipad.png": pngBytes + Data([2]),
+        ]
+        let product = Product(
+            name: Product.probe,
+            identifier: bundleID,
+            appId: "APP123",
+            info: infoData,
+            executable: executable,
+            profile: Data("profile".utf8),
+            icons: icons
+        )
+        try product.validate(team: team)
+
+        let encoded = try PropertyListEncoder().encode(product)
+        let decoded = try PropertyListDecoder().decode(Product.self, from: encoded)
+        XCTAssertEqual(decoded.icons, icons)
+        try decoded.validate(team: team)
+
+        let signed = SignedBundle(executable: executable, resources: Data("resources".utf8))
+        let ipaData = try signed.archive(decoded, profile: Data("profile".utf8))
+        for (iconName, iconData) in icons {
+            let entryPath = Data("Payload/\(Product.probe).app/\(iconName)".utf8)
+            XCTAssertNotNil(ipaData.range(of: entryPath), "Missing icon entry \(iconName) in re-signed IPA")
+            XCTAssertNotNil(ipaData.range(of: iconData), "Missing icon bytes for \(iconName) in re-signed IPA")
+        }
     }
 
     func testLocalizationParityBetweenEnglishUKAndThai() {
@@ -375,6 +508,28 @@ final class ForcedExpiryRenewalTests: XCTestCase, @unchecked Sendable {
         XCTAssertNotEqual(
             CompanionLocalizer.text("dashboard.action.refresh_all", language: .enGB),
             CompanionLocalizer.text("dashboard.action.refresh_all", language: .th)
+        )
+        // Verify failure notifications localise cleanly for both languages.
+        let enAlert = RefreshPolicy.notificationForRefreshFailure(
+            appName: "iNIX Probe",
+            bundleIdentifier: "dev.dynacom.inix.probe",
+            expiresAt: baseDate.addingTimeInterval(3600),
+            now: baseDate,
+            errorMessage: "timeout",
+            language: .enGB
+        )
+        let thAlert = RefreshPolicy.notificationForRefreshFailure(
+            appName: "iNIX Probe",
+            bundleIdentifier: "dev.dynacom.inix.probe",
+            expiresAt: baseDate.addingTimeInterval(3600),
+            now: baseDate,
+            errorMessage: "timeout",
+            language: .th
+        )
+        XCTAssertNotEqual(enAlert, thAlert)
+        XCTAssertNotEqual(
+            CompanionLocalizer.formatDate(baseDate, language: .enGB),
+            CompanionLocalizer.formatDate(baseDate, language: .th)
         )
     }
 }

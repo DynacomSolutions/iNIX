@@ -80,10 +80,14 @@ def read_product(path: pathlib.Path, name: str) -> dict:
     required = {prefix + "Info.plist", prefix + name}
     allowed_icons = {prefix + icon for icon in APP_ICON_FILES}
     with zipfile.ZipFile(path) as archive:
-        members = {entry.filename for entry in archive.infolist() if not entry.is_dir()}
+        entries = archive.infolist()
+        file_names = [entry.filename for entry in entries if not entry.is_dir()]
+        members = set(file_names)
+        if len(file_names) != len(members):
+            raise BootstrapError(f"Duplicate ZIP entries are not allowed in {name}")
         if not required.issubset(members) or not members.issubset(required | allowed_icons):
             raise BootstrapError(f"Expected the unsigned {name} release asset")
-        for entry in archive.infolist():
+        for entry in entries:
             if stat.S_ISLNK(entry.external_attr >> 16):
                 raise BootstrapError("Links are not allowed in a bootstrap IPA")
         info = plistlib.loads(archive.read(prefix + "Info.plist"))

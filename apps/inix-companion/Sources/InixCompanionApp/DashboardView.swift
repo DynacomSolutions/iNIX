@@ -95,7 +95,7 @@ struct DashboardView: View {
                         LabeledContent(model.tr("dashboard.probe.profile_uuid"), value: probe.profileUUID)
                         LabeledContent(
                             model.tr("dashboard.probe.expires"),
-                            value: probe.expirationDate.formatted(date: .abbreviated, time: .shortened)
+                            value: CompanionLocalizer.formatDate(probe.expirationDate, language: model.language)
                         )
                         if probe.untrustedExternalInput {
                             LabeledContent(

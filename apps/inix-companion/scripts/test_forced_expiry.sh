@@ -10,7 +10,6 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERIFY_SCRIPT="${SCRIPT_DIR}/verify_layer_a_device.sh"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
-DATA_DIR="/home/Storage/Projects/repositories/.data/DynacomSolutions/iNIX"
 MODE="offline"
 
 usage() {
@@ -110,13 +109,8 @@ if [[ "${MODE}" == "device-prompt" ]]; then
   exit 0
 fi
 
-# Deterministic offline simulation using a workspace-safe scratch directory.
-if [[ -d "${DATA_DIR}" ]]; then
-  WORK_BASE="${DATA_DIR}/forced-expiry-selftest-$$"
-else
-  WORK_BASE="${REPO_ROOT}/.data-forced-expiry-selftest-$$"
-fi
-mkdir -p "${WORK_BASE}"
+# Deterministic offline simulation using a portable temporary directory.
+WORK_BASE="$(mktemp -d "${TMPDIR:-/tmp}/inix-forced-expiry.XXXXXX")"
 cleanup() {
   rm -rf "${WORK_BASE}"
 }
@@ -217,7 +211,12 @@ out_same="$(bash "${VERIFY_SCRIPT}" \
   exit 1
 }
 
-echo "[4/4] Checking Swift toolchain for ForcedExpiryRenewalTests..."
+echo "[4/5] Running Python packaging and signing self-tests..."
+python3 -I "${REPO_ROOT}/scripts/ios-companion/build_companion_ipas.py" --self-test
+python3 -I "${REPO_ROOT}/scripts/signing/personal_team/selftest_bootstrap.py"
+python3 -I "${REPO_ROOT}/scripts/signing/personal_team/selftest_expiry_refresh.py"
+
+echo "[5/5] Checking Swift toolchain for ForcedExpiryRenewalTests..."
 if command -v swift >/dev/null 2>&1; then
   swift test --package-path "${REPO_ROOT}/apps/inix-companion" --filter ForcedExpiryRenewalTests
 else

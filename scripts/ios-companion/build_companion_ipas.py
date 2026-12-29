@@ -170,6 +170,16 @@ def self_test():
             check.assertEqual(info.get("CFBundleLocalizations"), ["en-GB", "th"])
             sums.append(f"{hashlib.sha256(asset.read_bytes()).hexdigest()}  {asset.name}")
         check.assertEqual((out / "SHA256SUMS").read_text().splitlines(), sums)
+        # Duplicate ZIP entries must be rejected by read_product.
+        dup_ipa = work / "InixCompanionApp-dup.ipa"
+        info_bytes = plistlib.dumps(read_product(out / "InixCompanionApp.ipa", "InixCompanionApp")["info"],
+                                    fmt=plistlib.FMT_BINARY)
+        with ZipFile(dup_ipa, "w") as dup_archive:
+            dup_archive.writestr("Payload/InixCompanionApp.app/InixCompanionApp", device)
+            dup_archive.writestr("Payload/InixCompanionApp.app/Info.plist", info_bytes)
+            dup_archive.writestr("Payload/InixCompanionApp.app/Info.plist", info_bytes)
+        with check.assertRaises(BootstrapError):
+            read_product(dup_ipa, "InixCompanionApp")
         with check.assertRaises(ValueError):
             package(work, out, "../invalid", "42")
     print("Both IPA archives, permissions, checksums and invalid input checks passed")

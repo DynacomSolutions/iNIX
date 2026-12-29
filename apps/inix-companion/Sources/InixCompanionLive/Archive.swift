@@ -64,6 +64,11 @@ struct SignedBundle: Sendable {
         try archive.add(root + product.name, executable, executable: true)
         try archive.add(root + "Info.plist", product.info)
         try archive.add(root + "embedded.mobileprovision", profile)
+        for iconName in product.icons.keys.sorted() {
+            if let iconData = product.icons[iconName] {
+                try archive.add(root + iconName, iconData)
+            }
+        }
         try archive.add(root + "_CodeSignature/CodeResources", resources)
         return try archive.finish()
     }
@@ -88,11 +93,22 @@ struct DeviceSigner: BundleSigner {
         try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
         try product.info.write(to: info)
         try profile.write(to: mobileprovision)
+        for (iconName, iconData) in product.icons {
+            guard Product.allowedIconFiles.contains(iconName) else { throw DriverError.signing }
+            let iconURL = app.appendingPathComponent(iconName)
+            try iconData.write(to: iconURL)
+            try files.setAttributes([.posixPermissions: 0o644], ofItemAtPath: iconURL.path)
+        }
         let ok = pem.borrowed { key in certificate.borrowed { cert in
             entitlements.borrowed { inix_sign_bundle(app.path, key, cert, $0) }
         } }
         guard ok == 1, try Data(contentsOf: info) == product.info,
               try Data(contentsOf: mobileprovision) == profile else { throw DriverError.signing }
+        for (iconName, iconData) in product.icons {
+            guard try Data(contentsOf: app.appendingPathComponent(iconName)) == iconData else {
+                throw DriverError.signing
+            }
+        }
         return try SignedBundle(executable: Data(contentsOf: executable),
                                 resources: Data(contentsOf: app.appendingPathComponent("_CodeSignature/CodeResources")))
     }

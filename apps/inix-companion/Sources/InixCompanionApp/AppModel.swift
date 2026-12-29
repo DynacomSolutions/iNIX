@@ -167,7 +167,10 @@ public final class CompanionAppModel: ObservableObject {
                     liveContainerExportEnabled: live
                 )
             },
-            pairingFileAvailable: { liveDrivers.configured }
+            pairingFileAvailable: { liveDrivers.configured },
+            languageProvider: {
+                AppLanguage.resolve(storedValue: defaultsBox.string(forKey: DefaultsKey.language))
+            }
         )
     }
 

@@ -39,11 +39,11 @@ struct InixRefreshProbeApp: App {
                             }
                             LabeledContent(
                                 tr("probe.field.created"),
-                                value: report.creationDate.formatted(date: .abbreviated, time: .shortened)
+                                value: CompanionLocalizer.formatDate(report.creationDate, language: language)
                             )
                             LabeledContent(
                                 tr("probe.field.expires"),
-                                value: report.expirationDate.formatted(date: .abbreviated, time: .shortened)
+                                value: CompanionLocalizer.formatDate(report.expirationDate, language: language)
                             )
                             LabeledContent(
                                 tr("probe.field.remaining_ttl"),
