@@ -24,17 +24,15 @@ public struct RefreshInstalledAppsIntent: AppIntent {
 
 public struct CompanionShortcutsProvider: AppShortcutsProvider {
     public static var appShortcuts: [AppShortcut] {
-        [
-            AppShortcut(
-                intent: RefreshInstalledAppsIntent(),
-                phrases: [
-                    "Refresh apps with \(.applicationName)",
-                    "Renew iOS profiles in \(.applicationName)",
-                ],
-                shortTitle: "Refresh Apps",
-                systemImageName: "arrow.triangle.2.circlepath"
-            )
-        ]
+        AppShortcut(
+            intent: RefreshInstalledAppsIntent(),
+            phrases: [
+                "Refresh apps with \(.applicationName)",
+                "Renew iOS profiles in \(.applicationName)",
+            ],
+            shortTitle: "Refresh Apps",
+            systemImageName: "arrow.triangle.2.circlepath"
+        )
     }
 }
 #endif
