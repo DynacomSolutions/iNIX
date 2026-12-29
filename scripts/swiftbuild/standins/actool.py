@@ -259,6 +259,12 @@ def deliver(o, docs, platform, one, files, partial, before="", copies=(), extra_
     out = one("--compile"); words = left_out(o, docs, platform, one, before)  # first: it can refuse a set that the platform has no use for
     partial = {**partial, **colour_keys(o, docs, platform, one)}; os.makedirs(out, exist_ok=True); at = lambda n: os.path.abspath(os.path.join(out, n))
     extra_files = extra_files or {}
+    s_packs = {n.split("/", 1)[0] for n in extra_files if n.split("/", 1)[0].lower().endswith(".stickerpack")}
+    a_packs = {n.split("/", 1)[0] for n in files if n.split("/", 1)[0].lower().endswith(".stickerpack")}
+    dup_packs = sorted(s_packs & a_packs)
+    if dup_packs:
+        import unicar
+        raise unicar.CarError(docs[0], f"duplicate sticker pack '{dup_packs[0]}' across .xcstickers and .xcassets catalogues")
     all_files = {**files, **extra_files}
     res = [at(n) for n in all_files] + [at(n) for _, n in copies]
     if extra_files or files:

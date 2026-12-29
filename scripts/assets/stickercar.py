@@ -35,11 +35,12 @@ ICON_EXTS = (".png",)
 MAX_STICKER_BYTES = 500 * 1024  # 500 KB Apple iMessage sticker asset limit
 MAX_SEQUENCE_BYTES = 500 * 1024  # 500 KB total Apple iMessage sticker sequence limit
 MAX_SEQUENCE_FRAMES = 60
+MAX_SEQUENCE_REPETITIONS = 100000
 MAX_PACK_STICKERS = 256
 MAX_PACK_BYTES = 50 * 1024 * 1024  # 50 MB total compiled sticker pack limit
 MAX_CATALOG_DEPTH = 32
 
-_SIZE_RE = re.compile(r"\A[0-9]+(?:\.[0-9]+)?x[0-9]+(?:\.[0-9]+)?\Z")
+_SIZE_RE = re.compile(r"\A[0-9]{1,5}(?:\.[0-9]{1,3})?x[0-9]{1,5}(?:\.[0-9]{1,3})?\Z")
 _SCALE_RE = re.compile(r"\A[1-9][0-9]{0,2}x\Z")
 _IDIOM_RE = re.compile(r"\A[A-Za-z0-9-]+\Z")
 _XML_INVALID_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
@@ -96,6 +97,15 @@ def confine_output_path(out_dir, rel_path, label="output"):
 
 def _put_file(files, rel_path, data, label="output"):
     _check_rel_key(rel_path, label=label)
+    parts = rel_path.split("/")
+    for i in range(1, len(parts)):
+        parent = "/".join(parts[:i])
+        if parent in files:
+            raise CarError(rel_path, f"{label} path '{rel_path}' collides with existing file '{parent}'")
+    prefix = rel_path + "/"
+    for existing in files:
+        if existing.startswith(prefix):
+            raise CarError(rel_path, f"{label} path '{rel_path}' collides with existing directory '{existing}'")
     files[rel_path] = data
 
 
@@ -176,8 +186,8 @@ def compile_sticker_sequence(folder, doc, out_prefix, files):
         raise CarError(folder, f"invalid stickersequence duration-type {duration_type!r} (expected {', '.join(DURATION_TYPES)})")
     if isinstance(duration, bool) or not isinstance(duration, (int, float)) or duration <= 0:
         raise CarError(folder, f"invalid stickersequence duration {duration!r} (must be > 0)")
-    if isinstance(repetitions, bool) or not isinstance(repetitions, int) or repetitions < 0:
-        raise CarError(folder, f"invalid stickersequence repetitions {repetitions!r} (must be >= 0)")
+    if isinstance(repetitions, bool) or not isinstance(repetitions, int) or repetitions < 0 or repetitions > MAX_SEQUENCE_REPETITIONS:
+        raise CarError(folder, f"invalid stickersequence repetitions {repetitions!r} (must be between 0 and {MAX_SEQUENCE_REPETITIONS})")
 
     frames = c.get("frames")
     if not isinstance(frames, list) or not frames:
@@ -810,6 +820,72 @@ def self_test():
             raise AssertionError("duplicate sticker pack name should have been rejected")
         except CarError as e:
             assert "duplicate sticker pack" in str(e)
+
+        # Negative (R3 item 2): oversized repetitions (2**70) raises CarError, not OverflowError
+        rep_cat = os.path.join(tmp, "BigRep.xcstickers")
+        rep_pack = os.path.join(rep_cat, "P.stickerpack")
+        rep_seq = os.path.join(rep_pack, "s.stickersequence")
+        os.makedirs(rep_seq)
+        with open(os.path.join(rep_seq, "f.png"), "wb") as f:
+            f.write(png)
+        with open(os.path.join(rep_seq, "Contents.json"), "w") as f:
+            json.dump({
+                "info": info,
+                "properties": {"duration": 1, "duration-type": "fps", "repetitions": 2 ** 70},
+                "frames": [{"filename": "f.png"}],
+            }, f)
+        with open(os.path.join(rep_pack, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": [{"filename": "s.stickersequence"}]}, f)
+        try:
+            compile_xcstickers([rep_cat], "iphoneos")
+            raise AssertionError("huge repetitions should have been rejected")
+        except CarError as e:
+            assert "repetitions" in str(e)
+
+        # Negative (R3 item 2): 300-digit icon size raises CarError/SecurityError, not OSError
+        long_sz_cat = os.path.join(tmp, "LongSize.xcstickers")
+        long_sz_icon = os.path.join(long_sz_cat, "I.stickersiconset")
+        os.makedirs(long_sz_icon)
+        with open(os.path.join(long_sz_icon, "icon.png"), "wb") as f:
+            f.write(_tiny_png(60, 45))
+        with open(os.path.join(long_sz_icon, "Contents.json"), "w") as f:
+            json.dump({"info": info, "images": [{"idiom": "iphone", "size": f"{'6' * 300}x45", "scale": "1x", "filename": "icon.png"}]}, f)
+        try:
+            compile_xcstickers([long_sz_cat], "iphoneos")
+            raise AssertionError("300-digit icon size should have been rejected")
+        except CarError:
+            pass
+
+        # Negative (R3 item 2): file vs directory collision (x.png vs x.png.sticker)
+        clash_cat = os.path.join(tmp, "Clash.xcstickers")
+        clash_pack = os.path.join(clash_cat, "P.stickerpack")
+        c1 = os.path.join(clash_pack, "x.png.sticker")
+        c2 = os.path.join(clash_pack, "y.sticker")
+        os.makedirs(c1)
+        os.makedirs(c2)
+        with open(os.path.join(c1, "x.png"), "wb") as f:
+            f.write(png)
+        with open(os.path.join(c1, "Contents.json"), "w") as f:
+            json.dump({"info": info, "properties": {"filename": "x.png"}}, f)
+        with open(os.path.join(c2, "x.png"), "wb") as f:
+            f.write(png)
+        with open(os.path.join(c2, "Contents.json"), "w") as f:
+            json.dump({"info": info, "properties": {"filename": "x.png"}}, f)
+        with open(os.path.join(clash_pack, "Contents.json"), "w") as f:
+            json.dump({"info": info, "stickers": [{"filename": "x.png.sticker"}, {"filename": "y.sticker"}]}, f)
+        # Disambiguated x.png.sticker/x.png vs y/x.png succeeds, whereas direct file/dir collision fails cleanly:
+        clash_files = {}
+        _put_file(clash_files, "P.stickerpack/x.png", png, "sticker")
+        try:
+            _put_file(clash_files, "P.stickerpack/x.png/x.png", png, "sticker")
+            raise AssertionError("file vs directory collision should have been rejected")
+        except CarError as e:
+            assert "collides" in str(e)
+        try:
+            compile_xcstickers([clash_cat], "iphoneos")
+            pass
+        except CarError as e:
+            assert "collides" in str(e)
 
     return "ok"
 

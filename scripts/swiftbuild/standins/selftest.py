@@ -291,6 +291,19 @@ class T(unittest.TestCase):
         self.assertIn(b"\x10" + os.path.abspath(st_cat).encode() + b"\0", fb_dep)
         self.assertIn(b"\x40" + os.path.abspath(os.path.join(out_fb, "Pack.stickerpack", "a.png")).encode() + b"\0", fb_dep)
 
+        # R3 item 1: duplicate .stickerpack inside .xcassets rejected.
+        dup_asset_cat = os.path.join(self.t, "DupPack.xcassets")
+        shutil.copytree(pack, os.path.join(dup_asset_cat, "Pack.stickerpack"))
+        shutil.copytree(pack, os.path.join(dup_asset_cat, "Sub", "Pack.stickerpack"))
+        rc, _, err = run("actool", dup_asset_cat, "--compile", os.path.join(self.t, "o-dupa"), "--platform", "iphoneos")
+        self.assertEqual(rc, 1)
+        self.assertIn("duplicate sticker pack", err)
+
+        # R3 item 1: duplicate .stickerpack across .xcstickers and .xcassets rejected.
+        rc, _, err = run("actool", st_cat, mix_cat, "--compile", os.path.join(self.t, "o-dupm"), "--platform", "iphoneos")
+        self.assertEqual(rc, 1)
+        self.assertIn("duplicate sticker pack", err)
+
     def test_actool_leaves_out_the_images_of_other_platforms(self):  # 3.INIX-122, mo-u65lcr: one of the images is for the platform, actool warns about the others
         sys.path.insert(0, os.path.join(REPO, "scripts/assets")); import car; c = self.cat("Variant-Platforms.imageset")
         for plat in ("iphoneos", "macosx"):

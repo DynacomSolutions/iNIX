@@ -994,6 +994,14 @@ def walk(car, roots, icons, launch, skip=()):
                 if at: imageset(car, at, f"{prefix}{stem}/{layer}/Content")
         elif ext == ".stickerpack":
             import stickercar
+            pack_dir = os.path.basename(p.rstrip("/"))
+            seen = getattr(car, "seen_sticker_packs", None)
+            if seen is None:
+                seen = set()
+                car.seen_sticker_packs = seen
+            if pack_dir in seen:
+                raise CarError(p, f"duplicate sticker pack '{pack_dir}' across .xcassets catalogues")
+            seen.add(pack_dir)
             info = stickercar.compile_stickerpack(
                 p, doc, car.sticker_loose,
                 id_prefix=car.sticker_id_prefix,
