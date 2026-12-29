@@ -96,6 +96,7 @@ typedef NS_ENUM(NSInteger, PRUpdateState) {
 @interface PRUpdateChecker : NSObject
 + (NSURL *)releasesAPIURL;
 + (BOOL)isAllowedDownloadURL:(NSURL *)url;
++ (BOOL)isAllowedRedirectURL:(NSURL *)url;
 + (nullable NSString *)expectedSHA256ForAssetName:(NSString *)assetName
                                    inChecksumsText:(NSString *)checksumsText;
 + (NSString *)sha256HexForFileAtPath:(NSString *)path error:(NSError * _Nullable * _Nullable)error;

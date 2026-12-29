@@ -14,10 +14,10 @@ on:
         type: string
         default: 'dev.inix.parity-runner'
       draft_release:
-        description: 'Publish as a draft GitHub release (false publishes so self-update can serve it)'
+        description: 'Publish as a draft GitHub release (set false to publish live for self-update)'
         required: true
         type: boolean
-        default: false
+        default: true
       prerelease:
         description: 'Mark the published GitHub release as a prerelease'
         required: true

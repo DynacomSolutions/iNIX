@@ -143,19 +143,69 @@ def _parse_version(version_str: str, build_str: str | None = None) -> tuple[int,
     return (nums[0], nums[1], nums[2], b)
 
 
-def _is_allowed_url(url: str) -> bool:
-    """Reference mirror of PRUpdateChecker.isAllowedDownloadURL:."""
+def _has_safe_url_shape(url: str) -> bool:
     from urllib.parse import urlparse
     parsed = urlparse(url)
     if parsed.scheme.lower() != "https":
         return False
+    if parsed.username or parsed.password:
+        return False
+    if parsed.port is not None and parsed.port != 443:
+        return False
+    path = parsed.path or ""
+    if ".." in path:
+        return False
+    if any(seg == ".." for seg in path.split("/")):
+        return False
+    return True
+
+
+def _is_allowed_url(url: str) -> bool:
+    """Reference mirror of PRUpdateChecker.isAllowedDownloadURL:."""
+    from urllib.parse import urlparse
+    if not _has_safe_url_shape(url):
+        return False
+    parsed = urlparse(url)
     host = (parsed.hostname or "").lower()
     path = parsed.path or ""
     if host == "github.com":
         return path.startswith("/DynacomSolutions/iNIX/releases/download/")
+    return False
+
+
+def _is_allowed_redirect_url(url: str) -> bool:
+    """Reference mirror of PRUpdateChecker.isAllowedRedirectURL:."""
+    from urllib.parse import urlparse
+    if _is_allowed_url(url):
+        return True
+    if not _has_safe_url_shape(url):
+        return False
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    path = parsed.path or ""
     if host == "objects.githubusercontent.com":
         return len(path) > 1
+    if host == "release-assets.githubusercontent.com":
+        return path.startswith("/github-production-release-asset/")
     return False
+
+
+def _select_release(entries: list[dict], current: tuple[int, int, int, int]) -> str | None:
+    """Reference mirror of PRUpdateChecker.findNewerReleaseInJSON:currentVersion:error:."""
+    prefix = "inix-parity-runner-v"
+    best: tuple[tuple[int, int, int, int], str] | None = None
+    for d in entries:
+        if d.get("draft") or d.get("prerelease"):
+            continue
+        tag = d.get("tag_name") or ""
+        if not tag.startswith(prefix):
+            continue
+        ver = _parse_version(tag[len(prefix):])
+        if not ver or ver <= current:
+            continue
+        if best is None or ver > best[0]:
+            best = (ver, tag)
+    return best[1] if best else None
 
 
 def _expected_sha(asset: str, checksums: str) -> str | None:
@@ -177,7 +227,7 @@ def _expected_sha(asset: str, checksums: str) -> str | None:
 def test_self_update_logic() -> None:
     import hashlib
 
-    # 1. Verify no hardcoded app version literals in Swift/Obj-C sources.
+    # 1. Verify no hardcoded app version literals in Obj-C sources and required security guards exist.
     for fname in ("ParityRunner.h", "UpdateChecker.m", "AppDelegate.m", "main.m"):
         src = open(os.path.join(APP_DIR, "Sources", fname), "r", encoding="utf-8").read()
         assert not re.search(r'@"[0-9]+\.[0-9]+\.[0-9]+"', src) or fname == "UpdateChecker.m", (
@@ -190,6 +240,14 @@ def test_self_update_logic() -> None:
             assert "https://api.github.com/repos/DynacomSolutions/iNIX/releases?per_page=20" in src
             assert "codesign" in src and "--verify" in src and "--strict" in src
             assert "spctl" in src and "--assess" in src
+            assert "kSecCodeInfoTeamIdentifier" in src
+            assert "subject.OU" in src
+            assert "release-assets.githubusercontent.com" in src
+            assert "/github-production-release-asset/" in src
+            assert "/AppTranslocation/" in src
+            assert "lstat(" in src
+            assert "prerelease" in src
+            assert 'if kill -0 \\"$PARENT_PID\\"' in src
 
     # 2. Verify semver + build comparison semantics.
     assert _parse_version("1.0.0", "5") == (1, 0, 0, 5)
@@ -200,25 +258,49 @@ def test_self_update_logic() -> None:
     assert _parse_version("2.0.0-1") > _parse_version("1.9.9", "999")
     assert _parse_version("not-a-version") is None
 
-    # 3. Verify strict HTTPS host/path allowlist.
+    # 3. Verify strict HTTPS host/path allowlist and redirect allowlist.
     assert _is_allowed_url(
         "https://github.com/DynacomSolutions/iNIX/releases/download/inix-parity-runner-v1.0.1-2/iNIX-Parity-Runner-1.0.1-arm64.zip"
     )
-    assert _is_allowed_url("https://objects.githubusercontent.com/github-production-release-asset/12345")
+    assert _is_allowed_redirect_url("https://objects.githubusercontent.com/github-production-release-asset/12345")
+    assert _is_allowed_redirect_url(
+        "https://release-assets.githubusercontent.com/github-production-release-asset/12345/abc"
+    )
+    assert not _is_allowed_url(
+        "https://release-assets.githubusercontent.com/github-production-release-asset/12345/abc"
+    )
+    assert not _is_allowed_redirect_url("https://release-assets.githubusercontent.com/other/12345")
     assert not _is_allowed_url(
         "http://github.com/DynacomSolutions/iNIX/releases/download/inix-parity-runner-v1.0.1-2/a.zip"
+    )
+    assert not _is_allowed_url(
+        "https://user:pass@github.com/DynacomSolutions/iNIX/releases/download/inix-parity-runner-v1.0.1-2/a.zip"
+    )
+    assert not _is_allowed_url(
+        "https://github.com:8443/DynacomSolutions/iNIX/releases/download/inix-parity-runner-v1.0.1-2/a.zip"
+    )
+    assert not _is_allowed_url(
+        "https://github.com/DynacomSolutions/iNIX/releases/download/../other/a.zip"
     )
     assert not _is_allowed_url("https://github.com/evil/repo/releases/download/v1/a.zip")
     assert not _is_allowed_url("https://example.com/iNIX-Parity-Runner-1.0.1-arm64.zip")
 
-    # 4. Verify SHA256SUMS parsing and digest comparison.
+    # 4. Verify drafts and prereleases are skipped.
+    sample = [
+        {"tag_name": "inix-parity-runner-v2.0.0-1", "draft": True, "prerelease": False},
+        {"tag_name": "inix-parity-runner-v1.9.0-1", "draft": False, "prerelease": True},
+        {"tag_name": "inix-parity-runner-v1.2.0-3", "draft": False, "prerelease": False},
+    ]
+    assert _select_release(sample, (1, 0, 0, 1)) == "inix-parity-runner-v1.2.0-3"
+
+    # 5. Verify SHA256SUMS parsing and digest comparison.
     payload = b"inix-parity-runner-test-archive"
     digest = hashlib.sha256(payload).hexdigest()
     checksums = f"{digest}  iNIX-Parity-Runner-1.0.1-arm64.zip\n{'0' * 64} *other.dmg\n"
     assert _expected_sha("iNIX-Parity-Runner-1.0.1-arm64.zip", checksums) == digest
     assert _expected_sha("other.dmg", checksums) == "0" * 64
     assert _expected_sha("missing.zip", checksums) is None
-    print("OK: self-update dynamic version, URL allowlist, and SHA-256 checks passed")
+    print("OK: self-update dynamic version, Team ID pin, redirect allowlist, prerelease filter, and SHA-256 checks passed")
 
 
 def main() -> int:

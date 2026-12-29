@@ -1,5 +1,6 @@
 #import "ParityRunner.h"
 #import <CommonCrypto/CommonDigest.h>
+#import <Security/Security.h>
 #import <sys/stat.h>
 #import <unistd.h>
 
@@ -7,6 +8,7 @@ static NSString *const kPRUpdateTagPrefix = @"inix-parity-runner-v";
 static NSString *const kPRUpdateErrorDomain = @"PRUpdateCheckerErrorDomain";
 static NSString *const kPRReleasesAPI = @"https://api.github.com/repos/DynacomSolutions/iNIX/releases?per_page=20";
 static NSString *const kPRGitHubDownloadPrefix = @"/DynacomSolutions/iNIX/releases/download/";
+static NSString *const kPRReleaseAssetPathPrefix = @"/github-production-release-asset/";
 
 static NSError *PRUpdateError(NSInteger code, NSString *message) {
     return [NSError errorWithDomain:kPRUpdateErrorDomain
@@ -21,6 +23,105 @@ static BOOL PRCreatePrivateDirectory(NSString *path, NSError **error) {
         return NO;
     }
     chmod([path fileSystemRepresentation], 0700);
+    return YES;
+}
+
+static BOOL PRHasSafeURLShape(NSURL *url) {
+    if (!url) return NO;
+    if (![url.scheme.lowercaseString isEqualToString:@"https"]) return NO;
+    if (url.user.length > 0 || url.password.length > 0) return NO;
+    if (url.port != nil && url.port.integerValue != 443) return NO;
+    NSString *path = url.path ?: @"";
+    if ([path containsString:@".."]) return NO;
+    for (NSString *segment in url.pathComponents) {
+        if ([segment isEqualToString:@".."]) return NO;
+    }
+    return YES;
+}
+
+static BOOL PRIsAllowedAPIURL(NSURL *url) {
+    if (!PRHasSafeURLShape(url)) return NO;
+    NSString *host = url.host.lowercaseString;
+    NSString *path = url.path ?: @"";
+    return [host isEqualToString:@"api.github.com"] && [path hasPrefix:@"/repos/DynacomSolutions/iNIX/"];
+}
+
+static BOOL PRIsSafeBundleID(NSString *bundleID) {
+    if (bundleID.length == 0 || [bundleID containsString:@".."] || [bundleID hasSuffix:@"."]) {
+        return NO;
+    }
+    NSCharacterSet *allowed = [NSCharacterSet characterSetWithCharactersInString:
+                               @"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.-"];
+    if ([bundleID rangeOfCharacterFromSet:[allowed invertedSet]].location != NSNotFound) {
+        return NO;
+    }
+    unichar first = [bundleID characterAtIndex:0];
+    return [[NSCharacterSet alphanumericCharacterSet] characterIsMember:first];
+}
+
+static BOOL PRIsSafeTeamID(NSString *teamID) {
+    if (teamID.length == 0) return NO;
+    NSCharacterSet *allowed = [NSCharacterSet characterSetWithCharactersInString:@"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"];
+    return [teamID rangeOfCharacterFromSet:[allowed invertedSet]].location == NSNotFound;
+}
+
+static NSString * _Nullable PRCurrentAppTeamIdentifier(NSError **error) {
+    SecCodeRef selfCode = NULL;
+    OSStatus status = SecCodeCopySelf(kSecCSDefaultFlags, &selfCode);
+    if (status != errSecSuccess || selfCode == NULL) {
+        if (error) {
+            *error = PRUpdateError(40, [NSString stringWithFormat:@"Unable to inspect running app signature (OSStatus %d).", (int)status]);
+        }
+        return nil;
+    }
+    CFDictionaryRef info = NULL;
+    status = SecCodeCopySigningInformation(selfCode, kSecCSSigningInformation, &info);
+    CFRelease(selfCode);
+    if (status != errSecSuccess || info == NULL) {
+        if (error) {
+            *error = PRUpdateError(41, [NSString stringWithFormat:@"Unable to read signing metadata (OSStatus %d).", (int)status]);
+        }
+        return nil;
+    }
+    NSDictionary *dict = (__bridge_transfer NSDictionary *)info;
+    NSString *teamID = [dict[(__bridge NSString *)kSecCodeInfoTeamIdentifier] isKindOfClass:[NSString class]]
+        ? (NSString *)dict[(__bridge NSString *)kSecCodeInfoTeamIdentifier]
+        : nil;
+    if (!PRIsSafeTeamID(teamID)) {
+        if (error) {
+            *error = PRUpdateError(42, @"Running app is not signed with a Developer ID Team ID; automatic updates are disabled.");
+        }
+        return nil;
+    }
+    return teamID;
+}
+
+static BOOL PRIsRealDirectoryNotSymlink(NSString *path) {
+    struct stat st;
+    if (lstat([path fileSystemRepresentation], &st) != 0) {
+        return NO;
+    }
+    return S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode);
+}
+
+static BOOL PRIsTargetBundleReplaceable(NSString *targetAppPath, NSError **error) {
+    if (targetAppPath.length == 0) {
+        if (error) *error = PRUpdateError(43, @"Unable to determine running app bundle path.");
+        return NO;
+    }
+    if ([targetAppPath containsString:@"/AppTranslocation/"]) {
+        if (error) {
+            *error = PRUpdateError(44, @"App is running under macOS App Translocation. Move it to /Applications before updating.");
+        }
+        return NO;
+    }
+    NSString *parentDir = [targetAppPath stringByDeletingLastPathComponent];
+    if (parentDir.length == 0 || access([parentDir fileSystemRepresentation], W_OK) != 0) {
+        if (error) {
+            *error = PRUpdateError(45, @"App location is not writable (for example, a read-only DMG). Move it to /Applications before updating.");
+        }
+        return NO;
+    }
     return YES;
 }
 
@@ -156,6 +257,7 @@ static NSString *PRShellSingleQuote(NSString *value) {
 @end
 
 @interface PRSafeRedirectDelegate : NSObject <NSURLSessionTaskDelegate>
+@property (assign, nonatomic) BOOL apiMode;
 @end
 
 @implementation PRSafeRedirectDelegate
@@ -167,11 +269,9 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     (void)session;
     (void)task;
     (void)response;
-    if (request.URL && [PRUpdateChecker isAllowedDownloadURL:request.URL]) {
-        completionHandler(request);
-    } else {
-        completionHandler(nil);
-    }
+    NSURL *url = request.URL;
+    BOOL allowed = self.apiMode ? PRIsAllowedAPIURL(url) : [PRUpdateChecker isAllowedRedirectURL:url];
+    completionHandler(allowed ? request : nil);
 }
 @end
 
@@ -182,16 +282,25 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 }
 
 + (BOOL)isAllowedDownloadURL:(NSURL *)url {
-    if (!url) return NO;
-    NSString *scheme = url.scheme.lowercaseString;
-    if (![scheme isEqualToString:@"https"]) return NO;
+    if (!PRHasSafeURLShape(url)) return NO;
     NSString *host = url.host.lowercaseString;
     NSString *path = url.path ?: @"";
     if ([host isEqualToString:@"github.com"]) {
         return [path hasPrefix:kPRGitHubDownloadPrefix];
     }
+    return NO;
+}
+
++ (BOOL)isAllowedRedirectURL:(NSURL *)url {
+    if ([self isAllowedDownloadURL:url]) return YES;
+    if (!PRHasSafeURLShape(url)) return NO;
+    NSString *host = url.host.lowercaseString;
+    NSString *path = url.path ?: @"";
     if ([host isEqualToString:@"objects.githubusercontent.com"]) {
         return path.length > 1;
+    }
+    if ([host isEqualToString:@"release-assets.githubusercontent.com"]) {
+        return [path hasPrefix:kPRReleaseAssetPathPrefix];
     }
     return NO;
 }
@@ -261,7 +370,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     for (id entry in (NSArray *)jsonObject) {
         if (![entry isKindOfClass:[NSDictionary class]]) continue;
         NSDictionary *dict = (NSDictionary *)entry;
-        if ([dict[@"draft"] boolValue]) continue;
+        if ([dict[@"draft"] boolValue] || [dict[@"prerelease"] boolValue]) continue;
 
         NSString *tag = [dict[@"tag_name"] isKindOfClass:[NSString class]] ? (NSString *)dict[@"tag_name"] : nil;
         if (!tag || ![tag hasPrefix:kPRUpdateTagPrefix]) continue;
@@ -311,16 +420,22 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 + (void)checkForUpdatesWithCurrentVersion:(PRAppVersion *)currentVersion
                                completion:(void (^)(PRUpdateRelease * _Nullable release,
                                                     NSError * _Nullable error))completion {
-    NSURLRequest *req = [NSURLRequest requestWithURL:[self releasesAPIURL]
-                                         cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
-                                     timeoutInterval:20.0];
-    NSMutableURLRequest *mutableReq = [req mutableCopy];
+    NSMutableURLRequest *mutableReq = [NSMutableURLRequest requestWithURL:[self releasesAPIURL]
+                                                              cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                                          timeoutInterval:20.0];
     [mutableReq setValue:@"application/vnd.github+json" forHTTPHeaderField:@"Accept"];
     [mutableReq setValue:@"iNIX-Parity-Runner-Updater" forHTTPHeaderField:@"User-Agent"];
 
-    NSURLSession *session = [NSURLSession sharedSession];
+    PRSafeRedirectDelegate *delegate = [[PRSafeRedirectDelegate alloc] init];
+    delegate.apiMode = YES;
+    NSURLSessionConfiguration *cfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+    cfg.timeoutIntervalForRequest = 20.0;
+    cfg.timeoutIntervalForResource = 30.0;
+    NSURLSession *session = [NSURLSession sessionWithConfiguration:cfg delegate:delegate delegateQueue:nil];
+
     NSURLSessionDataTask *task = [session dataTaskWithRequest:mutableReq
                                             completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        [session finishTasksAndInvalidate];
         if (error) {
             dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, error); });
             return;
@@ -359,23 +474,30 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     NSString *qCleanup = PRShellSingleQuote(cleanupDir);
     return [NSString stringWithFormat:
             @"set -eu\n"
-            @"pid=%d\n"
-            @"i=0\n"
-            @"while kill -0 \"$pid\" 2>/dev/null && [ \"$i\" -lt 100 ]; do\n"
-            @"  sleep 0.1\n"
-            @"  i=$((i + 1))\n"
-            @"done\n"
+            @"PARENT_PID=%d\n"
             @"target=%@\n"
             @"staged=%@\n"
             @"backup=%@\n"
             @"cleanup=%@\n"
+            @"i=0\n"
+            @"while kill -0 \"$PARENT_PID\" 2>/dev/null && [ \"$i\" -lt 100 ]; do\n"
+            @"  sleep 0.1\n"
+            @"  i=$((i + 1))\n"
+            @"done\n"
+            @"if kill -0 \"$PARENT_PID\" 2>/dev/null; then\n"
+            @"  rm -rf \"$cleanup\"\n"
+            @"  exit 1\n"
+            @"fi\n"
             @"rm -rf \"$backup\"\n"
-            @"mv \"$target\" \"$backup\"\n"
-            @"if mv \"$staged\" \"$target\"; then\n"
+            @"if mv \"$target\" \"$backup\" && mv \"$staged\" \"$target\"; then\n"
             @"  rm -rf \"$backup\" \"$cleanup\"\n"
             @"  /usr/bin/open -n \"$target\"\n"
             @"else\n"
-            @"  mv \"$backup\" \"$target\" || true\n"
+            @"  if [ -e \"$backup\" ] && [ ! -e \"$target\" ]; then\n"
+            @"    mv \"$backup\" \"$target\" || true\n"
+            @"  fi\n"
+            @"  rm -rf \"$cleanup\"\n"
+            @"  /usr/bin/open -n \"$target\" || true\n"
             @"  exit 1\n"
             @"fi\n",
             (int)parentPID, qTarget, qStaged, qBackup, qCleanup];
@@ -439,6 +561,25 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             dispatch_async(dispatch_get_main_queue(), ^{ completion(ok, err); });
         };
 
+        NSString *targetApp = [[NSBundle mainBundle] bundlePath];
+        NSError *precheckErr = nil;
+        if (!PRIsTargetBundleReplaceable(targetApp, &precheckErr)) {
+            finish(NO, precheckErr);
+            return;
+        }
+
+        NSString *expectedID = [[NSBundle mainBundle] bundleIdentifier];
+        if (!PRIsSafeBundleID(expectedID ?: @"")) {
+            finish(NO, PRUpdateError(28, @"Running app bundle identifier is missing or invalid."));
+            return;
+        }
+
+        NSString *teamID = PRCurrentAppTeamIdentifier(&precheckErr);
+        if (!teamID) {
+            finish(NO, precheckErr);
+            return;
+        }
+
         if (![self isAllowedDownloadURL:release.zipDownloadURL] ||
             ![self isAllowedDownloadURL:release.checksumsDownloadURL]) {
             finish(NO, PRUpdateError(30, @"Release download URL failed host/scheme validation."));
@@ -454,6 +595,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         }
 
         PRSafeRedirectDelegate *redirectDelegate = [[PRSafeRedirectDelegate alloc] init];
+        redirectDelegate.apiMode = NO;
         NSURLSessionConfiguration *cfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
         cfg.timeoutIntervalForRequest = 30.0;
         cfg.timeoutIntervalForResource = 300.0;
@@ -519,25 +661,53 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                 break;
             }
         }
-        if (!stagedApp) {
+        if (!stagedApp || !PRIsRealDirectoryNotSymlink(stagedApp)) {
             [[NSFileManager defaultManager] removeItemAtPath:workDir error:nil];
-            finish(NO, PRUpdateError(35, @"Update archive did not contain an .app bundle."));
+            finish(NO, PRUpdateError(35, @"Update archive did not contain a valid .app bundle directory."));
             return;
         }
 
         // Verify bundle identifier matches the running app.
         NSBundle *stagedBundle = [NSBundle bundleWithPath:stagedApp];
-        NSString *expectedID = [[NSBundle mainBundle] bundleIdentifier];
         NSString *stagedID = [stagedBundle bundleIdentifier];
-        if (expectedID.length > 0 && (!stagedID || ![stagedID isEqualToString:expectedID])) {
+        if (!stagedID || ![stagedID isEqualToString:expectedID]) {
             [[NSFileManager defaultManager] removeItemAtPath:workDir error:nil];
             finish(NO, PRUpdateError(36, [NSString stringWithFormat:
                 @"Update bundle identifier mismatch (expected %@, got %@).", expectedID, stagedID ?: @"(none)"]));
             return;
         }
 
-        // Verify code signature and Gatekeeper assessment before swapping.
-        if (!PRRunTool(@"/usr/bin/codesign", @[@"--verify", @"--deep", @"--strict", stagedApp], &toolOut, &toolErr, &rc)) {
+        // Verify extracted Info.plist version matches the release tag and is strictly newer.
+        NSDictionary *stagedInfo = [stagedBundle infoDictionary];
+        NSString *stagedShort = [stagedInfo[@"CFBundleShortVersionString"] isKindOfClass:[NSString class]]
+            ? (NSString *)stagedInfo[@"CFBundleShortVersionString"]
+            : @"";
+        NSString *stagedBuild = [stagedInfo[@"CFBundleVersion"] isKindOfClass:[NSString class]]
+            ? (NSString *)stagedInfo[@"CFBundleVersion"]
+            : @"";
+        PRAppVersion *stagedVer = [PRAppVersion parseVersionString:stagedShort buildString:stagedBuild];
+        PRAppVersion *currentVer = [PRAppVersion currentBundleVersion];
+        if (!stagedVer || [stagedVer compare:currentVer] != NSOrderedDescending) {
+            [[NSFileManager defaultManager] removeItemAtPath:workDir error:nil];
+            finish(NO, PRUpdateError(46, @"Extracted app version is not newer than the currently running version."));
+            return;
+        }
+        if (stagedVer.major != release.version.major ||
+            stagedVer.minor != release.version.minor ||
+            stagedVer.patch != release.version.patch ||
+            (release.version.build > 0 && stagedVer.build != release.version.build)) {
+            [[NSFileManager defaultManager] removeItemAtPath:workDir error:nil];
+            finish(NO, PRUpdateError(47, @"Extracted app version does not match the selected release tag."));
+            return;
+        }
+
+        // Verify code signature pinned to the running app's bundle ID and Team ID, plus Gatekeeper.
+        NSString *requirement = [NSString stringWithFormat:
+            @"-R=anchor apple generic and identifier \"%@\" and certificate leaf[subject.OU] = \"%@\"",
+            expectedID, teamID];
+        if (!PRRunTool(@"/usr/bin/codesign",
+                       @[@"--verify", @"--deep", @"--strict", requirement, stagedApp],
+                       &toolOut, &toolErr, &rc)) {
             [[NSFileManager defaultManager] removeItemAtPath:workDir error:nil];
             finish(NO, PRUpdateError(37, [NSString stringWithFormat:@"codesign verification failed: %@", toolErr ?: @""]));
             return;
@@ -548,7 +718,6 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             return;
         }
 
-        NSString *targetApp = [[NSBundle mainBundle] bundlePath];
         NSString *script = [self shellScriptToSwapBundleAtPath:targetApp
                                                  withStagedApp:stagedApp
                                                      parentPID:getpid()
