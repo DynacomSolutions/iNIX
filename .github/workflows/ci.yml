@@ -190,6 +190,7 @@ jobs:
           python3 -I scripts/signing/provisioning_inputs.py --self-test
           python3 -I scripts/bundle/pkg_oracle.py --self-test
           python3 -I scripts/bundle/apple_pkg.py --self-test
+          python3 -I scripts/bundle/productsign.py --self-test
           python3 -I scripts/bundle/selftest.py
           python3 -I scripts/bundle/selftest165.py
           python3 -I scripts/bundle/selftest247.py
