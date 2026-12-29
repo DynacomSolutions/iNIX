@@ -244,15 +244,13 @@ jobs:
         with:
           token: ${{ github.token }}
           tag_name: inix-parity-runner-v${{ inputs.version }}-${{ github.run_number }}
-          target_commitish: ${{ github.sha }}
           draft: true
           name: iNIX Parity Runner v${{ inputs.version }} (build ${{ github.run_number }})
-          body: >-
-            Native macOS ARM64 parity test harness built on Linux with iNIX.
-            Note: CI release builds are ad-hoc signed and not notarised.
-            macOS Gatekeeper rejects unsigned/ad-hoc apps by default;
-            right-click Open or run 'xattr -dr com.apple.quarantine "iNIX Parity Runner.app"'
-            unless you re-sign with a Developer ID.
+          body: |
+            Native macOS ARM64 parity test harness built on Linux with iNIX. Note: CI release builds are ad-hoc signed and not notarised. macOS Gatekeeper rejects unsigned/ad-hoc apps by default; right-click Open or run 'xattr -dr com.apple.quarantine "iNIX Parity Runner.app"' unless you re-sign with a Developer ID.
+
+            Built from commit: ${{ github.sha }}
+            Note: Confirm the target commit before publishing this draft release.
           fail_on_unmatched_files: true
           overwrite_files: true
           files: |
