@@ -9,7 +9,7 @@ A file object over the disk.v2 layers feeds apfs_extract.py. A layer is download
 checked against its blob digest and its uncompressed digest, decoded, and kept in a small LRU (--layers, 512 MiB each). Nothing but the extracted
 SDK files is written to disk. Bytes downloaded (and so any re-download after an eviction) are counted in --stats. Needs pyfsapfs and pyliblzfse.
 """
-import bisect, collections, concurrent.futures, hashlib, http.client as httpclient, json, mmap, os, shutil, sys, threading, urllib.error, urllib.request
+import bisect, collections, concurrent.futures, contextlib, hashlib, http.client as httpclient, json, mmap, os, shutil, sys, threading, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -125,15 +125,38 @@ class Registry:
         return raw
 
 
+def _stat_sig(st):
+    return (st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino)
+
+
 def _verify_file_sha256(path, expected_size, expected_digest):
+    """Verify file size and SHA-256 over a single fd; return stat sig tuple on success, else None."""
     try:
-        if os.path.getsize(path) != expected_size: return False
-        h = hashlib.sha256()
-        with open(path, "rb") as f:
-            while (c := f.read(4 << 20)): h.update(c)
-        return "sha256:" + h.hexdigest() == expected_digest
+        fd = os.open(path, os.O_RDONLY)
     except OSError:
-        return False
+        return None
+    try:
+        st_before = os.fstat(fd)
+        if st_before.st_size != expected_size:
+            return None
+        sig_before = _stat_sig(st_before)
+        h = hashlib.sha256()
+        with os.fdopen(fd, "rb", closefd=False) as f:
+            while (c := f.read(4 << 20)):
+                h.update(c)
+        st_after = os.fstat(fd)
+        if _stat_sig(st_after) != sig_before:
+            return None
+        if "sha256:" + h.hexdigest() != expected_digest:
+            return None
+        return sig_before
+    except OSError:
+        return None
+    finally:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
 
 
 class LazyDisk:
@@ -153,7 +176,8 @@ class LazyDisk:
         self.decoded_dir = os.path.join(self.cache_dir, "decoded") if self.cache_dir else None
         self._mmaps = collections.OrderedDict()  # digest -> (fd, mmap_obj | None)
         self._disk_lru = collections.OrderedDict()  # digest_hex -> allocated_bytes (oldest first)
-        self._verified_decoded = {}  # digest_hex -> (st_size, st_mtime_ns, st_ino)
+        self._verified_decoded = {}  # digest_hex -> (st_size, st_mtime_ns, st_ctime_ns, st_ino)
+        self._pinned = {}  # digest_hex -> refcount (never evicted from decoded LRU while > 0)
         self._block_cache = collections.OrderedDict()  # (layer_idx, block_idx) -> bytes (<= 4096)
         self._block_cache_bytes = 0
         raw_blk_cap = os.environ.get("INIX_BLOCK_CACHE_MAX_BYTES", "")
@@ -195,13 +219,34 @@ class LazyDisk:
     def _decoded_path(self, digest):
         return os.path.join(self.decoded_dir, digest.split(":")[1])
 
+    def _pin_digest(self, d_hex):
+        with self._lock:
+            self._pinned[d_hex] = self._pinned.get(d_hex, 0) + 1
+
+    def _unpin_digest(self, d_hex):
+        with self._lock:
+            cnt = self._pinned.get(d_hex, 0)
+            if cnt <= 1:
+                self._pinned.pop(d_hex, None)
+            else:
+                self._pinned[d_hex] = cnt - 1
+
+    @contextlib.contextmanager
+    def pin_layer(self, i):
+        d_hex = self.layers[i]["digest"].split(":")[1]
+        self._pin_digest(d_hex)
+        try:
+            yield
+        finally:
+            self._unpin_digest(d_hex)
+
     def _evict_decoded_lru_locked(self, reserve=0, keep_hex=None):
         """Evict least-recently-used decoded cache files so total bytes + reserve <= max_decoded_bytes."""
         total = sum(self._disk_lru.values())
         for d_hex in list(self._disk_lru.keys()):
             if total + reserve <= self.max_decoded_bytes:
                 break
-            if d_hex == keep_hex:
+            if d_hex == keep_hex or self._pinned.get(d_hex, 0) > 0:
                 continue
             digest = f"sha256:{d_hex}"
             if digest in self._mmaps:
@@ -251,7 +296,7 @@ class LazyDisk:
         except OSError:
             st = None
         if st is not None:
-            sig = (st.st_size, st.st_mtime_ns, st.st_ino)
+            sig = _stat_sig(st)
             with self._lock:
                 cached_sig = self._verified_decoded.get(d_hex)
             if cached_sig == sig and st.st_size == self.sizes[i]:
@@ -259,16 +304,11 @@ class LazyDisk:
                     self._disk_lru[d_hex] = _allocated_bytes(st)
                     self._disk_lru.move_to_end(d_hex)
                 return dp
-            if _verify_file_sha256(dp, self.sizes[i], exp_digest):
-                try:
-                    st = os.stat(dp)
-                    sig = (st.st_size, st.st_mtime_ns, st.st_ino)
-                except OSError:
-                    sig = None
+            verified_sig = _verify_file_sha256(dp, self.sizes[i], exp_digest)
+            if verified_sig is not None:
                 with self._lock:
-                    if sig is not None:
-                        self._verified_decoded[d_hex] = sig
-                    self._disk_lru[d_hex] = _allocated_bytes(st) if st is not None else self.sizes[i]
+                    self._verified_decoded[d_hex] = verified_sig
+                    self._disk_lru[d_hex] = _allocated_bytes(st) if sig == verified_sig else self.sizes[i]
                     self._disk_lru.move_to_end(d_hex)
                 return dp
             try: os.unlink(dp)
@@ -285,7 +325,7 @@ class LazyDisk:
         os.replace(tmp, dp)
         st = os.stat(dp)
         with self._lock:
-            self._verified_decoded[d_hex] = (st.st_size, st.st_mtime_ns, st.st_ino)
+            self._verified_decoded[d_hex] = _stat_sig(st)
             self._disk_lru[d_hex] = _allocated_bytes(st)
             self._disk_lru.move_to_end(d_hex)
             self._evict_decoded_lru_locked(reserve=0, keep_hex=d_hex)
@@ -296,8 +336,9 @@ class LazyDisk:
         """Ensure layer i is decoded and verified in the disk cache without holding an mmap open."""
         if not self.decoded_dir: return
         d = self.layers[i]["digest"]
-        with self._layer_lock(d):
-            self._ensure_decoded_file(i)
+        with self.pin_layer(i):
+            with self._layer_lock(d):
+                self._ensure_decoded_file(i)
 
     def _open_mmap_locked(self, d, dp, size):
         if size == 0:
@@ -327,17 +368,18 @@ class LazyDisk:
                         self._disk_lru.move_to_end(d_hex)
                     _, mm = self._mmaps[d]
                     return b"" if mm is None else mm
-            with self._layer_lock(d):
-                with self._lock:
-                    if d in self._mmaps:
-                        self._mmaps.move_to_end(d)
-                        if d_hex in self._disk_lru:
-                            self._disk_lru.move_to_end(d_hex)
-                        _, mm = self._mmaps[d]
-                        return b"" if mm is None else mm
-                dp = self._ensure_decoded_file(i)
-                with self._lock:
-                    return self._open_mmap_locked(d, dp, self.sizes[i])
+            with self.pin_layer(i):
+                with self._layer_lock(d):
+                    with self._lock:
+                        if d in self._mmaps:
+                            self._mmaps.move_to_end(d)
+                            if d_hex in self._disk_lru:
+                                self._disk_lru.move_to_end(d_hex)
+                            _, mm = self._mmaps[d]
+                            return b"" if mm is None else mm
+                    dp = self._ensure_decoded_file(i)
+                    with self._lock:
+                        return self._open_mmap_locked(d, dp, self.sizes[i])
         with self._lock:
             if d in self.cache:
                 self.cache.move_to_end(d)
@@ -447,24 +489,62 @@ def _extract_items(disk, part_off, files, offset_fn=None, write_fn=None):
     if disk.decoded_dir and valid_idxs:
         workers = min(4, os.cpu_count() or 2)
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
-            in_flight = {}
+            in_flight = {}  # pf_li -> (future, d_hex)
             next_pf = 0
             cur_valid = 0
-            for li, items in groups:
-                if li >= 0:
-                    target = min(len(valid_idxs), cur_valid + 1 + PREFETCH_AHEAD_LAYERS)
-                    while next_pf < target:
-                        pf_li = valid_idxs[next_pf]
-                        if pf_li not in in_flight:
-                            in_flight[pf_li] = ex.submit(disk.ensure_decoded, pf_li)
-                        next_pf += 1
-                    fut = in_flight.pop(li, None)
-                    if fut is not None:
+            try:
+                for li, items in groups:
+                    if li >= 0:
+                        d_hex = disk.layers[li]["digest"].split(":")[1]
+                        disk._pin_digest(d_hex)
+                        try:
+                            budget_used = disk.sizes[li] + sum(
+                                disk.sizes[pf_li] for pf_li in in_flight if pf_li != li
+                            )
+                            max_target = min(len(valid_idxs), cur_valid + 1 + PREFETCH_AHEAD_LAYERS)
+                            if next_pf <= cur_valid:
+                                next_pf = cur_valid + 1
+                            while next_pf < max_target:
+                                pf_li = valid_idxs[next_pf]
+                                pf_sz = disk.sizes[pf_li]
+                                if budget_used + pf_sz > disk.max_decoded_bytes:
+                                    break
+                                if pf_li not in in_flight:
+                                    pf_hex = disk.layers[pf_li]["digest"].split(":")[1]
+                                    disk._pin_digest(pf_hex)
+                                    try:
+                                        in_flight[pf_li] = (ex.submit(disk.ensure_decoded, pf_li), pf_hex)
+                                    except Exception:
+                                        disk._unpin_digest(pf_hex)
+                                        raise
+                                    budget_used += pf_sz
+                                next_pf += 1
+                            entry = in_flight.pop(li, None)
+                            if entry is not None:
+                                fut, pf_hex = entry
+                                try:
+                                    fut.result()
+                                finally:
+                                    disk._unpin_digest(pf_hex)
+                            cur_valid += 1
+                            for dst, e, m in items:
+                                write_fn(dst, e, m)
+                                total_files += 1
+                        finally:
+                            disk._unpin_digest(d_hex)
+                    else:
+                        for dst, e, m in items:
+                            write_fn(dst, e, m)
+                            total_files += 1
+            finally:
+                for fut, pf_hex in in_flight.values():
+                    try:
                         fut.result()
-                    cur_valid += 1
-                for dst, e, m in items:
-                    write_fn(dst, e, m)
-                    total_files += 1
+                    except Exception:
+                        pass
+                    finally:
+                        disk._unpin_digest(pf_hex)
+                in_flight.clear()
     else:
         for _, items in groups:
             for dst, e, m in items:
@@ -690,6 +770,8 @@ def self_test():
                     off_calls[e[0]] += 1
                     return e[1]
                 def fake_write(dst, e, m_):
+                    d15.seek(e[1])
+                    assert len(d15.read(1)) == 1
                     written_order.append(e[0])
                 with LazyDisk(blobs.__getitem__, m, keep=1) as d15:
                     n = _extract_items(d15, 0, fake_files, offset_fn=fake_offset, write_fn=fake_write)
@@ -697,6 +779,56 @@ def self_test():
                     assert written_order == ["a", "d", "b", "c"], written_order
                     assert all(v == 1 for v in off_calls.values()) and len(off_calls) == 4, off_calls
                     assert d15.loads == 3
+            # 13. Concurrent prefetch + small cache cap stress test (no FileNotFoundError, bounded loads, no leaked pins)
+            with tempfile.TemporaryDirectory() as cdir10:
+                os.environ["INIX_LAYER_CACHE"] = cdir10
+                os.environ["INIX_LAYER_CACHE_MAX_BYTES"] = "150"
+                os.environ["INIX_BLOCK_CACHE_MAX_BYTES"] = "0"
+                try:
+                    # Pre-warm layers 0 and 1
+                    with LazyDisk(blobs.__getitem__, m, keep=1) as dwarm:
+                        dwarm.ensure_decoded(0)
+                        dwarm.ensure_decoded(1)
+                    stress_files = [
+                        ("out/a", ("a", 10), 0o644),
+                        ("out/b", ("b", 120), 0o644),
+                        ("out/c", ("c", 210), 0o644),
+                    ]
+                    expected_bytes = {"a": lits[0][10:20], "b": lits[1][20:30], "c": lits[2][10:20]}
+                    with LazyDisk(blobs.__getitem__, m, keep=1) as d16:
+                        def stress_write(dst, e, m_):
+                            d16.seek(e[1])
+                            assert d16.read(10) == expected_bytes[e[0]]
+                        for _ in range(20):
+                            n = _extract_items(d16, 0, stress_files, offset_fn=lambda e: e[1], write_fn=stress_write)
+                            assert n == 3
+                            assert not d16._pinned, f"leaked pins: {d16._pinned}"
+                        # 3 layers x 20 iterations = at most 60 loads even with cap fitting <=2 layers
+                        assert d16.loads <= 60, d16.loads
+                finally:
+                    os.environ.pop("INIX_BLOCK_CACHE_MAX_BYTES", None)
+            # 14. Missing file during _verify_file_sha256 returns None and triggers clean re-decode
+            with tempfile.TemporaryDirectory() as cdir11:
+                os.environ["INIX_LAYER_CACHE"] = cdir11
+                os.environ.pop("INIX_LAYER_CACHE_MAX_BYTES", None)
+                orig_verify = _verify_file_sha256
+                dp0 = os.path.join(cdir11, "decoded", m["layers"][0]["digest"].split(":")[1])
+                def vanish_verify(path, expected_size, expected_digest):
+                    if path == dp0:
+                        try: os.unlink(path)
+                        except OSError: pass
+                    return orig_verify(path, expected_size, expected_digest)
+                globals()["_verify_file_sha256"] = vanish_verify
+                try:
+                    with LazyDisk(blobs.__getitem__, m, keep=1) as d17:
+                        d17.ensure_decoded(0)
+                    assert d17.loads == 1
+                    with LazyDisk(blobs.__getitem__, m, keep=1) as d18:
+                        d18.seek(0); assert d18.read(100) == lits[0]
+                        assert d18.loads == 1  # vanished during verify -> cleanly re-decoded
+                        assert m["layers"][0]["digest"].split(":")[1] in d18._disk_lru
+                finally:
+                    globals()["_verify_file_sha256"] = orig_verify
     finally:
         if old_cache is None: os.environ.pop("INIX_LAYER_CACHE", None)
         else: os.environ["INIX_LAYER_CACHE"] = old_cache
