@@ -53,6 +53,16 @@ static NSDictionary<NSString *, NSString *> *PRFallbackStringsEnGB(void) {
             @"report.host": @"Host",
             @"report.duration": @"Duration",
             @"report.diagnostics": @"Diagnostics",
+            @"update.version_format": @"Version %@",
+            @"update.check": @"Check for Updates",
+            @"update.checking": @"Checking for updates…",
+            @"update.up_to_date": @"Up to date (%@)",
+            @"update.available": @"Update available: %@",
+            @"update.install": @"Install Update (%@)",
+            @"update.downloading": @"Downloading %@…",
+            @"update.installing": @"Verifying and installing update…",
+            @"update.error": @"Update failed: %@",
+            @"menu.check_updates": @"Check for Updates…",
         };
     });
     return table;
@@ -111,6 +121,16 @@ static NSDictionary<NSString *, NSString *> *PRFallbackStringsTh(void) {
             @"report.host": @"เครื่องโฮสต์",
             @"report.duration": @"ระยะเวลา",
             @"report.diagnostics": @"รายละเอียดการวินิจฉัย",
+            @"update.version_format": @"เวอร์ชัน %@",
+            @"update.check": @"ตรวจสอบอัปเดต",
+            @"update.checking": @"กำลังตรวจสอบอัปเดต…",
+            @"update.up_to_date": @"เป็นเวอร์ชันล่าสุดแล้ว (%@)",
+            @"update.available": @"มีอัปเดตใหม่: %@",
+            @"update.install": @"ติดตั้งอัปเดต (%@)",
+            @"update.downloading": @"กำลังดาวน์โหลด %@…",
+            @"update.installing": @"กำลังตรวจสอบและติดตั้งอัปเดต…",
+            @"update.error": @"อัปเดตไม่สำเร็จ: %@",
+            @"menu.check_updates": @"ตรวจสอบอัปเดต…",
         };
     });
     return table;

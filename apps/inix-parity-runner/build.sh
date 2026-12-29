@@ -40,6 +40,7 @@ CONTENTS="$APP/Contents"
 SOURCES=(
   "$APP_DIR/Sources/Localization.m"
   "$APP_DIR/Sources/Checks.m"
+  "$APP_DIR/Sources/UpdateChecker.m"
   "$APP_DIR/Sources/AppDelegate.m"
   "$APP_DIR/Sources/main.m"
 )

@@ -49,6 +49,13 @@
 @property (strong, nonatomic) NSTextField *summaryLabel;
 @property (strong, nonatomic) NSStackView *checksStack;
 @property (strong, nonatomic) NSScrollView *checksScroll;
+@property (strong, nonatomic) NSTextField *versionLabel;
+@property (strong, nonatomic) NSTextField *updateStatusLabel;
+@property (strong, nonatomic) NSButton *updateButton;
+@property (assign, nonatomic) PRUpdateState updateState;
+@property (strong, nonatomic, nullable) PRUpdateRelease *availableUpdate;
+@property (copy, nonatomic, nullable) NSString *updateDetailText;
+@property (strong, nonatomic) PRAppVersion *currentVersion;
 @end
 
 @implementation PRAppDelegate
@@ -60,6 +67,8 @@
         _results = [[PRRunner defaultChecks] mutableCopy];
         _runQuarantineProbe = YES;
         _isRunning = NO;
+        _updateState = PRUpdateStateIdle;
+        _currentVersion = [PRAppVersion currentBundleVersion];
     }
     return self;
 }
@@ -77,6 +86,9 @@
     [appMenu addItemWithTitle:[PRLocalizer text:@"menu.export" language:self.language]
                        action:@selector(exportReports:)
                 keyEquivalent:@"e"];
+    [appMenu addItemWithTitle:[PRLocalizer text:@"menu.check_updates" language:self.language]
+                       action:@selector(updateButtonClicked:)
+                keyEquivalent:@"u"];
     [appMenu addItem:[NSMenuItem separatorItem]];
     [appMenu addItemWithTitle:[PRLocalizer text:@"menu.quit" language:self.language]
                        action:@selector(terminate:)
@@ -279,6 +291,34 @@
     [self.checksScroll.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor constant:-44].active = YES;
     [self.checksScroll.heightAnchor constraintGreaterThanOrEqualToConstant:300].active = YES;
 
+    // Footer row with dynamic Bundle.main version and self-update controls.
+    NSStackView *footerRow = [NSStackView stackViewWithViews:@[]];
+    footerRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    footerRow.alignment = NSLayoutAttributeCenterY;
+    footerRow.spacing = 10;
+
+    self.versionLabel = [NSTextField labelWithString:@""];
+    self.versionLabel.font = [NSFont monospacedSystemFontOfSize:11.0 weight:NSFontWeightRegular];
+    self.versionLabel.textColor = [NSColor secondaryLabelColor];
+    [self.versionLabel setContentHuggingPriority:NSLayoutPriorityRequired
+                                  forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    self.updateStatusLabel = [NSTextField labelWithString:@""];
+    self.updateStatusLabel.font = [NSFont systemFontOfSize:11.5];
+    self.updateStatusLabel.textColor = [NSColor secondaryLabelColor];
+    self.updateStatusLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+
+    self.updateButton = [NSButton buttonWithTitle:@"" target:self action:@selector(updateButtonClicked:)];
+    self.updateButton.bezelStyle = NSBezelStyleRounded;
+    [self.updateButton setContentHuggingPriority:NSLayoutPriorityRequired
+                                  forOrientation:NSLayoutConstraintOrientationHorizontal];
+
+    [footerRow addArrangedSubview:self.versionLabel];
+    [footerRow addArrangedSubview:self.updateStatusLabel];
+    [footerRow addArrangedSubview:self.updateButton];
+    [mainStack addArrangedSubview:footerRow];
+    [footerRow.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor constant:-44].active = YES;
+
     [self applyLocalization];
     [self.window center];
     [self.window makeKeyAndOrderFront:nil];
@@ -303,9 +343,111 @@
         : [PRLocalizer text:@"button.run_all" language:self.language];
     self.runButton.enabled = !self.isRunning;
     self.exportButton.title = [PRLocalizer text:@"button.export" language:self.language];
+    [self updateFooterLocalization];
     [self updateSummaryLabel];
     [self rebuildChecksUI];
     [self buildMainMenu];
+}
+
+- (void)updateFooterLocalization {
+    NSString *verFmt = [PRLocalizer text:@"update.version_format" language:self.language];
+    self.versionLabel.stringValue = [NSString stringWithFormat:verFmt, [self.currentVersion displayString]];
+
+    switch (self.updateState) {
+        case PRUpdateStateIdle:
+            self.updateStatusLabel.stringValue = @"";
+            self.updateButton.title = [PRLocalizer text:@"update.check" language:self.language];
+            self.updateButton.enabled = YES;
+            break;
+        case PRUpdateStateChecking:
+            self.updateStatusLabel.stringValue = [PRLocalizer text:@"update.checking" language:self.language];
+            self.updateButton.title = [PRLocalizer text:@"update.checking" language:self.language];
+            self.updateButton.enabled = NO;
+            break;
+        case PRUpdateStateUpToDate: {
+            NSString *fmt = [PRLocalizer text:@"update.up_to_date" language:self.language];
+            self.updateStatusLabel.stringValue = [NSString stringWithFormat:fmt, [self.currentVersion displayString]];
+            self.updateButton.title = [PRLocalizer text:@"update.check" language:self.language];
+            self.updateButton.enabled = YES;
+            break;
+        }
+        case PRUpdateStateUpdateAvailable: {
+            NSString *newVer = self.availableUpdate ? [self.availableUpdate.version displayString] : @"";
+            NSString *statusFmt = [PRLocalizer text:@"update.available" language:self.language];
+            NSString *btnFmt = [PRLocalizer text:@"update.install" language:self.language];
+            self.updateStatusLabel.stringValue = [NSString stringWithFormat:statusFmt, newVer];
+            self.updateButton.title = [NSString stringWithFormat:btnFmt, newVer];
+            self.updateButton.enabled = YES;
+            break;
+        }
+        case PRUpdateStateDownloading: {
+            NSString *fmt = [PRLocalizer text:@"update.downloading" language:self.language];
+            self.updateStatusLabel.stringValue = [NSString stringWithFormat:fmt, self.updateDetailText ?: @""];
+            self.updateButton.title = [PRLocalizer text:@"update.installing" language:self.language];
+            self.updateButton.enabled = NO;
+            break;
+        }
+        case PRUpdateStateInstalling:
+            self.updateStatusLabel.stringValue = [PRLocalizer text:@"update.installing" language:self.language];
+            self.updateButton.title = [PRLocalizer text:@"update.installing" language:self.language];
+            self.updateButton.enabled = NO;
+            break;
+        case PRUpdateStateError: {
+            NSString *fmt = [PRLocalizer text:@"update.error" language:self.language];
+            self.updateStatusLabel.stringValue = [NSString stringWithFormat:fmt, self.updateDetailText ?: @"unknown"];
+            self.updateButton.title = [PRLocalizer text:@"update.check" language:self.language];
+            self.updateButton.enabled = YES;
+            break;
+        }
+    }
+}
+
+- (void)updateButtonClicked:(id)sender {
+    (void)sender;
+    if (self.updateState == PRUpdateStateChecking ||
+        self.updateState == PRUpdateStateDownloading ||
+        self.updateState == PRUpdateStateInstalling) {
+        return;
+    }
+
+    if (self.updateState == PRUpdateStateUpdateAvailable && self.availableUpdate != nil) {
+        self.updateState = PRUpdateStateDownloading;
+        self.updateDetailText = self.availableUpdate.zipDownloadURL.lastPathComponent ?: @"";
+        [self updateFooterLocalization];
+
+        [PRUpdateChecker downloadVerifyAndInstallRelease:self.availableUpdate
+                                                progress:^(PRUpdateState state, NSString *detail) {
+            self.updateState = state;
+            self.updateDetailText = detail;
+            [self updateFooterLocalization];
+        } completion:^(BOOL success, NSError *error) {
+            if (!success) {
+                self.updateState = PRUpdateStateError;
+                self.updateDetailText = error.localizedDescription ?: @"unknown";
+                [self updateFooterLocalization];
+            }
+        }];
+        return;
+    }
+
+    self.updateState = PRUpdateStateChecking;
+    self.updateDetailText = nil;
+    self.availableUpdate = nil;
+    [self updateFooterLocalization];
+
+    [PRUpdateChecker checkForUpdatesWithCurrentVersion:self.currentVersion
+                                            completion:^(PRUpdateRelease *release, NSError *error) {
+        if (error) {
+            self.updateState = PRUpdateStateError;
+            self.updateDetailText = error.localizedDescription ?: @"unknown";
+        } else if (release) {
+            self.availableUpdate = release;
+            self.updateState = PRUpdateStateUpdateAvailable;
+        } else {
+            self.updateState = PRUpdateStateUpToDate;
+        }
+        [self updateFooterLocalization];
+    }];
 }
 
 - (void)updateSummaryLabel {
