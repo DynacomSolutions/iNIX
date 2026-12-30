@@ -635,7 +635,7 @@ def _interface_features() -> list[dict[str, Any]]:
             "Refusal of cross-toolkit XIB and storyboard inputs",
             "unsupported",
             ["iOS", "macOS"],
-            "Refuses passing Cocoa XIB/storyboards to xib2nib.py or UIKit XIB/storyboards to macnib.py.",
+            "Internal module split: xib2nib.py CLI dispatches Cocoa files to macnib, while inner UIKit/AppKit helpers refuse cross-toolkit inputs.",
             "scripts/ib/selftest.py (test_unsupported_input_is_rejected)",
         ),
         _feature(
@@ -649,9 +649,9 @@ def _interface_features() -> list[dict[str, Any]]:
         _feature(
             "ib-refusal-broken-xml-duplicate-attrs",
             "Refusal of malformed XML and duplicate attributes",
-            "unsupported",
+            "supported",
             ["iOS", "macOS", "tvOS", "watchOS", "visionOS"],
-            "Refuses malformed XML and duplicate attributes matching ibtool error cases such as accessibility-order-lguNone.storyboard.",
+            "Input-validation parity: refuses malformed XML and duplicate attributes, matching ibtool error cases such as accessibility-order-lguNone.storyboard.",
             "scripts/ib/selftest.py; scripts/ib/selftest_uikit.py",
         ),
     ]
@@ -1122,10 +1122,10 @@ def _data_model_features() -> list[dict[str, Any]]:
         ),
         _feature(
             "dm-refusal-case-nfc-collisions",
-            "Refusal of case-folding or NFC-equivalent duplicate names",
+            "Refusal of NFC-equivalent duplicate names",
             "unsupported",
             ALL_PLATFORMS,
-            "Refuses model names that differ only in letter case or Unicode canonical equivalence.",
+            "Refuses Core Data model names that differ only in Unicode canonical equivalence (NFC/NFD) because their sort order is not verified against momc.",
             "scripts/appletools/coredata.py (nsort)",
         ),
         _feature(
