@@ -121,9 +121,10 @@ def font(b, el, measured=False):
             spec = {"name": ".AppleSystemUIFont", "size": 13.0, "flags": ["int16", FONT_FLAGS[mf]], "style": None}
             k = "font-" + mf
         else:
-            spec = _meta_font_spec(mf, sz_s)
+            sp = font_spec(el)
+            spec = metrics()["specs"].get(sp) or _meta_font_spec(mf, sz_s)
             need(spec is not None, f"unsupported font size {sz_s!r} for metaFont={mf!r}")
-            k = "font-" + mf if spec["size"] == 13.0 and mf in FONT_FLAGS else f"font-{mf}-{spec['size']}"
+            k = "font-" + mf if spec["size"] == 13.0 and mf in FONT_FLAGS else f"font626-{sp}" if spec.get("shared", True) else None
     else:
         sp = font_spec(el)
         spec = metrics()["specs"].get(sp)
@@ -201,12 +202,13 @@ def view_common(b, el, o, parent, ctx):
         only(el, ("id", "translatesAutoresizingMaskIntoConstraints"))
         only(cell, ("key", "id", "type", "title", "bezelStyle", "imagePosition", "state", "inset"))
         fixed(cell, bezelStyle="regularSquare", imagePosition="left", inset="2")
-        need(cell.get("state") in ("on", "off"), f"unsupported check box state={cell.get('state')}")
+        state = cell.get("state") or "off"
+        need(state in ("on", "off"), f"unsupported check box state={state}")
         bh = cell.find("behavior")
         need(bh is not None and (bh.get("changeContents"), bh.get("doesNotDimImage"), bh.get("lightByContents")) == ("YES", "YES", "YES"),
              "only the observed check box behaviour is supported")
         empty = b.s("")
-        cflags = -2080374784 if cell.get("state") == "on" else 67108864
+        cflags = -2080374784 if state == "on" else 67108864
         co = O("NSButtonCell", iv("NSCellFlags", cflags), iv("NSCellFlags2", 268435456),
                f("NSContents", "object", b.s(cell.get("title"))), f("NSSupport", "object", font(b, cell)),
                f("NSControlView", "object", o), iv("NSButtonFlags", 1211650304), iv("NSButtonFlags2", 2),

@@ -356,7 +356,10 @@ class Story:
             elif child.tag in item_tags:
                 items.append(self._touch_bar_item(b, child))
             elif child.tag == "connections":
-                continue
+                for conn in child:
+                    need(conn.tag == "outlet", f"unsupported connection <{conn.tag}> in <touchBar>")
+                    extra_c = set(conn.attrib) - {"id", "property", "destination"}
+                    need(not extra_c, f"unsupported {sorted(extra_c)} on <outlet> in <touchBar>")
             else:
                 need(False, f"unsupported element <{child.tag}> in <touchBar>")
         fields = []
@@ -364,15 +367,31 @@ class Story:
             fields.append(f("NSTouchBarCustomizationIdentifier", "object", b.s(tb.get("customizationIdentifier"))))
         if tb.get("principalItemIdentifier"):
             fields.append(f("NSTouchBarPrincipalItemIdentifier", "object", b.s(tb.get("principalItemIdentifier"))))
-        if tb.get("defaultItemIdentifiers"):
-            ids = [x.strip() for x in tb.get("defaultItemIdentifiers").split(",") if x.strip()]
-            fields.append(f("NSTouchBarDefaultItemIdentifiers", "object", b.arr([b.s(x) for x in ids], "NSArray")))
+        if tb.get("escapeKeyReplacementItemIdentifier"):
+            fields.append(f("NSTouchBarEscapeKeyReplacementItemIdentifier", "object", b.s(tb.get("escapeKeyReplacementItemIdentifier"))))
+        for attr, key in (
+            ("defaultItemIdentifiers", "NSTouchBarDefaultItemIdentifiers"),
+            ("customizationAllowedItemIdentifiers", "NSTouchBarCustomizationAllowedItemIdentifiers"),
+            ("customizationRequiredItemIdentifiers", "NSTouchBarCustomizationRequiredItemIdentifiers"),
+        ):
+            if tb.get(attr):
+                ids = [x.strip() for x in tb.get(attr).split(",") if x.strip()]
+                fields.append(f(key, "object", b.arr([b.s(x) for x in ids], "NSArray")))
         if items:
             fields.append(f("NSTouchBarItems", "object", b.arr(items, "NSArray")))
+        if tb.get("customClass"):
+            name = mangled(tb.get("customClass"), tb.get("customModule"))
+            return O("NSClassSwapper", f("NSClassName", "object", b.s(name)), f("NSOriginalClassName", "object", b.s("NSTouchBar")), *fields)
         return O("NSTouchBar", *fields)
 
     def _touch_bar_item(self, b, it):
-        allowed = {"id", "identifier", "visibilityPriority", "customizationLabel", "customClass", "customModule", "customModuleProvider"}
+        base_allowed = {"id", "identifier", "visibilityPriority", "customizationLabel", "customClass", "customModule", "customModuleProvider"}
+        if it.tag == "touchBarSpacerItem":
+            allowed = base_allowed | {"flexibleSpace", "fixedSpace", "spacerType"}
+        elif it.tag == "touchBarPopoverItem":
+            allowed = base_allowed | {"collapsedRepresentationLabel", "showsCloseButton"}
+        else:
+            allowed = base_allowed
         extra = set(it.attrib) - allowed
         need(not extra, f"unsupported {sorted(extra)} on <{it.tag}>")
         fields = []
@@ -382,7 +401,51 @@ class Story:
             fields.append(f("NSTouchBarItemCustomizationLabel", "object", b.s(it.get("customizationLabel"))))
         if it.get("visibilityPriority") is not None:
             fields.append(f("NSTouchBarItemVisibilityPriority", "float", float(it.get("visibilityPriority"))))
-        return O("NSTouchBarItem", *fields)
+        if it.tag == "touchBarSpacerItem":
+            need(len(it) == 0, f"unsupported children in <{it.tag}>")
+            cls = "NSTouchBarItem"
+            if it.get("flexibleSpace") == "YES":
+                fields.append(f("NSTouchBarItemIdentifier", "object", b.s(it.get("identifier") or "NSTouchBarItemIdentifierFlexibleSpace")))
+            elif it.get("fixedSpace"):
+                fields.append(f("NSTouchBarItemIdentifier", "object", b.s(it.get("identifier") or "NSTouchBarItemIdentifierFixedSpaceSmall")))
+        elif it.tag == "touchBarPopoverItem":
+            cls = "NSPopoverTouchBarItem"
+            if it.get("collapsedRepresentationLabel") is not None:
+                fields.append(f("NSCollapsedRepresentationLabel", "object", b.s(it.get("collapsedRepresentationLabel"))))
+            if it.get("showsCloseButton") is not None:
+                fields.append(f("NSShowsCloseButton", "true" if it.get("showsCloseButton") == "YES" else "false"))
+            for ch in it:
+                if ch.tag == "touchBar":
+                    key = "NSPressAndHoldTouchBar" if ch.get("key") == "pressAndHoldTouchBar" else "NSPopoverTouchBar"
+                    fields.append(f(key, "object", self.touch_bar(b, ch)))
+                elif ch.tag == "view":
+                    fields.append(f("NSCollapsedRepresentation", "object", O("NSView")))
+                elif ch.tag == "connections":
+                    for conn in ch:
+                        need(conn.tag == "outlet", f"unsupported connection <{conn.tag}> in <{it.tag}>")
+                else:
+                    need(False, f"unsupported element <{ch.tag}> in <{it.tag}>")
+        else:
+            view_tags = {"button", "textField", "imageView", "slider", "segmentedControl", "colorWell", "view", "customView"}
+            has_custom = False
+            for ch in it:
+                if ch.tag == "viewController":
+                    has_custom = True
+                    vc_name = mangled(ch.get("customClass"), ch.get("customModule")) if ch.get("customClass") else "NSViewController"
+                    fields.append(f("NSTouchBarItemViewController", "object", O("NSClassSwapper", f("NSClassName", "object", b.s(vc_name)), f("NSOriginalClassName", "object", b.s("NSViewController")))))
+                elif ch.tag in view_tags:
+                    has_custom = True
+                    fields.append(f("NSTouchBarItemView", "object", O("NSView")))
+                elif ch.tag == "connections":
+                    for conn in ch:
+                        need(conn.tag == "outlet", f"unsupported connection <{conn.tag}> in <{it.tag}>")
+                else:
+                    need(False, f"unsupported element <{ch.tag}> in <{it.tag}>")
+            cls = "NSCustomTouchBarItem" if has_custom else "NSTouchBarItem"
+        if it.get("customClass"):
+            name = mangled(it.get("customClass"), it.get("customModule"))
+            return O("NSClassSwapper", f("NSClassName", "object", b.s(name)), f("NSOriginalClassName", "object", b.s(cls)), *fields)
+        return O(cls, *fields)
 
     def controller_nib(self, c, uid):
         need(c.tag in ("viewController", "pagecontroller", "hostingController"), f"<{c.tag}> is not supported yet")
@@ -541,10 +604,14 @@ class Story:
             for t, _, _ in tbl: nib.add(t, sw)
         cust = wc.get("customClass")
         if cust: ctl.cls = "NSClassSwapper"
+        tb_el = wc.find("touchBar")
+        tb_obj = self.touch_bar(b, tb_el) if tb_el is not None else None
         ctl.fields = ([f("NSClassName", "object", b.s(mangled(cust, wc.get("customModule")))), f("NSOriginalClassName", "object", b.s("IBNSWindowController"))] if cust else []) + [
             f("IBWindowTemplate", "object", tpl), *([f("IBWindowTemplateContentViewController", "object", sw)] if sw else []),
             *([f("explicitStoryboardIdentifier", "object", b.s(wc.get("storyboardIdentifier")))] if wc.get("storyboardIdentifier") else []), f("showSeguePresentationStyle", "int8", int(single)),
-            f("uniqueIdentifierForStoryboardCompilation", "object", b.s(uid))] + self.options(b, single, uid)
+            f("uniqueIdentifierForStoryboardCompilation", "object", b.s(uid))] + self.options(b, single, uid) + ([f("NSNibTouchBar", "object", tb_obj)] if tb_obj is not None else [])
+        if tb_obj is not None:
+            nib.add(tb_obj, ctl)
         plain_vc = vc is not None and vc.tag != "controllerPlaceholder"; mine, theirs = self.scene_objects(b, wc), self.scene_objects(b, vc) if plain_vc else []
         need(not (mine and theirs), "custom objects in the scenes of a window controller and of its content were not measured")
         for e, u in mine + theirs:

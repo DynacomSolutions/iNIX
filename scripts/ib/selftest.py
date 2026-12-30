@@ -422,6 +422,15 @@ class Compiler(unittest.TestCase):
         ctrl = ic.compile_one("macos/Controls.storyboardc", rt(f"{FX}/macos/Controls.storyboard").replace('state="on" inset="2" id="CTL-01-kc"', 'state="off" inset="2" id="CTL-01-kc"'))
         btn_cells = [dict((k, v) for k, _, v in o["values"]) for o in nib.parse(ctrl["CTL-01-vc-view-CTL-01-vw.nib"])["objects"] if o["class"] == "NSButtonCell"]
         self.assertIn(67108864, [c.get("NSCellFlags") for c in btn_cells])
+        # Missing checkbox state defaults to "off" (67108864)
+        ctrl_nostate = ic.compile_one("macos/Controls.storyboardc", rt(f"{FX}/macos/Controls.storyboard").replace('state="on" inset="2" id="CTL-01-kc"', 'inset="2" id="CTL-01-kc"'))
+        btn_cells_ns = [dict((k, v) for k, _, v in o["values"]) for o in nib.parse(ctrl_nostate["CTL-01-vc-view-CTL-01-vw.nib"])["objects"] if o["class"] == "NSButtonCell"]
+        self.assertIn(67108864, [c.get("NSCellFlags") for c in btn_cells_ns])
+        # Sized font on non-measured control (pop-up button) uses measured font table (system@11 -> flags 3100)
+        ctrl_f11 = ic.compile_one("macos/Controls.storyboardc", rt(f"{FX}/macos/Controls.storyboard").replace('<font key="font" metaFont="menu"/>', '<font key="font" metaFont="system" size="11"/>', 1))
+        f11_objs = nib.parse(ctrl_f11["CTL-01-vc-view-CTL-01-vw.nib"])["objects"]
+        f11_flags = [(fv["NSSize"], fv["NSfFlags"]) for o in f11_objs if o["class"] == "NSFont" for fv in [dict((k, v) for k, _, v in o["values"])]]
+        self.assertIn((11.0, 3100), f11_flags)
         for beh, code in (("none", 2), ("documentWindow", 3), ("utilityWindow", 4), ("alertPanel", 5)):
             xib_out = ic.compile_one("macos/MainMenu.nib", rt(f"{FX}/macos/MainMenu.xib").replace('animationBehavior="default"', f'animationBehavior="{beh}"'))
             wins = [dict((k, v) for k, _, v in o["values"]) for o in nib.parse(xib_out[""])["objects"] if o["class"] == "NSWindowTemplate"]
