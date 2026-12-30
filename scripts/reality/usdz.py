@@ -25,13 +25,15 @@ def pack(out, root, extras=()):
             zi = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
             zi.compress_type = zipfile.ZIP_STORED
             zi.extra = struct.pack("<HH", 0x1986, pad - 4) + b"\0" * (pad - 4) if pad else b""
-            z.writestr(zi, open(path, "rb").read())
+            with open(path, "rb") as fh:
+                z.writestr(zi, fh.read())
 
 
 def check(path):
     """Return a list of problems; empty means a valid USDZ container."""
     bad = []
-    raw = open(path, "rb").read()
+    with open(path, "rb") as fh:
+        raw = fh.read()
     try:
         z = zipfile.ZipFile(path)
     except zipfile.BadZipFile as e:
