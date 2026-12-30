@@ -9,12 +9,13 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import ssl
 import stat
 import subprocess
 import sys
 import tempfile
 import types
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -96,11 +97,18 @@ def test_pairing_io_and_sanitization() -> None:
 
         bad_plist = root / "bad.mobiledevicepairing"
         bad_plist.write_bytes(b"not-a-plist")
+        os.chmod(bad_plist, 0o600)
         expect_error(lambda: cli.load_pairing_record(bad_plist), "Failed to parse")
 
         incomplete = root / "incomplete.mobiledevicepairing"
         incomplete.write_bytes(plistlib.dumps({"HostID": "only-one"}))
+        os.chmod(incomplete, 0o600)
         expect_error(lambda: cli.load_pairing_record(incomplete), "missing required field")
+
+        oversized = root / "oversized.mobiledevicepairing"
+        oversized.write_bytes(b"A" * (cli.MAX_PAIRING_BYTES + 1))
+        os.chmod(oversized, 0o600)
+        expect_error(lambda: cli.load_pairing_record(oversized), "size limit")
 
         real_dir = root / "real"
         real_dir.mkdir()
@@ -199,20 +207,30 @@ def test_connection_mode_rules() -> None:
 
 
 class _FakeDevice:
-    def __init__(self, udid: str, *, dev_mode: bool = True, wifi: bool = False, paired: bool = True):
+    def __init__(self, udid: str, *, dev_mode: bool = True, wifi: bool = False, paired: bool = True,
+                 product_version: str = "18.2", peer_der: bytes | None = b"device-cert-bytes"):
         self.udid = udid
         self.all_values = {
             "DeviceName": "Test iPhone",
-            "ProductVersion": "18.2",
+            "ProductVersion": product_version,
             "ProductType": "iPhone16,1",
         }
-        self.product_version = "18.2"
+        self.product_version = product_version
         self.product_type = "iPhone16,1"
         self.paired = paired
         self.pair_record = sample_pair_record(extra=True)
         self._dev_mode = dev_mode
         self._wifi = wifi
         self.set_values: list[tuple[object, str, str]] = []
+        if peer_der is not None:
+            sock = MagicMock(spec=ssl.SSLSocket)
+            sock.getpeercert.return_value = peer_der
+            self.service = types.SimpleNamespace(socket=sock)
+        else:
+            self.service = types.SimpleNamespace(socket=None)
+
+    async def validate_pairing(self) -> bool:
+        return self.paired
 
     async def __aenter__(self):
         return self
@@ -359,11 +377,27 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
             assert status_res["port"] == 62078
             assert recorder["tcp_kwargs"]["hostname"] == "192.0.2.10"
             assert recorder["tcp_kwargs"]["autopair"] is False
+            assert "pair_record" not in recorder["tcp_kwargs"]
 
             # status fails closed when device is not paired
             recorder["device"].paired = False
             expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "not paired")
             recorder["device"].paired = True
+
+            # status fails closed on iOS < 7.0
+            recorder["device"].product_version = "6.1"
+            expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "iOS < 7.0")
+            recorder["device"].product_version = "18.2"
+
+            # status fails closed on missing TLS or peer cert mismatch
+            orig_service = recorder["device"].service
+            recorder["device"].service = types.SimpleNamespace(socket=None)
+            expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "TLS-wrapped")
+            bad_sock = MagicMock(spec=ssl.SSLSocket)
+            bad_sock.getpeercert.return_value = b"wrong-cert"
+            recorder["device"].service = types.SimpleNamespace(socket=bad_sock)
+            expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "certificate does not match")
+            recorder["device"].service = orig_service
 
             # reveal-developer-mode over TCP with --enable passes enable_post_restart=False
             reveal_args = parser.parse_args(

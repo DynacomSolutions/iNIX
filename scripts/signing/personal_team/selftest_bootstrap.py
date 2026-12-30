@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline Personal Team bootstrap checks. No Apple account or physical device is used."""
 import argparse
+import asyncio
 import os
 from pathlib import Path
 import plistlib
@@ -8,7 +9,8 @@ import ssl
 import stat
 import sys
 import tempfile
-from unittest.mock import Mock, patch
+import types
+from unittest.mock import MagicMock, Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from personal_team import anisette_v3, cli, gsa, ipa
@@ -172,8 +174,10 @@ def offline_checks():
     # _is_gsa_url accepts any *.apple.com HTTPS host and rejects non-Apple/non-HTTPS URLs.
     check.assertTrue(anisette_v3._is_gsa_url("https://gsa.apple.com/grandslam/GsService2/lookup"))
     check.assertTrue(anisette_v3._is_gsa_url("https://gsa-ws.apple.com/grandslam/GsService2"))
+    check.assertTrue(anisette_v3._is_gsa_url("https://sub.apple.com/grandslam/GsService2"))
     check.assertFalse(anisette_v3._is_gsa_url("http://gsa.apple.com/grandslam/GsService2/lookup"))
     check.assertFalse(anisette_v3._is_gsa_url("https://evil.example.org/apple.com"))
+    check.assertFalse(anisette_v3._is_gsa_url("https://evilapple.com/grandslam/GsService2"))
 
     # Windows client_info is passed verbatim without X-Apple-Client-App-Name.
     win_info = "<PC> <Windows;6.2(0,0);9200> <com.apple.AuthKitWin/1 (com.apple.iCloud/7.21)>"
@@ -228,7 +232,7 @@ def offline_checks():
 
         symlink_pair = Path(folder) / "link.mobiledevicepairing"
         symlink_pair.symlink_to(valid_pair)
-        with check.assertRaisesRegex(BootstrapError, "symlink"):
+        with check.assertRaisesRegex(BootstrapError, "symbolic link"):
             cli.load_pairing_record(symlink_pair)
 
         loose_pair = Path(folder) / "loose.mobiledevicepairing"
@@ -242,6 +246,144 @@ def offline_checks():
         cli.write_new(incomplete_pair, plistlib.dumps({"HostID": "only-one"}))
         with check.assertRaisesRegex(BootstrapError, "missing required"):
             cli.load_pairing_record(incomplete_pair)
+
+        oversized_pair = Path(folder) / "oversized.mobiledevicepairing"
+        cli.write_new(oversized_pair, b"A" * (cli.MAX_PAIRING_BYTES + 1))
+        with check.assertRaisesRegex(BootstrapError, "size limit"):
+            cli.load_pairing_record(oversized_pair)
+
+        # Wireless bootstrap end-to-end checks with mocked create_using_tcp.
+        extra_pair = {k: b"v" for k in cli.PAIRING_FIELDS}
+        extra_pair["DeviceCertificate"] = b"expected-device-der"
+        extra_pair["RootPrivateKey"] = b"must-not-be-assigned"
+        cli.write_new(Path(folder) / "wireless.mobiledevicepairing", plistlib.dumps(extra_pair))
+        wireless_pair_path = Path(folder) / "wireless.mobiledevicepairing"
+
+        def _make_ssl_socket(der: bytes):
+            sock = MagicMock(spec=ssl.SSLSocket)
+            sock.getpeercert.return_value = der
+            return sock
+
+        class FakeTcpDevice:
+            def __init__(self, udid, version="18.2", valid=True, sock=None):
+                self.udid = udid
+                self.product_version = version
+                self.pair_record = None
+                self._valid = valid
+                self.service = types.SimpleNamespace(socket=sock)
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *args):
+                return False
+
+            async def validate_pairing(self):
+                return self._valid
+
+            async def get_value(self, domain, key):
+                return True
+
+            async def set_value(self, value, domain, key):
+                raise AssertionError("set_value should not be called when already enabled")
+
+        class FakeProxy:
+            def __init__(self, device):
+                self.device = device
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *args):
+                return False
+
+            async def get_apps(self, **kwargs):
+                if "bundle_identifiers" in kwargs:
+                    bid = kwargs["bundle_identifiers"][0]
+                    return {bid: {"CFBundleIdentifier": bid, "CFBundleVersion": "1"}}
+                return {}
+
+            async def install_from_local(self, asset):
+                pass
+
+        async def _run_wireless(device):
+            tcp_calls = []
+            lockdown_mod = types.ModuleType("pymobiledevice3.lockdown")
+            inst_mod = types.ModuleType("pymobiledevice3.services.installation_proxy")
+            pmd_mod = types.ModuleType("pymobiledevice3")
+            svc_mod = types.ModuleType("pymobiledevice3.services")
+
+            async def fake_create_tcp(**kwargs):
+                tcp_calls.append(kwargs)
+                return device
+
+            lockdown_mod.create_using_tcp = fake_create_tcp
+            lockdown_mod.create_using_usbmux = Mock(side_effect=AssertionError("USB must not be used"))
+            inst_mod.InstallationProxyService = FakeProxy
+
+            out_dir = Path(folder) / f"out-{len(tcp_calls)}-{id(device)}"
+            args = argparse.Namespace(
+                udid=setup["udid"],
+                anisette=base,
+                assets=Path(folder),
+                output=out_dir,
+                rcodesign="rcodesign",
+                team_id=team["teamId"],
+                host="192.0.2.10",
+                pairing=wireless_pair_path,
+            )
+            fake_services = Mock()
+            fake_services.list_teams.return_value = [team]
+            fake_products = [{"name": n, "info": {"CFBundleVersion": "1"}} for n in cli.PRODUCTS]
+            with patch.dict(sys.modules, {
+                "pymobiledevice3": pmd_mod,
+                "pymobiledevice3.lockdown": lockdown_mod,
+                "pymobiledevice3.services": svc_mod,
+                "pymobiledevice3.services.installation_proxy": inst_mod,
+            }), patch.object(cli.shutil, "which", return_value="/usr/bin/fake"), \
+                patch.object(cli, "read_product", side_effect=fake_products), \
+                patch("builtins.input", return_value="user@example.org"), \
+                patch.object(cli.getpass, "getpass", return_value="passphrase"), \
+                patch.object(cli, "apple_roots", return_value=[]), \
+                patch.object(cli, "apple_ssl_context", return_value=ctx), \
+                patch.object(cli, "request_services", return_value=fake_services), \
+                patch.object(cli, "prepare", side_effect=lambda s, st, i, p: [
+                    a.update({
+                        "identifier": f"{cli.PRODUCTS[a['name']]}.{team['teamId'].lower()}",
+                        "info": plistlib.dumps(a["info"]),
+                    }) for a in p
+                ] and st.update({"privateKey": b"k", "certificate": b"c", "apps": p})), \
+                patch.object(cli, "sign_product", return_value=Path(folder) / "signed.ipa"), \
+                patch.object(cli, "seal", return_value=b"sealed"):
+                await cli.bootstrap(args)
+            return tcp_calls
+
+        # Happy path: no pair_record in create_using_tcp kwargs, autopair=False, sanitized 5 fields assigned.
+        ok_device = FakeTcpDevice(setup["udid"], "18.2", True, _make_ssl_socket(b"expected-device-der"))
+        calls = asyncio.run(_run_wireless(ok_device))
+        check.assertEqual(calls, [{"hostname": "192.0.2.10", "autopair": False}])
+        check.assertEqual(set(ok_device.pair_record.keys()), set(cli.PAIRING_FIELDS))
+        check.assertNotIn("RootPrivateKey", ok_device.pair_record)
+
+        # UDID mismatch raises BootstrapError.
+        with check.assertRaisesRegex(BootstrapError, "UDID"):
+            asyncio.run(_run_wireless(FakeTcpDevice("FFFFFFFF-FFFFFFFFFFFFFFFF", "18.2", True, _make_ssl_socket(b"expected-device-der"))))
+
+        # iOS < 7.0 raises BootstrapError.
+        with check.assertRaisesRegex(BootstrapError, "iOS < 7.0"):
+            asyncio.run(_run_wireless(FakeTcpDevice(setup["udid"], "6.1", True, _make_ssl_socket(b"expected-device-der"))))
+
+        # validate_pairing() returning False raises BootstrapError.
+        with check.assertRaisesRegex(BootstrapError, "rejected"):
+            asyncio.run(_run_wireless(FakeTcpDevice(setup["udid"], "18.2", False, _make_ssl_socket(b"expected-device-der"))))
+
+        # Missing TLS socket raises BootstrapError.
+        with check.assertRaisesRegex(BootstrapError, "TLS-wrapped"):
+            asyncio.run(_run_wireless(FakeTcpDevice(setup["udid"], "18.2", True, None)))
+
+        # Peer TLS cert mismatch raises BootstrapError.
+        with check.assertRaisesRegex(BootstrapError, "certificate does not match"):
+            asyncio.run(_run_wireless(FakeTcpDevice(setup["udid"], "18.2", True, _make_ssl_socket(b"wrong-der"))))
 
     print("Personal Team selection, slot limits, registration order, TLS scoping, Windows CoreADI, wireless validation, bounds and private export checks passed")
 
