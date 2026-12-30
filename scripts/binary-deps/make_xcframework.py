@@ -16,11 +16,12 @@ There is no `lipo` or `xcodebuild -create-xcframework` on Linux, hence this tool
 import json, os, plistlib, shutil, struct, subprocess, sys, tempfile
 
 FAT_MAGIC = 0xCAFEBABE
+MH_MAGIC = 0xFEEDFACE
 MH_MAGIC_64 = 0xFEEDFACF
-CPU = {(0x0100000C, 0): "arm64", (0x0100000C, 2): "arm64e", (0x0200000C, 0): "arm64_32"}
+CPU = {(0x0100000C, 0): "arm64", (0x0100000C, 2): "arm64e", (0x0200000C, 1): "arm64_32"}
 CPU_TYPE_X86_64 = 0x01000007
 CPU_REV = {v: k for k, v in CPU.items()}
-ALIGN = {"arm64": 14, "arm64e": 14}  # log2: 16 KiB for arm64, 4 KiB otherwise, as lipo does
+ALIGN = {"arm64": 14, "arm64e": 14, "arm64_32": 14}  # log2: 16 KiB for arm64/arm64e/arm64_32, 4 KiB otherwise, as lipo does
 PLATFORMS = {"ios", "macos", "tvos", "watchos", "xros"}
 
 
@@ -34,8 +35,8 @@ def arch_of(cputype, subtype):
 
 
 def thin_arch(data):
-    """Architecture of a thin 64-bit Mach-O object or of the first Mach-O member of an ar archive."""
-    if struct.unpack("<I", data[:4])[0] == MH_MAGIC_64:
+    """Architecture of a thin Mach-O object (64-bit, or 32-bit arm64_32) or of the first Mach-O member of an ar archive."""
+    if len(data) >= 12 and struct.unpack("<I", data[:4])[0] in (MH_MAGIC_64, MH_MAGIC):
         return arch_of(*struct.unpack("<II", data[4:12]))
     if data[:8] == b"!<arch>\n":
         pos = 8
@@ -45,11 +46,11 @@ def thin_arch(data):
             if name.startswith("#1/"):  # BSD long name: the name precedes the member data
                 n = int(name[3:])
                 body = body[n:]
-            if len(body) >= 12 and struct.unpack("<I", body[:4])[0] == MH_MAGIC_64:
+            if len(body) >= 12 and struct.unpack("<I", body[:4])[0] in (MH_MAGIC_64, MH_MAGIC):
                 return arch_of(*struct.unpack("<II", body[4:12]))
             pos += 60 + size + (size & 1)
-        raise SystemExit("archive holds no 64-bit Mach-O member")
-    raise SystemExit("not a 64-bit Mach-O object, fat file or ar archive")
+        raise SystemExit("archive holds no supported Mach-O member")
+    raise SystemExit("not a Mach-O object, fat file or ar archive")
 
 
 def split_fat(data):
@@ -140,7 +141,8 @@ def create(spec, out):
 
 def fake_macho(arch, tail=b""):
     ct, st = CPU_REV[arch]
-    return struct.pack("<IIIIIIII", MH_MAGIC_64, ct, st, 1, 0, 0, 0, 0) + tail
+    magic = MH_MAGIC if arch == "arm64_32" else MH_MAGIC_64
+    return struct.pack("<IIIIIIII", magic, ct, st, 1, 0, 0, 0, 0) + tail
 
 
 def fake_archive(obj):
@@ -218,13 +220,83 @@ def self_test():
         ids = create({"slices": [{"platform": "macos", "kind": "framework", "framework": fw, "inputs": [x, a]}]}, os.path.join(root, "F.xcframework"))
         assert ids == ["macos-arm64_arm64e"]
         assert split_fat(open(os.path.join(root, "F.xcframework", ids[0], "F.framework/Versions/A/F"), "rb").read())[0][0] == "arm64"
-        # cross-check the fat file with llvm-lipo when it is installed
+        # tvOS, watchOS (arm64 + arm64_32), and visionOS (xros) slices: static library layout, extraction, and flat framework bundles
+        w32 = w("w32/libX.a", fake_archive(fake_macho("arm64_32", b"W" * 19)))
+        assert thin_arch(open(w32, "rb").read()) == "arm64_32"
+        wfat, warchs = merge([w32, a])
+        assert warchs == ["arm64", "arm64_32"], warchs
+        wmagic, wn = struct.unpack(">II", wfat[:8])
+        assert wmagic == FAT_MAGIC and wn == 2
+        for i, (ct, st, off, size, al) in enumerate(struct.iter_unpack(">IIIII", wfat[8:48])):
+            assert off % (1 << al) == 0 and wfat[off:off + size] == open([a, w32][i], "rb").read(), i
+        assert [s[0] for s in split_fat(wfat)] == ["arm64", "arm64_32"]
+        assert split_fat(wfat)[0][1] == open(a, "rb").read()
+        assert split_fat(wfat)[1][1] == open(w32, "rb").read()
+        tv_watch_xr_spec = {"slices": [
+            {"platform": "tvos", "inputs": [a], "headers": hd},
+            {"platform": "tvos", "variant": "simulator", "inputs": [a], "headers": hd},
+            {"platform": "watchos", "inputs": [w32, a], "headers": hd},
+            {"platform": "watchos", "variant": "simulator", "inputs": [a], "headers": hd},
+            {"platform": "xros", "inputs": [a], "headers": hd},
+            {"platform": "xros", "variant": "simulator", "inputs": [a], "headers": hd},
+        ]}
+        twx_out = os.path.join(root, "TWX.xcframework")
+        twx_ids = create(tv_watch_xr_spec, twx_out)
+        assert twx_ids == [
+            "tvos-arm64", "tvos-arm64-simulator",
+            "watchos-arm64_arm64_32", "watchos-arm64-simulator",
+            "xros-arm64", "xros-arm64-simulator",
+        ], twx_ids
+        twx_pl = plistlib.load(open(os.path.join(twx_out, "Info.plist"), "rb"))
+        by_id = {e["LibraryIdentifier"]: e for e in twx_pl["AvailableLibraries"]}
+        for sid, plat, archs, var in (
+            ("tvos-arm64", "tvos", ["arm64"], None),
+            ("tvos-arm64-simulator", "tvos", ["arm64"], "simulator"),
+            ("watchos-arm64_arm64_32", "watchos", ["arm64", "arm64_32"], None),
+            ("watchos-arm64-simulator", "watchos", ["arm64"], "simulator"),
+            ("xros-arm64", "xros", ["arm64"], None),
+            ("xros-arm64-simulator", "xros", ["arm64"], "simulator"),
+        ):
+            ent = by_id[sid]
+            assert ent["SupportedPlatform"] == plat, ent
+            assert ent["SupportedArchitectures"] == archs, ent
+            assert ent.get("SupportedPlatformVariant") == var, ent
+            assert ent["LibraryPath"] == "libX.a" and ent["HeadersPath"] == "Headers", ent
+            assert os.path.isfile(os.path.join(twx_out, sid, "Headers/X.h")), sid
+            lib_bytes = open(os.path.join(twx_out, sid, "libX.a"), "rb").read()
+            assert [s[0] for s in split_fat(lib_bytes)] == archs, (sid, archs)
+        # Flat (non-versioned) framework bundle slices for tvOS, watchOS, and visionOS
+        ffw = os.path.join(root, "Flat.framework")
+        os.makedirs(ffw)
+        open(os.path.join(ffw, "Flat"), "wb").write(b"x")
+        flat_out = os.path.join(root, "Flat.xcframework")
+        flat_ids = create({"slices": [
+            {"platform": "tvos", "kind": "framework", "framework": ffw, "inputs": [a]},
+            {"platform": "watchos", "kind": "framework", "framework": ffw, "inputs": [w32, a]},
+            {"platform": "xros", "kind": "framework", "framework": ffw, "inputs": [a]},
+        ]}, flat_out)
+        assert flat_ids == ["tvos-arm64", "watchos-arm64_arm64_32", "xros-arm64"], flat_ids
+        flat_pl = plistlib.load(open(os.path.join(flat_out, "Info.plist"), "rb"))
+        for ent, want_archs in zip(flat_pl["AvailableLibraries"], (["arm64"], ["arm64", "arm64_32"], ["arm64"])):
+            assert ent["LibraryPath"] == "Flat.framework" and ent["BinaryPath"] == "Flat.framework/Flat", ent
+            bdata = open(os.path.join(flat_out, ent["LibraryIdentifier"], ent["BinaryPath"]), "rb").read()
+            assert [s[0] for s in split_fat(bdata)] == want_archs, (ent, want_archs)
+        # cross-check the fat files with llvm-lipo when it is installed
         lipo = shutil.which("llvm-lipo")
         if lipo:
             f = w("fat.bin", fat)
             info = subprocess.run([lipo, "-info", f], capture_output=True, text=True)
             assert "arm64 arm64e" in info.stdout, info
-            print("llvm-lipo agrees:", info.stdout.strip().rsplit(": ", 1)[-1])
+            wf = os.path.join(twx_out, "watchos-arm64_arm64_32/libX.a")
+            winfo = subprocess.run([lipo, "-info", wf], capture_output=True, text=True)
+            assert winfo.returncode == 0 and "arm64" in winfo.stdout and "arm64_32" in winfo.stdout, winfo
+            wver = subprocess.run([lipo, wf, "-verify_arch", "arm64", "arm64_32"], capture_output=True, text=True)
+            assert wver.returncode == 0, wver
+            for arch, orig in (("arm64", a), ("arm64_32", w32)):
+                thin_out = os.path.join(root, f"thin-watchos-{arch}.a")
+                tr = subprocess.run([lipo, wf, "-thin", arch, "-output", thin_out], capture_output=True, text=True)
+                assert tr.returncode == 0 and open(thin_out, "rb").read() == open(orig, "rb").read(), (arch, tr)
+            print("llvm-lipo agrees:", info.stdout.strip().rsplit(": ", 1)[-1], "| watchos:", winfo.stdout.strip().rsplit(": ", 1)[-1])
         else:
             print("llvm-lipo not installed: structural checks only")
         print("self-test ok")
