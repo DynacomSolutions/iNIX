@@ -181,6 +181,72 @@ SAMPLE_DAE = """\
 """
 
 
+def _bplist_encode_graph(objects: list[object], top_ref: int) -> bytes:
+    """Encode a list of plist objects into a genuine bplist00 allowing shared refs.
+
+    Compound entries use ``("array", [ref, ...])`` or ``("dict", [(k_ref, v_ref), ...])``.
+    """
+    num_objects = len(objects)
+    ref_size = 1 if num_objects < 256 else (2 if num_objects < 65536 else 4)
+    ref_fmt = {1: ">B", 2: ">H", 4: ">I"}[ref_size]
+
+    def _enc_int_header(tag_high: int, n: int) -> bytes:
+        if n < 15:
+            return bytes([(tag_high << 4) | n])
+        if n < 256:
+            return bytes([(tag_high << 4) | 0x0F, 0x10, n])
+        if n < 65536:
+            return bytes([(tag_high << 4) | 0x0F, 0x11]) + struct.pack(">H", n)
+        return bytes([(tag_high << 4) | 0x0F, 0x12]) + struct.pack(">I", n)
+
+    chunks: list[bytes] = [b"bplist00"]
+    offsets: list[int] = []
+    pos = 8
+    for obj in objects:
+        offsets.append(pos)
+        if isinstance(obj, tuple) and obj[0] == "array":
+            refs = obj[1]
+            blob = _enc_int_header(0x0A, len(refs)) + b"".join(struct.pack(ref_fmt, r) for r in refs)
+        elif isinstance(obj, tuple) and obj[0] == "dict":
+            pairs = obj[1]
+            blob = (
+                _enc_int_header(0x0D, len(pairs))
+                + b"".join(struct.pack(ref_fmt, k) for k, _ in pairs)
+                + b"".join(struct.pack(ref_fmt, v) for _, v in pairs)
+            )
+        elif isinstance(obj, plistlib.UID):
+            u = obj.data
+            if u < 256:
+                blob = bytes([0x80, u])
+            elif u < 65536:
+                blob = bytes([0x81]) + struct.pack(">H", u)
+            else:
+                blob = bytes([0x83]) + struct.pack(">I", u)
+        elif isinstance(obj, str):
+            raw_s = obj.encode("ascii")
+            blob = _enc_int_header(0x05, len(raw_s)) + raw_s
+        elif isinstance(obj, int):
+            if 0 <= obj < 256:
+                blob = bytes([0x10, obj])
+            elif 0 <= obj < 65536:
+                blob = bytes([0x11]) + struct.pack(">H", obj)
+            elif 0 <= obj < (1 << 32):
+                blob = bytes([0x12]) + struct.pack(">I", obj)
+            else:
+                blob = bytes([0x13]) + struct.pack(">Q", obj)
+        else:
+            raise TypeError(f"unsupported bplist test object: {type(obj).__name__}")
+        chunks.append(blob)
+        pos += len(blob)
+
+    offset_table_offset = pos
+    off_size = 1 if pos < 256 else (2 if pos < 65536 else 4)
+    off_fmt = {1: ">B", 2: ">H", 4: ">I"}[off_size]
+    chunks.append(b"".join(struct.pack(off_fmt, o) for o in offsets))
+    chunks.append(struct.pack(">6xBBQQQ", off_size, ref_size, num_objects, top_ref, offset_table_offset))
+    return b"".join(chunks)
+
+
 def _class_names(doc: dict) -> set[str]:
     names: set[str] = set()
     for obj in doc.get("$objects", []):
@@ -642,29 +708,117 @@ class TestScntool(unittest.TestCase):
             self.assertNotEqual(_run_cli("--convert", str(t / "missing.dae"), "--format", "c3d", "--output", str(out)).returncode, 0)
 
     def test_validator_linear_time_dag_and_wide_children(self) -> None:
-        # 40-level shared-array DAG inside an NSKeyedArchiver plist (would blow up 2^40 without memoization)
-        shared_arr: list[object] = [plistlib.UID(0)]
-        for _ in range(40):
-            shared_arr = [shared_arr, shared_arr]
-        dag_doc = {
-            "$version": 100000,
-            "$archiver": "NSKeyedArchiver",
-            "$top": {"root": plistlib.UID(1)},
-            "$objects": [
-                "$null",
-                {"$class": plistlib.UID(2), "dag": shared_arr},
-                {"$classname": "SCNScene", "$classes": ["SCNScene", "NSObject"]},
-            ],
-        }
-        orig_loads = scntool.plistlib.loads
-        try:
-            scntool.plistlib.loads = lambda _data: dag_doc  # type: ignore[assignment]
-            t0 = time.monotonic()
-            scntool.validate_nskeyed_archive(b"bplist00-dag-stub", source="dag.scn")
-            elapsed_dag = time.monotonic() - t0
-        finally:
-            scntool.plistlib.loads = orig_loads  # type: ignore[assignment]
-        self.assertLess(elapsed_dag, 2.0, f"DAG validation took too long: {elapsed_dag:.2f}s")
+        # Build a REAL binary plist with a 40-level shared-array DAG (no plistlib.loads stub).
+        # Object indices: 0=leaf UID(0), 1..40=shared arrays [prev, prev]
+        dag_objs: list[object] = [plistlib.UID(0)]
+        for lvl in range(1, 41):
+            dag_objs.append(("array", [lvl - 1, lvl - 1]))
+        dag_root = 40
+
+        def _add(val: object) -> int:
+            dag_objs.append(val)
+            return len(dag_objs) - 1
+
+        k_ver = _add("$version")
+        v_ver = _add(100000)
+        k_arch = _add("$archiver")
+        v_arch = _add("NSKeyedArchiver")
+        k_top = _add("$top")
+        k_root = _add("root")
+        v_root_uid = _add(plistlib.UID(1))
+        d_top = _add(("dict", [(k_root, v_root_uid)]))
+        k_objs = _add("$objects")
+        s_null = _add("$null")
+        k_class = _add("$class")
+        v_cls_uid = _add(plistlib.UID(2))
+        k_dag = _add("dag")
+        d_scene = _add(("dict", [(k_class, v_cls_uid), (k_dag, dag_root)]))
+        k_classname = _add("$classname")
+        s_scnscene = _add("SCNScene")
+        k_classes = _add("$classes")
+        s_nsobject = _add("NSObject")
+        a_classes = _add(("array", [s_scnscene, s_nsobject]))
+        d_cls = _add(("dict", [(k_classname, s_scnscene), (k_classes, a_classes)]))
+        a_objs = _add(("array", [s_null, d_scene, d_cls]))
+        d_root = _add(("dict", [(k_ver, v_ver), (k_arch, v_arch), (k_top, d_top), (k_objs, a_objs)]))
+
+        dag_bplist = _bplist_encode_graph(dag_objs, d_root)
+        self.assertTrue(dag_bplist.startswith(b"bplist00"))
+        t0 = time.monotonic()
+        scntool.validate_nskeyed_archive(dag_bplist, source="dag.scn")
+        elapsed_dag = time.monotonic() - t0
+        self.assertLess(elapsed_dag, 0.5, f"real bplist DAG validation took too long: {elapsed_dag:.2f}s")
+
+        # Shared nested array as $archiver must fail immediately without hanging in repr()
+        bad_arch_objs = list(dag_objs)
+        bad_arch_objs[d_root] = ("dict", [(k_ver, v_ver), (k_arch, dag_root), (k_top, d_top), (k_objs, a_objs)])
+        bad_arch_bplist = _bplist_encode_graph(bad_arch_objs, d_root)
+        t_err = time.monotonic()
+        with self.assertRaises(scntool.ScnError) as ctx_arch:
+            scntool.validate_nskeyed_archive(bad_arch_bplist, source="bad-arch.scn")
+        self.assertLess(time.monotonic() - t_err, 0.5, "error formatting hung on shared nested array")
+        self.assertIn("<list>", str(ctx_arch.exception))
+
+        # Shared nested array as $version and $classname must also fail safely without repr()
+        bad_ver_objs = list(dag_objs)
+        bad_ver_objs[d_root] = ("dict", [(k_ver, dag_root), (k_arch, v_arch), (k_top, d_top), (k_objs, a_objs)])
+        with self.assertRaises(scntool.ScnError) as ctx_ver:
+            scntool.validate_nskeyed_archive(_bplist_encode_graph(bad_ver_objs, d_root), source="bad-ver.scn")
+        self.assertIn("<list>", str(ctx_ver.exception))
+
+        bad_cls_objs = list(dag_objs)
+        s_notscene = len(bad_cls_objs)
+        bad_cls_objs.append("NotScene")
+        a_notscene_classes = len(bad_cls_objs)
+        bad_cls_objs.append(("array", [s_notscene, s_nsobject]))
+        bad_cls_objs[d_cls] = ("dict", [(k_classname, dag_root), (k_classes, a_notscene_classes)])
+        with self.assertRaises(scntool.ScnError) as ctx_cls:
+            scntool.validate_nskeyed_archive(_bplist_encode_graph(bad_cls_objs, d_root), source="bad-cls.scn")
+        self.assertIn("<list>", str(ctx_cls.exception))
+
+        # Large (~1.2 MB) archive where many $objects entries share the same container DAG
+        big_objs: list[object] = [plistlib.UID(0)]
+        for lvl in range(1, 25):
+            big_objs.append(("array", [lvl - 1, lvl - 1]))
+        shared_dag_ref = 24
+
+        def _badd(val: object) -> int:
+            big_objs.append(val)
+            return len(big_objs) - 1
+
+        # Create a 5,000-entry shared payload list referenced by many objects to hit ~1.2 MB
+        bk_ver = _badd("$version")
+        bv_ver = _badd(100000)
+        bk_arch = _badd("$archiver")
+        bv_arch = _badd("NSKeyedArchiver")
+        bk_top = _badd("$top")
+        bk_root = _badd("root")
+        bv_root_uid = _badd(plistlib.UID(1))
+        bd_top = _badd(("dict", [(bk_root, bv_root_uid)]))
+        bk_objs = _badd("$objects")
+        bs_null = _badd("$null")
+        bk_class = _badd("$class")
+        bv_cls_uid = _badd(plistlib.UID(2))
+        bk_dag = _badd("dag")
+        bk_pad = _badd("pad")
+        bs_pad = _badd("x" * 16)
+        bs_big_blob = _badd("b" * 600000)
+        bd_scene = _badd(("dict", [(bk_class, bv_cls_uid), (bk_dag, shared_dag_ref)]))
+        bk_classname = _badd("$classname")
+        bs_scnscene = _badd("SCNScene")
+        bk_classes = _badd("$classes")
+        bs_nsobject = _badd("NSObject")
+        ba_classes = _badd(("array", [bs_scnscene, bs_nsobject]))
+        bd_cls = _badd(("dict", [(bk_classname, bs_scnscene), (bk_classes, ba_classes)]))
+        shared_holder_refs = [_badd(("dict", [(bk_dag, shared_dag_ref), (bk_pad, bs_pad)])) for _ in range(40000)]
+        ba_objs = _badd(("array", [bs_null, bd_scene, bd_cls, bs_big_blob, *shared_holder_refs]))
+        bd_root = _badd(("dict", [(bk_ver, bv_ver), (bk_arch, bv_arch), (bk_top, bd_top), (bk_objs, ba_objs)]))
+        big_bplist = _bplist_encode_graph(big_objs, bd_root)
+        self.assertGreater(len(big_bplist), 1200000)
+        t_big = time.monotonic()
+        scntool.validate_nskeyed_archive(big_bplist, source="big-shared.scn")
+        elapsed_big = time.monotonic() - t_big
+        self.assertLess(elapsed_big, 0.5, f"large shared-container validation took too long: {elapsed_big:.2f}s")
 
         # Wide 16,000-child SCNScene archive
         n_children = 16000
@@ -759,6 +913,20 @@ class TestScntool(unittest.TestCase):
         with self.assertRaises(scntool.ScnError):
             scntool.compile_dae(trifans_dae.encode("utf-8"))
 
+        # <lines> and <linestrips> must also raise ScnError
+        for tag in ("lines", "linestrips"):
+            line_dae = f"""<COLLADA version="1.4.1">
+              <library_geometries><geometry id="ln"><mesh>
+                <source id="p"><float_array id="pa" count="6">0 0 0 1 0 0</float_array>
+                  <technique_common><accessor source="#pa" count="2" stride="3"/></technique_common>
+                </source>
+                <vertices id="v"><input semantic="POSITION" source="#p"/></vertices>
+                <{tag} count="1"><input semantic="VERTEX" source="#v" offset="0"/><p>0 1</p></{tag}>
+              </mesh></geometry></library_geometries>
+            </COLLADA>"""
+            with self.assertRaises(scntool.ScnError):
+                scntool.compile_dae(line_dae.encode("utf-8"))
+
         # <polygons> with <ph> (holes) must raise ScnError
         ph_dae = """<COLLADA version="1.4.1">
           <library_geometries><geometry id="phg"><mesh>
@@ -834,8 +1002,105 @@ class TestScntool(unittest.TestCase):
         self.assertEqual(len(mat_uids), 2)
         mat0 = _resolve_str(objs, mat_uids[0])
         mat1 = _resolve_str(objs, mat_uids[1])
-        self.assertEqual(_resolve_str(objs, mat0["name"]), "G_default_0")
+        self.assertEqual(_resolve_str(objs, mat0["name"]), "default")
         self.assertEqual(_resolve_str(objs, mat1["name"]), "MatB")
+
+    def test_primitive_inputs_override_vertices_and_shared_default_material(self) -> None:
+        # Primitive's own NORMAL and TEXCOORD must take precedence over <vertices>
+        # even when <input semantic="VERTEX" ...> is listed first.
+        override_dae = """<COLLADA version="1.4.1">
+          <library_materials>
+            <material id="mat-b" name="MatB"/>
+          </library_materials>
+          <library_geometries><geometry id="g" name="G"><mesh>
+            <source id="p">
+              <float_array id="pa" count="9">0 0 0  1 0 0  0 1 0</float_array>
+              <technique_common><accessor source="#pa" count="3" stride="3"/></technique_common>
+            </source>
+            <source id="vn">
+              <float_array id="vna" count="9">0 0 1  0 0 1  0 0 1</float_array>
+              <technique_common><accessor source="#vna" count="3" stride="3"/></technique_common>
+            </source>
+            <source id="vuv">
+              <float_array id="vuva" count="6">0 0  0 0  0 0</float_array>
+              <technique_common><accessor source="#vuva" count="3" stride="2"/></technique_common>
+            </source>
+            <source id="pn">
+              <float_array id="pna" count="9">1 0 0  1 0 0  1 0 0</float_array>
+              <technique_common><accessor source="#pna" count="3" stride="3"/></technique_common>
+            </source>
+            <source id="puv">
+              <float_array id="puva" count="6">0.5 0.75  0.5 0.75  0.5 0.75</float_array>
+              <technique_common><accessor source="#puva" count="3" stride="2"/></technique_common>
+            </source>
+            <vertices id="v">
+              <input semantic="POSITION" source="#p"/>
+              <input semantic="NORMAL" source="#vn"/>
+              <input semantic="TEXCOORD" source="#vuv"/>
+            </vertices>
+            <triangles count="1">
+              <input semantic="VERTEX" source="#v" offset="0"/>
+              <input semantic="NORMAL" source="#pn" offset="1"/>
+              <input semantic="TEXCOORD" source="#puv" offset="2"/>
+              <p>0 0 0  1 1 1  2 2 2</p>
+            </triangles>
+            <triangles count="1">
+              <input semantic="VERTEX" source="#v" offset="0"/>
+              <input semantic="NORMAL" source="#pn" offset="1"/>
+              <input semantic="TEXCOORD" source="#puv" offset="2"/>
+              <p>0 0 0  1 1 1  2 2 2</p>
+            </triangles>
+            <triangles material="SymB" count="1">
+              <input semantic="VERTEX" source="#v" offset="0"/>
+              <input semantic="NORMAL" source="#pn" offset="1"/>
+              <input semantic="TEXCOORD" source="#puv" offset="2"/>
+              <p>0 0 0  1 1 1  2 2 2</p>
+            </triangles>
+          </mesh></geometry></library_geometries>
+          <library_visual_scenes><visual_scene id="S">
+            <node id="N1"><instance_geometry url="#g">
+              <bind_material><technique_common>
+                <instance_material symbol="SymB" target="#mat-b"/>
+              </technique_common></bind_material>
+            </instance_geometry></node>
+            <node id="N2"><instance_geometry url="#g">
+              <bind_material><technique_common>
+                <instance_material symbol="SymB" target="#mat-b"/>
+              </technique_common></bind_material>
+            </instance_geometry></node>
+          </visual_scene></library_visual_scenes>
+          <scene><instance_visual_scene url="#S"/></scene>
+        </COLLADA>"""
+        raw = scntool.compile_dae(override_dae.encode("utf-8"))
+        doc = scntool.validate_nskeyed_archive(raw)
+        objs = doc["$objects"]
+
+        norm_src = next(
+            o for o in objs
+            if isinstance(o, dict) and _resolve_str(objs, o.get("semantic")) == "SCNGeometrySourceSemanticNormal"
+        )
+        n_vals = struct.unpack("<27f", _resolve_str(objs, norm_src["data"]))
+        self.assertEqual(n_vals[:3], (1.0, 0.0, 0.0))
+
+        uv_src = next(
+            o for o in objs
+            if isinstance(o, dict) and _resolve_str(objs, o.get("semantic")) == "SCNGeometrySourceSemanticTexcoord"
+        )
+        uv_vals = struct.unpack("<18f", _resolve_str(objs, uv_src["data"]))
+        self.assertEqual(uv_vals[:2], (0.5, 0.75))
+
+        # All unbound material slots across all geometry instances must share ONE default SCNMaterial UID
+        geoms = [o for o in objs if isinstance(o, dict) and "sources" in o and "elements" in o]
+        self.assertEqual(len(geoms), 2)
+        default_uids: set[int] = set()
+        for g in geoms:
+            mat_uids = _resolve_str(objs, g["materials"])["NS.objects"]
+            self.assertEqual(len(mat_uids), 3)
+            self.assertEqual(mat_uids[0].data, mat_uids[1].data)
+            default_uids.add(mat_uids[0].data)
+        self.assertEqual(len(default_uids), 1)
+        default_mat_obj = objs[next(iter(default_uids))]
+        self.assertEqual(_resolve_str(objs, default_mat_obj["name"]), "default")
 
 
 if __name__ == "__main__":

@@ -322,7 +322,7 @@ def _scenekit_features() -> list[dict[str, Any]]:
             "partial",
             ALL_PLATFORMS,
             "Rejects broken XML, non-COLLADA roots, unresolved geometry refs, out-of-bounds indices, cyclic/invalid .scn archives, symlinks, FIFOs, oversized files and output symlink targets with clean ScnError exits.",
-            "scripts/scenekit/selftest_scntool.py (test_malformed_inputs_rejected)",
+            "scripts/scenekit/selftest_scntool.py (test_malformed_inputs_and_archive_validator_rejected)",
         ),
     ]
 

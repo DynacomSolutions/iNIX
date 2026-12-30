@@ -321,6 +321,17 @@ def _check_dict_keys_str(val: Any, source: str) -> None:
             stack.extend(cur)
 
 
+def _describe_value(val: Any) -> str:
+    """Format an untrusted plist value safely without recursing into containers."""
+    if val is None or isinstance(val, (bool, int, float)):
+        return f"{type(val).__name__}({val})"
+    if isinstance(val, str):
+        if len(val) > 64:
+            return f"str(len={len(val)}, {val[:64]!r}...)"
+        return repr(val)
+    return f"<{type(val).__name__}>"
+
+
 def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, Any]:
     """Validate that *data* is a well-formed, acyclic NSKeyedArchiver SCNScene plist."""
     if not data:
@@ -331,11 +342,17 @@ def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, 
         raise ScnError(f"{source}: invalid plist: {exc}") from exc
     if not isinstance(doc, dict):
         raise ScnError(f"{source}: plist root must be a dict")
-    _check_dict_keys_str(doc, source)
+    for k in doc:
+        if not isinstance(k, str):
+            raise ScnError(f"{source}: dictionary key must be a string, got {type(k).__name__}")
     if doc.get("$archiver") != "NSKeyedArchiver":
-        raise ScnError(f"{source}: expected $archiver 'NSKeyedArchiver', got {doc.get('$archiver')!r}")
+        raise ScnError(
+            f"{source}: expected $archiver 'NSKeyedArchiver', got {_describe_value(doc.get('$archiver'))}"
+        )
     if doc.get("$version") != 100000:
-        raise ScnError(f"{source}: expected $version 100000, got {doc.get('$version')!r}")
+        raise ScnError(
+            f"{source}: expected $version 100000, got {_describe_value(doc.get('$version'))}"
+        )
     objs = doc.get("$objects")
     if not isinstance(objs, list) or not objs:
         raise ScnError(f"{source}: missing or empty $objects array")
@@ -348,25 +365,85 @@ def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, 
         raise ScnError(f"{source}: $top.root must be a plistlib.UID")
     n_objs = len(objs)
 
-    # Check all UIDs in $top and $objects are in bounds, precomputing adjacency once (O(V+E))
-    for uid in _collect_uids(top, source=source):
-        if not (0 <= uid.data < n_objs):
-            raise ScnError(f"{source}: out-of-range UID {uid.data} in $top (len=$objects={n_objs})")
+    # Build a single global graph over both $objects indices (0..n_objs-1) and
+    # unique dict/list containers (n_objs..). Every container in the archive is
+    # visited at most once, guaranteeing O(V + E) time even with heavy sharing.
     adj: list[list[int]] = [[] for _ in range(n_objs)]
-    for i, obj in enumerate(objs):
-        seen_edge: set[int] = set()
-        for uid in _collect_uids(obj, source=source):
-            u = uid.data
-            if not (0 <= u < n_objs):
-                raise ScnError(f"{source}: out-of-range UID {u} in $objects[{i}] (len=$objects={n_objs})")
-            if u != 0 and u not in seen_edge:
-                seen_edge.add(u)
-                adj[i].append(u)
+    container_ids: dict[int, int] = {}
+    worklist: list[tuple[int, dict[Any, Any] | list[Any]]] = []
 
-    # Check for reference cycles in $objects using iterative 3-color DFS
-    # 0 = unvisited, 1 = visiting, 2 = visited
-    state = [0] * n_objs
-    for start in range(n_objs):
+    def _register_container(cur: dict[Any, Any] | list[Any]) -> int:
+        cid = id(cur)
+        node_id = container_ids.get(cid)
+        if node_id is None:
+            node_id = n_objs + len(container_ids)
+            container_ids[cid] = node_id
+            adj.append([])
+            worklist.append((node_id, cur))
+        return node_id
+
+    def _check_uid(uid: UID, location: str) -> int:
+        u = uid.data
+        if not (0 <= u < n_objs):
+            raise ScnError(f"{source}: out-of-range UID {u} in {location} (len=$objects={n_objs})")
+        return u
+
+    def _drain_worklist() -> None:
+        while worklist:
+            node_id, cur = worklist.pop()
+            seen_edge: set[int] = set()
+            edges = adj[node_id]
+            if isinstance(cur, dict):
+                for k, v in cur.items():
+                    if not isinstance(k, str):
+                        raise ScnError(f"{source}: dictionary key must be a string, got {type(k).__name__}")
+                    if isinstance(v, UID):
+                        u = _check_uid(v, "container")
+                        if u != 0 and u not in seen_edge:
+                            seen_edge.add(u)
+                            edges.append(u)
+                    elif isinstance(v, (dict, list)):
+                        nxt = _register_container(v)
+                        if nxt not in seen_edge:
+                            seen_edge.add(nxt)
+                            edges.append(nxt)
+            else:
+                for v in cur:
+                    if isinstance(v, UID):
+                        u = _check_uid(v, "container")
+                        if u != 0 and u not in seen_edge:
+                            seen_edge.add(u)
+                            edges.append(u)
+                    elif isinstance(v, (dict, list)):
+                        nxt = _register_container(v)
+                        if nxt not in seen_edge:
+                            seen_edge.add(nxt)
+                            edges.append(nxt)
+
+    # Seed from $top and any other top-level dict/list values so all keys and UIDs are checked.
+    _register_container(top)
+    for k, v in doc.items():
+        if k in ("$top", "$objects"):
+            continue
+        if isinstance(v, (dict, list)):
+            _register_container(v)
+    _drain_worklist()
+
+    # Seed from each $objects[i].
+    for i, obj in enumerate(objs):
+        if isinstance(obj, UID):
+            u = _check_uid(obj, f"$objects[{i}]")
+            if u != 0:
+                adj[i].append(u)
+        elif isinstance(obj, (dict, list)):
+            adj[i].append(_register_container(obj))
+    _drain_worklist()
+
+    # Check for reference cycles across both $objects and shared containers using
+    # iterative 3-color DFS (0 = unvisited, 1 = visiting, 2 = visited).
+    total_nodes = len(adj)
+    state = [0] * total_nodes
+    for start in range(total_nodes):
         if state[start] != 0:
             continue
         state[start] = 1
@@ -379,7 +456,9 @@ def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, 
                 nxt = children[child_pos]
                 st_nxt = state[nxt]
                 if st_nxt == 1:
-                    raise ScnError(f"{source}: reference cycle detected at $objects[{nxt}]")
+                    if nxt < n_objs:
+                        raise ScnError(f"{source}: reference cycle detected at $objects[{nxt}]")
+                    raise ScnError(f"{source}: reference cycle detected in container")
                 if st_nxt == 0:
                     state[nxt] = 1
                     stack.append((nxt, 0))
@@ -406,7 +485,7 @@ def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, 
     else:
         raise ScnError(f"{source}: root $class $classes must be a list of strings")
     if classname != "SCNScene" and "SCNScene" not in classes:
-        raise ScnError(f"{source}: root object must be an SCNScene, got {classname!r}")
+        raise ScnError(f"{source}: root object must be an SCNScene, got {_describe_value(classname)}")
 
     return doc
 
@@ -987,10 +1066,12 @@ def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -
         if v_id and "POSITION" in v_map:
             vertices_inputs[v_id] = v_map
 
-    # Reject unsupported <trifans> explicitly instead of emitting empty geometry
+    # Reject unsupported primitive types explicitly instead of emitting empty geometry
+    unsupported_prims = {"trifans", "lines", "linestrips"}
     for child in mesh:
-        if _strip_ns(child.tag) == "trifans":
-            raise ScnError(f"geometry {geom_id}: unsupported primitive type <trifans>")
+        child_tag = _strip_ns(child.tag)
+        if child_tag in unsupported_prims:
+            raise ScnError(f"geometry {geom_id}: unsupported primitive type <{child_tag}>")
 
     scn_sources: list[Obj] = []
     scn_elements: list[Obj] = []
@@ -1014,6 +1095,7 @@ def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -
             continue
         stride = max(_parse_int_attr(i, "offset", f"geometry {geom_id} {tag} input", default=0) for i in inputs) + 1
         by_sem: dict[str, tuple[int, str]] = {}
+        vert_fallbacks: dict[str, tuple[int, str]] = {}
         for inp in inputs:
             sem = inp.attrib.get("semantic", "")
             off = _parse_int_attr(inp, "offset", f"geometry {geom_id} {tag} input", default=0)
@@ -1024,11 +1106,13 @@ def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -
                 v_map = vertices_inputs[src]
                 by_sem["VERTEX"] = (off, v_map["POSITION"])
                 if "NORMAL" in v_map:
-                    by_sem.setdefault("NORMAL", (off, v_map["NORMAL"]))
+                    vert_fallbacks.setdefault("NORMAL", (off, v_map["NORMAL"]))
                 if "TEXCOORD" in v_map:
-                    by_sem.setdefault("TEXCOORD", (off, v_map["TEXCOORD"]))
+                    vert_fallbacks.setdefault("TEXCOORD", (off, v_map["TEXCOORD"]))
             elif sem in ("NORMAL", "TEXCOORD"):
                 by_sem.setdefault(sem, (off, src))
+        for sem, info in vert_fallbacks.items():
+            by_sem.setdefault(sem, info)
 
         p_elements = _find_children(prim, "p")
         if not p_elements:
@@ -1218,6 +1302,7 @@ def _instantiate_geometry(
     geoms: dict[str, tuple[str, list[Obj], list[Obj], list[str]]],
     materials: dict[str, Obj],
     node_name: str,
+    default_material: list[Obj] | None = None,
 ) -> Obj:
     g_id = inst_g.attrib.get("url", "").lstrip("#")
     if g_id not in geoms:
@@ -1233,6 +1318,8 @@ def _instantiate_geometry(
             if sym and tgt in materials:
                 bindings[sym] = materials[tgt]
     if bindings:
+        if default_material is None:
+            default_material = []
         bound_mats: list[Obj] = []
         for idx, r in enumerate(mat_refs):
             if r and r in bindings:
@@ -1240,7 +1327,9 @@ def _instantiate_geometry(
             elif r:
                 raise ScnError(f"node {node_name!r}: unresolved material symbol {r!r} for element {idx}")
             else:
-                bound_mats.append(make_material(name=f"{g_name}_default_{idx}"))
+                if not default_material:
+                    default_material.append(make_material(name="default"))
+                bound_mats.append(default_material[0])
     else:
         bound_mats = []
     return Obj("SCNGeometry", {
@@ -1258,9 +1347,12 @@ def _build_node(
     cameras: dict[str, Obj],
     lights: dict[str, Obj],
     depth: int = 0,
+    default_material: list[Obj] | None = None,
 ) -> Obj:
     if depth > MAX_NODE_DEPTH:
         raise ScnError(f"node nesting exceeds maximum depth ({MAX_NODE_DEPTH})")
+    if default_material is None:
+        default_material = []
     name = node_el.attrib.get("name") or node_el.attrib.get("id", "")
     transform = _parse_node_transform(node_el)
 
@@ -1268,11 +1360,11 @@ def _build_node(
     geom_obj: Obj | None = None
     extra_children: list[Obj] = []
     if len(inst_geoms) == 1:
-        geom_obj = _instantiate_geometry(inst_geoms[0], geoms, materials, name)
+        geom_obj = _instantiate_geometry(inst_geoms[0], geoms, materials, name, default_material=default_material)
     elif len(inst_geoms) > 1:
-        geom_obj = _instantiate_geometry(inst_geoms[0], geoms, materials, name)
+        geom_obj = _instantiate_geometry(inst_geoms[0], geoms, materials, name, default_material=default_material)
         for idx, ig in enumerate(inst_geoms[1:], start=1):
-            g = _instantiate_geometry(ig, geoms, materials, name)
+            g = _instantiate_geometry(ig, geoms, materials, name, default_material=default_material)
             extra_children.append(make_node(name=f"{name}_geom{idx}", geometry=g))
 
     cam_obj: Obj | None = None
@@ -1288,7 +1380,7 @@ def _build_node(
         light_obj = lights.get(l_id)
 
     children = extra_children + [
-        _build_node(c, geoms, materials, cameras, lights, depth=depth + 1)
+        _build_node(c, geoms, materials, cameras, lights, depth=depth + 1, default_material=default_material)
         for c in _find_children(node_el, "node")
     ]
     return make_node(
@@ -1342,8 +1434,13 @@ def compile_dae(
             active_vs = vs_map[sorted(vs_map)[0]]
 
         if active_vs is not None:
+            default_material: list[Obj] = []
             for n in _find_children(active_vs, "node"):
-                scene_nodes.append(_build_node(n, geoms, materials, cameras, lights, depth=0))
+                scene_nodes.append(
+                    _build_node(
+                        n, geoms, materials, cameras, lights, depth=0, default_material=default_material
+                    )
+                )
 
         root_node = make_node(name="rootNode", children=scene_nodes)
         scene = make_scene(
