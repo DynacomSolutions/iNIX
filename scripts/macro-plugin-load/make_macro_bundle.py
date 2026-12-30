@@ -147,6 +147,8 @@ def self_test():
         assert md.route({"expandFreestandingMacro": {"macro": {"moduleName": "PreviewsMacros", "typeName": "SwiftUIView", "name": "Preview"}}}, r2) is None
         assert md.route({"loadPluginLibrary": {"libraryPath": "x", "moduleName": "PreviewsMacros"}}, r2) is None
         assert json.load(open(o + "/macro-dispatch.json"))["routes"]["PreviewsMacros.KitViewMacro"] == "AppleMacrosPlugin"
+        assert json.load(open(o + "/macro-dispatch.json"))["routes"]["PreviewsMacros.SwiftUIView"] == "AppleMacrosPlugin"
+        assert json.load(open(o + "/macro-dispatch.json"))["routes"]["PreviewsMacros.SwiftUIViewGroup_1"] == "AppleMacrosPlugin"
         assert md.route({"getCapability": {}}, r) is None
         assert "env" not in json.load(open(o + "/macro-dispatch.json"))
         o3 = os.path.join(t, "o3"); generate(b, pg, o3, previews_xcode="26")
@@ -158,6 +160,63 @@ def self_test():
         req = json.dumps({"getCapability": {}}).encode(); ob = io.BytesIO()
         md.serve(c, io.BytesIO(struct_pack(len(req)) + req), ob)
         assert ob.getvalue()[8:] == b"26", ob.getvalue()
+        # short frame raises EOFError
+        try:
+            md.read_frame(io.BytesIO(struct_pack(10) + b"abc"))
+            raise AssertionError("accepted short frame")
+        except EOFError:
+            pass
+        # end-to-end dual-backend dispatch: default (OpenAppleMacrosServer mock) + plugin (AppleMacrosPlugin mock)
+        def write_mock_backend(path, tag):
+            open(path, "w").write(
+                "#!/usr/bin/env python3\n"
+                "import json, os, struct, sys\n"
+                "inp, out = sys.stdin.buffer, sys.stdout.buffer\n"
+                "while True:\n"
+                "    h = inp.read(8)\n"
+                "    if len(h) < 8: break\n"
+                "    n = struct.unpack('<Q', h)[0]\n"
+                "    msg = json.loads(inp.read(n))\n"
+                f"    resp = json.dumps({{'backend': {tag!r}, 'env': os.environ.get('INIX_PREVIEWS_MACROS_XCODE', ''), 'kind': next(iter(msg))}}).encode()\n"
+                "    out.write(struct.pack('<Q', len(resp)) + resp); out.flush()\n"
+            )
+            os.chmod(path, 0o755)
+        write_mock_backend(os.path.join(t, "mock-oam"), "oam")
+        write_mock_backend(os.path.join(t, "mock-plugin"), "plugin")
+        dual_cfg = os.path.join(t, "dual.json")
+        json.dump({
+            "default": "mock-oam",
+            "routes": {m: "mock-plugin" for m in MODULES + TYPES},
+            "env": {"INIX_PREVIEWS_MACROS_XCODE": "26"},
+        }, open(dual_cfg, "w"))
+        msgs = [
+            {"getCapability": {}},
+            {"loadPluginLibrary": {"libraryPath": "libSwiftDataMacros.so", "moduleName": "SwiftDataMacros"}},
+            {"loadPluginLibrary": {"libraryPath": "libSwiftUIMacros.so", "moduleName": "SwiftUIMacros"}},
+            {"expandAttachedMacro": {"macro": {"moduleName": "SwiftDataMacros", "typeName": "PersistentModelMacro", "name": "Model"}}},
+            {"expandFreestandingMacro": {"macro": {"moduleName": "PreviewsMacros", "typeName": "SwiftUIView", "name": "Preview"}}},
+            {"expandFreestandingMacro": {"macro": {"moduleName": "PreviewsMacros", "typeName": "OtherPreviewMacro", "name": "Preview"}}},
+            {"expandFreestandingMacro": {"macro": {"moduleName": "FoundationMacros", "typeName": "PredicateMacro", "name": "Predicate"}}},
+        ]
+        stream = b"".join(struct_pack(len(b)) + b for b in (json.dumps(m).encode() for m in msgs))
+        out_buf = io.BytesIO()
+        md.serve(dual_cfg, io.BytesIO(stream), out_buf)
+        resps = []
+        rb = io.BytesIO(out_buf.getvalue())
+        while True:
+            fr = md.read_frame(rb)
+            if fr is None:
+                break
+            resps.append(json.loads(fr))
+        assert resps == [
+            {"backend": "oam", "env": "26", "kind": "getCapability"},
+            {"loadPluginLibraryResult": {"loaded": True, "diagnostics": []}},
+            {"backend": "oam", "env": "26", "kind": "loadPluginLibrary"},
+            {"backend": "plugin", "env": "26", "kind": "expandAttachedMacro"},
+            {"backend": "plugin", "env": "26", "kind": "expandFreestandingMacro"},
+            {"backend": "oam", "env": "26", "kind": "expandFreestandingMacro"},
+            {"backend": "plugin", "env": "26", "kind": "expandFreestandingMacro"},
+        ], resps
     print("self-test ok")
 
 
