@@ -8,10 +8,11 @@ Usage:
   python3 -I scripts/ci/resource_feature_matrix.py --check
   python3 -I scripts/ci/resource_feature_matrix.py --self-test
 
-Covers three resource compiler categories:
+Covers four resource compiler categories:
   1. Interface files (.storyboard, .xib, ibtool, scripts/ib/)
   2. Asset catalogues (.xcassets, actool, Assets.car, scripts/assets/)
   3. Data models (.xcdatamodeld, .xcdatamodel, .xcmappingmodel, momc, mapc, scripts/appletools/)
+  4. SceneKit (scntool, .scn, .dae, .scnassets, scripts/scenekit/)
 
 Every count in each category's ``summary`` and key refusal/type tables are introspected
 from the repository source files so that drift causes ``--check`` and ``--self-test`` to fail.
@@ -52,6 +53,9 @@ def _find_assign(tree: ast.Module, name: str) -> ast.expr | None:
             for target in node.targets:
                 if isinstance(target, ast.Name) and target.id == name:
                     return node.value
+        elif isinstance(node, ast.AnnAssign):
+            if isinstance(node.target, ast.Name) and node.target.id == name and node.value is not None:
+                return node.value
     return None
 
 
@@ -231,6 +235,96 @@ def _extract_coredata_summary() -> dict[str, Any]:
         "unsupported_raise_sites": unsupported_raises,
         "xcode27_compare_groups": groups,
     }
+
+
+def _extract_scenekit_summary() -> dict[str, Any]:
+    scn_tree = _parse_module("scripts/scenekit/scntool.py")
+    selftest_tree = _parse_module("scripts/scenekit/selftest_scntool.py")
+
+    chains = _literal_value(scn_tree, "CLASS_CHAINS")
+    formats = _literal_value(scn_tree, "SUPPORTED_FORMATS")
+    tex_exts = _literal_value(scn_tree, "TEXTURE_EXTS")
+    usd_exts = _literal_value(scn_tree, "USD_EXTS")
+    metal_exts = _literal_value(scn_tree, "METAL_EXTS")
+
+    test_count = 0
+    for node in selftest_tree.body:
+        if isinstance(node, ast.ClassDef) and node.name == "TestScntool":
+            test_count = sum(
+                1 for item in node.body
+                if isinstance(item, ast.FunctionDef) and item.name.startswith("test_")
+            )
+    scn_classes = sorted(k for k in chains if k.startswith("SCN"))
+    return {
+        "scn_class_count": len(scn_classes),
+        "scn_classes": scn_classes,
+        "supported_formats": list(formats),
+        "texture_extensions": len(tex_exts),
+        "usd_extensions": len(usd_exts),
+        "metal_extensions": len(metal_exts),
+        "selftest_cases": test_count,
+    }
+
+
+def _scenekit_features() -> list[dict[str, Any]]:
+    return [
+        _feature(
+            "scn-nskeyed-archiver-writer",
+            "NSKeyedArchiver binary plist (.scn) writer and validator",
+            "supported",
+            ALL_PLATFORMS,
+            "Encodes deterministic bplist00 NSKeyedArchiver archives with version 100000, $top.root and verified $objects class chains.",
+            "scripts/scenekit/scntool.py (archive_nskeyed, validate_nskeyed_archive)",
+        ),
+        _feature(
+            "scn-scene-graph-classes",
+            "SceneKit scene graph classes (SCNScene, SCNNode, SCNGeometry, SCNBox, SCNSphere)",
+            "supported",
+            ALL_PLATFORMS,
+            "Archives SCNScene, SCNNode with 4x4 float32 transforms, SCNGeometry, SCNBox and SCNSphere with Apple inheritance chains.",
+            "scripts/scenekit/scntool.py (CLASS_CHAINS); scripts/scenekit/selftest_scntool.py",
+        ),
+        _feature(
+            "scn-materials-cameras-lights",
+            "SCNMaterial, SCNMaterialProperty, SCNCamera and SCNLight",
+            "supported",
+            ALL_PLATFORMS,
+            "Encodes physically based material properties (diffuse/specular/emission/ambient/metalness/roughness), perspective/ortho cameras and ambient/directional/omni/spot lights.",
+            "scripts/scenekit/scntool.py (make_material, make_camera, make_light)",
+        ),
+        _feature(
+            "scn-collada-dae-conversion",
+            "COLLADA (.dae) to .scn conversion via --convert --format c3d",
+            "supported",
+            ALL_PLATFORMS,
+            "Parses COLLADA XML meshes, normals, UVs, polylist quad triangulation, material bindings, cameras, lights and node hierarchies into .scn archives.",
+            "scripts/scenekit/scntool.py (compile_dae); scripts/scenekit/selftest_scntool.py",
+        ),
+        _feature(
+            "scn-scnassets-catalog-compilation",
+            ".scnassets catalog compilation and SCNIndex.plist",
+            "supported",
+            ALL_PLATFORMS,
+            "Compiles .dae and validates .scn scenes, copies textures, USDZ and Metal sidecars, ignores hidden files and writes deterministic SCNIndex.plist with SHA-256 hashes.",
+            "scripts/scenekit/scntool.py (compile_scnassets); scripts/scenekit/selftest_scntool.py",
+        ),
+        _feature(
+            "scn-cli-flags-and-compression",
+            "scntool CLI flags (--sdk, --target-version, --resources-folder-path, --compress)",
+            "supported",
+            ALL_PLATFORMS,
+            "Supports standard Xcode scntool conversion and catalog flags, including deterministic zlib compression of large geometry buffers.",
+            "scripts/scenekit/scntool.py (_build_parser); scripts/scenekit/selftest_scntool.py",
+        ),
+        _feature(
+            "scn-malformed-input-rejection",
+            "Malformed .dae, .scn and CLI option rejection",
+            "supported",
+            ALL_PLATFORMS,
+            "Rejects broken XML, non-COLLADA roots, out-of-bounds mesh indices, non-NSKeyedArchiver plists, missing paths and unsupported formats with non-zero exit.",
+            "scripts/scenekit/selftest_scntool.py (test_malformed_inputs_rejected)",
+        ),
+    ]
 
 
 def _feature(
@@ -1114,6 +1208,10 @@ def build_matrix() -> dict[str, Any]:
     dm_features = _data_model_features()
     dm_summary["feature_counts"] = _status_counts(dm_features)
 
+    scn_summary = _extract_scenekit_summary()
+    scn_features = _scenekit_features()
+    scn_summary["feature_counts"] = _status_counts(scn_features)
+
     categories = [
         {
             "id": "interface-files",
@@ -1139,6 +1237,14 @@ def build_matrix() -> dict[str, Any]:
             "summary": dm_summary,
             "features": dm_features,
         },
+        {
+            "id": "scenekit",
+            "name": "SceneKit (scntool)",
+            "tools": ["scntool"],
+            "extensions": [".scn", ".dae", ".scnassets"],
+            "summary": scn_summary,
+            "features": scn_features,
+        },
     ]
 
     return {
@@ -1156,8 +1262,9 @@ def validate_matrix(doc: dict[str, Any]) -> list[str]:
         "interface-files",
         "asset-catalogues",
         "data-models",
+        "scenekit",
     ]:
-        errors.append("categories must be [interface-files, asset-catalogues, data-models]")
+        errors.append("categories must be [interface-files, asset-catalogues, data-models, scenekit]")
         return errors
 
     seen_ids: set[str] = set()
@@ -1213,6 +1320,14 @@ def validate_matrix(doc: dict[str, Any]) -> list[str]:
     for gname, gdata in dm_s["xcode27_compare_groups"].items():
         if gdata["equal"] != gdata["total"]:
             errors.append(f"coredata xcode27 group {gname}: {gdata['equal']} != {gdata['total']}")
+
+    scn_s = by_id["scenekit"]["summary"]
+    if scn_s["scn_class_count"] < 12 or scn_s["selftest_cases"] < 5:
+        errors.append(
+            f"scenekit summary counts too low: classes={scn_s['scn_class_count']}, tests={scn_s['selftest_cases']}"
+        )
+    if scn_s["feature_counts"]["unsupported"] != 0:
+        errors.append("scenekit category must not contain an unsupported bucket")
 
     return errors
 
