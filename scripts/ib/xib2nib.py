@@ -1880,7 +1880,7 @@ def button_part(ctx, r):
         [f("UIButtonConfiguration", "object", made) if made is not None else f("UIButtonConfiguration", "nil")]
 
 
-CONFIG_STYLE = {"plain": 0, "gray": 1, "tinted": 2, "filled": 3}
+CONFIG_STYLE = {"plain": 0, "borderless": 0, "gray": 1, "tinted": 2, "filled": 3}
 GLASS = ("glass", "clearGlass", "prominentGlass", "prominentClearGlass")  # ibtool 27.0 does not know these: the button has no configuration
 
 
@@ -3466,7 +3466,7 @@ def view_fields26(ctx, el, plans):
 
 BUTTON_TYPE = {"custom": 0, "system": 1, "roundedRect": 1, "detailDisclosure": 2, "infoLight": 3, "infoDark": 4, "contactAdd": 5}
 # style number and background colour (sRGB tint, alpha); filled is the opaque tint, plain is clear
-BUTTON_STYLE = {"plain": (0, None), "gray": (1, (120 / 255, 120 / 255, 128 / 255, 0.16)), "tinted": (2, (0.0, 136 / 255, 1.0, 0.18)),
+BUTTON_STYLE = {"plain": (0, None), "borderless": (0, None), "gray": (1, (120 / 255, 120 / 255, 128 / 255, 0.16)), "tinted": (2, (0.0, 136 / 255, 1.0, 0.18)),
                 "filled": (3, (0.0, 136 / 255, 1.0, 1.0))}
 
 

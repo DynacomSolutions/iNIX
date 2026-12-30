@@ -169,7 +169,7 @@ class Story:
         return out
 
     def controller(self, c, out):
-        known = {"windowController": {"window", "connections", "userDefinedRuntimeAttributes"}}.get(c.tag, {"connections", "userDefinedRuntimeAttributes"})
+        known = {"windowController": {"window", "connections", "userDefinedRuntimeAttributes", "touchBar"}}.get(c.tag, {"connections", "userDefinedRuntimeAttributes", "touchBar"})
         for e in c: need(e.tag in known or e.get("key") in ("view", "tabView", "splitView") or c.tag in CONTAINERS, f"<{e.tag}> in a <{c.tag}> was not measured")
         need(c.tag in ("viewController", "windowController") or c.find("userDefinedRuntimeAttributes") is None, f"runtime attributes of a <{c.tag}> were not measured")
         uid = self.uids[self.nib_name(c)]

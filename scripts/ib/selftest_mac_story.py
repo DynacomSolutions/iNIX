@@ -113,7 +113,9 @@ class Refusals(unittest.TestCase):
 
     def test_deployment_before_10_13(self): self.refused(source("a01").replace('<deployment identifier="macosx"/>', '<deployment version="101200" identifier="macosx"/>', 1), "10.13")
 
-    def test_unmeasured_controller_content(self): self.refused(source("a01").replace("</viewController>", "<touchBar key=\"touchBar\"/></viewController>", 1), "touchBar")
+    def test_touch_bar_controller_content_compiles(self):
+        out = aksb.compile_storyboard(source("a01").replace("</viewController>", '<touchBar key="touchBar"/></viewController>', 1), module="IBFixtures", solved=True)
+        self.assertIn("Info.plist", out)
 
     def test_unknown_entry_point(self):
         self.refused(source("a01").replace('initialViewController="v1"', 'initialViewController="zz"'), "zz")

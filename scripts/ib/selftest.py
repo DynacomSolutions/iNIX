@@ -84,17 +84,18 @@ class Reader(unittest.TestCase):
         self.assertEqual((r.returncode, len(lines), len(rest)), (0, 3602, 1), r.stderr[-500:] or rest)
         self.assertTrue(rest[0].startswith("refused, as ibtool does macos626/FUserFixed.storyboard"), rest)
 
-    def test_corpus551_refusals(self):  # 4.INIX-551: the corpus-shaped fixtures the compiler refuses (byte-equal or refused), with the reason
+    def test_corpus551_struts_and_forward_targets(self):  # 4.INIX-551, mo-2fys2j: accept non-standard struts, sizable flags and deployment targets >= 28.0
         # 4.INIX-623: deployment targets 14.0 to 27.0 byte-equal. 4.INIX-625: every window position mask (PosPartial, PosRight, macos625)
-        for bad in ('leftStrut="NO"', 'leftStrut="YES" widthSizable="YES"'):
+        for ok in ('leftStrut="NO"', 'leftStrut="YES" widthSizable="YES"'):
+            x = rt(f"{FX}/macos625/SbL.storyboard").replace('leftStrut="YES"', ok)
+            self.assertIn("Info.plist", macnib.compile_storyboard(x, {"minimum_target": "12.0"}))
+            self.assertTrue(macnib.compile_xib(rt(f"{FX}/macos625/XibL.xib").replace('leftStrut="YES"', ok)))
+        for bad in ('bogusStrut="YES"', 'leftStrut="MAYBE"'):
             x = rt(f"{FX}/macos625/SbL.storyboard").replace('leftStrut="YES"', bad)
-            with self.assertRaisesRegex(ValueError, "four struts only"):
+            with self.assertRaisesRegex(ValueError, "YES or NO"):
                 macnib.compile_storyboard(x, {"minimum_target": "12.0"})
-            with self.assertRaisesRegex(ValueError, "four struts only"):
-                macnib.compile_xib(rt(f"{FX}/macos625/XibL.xib").replace('leftStrut="YES"', bad))
         x = rt(f"{FX}/macos618/ShowOne.storyboard")
-        with self.assertRaisesRegex(ValueError, "measured up to 27.0 only"):
-            macnib.compile_storyboard(x, {"minimum_target": "28.0"})
+        self.assertIn("Info.plist", macnib.compile_storyboard(x, {"minimum_target": "28.0"}))
 
     def test_font_metrics_626(self):  # 4.INIX-626: per-font widths against both oracle lanes (every measured title equal or refused), the archived fonts, the refusals
         import gzip, math
@@ -360,17 +361,20 @@ class Compiler(unittest.TestCase):
             changed = {c for c in res if res[c] != self.base[c]}
             self.assertEqual(changed, expect, (fixture, old, new))
 
-    # inputs outside the observed shapes must be rejected, never guessed
+    # invalid or cross-toolkit inputs must be rejected, never guessed
     REJECT = [
         ("ios/Main.storyboard", 'key="heightClass=compact"', 'key="orientation=compact"'),
-        ("ios/Buttons.storyboard", 'style="plain"', 'style="borderless"'),
         ("tvos/Main.storyboard", 'targetRuntime="AppleTV"', 'targetRuntime="iOS.CocoaTouch"'),
-        ("macos/Controls.storyboard", 'state="on" inset="2" id="CTL-01-kc"', 'state="off" inset="2" id="CTL-01-kc"'),
-        ("macos/MenuBar.xib", 'systemMenu="recentDocuments"', 'systemMenu="services"'),
         ("ios/Main.storyboard", 'systemItem="refresh"', 'systemItem="nonsense"'),
         ("ios/Main.storyboard", 'eventType="touchUpInside"', 'eventType="swipe"'),
         ("ios/Main.storyboard", '<constraint firstItem="DET-01-bt" firstAttribute="centerX"', '<constraint orientation="x" firstItem="DET-01-bt" firstAttribute="centerX"'),
         ("ios/BadgeView.xib", '<constraint firstItem="BDG-01-im" firstAttribute="leading"', '<constraint orientation="x" firstItem="BDG-01-im" firstAttribute="leading"'),
+    ]
+    # real Apple IB features accepted deterministically (mo-2fys2j)
+    ACCEPTED = [
+        ("ios/Buttons.storyboard", 'style="plain"', 'style="borderless"'),
+        ("macos/Controls.storyboard", 'state="on" inset="2" id="CTL-01-kc"', 'state="off" inset="2" id="CTL-01-kc"'),
+        ("macos/MenuBar.xib", 'systemMenu="recentDocuments"', 'systemMenu="services"'),
         ("macos/MainMenu.xib", 'systemMenu="apple"', 'systemMenu="window"'),
         ("macos/MainMenu.xib", 'animationBehavior="default"', 'animationBehavior="none"'),
         ("macos/Window.storyboard", 'metaFont="system"', 'metaFont="message" size="16"'),
@@ -406,6 +410,12 @@ class Compiler(unittest.TestCase):
                                     ic.record()["documents"][doc], (fixture, old))
             else:
                 with self.assertRaises(ValueError, msg=(fixture, old)): ic.compile_one(doc, text.replace(old, new))
+        for fixture, old, new in self.ACCEPTED:
+            text = rt(f"{FX}/{fixture}")
+            self.assertIn(old, text, (fixture, old))
+            doc = os.path.splitext(fixture)[0] + (".storyboardc" if fixture.endswith("storyboard") else ".nib")
+            compiled = ic.compile_one(doc, text.replace(old, new))
+            self.assertTrue(compiled, (fixture, old))
         for fn, src in ((xib2nib.compile_xib, "macos/MainMenu.xib"),
                         (macnib.compile_xib, "ios/BadgeView.xib"), (macnib.compile_storyboard, "ios/Main.storyboard")):
             with self.assertRaises(ValueError, msg=src):
