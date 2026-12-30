@@ -193,6 +193,45 @@ def test_cross_platform_extensions_and_helpers(tmp: Path) -> None:
     expect(any("EXAppExtensionAttributes" in k for k in bad_check), "check.py rejects EXAppExtensionAttributes with empty EXExtensionPointIdentifier")
     expect(any("no NSExtension" in e for e in ebv.check(str(pinfo.parent), None, str(bad_ex_app / "IOSExt.app" / "Info.plist"))), "embeddedBinaryValidationUtility rejects EXAppExtensionAttributes without point id")
 
+    # Negative: non-string / whitespace extension point identifiers and empty NSExtension: {}
+    for bad_label, mut in (
+        ("empty NSExtension {}", {"NSExtension": {}}),
+        ("NSExtension point int 1", {"NSExtension": {"NSExtensionPointIdentifier": 1}}),
+        ("NSExtension point bool True", {"NSExtension": {"NSExtensionPointIdentifier": True}}),
+        ("NSExtension point list", {"NSExtension": {"NSExtensionPointIdentifier": ["a"]}}),
+        ("NSExtension point whitespace", {"NSExtension": {"NSExtensionPointIdentifier": "   "}}),
+        ("EXAppExtensionAttributes point int 1", {"EXAppExtensionAttributes": {"EXExtensionPointIdentifier": 1}}),
+        ("EXAppExtensionAttributes point bool True", {"EXAppExtensionAttributes": {"EXExtensionPointIdentifier": True}}),
+        ("EXAppExtensionAttributes point list", {"EXAppExtensionAttributes": {"EXExtensionPointIdentifier": ["a"]}}),
+        ("EXAppExtensionAttributes point whitespace", {"EXAppExtensionAttributes": {"EXExtensionPointIdentifier": "   "}}),
+    ):
+        bi = plistlib.loads(pinfo.read_bytes())
+        bi.pop("NSExtension", None)
+        bi.pop("EXAppExtensionAttributes", None)
+        bi.update(mut)
+        pinfo.write_bytes(plistlib.dumps(bi))
+        chk = check(str(bad_ex_app / "IOSExt.app"), platform="iphoneos")
+        chk_failed = [k for k, v in chk.items() if not v]
+        expect(any("appex Info.plist has NSExtension or EXAppExtensionAttributes with an extension point" in k for k in chk_failed), f"check.py rejects {bad_label}")
+        ebv_errs = ebv.check(str(pinfo.parent), None, str(bad_ex_app / "IOSExt.app" / "Info.plist"))
+        expect(any("no NSExtension or EXAppExtensionAttributes" in e for e in ebv_errs), f"embeddedBinaryValidationUtility rejects {bad_label}")
+
+    # Regression: scripts/tvos-lab/run.py expected check label matches check.py's emitted key
+    tv_run_text = (REPO / "scripts" / "tvos-lab" / "run.py").read_text(encoding="utf-8")
+    emitted_labels = {k.split(": ", 1)[1] for k in chk if ": " in k}
+    import re as _re
+    m_tv = _re.search(r'\("no-extension-point",[^\n]*,\s*"([^"]+)"\),', tv_run_text)
+    expect(bool(m_tv) and m_tv.group(1) in emitted_labels, f"tvos-lab/run.py no-extension-point matches check.py label ({m_tv.group(1) if m_tv else None})")
+
+    # ExtensionKit appex embedded in Extensions/ (in addition to PlugIns/)
+    extdir_app = tmp / "ex-in-extensions" / "IOSExt.app"
+    shutil.copytree(ex_app, extdir_app)
+    os.makedirs(extdir_app / "Extensions", exist_ok=True)
+    shutil.move(str(extdir_app / "PlugIns" / "AppIntentsExt.appex"), str(extdir_app / "Extensions" / "AppIntentsExt.appex"))
+    extdir_check = check(str(extdir_app), platform="iphoneos")
+    extdir_failed = [k for k, v in extdir_check.items() if not v]
+    expect(not extdir_failed, f"ExtensionKit appex embedded in Extensions/ passes check.py ({len(extdir_check)} checks)" + (f": {extdir_failed[:2]}" if extdir_failed else ""))
+
     # 3. tvOS Top Shelf extension + deterministic IPA packaging
     tv_res = REPO / "examples" / "tvos-lab" / "Resources"
     for plat in ("appletvos", "appletvsimulator"):

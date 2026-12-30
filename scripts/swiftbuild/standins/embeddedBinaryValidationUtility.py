@@ -4,7 +4,7 @@
 Swift Build runs Apple's tool (ValidateEmbeddedBinary task) after it copies an app extension into a product. This stand-in checks the part a build host can
 check, and fails with `error: ...` (Swift Build turns it into a build error) otherwise:
   - the bundle has an Info.plist (flat, or Contents/Info.plist for a macOS bundle) with CFBundleIdentifier, CFBundleExecutable (the file exists, at the root or in Contents/MacOS)
-    and, for an .appex, an NSExtension dictionary (a macOS login item .app has none);
+    and, for an .appex, an NSExtension or EXAppExtensionAttributes dictionary with a non-empty extension point identifier (a macOS login item .app has none);
   - CFBundleIdentifier starts with the parent's CFBundleIdentifier and a dot;
   - CFBundleVersion and CFBundleShortVersionString equal the parent's;
   - -signing-cert is the ad hoc identity `-` or a certificate's SHA-1 (40 hex digits), and the bundle carries _CodeSignature/CodeResources (or Contents/_CodeSignature/CodeResources); no key
@@ -57,9 +57,12 @@ def check(bundle, cert, parent_plist):
     if bundle.rstrip("/").endswith(".appex"):
         ns_ext = info.get("NSExtension")
         ex_attr = info.get("EXAppExtensionAttributes")
-        has_ex = isinstance(ex_attr, dict) and bool(ex_attr.get("EXExtensionPointIdentifier"))
-        if not isinstance(ns_ext, dict) and not has_ex:
-            errs.append("Info.plist has no NSExtension or EXAppExtensionAttributes dictionary")
+        ns_pt = ns_ext.get("NSExtensionPointIdentifier") if isinstance(ns_ext, dict) else None
+        ex_pt = ex_attr.get("EXExtensionPointIdentifier") if isinstance(ex_attr, dict) else None
+        has_ns = isinstance(ns_pt, str) and bool(ns_pt.strip())
+        has_ex = isinstance(ex_pt, str) and bool(ex_pt.strip())
+        if not has_ns and not has_ex:
+            errs.append("Info.plist has no NSExtension or EXAppExtensionAttributes dictionary with a non-empty extension point identifier")
     ident, pid = info.get("CFBundleIdentifier"), parent.get("CFBundleIdentifier")
     if not ident or not pid or not ident.startswith(pid + "."): errs.append(f"CFBundleIdentifier {ident!r} is not prefixed with the parent's {pid!r} and a dot")
     errs += [f"{k} {info.get(k)!r} differs from the parent's {parent.get(k)!r}" for k in CHECKED if info.get(k) != parent.get(k)]
