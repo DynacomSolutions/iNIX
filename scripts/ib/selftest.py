@@ -431,6 +431,11 @@ class Compiler(unittest.TestCase):
         f11_objs = nib.parse(ctrl_f11["CTL-01-vc-view-CTL-01-vw.nib"])["objects"]
         f11_flags = [(fv["NSSize"], fv["NSfFlags"]) for o in f11_objs if o["class"] == "NSFont" for fv in [dict((k, v) for k, _, v in o["values"])]]
         self.assertIn((11.0, 3100), f11_flags)
+        # menu size="13" keeps flags 1558 and uses its own cache key
+        ctrl_m13 = ic.compile_one("macos/Controls.storyboardc", rt(f"{FX}/macos/Controls.storyboard").replace('<font key="font" metaFont="menu"/>', '<font key="font" metaFont="menu" size="13"/>', 1))
+        m13_objs = nib.parse(ctrl_m13["CTL-01-vc-view-CTL-01-vw.nib"])["objects"]
+        m13_flags = [(fv["NSSize"], fv["NSfFlags"]) for o in m13_objs if o["class"] == "NSFont" for fv in [dict((k, v) for k, _, v in o["values"])]]
+        self.assertIn((13.0, 1558), m13_flags)
         for beh, code in (("none", 2), ("documentWindow", 3), ("utilityWindow", 4), ("alertPanel", 5)):
             xib_out = ic.compile_one("macos/MainMenu.nib", rt(f"{FX}/macos/MainMenu.xib").replace('animationBehavior="default"', f'animationBehavior="{beh}"'))
             wins = [dict((k, v) for k, _, v in o["values"]) for o in nib.parse(xib_out[""])["objects"] if o["class"] == "NSWindowTemplate"]

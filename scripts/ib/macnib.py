@@ -117,14 +117,21 @@ def font(b, el, measured=False):
         fd = el.find("font[@key='font']")
         need(fd is not None and (fd.get("metaFont") in FONT_FLAGS or fd.get("metaFont") == "message"), "only the system, menu and message meta fonts are supported")
         mf = fd.get("metaFont"); sz_s = fd.get("size")
+        try:
+            sz_is_13 = sz_s is not None and float(sz_s) == 13.0
+        except ValueError:
+            sz_is_13 = False
         if sz_s is None and mf in FONT_FLAGS:
             spec = {"name": ".AppleSystemUIFont", "size": 13.0, "flags": ["int16", FONT_FLAGS[mf]], "style": None}
             k = "font-" + mf
+        elif mf == "menu" and sz_is_13:
+            spec = {"name": ".AppleSystemUIFont", "size": 13.0, "flags": ["int16", FONT_FLAGS["menu"]], "style": None}
+            k = "font-menu-13"
         else:
             sp = font_spec(el)
             spec = metrics()["specs"].get(sp) or _meta_font_spec(mf, sz_s)
             need(spec is not None, f"unsupported font size {sz_s!r} for metaFont={mf!r}")
-            k = "font-" + mf if spec["size"] == 13.0 and mf in FONT_FLAGS else f"font626-{sp}" if spec.get("shared", True) else None
+            k = f"font626-{sp}" if spec.get("shared", True) else None
     else:
         sp = font_spec(el)
         spec = metrics()["specs"].get(sp)

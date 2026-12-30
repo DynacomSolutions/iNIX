@@ -115,17 +115,31 @@ class Refusals(unittest.TestCase):
 
     def test_touch_bar_controller_content_compiles(self):
         import nibarchive
-        out = aksb.compile_storyboard(source("a01").replace("</viewController>", '<touchBar key="touchBar" id="tb1"><touchBarItems><touchBarItem id="ti1" identifier="x"><viewController key="viewController" id="q1"><button key="view" id="b9"/></viewController></touchBarItem><touchBarPopoverItem id="tp1" identifier="pop"><touchBar key="popoverTouchBar" id="ptb1"/></touchBarPopoverItem><touchBarSpacerItem id="ts1" flexibleSpace="YES"/></touchBarItems></touchBar></viewController>', 1), module="IBFixtures", solved=True)
-        classes = [o["class"] for o in nibarchive.parse(out["NSViewController-v1.nib"])["objects"]]
+        out = aksb.compile_storyboard(source("a01").replace("</viewController>", '<touchBar key="touchBar" id="tb1"><touchBarItems><touchBarItem id="ti1" identifier="x"><viewController key="viewController" id="q1"/></touchBarItem><touchBarPopoverItem id="tp1" identifier="pop"><touchBar key="popoverTouchBar" id="ptb1"/></touchBarPopoverItem><touchBarSpacerItem id="ts1" identifier="sp1" flexibleSpace="YES"/></touchBarItems></touchBar></viewController>', 1), module="IBFixtures", solved=True)
+        objs = nibarchive.parse(out["NSViewController-v1.nib"])["objects"]
+        classes = [o["class"] for o in objs]
         self.assertIn("NSTouchBar", classes)
         self.assertIn("NSCustomTouchBarItem", classes)
         self.assertIn("NSPopoverTouchBarItem", classes)
+        # Spacer with both identifier and flexibleSpace writes NSTouchBarItemIdentifier exactly once
+        def _str(idx):
+            return dict((k, v) for k, _, v in objs[idx]["values"]).get("NS.bytes")
+        spacer_objs = [o for o in objs if o["class"] == "NSTouchBarItem" and any(k == "NSTouchBarItemIdentifier" and _str(v) == b"sp1" for k, _, v in o["values"])]
+        self.assertEqual(len(spacer_objs), 1)
+        id_keys = [k for k, _, _ in spacer_objs[0]["values"] if k == "NSTouchBarItemIdentifier"]
+        self.assertEqual(len(id_keys), 1)
         bad = source("a01").replace("</viewController>", '<touchBar key="touchBar" id="tb1"><touchBarItems><totallyBogus/></touchBarItems></touchBar></viewController>', 1)
         with self.assertRaisesRegex(ValueError, "totallyBogus"):
             aksb.compile_storyboard(bad, module="IBFixtures", solved=True)
         bad_item_child = source("a01").replace("</viewController>", '<touchBar key="touchBar" id="tb1"><touchBarItems><touchBarItem id="ti1" identifier="x"><bogusChild/></touchBarItem></touchBarItems></touchBar></viewController>', 1)
         with self.assertRaisesRegex(ValueError, "bogusChild"):
             aksb.compile_storyboard(bad_item_child, module="IBFixtures", solved=True)
+        bad_vc_child = source("a01").replace("</viewController>", '<touchBar key="touchBar" id="tb1"><touchBarItems><touchBarItem id="ti1" identifier="x"><viewController key="viewController" id="q1"><button key="view" id="b9"/></viewController></touchBarItem></touchBarItems></touchBar></viewController>', 1)
+        with self.assertRaisesRegex(ValueError, "unsupported children in <viewController>"):
+            aksb.compile_storyboard(bad_vc_child, module="IBFixtures", solved=True)
+        bad_conn = source("a01").replace("</viewController>", '<touchBar key="touchBar" id="tb1"><connections><outlet property="delegate" destination="v1" id="o1"/></connections></touchBar></viewController>', 1)
+        with self.assertRaisesRegex(ValueError, "connections"):
+            aksb.compile_storyboard(bad_conn, module="IBFixtures", solved=True)
         # Window controller touchBar is serialized and validates children
         wc_src = source("a06").replace("</windowController>", '<touchBar key="touchBar" id="wtb1"><touchBarItems><touchBarItem id="wti1" identifier="wx"/></touchBarItems></touchBar></windowController>', 1)
         wc_out = aksb.compile_storyboard(wc_src, module="IBFixtures", solved=True)
@@ -134,6 +148,14 @@ class Refusals(unittest.TestCase):
         wc_bad = source("a06").replace("</windowController>", '<touchBar key="touchBar" id="wtb1"><touchBarItems><totallyBogus/></touchBarItems></touchBar></windowController>', 1)
         with self.assertRaisesRegex(ValueError, "totallyBogus"):
             aksb.compile_storyboard(wc_bad, module="IBFixtures", solved=True)
+        # Tab/split container window controller touchBar (container_nib) is serialized and validates children
+        ct_src = source("t13").replace("</windowController>", '<touchBar key="touchBar" id="ctb1"><touchBarItems><touchBarItem id="cti1" identifier="cx"/></touchBarItems></touchBar></windowController>', 1)
+        ct_out = aksb.compile_storyboard(ct_src, module="IBFixtures", solved=True)
+        ct_classes = [o["class"] for o in nibarchive.parse(ct_out["NSWindowController-w1.nib"])["objects"]]
+        self.assertIn("NSTouchBar", ct_classes)
+        ct_bad = source("t13").replace("</windowController>", '<touchBar key="touchBar" id="ctb1"><touchBarItems><totallyBogus/></touchBarItems></touchBar></windowController>', 1)
+        with self.assertRaisesRegex(ValueError, "totallyBogus"):
+            aksb.compile_storyboard(ct_bad, module="IBFixtures", solved=True)
 
     def test_unknown_entry_point(self):
         self.refused(source("a01").replace('initialViewController="v1"', 'initialViewController="zz"'), "zz")

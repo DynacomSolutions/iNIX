@@ -346,7 +346,7 @@ class Story:
         }
         extra_attrs = set(tb.attrib) - allowed_attrs
         need(not extra_attrs, f"unsupported {sorted(extra_attrs)} on <touchBar>")
-        item_tags = {"touchBarItem", "touchBarSpacerItem", "touchBarGroupItem", "touchBarPopoverItem", "colorPickerTouchBarItem", "sliderTouchBarItem", "sharingServicePickerTouchBarItem"}
+        item_tags = {"touchBarItem", "touchBarSpacerItem", "touchBarPopoverItem"}
         items = []
         for child in tb:
             if child.tag == "touchBarItems":
@@ -355,11 +355,6 @@ class Story:
                     items.append(self._touch_bar_item(b, it))
             elif child.tag in item_tags:
                 items.append(self._touch_bar_item(b, child))
-            elif child.tag == "connections":
-                for conn in child:
-                    need(conn.tag == "outlet", f"unsupported connection <{conn.tag}> in <touchBar>")
-                    extra_c = set(conn.attrib) - {"id", "property", "destination"}
-                    need(not extra_c, f"unsupported {sorted(extra_c)} on <outlet> in <touchBar>")
             else:
                 need(False, f"unsupported element <{child.tag}> in <touchBar>")
         fields = []
@@ -387,7 +382,7 @@ class Story:
     def _touch_bar_item(self, b, it):
         base_allowed = {"id", "identifier", "visibilityPriority", "customizationLabel", "customClass", "customModule", "customModuleProvider"}
         if it.tag == "touchBarSpacerItem":
-            allowed = base_allowed | {"flexibleSpace", "fixedSpace", "spacerType"}
+            allowed = base_allowed | {"flexibleSpace", "fixedSpace"}
         elif it.tag == "touchBarPopoverItem":
             allowed = base_allowed | {"collapsedRepresentationLabel", "showsCloseButton"}
         else:
@@ -395,19 +390,23 @@ class Story:
         extra = set(it.attrib) - allowed
         need(not extra, f"unsupported {sorted(extra)} on <{it.tag}>")
         fields = []
-        if it.get("identifier"):
-            fields.append(f("NSTouchBarItemIdentifier", "object", b.s(it.get("identifier"))))
+        ident = it.get("identifier")
+        if it.tag == "touchBarSpacerItem":
+            need(len(it) == 0, f"unsupported children in <{it.tag}>")
+            cls = "NSTouchBarItem"
+            if not ident:
+                if it.get("flexibleSpace") == "YES":
+                    ident = "NSTouchBarItemIdentifierFlexibleSpace"
+                elif it.get("fixedSpace"):
+                    ident = "NSTouchBarItemIdentifierFixedSpaceSmall"
+        if ident:
+            fields.append(f("NSTouchBarItemIdentifier", "object", b.s(ident)))
         if it.get("customizationLabel"):
             fields.append(f("NSTouchBarItemCustomizationLabel", "object", b.s(it.get("customizationLabel"))))
         if it.get("visibilityPriority") is not None:
             fields.append(f("NSTouchBarItemVisibilityPriority", "float", float(it.get("visibilityPriority"))))
         if it.tag == "touchBarSpacerItem":
-            need(len(it) == 0, f"unsupported children in <{it.tag}>")
-            cls = "NSTouchBarItem"
-            if it.get("flexibleSpace") == "YES":
-                fields.append(f("NSTouchBarItemIdentifier", "object", b.s(it.get("identifier") or "NSTouchBarItemIdentifierFlexibleSpace")))
-            elif it.get("fixedSpace"):
-                fields.append(f("NSTouchBarItemIdentifier", "object", b.s(it.get("identifier") or "NSTouchBarItemIdentifierFixedSpaceSmall")))
+            pass
         elif it.tag == "touchBarPopoverItem":
             cls = "NSPopoverTouchBarItem"
             if it.get("collapsedRepresentationLabel") is not None:
@@ -416,29 +415,21 @@ class Story:
                 fields.append(f("NSShowsCloseButton", "true" if it.get("showsCloseButton") == "YES" else "false"))
             for ch in it:
                 if ch.tag == "touchBar":
+                    need(ch.get("key") in (None, "popoverTouchBar", "pressAndHoldTouchBar"), f"unsupported key={ch.get('key')} on <touchBar> in <{it.tag}>")
                     key = "NSPressAndHoldTouchBar" if ch.get("key") == "pressAndHoldTouchBar" else "NSPopoverTouchBar"
                     fields.append(f(key, "object", self.touch_bar(b, ch)))
-                elif ch.tag == "view":
-                    fields.append(f("NSCollapsedRepresentation", "object", O("NSView")))
-                elif ch.tag == "connections":
-                    for conn in ch:
-                        need(conn.tag == "outlet", f"unsupported connection <{conn.tag}> in <{it.tag}>")
                 else:
                     need(False, f"unsupported element <{ch.tag}> in <{it.tag}>")
         else:
-            view_tags = {"button", "textField", "imageView", "slider", "segmentedControl", "colorWell", "view", "customView"}
             has_custom = False
             for ch in it:
                 if ch.tag == "viewController":
+                    vc_extra = set(ch.attrib) - {"id", "key", "customClass", "customModule", "customModuleProvider"}
+                    need(not vc_extra, f"unsupported {sorted(vc_extra)} on <viewController> in <{it.tag}>")
+                    need(len(ch) == 0, f"unsupported children in <viewController> inside <{it.tag}>")
                     has_custom = True
                     vc_name = mangled(ch.get("customClass"), ch.get("customModule")) if ch.get("customClass") else "NSViewController"
                     fields.append(f("NSTouchBarItemViewController", "object", O("NSClassSwapper", f("NSClassName", "object", b.s(vc_name)), f("NSOriginalClassName", "object", b.s("NSViewController")))))
-                elif ch.tag in view_tags:
-                    has_custom = True
-                    fields.append(f("NSTouchBarItemView", "object", O("NSView")))
-                elif ch.tag == "connections":
-                    for conn in ch:
-                        need(conn.tag == "outlet", f"unsupported connection <{conn.tag}> in <{it.tag}>")
                 else:
                     need(False, f"unsupported element <{ch.tag}> in <{it.tag}>")
             cls = "NSCustomTouchBarItem" if has_custom else "NSTouchBarItem"
@@ -567,8 +558,12 @@ class Story:
         if wc is not None:
             conns += [sw_udra, O("NSIBUserDefinedRuntimeAttributesConnector", f("NSObject", "object", tpl), f("NSValues", "object", b.arr([sw], "NSArray")), f("NSKeyPaths", "object", b.arr([b.s("contentViewController")], "NSArray")))] + bound
             wsingle = self.single(wc); cust = wc.get("customClass")
+            tb_el = wc.find("touchBar")
+            tb_obj = self.touch_bar(b, tb_el) if tb_el is not None else None
             wctl.fields = ([f("NSClassName", "object", b.s(mangled(cust, wc.get("customModule")))), f("NSOriginalClassName", "object", b.s("IBNSWindowController"))] if cust else []) + [f("IBWindowTemplate", "object", tpl), f("IBWindowTemplateContentViewController", "object", sw)] + \
-                ([f("explicitStoryboardIdentifier", "object", b.s(wc.get("storyboardIdentifier")))] if wc.get("storyboardIdentifier") else []) + [f("showSeguePresentationStyle", "int8", int(wsingle)), f("uniqueIdentifierForStoryboardCompilation", "object", b.s(wuid))] + self.options(b, wsingle, wuid)
+                ([f("explicitStoryboardIdentifier", "object", b.s(wc.get("storyboardIdentifier")))] if wc.get("storyboardIdentifier") else []) + [f("showSeguePresentationStyle", "int8", int(wsingle)), f("uniqueIdentifierForStoryboardCompilation", "object", b.s(wuid))] + self.options(b, wsingle, wuid) + ([f("NSNibTouchBar", "object", tb_obj)] if tb_obj is not None else [])
+            if tb_obj is not None:
+                nib.add(tb_obj, wctl)
             need(not notes, "accessibility in a tab or split view controller's window content was not measured"); return self.done(b, root, nib.windows, conns, notes, len(bound), [o for o, _ in nib.table], [p for _, p in nib.table])
         conns += [sw_udra] + bound
         keys, parents = [o for o, _ in nib.table], [p for _, p in nib.table]
