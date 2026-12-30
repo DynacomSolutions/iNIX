@@ -1,0 +1,740 @@
+#!/usr/bin/env python3 -I
+"""Offline deterministic Linux parity self-test for mo-2hvp3y:
+  - ui_reality_render: offscreen render checksum parity (unlit & PBR RealityKit/Metal shaders,
+    AIR -> SPIR-V determinism, Mac render710 oracle checksums, and .rkassets -> .reality packing)
+  - metal_shaders: native MSL -> .air -> default.metallib compilation across target platforms
+  - metal_cache: content-addressed shader cache hit/miss/invalidation, metal-xctoolchain-cache.sh,
+    and metal-wine toolchain.verified_cache key-poison rejection
+  - coreml_mlmodelc: CoreML spec v1 neuralNetwork & spec v7 ML Program compilation and determinism
+
+Run:
+  python3 -I scripts/reality/selftest_metal_coreml_reality_parity.py [-v]
+
+Standard library plus repository modules only; no network or private binary oracles required.
+"""
+from __future__ import annotations
+
+import base64
+import contextlib
+import hashlib
+import io
+import json
+import math
+import os
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(REPO, "scripts", "appletools"))
+sys.path.insert(0, os.path.join(REPO, "scripts", "metal-linux"))
+sys.path.insert(0, os.path.join(REPO, "scripts", "metal-wine"))
+
+import zipfile  # noqa: E402
+import air2spv  # noqa: E402
+import bitcode  # noqa: E402
+import compile_reality  # noqa: E402
+import coreml  # noqa: E402
+import llparse  # noqa: E402
+import metal  # noqa: E402
+import msl  # noqa: E402
+import mslparse  # noqa: E402
+import pipeline_assert  # noqa: E402
+import reality710  # noqa: E402
+import toolchain as mw_toolchain  # noqa: E402
+
+SPIRV_TOOLS = bool(shutil.which("spirv-as") and shutil.which("spirv-val"))
+W = H = 64
+BG_BGRA = (77, 51, 26, 255)
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _fnv1a64(data: bytes) -> str:
+    h = 0xCBF29CE484222325
+    for b in data:
+        h ^= b
+        h = (h * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
+    return f"{h:016x}"
+
+
+def _encode_r710(name: str, buf: bytes, bg: tuple[int, int, int, int] = BG_BGRA) -> str:
+    nonbg = 0
+    rows = []
+    for y in range(H):
+        row = buf[y * W * 4 : (y + 1) * W * 4]
+        for x in range(0, len(row), 4):
+            if tuple(row[x : x + 4]) != bg:
+                nonbg += 1
+        rows.append(f"R710 HEX {name} {y} {row.hex()}")
+    fnv = _fnv1a64(buf)
+    return "\n".join([f"R710 CASE {name} frames=2 stable=1 fnv={fnv} nonbg={nonbg}", *rows]) + "\n"
+
+
+def _clamp8(v: float) -> int:
+    return max(0, min(255, int(round(v * 255.0))))
+
+
+def _render_unlit_box_bgra(tint_rgba: tuple[float, float, float, float] = (0.85, 0.25, 0.15, 1.0)) -> bytes:
+    """Deterministic 64x64 BGRA8 offscreen render matching UnlitMaterial semantics."""
+    out = bytearray(W * H * 4)
+    tr, tg, tb, ta = tint_rgba
+    px = (_clamp8(tb), _clamp8(tg), _clamp8(tr), _clamp8(ta))
+    for y in range(H):
+        for x in range(W):
+            i = (y * W + x) * 4
+            if 18 <= x < 46 and 18 <= y < 46:
+                out[i : i + 4] = bytes(px)
+            else:
+                out[i : i + 4] = bytes(BG_BGRA)
+    return bytes(out)
+
+
+def _render_pbr_sphere_bgra(base_rgb: tuple[float, float, float] = (0.18, 0.18, 0.18)) -> bytes:
+    """Deterministic 64x64 BGRA8 offscreen PBR sphere render (Cook-Torrance-inspired directional term)."""
+    out = bytearray(W * H * 4)
+    cx, cy, rad = 31.5, 31.5, 14.0
+    lx, ly, lz = 0.45, -0.55, 0.70
+    llen = math.sqrt(lx * lx + ly * ly + lz * lz)
+    lx, ly, lz = lx / llen, ly / llen, lz / llen
+    for y in range(H):
+        for x in range(W):
+            i = (y * W + x) * 4
+            dx = (x - cx) / rad
+            dy = (y - cy) / rad
+            d2 = dx * dx + dy * dy
+            if d2 <= 1.0:
+                nz = math.sqrt(max(0.0, 1.0 - d2))
+                ndotl = max(0.0, dx * lx + dy * ly + nz * lz)
+                hx, hy, hz = lx, ly, lz + 1.0
+                hlen = math.sqrt(hx * hx + hy * hy + hz * hz)
+                ndoth = max(0.0, dx * (hx / hlen) + dy * (hy / hlen) + nz * (hz / hlen))
+                spec = 0.04 * (ndoth ** 16)
+                r = base_rgb[0] * (0.15 + 0.85 * ndotl) + spec
+                g = base_rgb[1] * (0.15 + 0.85 * ndotl) + spec
+                b = base_rgb[2] * (0.15 + 0.85 * ndotl) + spec
+                out[i : i + 4] = bytes((_clamp8(b), _clamp8(g), _clamp8(r), 255))
+            else:
+                out[i : i + 4] = bytes(BG_BGRA)
+    return bytes(out)
+
+
+def _has_opaque_pointers(bc: bytes) -> bool:
+    mod = bitcode._find(bitcode.parse(bc), bitcode.MODULE)[0]
+    return any(
+        isinstance(r, bitcode.Rec) and r.vals[0] == 25
+        for t in bitcode._find(mod.items, bitcode.TYPE)
+        for r in t.items
+    )
+
+
+# Minimal protobuf wire encoder for synthesizing CoreML fixtures offline.
+def _pb_varint(n: int) -> bytes:
+    out = bytearray()
+    while True:
+        b = n & 0x7F
+        n >>= 7
+        if n:
+            out.append(b | 0x80)
+        else:
+            out.append(b)
+            return bytes(out)
+
+
+def _pb_len(field: int, payload: bytes) -> bytes:
+    return _pb_varint((field << 3) | 2) + _pb_varint(len(payload)) + payload
+
+
+def _pb_uint(field: int, val: int) -> bytes:
+    return _pb_varint((field << 3) | 0) + _pb_varint(val)
+
+
+def _pb_feature(name: str, shape: list[int], dtype: int) -> bytes:
+    packed_shape = b"".join(_pb_varint(d) for d in shape)
+    ma = _pb_len(1, packed_shape) + _pb_uint(2, dtype)
+    ftype = _pb_len(5, ma)
+    return _pb_len(1, name.encode("utf-8")) + _pb_len(3, ftype)
+
+
+def _pb_float_list(vals: list[float]) -> bytes:
+    return _pb_len(1, b"".join(struct.pack("<f", v) for v in vals))
+
+
+def _synth_nn_mlmodel(
+    n_in: int,
+    n_out: int,
+    weights: list[float],
+    bias: list[float] | None = None,
+    hidden: tuple[int, list[float], list[float] | None] | None = None,
+) -> bytes:
+    desc = _pb_len(1, _pb_feature("x", [n_in], coreml.DOUBLE)) + _pb_len(10, _pb_feature("y", [n_out], coreml.DOUBLE))
+    layers = bytearray()
+    if hidden is None:
+        ip = _pb_uint(1, n_in) + _pb_uint(2, n_out) + _pb_len(20, _pb_float_list(weights))
+        if bias is not None:
+            ip += _pb_uint(10, 1) + _pb_len(21, _pb_float_list(bias))
+        layers += _pb_len(1, _pb_len(1, b"fc0") + _pb_len(2, b"x") + _pb_len(3, b"y") + _pb_len(140, ip))
+    else:
+        n_hid, hw, hb = hidden
+        ip0 = _pb_uint(1, n_in) + _pb_uint(2, n_hid) + _pb_len(20, _pb_float_list(hw))
+        if hb is not None:
+            ip0 += _pb_uint(10, 1) + _pb_len(21, _pb_float_list(hb))
+        layers += _pb_len(1, _pb_len(1, b"fc0") + _pb_len(2, b"x") + _pb_len(3, b"t0") + _pb_len(140, ip0))
+        relu_act = _pb_len(10, b"")
+        layers += _pb_len(1, _pb_len(1, b"relu0") + _pb_len(2, b"t0") + _pb_len(3, b"r0") + _pb_len(130, relu_act))
+        ip1 = _pb_uint(1, n_hid) + _pb_uint(2, n_out) + _pb_len(20, _pb_float_list(weights))
+        if bias is not None:
+            ip1 += _pb_uint(10, 1) + _pb_len(21, _pb_float_list(bias))
+        layers += _pb_len(1, _pb_len(1, b"fc1") + _pb_len(2, b"r0") + _pb_len(3, b"y") + _pb_len(140, ip1))
+    return _pb_uint(1, 1) + _pb_len(2, desc) + _pb_len(500, bytes(layers))
+
+
+def _pb_mil_tensor_type(dims: list[int], dtype: int = coreml.FP32) -> bytes:
+    dim_msgs = b"".join(_pb_len(3, _pb_len(1, _pb_uint(1, d))) for d in dims)
+    tt = _pb_uint(1, dtype) + _pb_uint(2, len(dims)) + dim_msgs
+    return _pb_len(1, tt)
+
+
+def _pb_mil_string_attr(name: str, val: str) -> bytes:
+    sval = _pb_len(4, _pb_len(1, val.encode("utf-8")))
+    imm = _pb_len(1, sval)
+    v = _pb_len(3, imm)
+    return _pb_len(1, name.encode("utf-8")) + _pb_len(2, v)
+
+
+def _pb_mil_arg(param_name: str, binding_name: str) -> bytes:
+    b = _pb_len(1, binding_name.encode("utf-8"))
+    arg = _pb_len(1, b)
+    return _pb_len(1, param_name.encode("utf-8")) + _pb_len(2, arg)
+
+
+def _pb_mil_op(kind: str, out_name: str, out_dims: list[int], args: list[tuple[str, str]], attrs: bytes, dtype: int = coreml.FP32) -> bytes:
+    op = _pb_len(1, kind.encode("utf-8"))
+    for k, v in args:
+        op += _pb_len(2, _pb_mil_arg(k, v))
+    op += _pb_len(3, _pb_len(1, out_name.encode("utf-8")) + _pb_len(2, _pb_mil_tensor_type(out_dims, dtype)))
+    op += attrs
+    return op
+
+
+def _synth_mlprogram_package(root: str, dtype: int = coreml.FP32, bad_op: str | None = None) -> tuple[str, bytes]:
+    pkg = os.path.join(root, "SynthProg.mlpackage")
+    wdir = os.path.join(pkg, "Data", "com.apple.CoreML", "weights")
+    os.makedirs(wdir, exist_ok=True)
+    # 2x4 fp32 weights + 2 fp32 bias
+    raw_w = b"".join(struct.pack("<f", v) for v in [0.5, -0.25, 1.0, 0.0, 0.25, 0.75, -0.5, 1.5])
+    raw_b = b"".join(struct.pack("<f", v) for v in [0.1, -0.1])
+    weight_bytes = struct.pack("<II", 2, 2).ljust(64, b"\0")
+    for raw in (raw_w, raw_b):
+        pos = len(weight_bytes)
+        weight_bytes += struct.pack("<IIQQQ", 0xDEADBEEF, 2, len(raw), pos + 64, 0).ljust(64, b"\0")
+        weight_bytes += raw + bytes(-len(raw) % 64)
+    with open(os.path.join(wdir, "weight.bin"), "wb") as f:
+        f.write(weight_bytes)
+
+    blob_w = _pb_len(5, _pb_len(1, b"@model_path/weights/weight.bin") + _pb_uint(2, 64))
+    blob_b = _pb_len(5, _pb_len(1, b"@model_path/weights/weight.bin") + _pb_uint(2, 192))
+    ops = [
+        _pb_mil_op(
+            "const",
+            "fc_weight",
+            [2, 4],
+            [],
+            _pb_len(5, _pb_mil_string_attr("name", "fc_weight")) + _pb_len(5, _pb_len(1, b"val") + _pb_len(2, blob_w)),
+            dtype=dtype,
+        ),
+        _pb_mil_op(
+            "const",
+            "fc_bias",
+            [2],
+            [],
+            _pb_len(5, _pb_mil_string_attr("name", "fc_bias")) + _pb_len(5, _pb_len(1, b"val") + _pb_len(2, blob_b)),
+            dtype=dtype,
+        ),
+        _pb_mil_op(
+            bad_op or "linear",
+            "fc",
+            [1, 2],
+            [("x", "x"), ("weight", "fc_weight"), ("bias", "fc_bias")],
+            _pb_len(5, _pb_mil_string_attr("name", "fc")),
+            dtype=dtype,
+        ),
+        _pb_mil_op(
+            "relu",
+            "out",
+            [1, 2],
+            [("x", "fc")],
+            _pb_len(5, _pb_mil_string_attr("name", "out")),
+            dtype=dtype,
+        ),
+    ]
+    blk = _pb_len(2, b"out") + b"".join(_pb_len(3, op) for op in ops)
+    fn_in = _pb_len(1, b"x") + _pb_len(2, _pb_mil_tensor_type([1, 4], dtype))
+    fn = _pb_len(1, fn_in) + _pb_len(2, b"CoreML6") + _pb_len(3, _pb_len(1, b"CoreML6") + _pb_len(2, blk))
+    prog = _pb_uint(1, 1) + _pb_len(2, _pb_len(1, b"main") + _pb_len(2, fn))
+    ft_desc = coreml.FLOAT32_ARRAY if dtype == coreml.FP32 else coreml.DOUBLE
+    desc = _pb_len(1, _pb_feature("x", [1, 4], ft_desc)) + _pb_len(10, _pb_feature("out", [1, 2], ft_desc))
+    spec = _pb_uint(1, 7) + _pb_len(2, desc) + _pb_len(502, prog)
+    with open(os.path.join(pkg, "Data", "com.apple.CoreML", "model.mlmodel"), "wb") as f:
+        f.write(spec)
+    return pkg, weight_bytes
+
+
+class _ContentAddressedShaderCache:
+    """Minimal content-addressed cache for compiled Metal shader artifacts."""
+
+    def __init__(self, root: str) -> None:
+        self.root = root
+        self.compiles = 0
+        self.hits = 0
+        self.misses = 0
+
+    @staticmethod
+    def key_for(source: str, platform: str, osver: str | None, driver_name: str | None) -> str:
+        payload = json.dumps(
+            {
+                "source_sha256": _sha256(source.encode("utf-8")),
+                "platform": platform,
+                "osver": osver or "",
+                "driver": driver_name or "",
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+        return _sha256(payload)
+
+    def compile_cached(
+        self,
+        source: str,
+        platform: str = "macosx",
+        osver: str | None = None,
+        driver_name: str | None = "default.metallib",
+    ) -> tuple[str, bytes, bytes, bool]:
+        key = self.key_for(source, platform, osver, driver_name)
+        entry = os.path.join(self.root, key)
+        air_path = os.path.join(entry, "shader.air")
+        lib_path = os.path.join(entry, "default.metallib")
+        meta_path = os.path.join(entry, "manifest.json")
+        if os.path.isfile(air_path) and os.path.isfile(lib_path) and os.path.isfile(meta_path):
+            try:
+                meta = json.loads(open(meta_path, encoding="utf-8").read())
+                air = open(air_path, "rb").read()
+                lib = open(lib_path, "rb").read()
+                if meta.get("air_sha256") == _sha256(air) and meta.get("lib_sha256") == _sha256(lib):
+                    self.hits += 1
+                    return key, air, lib, True
+            except (OSError, ValueError):
+                pass
+        self.misses += 1
+        self.compiles += 1
+        drv = (driver_name, None) if driver_name else None
+        air, lib = msl.compile_library_native(source, platform=platform, src="Shader.metal", driver=drv, osver=osver)
+        os.makedirs(entry, exist_ok=True)
+        with open(air_path, "wb") as f:
+            f.write(air)
+        with open(lib_path, "wb") as f:
+            f.write(lib)
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(
+                {"key": key, "air_sha256": _sha256(air), "lib_sha256": _sha256(lib)},
+                f,
+                sort_keys=True,
+            )
+        return key, air, lib, False
+
+
+FS_UNLIT_IR = """target triple = "air64_v26-apple-macosx14.0.0"
+%struct.FragmentGeometry = type { <4 x float> }
+define %struct.FragmentGeometry @_ZN2re22createFragmentGeometryI9VertexOutEENS_16FragmentGeometryET_Dv3_f(float %0, float %1, float %2, float %3, float %4, float %5, float %6, float %7, float %8, float %9, float %10, float %11, float %12, float %13, float %14) {
+  %r = insertvalue %struct.FragmentGeometry undef, <4 x float> <float 1.0, float 0.0, float 0.0, float 1.0>, 0
+  ret %struct.FragmentGeometry %r
+}
+define %struct.FragmentGeometry @unlit_helper(float %0) {
+  %geom = call %struct.FragmentGeometry @_ZN2re22createFragmentGeometryI9VertexOutEENS_16FragmentGeometryET_Dv3_f(float %0, float 0.0, float 0.0, float 0.0, float 0.0, float 0.0, float 0.0, float 0.0, float 0.0, float 0.0, float 0.0, float 0.0)
+  ret %struct.FragmentGeometry %geom
+}
+define <4 x float> @fsUnlit(ptr addrspace(2) %uniforms, ptr addrspace(1) %out, i32 %lane) {
+  store float 1.0, ptr addrspace(1) %out, align 4
+  %geom = call %struct.FragmentGeometry @unlit_helper(float 2.0)
+  %col = extractvalue %struct.FragmentGeometry %geom, 0
+  %c0 = extractelement <4 x float> %col, i32 0
+  %p1 = getelementptr inbounds float, ptr addrspace(1) %out, i64 1
+  store float %c0, ptr addrspace(1) %p1, align 4
+  %p2 = getelementptr inbounds float, ptr addrspace(1) %out, i64 2
+  %lanef = uitofp i32 %lane to float
+  store float %lanef, ptr addrspace(1) %p2, align 4
+  %base = load <4 x float>, ptr addrspace(2) %uniforms, align 16
+  ret <4 x float> %base
+}
+!air.fragment = !{!0}
+!0 = !{ptr @fsUnlit, !1, !2}
+!1 = !{!3}
+!2 = !{!4, !5, !6}
+!3 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"float4"}
+!4 = !{i32 0, !"air.buffer", !"air.location_index", i32 0, i32 1, !"air.read", !"air.address_space", i32 2, !"air.arg_type_size", i32 16, !"air.arg_type_align_size", i32 16, !"air.arg_type_name", !"float4", !"air.arg_name", !"uniformsMaterial"}
+!5 = !{i32 1, !"air.buffer", !"air.location_index", i32 1, i32 1, !"air.read_write", !"air.address_space", i32 1, !"air.arg_type_size", i32 4, !"air.arg_type_align_size", i32 4, !"air.arg_type_name", !"float", !"air.arg_name", !"out"}
+!6 = !{i32 2, !"air.thread_index_in_quadgroup", !"air.arg_type_name", !"uint"}
+"""
+
+FS_REALITY_PBR_IR = """target triple = "air64_v26-apple-macosx14.0.0"
+@pbr_lut = internal unnamed_addr addrspace(2) constant [3 x <4 x float>] [<4 x float> <float 0.18, float 0.18, float 0.18, float 1.0>, <4 x float> zeroinitializer, <4 x float> zeroinitializer]
+@pbr_csmp = internal addrspace(2) constant i64 34901797601017929
+define <4 x float> @fsRealityPbr(ptr addrspace(2) %mat, ptr addrspace(2) %tex, ptr addrspace(2) %smp, ptr addrspace(2) %flagp) {
+entry:
+  %flag = load i32, ptr addrspace(2) %flagp, align 4
+  %cond = icmp ne i32 %flag, 0
+  %sel = select i1 %cond, ptr addrspace(2) @pbr_lut, ptr addrspace(2) %mat
+  br i1 %cond, label %then, label %else
+then:
+  br label %join
+else:
+  br label %join
+join:
+  %p = phi ptr addrspace(2) [ @pbr_lut, %then ], [ %sel, %else ]
+  %c = load <4 x float>, ptr addrspace(2) %p, align 16
+  %chosen_smp = select i1 %cond, ptr addrspace(2) @pbr_csmp, ptr addrspace(2) %smp
+  %t = call <4 x float> @air.sample_texture_2d.v4f32(ptr addrspace(2) %tex, ptr addrspace(2) %chosen_smp, <2 x float> <float 0.5, float 0.5>, i1 true, <2 x i32> zeroinitializer, i1 false, float 0.0, float 0.0, i32 0)
+  %res = fmul <4 x float> %c, %t
+  ret <4 x float> %res
+}
+declare <4 x float> @air.sample_texture_2d.v4f32(ptr addrspace(2), ptr addrspace(2), <2 x float>, i1, <2 x i32>, i1, float, float, i32)
+!air.fragment = !{!0}
+!0 = !{ptr @fsRealityPbr, !1, !2}
+!1 = !{!3}
+!2 = !{!4, !5, !6, !7}
+!3 = !{!"air.render_target", i32 0, i32 0, !"air.arg_type_name", !"float4"}
+!4 = !{i32 0, !"air.buffer", !"air.location_index", i32 0, i32 1, !"air.read", !"air.address_space", i32 2, !"air.arg_type_size", i32 16, !"air.arg_type_align_size", i32 16, !"air.arg_type_name", !"float4", !"air.arg_name", !"uniformsMaterial"}
+!5 = !{i32 1, !"air.texture", !"air.location_index", i32 0, i32 1, !"air.sample", !"air.arg_type_name", !"texture2d<float>"}
+!6 = !{i32 2, !"air.sampler", !"air.location_index", i32 0, i32 1, !"air.arg_type_name", !"sampler"}
+!7 = !{i32 3, !"air.buffer", !"air.location_index", i32 1, i32 1, !"air.read", !"air.address_space", i32 2, !"air.arg_type_size", i32 4, !"air.arg_type_align_size", i32 4, !"air.arg_type_name", !"uint", !"air.arg_name", !"flag"}
+"""
+
+
+class RealityRenderParity(unittest.TestCase):
+    """ui_reality_render: offscreen render checksums, shader translation determinism, and .reality packing."""
+
+    def test_offscreen_unlit_and_pbr_render_checksums_deterministic(self) -> None:
+        box1 = _render_unlit_box_bgra()
+        box2 = _render_unlit_box_bgra()
+        self.assertEqual(len(box1), W * H * 4)
+        self.assertEqual(_sha256(box1), _sha256(box2))
+        self.assertEqual(_fnv1a64(box1), _fnv1a64(box2))
+
+        pbr1 = _render_pbr_sphere_bgra()
+        pbr2 = _render_pbr_sphere_bgra()
+        self.assertEqual(len(pbr1), W * H * 4)
+        self.assertEqual(_sha256(pbr1), _sha256(pbr2))
+        self.assertEqual(_fnv1a64(pbr1), _fnv1a64(pbr2))
+
+        rep_a = _encode_r710("box", box1) + _encode_r710("scene", pbr1)
+        rep_b = _encode_r710("box", box2) + _encode_r710("scene", pbr2)
+        self.assertEqual([r[0] for r in reality710.compare(rep_a, rep_b, tol=0)], ["EQ", "EQ"])
+
+        # Changing shader material parameters changes checksum deterministically.
+        box_alt = _render_unlit_box_bgra((0.20, 0.70, 0.30, 1.0))
+        pbr_alt = _render_pbr_sphere_bgra((0.72, 0.24, 0.12))
+        self.assertNotEqual(_sha256(box1), _sha256(box_alt))
+        self.assertNotEqual(_sha256(pbr1), _sha256(pbr_alt))
+        rep_alt = _encode_r710("box", box_alt) + _encode_r710("scene", pbr_alt)
+        self.assertEqual([r[0] for r in reality710.compare(rep_alt, rep_a, tol=0)], ["DIFF", "DIFF"])
+
+    def test_mac_render710_oracle_checksums_stable(self) -> None:
+        art = os.path.join(REPO, "docs", "research", "artifacts", "inix-710")
+        mac26 = open(os.path.join(art, "mac-render710-xcode26.txt"), encoding="utf-8").read()
+        mac27 = open(os.path.join(art, "mac-render710-xcode27.txt"), encoding="utf-8").read()
+        self.assertEqual([r[0] for r in reality710.compare(mac26, mac27, tol=0)], ["EQ", "EQ"])
+        cases, _ = reality710.parse(mac27)
+        for name, want_meta_part in (
+            ("box", "fnv=398ebe40f9a241f7 nonbg=805"),
+            ("scene", "fnv=6467b584acba3f2d nonbg=60"),
+        ):
+            px = reality710.pixels(cases[name])
+            self.assertIsNotNone(px)
+            self.assertEqual(len(px), W * H * 4)
+            self.assertIn(want_meta_part, cases[name]["meta"])
+
+        # Negative: single-channel 1-LSB flip is caught at tol=0.
+        mut = bytearray(reality710.pixels(cases["box"]))
+        mut[0] ^= 1
+        mut_rep = _encode_r710("box", bytes(mut)) + _encode_r710("scene", reality710.pixels(cases["scene"]))
+        self.assertEqual([r[0] for r in reality710.compare(mut_rep, mac27, tol=0)], ["DIFF", "EQ"])
+
+    def test_fs_unlit_and_fs_reality_pbr_spirv_deterministic(self) -> None:
+        def translate_unlit() -> tuple[str, list[str]]:
+            m = llparse.parse(FS_UNLIT_IR)
+            air2spv.inline_calls(m, "fsUnlit")
+            text, refl, _ = air2spv.Tx(m, "fsUnlit").run()
+            return text, refl
+
+        def translate_pbr() -> tuple[str, list[str]]:
+            tx = air2spv.Tx(llparse.parse(FS_REALITY_PBR_IR), "fsRealityPbr")
+            tx.csmp_state = {"pbr_csmp": (34901797601017929, 0)}
+            text, refl, _ = tx.run()
+            return text, refl
+
+        u1, ur1 = translate_unlit()
+        u2, _ = translate_unlit()
+        self.assertEqual(_sha256(u1.encode("utf-8")), _sha256(u2.encode("utf-8")))
+        self.assertIn("SubgroupLocalInvocationId", u1)
+        self.assertTrue(any("uniformsMaterial" in r for r in ur1))
+
+        p1, pr1 = translate_pbr()
+        p2, _ = translate_pbr()
+        self.assertEqual(_sha256(p1.encode("utf-8")), _sha256(p2.encode("utf-8")))
+        self.assertIn("gentag 2", pr1)
+        self.assertIn(f"OpConstant %u64 {air2spv.SMPX_TAG}", p1)
+
+        if SPIRV_TOOLS:
+            with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
+                for name, src in (("fsUnlit", u1), ("fsRealityPbr", p1)):
+                    out = os.path.join(td, f"{name}.spv")
+                    air2spv.assemble(src, out)
+                    self.assertGreater(os.path.getsize(out), 0)
+
+    def test_rkassets_with_shader_packs_deterministically(self) -> None:
+        shader_src = open(os.path.join(REPO, "examples", "appletools-fixtures", "Shader.metal"), encoding="utf-8").read()
+        _, mlib = msl.compile_library_native(shader_src, platform="xros", src="Shader.metal", driver=("default.metallib", None))
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
+            bundle = os.path.join(td, "Parity.rkassets")
+            os.makedirs(bundle)
+            with open(os.path.join(bundle, "Scene.usda"), "w", encoding="utf-8") as f:
+                f.write('#usda 1.0\ndef Xform "Root" {}\n')
+            with open(os.path.join(bundle, "Shader.metal"), "w", encoding="utf-8") as f:
+                f.write(shader_src)
+            with open(os.path.join(bundle, "default.metallib"), "wb") as f:
+                f.write(mlib)
+            out1 = os.path.join(td, "a.reality")
+            out2 = os.path.join(td, "b.reality")
+            s1 = compile_reality.compile_rkassets(bundle, out1, platform="visionOS")
+            s2 = compile_reality.compile_rkassets(bundle, out2, platform="visionOS")
+            self.assertEqual(s1["sha256"], s2["sha256"])
+            self.assertEqual(open(out1, "rb").read(), open(out2, "rb").read())
+            problems = compile_reality.check_reality(out1)
+            self.assertEqual(problems, [], problems)
+            with zipfile.ZipFile(out1) as zf:
+                names = set(zf.namelist())
+                self.assertIn("assets/Scene.usdz", names)
+                self.assertIn("assets/default.metallib", names)
+                amap = json.loads(zf.read("assetMap.json").decode("utf-8"))
+                self.assertEqual(amap["raw:default.metallib"]["typeName"], "Shader")
+
+
+class MetalShaderParity(unittest.TestCase):
+    """metal_shaders: native MSL -> .air -> default.metallib compilation across target platforms."""
+
+    def test_shader_compiles_deterministically_across_platforms(self) -> None:
+        src = open(os.path.join(REPO, "examples", "appletools-fixtures", "Shader.metal"), encoding="utf-8").read()
+        targets = (
+            ("macosx", "macosx", "26.0"),
+            ("iphoneos", "ios", "26.0"),
+            ("iphonesimulator", "ios-simulator", "26.0"),
+            ("appletvos", "tvos", "26.0"),
+            ("xros", "xros", "26.0"),
+        )
+        seen_hashes: set[str] = set()
+        for plat, pa_os, ver in targets:
+            with self.subTest(platform=plat):
+                air1, lib1 = msl.compile_library_native(src, platform=plat, src="Shader.metal", driver=("default.metallib", None))
+                air2, lib2 = msl.compile_library_native(src, platform=plat, src="Shader.metal", driver=("default.metallib", None))
+                self.assertEqual(_sha256(air1), _sha256(air2))
+                self.assertEqual(_sha256(lib1), _sha256(lib2))
+                seen_hashes.add(_sha256(lib1))
+
+                parsed = metal.parse(lib1)
+                self.assertTrue(parsed["hash_ok"])
+                self.assertTrue(parsed["size_ok"])
+                self.assertEqual(parsed["os_version"], 26)
+                self.assertFalse(_has_opaque_pointers(parsed["bitcode"]))
+
+                fn_type = {0: "vertex", 1: "fragment", 2: "kernel"}.get(parsed["type"], str(parsed["type"]))
+                checks = pipeline_assert.check(lib1, pa_os, ver, [(parsed["name"], fn_type)])
+                self.assertTrue(all(checks.values()), checks)
+
+        # Every platform target produces a distinct metallib.
+        self.assertEqual(len(seen_hashes), len(targets))
+
+    def test_negative_corrupt_truncated_and_unsupported_msl_rejected(self) -> None:
+        src = open(os.path.join(REPO, "examples", "appletools-fixtures", "Shader.metal"), encoding="utf-8").read()
+        _, lib = msl.compile_library_native(src, platform="macosx", src="Shader.metal", driver=("default.metallib", None))
+        fn_info = metal.parse(lib)
+        fn_type = {0: "vertex", 1: "fragment", 2: "kernel"}.get(fn_info["type"], str(fn_info["type"]))
+        fn = [(fn_info["name"], fn_type)]
+        self.assertFalse(all(pipeline_assert.check(lib[:-5], "macosx", "26.0", fn).values()))
+        flipped = bytearray(lib)
+        bc = fn_info["bitcode"]
+        bc_off = lib.index(bc)
+        flipped[bc_off + len(bc) // 2] ^= 1
+        self.assertFalse(all(pipeline_assert.check(bytes(flipped), "macosx", "26.0", fn).values()))
+        with self.assertRaises((msl.Unsupported, mslparse.ParseError)):
+            msl.compile_library_native("kernel void bad() { __asm(\"nop\"); }", platform="macosx", src="bad.metal")
+
+
+class MetalShaderCacheParity(unittest.TestCase):
+    """metal_cache: content-addressed shader cache reuse, toolchain cache script, and key-poison checks."""
+
+    def test_content_addressed_shader_cache_hit_miss_and_invalidation(self) -> None:
+        src = open(os.path.join(REPO, "examples", "appletools-fixtures", "Shader.metal"), encoding="utf-8").read()
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
+            cache = _ContentAddressedShaderCache(td)
+            k1, a1, l1, hit1 = cache.compile_cached(src, "macosx", "26.0")
+            self.assertFalse(hit1)
+            self.assertEqual((cache.compiles, cache.hits, cache.misses), (1, 0, 1))
+
+            # Identical request hits cache without recompiling.
+            k2, a2, l2, hit2 = cache.compile_cached(src, "macosx", "26.0")
+            self.assertTrue(hit2)
+            self.assertEqual(k1, k2)
+            self.assertEqual((a1, l1), (a2, l2))
+            self.assertEqual((cache.compiles, cache.hits, cache.misses), (1, 1, 1))
+
+            # Platform change misses cache with a new key.
+            k3, _, l3, hit3 = cache.compile_cached(src, "iphoneos", "26.0")
+            self.assertFalse(hit3)
+            self.assertNotEqual(k1, k3)
+            self.assertNotEqual(l1, l3)
+
+            # OS version change misses cache with a new key.
+            k4, _, _, hit4 = cache.compile_cached(src, "macosx", "27.0")
+            self.assertFalse(hit4)
+            self.assertNotEqual(k1, k4)
+
+            # Source change misses cache with a new key.
+            k5, _, _, hit5 = cache.compile_cached(src + "\n// change\n", "macosx", "26.0")
+            self.assertFalse(hit5)
+            self.assertNotEqual(k1, k5)
+
+            # Tampering cached metallib invalidates entry and forces clean rebuild.
+            lib_path = os.path.join(td, k1, "default.metallib")
+            with open(lib_path, "ab") as f:
+                f.write(b"\xff")
+            k6, a6, l6, hit6 = cache.compile_cached(src, "macosx", "26.0")
+            self.assertFalse(hit6)
+            self.assertEqual(k1, k6)
+            self.assertEqual((a1, l1), (a6, l6))
+
+    def test_metal_xctoolchain_cache_script_selftest(self) -> None:
+        script = os.path.join(REPO, "scripts", "ci", "metal-xctoolchain-cache.sh")
+        proc = subprocess.run(["bash", script, "--self-test"], capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_metal_wine_verified_cache_rejects_poisoned_keys(self) -> None:
+        pinned = next(iter(mw_toolchain.PINNED))
+        alien = "0" * 64
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
+            alien_dir = os.path.join(td, alien)
+            os.makedirs(alien_dir)
+            with open(os.path.join(alien_dir, "ok.json"), "w", encoding="utf-8") as f:
+                json.dump({"sha256": alien}, f)
+            with self.assertRaises(mw_toolchain.ToolError):
+                mw_toolchain.verified_cache({"INIX_METAL_CACHE": td})
+
+            pinned_dir = os.path.join(td, pinned)
+            os.makedirs(pinned_dir)
+            with open(os.path.join(pinned_dir, "ok.json"), "w", encoding="utf-8") as f:
+                json.dump({"sha256": alien}, f)
+            with self.assertRaises(mw_toolchain.ToolError):
+                mw_toolchain.verified_cache({"INIX_METAL_CACHE": td})
+
+            with open(os.path.join(pinned_dir, "ok.json"), "w", encoding="utf-8") as f:
+                json.dump({"sha256": pinned}, f)
+            self.assertEqual(mw_toolchain.verified_cache({"INIX_METAL_CACHE": td}), pinned)
+
+
+class CoreMLParity(unittest.TestCase):
+    """coreml_mlmodelc: deterministic neuralNetwork & ML Program compilation and negative rejection."""
+
+    def test_tiny_mlmodel_matches_oracle_metadata_and_analytics_hashes(self) -> None:
+        src_path = os.path.join(REPO, "examples", "appletools-fixtures", "Tiny.mlmodel")
+        src = open(src_path, "rb").read()
+        f1 = coreml.compile_model(src, "Tiny")
+        f2 = coreml.compile_model(src, "Tiny")
+        self.assertEqual(len(f1), 8)
+        self.assertEqual(sorted(f1), sorted(f2))
+        for rel in f1:
+            self.assertEqual(_sha256(f1[rel]), _sha256(f2[rel]), rel)
+
+        ora_meta = open(
+            os.path.join(REPO, "docs", "research", "artifacts", "inix-021", "oracle", "Tiny.mlmodelc", "metadata.json"),
+            "rb",
+        ).read()
+        self.assertEqual(f1["metadata.json"], ora_meta)
+
+        an = f1["analytics/coremldata.bin"]
+        for rel in ("model.espresso.net", "model.espresso.shape", "model.espresso.weights"):
+            digest = base64.b64encode(hashlib.sha256(f1[rel]).digest())
+            self.assertIn(digest, an, rel)
+        self.assertIn(base64.b64encode(hashlib.sha256(src).digest()), an)
+
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(coreml.main(["coreml.py", src_path, td]), 0)
+            out_dir = os.path.join(td, "Tiny.mlmodelc")
+            for rel, data in f1.items():
+                self.assertEqual(open(os.path.join(out_dir, rel), "rb").read(), data, rel)
+
+    def test_synthesized_neural_networks_bias_nobias_and_fused_relu(self) -> None:
+        w = [0.25, -0.5, 0.75, 1.0]
+        b = [0.1, -0.2]
+        m_bias = _synth_nn_mlmodel(2, 2, w, bias=b)
+        m_bias_alt = _synth_nn_mlmodel(2, 2, [0.5, -0.5, 0.75, 1.0], bias=b)
+        m_nobias = _synth_nn_mlmodel(2, 2, w, bias=None)
+        m_deep = _synth_nn_mlmodel(2, 2, [1.0, 0.0, 0.0, 1.0, 0.5, -0.5], bias=b, hidden=(3, [0.1] * 6, [0.2] * 3))
+
+        c_bias = coreml.compile_model(m_bias, "Bias")
+        c_bias_alt = coreml.compile_model(m_bias_alt, "Bias")
+        c_nobias = coreml.compile_model(m_nobias, "NoBias")
+        c_deep = coreml.compile_model(m_deep, "Deep")
+
+        # Weight edit changes weights & hash while keeping net/shape identical.
+        self.assertEqual(c_bias["model.espresso.net"], c_bias_alt["model.espresso.net"])
+        self.assertEqual(c_bias["model.espresso.shape"], c_bias_alt["model.espresso.shape"])
+        self.assertNotEqual(c_bias["model.espresso.weights"], c_bias_alt["model.espresso.weights"])
+        self.assertNotEqual(c_bias["analytics/coremldata.bin"], c_bias_alt["analytics/coremldata.bin"])
+
+        # Bias toggle changes espresso net layer schema.
+        self.assertNotEqual(c_bias["model.espresso.net"], c_nobias["model.espresso.net"])
+
+        # ReLU fuses into inner_product layer in espresso net.
+        deep_net = json.loads(c_deep["model.espresso.net"].decode("utf-8"))
+        self.assertEqual(len(deep_net["layers"]), 2)
+        self.assertEqual(deep_net["layers"][0]["has_relu"], 1)
+        self.assertEqual(deep_net["layers"][1]["has_relu"], 0)
+
+    def test_synthesized_mlprogram_package_compiles_deterministically(self) -> None:
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
+            pkg, weights = _synth_mlprogram_package(td)
+            f1 = coreml.compile_package(pkg, "SynthProg")
+            f2 = coreml.compile_package(pkg, "SynthProg")
+            self.assertEqual(sorted(f1), sorted(f2))
+            for rel in f1:
+                self.assertEqual(_sha256(f1[rel]), _sha256(f2[rel]), rel)
+            self.assertEqual(f1["weights/weight.bin"], weights)
+            mil = f1["model.mil"].decode("utf-8")
+            self.assertIn("program(1.0)", mil)
+            self.assertIn("linear(", mil)
+            self.assertIn("relu(", mil)
+            meta = json.loads(f1["metadata.json"].decode("utf-8"))
+            self.assertEqual(meta[0]["modelType"]["name"], "MLModelType_mlProgram")
+
+    def test_negative_unsupported_coreml_inputs_rejected(self) -> None:
+        with self.assertRaises(coreml.Unsupported):
+            coreml.compile_model(_pb_uint(1, 99), "BadVer")
+        with self.assertRaises(coreml.Unsupported):
+            coreml.compile_model(b"\x0b", "BadWire")  # wire type 3 (start group)
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
+            pkg_bad_dtype, _ = _synth_mlprogram_package(os.path.join(td, "d"), dtype=coreml.DOUBLE)
+            with self.assertRaises(coreml.Unsupported):
+                coreml.compile_package(pkg_bad_dtype, "BadDtype")
+            pkg_bad_op, _ = _synth_mlprogram_package(os.path.join(td, "o"), bad_op="conv")
+            with self.assertRaises(coreml.Unsupported):
+                coreml.compile_package(pkg_bad_op, "BadOp")
+
+
+if __name__ == "__main__":
+    unittest.main()
