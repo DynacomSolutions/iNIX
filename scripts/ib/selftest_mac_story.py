@@ -114,8 +114,14 @@ class Refusals(unittest.TestCase):
     def test_deployment_before_10_13(self): self.refused(source("a01").replace('<deployment identifier="macosx"/>', '<deployment version="101200" identifier="macosx"/>', 1), "10.13")
 
     def test_touch_bar_controller_content_compiles(self):
-        out = aksb.compile_storyboard(source("a01").replace("</viewController>", '<touchBar key="touchBar"/></viewController>', 1), module="IBFixtures", solved=True)
-        self.assertIn("Info.plist", out)
+        import nibarchive
+        out = aksb.compile_storyboard(source("a01").replace("</viewController>", '<touchBar key="touchBar" id="tb1"><touchBarItems><touchBarItem id="ti1" identifier="x"/></touchBarItems></touchBar></viewController>', 1), module="IBFixtures", solved=True)
+        classes = [o["class"] for o in nibarchive.parse(out["NSViewController-v1.nib"])["objects"]]
+        self.assertIn("NSTouchBar", classes)
+        self.assertIn("NSTouchBarItem", classes)
+        bad = source("a01").replace("</viewController>", '<touchBar key="touchBar" id="tb1"><touchBarItems><totallyBogus/></touchBarItems></touchBar></viewController>', 1)
+        with self.assertRaisesRegex(ValueError, "totallyBogus"):
+            aksb.compile_storyboard(bad, module="IBFixtures", solved=True)
 
     def test_unknown_entry_point(self):
         self.refused(source("a01").replace('initialViewController="v1"', 'initialViewController="zz"'), "zz")

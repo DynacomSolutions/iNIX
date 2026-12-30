@@ -94,6 +94,8 @@ class Reader(unittest.TestCase):
             x = rt(f"{FX}/macos625/SbL.storyboard").replace('leftStrut="YES"', bad)
             with self.assertRaisesRegex(ValueError, "YES or NO"):
                 macnib.compile_storyboard(x, {"minimum_target": "12.0"})
+            with self.assertRaisesRegex(ValueError, "YES or NO"):
+                macnib.compile_xib(rt(f"{FX}/macos625/XibL.xib").replace('leftStrut="YES"', bad))
         x = rt(f"{FX}/macos618/ShowOne.storyboard")
         self.assertIn("Info.plist", macnib.compile_storyboard(x, {"minimum_target": "28.0"}))
 
@@ -416,6 +418,32 @@ class Compiler(unittest.TestCase):
             doc = os.path.splitext(fixture)[0] + (".storyboardc" if fixture.endswith("storyboard") else ".nib")
             compiled = ic.compile_one(doc, text.replace(old, new))
             self.assertTrue(compiled, (fixture, old))
+        # Assert exact decoded fields for newly supported macOS shapes (mo-2fys2j)
+        ctrl = ic.compile_one("macos/Controls.storyboardc", rt(f"{FX}/macos/Controls.storyboard").replace('state="on" inset="2" id="CTL-01-kc"', 'state="off" inset="2" id="CTL-01-kc"'))
+        btn_cells = [dict((k, v) for k, _, v in o["values"]) for o in nib.parse(ctrl["CTL-01-vc-view-CTL-01-vw.nib"])["objects"] if o["class"] == "NSButtonCell"]
+        self.assertIn(67108864, [c.get("NSCellFlags") for c in btn_cells])
+        for beh, code in (("none", 2), ("documentWindow", 3), ("utilityWindow", 4), ("alertPanel", 5)):
+            xib_out = ic.compile_one("macos/MainMenu.nib", rt(f"{FX}/macos/MainMenu.xib").replace('animationBehavior="default"', f'animationBehavior="{beh}"'))
+            wins = [dict((k, v) for k, _, v in o["values"]) for o in nib.parse(xib_out[""])["objects"] if o["class"] == "NSWindowTemplate"]
+            self.assertEqual([w.get("NSWindowAnimationBehavior") for w in wins], [code], beh)
+            sb_out = macnib.compile_storyboard(rt(f"{FX}/macos625/SbL.storyboard").replace('animationBehavior="default"', f'animationBehavior="{beh}"'), {"minimum_target": "12.0"})
+            sb_wins = [dict((k, v) for k, _, v in o["values"]) for o in nib.parse(sb_out["NSWindowController-wc00-aa-001.nib"])["objects"] if o["class"] == "NSWindowTemplate"]
+            self.assertEqual([w.get("NSWindowAnimationBehavior") for w in sb_wins], [code], beh)
+        # Check exact typeface/flags for boldSystem, user, label and reject size="0"
+        win_base = rt(f"{FX}/macos/Window.storyboard")
+        for attr, want_name, want_size, want_flags in (
+            ('metaFont="boldSystem"', b".AppleSystemUIFontBold", 13.0, 2072),
+            ('metaFont="user" size="99"', b"Helvetica", 99.0, 273),
+            ('metaFont="label" size="99"', b".AppleSystemUIFont", 99.0, 2843),
+            ('metaFont="message" size="16"', b".AppleSystemUIFont", 16.0, 1044),
+        ):
+            out = ic.compile_one("macos/Window.storyboardc", win_base.replace('metaFont="system"', attr))
+            objs = nib.parse(out["WIN-01-vc-view-WIN-01-vw.nib"])["objects"]
+            got = [(bytes(dict((k, v) for k, _, v in objs[int(fv["NSName"])]["values"])["NS.bytes"]), fv["NSSize"], fv["NSfFlags"])
+                   for o in objs if o["class"] == "NSFont" for fv in [dict((k, v) for k, _, v in o["values"])]]
+            self.assertIn((want_name, want_size, want_flags), got, attr)
+        with self.assertRaises(ValueError):
+            ic.compile_one("macos/Window.storyboardc", win_base.replace('metaFont="system"', 'metaFont="system" size="0"'))
         for fn, src in ((xib2nib.compile_xib, "macos/MainMenu.xib"),
                         (macnib.compile_xib, "ios/BadgeView.xib"), (macnib.compile_storyboard, "ios/Main.storyboard")):
             with self.assertRaises(ValueError, msg=src):

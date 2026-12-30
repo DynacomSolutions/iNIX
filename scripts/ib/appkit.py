@@ -1499,11 +1499,11 @@ def web_view(nib, r, o, put):
                 yn("NSViewClipsToBoundsKeyName", True), f("IBNSSafeAreaLayoutGuide", "nil"), f("IBNSLayoutMarginsGuide", "nil"), f("IBNSClipsToBounds", "int8", 0))
     act = S("panGestureRecognized:"); pan = lambda *more: O("NSPanGestureRecognizer", yn("NSGestureRecognizer.disabled", True), yn("NSGestureRecognizer.delaysPrimaryMouseButtonEvents", True), f("NSGestureRecognizer.action", "object", act), *more, f("NSPanGestureRecognizer.numberOfTouchesRequired", "int8", 1))
     tail = (f("NSGestureRecognizer.target", "nil"), f("NSGestureRecognizer.delegate", "nil"))
-    cfg = r.kid("configuration", "wkWebViewConfiguration"); c = Read(cfg) if cfg is not None else None; pr = c.kid("preferences", "wkPreferences") if c is not None else None
-    av = c.kid("mediaTypesRequiringUserActionForPlayback", "audiovisualMediaTypes") if c is not None else None; air = c.yes("allowsAirPlayForMediaPlayback", True) if c is not None else True; p = Read(pr) if pr is not None else None
+    cfg = r.kid("configuration", "wkWebViewConfiguration"); need(cfg is not None, "a <wkWebView> without a configuration was not measured"); c = Read(cfg); pr = c.kid("preferences", "wkPreferences")
+    av = c.kid("mediaTypesRequiringUserActionForPlayback", "audiovisualMediaTypes"); air = c.yes("allowsAirPlayForMediaPlayback", True); p = Read(pr) if pr is not None else None
     if av is not None: a = Read(av); [a.get(k) for k in ("none", "audio", "video", "all")]; a.done()
     mfs = p.num("minimumFontSize", 0.0) if p is not None else 0.0; jw = p.yes("javaScriptCanOpenWindowsAutomatically", True) if p is not None else True; js = p.yes("javaScriptEnabled", True) if p is not None else True
-    if c is not None: c.done()
+    c.done()
     if p is not None: p.done()
     conf = O("WKWebViewConfiguration", f("processPool", "object", O("WKProcessPool")), f("preferences", "object", O("WKPreferences", f("minimumFontSize", "double", mfs), yn("javaScriptCanOpenWindowsAutomatically", jw), yn("javaScriptEnabled", js), yn("shouldPrintBackgrounds", False), yn("tabFocusesLinks", False), yn("textInteractionEnabled", True))),
              f("userContentController", "object", O("WKUserContentController")), f("websiteDataStore", "object", O("WKWebsiteDataStore", yn("isDefaultDataStore", True))), yn("suppressesIncrementalRendering", False), f("applicationNameForUserAgent", "object", S("")),

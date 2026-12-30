@@ -99,8 +99,12 @@ class Refusals(unittest.TestCase):
 
     def test_web_view_without_preferences_compiles(self):
         with open(os.path.join(FX, "e3-wk-def.xib"), encoding="utf-8") as f:
-            t = f.read().replace('<wkPreferences key="preferences" />', "")
-        self.assertEqual(build(parse(text=t)), build(parse("e3-wk-def")))
+            t = f.read()
+        self.assertEqual(build(parse(text=t.replace('<wkPreferences key="preferences" />', ""))), build(parse("e3-wk-def")))
+        import re
+        no_cfg = re.sub(r"<wkWebViewConfiguration.*?</wkWebViewConfiguration>", "", t, flags=re.S)
+        with self.assertRaisesRegex(ValueError, "configuration"):
+            build(parse(text=no_cfg))
 
     def test_stack_view_with_a_class_compiles(self):
         t = gen.DOCS["Bare"]().replace("<subviews>", '<subviews><stackView customClass="MyStack" alignment="top" id="zz"><rect key="frame" x="0" y="0" width="10" height="10"/></stackView>', 1)

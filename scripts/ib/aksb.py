@@ -337,11 +337,63 @@ class Story:
         null = O("NSNull"); val = lambda a: b.s(a.get("value") or "") if a.get("type") == "string" else null
         return [O("NSIBUserDefinedRuntimeAttributesConnector", f("NSObject", "object", sw), f("NSValues", "object", b.arr([val(a) for a in rt], "NSArray")), f("NSKeyPaths", "object", b.arr([b.s(a.get("keyPath")) for a in rt], "NSArray")))]
 
+    def touch_bar(self, b, tb):
+        allowed_attrs = {
+            "id", "key", "customClass", "customModule", "customModuleProvider",
+            "customizationIdentifier", "principalItemIdentifier",
+            "defaultItemIdentifiers", "customizationAllowedItemIdentifiers",
+            "customizationRequiredItemIdentifiers", "escapeKeyReplacementItemIdentifier",
+        }
+        extra_attrs = set(tb.attrib) - allowed_attrs
+        need(not extra_attrs, f"unsupported {sorted(extra_attrs)} on <touchBar>")
+        item_tags = {"touchBarItem", "touchBarSpacerItem", "touchBarGroupItem", "touchBarPopoverItem", "colorPickerTouchBarItem", "sliderTouchBarItem", "sharingServicePickerTouchBarItem"}
+        items = []
+        for child in tb:
+            if child.tag == "touchBarItems":
+                for it in child:
+                    need(it.tag in item_tags, f"unsupported element <{it.tag}> in <touchBarItems>")
+                    items.append(self._touch_bar_item(b, it))
+            elif child.tag in item_tags:
+                items.append(self._touch_bar_item(b, child))
+            elif child.tag == "connections":
+                continue
+            else:
+                need(False, f"unsupported element <{child.tag}> in <touchBar>")
+        fields = []
+        if tb.get("customizationIdentifier"):
+            fields.append(f("NSTouchBarCustomizationIdentifier", "object", b.s(tb.get("customizationIdentifier"))))
+        if tb.get("principalItemIdentifier"):
+            fields.append(f("NSTouchBarPrincipalItemIdentifier", "object", b.s(tb.get("principalItemIdentifier"))))
+        if tb.get("defaultItemIdentifiers"):
+            ids = [x.strip() for x in tb.get("defaultItemIdentifiers").split(",") if x.strip()]
+            fields.append(f("NSTouchBarDefaultItemIdentifiers", "object", b.arr([b.s(x) for x in ids], "NSArray")))
+        if items:
+            fields.append(f("NSTouchBarItems", "object", b.arr(items, "NSArray")))
+        return O("NSTouchBar", *fields)
+
+    def _touch_bar_item(self, b, it):
+        allowed = {"id", "identifier", "visibilityPriority", "customizationLabel", "customClass", "customModule", "customModuleProvider"}
+        extra = set(it.attrib) - allowed
+        need(not extra, f"unsupported {sorted(extra)} on <{it.tag}>")
+        fields = []
+        if it.get("identifier"):
+            fields.append(f("NSTouchBarItemIdentifier", "object", b.s(it.get("identifier"))))
+        if it.get("customizationLabel"):
+            fields.append(f("NSTouchBarItemCustomizationLabel", "object", b.s(it.get("customizationLabel"))))
+        if it.get("visibilityPriority") is not None:
+            fields.append(f("NSTouchBarItemVisibilityPriority", "float", float(it.get("visibilityPriority"))))
+        return O("NSTouchBarItem", *fields)
+
     def controller_nib(self, c, uid):
         need(c.tag in ("viewController", "pagecontroller", "hostingController"), f"<{c.tag}> is not supported yet")
         b = Builder(); root = O("NSCustomObject", f("NSClassName", "object", b.s("NSObject"))); sw = O("NSClassSwapper"); full, table = self.templates(b, c); tmpl = [t for t, _, _ in full]
         so = self.scene_objects(b, c); used = self.used_cobjs(c); named = self.named_cobjs(c)
-        self.swapper(b, c, sw, uid, tmpl, [f("connectionsRequireClassSwapperForStoryboardCompilation", "false")] if not self.shown(c) else [], numbered=[t for t, _, src in full if src is not None], cos=([o for e, o in so if e in used and e in named], [o for e, o in so if e in used and e not in named]))
+        tb_el = c.find("touchBar")
+        tb_obj = self.touch_bar(b, tb_el) if tb_el is not None else None
+        extra_tail = [f("connectionsRequireClassSwapperForStoryboardCompilation", "false")] if not self.shown(c) else []
+        if tb_obj is not None:
+            extra_tail.append(f("NSNibTouchBar", "object", tb_obj))
+        self.swapper(b, c, sw, uid, tmpl, extra_tail, numbered=[t for t, _, src in full if src is not None], cos=([o for e, o in so if e in used and e in named], [o for e, o in so if e in used and e not in named]))
         ph = O("NSNibExternalObjectPlaceholder", f("NSExternalObjectPlaceholderIdentifier", "object", b.s("NSStoryboardPlaceholder")))
         app = O("NSCustomObject", f("NSClassName", "object", b.s("NSApplication"))); blank = [O("NSNibExternalObjectPlaceholder")] if self.blank(c) else []
         parts = {"sw": outlet_conn(b, sw, ph, "storyboard")}
@@ -349,7 +401,9 @@ class Story:
         names = [f"t{i}.{k}" for i in range(len(tmpl)) for k in ("controller", "storyboard")]; names.insert(2 * min(self.uuids.get("sw_at", 0), len(tmpl)), "sw")  # its place changes between runs (an NSSet)
         ud = [o for _, o in so]; need(not (ud and blank), "a user defaults controller next to a placeholder was not measured")
         link = self.cobj_links(b, c, sw, so)
-        return finish(b, root, [], self.runtime(b, c, sw) + [outlet_conn(b, root, sw, "sceneController")] + link + [parts[k] for k in names], [sw, *[t for t, _, _ in table], *ud, *blank, app, ph], [root] + [sw] * len(tmpl) + [root] * (2 + len(blank) + len(ud)))[0]
+        extra_keys = [tb_obj] if tb_obj is not None else []
+        extra_parents = [sw] if tb_obj is not None else []
+        return finish(b, root, [], self.runtime(b, c, sw) + [outlet_conn(b, root, sw, "sceneController")] + link + [parts[k] for k in names], [sw, *[t for t, _, _ in table], *ud, *blank, app, ph, *extra_keys], [root] + [sw] * len(tmpl) + [root] * (2 + len(blank) + len(ud)) + extra_parents)[0]
 
     def kids(self, c):
         """The controllers of the tab or split items of a container, in the document's order."""

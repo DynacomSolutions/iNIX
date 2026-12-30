@@ -490,10 +490,10 @@ def _interface_features() -> list[dict[str, Any]]:
         ),
         _feature(
             "ib-macos-deployment-targets",
-            "macOS deployment target range (10.13 to 27.0)",
+            "macOS deployment target range (10.13 to 27.0, forward >= 28.0 unmeasured)",
             "matched",
             ["macOS"],
-            "Matches Xcode 26 and 27 outputs across measured macOS deployment targets and refuses targets above 27.0 or below 10.13.",
+            "Matches Xcode 26 and 27 outputs across measured macOS deployment targets (10.13 to 27.0), accepts unmeasured targets >= 28.0 using the macOS 15+ format, and refuses targets below 10.13.",
             "scripts/ib/selftest.py; scripts/ib/selftest_mac_story.py",
         ),
         _feature(
@@ -501,7 +501,7 @@ def _interface_features() -> list[dict[str, Any]]:
             "WatchKit storyboard compilation and linking",
             "partial",
             ["watchOS"],
-            "Matches 36 WatchKit fixtures byte-for-byte and 11 up to hash-bucket order across 648 runs, refusing 3 unmeasured notification shapes.",
+            "Matches 36 WatchKit fixtures byte-for-byte and 11 up to hash-bucket order across 648 runs, and reproduces Apple ibtool failure diagnostics for the 3 unmeasured notification shapes.",
             "scripts/ib/watchsb.py; scripts/ib/selftest_watch.py",
         ),
         _feature(
@@ -517,15 +517,15 @@ def _interface_features() -> list[dict[str, Any]]:
             "Refusal of invalid or unmeasured segue, button, font, colour and constraint shapes",
             "partial",
             ["iOS", "macOS", "tvOS", "visionOS"],
-            "Compiles borderless buttons, checkbox state off, services/window system menus, animationBehavior, message meta font, windowFrameColor, regularSquare bezelStyle and Xcode 27 UIKit shapes; still refuses invalid trait keys, cross-runtime mismatches, bogus enum values and unknown attributes.",
+            "Compiles borderless buttons, checkbox state off, services/window system menus, animationBehavior, meta fonts with accurate typeface/flags, windowFrameColor, regularSquare bezelStyle and Xcode 27 UIKit shapes; still refuses invalid trait keys, cross-runtime mismatches, bogus enum values and unknown attributes. Newly enabled shapes are not yet byte-verified against Apple ibtool.",
             "scripts/ib/selftest.py (Compiler.ACCEPTED, Compiler.REJECT); scripts/ib/selftest_mac_story.py",
         ),
         _feature(
             "ib-refusal-window-struts-target-over-27",
             "Non-standard window struts and forward macOS deployment targets (>= 28.0)",
-            "matched",
+            "partial",
             ["macOS"],
-            "Accepts window position mask strut and sizable flags with YES/NO values and forward deployment targets above 27.0 while still refusing unknown mask keys or non-boolean values.",
+            "Accepts window position mask strut and sizable flags with YES/NO values and forward deployment targets above 27.0 while still refusing unknown mask keys or non-boolean values. Not yet byte-verified against Apple ibtool for sizable flags or targets >= 28.0.",
             "scripts/ib/macnib.py; scripts/ib/selftest.py (test_corpus551_struts_and_forward_targets)",
         ),
         _feature(
@@ -547,9 +547,9 @@ def _interface_features() -> list[dict[str, Any]]:
         _feature(
             "ib-refusal-unmeasured-macos-elements",
             "macOS touchBar, web view without prefs, classed stack view, tab tool tip and generic greys",
-            "matched",
+            "partial",
             ["macOS"],
-            "Compiles touchBar controller content, wkWebView without wkPreferences (default preferences), stack views with customClass, tabViewItem tool tips and genericGamma22GrayColorSpace greys in 0..1.",
+            "Serialises NSTouchBar controller content (validating children), defaults missing wkPreferences inside wkWebViewConfiguration (configuration remains required), compiles stack views with customClass, tabViewItem tool tips and genericGamma22GrayColorSpace greys in 0..1. Not yet byte-verified against Apple ibtool.",
             "scripts/ib/appkit.py; scripts/ib/aksb.py; scripts/ib/selftest_mac.py; scripts/ib/selftest_mac_story.py",
         ),
         _feature(
