@@ -88,6 +88,72 @@ def _line_number(text: str, offset: int) -> int:
     return text.count("\n", 0, offset) + 1
 
 
+def _strip_swift_comments(text: str) -> tuple[str, list[tuple[int, int]]]:
+    """Replace Swift comments with spaces and record string literal spans."""
+
+    out: list[str] = []
+    strings: list[tuple[int, int]] = []
+    i = 0
+    n = len(text)
+    in_string = False
+    str_start = 0
+    block_depth = 0
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if block_depth > 0:
+            if ch == "/" and nxt == "*":
+                block_depth += 1
+                out.extend((" ", " "))
+                i += 2
+            elif ch == "*" and nxt == "/":
+                block_depth -= 1
+                out.extend((" ", " "))
+                i += 2
+            elif ch == "\n":
+                out.append("\n")
+                i += 1
+            else:
+                out.append(" ")
+                i += 1
+            continue
+        if in_string:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(nxt)
+                i += 2
+                continue
+            if ch == '"':
+                in_string = False
+                strings.append((str_start, i + 1))
+            i += 1
+            continue
+        if ch == "/" and nxt == "/":
+            out.extend((" ", " "))
+            i += 2
+            while i < n and text[i] != "\n":
+                out.append(" ")
+                i += 1
+            continue
+        if ch == "/" and nxt == "*":
+            block_depth = 1
+            out.extend((" ", " "))
+            i += 2
+            continue
+        if ch == '"':
+            in_string = True
+            str_start = i
+        out.append(ch)
+        i += 1
+    if in_string:
+        strings.append((str_start, n))
+    return "".join(out), strings
+
+
+def _in_spans(offset: int, spans: Sequence[tuple[int, int]]) -> bool:
+    return any(start <= offset < end for start, end in spans)
+
+
 def discover_previews(paths: Iterable[Path]) -> list[PreviewTarget]:
     """Discover ``#Preview`` and ``PreviewProvider`` declarations in stable order."""
 
@@ -95,11 +161,15 @@ def discover_previews(paths: Iterable[Path]) -> list[PreviewTarget]:
     for path in sorted((Path(p) for p in paths), key=lambda p: p.as_posix()):
         if path.suffix not in SWIFT_EXTENSIONS or not path.is_file():
             continue
-        text = path.read_text(encoding="utf-8")
+        text, string_spans = _strip_swift_comments(path.read_text(encoding="utf-8"))
         for match in PREVIEW_RE.finditer(text):
+            if _in_spans(match.start(), string_spans):
+                continue
             title = match.group(2) or path.stem
             found.append(PreviewTarget(str(path), _line_number(text, match.start()), "#Preview", "", title))
         for match in PROVIDER_RE.finditer(text):
+            if _in_spans(match.start(), string_spans):
+                continue
             symbol = match.group(1)
             found.append(PreviewTarget(str(path), _line_number(text, match.start()), "PreviewProvider", symbol, symbol))
     return sorted(found, key=lambda p: (p.file, p.line, p.kind, p.symbol, p.title))
@@ -167,26 +237,226 @@ def _png_chunk(kind: bytes, payload: bytes) -> bytes:
     return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", zlib.crc32(kind + payload) & 0xFFFFFFFF)
 
 
-def write_placeholder_png(path: Path, targets: Sequence[PreviewTarget], width: int, height: int, seed: str) -> None:
-    """Write a placeholder RGBA PNG without external image libraries.
+_FONT_5X7: dict[str, tuple[str, ...]] = {
+    " ": ("00000", "00000", "00000", "00000", "00000", "00000", "00000"),
+    "!": ("00100", "00100", "00100", "00100", "00100", "00000", "00100"),
+    "#": ("01010", "11111", "01010", "01010", "11111", "01010", "00000"),
+    "(": ("00010", "00100", "01000", "01000", "01000", "00100", "00010"),
+    ")": ("01000", "00100", "00010", "00010", "00010", "00100", "01000"),
+    "+": ("00000", "00100", "00100", "11111", "00100", "00100", "00000"),
+    "-": ("00000", "00000", "00000", "11111", "00000", "00000", "00000"),
+    ".": ("00000", "00000", "00000", "00000", "00000", "01100", "01100"),
+    "/": ("00001", "00010", "00100", "00100", "01000", "10000", "00000"),
+    ":": ("00000", "01100", "01100", "00000", "01100", "01100", "00000"),
+    "_": ("00000", "00000", "00000", "00000", "00000", "00000", "11111"),
+    "0": ("01110", "10001", "10011", "10101", "11001", "10001", "01110"),
+    "1": ("00100", "01100", "00100", "00100", "00100", "00100", "01110"),
+    "2": ("01110", "10001", "00001", "00110", "01000", "10000", "11111"),
+    "3": ("11110", "00001", "00001", "01110", "00001", "00001", "11110"),
+    "4": ("00010", "00110", "01010", "10010", "11111", "00010", "00010"),
+    "5": ("11111", "10000", "11110", "00001", "00001", "10001", "01110"),
+    "6": ("01110", "10000", "11110", "10001", "10001", "10001", "01110"),
+    "7": ("11111", "00001", "00010", "00100", "01000", "01000", "01000"),
+    "8": ("01110", "10001", "10001", "01110", "10001", "10001", "01110"),
+    "9": ("01110", "10001", "10001", "01111", "00001", "00010", "01100"),
+    "A": ("01110", "10001", "10001", "11111", "10001", "10001", "10001"),
+    "B": ("11110", "10001", "10001", "11110", "10001", "10001", "11110"),
+    "C": ("01110", "10001", "10000", "10000", "10000", "10001", "01110"),
+    "D": ("11100", "10010", "10001", "10001", "10001", "10010", "11100"),
+    "E": ("11111", "10000", "10000", "11110", "10000", "10000", "11111"),
+    "F": ("11111", "10000", "10000", "11110", "10000", "10000", "10000"),
+    "G": ("01110", "10001", "10000", "10111", "10001", "10001", "01110"),
+    "H": ("10001", "10001", "10001", "11111", "10001", "10001", "10001"),
+    "I": ("01110", "00100", "00100", "00100", "00100", "00100", "01110"),
+    "J": ("00111", "00010", "00010", "00010", "10010", "10010", "01100"),
+    "K": ("10001", "10010", "10100", "11000", "10100", "10010", "10001"),
+    "L": ("10000", "10000", "10000", "10000", "10000", "10000", "11111"),
+    "M": ("10001", "11011", "10101", "10101", "10001", "10001", "10001"),
+    "N": ("10001", "11001", "10101", "10011", "10001", "10001", "10001"),
+    "O": ("01110", "10001", "10001", "10001", "10001", "10001", "01110"),
+    "P": ("11110", "10001", "10001", "11110", "10000", "10000", "10000"),
+    "Q": ("01110", "10001", "10001", "10001", "10101", "10010", "01101"),
+    "R": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
+    "S": ("01111", "10000", "10000", "01110", "00001", "00001", "11110"),
+    "T": ("11111", "00100", "00100", "00100", "00100", "00100", "00100"),
+    "U": ("10001", "10001", "10001", "10001", "10001", "10001", "01110"),
+    "V": ("10001", "10001", "10001", "10001", "10001", "01010", "00100"),
+    "W": ("10001", "10001", "10001", "10101", "10101", "11011", "10001"),
+    "X": ("10001", "10001", "01010", "00100", "01010", "10001", "10001"),
+    "Y": ("10001", "10001", "01010", "00100", "00100", "00100", "00100"),
+    "Z": ("11111", "00001", "00010", "00100", "01000", "10000", "11111"),
+}
 
-    The colour and simple target stripes are derived from the manifest digest,
-    so the placeholder is deterministic across hosts.
+
+def _fill_rect(buf: bytearray, width: int, height: int, x0: int, y0: int, x1: int, y1: int, rgba: tuple[int, int, int, int]) -> None:
+    xa, xb = max(0, x0), min(width, x1)
+    ya, yb = max(0, y0), min(height, y1)
+    if xa >= xb or ya >= yb:
+        return
+    row = bytes(rgba) * (xb - xa)
+    stride = width * 4
+    for y in range(ya, yb):
+        start = y * stride + xa * 4
+        buf[start:start + len(row)] = row
+
+
+def _stroke_rect(buf: bytearray, width: int, height: int, x0: int, y0: int, x1: int, y1: int, rgba: tuple[int, int, int, int], thickness: int = 1) -> None:
+    t = max(1, thickness)
+    _fill_rect(buf, width, height, x0, y0, x1, y0 + t, rgba)
+    _fill_rect(buf, width, height, x0, y1 - t, x1, y1, rgba)
+    _fill_rect(buf, width, height, x0, y0, x0 + t, y1, rgba)
+    _fill_rect(buf, width, height, x1 - t, y0, x1, y1, rgba)
+
+
+def _draw_text(buf: bytearray, width: int, height: int, x: int, y: int, text: str, rgba: tuple[int, int, int, int], scale: int = 1, max_width: int = 0) -> None:
+    cursor = x
+    advance = 6 * scale
+    limit = (x + max_width) if max_width > 0 else width
+    for ch in text.upper():
+        if cursor + 5 * scale > limit:
+            break
+        glyph = _FONT_5X7.get(ch, _FONT_5X7[" "])
+        for row_idx, bits in enumerate(glyph):
+            for col_idx, bit in enumerate(bits):
+                if bit == "1":
+                    _fill_rect(buf, width, height, cursor + col_idx * scale, y + row_idx * scale, cursor + (col_idx + 1) * scale, y + (row_idx + 1) * scale, rgba)
+        cursor += advance
+
+
+def write_placeholder_png(
+    path: Path,
+    targets: Sequence[PreviewTarget],
+    width: int,
+    height: int,
+    seed: str,
+    *,
+    platform: str = "ios",
+    device: str = "",
+    scheme: str = "",
+) -> None:
+    """Write a deterministic wireframe RGBA PNG without external image libraries.
+
+    Renders a readable layout card for each discovered preview target together
+    with platform/device metadata so Linux/CI builds can verify preview PNG
+    structure and layout without claiming to render real SwiftUI pixels.
     """
 
     digest = hashlib.sha256(seed.encode("utf-8")).digest()
-    base = tuple(digest[:3])
-    pixels = bytearray()
+    accent = (40 + digest[0] % 110, 95 + digest[1] % 110, 175 + digest[2] % 60, 255)
+    bg = (242, 244, 248, 255)
+    surface = (255, 255, 255, 255)
+    border = (196, 204, 218, 255)
+    ink = (28, 34, 46, 255)
+    muted = (92, 102, 120, 255)
+    header_bg = (24, 30, 42, 255)
+    header_fg = (242, 246, 252, 255)
+
+    rgba = bytearray(bytes(bg) * (width * height))
+    _stroke_rect(rgba, width, height, 0, 0, width, height, border, thickness=max(1, min(2, width // 64, height // 64)))
+
+    # Compact header bar for platform / device / scheme metadata
+    header_h = min(max(18, height // 14), max(24, height // 2))
+    if header_h < height:
+        _fill_rect(rgba, width, height, 0, 0, width, header_h, header_bg)
+        _fill_rect(rgba, width, height, 0, header_h - 2, width, header_h, accent)
+        scale = 2 if width >= 300 and header_h >= 34 else 1
+        title_parts = [platform.upper()]
+        if device:
+            title_parts.append(device)
+        if scheme:
+            title_parts.append(scheme)
+        header_text = " / ".join(title_parts)
+        text_y = max(2, (header_h - 7 * scale) // 2)
+        _draw_text(rgba, width, height, 10, text_y, header_text, header_fg, scale=scale, max_width=max(0, width - 20))
+
+    # Draw wireframe card per discovered preview target
+    pad = max(4, min(16, width // 24))
+    top = min(height, header_h + pad)
+    avail_h = max(0, height - top - pad)
     count = max(1, len(targets))
+    gap = max(4, min(12, avail_h // (count * 6 + 1))) if count > 1 else 0
+    card_h = max(12, (avail_h - gap * (count - 1)) // count) if avail_h > 0 else 0
+    shown = min(len(targets), max(1, avail_h // 16)) if avail_h >= 16 else 0
+
+    for idx in range(shown):
+        target = targets[idx]
+        y0 = top + idx * (card_h + gap)
+        y1 = min(height - pad, y0 + card_h)
+        if y1 <= y0 + 2:
+            break
+        _fill_rect(rgba, width, height, pad, y0, width - pad, y1, surface)
+        _stroke_rect(rgba, width, height, pad, y0, width - pad, y1, border, thickness=1)
+        # Subtle top badge bar (never a thick left accent border)
+        bar_h = min(4, max(2, (y1 - y0) // 10))
+        _fill_rect(rgba, width, height, pad, y0, width - pad, y0 + bar_h, accent)
+        inner_x = pad + max(6, pad // 2)
+        inner_w = max(0, width - 2 * pad - max(12, pad))
+        text_y = y0 + bar_h + 6
+        title_scale = 2 if width >= 300 and (y1 - y0) >= 64 else 1
+        if text_y + 7 * title_scale <= y1 - 2:
+            _draw_text(rgba, width, height, inner_x, text_y, target.title, ink, scale=title_scale, max_width=inner_w)
+            sub_y = text_y + 7 * title_scale + 5
+            if sub_y + 7 <= y1 - 2:
+                subtitle = f"{target.kind} {Path(target.file).name}:{target.line}"
+                _draw_text(rgba, width, height, inner_x, sub_y, subtitle, muted, scale=1, max_width=inner_w)
+
+    # Encode scanlines with PNG filter type 0
+    pixels = bytearray()
+    stride = width * 4
     for y in range(height):
         pixels.append(0)
-        for x in range(width):
-            stripe = (y * count) // height
-            accent = digest[(stripe + x // max(1, width // 32)) % len(digest)]
-            edge = x < 2 or y < 2 or x >= width - 2 or y >= height - 2
-            pixels.extend((255, 255, 255, 255) if edge else (base[0] ^ accent // 3, base[1] ^ accent // 5, base[2] ^ accent // 7, 255))
-    raw = b"\x89PNG\r\n\x1a\n" + _png_chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) + _png_chunk(b"IDAT", zlib.compress(bytes(pixels), 9)) + _png_chunk(b"IEND", b"")
+        pixels.extend(rgba[y * stride:(y + 1) * stride])
+    raw = (
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+        + _png_chunk(b"IDAT", zlib.compress(bytes(pixels), 9))
+        + _png_chunk(b"IEND", b"")
+    )
     _atomic_write_bytes(path, raw, label="output")
+
+
+def verify_png(data: bytes, expected_width: int | None = None, expected_height: int | None = None) -> dict[str, int]:
+    """Validate PNG signature, chunk CRCs, IHDR metadata, IDAT decompression, and scanline size."""
+
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("invalid PNG signature")
+    pos = 8
+    ihdr: tuple[int, int, int, int, int, int, int] | None = None
+    idat_parts: list[bytes] = []
+    saw_iend = False
+    while pos + 8 <= len(data):
+        length, kind = struct.unpack_from(">I4s", data, pos)
+        pos += 8
+        if pos + length + 4 > len(data):
+            raise ValueError(f"truncated PNG chunk {kind!r}")
+        payload = data[pos:pos + length]
+        pos += length
+        crc_got, = struct.unpack_from(">I", data, pos)
+        pos += 4
+        crc_want = zlib.crc32(kind + payload) & 0xFFFFFFFF
+        if crc_got != crc_want:
+            raise ValueError(f"CRC mismatch in PNG chunk {kind!r}")
+        if kind == b"IHDR":
+            ihdr = struct.unpack(">IIBBBBB", payload)
+        elif kind == b"IDAT":
+            idat_parts.append(payload)
+        elif kind == b"IEND":
+            saw_iend = True
+            break
+    if ihdr is None or not saw_iend or not idat_parts:
+        raise ValueError("PNG missing required IHDR, IDAT, or IEND chunk")
+    width, height, bit_depth, color_type, comp, filt, interlace = ihdr
+    if expected_width is not None and width != expected_width:
+        raise ValueError(f"unexpected PNG width {width} != {expected_width}")
+    if expected_height is not None and height != expected_height:
+        raise ValueError(f"unexpected PNG height {height} != {expected_height}")
+    if bit_depth != 8 or color_type != 6 or comp != 0 or filt != 0 or interlace != 0:
+        raise ValueError(f"unexpected PNG format: {ihdr}")
+    decompressed = zlib.decompress(b"".join(idat_parts))
+    expected_len = height * (1 + width * 4)
+    if len(decompressed) != expected_len:
+        raise ValueError(f"unexpected decompressed PNG size {len(decompressed)} != {expected_len}")
+    return {"width": width, "height": height, "bytes": len(data), "raw_bytes": len(decompressed)}
 
 
 def _render_command(template: str, output: Path, work: Path, platform: str, device: str, project: str, scheme: str) -> list[str]:
@@ -248,7 +518,16 @@ def render_snapshot(
     else:
         manifest = json.dumps([asdict(target) for target in targets], sort_keys=True, separators=(",", ":"))
         seed = "|".join((platform, device, project, scheme, manifest))
-        write_placeholder_png(resolved_output, targets, width, height, seed)
+        write_placeholder_png(
+            resolved_output,
+            targets,
+            width,
+            height,
+            seed,
+            platform=platform,
+            device=device,
+            scheme=scheme,
+        )
         mode = "placeholder"
     return {"output": str(resolved_output), "mode": mode, "targets": len(targets), "width": width, "height": height}
 
@@ -294,9 +573,16 @@ def self_test() -> None:
     with tempfile.TemporaryDirectory(prefix="inix-preview-selftest-") as tmp:
         root = Path(tmp)
         source = root / "ContentView.swift"
-        source.write_text("import SwiftUI\n#Preview(\"Card\") { Text(\"hi\") }\nstruct Legacy: PreviewProvider { static var previews: some View { Text(\"x\") } }\n", encoding="utf-8")
+        source.write_text(
+            'import SwiftUI\n'
+            '// #Preview("CommentedOut") { Text("nope") }\n'
+            '/* /* nested */ struct Ignored: PreviewProvider { static var previews: some View { Text("no") } } */\n'
+            '#Preview("Card") { Text("hi") }\n'
+            'struct Legacy: PreviewProvider { static var previews: some View { Text("x") } }\n',
+            encoding="utf-8",
+        )
         targets = discover_previews([source])
-        assert [(t.kind, t.title) for t in targets] == [("#Preview", "Card"), ("PreviewProvider", "Legacy")], targets
+        assert [(t.kind, t.title, t.line) for t in targets] == [("#Preview", "Card", 4), ("PreviewProvider", "Legacy", 5)], targets
 
         # Valid & invalid schemes
         assert validate_scheme("Demo App (iOS)") == "Demo App (iOS)"
@@ -311,13 +597,15 @@ def self_test() -> None:
         harness = generate_harness(targets, "ios", "Demo")
         assert "InixPreviewRegistry" in harness and '"Card"' in harness
 
-        # Placeholder PNG mode & determinism
+        # Placeholder PNG mode, structural validity & determinism
         out = root / "snapshot.png"
         result = render_snapshot(targets, out, platform="ios", device="iPhone", project="", scheme="Demo", work=root)
-        assert result["mode"] == "placeholder" and out.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
-        digest = out.read_bytes()
+        assert result["mode"] == "placeholder"
+        png_bytes = out.read_bytes()
+        info = verify_png(png_bytes, expected_width=390, expected_height=844)
+        assert info["width"] == 390 and info["height"] == 844
         render_snapshot(targets, out, platform="ios", device="iPhone", project="", scheme="Demo", work=root)
-        assert digest == out.read_bytes()
+        assert png_bytes == out.read_bytes()
 
         # Pre-existing preview.png + no-op renderer ("true") MUST fail
         stale = root / "preview.png"

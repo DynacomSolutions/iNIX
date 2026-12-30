@@ -18,7 +18,7 @@ This harness does four steps:
    `coresim_catalogue_watchos.json` (`jobSets.carousel`, `com.apple.Carousel`), on visionOS `coresim_catalogue_xros.json` (`jobSets.surfboard`, `com.apple.SurfBoard`).
 4. Checks the test output with the 2.INIX-539 rule: at least one test executed, zero failures, and no uncaught exception or UI-testing init error.
 """
-import argparse, json, os, plistlib, re, shutil, subprocess, sys, tempfile
+import argparse, json, os, plistlib, re, shutil, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -116,11 +116,61 @@ def passed_xctest_cases(text):
     return OBJC_CASE_PASS_RE.findall(text)
 
 
-def verify_output(text, check_voiceover=False, check_sharesheet=False, required_tests=()):
-    """Return (passed, summary) combining the 2.INIX-539 XCTest verdict with optional 14.INIX-815 VoiceOver/ShareSheet checks."""
+def xctest_executable(bundle):
+    """Return the Mach-O executable path for either a flat (.xctest/) or macOS (.xctest/Contents/MacOS/) test bundle."""
+    contents = os.path.join(bundle, "Contents")
+    if os.path.isdir(contents):
+        info_path = os.path.join(contents, "Info.plist")
+        exe_dir = os.path.join(contents, "MacOS")
+    else:
+        info_path = os.path.join(bundle, "Info.plist")
+        exe_dir = bundle
+    with open(info_path, "rb") as fh:
+        name = plistlib.load(fh).get("CFBundleExecutable")
+    if not isinstance(name, str) or not name or os.path.basename(name) != name or name == "..":
+        raise ValueError("invalid CFBundleExecutable in %s" % bundle)
+    return os.path.join(exe_dir, name)
+
+
+def has_swift_tests(binary):
+    """Return True if an arm64 64-bit Mach-O test bundle contains a non-empty __swift5_tests section."""
+    with open(binary, "rb") as f:
+        header = f.read(32)
+        if len(header) < 32:
+            return False
+        magic, _, _, _, ncmds, size, _, _ = struct.unpack("<8I", header)
+        if magic != 0xfeedfacf or size > os.fstat(f.fileno()).st_size - 32:
+            return False
+        end = 32 + size
+        for _ in range(ncmds):
+            start = f.tell()
+            cmd_hdr = f.read(8)
+            if len(cmd_hdr) < 8:
+                raise ValueError("truncated load command in %s" % binary)
+            cmd, length = struct.unpack("<II", cmd_hdr)
+            if length < 8 or start + length > end:
+                raise ValueError("invalid load command in %s" % binary)
+            if cmd == 0x19:  # LC_SEGMENT_64
+                f.seek(start + 64)
+                count, = struct.unpack("<I", f.read(4))
+                if length != 72 + 80 * count:
+                    raise ValueError("invalid section count in %s" % binary)
+                for i in range(count):
+                    f.seek(start + 72 + i * 80)
+                    name, nbytes = struct.unpack("<16s24xQ", f.read(48))
+                    if name.rstrip(b"\0") == b"__swift5_tests" and nbytes:
+                        return True
+            f.seek(start + length)
+    return False
+
+
+def verify_output(text, check_voiceover=False, check_sharesheet=False, required_tests=(), expects_swift=False):
+    """Return (passed, summary) combining the 2.INIX-539 XCTest verdict with optional Swift Testing and 14.INIX-815 VoiceOver/ShareSheet checks."""
     ok, summary = parse_verdict(text)
     if not ok:
         return False, summary
+    if expects_swift and not any(int(n) and result == "passed" for n, result in SWIFT_RE.findall(text)):
+        return False, "Swift Testing discovery records present but no passing Swift Testing summary"
     if required_tests:
         passed = {method for _, method in passed_xctest_cases(text)}
         missing = [method for method in required_tests if method not in passed]
@@ -292,11 +342,17 @@ def run_xcuitest(args):
     proc = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     sys.stdout.write(proc.stdout)
     sys.stdout.flush()
+    expects_swift = False
+    try:
+        expects_swift = has_swift_tests(xctest_executable(staged_xctest))
+    except (OSError, ValueError, struct.error):
+        expects_swift = False
     ok, summary = verify_output(
         proc.stdout,
         check_voiceover=args.check_voiceover,
         check_sharesheet=args.check_sharesheet,
         required_tests=args.require_test,
+        expects_swift=expects_swift,
     )
     passed = ok and proc.returncode == 0
     sys.stderr.write("xcuitest_run: %s (%s, sim-launch rc %d)\n" % ("PASS" if passed else "FAIL", summary, proc.returncode))
