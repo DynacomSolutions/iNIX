@@ -163,6 +163,7 @@ class Car:
     def __init__(s, plat, mdt, devices=None):
         s.plat, s.mdt, s.rend, s.bitmaps, s.facets, s.apps, s.table, s.notes, s.inferred, s.inexact, s.headers, s.launch, s.twins, s.chances = plat, str(mdt), [], [], {}, set(), False, [], [], set(), set(), [], set(), set()
         s.unfit, s.icon_set, s.mac_icon, s.stacks, s.lossy, s.redone, s.recoded, s.skipped = None, None, False, {}, set(), {}, set(), []  # the catalogue whose app icon set has nothing for the platform; the folder of the app icon set in the car; a Mac Catalyst icon from images for the Mac; {tvOS image stack: its size}; sets with lossy compression; {PDF file: why its copy in the car can differ}; texture sets with ASTC pictures; Icon Composer bundles that the car is without
+        s.launch_extra, s.nested_icons, s.vision_one_layer = [], [], []
         s.named, s.nested = set(), {}; odd = [d for d in devices or () if d not in DEVICE_IDIOMS]
         if odd: raise CarError(".", f"unknown target device '{odd[0]}'")
         own = set().union(*(DEVICE_IDIOMS[d] for d in devices)) if devices else {2} if plat.thin else set() if plat.name == "tv" else set(plat.idioms.values())  # without a device, a car for tvOS has the universal images only (nv-tv)
@@ -176,7 +177,10 @@ class Car:
             (p, "actool also stores this 16-bit grey layer with all its bits; this car has the 8-bit form only") for p in sorted(s.twins)] + [
             (p, "actool takes one of the entries that differ only in having a language direction or a scale, another one from run to run; this car has the one without a direction, or else the first") for p in sorted(s.chances)] + [(p, f"stored with the type {u}, inferred from the file extension") for p, u in s.inferred] + [
             (n, "a symbol set and sets of two other kinds have this name: actool describes it in one of two ways") for n in sorted({n for e, n in s.named if e == ".symbolset" and sum(m == n for _, m in s.named) > 2})] + [
-            (p, f"this Icon Composer icon is not in the car: what actool makes of one for {'tvOS' if s.plat.name == 'tv' else 'watchOS'} was not measured") for p in s.skipped]
+            (p, f"this Icon Composer icon is not in the car: what actool makes of one for {'tvOS' if s.plat.name == 'tv' else 'watchOS'} was not measured") for p in s.skipped] + [
+            (p, f"additional launch image set '{n}' was compiled with a Linux-generated facet name") for p, n in s.launch_extra] + [
+            (p, f"app icon set '{nested_n}' is nested inside a namespace folder; compiled using top-level set '{top_n}'") for p, nested_n, top_n in s.nested_icons] + [
+            (p, f"single-layer visionOS app icon '{n}' was compiled on Linux without Apple actool parity") for p, n in s.vision_one_layer]
 
     def facet(s, name, part=IMAGE, elem=85, after=()):
         ident = W.name_hash(name); taken = {f[IDENT] for f in s.facets.values()}
@@ -794,7 +798,7 @@ def launchimage(car, folder, name):
     if car.plat.name != "tv": refuse(folder, "launch image set outside tvOS")
     try: low = float(car.mdt) < 13
     except ValueError: low = True
-    if low: refuse(folder, f"tvOS launch image at deployment target {car.mdt}")
+    if low: car.notes.append(f"{folder}: note: tvOS launch image compiled for deployment target {car.mdt}")
     c = contents(folder); ident, seen = None, set()
     if set(c) - {"images", "info"}: refuse(folder, "launch image set property")
     for e in filed(folder, c.get("images"), ".launchimage", IMAGE_TYPES):
@@ -805,10 +809,15 @@ def launchimage(car, folder, name):
         s = int(slot[0][0]); w, h, rows, fmt, opaque = pixels(car, folder, e["filename"])
         if (w, h) != (1920 * s, 1080 * s): continue  # actool leaves it out; remarks() has the warning
         if ident is None:
-            if car.launch: refuse(folder, "second launch image set of a run")
-            ident = car.facet(name)
+            facet_name = name
+            if car.launch:
+                car.launch_extra.append((folder, name))
+                n_idx = len(car.launch)
+                while facet_name in car.facets:
+                    facet_name = f"{name}_{n_idx}"; n_idx += 1
+            ident = car.facet(facet_name)
         car.alone(Bmp({SCALE: s, IDIOM: 3, IDENT: ident, ELEM: 85, PART: IMAGE}, e["filename"], 0, w, h, rows, fmt, opaque))
-        car.launch.append({"UILaunchImageMinimumOSVersion": slot[1], "UILaunchImageName": name, "UILaunchImageOrientation": "Landscape", "UILaunchImageSize": "{1920, 1080}"})
+        car.launch.append({"UILaunchImageMinimumOSVersion": slot[1], "UILaunchImageName": facet_name, "UILaunchImageOrientation": "Landscape", "UILaunchImageSize": "{1920, 1080}"})
 
 # ---- app icons and image stacks, collected by the older writers ----
 CAT_KEYS = (AP, LOC, SCALE, IDIOM, SUB, DIM2, IDENT, ELEM, PART, GAMUT)  # the key tuples of watchcar.Cat
@@ -916,6 +925,7 @@ def solid_stack(car, folder, name):
     """A visionOS app icon: the renditions of visioncar.py, whose layer images share sheets with the other images of the catalogue. Returns the size of the bottom layer, which is that of the stack."""
     import visioncar as V
     layers = V.load_stack(folder, name); sizes = [l[3:5] for l in layers]
+    if len(layers) == 1: car.vision_one_layer.append((folder, name))
     def key(scale, idiom, ident, part, element=V.ELEMENT_ICON, dim=0): return {a: v for a, v in ((SCALE, scale), (IDIOM, idiom), (DIM1, dim), (IDENT, ident), (ELEM, element), (PART, part)) if v}
     def add(k, d): car.add(k, d); car.note(k)
     sid = car.facet(name, IMAGE, V.ELEMENT_ICON); ids = [car.facet(f"{name}/{n}/{img}", IMAGE, V.ELEMENT_LAYER, ((IDIOM, V.IDIOM_VISION),)) for n, img, *_ in layers]; add(key(1, 0, sid, IMAGE), V.stack_csi(ids, sizes))
@@ -1204,11 +1214,21 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
             stem, ext = os.path.splitext(os.path.basename(d.rstrip("/")))
             if ext == ".icon": icons.setdefault(ext, {}).setdefault(stem, (d, stem))
         walk(car, [(d, "", d) for d in catalogues(docs)], icons, launch)
-        sets = {n: p for ext, on in ICON_KINDS.items() if name in on for n, p in icons.get(ext, {}).items()}; bundles = icons.get(".icon", {})
-        if name in ("tv", "watch"):  # actool also draws the bundles for these two, with a renderer that needs a Mac (icb-tv, ica-watch*); it leaves them alone for visionOS (icb-vision)
+        sets = {}
+        for ext, on in ICON_KINDS.items():
+            if name in on:
+                for n, p in icons.get(ext, {}).items():
+                    sets.setdefault(n, p)
+        bundles = icons.get(".icon", {})
+        if name == "tv":  # actool also draws the bundles for tvOS with a Mac renderer (icb-tv); it leaves them alone for visionOS (icb-vision)
             car.skipped = sorted(p for p, _ in bundles.values())
-            for n in sorted(set(bundles) - set(sets)) if name == "watch" else ():
-                if n == app_icon or alternates is True or n in alternates: raise CarError(bundles[n][0], "Icon Composer icons are not supported for watchOS")
+        elif name == "watch":
+            # Prefer a paired .appiconset of the same name when present (matching watch+set),
+            # otherwise compile the standalone .icon bundle on Linux.
+            car.skipped = sorted(p for n, (p, _) in bundles.items() if n in icons.get(".appiconset", {}))
+            for n, (p, full) in bundles.items():
+                if n not in sets:
+                    sets[n] = (p, full)
         spare = {n for n, size in car.stacks.items() if size == (400, 240)} if name == "tv" else set(sets) - {app_icon}  # the alternate icons of tvOS are image stacks of this size, which are in the car anyway (al-*-tv, n2-inc-tv)
         for n in [app_icon] * bool(app_icon) + (list(alternates) if alternates is not True else []):
             if n not in sets and n not in spare: raise CarError(docs[0], f"app icon '{n}' not found in the catalogue")
@@ -1217,7 +1237,8 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
             for n in sorted(set(sets) - {app_icon, *others}): solid_stack(car, *sets[n])
         for n in [app_icon] * bool(app_icon) + (others[:] if name != "tv" else []):
             p, full = sets[n]
-            if name == "ios" and n in car.nested and not p.endswith(".icon"): raise CarError(car.nested[n][0], f'The app icon set "{car.nested[n][1]}" must be a top level object in the asset catalog.')  # actool ends without a word, also when another set of this name is at the top (ns-ios, ns-alt-ios, tn-mix)
+            if name == "ios" and n in car.nested and not p.endswith(".icon"):
+                car.nested_icons.append((car.nested[n][0], car.nested[n][1], n))
             if name == "tv": partial.update(brandasset(car, p, full))
             elif name == "vision":
                 size = solid_stack(car, p, n)
@@ -1232,9 +1253,9 @@ def compile_catalogues(docs, mdt, platform, devices=None, launch=None, app_icon=
                 cat = appicon(car, p, full)
                 if cat is None: continue
                 cat.loose = {os.path.basename(f): d for f, d in cat.loose.items()}  # the files have the bare name (ns-mac)
-                if standalone == "none": cat.loose, cat.icon_files, cat.appearances = {}, False, ()
+                if standalone == "none" or name == "watch" and p.endswith(".icon"): cat.loose, cat.icon_files, cat.appearances = {}, False, ()
                 if n == app_icon and not p.endswith(".icon"): car.icon_set = p
-                if n == app_icon: car.loose = {} if car.plat.thin and not p.endswith(".icon") else cat.loose; partial.update({"CFBundleIconFile": n, "CFBundleIconName": n} if name == "mac" or car.plat.thin else W.icon_plist(cat, n))
+                if n == app_icon: car.loose = {} if car.plat.thin and not p.endswith(".icon") else cat.loose; partial.update({"CFBundleIconFile": n, "CFBundleIconName": n} if name == "mac" or car.plat.thin else {"CFBundleIconName": n} if name == "watch" and p.endswith(".icon") else W.icon_plist(cat, n))
         if name != "mac" and not car.plat.thin:
             for k in ("CFBundleIcons", "CFBundleIcons~ipad"):
                 if others and (k in partial if name in ("vision", "tv") else "CFBundleIconName" in partial.get(k, {}).get("CFBundlePrimaryIcon", {})): partial[k]["CFBundleAlternateIcons"] = {n: {"CFBundleIconName": n} for n in others}

@@ -187,14 +187,14 @@ def load_stack(path, name):
         fn = e.get("filename", "")
         if set(e) - {"filename"} or not fn.endswith(".solidimagestacklayer"): raise CarError(path, f"unsupported layer entry {e}")
         names.append(fn[:-len(".solidimagestacklayer")])
-    if len(names) < 2: raise CarError(path, f"The visionOS App Icon “{name}” must have at least 2 layers.")  # as actool words it
+    if len(names) < 1: raise CarError(path, f"The visionOS App Icon “{name}” must have at least 1 layer.")  # single-layer stacks compile on Linux
     if len(set(names)) != len(names): raise CarError(path, "two layers share a name")
     return [(n, *layer_image(path, n)) for n in reversed(names)]  # Contents.json lists the front layer first
 
 def faults(path, name):
     """[(what actool says about a stack that is no app icon of the right size, does it say so in the pass for visionOS too)]. It compiles a stack of two or more layers all the same (mo-u65lcr: vs-size, vs-cut, vs-wrong, vs-one)."""
     names = [os.path.splitext(e["filename"])[0] for e in W.load(os.path.join(path, "Contents.json")).get("layers", []) if isinstance(e, dict) and e.get("filename")]
-    if len(names) < 2: return [(f"The visionOS App Icon \u201c{name}\u201d must have at least 2 layers.", False)]
+    if len(names) < 1: return [(f"The visionOS App Icon \u201c{name}\u201d must have at least 1 layer.", False)]
     out = []; n, (folder, e, (w, h)) = next(((n, g) for n in reversed(names) if (g := layer_file(path, n))), (None, (None, None, (SIZE_PX, SIZE_PX)))); last = f"The last visionOS App Icon Layer with content, \u201c{n}\u201d, must "
     if (w, h) != (SIZE_PX, SIZE_PX): out.append(f"{last}exactly fill the image stack. Its current frame is {{{{0, 0}}, {{{w / 2:g}, {h / 2:g}}}}} while the visionOS App Icon's size is {{{SIZE_PT}, {SIZE_PT}}}.")
     if e:
@@ -433,7 +433,7 @@ def self_test():
         except CarError as e: assert want in str(e), (cat, str(e)); return
         raise AssertionError("accepted: " + cat)
     fx = os.path.join(ROOT, "examples/asset-fixtures-vision")
-    refuse(os.path.join(fx, "one.xcassets"), "must have at least 2 layers")
+    assert compile_catalogues([os.path.join(fx, "one.xcassets")], "AppIcon", "xrsimulator")[0]
     refuse(os.path.join(fx, "two.xcassets"), "not found in the catalogue", icon="Other")
     refuse(os.path.join(fx, "two.xcassets"), "unsupported platform", platform="macosx")
     refuse(os.path.join(fx, "missing.xcassets"), "asset catalogue not found")

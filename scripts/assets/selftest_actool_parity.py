@@ -307,11 +307,36 @@ class ActoolParityTests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(out_strict, "Assets.car")))
 
     def test_vector_unsupported_constructs_refused(self):
-        bad_cases = (
-            ("svg-text", "a.svg", _make_svg("<text>Hi</text>"), "text"),
-            ("svg-filter", "a.svg", _make_svg('<rect width="4" height="4" filter="url(#f)"/>'), "filter"),
-            ("pdf-text", "a.pdf", _make_pdf("BT /F1 12 Tf (a) Tj ET"), "text"),
+        # Features implemented on Linux compile in non-strict mode and are refused in strict mode.
+        noted_cases = (
+            ("svg-text", "a.svg", _make_svg('<text x="0" y="7" font-size="7">Hi</text>'), "single pixels"),
+            ("svg-filter", "a.svg", _make_svg('<defs><filter id="f"><feGaussianBlur stdDeviation="1"/></filter></defs><rect width="4" height="4" filter="url(#f)"/>'), "single pixels"),
+            ("pdf-text", "a.pdf", _make_pdf("BT /F1 12 Tf (a) Tj ET"), "built-in glyph outlines"),
             ("pdf-cmyk", "a.pdf", _make_pdf("1 0 0 0 k 0 0 4 4 re f"), "CMYK"),
+        )
+        for tag, fn, data, needle in noted_cases:
+            with self.subTest(case=tag):
+                cat = os.path.join(self.tmp, f"{tag}.xcassets")
+                img = os.path.join(cat, "Note.imageset")
+                _write_json(os.path.join(cat, "Contents.json"), {"info": INFO})
+                _write_json(os.path.join(img, "Contents.json"), {"info": INFO, "images": [{"idiom": "universal", "filename": fn}]})
+                _write_bytes(os.path.join(img, fn), data)
+                out_norm = os.path.join(self.tmp, f"out-{tag}-norm")
+                rc, _, err = _run_actool(cat, "--compile", out_norm, "--platform", "iphoneos", strict=False)
+                self.assertEqual(rc, 0, err)
+                self.assertIn(needle, err)
+                self.assertTrue(os.path.isfile(os.path.join(out_norm, "Assets.car")))
+
+                out_strict = os.path.join(self.tmp, f"out-{tag}-strict")
+                rc, _, err = _run_actool(cat, "--compile", out_strict, "--platform", "iphoneos", strict=True)
+                self.assertEqual(rc, 1)
+                self.assertIn("INIX_ACTOOL_STRICT=1", err)
+                self.assertFalse(os.path.exists(os.path.join(out_strict, "Assets.car")))
+
+        # Missing filters and unimplemented filter primitives are still refused.
+        bad_cases = (
+            ("svg-filter-missing", "a.svg", _make_svg('<rect width="4" height="4" filter="url(#f)"/>'), "filter"),
+            ("svg-filter-unimpl", "a.svg", _make_svg('<defs><filter id="f"><feTurbulence baseFrequency="0.05"/></filter></defs><rect width="4" height="4" filter="url(#f)"/>'), "feTurbulence"),
         )
         for tag, fn, data, needle in bad_cases:
             with self.subTest(case=tag):

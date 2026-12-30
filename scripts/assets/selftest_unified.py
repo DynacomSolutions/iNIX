@@ -577,8 +577,7 @@ def slab(w=60, h=40, more=""): return f'<path d="M0 0L0 -{h}L{w} -{h}L{w} 0Z"{mo
 def unguided(name, data): return lambda: {n: d.replace(f"margin-{name}".encode(), b"margin-Other") for n, d in data().items()}
 FAINT = "the picture can differ from actool's in single pixels"; DAMAGED = "unsupported or damaged drawing"
 
-REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios", "text"), "pdf-cmyk": (one("a.pdf", pdf("1 0 0 0 k 0 0 5 5 re f", 9, 9)), "mac", "CMYK"), "pdf-image": (one("a.pdf", pdf("BI /W 1 /H 1 ID x EI", 9, 9)), "tv", "inline image"),
-           "svg-filter": (one("a.svg", svg('<rect width="4" height="4" filter="url(#f)"/>')), "ios", "filter"), "svg-text": (one("a.svg", svg("<text>a</text>")), "vision", "text"), "svg-broken": (one("a.svg", b"<svg"), "watch", "SVG"),
+REFUSED = {"svg-broken": (one("a.svg", b"<svg"), "watch", "SVG"),
            "png-broken": (one("a.png", b"\x89PNG\r\n\x1a\n"), "ios", "PNG"), "symbol-headless": (headless, "ios", "Regular weight Medium size"),
            "symbol-size": (lambda: {n: d.replace(b'y1="1055.541" y2="1055.541"', b'y1="1126" y2="1126"') for n, d in symbols().items() if n.startswith("bars.symbolset")}, "ios", "has too small a point size"),
            "symbol-guide": (lambda: {n: d.replace(b"Capline-L", b"Other-L") for n, d in symbols().items() if n.startswith("bars.symbolset")}, "mac", "missing a capline guide for Capline-L"),
@@ -588,12 +587,10 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
            "symbol-tree": (glyphs(**ways(lambda i: slab(60 + i)), style=".monochrome-0{opacity:1}", more='<g id="LayerTree"><g class="monochrome-0"/></g>'), "vision", "layer tree without numbers"),
            "symbol-points": (glyphs(Ultralight_S=slab() + slab(9), Regular_S=slab(61), Black_S=slab(62) + slab(9)), "mac", "do not have the same points"),
            "symbol-margins": (unguided("Regular-M", glyphs(Regular_M=slab())), "ios", "missing margin guides"),
-           "svg-damaged": (one("a.svg", svg('<path d="M1 1L1e999 4L3 7Z"/>')), "ios", DAMAGED), "pdf-damaged": (one("a.pdf", pdf("9 J 1 1 m 5 5 l S", 9, 9)), "mac", DAMAGED), "svg-wide": (one("a.svg", SVG.format(70000, 1, "70000 1", "").encode()), "tv", "more than 65535 pixels on one side"),
+           "svg-damaged": (one("a.svg", svg('<path d="M1 1L1e999 4L3 7Z"/>')), "ios", DAMAGED), "pdf-damaged": (one("a.pdf", pdf("9 J 1 1 m 5 5 l S", 9, 9)), "mac", DAMAGED),
            "svg-endless": (one("a.svg", SVG.format("1e999", 1, "9 9", "").encode()), "watch", DAMAGED),
            "svg-dashes": (one("a.svg", svg('<path d="M1 1L8 8" stroke="red" stroke-width="3" stroke-dasharray=".001"/>')), "ios", DAMAGED),
            "svg-dashes-round": (one("a.svg", svg('<path d="M1 1L8 8" stroke="red" stroke-width="3" stroke-linecap="round" stroke-dasharray=".02"/>')), "ios", DAMAGED),
-           "launch-two": (lambda: {f"{at}/{n}": d for at in "AB" for n, d in {"Contents.json": js({"info": INFO}), **launch()}.items()}, "tv", "second launch image set"),
-           "nestedicon": (lambda: {**iconset("AppIcon", [("a.png", 60, 2, {"idiom": "iphone"})]), "I/Contents.json": js({"info": INFO, "properties": {"provides-namespace": True}}), **{f"I/{n}": d for n, d in iconset("AppIcon", [("b.png", 76, 2, {"idiom": "ipad"})]).items()}}, "ios", 'The app icon set "I/AppIcon" must be a top level object'),
            "symbol-damaged": (glyphs(Regular_M=slab(more=' class="a"'), style=".a{foo:b]]&gt;c}"), "ios", DAMAGED),  # the end of a CDATA section, which the text of a document cannot have
            "json-type": (lambda: {"One.imageset/Contents.json": js(imageset([{**image("a.png"), "scale": None}])), "One.imageset/a.png": flat(4, 4, (1, 2, 3))}, "mac", "'scale' in 'images' has a value of the wrong type"),
            "json-late": (lambda: {**one("a.png", flat(4, 4, (1, 2, 3)))(), "Comp.complicationset/Contents.json": js({"info": INFO, "assets": [{"idiom": "watch", "role": 5, "filename": "Circular.imageset"}]}),
@@ -602,10 +599,27 @@ REFUSED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios"
            "device-mac": (one("a.png", flat(4, 4, (1, 2, 3))), "ios", "target device 'mac' in a car for iOS"), "device-odd": (one("a.png", flat(4, 4, (1, 2, 3))), "tv", "unknown target device 'foo'"),
            "stickers-bad-grid": (lambda: {"Pack.stickerpack/Contents.json": js({"info": INFO, "properties": {"grid-size": "invalid"}})}, "ios", "grid-size")}
 
-NOTED = {"curves": (curves, "ios", FAINT), "group-edge": (one("a.svg", SVG.format(9.4, 9, "9.4 9", '<g opacity=".5"><path d="M0 0h20v20h-20z"/></g>').encode()), "ios", FAINT), "shape-edge": (one("a.svg", SVG.format(10.5, 10.5, "10.5 10.5", '<rect x="2" y="2" width="20" height="6" fill="red" stroke="blue" stroke-width=".25" stroke-dasharray="16 4 2 4 16 4 2 4" stroke-dashoffset="-2" opacity=".5"/>').encode()), "ios", FAINT), "symbol-arc": (glyphs(Regular_M=slab(), Bold_M='<path d="M0 0L40 0A20 20 0 0 1 0 -20Z"/>'), "ios", FAINT), "symbol-guess": (unguided("Bold-L", glyphs(**ways(lambda i: slab(60 + i)), Bold_L=slab(80))), "ios", FAINT),
+NOTED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios", "PDF text rendered with built-in glyph outlines on Linux"),
+         "pdf-cmyk": (one("a.pdf", pdf("1 0 0 0 k 0 0 5 5 re f", 9, 9)), "mac", "CMYK colour converted to sRGB on Linux"),
+         "pdf-image": (one("a.pdf", pdf("BI /W 1 /H 1 /CS /RGB /BPC 8 ID rgb EI", 9, 9)), "tv", "PDF inline image converted to vector runs on Linux"),
+         "svg-filter": (one("a.svg", svg('<defs><filter id="f"><feGaussianBlur stdDeviation="1"/></filter></defs><rect width="4" height="4" filter="url(#f)"/>')), "ios", FAINT),
+         "svg-text": (one("a.svg", svg('<text x="0" y="7" font-size="7">a</text>')), "vision", FAINT),
+         "svg-wide": (one("a.svg", SVG.format(70000, 1, "70000 1", "").encode()), "tv", FAINT),
+         "curves": (curves, "ios", FAINT), "group-edge": (one("a.svg", SVG.format(9.4, 9, "9.4 9", '<g opacity=".5"><path d="M0 0h20v20h-20z"/></g>').encode()), "ios", FAINT), "shape-edge": (one("a.svg", SVG.format(10.5, 10.5, "10.5 10.5", '<rect x="2" y="2" width="20" height="6" fill="red" stroke="blue" stroke-width=".25" stroke-dasharray="16 4 2 4 16 4 2 4" stroke-dashoffset="-2" opacity=".5"/>').encode()), "ios", FAINT), "symbol-arc": (glyphs(Regular_M=slab(), Bold_M='<path d="M0 0L40 0A20 20 0 0 1 0 -20Z"/>'), "ios", FAINT), "symbol-guess": (unguided("Bold-L", glyphs(**ways(lambda i: slab(60 + i)), Bold_L=slab(80))), "ios", FAINT),
          "symbol-round": (glyphs(**ways(lambda i: f'<rect x="1" y="-41" width="{60 + i}" height="40" rx="0"/>')), "ios", FAINT), "symbol-far": (glyphs(**ways(lambda i: slab(3100 + i))), "ios", FAINT), "pdf-grey": (one("a.pdf", pdf("0.25 g 1 1 6 6 re f", 9, 9)), "ios", "the copy of this PDF file in the car can differ from actool's: it has a plain grey profile"), "dynamic-type": (lambda: {"Log.dataset/Contents.json": js({"info": INFO, "data": [{"filename": "a.csv", "idiom": "universal"}]}), "Log.dataset/a.csv": b"a,b\n1,2\n"}, "mac", "inferred from the file extension"),
          "small-icon": (lambda: iconset("AppIcon", [("a.png", 16, 1, {"idiom": "mac"}), ("b.png", 32, 1, {"idiom": "mac"})]), "mac", "actool enlarges this icon"), "directions": (directions, "ios", "another one from run to run"),
          "lossy": (lambda: {"One.imageset/Contents.json": js(imageset([image("a.png")], **{"compression-type": "lossy"})), "One.imageset/a.png": flat(8, 8, (200, 40, 30))}, "watch", "compresses the pictures of this set with loss"), "astc": (textures, "ios", "come from another encoder")}
+
+ALLOWED_NOTES = {
+    "launch-two": (lambda: {f"{at}/{n}": d for at in "AB" for n, d in {"Contents.json": js({"info": INFO}), **launch()}.items()}, "tv", "additional launch image set"),
+    "nestedicon": (lambda: {**iconset("AppIcon", [("a.png", 60, 2, {"idiom": "iphone"})]), "I/Contents.json": js({"info": INFO, "properties": {"provides-namespace": True}}), **{f"I/{n}": d for n, d in iconset("AppIcon", [("b.png", 76, 2, {"idiom": "ipad"})]).items()}}, "ios", "is nested inside a namespace folder"),
+    "vision-one-layer": (lambda: {
+        "AppIcon.solidimagestack/Contents.json": js({"info": INFO, "layers": [{"filename": "Front.solidimagestacklayer"}]}),
+        "AppIcon.solidimagestack/Front.solidimagestacklayer/Contents.json": js({"info": INFO}),
+        "AppIcon.solidimagestack/Front.solidimagestacklayer/Content.imageset/Contents.json": js({"info": INFO, "images": [{"filename": "a.png", "idiom": "vision", "scale": "2x"}]}),
+        "AppIcon.solidimagestack/Front.solidimagestacklayer/Content.imageset/a.png": flat(1024, 1024, (40, 80, 160)),
+    }, "vision", "single-layer visionOS app icon"),
+}
 
 # ---- the checks ----
 def normal(car):
@@ -627,17 +641,17 @@ def compile_case(kind, plat, strict=False):
     import actool, unicar
     want = EXPECTED.get(f"{kind}-{plat}"); unicar.APPEARANCE_ORDER[0] = want[2] if want and len(want) > 2 else None
     with tempfile.TemporaryDirectory(prefix="unified-") as tmp:
-        tmp = os.path.realpath(tmp); cat = write(os.path.join(tmp, "in", kind + ".xcassets"), (CATALOGUES.get(kind) or REFUSED.get(kind) or NOTED[kind])[0]()); d = os.path.join(tmp, "out"); plist = os.path.join(tmp, "partial.plist")
+        tmp = os.path.realpath(tmp); cat = write(os.path.join(tmp, "in", kind + ".xcassets"), (CATALOGUES.get(kind) or REFUSED.get(kind) or NOTED.get(kind) or ALLOWED_NOTES[kind])[0]()); d = os.path.join(tmp, "out"); plist = os.path.join(tmp, "partial.plist")
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try: code = actool.main([cat, "--compile", d, *arguments(kind, plat), *symbolfiles(kind, d), "--output-partial-info-plist", plist])
             except SystemExit as e: code = e.code
         files = {n: open(os.path.join(d, n), "rb").read() for n in os.listdir(d)} if os.path.isdir(d) else {}; car = files.pop("Assets.car", None)
-        if kind not in CATALOGUES: return (code, car is None, err.getvalue())
+        if kind not in CATALOGUES: return (code, car is None, err.getvalue() + (out.getvalue() if kind in ALLOWED_NOTES else ""))
         return (sha(car)[:16] if car else None, sha(rest(code, open(plist, "rb").read() if os.path.exists(plist) else None, out.getvalue(), cat, os.path.join(d, ""), plist, loose=files))[:16], err.getvalue().strip()[-300:])
 
 GLASS = "the pictures of the icon do not have the glass"
 BUNDLE = {"ios": ({"Assets.car", "My Icon60x60@2x.png", "My Icon76x76@2x~ipad.png"}, GLASS), "mac": ({"Assets.car", "My Icon.icns"}, GLASS), "catalyst": ({"Assets.car", "My Icon.icns"}, GLASS),
-          "tv": (set(), "this Icon Composer icon is not in the car"), "vision": (set(), ""), "watch": (None, "Icon Composer icons are not supported for watchOS"), "watch+set": ({"Assets.car"}, "this Icon Composer icon is not in the car")}  # the files that belong to an Icon Composer bundle, None for an error, and what the stand-in says; +set: beside an app icon set of the same name
+          "tv": (set(), "this Icon Composer icon is not in the car"), "vision": (set(), ""), "watch": ({"Assets.car"}, GLASS), "watch+set": ({"Assets.car"}, "this Icon Composer icon is not in the car")}  # the files that belong to an Icon Composer bundle, None for an error, and what the stand-in says; +set: beside an app icon set of the same name
 
 def bundle_case(target, strict):
     """What is wrong with the run for an Icon Composer bundle; a picture of one colour takes the place of the slow one. Where the result is not that of actool, the stand-in has to say so, and to refuse the bundle in strict mode."""
@@ -703,17 +717,23 @@ def iconfolder():
     """What is wrong with the icon of an app for the Mac whose set is in a folder of the catalogue: the icon file has to be that of a set at the top, and in a plain folder the names too. In a folder with a namespace the same holds for macOS (ns-mac);
     Mac Catalyst has the error of iOS."""
     import actool
-    made = iconset("AppIcon", [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)]); bad = []
-    for plat in "mac", "catalyst":
-        got = []
-        for folder, props in ("", {}), ("Icons/", {}), ("Icons/", {"properties": {"provides-namespace": True}}):
-            with tempfile.TemporaryDirectory(prefix="unified-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
-                cat = write(os.path.join(tmp, "in.xcassets"), {**{folder + n: d for n, d in made.items()}, folder + "Contents.json": js({"info": INFO, **props})}); out = os.path.join(tmp, "out"); os.mkdir(out)
-                code = actool.main([cat, "--compile", out, *arguments("mixicon", plat), "--output-partial-info-plist", os.path.join(tmp, "p.plist")]); files = {n: hashlib.sha256(open(os.path.join(tmp, n), "rb").read()).hexdigest()[:16] for n in ["p.plist", *("out/" + f for f in sorted(os.listdir(out)) if f != "Assets.car")] if os.path.exists(os.path.join(tmp, n))}
-            got.append((code, err.getvalue().replace(tmp, ""), files))
-        (_, _, top), _, (code, says, named) = got; icon = "out/AppIcon.icns"
-        if got[0] != got[1] or icon not in top or (named.get(icon) != top[icon] if plat == "mac" else code != 1 or "must be a top level object" not in says): bad.append(f"{plat}: at the top {got[0]}, in a folder {got[1]}, in a folder with a namespace {got[2]}")
-    return "; ".join(bad)
+    old_strict = os.environ.get("INIX_ACTOOL_STRICT")
+    os.environ["INIX_ACTOOL_STRICT"] = "0"
+    try:
+        made = iconset("AppIcon", [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)]); bad = []
+        for plat in "mac", "catalyst":
+            got = []
+            for folder, props in ("", {}), ("Icons/", {}), ("Icons/", {"properties": {"provides-namespace": True}}):
+                with tempfile.TemporaryDirectory(prefix="unified-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                    cat = write(os.path.join(tmp, "in.xcassets"), {**{folder + n: d for n, d in made.items()}, folder + "Contents.json": js({"info": INFO, **props})}); out = os.path.join(tmp, "out"); os.mkdir(out)
+                    code = actool.main([cat, "--compile", out, *arguments("mixicon", plat), "--output-partial-info-plist", os.path.join(tmp, "p.plist")]); files = {n: hashlib.sha256(open(os.path.join(tmp, n), "rb").read()).hexdigest()[:16] for n in ["p.plist", *("out/" + f for f in sorted(os.listdir(out)) if f != "Assets.car")] if os.path.exists(os.path.join(tmp, n))}
+                got.append((code, err.getvalue().replace(tmp, ""), files))
+            (_, _, top), _, (code, says, named) = got; icon = "out/AppIcon.icns"
+            if got[0] != got[1] or icon not in top or named.get(icon) != top[icon]: bad.append(f"{plat}: at the top {got[0]}, in a folder {got[1]}, in a folder with a namespace {got[2]}")
+        return "; ".join(bad)
+    finally:
+        if old_strict is None: os.environ.pop("INIX_ACTOOL_STRICT", None)
+        else: os.environ["INIX_ACTOOL_STRICT"] = old_strict
 
 def padnames():
     """What is wrong with the names of the icon files in the partial Info.plist: actool lists names for the iPad only when there is a file for the iPad, and the names of the other files come first (l-phone, sl-look3-ios)."""
@@ -961,7 +981,7 @@ def main(argv):
     if left: print("skipped: texture sets: python3 numpy is not installed")
     cases = [(k, p) for k, (_, plats) in CATALOGUES.items() for p in plats if (not argv or f"{k}-{p}" in argv) and k not in left]; fails = 0
     with concurrent.futures.ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
-        mods = {n: ex.submit(module, n) for n in (MODULES if not argv else ())}; runs = {c: ex.submit(compile_case, *c) for c in cases}; no = {(k, s): ex.submit(compile_case, k, p, s) for t, ss in ((REFUSED, (False,)), (NOTED, (False, True))) for k, (_, p, _) in t.items() if k not in left for s in ss} if not argv else {}
+        mods = {n: ex.submit(module, n) for n in (MODULES if not argv else ())}; runs = {c: ex.submit(compile_case, *c) for c in cases}; no = {(k, s): ex.submit(compile_case, k, p, s) for t, ss in ((REFUSED, (False,)), (NOTED, (False, True)), (ALLOWED_NOTES, (False, True))) for k, (_, p, _) in t.items() if k not in left for s in ss} if not argv else {}
         icons = {(p, t): ex.submit(bundle_case, p, t) for p in BUNDLE for t in (False, True)} if not argv or "bundle" in argv else {}
         for n, f in mods.items():
             try: r = f.result()
@@ -976,7 +996,7 @@ def main(argv):
         for text, check in (("one name for an image set and a symbol set", namesakes), ("one name in two places", places), ("an icon set in a folder", iconfolder), ("the names of the icon files", padnames), ("security regressions", security)) if not argv else ():
             bad = ex.submit(check).result(); fails += bool(bad); print(f"{text}: " + (f"FAIL {bad}" if bad else "ok"))
         for (k, strict), f in no.items():
-            code, none, err = f.result(); must = k in REFUSED or strict; ok = bool(code) == none == must and (REFUSED.get(k) or NOTED[k])[2] in err; fails += not ok
+            code, none, err = f.result(); must = k in REFUSED or ((k in NOTED or k in ALLOWED_NOTES) and strict); ok = bool(code) == none == must and (REFUSED.get(k) or NOTED.get(k) or ALLOWED_NOTES[k])[2] in err; fails += not ok
             print(f"{'refused' if must else 'noted'} {k}{' (strict)' if strict else ''}: " + ("ok" if ok else f"FAIL exit {code}, no car {none}: {err[-300:]}"))
         for (p, strict), f in icons.items():
             try: bad = f.result()
