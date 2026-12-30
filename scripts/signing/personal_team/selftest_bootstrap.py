@@ -388,11 +388,22 @@ def offline_checks():
         # Reconnect and service connection guards.
         raw_req_called = []
         closed_conns = []
+        closed_devices = []
 
         class GuardedFakeDevice(FakeTcpDevice):
             def __init__(self, udid, sock):
                 super().__init__(udid, "18.2", True, sock)
+                self.paired = True
+                self.raise_on_validate = False
                 self.next_service_sock = sock
+
+            async def validate_pairing(self):
+                if self.raise_on_validate:
+                    raise RuntimeError("boom")
+                return self._valid
+
+            async def close(self):
+                closed_devices.append(True)
 
             async def _request(self, request, options=None, verify_request=True):
                 raw_req_called.append(request)
@@ -421,15 +432,32 @@ def offline_checks():
         check.assertEqual(raw_req_called, ["GetValue"])
 
         # 2. Calling validate_pairing() again re-runs TLS cert check and rejects attacker cert,
-        #    and fails closed when raw validate_pairing() returns False.
+        #    resets device.paired=False, and closes the connection.
+        guarded.paired = True
         guarded.service.socket = _make_ssl_socket(b"attacker-der")
         with check.assertRaisesRegex(BootstrapError, "certificate does not match"):
             asyncio.run(guarded.validate_pairing())
+        check.assertFalse(guarded.paired)
+        check.assertEqual(len(closed_devices), 1)
+
+        # 2b. raw validate_pairing() returning False resets paired, closes device, raises BootstrapError.
+        guarded.paired = True
         guarded.service.socket = _make_ssl_socket(b"expected-device-der")
         guarded._valid = False
         with check.assertRaisesRegex(BootstrapError, "rejected"):
             asyncio.run(guarded.validate_pairing())
+        check.assertFalse(guarded.paired)
+        check.assertEqual(len(closed_devices), 2)
         guarded._valid = True
+
+        # 2c. raw validate_pairing() raising resets paired, closes device, wraps in BootstrapError.
+        guarded.paired = True
+        guarded.raise_on_validate = True
+        with check.assertRaisesRegex(BootstrapError, "wireless pairing validation failed"):
+            asyncio.run(guarded.validate_pairing())
+        check.assertFalse(guarded.paired)
+        check.assertEqual(len(closed_devices), 3)
+        guarded.raise_on_validate = False
 
         # 3. create_service_connection() verifies peer cert and closes + raises on mismatch.
         guarded.next_service_sock = _make_ssl_socket(b"expected-device-der")

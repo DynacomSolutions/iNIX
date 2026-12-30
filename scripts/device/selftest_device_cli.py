@@ -393,15 +393,20 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
             orig_service = recorder["device"].service
             recorder["device"].service = types.SimpleNamespace(socket=None)
             expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "TLS-wrapped")
+            assert recorder["device"].paired is False
+            recorder["device"].paired = True
             bad_sock = MagicMock(spec=ssl.SSLSocket)
             bad_sock.getpeercert.return_value = b"wrong-cert"
             recorder["device"].service = types.SimpleNamespace(socket=bad_sock)
             expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "certificate does not match")
+            assert recorder["device"].paired is False
+            recorder["device"].paired = True
             recorder["device"].service = orig_service
 
             # Reconnect and service connection guards on _establish_wireless_pairing.
             raw_req_called: list[str] = []
             closed_conns: list[bool] = []
+            closed_devices: list[bool] = []
             good_sock = MagicMock(spec=ssl.SSLSocket)
             good_sock.getpeercert.return_value = b"device-cert-bytes"
             attacker_sock = MagicMock(spec=ssl.SSLSocket)
@@ -411,6 +416,15 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
                 def __init__(self, udid: str):
                     super().__init__(udid, peer_der=b"device-cert-bytes")
                     self.next_service_sock = good_sock
+                    self.raise_on_validate = False
+
+                async def validate_pairing(self) -> bool:
+                    if self.raise_on_validate:
+                        raise RuntimeError("boom")
+                    return self.paired
+
+                async def close(self):
+                    closed_devices.append(True)
 
                 async def _request(self, request, options=None, verify_request=True):
                     raw_req_called.append(request)
@@ -437,13 +451,26 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
             assert asyncio.run(guarded._request("GetValue")) == {"ok": True}
             assert raw_req_called == ["GetValue"]
 
-            # 2. Calling validate_pairing() again re-runs TLS cert check and rejects attacker cert,
-            #    and fails closed when raw validate_pairing() returns False.
+            # 2. Calling validate_pairing() again re-runs TLS cert check, resets paired=False, closes device.
+            guarded.paired = True
             guarded.service.socket = attacker_sock
             expect_error(lambda: asyncio.run(guarded.validate_pairing()), "certificate does not match")
+            assert guarded.paired is False
+            assert len(closed_devices) == 1
+
+            guarded.paired = True
             guarded.service.socket = good_sock
             guarded.paired = False
             expect_error(lambda: asyncio.run(guarded.validate_pairing()), "rejected")
+            assert guarded.paired is False
+            assert len(closed_devices) == 2
+
+            guarded.paired = True
+            guarded.raise_on_validate = True
+            expect_error(lambda: asyncio.run(guarded.validate_pairing()), "wireless pairing validation failed")
+            assert guarded.paired is False
+            assert len(closed_devices) == 3
+            guarded.raise_on_validate = False
             guarded.paired = True
 
             # 3. create_service_connection() verifies peer cert and closes + raises on mismatch.

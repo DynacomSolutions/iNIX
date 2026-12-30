@@ -185,11 +185,27 @@ async def _establish_wireless_pairing(device, pair_record: dict, expected_udid: 
         device._request = _guarded_request
 
     async def _guarded_validate_pairing():
-        ok = await _maybe_await(raw_validate())
-        if ok is not True:
-            raise BootstrapError("Wireless device rejected the pairing record")
-        _verify_peer_tls_cert(device, device_cert_pem)
-        return ok
+        try:
+            ok = await _maybe_await(raw_validate())
+            if ok is not True:
+                raise BootstrapError("Wireless device rejected the pairing record")
+            _verify_peer_tls_cert(device, device_cert_pem)
+            return ok
+        except Exception as exc:
+            try:
+                device.paired = False
+            except Exception:
+                pass
+            for target in (device, getattr(device, "service", None)):
+                close_fn = getattr(target, "close", None)
+                if callable(close_fn):
+                    try:
+                        await _maybe_await(close_fn())
+                    except Exception:
+                        pass
+            if isinstance(exc, BootstrapError):
+                raise
+            raise BootstrapError(f"wireless pairing validation failed: {exc}") from exc
     device.validate_pairing = _guarded_validate_pairing
 
     raw_create_service = getattr(device, "create_service_connection", None)
