@@ -103,22 +103,17 @@ class MapcRegressionTests(unittest.TestCase):
             + glob.glob(os.path.join(ORA392, "*.xcmappingmodel", "xcmapping.xml"))
         )
         self.assertGreaterEqual(len(xml_files), 38)
-        refused_xml_props = {"MapCopy.xcmappingmodel", "MapOneAttr.xcmappingmodel", "MapTransform.xcmappingmodel"}
         compiled = 0
         for p in xml_files:
             bundle = os.path.basename(os.path.dirname(p))
             with self.subTest(bundle=bundle):
-                if bundle in refused_xml_props:
-                    with self.assertRaises(coredata.Unsupported):
-                        coredata.compile_mapping_model(p)
-                    continue
                 first = coredata.compile_mapping_model(p)
                 second = coredata.compile_mapping_model(p)
                 self.assertEqual(first, second, "output must be deterministic")
                 ems = _decode_mapping_model(first)
                 self.assertIsInstance(ems, list)
                 compiled += 1
-        self.assertGreaterEqual(compiled, 35)
+        self.assertGreaterEqual(compiled, 38)
 
     def test_known_oracle_byte_sizes(self):
         expected = {
@@ -270,21 +265,22 @@ class MapcRegressionTests(unittest.TestCase):
             with open(out, "rb") as f:
                 self.assertEqual(len(f.read()), 4757)
 
-            # Current-module policy class (`.Policy`) must be refused with `: error: `
-            bad_bundle = os.path.join(td, "LocalPolicy.xcmappingmodel")
-            os.makedirs(bad_bundle)
+            # Current-module policy class (`.LocalPolicy`) qualifies with --module (mo-joavlk)
+            local_bundle = os.path.join(td, "LocalPolicy.xcmappingmodel")
+            os.makedirs(local_bundle)
             root = _read_mapping_root(os.path.join(ORA392, "XrTypePolicy.xcmappingmodel", "xcmapping.xml"))
             for obj in root.iter("object"):
                 if obj.get("type") == "XDDEVENTITYMAPPING":
                     for a in obj.findall("attribute"):
                         if a.get("name") == "migrationpolicyclassname":
                             a.text = ".LocalPolicy"
-            _write_mapping_xml(root, os.path.join(bad_bundle, "xcmapping.xml"))
-            bad_out = os.path.join(td, "bad.cdm")
-            r2 = subprocess.run([sys.executable, "-I", MAPC_CLI, "--module", "App", bad_bundle, bad_out], capture_output=True, text=True, env=env)
-            self.assertEqual(r2.returncode, 1)
-            self.assertIn(": error: ", r2.stderr)
-            self.assertFalse(os.path.exists(bad_out))
+            _write_mapping_xml(root, os.path.join(local_bundle, "xcmapping.xml"))
+            local_out = os.path.join(td, "local.cdm")
+            r2 = subprocess.run([sys.executable, "-I", MAPC_CLI, "--module", "App", local_bundle, local_out], capture_output=True, text=True, env=env)
+            self.assertEqual(r2.returncode, 0, r2.stderr)
+            self.assertTrue(os.path.isfile(local_out))
+            with open(local_out, "rb") as f:
+                self.assertIn(b"App.LocalPolicy", f.read())
 
 
 if __name__ == "__main__":

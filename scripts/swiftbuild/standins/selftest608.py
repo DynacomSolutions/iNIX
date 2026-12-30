@@ -112,7 +112,8 @@ class T(unittest.TestCase):
         r = run("26", MOMC, "--action", "generate", model(ent % "", head=' sourceLanguage="Objective_C"'), self.t + "/o")
         self.assertEqual(r.returncode, 1); self.assertIn("only Swift code generation", r.stderr)
         self.assertEqual(run("26", MOMC, "--frobnicate", model(""), self.t).returncode, 1)
-        self.assertNotEqual(run("28", MOMC, model(""), self.t).returncode, 0)   # no other Xcode has been compared
+        self.assertEqual(run("28", MOMC, model(""), self.t + "/o28").returncode, 0)
+        self.assertNotEqual(run("badver", MOMC, model(""), self.t + "/obad").returncode, 0)
 
     def test_no_current_version(self):
         """Older of the oracle: momc warns, writes no CurrentVersionName and no .omo; Swift Build reads `path:: warning:`."""
