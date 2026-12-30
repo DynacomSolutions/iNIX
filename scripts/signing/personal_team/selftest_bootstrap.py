@@ -385,6 +385,57 @@ def offline_checks():
         with check.assertRaisesRegex(BootstrapError, "certificate does not match"):
             asyncio.run(_run_wireless(FakeTcpDevice(setup["udid"], "18.2", True, _make_ssl_socket(b"wrong-der"))))
 
+        # Reconnect and service connection guards.
+        raw_req_called = []
+        closed_conns = []
+
+        class GuardedFakeDevice(FakeTcpDevice):
+            def __init__(self, udid, sock):
+                super().__init__(udid, "18.2", True, sock)
+                self.next_service_sock = sock
+
+            async def _request(self, request, options=None, verify_request=True):
+                raw_req_called.append(request)
+                return {"ok": True}
+
+            async def create_service_connection(self, port, ssl_context=None, strip_ssl=False):
+                sock = self.next_service_sock
+
+                class FakeConn:
+                    def __init__(self, s):
+                        self.socket = s
+
+                    async def close(self):
+                        closed_conns.append(True)
+
+                return FakeConn(sock)
+
+        guarded = GuardedFakeDevice(setup["udid"], _make_ssl_socket(b"expected-device-der"))
+        asyncio.run(cli._establish_wireless_pairing(guarded, extra_pair, setup["udid"]))
+
+        # 1. ValidatePair via _request is refused and never reaches underlying _request.
+        with check.assertRaisesRegex(BootstrapError, "ValidatePair"):
+            asyncio.run(guarded._request("ValidatePair", {"PairRecord": extra_pair}))
+        check.assertEqual(raw_req_called, [])
+        check.assertEqual(asyncio.run(guarded._request("GetValue")), {"ok": True})
+        check.assertEqual(raw_req_called, ["GetValue"])
+
+        # 2. Calling validate_pairing() again re-runs TLS cert check and rejects attacker cert.
+        guarded.service.socket = _make_ssl_socket(b"attacker-der")
+        with check.assertRaisesRegex(BootstrapError, "certificate does not match"):
+            asyncio.run(guarded.validate_pairing())
+
+        # 3. create_service_connection() verifies peer cert and closes + raises on mismatch.
+        guarded.next_service_sock = _make_ssl_socket(b"expected-device-der")
+        conn_ok = asyncio.run(guarded.create_service_connection(1234, ssl_context=ctx))
+        check.assertIsNotNone(conn_ok)
+        check.assertEqual(closed_conns, [])
+
+        guarded.next_service_sock = _make_ssl_socket(b"attacker-der")
+        with check.assertRaisesRegex(BootstrapError, "certificate does not match"):
+            asyncio.run(guarded.create_service_connection(1234, ssl_context=ctx))
+        check.assertEqual(closed_conns, [True])
+
     print("Personal Team selection, slot limits, registration order, TLS scoping, Windows CoreADI, wireless validation, bounds and private export checks passed")
 
 

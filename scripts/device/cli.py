@@ -180,24 +180,59 @@ def _verify_peer_tls_cert(device: object, expected_cert: object) -> None:
         raise DeviceError("Wireless lockdown peer certificate does not match pairing record")
 
 
+async def _maybe_await(value: Any) -> Any:
+    if inspect.isawaitable(value):
+        return await value
+    return value
+
+
 async def _establish_wireless_pairing(device: Any, pair_record: dict[str, Any]) -> None:
     major = _parse_ios_major(getattr(device, "product_version", None))
     if major is None or major < 7:
         raise DeviceError("Refusing wireless pairing on iOS < 7.0 or unknown iOS version")
     sanitized = sanitize_pair_record(pair_record)
+    device_cert_pem = sanitized["DeviceCertificate"]
     device.pair_record = sanitized
-    validate = getattr(device, "validate_pairing", None)
-    if validate is None:
+    raw_validate = getattr(device, "validate_pairing", None)
+    if raw_validate is None:
         raise DeviceError("Lockdown client does not support validate_pairing()")
-    result = validate()
-    if inspect.isawaitable(result):
-        result = await result
+
+    raw_request = getattr(device, "_request", None)
+    if callable(raw_request):
+        async def _guarded_request(request, options=None, verify_request=True):
+            if request == "ValidatePair":
+                raise DeviceError("refused: ValidatePair would send pairing keys")
+            return await _maybe_await(raw_request(request, options, verify_request))
+        device._request = _guarded_request
+
+    async def _guarded_validate_pairing():
+        ok = await _maybe_await(raw_validate())
+        if ok is True:
+            _verify_peer_tls_cert(device, device_cert_pem)
+        return ok
+    device.validate_pairing = _guarded_validate_pairing
+
+    raw_create_service = getattr(device, "create_service_connection", None)
+    if callable(raw_create_service):
+        async def _guarded_create_service_connection(port, ssl_context=None, strip_ssl=False):
+            conn = await _maybe_await(raw_create_service(port, ssl_context=ssl_context, strip_ssl=strip_ssl))
+            if ssl_context is not None:
+                try:
+                    _verify_peer_tls_cert(type("_SvcProxy", (), {"service": conn})(), device_cert_pem)
+                except BaseException:
+                    close_fn = getattr(conn, "close", None)
+                    if callable(close_fn):
+                        await _maybe_await(close_fn())
+                    raise
+            return conn
+        device.create_service_connection = _guarded_create_service_connection
+
+    result = await device.validate_pairing()
     if result is not True:
         raise DeviceError(
             "Device rejected the pairing record or is not paired over TCP. "
             "Re-pair over USB with `inix device pair --enable-wifi` and retry."
         )
-    _verify_peer_tls_cert(device, sanitized["DeviceCertificate"])
 
 
 class _WirelessLockdownContext:

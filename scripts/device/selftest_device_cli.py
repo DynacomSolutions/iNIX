@@ -399,6 +399,61 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
             expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "certificate does not match")
             recorder["device"].service = orig_service
 
+            # Reconnect and service connection guards on _establish_wireless_pairing.
+            raw_req_called: list[str] = []
+            closed_conns: list[bool] = []
+            good_sock = MagicMock(spec=ssl.SSLSocket)
+            good_sock.getpeercert.return_value = b"device-cert-bytes"
+            attacker_sock = MagicMock(spec=ssl.SSLSocket)
+            attacker_sock.getpeercert.return_value = b"attacker-cert"
+
+            class _GuardedFakeDevice(_FakeDevice):
+                def __init__(self, udid: str):
+                    super().__init__(udid, peer_der=b"device-cert-bytes")
+                    self.next_service_sock = good_sock
+
+                async def _request(self, request, options=None, verify_request=True):
+                    raw_req_called.append(request)
+                    return {"ok": True}
+
+                async def create_service_connection(self, port, ssl_context=None, strip_ssl=False):
+                    sock = self.next_service_sock
+
+                    class _FakeConn:
+                        def __init__(self, s):
+                            self.socket = s
+
+                        async def close(self):
+                            closed_conns.append(True)
+
+                    return _FakeConn(sock)
+
+            guarded = _GuardedFakeDevice("00008110-00123456789ABCDE")
+            asyncio.run(cli._establish_wireless_pairing(guarded, sample_pair_record()))
+
+            # 1. ValidatePair via _request is refused and never reaches underlying _request.
+            expect_error(lambda: asyncio.run(guarded._request("ValidatePair", {})), "ValidatePair")
+            assert raw_req_called == []
+            assert asyncio.run(guarded._request("GetValue")) == {"ok": True}
+            assert raw_req_called == ["GetValue"]
+
+            # 2. Calling validate_pairing() again re-runs TLS cert check and rejects attacker cert.
+            guarded.service.socket = attacker_sock
+            expect_error(lambda: asyncio.run(guarded.validate_pairing()), "certificate does not match")
+
+            # 3. create_service_connection() verifies peer cert and closes + raises on mismatch.
+            guarded.next_service_sock = good_sock
+            conn_ok = asyncio.run(guarded.create_service_connection(1234, ssl_context=object()))
+            assert conn_ok is not None
+            assert closed_conns == []
+
+            guarded.next_service_sock = attacker_sock
+            expect_error(
+                lambda: asyncio.run(guarded.create_service_connection(1234, ssl_context=object())),
+                "certificate does not match",
+            )
+            assert closed_conns == [True]
+
             # reveal-developer-mode over TCP with --enable passes enable_post_restart=False
             reveal_args = parser.parse_args(
                 [
