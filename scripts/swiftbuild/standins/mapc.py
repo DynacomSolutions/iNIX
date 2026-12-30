@@ -5,7 +5,7 @@ Swift Build runs `mapc [options] MODEL.xcmappingmodel RESOURCES/MODEL.cdm` (Core
 what the oracle shows is refused with the reason as `MODEL: error: ...`, the form the xcspec's CommandOutputParser reads; nothing is written then.
 A class in the current module (`.Policy`) is refused: what --module does to it is not verified.
 """
-import os, sys
+import os, plistlib, sys, xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "../../appletools")]
 from common import die
@@ -38,7 +38,7 @@ def main(argv):
         data = coredata.compile_mapping_model(xml, module=module)
     except coredata.Unsupported as e:
         die(src, f"{e} (4.INIX-608 mapc stand-in)")
-    except OSError as e:
+    except (OSError, ValueError, TypeError, KeyError, ET.ParseError, plistlib.InvalidFileException) as e:
         die(src, str(e))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "wb") as f: f.write(data)

@@ -534,7 +534,7 @@ class WideCoreData(unittest.TestCase):
                             coredata.compile_xcdatamodeld(f"{t}/{z}.xcdatamodeld", o, source_dir=f"{src}/{z}.xcdatamodeld", strict_omo=True)
                             for f, e in (("Lab.mom", "mom"), ("Lab.omo", "omo"), ("VersionInfo.plist", "plist")): self.assertEqual(rd(f"{o}/{f}"), rd(f"{d}/{z}.{e}"), f"{ver}/{z}/{f}")
                 with self.assertRaises(coredata.Unsupported): coredata.check_momc_accepts(coredata.parse_model(f"{t}/F08.xcdatamodeld/Lab.xcdatamodel/contents"))
-                coredata.check_momc_accepts(coredata.parse_model(f"{t}/F09.xcdatamodeld/Lab.xcdatamodel/contents"))
+                with self.assertRaises(coredata.Unsupported): coredata.check_momc_accepts(coredata.parse_model(f"{t}/F09.xcdatamodeld/Lab.xcdatamodel/contents"))
         finally: coredata.TOOL_VERSION, coredata.XCODE_VERSION = old
 
     def test_non_ascii_names_and_many_keys_match_momc(self):
@@ -1137,7 +1137,9 @@ class CoreDataExtendedSupport(unittest.TestCase):
             '<compoundIndexes><compoundIndex><index value="code"/><index value="name"/></compoundIndex></compoundIndexes>'
             '</entity>'
         )
-        mom, omo, _ = self._compile_xml(body, attrs='minimumToolsVersion="Xcode 7.0" lastSavedToolsVersion="10117"')
+        with self.assertRaises(coredata.Unsupported):
+            self._compile_xml(body, attrs='minimumToolsVersion="Xcode 7.0" lastSavedToolsVersion="10117"')
+        mom, omo, _ = self._compile_xml(body)
         self.assertIn(b"byCodeIndex", mom)
         self.assertIn(b"compoundIndex", omo)
 
@@ -1163,16 +1165,36 @@ class CoreDataExtendedSupport(unittest.TestCase):
         self.assertTrue(any(isinstance(o, dict) and "NS.time" in o for o in objs))
         self.assertGreater(len(omo), 64)
 
-    def test_4_non_ascii_fetch_predicate(self):
+    def test_3_default_validation_edge_cases(self):
+        digits38 = "12345678901234567890123456789012345678"
+        fields = coredata._decimal_fields(digits38)
+        self.assertEqual(int.from_bytes(fields["NS.mantissa"].v, "little"), int(digits38))
+        self.assertEqual(fields["NS.exponent"], 0)
+        with self.assertRaises(coredata.Unsupported):
+            coredata._decimal_fields("1E400000")
+        with self.assertRaises(coredata.Unsupported):
+            coredata._decimal_fields("NaN")
+        with self.assertRaises(coredata.Unsupported):
+            coredata.default_value({"type": "Binary", "default": "not base64!", "date_default": None})
+        for bad_date in ("nan", "inf", "-inf"):
+            with self.assertRaises(coredata.Unsupported):
+                coredata.default_value({"type": "Date", "default": bad_date, "date_default": None})
+            with self.assertRaises(coredata.Unsupported):
+                coredata.default_value({"type": "Date", "default": None, "date_default": bad_date})
+
+    def test_4_non_ascii_fetch_predicate_matches_momc_refusal(self):
         body = (
             '<entity name="Book" representedClassName="Book">'
             '<attribute name="caf\u00e9" optional="YES" attributeType="String"/>'
             '</entity>'
             '<fetchRequest name="FindCafe" entity="Book" predicateString="caf\u00e9 == &quot;latte&quot;"/>'
         )
-        mom, omo, _ = self._compile_xml(body)
-        self.assertIn("caf\u00e9".encode("utf-16-be"), mom)
-        self.assertGreater(len(omo), 64)
+        with tmp() as t:
+            p = os.path.join(t, "contents")
+            wr(p, f'<model type="com.apple.IDECoreDataModeler.DataModel">{body}</model>')
+            m = coredata.parse_model(p)
+            with self.assertRaises(coredata.Unsupported):
+                coredata.check_momc_accepts(m)
 
     def test_5_inferred_mapping_add_and_remove_entities(self):
         with tmp() as t:
@@ -1206,12 +1228,72 @@ class CoreDataExtendedSupport(unittest.TestCase):
         with tmp() as t:
             p = os.path.join(t, "xcmapping.xml")
             wr(p, xml)
+            with self.assertRaises(coredata.Unsupported):
+                coredata.compile_mapping_model(p)
             cdm = coredata.compile_mapping_model(p, module="MyApp")
             self.assertIn(b"MyApp.CustomPolicy", cdm)
             self.assertIn(b"active == 1", cdm)
             self.assertIn(b"fallback", cdm)
 
+    def test_decode_expression_null_dict_cycle_and_dag(self):
+        UID = plistlib.UID
+        def dump_arch(objs, root=1):
+            return plistlib.dumps({"$version": 100000, "$archiver": "NSKeyedArchiver", "$top": {"root": UID(root)}, "$objects": objs}, fmt=plistlib.FMT_BINARY)
+        # "$null" maps to None
+        self.assertIsNone(coredata._decode_expression(dump_arch(["$null"], root=0)))
+        # NS.keys checked before NS.objects preserves dictionary keys
+        d_arch = dump_arch(["$null", {"NS.keys": [UID(2)], "NS.objects": [UID(3)], "$class": UID(4)}, "k1", "v1", {"$classname": "NSDictionary"}])
+        decoded = coredata._decode_expression(d_arch)
+        self.assertIsInstance(decoded, coredata.Obj)
+        self.assertEqual(decoded.kind, "dict")
+        self.assertEqual(decoded.fields, [("k1", "v1")])
+        # Self-referencing cycle raises Unsupported
+        cyc_arch = dump_arch(["$null", {"NS.objects": [UID(1)], "$class": UID(2)}, {"$classname": "NSArray"}])
+        with self.assertRaises(coredata.Unsupported):
+            coredata._decode_expression(cyc_arch)
+        # Deep shared-UID DAG (2^24 leaf paths without memoization) decodes fast via memoization
+        objs = ["$null"]
+        cls_uid = UID(26)
+        for i in range(1, 25):
+            objs.append({"NS.objects": [UID(i + 1), UID(i + 1)], "$class": cls_uid})
+        objs.append("leaf")
+        objs.append({"$classname": "NSArray"})
+        dag_decoded = coredata._decode_expression(dump_arch(objs))
+        self.assertIsInstance(dag_decoded, coredata.Obj)
+        self.assertEqual(dag_decoded.kind, "list")
+        self.assertEqual(len(dag_decoded.fields), 2)
+
+    def test_mapc_embedded_model_and_userinfo_validation(self):
+        import base64
+        # Undecodable embedded model raises Unsupported
+        with self.assertRaises(coredata.Unsupported):
+            coredata._decode_embedded_model(b"not a model archive")
+        # Legacy XML pair without property mappings/policy/filter does not fail on entity lacking representedClassName
+        bad_ent_xml = base64.b64encode(b'<model type="com.apple.IDECoreDataModeler.DataModel"><entity name="NoClass"/></model>').decode()
+        xml = f'''<database name="test">
+            <object type="XDDEVMAPPINGMODEL" id="z101">
+                <attribute name="sourcemodeldata" type="binary">{bad_ent_xml}</attribute>
+                <attribute name="destinationmodeldata" type="binary">{bad_ent_xml}</attribute>
+            </object>
+            <object type="XDDEVENTITYMAPPING" id="z102">
+                <attribute name="name" type="string">E</attribute>
+                <attribute name="sourcename" type="string">NoClass</attribute>
+                <attribute name="destinationname" type="string">NoClass</attribute>
+            </object>
+        </database>'''
+        with tmp() as t:
+            p = os.path.join(t, "xcmapping.xml")
+            wr(p, xml)
+            self.assertIsInstance(coredata.compile_mapping_model(p), bytes)
+            # Attribute userInfo <entry> missing key attribute raises Unsupported
+            bad_ui = os.path.join(t, "contents")
+            wr(bad_ui, '<model type="com.apple.IDECoreDataModeler.DataModel"><entity name="A" representedClassName="A"><attribute name="x" attributeType="String"><userInfo><entry value="v"/></userInfo></attribute></entity></model>')
+            with self.assertRaises(coredata.Unsupported):
+                coredata.parse_model(bad_ui)
+
     def test_7_oversized_dict_over_4543(self):
+        for pair in ((11959, 7391), (19447, 12019), (31231, 19302), (50177, 31011), (80599, 49813), (129457, 80009), (207931, 128508)):
+            self.assertIn(pair, coredata.DICT_SIZES)
         keys = [f"key_{i}" for i in range(5200)]
         out1 = coredata.dict_order(keys)
         out2 = coredata.dict_order_sized(keys, 0)

@@ -149,7 +149,10 @@ def parse_attribute(c):
         for k in ch:
             if k.tag != "entry":
                 raise Unsupported(f"attribute {c.get('name')}: userInfo child <{k.tag}> not supported")
-            info[k.get("key")] = k.get("value")
+            key = k.get("key")
+            if key is None:
+                raise Unsupported(f"attribute {c.get('name')}: userInfo <entry> missing key attribute")
+            info[key] = k.get("value")
     a = {"name": c.get("name"), "type": c.get("attributeType"), "optional": yes(c, "optional"), "default": c.get("defaultValueString"), "transient": yes(c, "transient"),
          "indexed": yes(c, "indexed"), "spotlight": yes(c, "spotlightIndexingEnabled"), "cloud": yes(c, "allowsCloudEncryption"), "external": yes(c, "allowsExternalBinaryDataStorage"),
          "preserve": yes(c, "preserveAfterDeletion"), "transformer": c.get("valueTransformerName"), "custom": c.get("customClassName"), "regex": c.get("regularExpressionString"),
@@ -209,6 +212,7 @@ def parse_model(xml_path, module=None):
             elif c.tag == "userInfo":
                 for k in c:
                     if k.tag != "entry": raise Unsupported("user info layout not verified")
+                    if k.get("key") is None: raise Unsupported(f"entity {e.get('name')}: userInfo <entry> missing key attribute")
                     info[k.get("key")] = k.get("value")
             else:
                 raise Unsupported(f"element <{c.tag}>")
@@ -220,12 +224,17 @@ def parse_model(xml_path, module=None):
         if set(c.attrib) - {"name"} or [m.tag for m in c if m.tag != "memberEntity"]: raise Unsupported("configuration layout not verified")
         configs[c.get("name")] = [m.get("name") for m in c]
     for c in r.findall("fetchRequest"):
-        # Note: Apple's momc rejects non-ASCII fetch predicate keys, but the Linux compiler handles them deterministically.
+        # only `key == "text"` is verified; the oracle shows the predicate as a tree of expression objects
         pm = re.fullmatch(r'(\w+) == "([^"\\]*)"', c.get("predicateString", ""))
         if set(c.attrib) - {"name", "entity", "predicateString"} or not pm or c.get("entity") not in ents: raise Unsupported(f"fetch request {c.get('name')}: only `key == \"text\"` on a known entity is verified")
         fetches[c.get("name")] = (c.get("entity"), pm.group(1), pm.group(2))
     for n, e in ents.items():
         if e["parent"] and e["parent"] not in ents: raise Unsupported(f"entity {n}: unknown parent {e['parent']}")
+    # 4.INIX-608: a model of an old model editor (minimumToolsVersion other than Automatic, or saved by tools older than 12141) compiles indexed attributes and compound
+    # indexes another way, not regular across IndexB, IndexC, IndexE, IndexI of examples/coredata-codegen (index named after the attribute, a nil or set entity, a mutable name)
+    old = r.get("minimumToolsVersion", "Automatic") != "Automatic" or float(r.get("lastSavedToolsVersion", "0") or 0) < 12141
+    if old and any(a["indexed"] for e in ents.values() for a in e["attrs"].values()) or old and any(nm.startswith("compoundIndex") for e in ents.values() for nm, _ in e["indexes"]):
+        raise Unsupported(f"indexes in a model of tools version {r.get('lastSavedToolsVersion')} / minimum {r.get('minimumToolsVersion')}: momc writes them in a form that is not verified (older than 12141 or not Automatic)")
     return {"ents": ents, "configs": configs, "fetches": fetches, "version_id": r.get("userDefinedModelVersionIdentifier", "")}
 
 
@@ -265,36 +274,63 @@ def validation(a):
 
 def _decimal_fields(text):
     """Encode a decimal string into NSDecimalNumberPlaceholder archive fields."""
-    from decimal import Decimal
-    d = Decimal(text)
-    if d == 0:
-        return {"NS.mantissa": Raw(bytes(16)), "NS.negative": False, "NS.exponent": -1, "NS.mantissa.bo": 1, "NS.length": 0, "NS.compact": False}
-    neg = d < 0
-    sign, digits, exp = d.normalize().as_tuple()
-    mantissa = int("".join(str(x) for x in digits)) if digits else 0
-    while mantissa and mantissa % 10 == 0:
-        mantissa //= 10
-        exp += 1
-    raw = mantissa.to_bytes(16, "little", signed=False)
-    nbytes = max(1, (mantissa.bit_length() + 7) // 8)
-    nshorts = (nbytes + 1) // 2
-    return {"NS.mantissa": Raw(raw), "NS.negative": bool(neg), "NS.exponent": int(exp), "NS.mantissa.bo": 1, "NS.length": nshorts, "NS.compact": True}
+    import decimal
+    with decimal.localcontext() as ctx:
+        ctx.prec = 38
+        try:
+            d = decimal.Decimal(text)
+        except (decimal.InvalidOperation, ValueError, TypeError) as e:
+            raise Unsupported(f"attribute default: invalid Decimal {text!r}") from e
+        if not d.is_finite():
+            raise Unsupported(f"attribute default: non-finite Decimal {text!r}")
+        if d == 0:
+            return {"NS.mantissa": Raw(bytes(16)), "NS.negative": False, "NS.exponent": -1, "NS.mantissa.bo": 1, "NS.length": 0, "NS.compact": False}
+        neg = d < 0
+        _, digits, exp = d.normalize().as_tuple()
+        mantissa = int("".join(str(x) for x in digits)) if digits else 0
+        while mantissa and mantissa % 10 == 0:
+            mantissa //= 10
+            exp += 1
+        if not (-128 <= exp <= 127):
+            raise Unsupported(f"attribute default: Decimal exponent {exp} outside NSDecimal range [-128, 127]")
+        if mantissa.bit_length() > 128:
+            raise Unsupported(f"attribute default: Decimal mantissa overflows 128-bit NSDecimal")
+        raw = mantissa.to_bytes(16, "little", signed=False)
+        nbytes = max(1, (mantissa.bit_length() + 7) // 8)
+        nshorts = (nbytes + 1) // 2
+        return {"NS.mantissa": Raw(raw), "NS.negative": bool(neg), "NS.exponent": int(exp), "NS.mantissa.bo": 1, "NS.length": nshorts, "NS.compact": True}
+
+
+def _decode_binary_default(d):
+    import base64, binascii
+    try:
+        return base64.b64decode(d, validate=True)
+    except (binascii.Error, ValueError) as e:
+        raise Unsupported("attribute default: invalid Base64 for Binary attribute") from e
+
+
+def _parse_date_default(d):
+    import math
+    try:
+        val = float(d)
+    except (ValueError, TypeError) as e:
+        raise Unsupported(f"attribute default: invalid Date value {d!r}") from e
+    if not math.isfinite(val):
+        raise Unsupported(f"attribute default: non-finite Date value {d!r}")
+    return val
 
 
 def default_value(a):
-    import base64, uuid as _uuid
+    import uuid as _uuid
     d = a["default"]
-    if a.get("date_default") is not None: return Obj("NSDate", {"NS.time": float(a["date_default"])})  # 4.INIX-608: DateDefault of examples/coredata-codegen
+    if a.get("date_default") is not None: return Obj("NSDate", {"NS.time": _parse_date_default(a["date_default"])})  # 4.INIX-608: DateDefault of examples/coredata-codegen
     if d is None: return None
     if a["type"] == "Decimal":
         return Obj("NSDecimalNumberPlaceholder", _decimal_fields(d))
     if a["type"] == "Date":
-        return Obj("NSDate", {"NS.time": float(d)})
+        return Obj("NSDate", {"NS.time": _parse_date_default(d)})
     if a["type"] == "Binary":
-        try:
-            return base64.b64decode(d, validate=True)
-        except Exception:
-            return d.encode("utf-8")
+        return _decode_binary_default(d)
     if a["type"] == "UUID":
         return Obj("NSUUID", {"NS.uuidbytes": Raw(_uuid.UUID(d).bytes)})
     if a["type"] == "URI":
@@ -443,8 +479,9 @@ def _trie_finds(keys, k, mode="len", pos=0):
 
 
 def check_momc_accepts(m):
-    """Raise Unsupported when momc fails on the model due to NSKnownKeysDictionary trie mismatches.
-    Non-ASCII fetch request predicate keys are accepted deterministically on Linux."""
+    """Raise Unsupported when momc fails on the model (4.INIX-536, 4.INIX-541). Only non-ASCII names can: see the comment above. Exact for the 81 models of the oracle."""
+    fkey = next((v[1] for v in m["fetches"].values() if not v[1].isascii()), None)   # a fetch request on a non-ASCII property: momc fails (F09; F08 fails through the properties)
+    if fkey: raise Unsupported(f"momc fails on this model: a fetch request predicate on the non-ASCII property {fkey!r} (F09 of gen_omo_lab.py, 4.INIX-541)")
     if all(n.isascii() for n in m["ents"]) and all(k.isascii() for e in m["ents"].values() for k in (*e["attrs"], *e["rels"])): return
     sets = [("entity names", list(m["ents"]))]
     for n in m["ents"]:
@@ -582,30 +619,13 @@ def cf_string_hash(s):
 
 # NSMutableDictionary buckets and how many keys they hold: a table grows right after the insertion that takes it past its capacity (measured against
 # examples/appletools-wide-fixtures/dictorder.swift: 864 key sets of 1 to 40 keys, and the hashes of momc)
-DICT_SIZES = [(1, 1), (3, 3), (7, 6), (13, 11), (23, 19), (41, 32), (71, 52), (127, 85), (191, 118), (251, 155), (383, 237), (631, 390),
-              (1087, 672), (1723, 1065), (2803, 1732), (4523, 2795), (7351, 4543), (11959, 7391)]   # 4.INIX-522: rows after 390 are from CFBasicHash tables; 11959/7391 is the next CFBasicHash entry
-
-
-def _is_prime(n):
-    if n < 2: return False
-    if n < 4: return True
-    if n % 2 == 0 or n % 3 == 0: return False
-    d = 5
-    while d * d <= n:
-        if n % d == 0 or n % (d + 2) == 0: return False
-        d += 6
-    return True
-
-
-def _next_dict_size(sizes, si):
-    """Return the (buckets, capacity) entry at index `si`, extending with golden-ratio prime sizing past DICT_SIZES."""
-    while si >= len(sizes):
-        prev_b = sizes[-1][0]
-        cand = int(prev_b * 1.618033988749895) | 1
-        while not _is_prime(cand):
-            cand += 2
-        sizes.append((cand, int(cand * 0.618033988749895)))
-    return sizes[si]
+# Rows after 390 come from Apple's published CFBasicHash.c tables (4.INIX-522: checked through 7351/4543 with Y13-Y15; larger pairs from CFBasicHash.c).
+DICT_SIZES = [
+    (1, 1), (3, 3), (7, 6), (13, 11), (23, 19), (41, 32), (71, 52), (127, 85), (191, 118), (251, 155), (383, 237), (631, 390),
+    (1087, 672), (1723, 1065), (2803, 1732), (4523, 2795), (7351, 4543),
+    (11959, 7391), (19447, 12019), (31231, 19302), (50177, 31011),
+    (80599, 49813), (129457, 80009), (207931, 128508),
+]
 
 
 def dict_order(keys, hash_fn=cf_string_hash):
@@ -618,15 +638,16 @@ def dict_order(keys, hash_fn=cf_string_hash):
         t[i] = k
     def grow(table, si):
         si += 1
-        buckets, _ = _next_dict_size(DICT_SIZES, si)
-        new = [None] * buckets
+        if si >= len(DICT_SIZES):
+            raise Unsupported(f"more than {DICT_SIZES[-1][1]} names in one dictionary: exceeds CFBasicHash table")
+        new = [None] * DICT_SIZES[si][0]
         for x in table:
             if x is not None: put(new, x)
         return new, si
     for k in keys:
         if count + 1 > len(table): table, si = grow(table, si)
         put(table, k); count += 1
-        if count > _next_dict_size(DICT_SIZES, si)[1]: table, si = grow(table, si)
+        if count > DICT_SIZES[si][1]: table, si = grow(table, si)
     return [k for k in table if k is not None]
 
 
@@ -759,22 +780,25 @@ def apfs_listing_order(names):
 
 def dict_order_sized(keys, start):
     """dict_order for a dictionary created with initWithCapacity: (it starts in the table `start` of DICT_SIZES instead of the smallest one)."""
-    si, table, count = start, [None] * _next_dict_size(DICT_SIZES, start)[0], 0
+    if start >= len(DICT_SIZES):
+        raise Unsupported(f"initial capacity index {start} exceeds CFBasicHash table")
+    si, table, count = start, [None] * DICT_SIZES[start][0], 0
     def put(t, k):
         i = cf_string_hash(k) % len(t)
         while t[i] is not None: i = (i + 1) % len(t)
         t[i] = k
     def grow(table, si):
         si += 1
-        buckets, _ = _next_dict_size(DICT_SIZES, si)
-        new = [None] * buckets
+        if si >= len(DICT_SIZES):
+            raise Unsupported(f"more than {DICT_SIZES[-1][1]} names in one dictionary: exceeds CFBasicHash table")
+        new = [None] * DICT_SIZES[si][0]
         for x in table:
             if x is not None: put(new, x)
         return new, si
     for k in keys:
         if count + 1 > len(table): table, si = grow(table, si)
         put(table, k); count += 1
-        if count > _next_dict_size(DICT_SIZES, si)[1]: table, si = grow(table, si)
+        if count > DICT_SIZES[si][1]: table, si = grow(table, si)
     return [k for k in table if k is not None]
 
 
@@ -1091,23 +1115,24 @@ def xpm_model(data):
             p = get(pu); pname = get(pk); st = stereotypes(p); kind = get(ob[p["$class"].data]["$classname"])
             ps = st["XD_PPropStereotype"]
             keys(f"property {pname}", ps, XPM_PROP_KEYS, XPM_PROP_OPTIONS)
+            if ps.get("XD_PPSK_isStoredInTruthFile"):
+                raise Unsupported(f"mapc: property {pname}: truth file storage is not verified")
             mod = ps.get("XD_PPSK_versionHashModifier") or ""
             spotlight = bool(ps.get("XD_PPSK_isSpotlightIndexed"))
-            truth_file = bool(ps.get("XD_PPSK_isStoredInTruthFile"))
             if kind == "XDPMAttribute":
                 x = st["XD_PAtt_Stereotype"]
                 keys(f"attribute {pname}", x, XPM_ATTR_KEYS, XPM_ATTR_OPTIONS)
                 types = {v: k for k, v in ATTR_CODE.items()}
                 if x["XD_PAttK_attributeType"] not in types: raise Unsupported(f"mapc: attribute {pname}: type code {x['XD_PAttK_attributeType']}")
                 attrs[pname] = {"name": pname, "type": types[x["XD_PAttK_attributeType"]], "optional": ps["XD_PPSK_isOptional"], "transient": ps["XD_PPSK_isTransient"], "indexed": ps["XD_PPSK_isIndexed"],
-                                "spotlight": spotlight, "truth_file": truth_file,
+                                "spotlight": spotlight,
                                 "external": bool(x.get("XD_PAttK_allowsExternalBinaryDataStorage")), "preserve": False, "modifier": mod}
             elif kind == "XDPMRelationship":
                 x = st["XD_PR_Stereotype"]
                 keys(f"relationship {pname}", x, XPM_REL_KEYS, XPM_REL_OPTIONS)
                 inv = x.get("XD_PRK_inverseRelationship")
                 rels[pname] = {"optional": ps["XD_PPSK_isOptional"], "dest": x["XD_PRK_destination"][1], "inverse": inv[1] if inv else "", "max": x["XD_PRK_maxCount"], "min": x["XD_PRK_minCount"],
-                               "ordered": x["XD_PRK_ordered"], "spotlight": spotlight, "truth_file": truth_file, "modifier": mod}
+                               "ordered": x["XD_PRK_ordered"], "spotlight": spotlight, "modifier": mod}
             else: raise Unsupported(f"mapc: property {pname} of class {kind}")
         ents[name] = {"class": None, "attrs": attrs, "rels": rels, "indexes": [], "uniq": es.get("XDPMUniquenessConstraints") or [], "info": {}, "parent": parent, "abstract": es["XD_PSK_isAbstract"],
                       "modifier": es.get("XD_PSK_versionHashModifier") or ""}
@@ -1134,13 +1159,13 @@ def _decode_embedded_model(raw):
         return xpm_model(raw)
     if raw.lstrip().startswith(b"<"):
         return _xml_model_bytes(raw)
-    return None
+    raise Unsupported("mapc: embedded model data is neither a bplist archive nor an XML model")
 
 
 def compile_mapping_model(xcmapping_xml, module=None):
     """mapc over an `xcmapping.xml`. Supports models stored as XDPMModel archives (byte-equal to Apple's mapc),
     XML models (with or without property mappings), mixed XML/archive pairs, non-TRUEPREDICATE filters,
-    custom policy classes (including `.Name` with `module`), and custom value expressions."""
+    custom policy classes (including `.Name` with required `module`), and custom value expressions."""
     import base64
     r = ET.parse(xcmapping_xml).getroot()
     objs = {o.get("id"): o for o in r.iter("object")}
@@ -1150,6 +1175,14 @@ def compile_mapping_model(xcmapping_xml, module=None):
     if not kinds <= {"XDDEVMAPPINGMODEL", "XDDEVENTITYMAPPING", "XDDEVATTRIBUTEMAPPING", "XDDEVRELATIONSHIPMAPPING"}: raise Unsupported(f"objects of type {sorted(kinds)}")
     mm = [o for o in objs.values() if o.get("type") == "XDDEVMAPPINGMODEL"]
     if len(mm) > 1: raise Unsupported("more than one mapping model")
+    entity_objs = sorted((o for o in objs.values() if o.get("type") == "XDDEVENTITYMAPPING"), key=lambda o: int(attrs(o).get("mappingnumber", "0")))
+    need_xml_models = any(
+        rel(o, "attributemappings")
+        or rel(o, "relationshipmappings")
+        or attrs(o).get("migrationpolicyclassname")
+        or (attrs(o).get("sourcefilterpredicatestring") or "TRUEPREDICATE") != "TRUEPREDICATE"
+        for o in entity_objs
+    )
     models = None
     is_legacy_xml_pair = False
     hs = hd = None
@@ -1164,13 +1197,14 @@ def compile_mapping_model(xcmapping_xml, module=None):
             hd = model_hashes(models[1]) if models[1] is not None else {}
         else:
             is_legacy_xml_pair = True
-            sm = _decode_embedded_model(src)
-            dm = _decode_embedded_model(dst)
-            if sm is not None and dm is not None:
-                models = (sm, dm)
-                hs, hd = model_hashes(models[0]), model_hashes(models[1])
+            if need_xml_models:
+                sm = _decode_embedded_model(src)
+                dm = _decode_embedded_model(dst)
+                if sm is not None and dm is not None:
+                    models = (sm, dm)
+                    hs, hd = model_hashes(models[0]), model_hashes(models[1])
     ems = []
-    for o in sorted((o for o in objs.values() if o.get("type") == "XDDEVENTITYMAPPING"), key=lambda o: int(attrs(o).get("mappingnumber", "0"))):
+    for o in entity_objs:
         a = attrs(o)
         if set(a) - {"name", "sourcename", "destinationname", "sourcefilterpredicatestring", "mappingtypename", "mappingnumber", "autogenerateexpression", "sourceexpressiondata", "migrationpolicyclassname"}:
             raise Unsupported(f"entity mapping attributes {sorted(set(a) - {'name', 'sourcename', 'destinationname'})} are not covered (user info)")
@@ -1180,7 +1214,9 @@ def compile_mapping_model(xcmapping_xml, module=None):
         if a.get("autogenerateexpression", "1") != "1": raise Unsupported("autoGenerateExpression off is not covered")
         am = [attrs(objs[i]) for i in rel(o, "attributemappings")]; rm = [attrs(objs[i]) for i in rel(o, "relationshipmappings")]
         policy = a.get("migrationpolicyclassname") or None
-        if policy and module and policy.startswith("."):
+        if policy and policy.startswith("."):
+            if not module:
+                raise Unsupported(f"a migration policy class in the current module ({policy!r}) requires --module")
             policy = module + policy
         if models is None or (is_legacy_xml_pair and not am and not rm and not policy and predicate == "TRUEPREDICATE"):
             if models is None and (am or rm):
@@ -1234,23 +1270,52 @@ def _decode_expression(data):
             op_obj = get(f["NSOperand"])
             if get(f["NSSelectorName"]) == "valueForKey:" and isinstance(op_obj, dict) and op_obj.get("NSVariable") is not None and get(op_obj["NSVariable"]) == "source" and len(args) == 1 and isinstance(args[0], str):
                 return args[0]
-        def rebuild(u):
-            v = get(u)
-            if v is None:
-                return None
-            if isinstance(v, (bool, int, float, str, bytes)):
-                return v
-            if isinstance(v, dict):
-                cls_info = get(v["$class"])
-                cname = get(cls_info["$classname"]) if isinstance(cls_info, dict) else "NSObject"
-                if "NS.objects" in v:
-                    return L(cname, [rebuild(x) for x in v["NS.objects"]])
-                if "NS.keys" in v:
-                    return D(cname, [(rebuild(k), rebuild(x)) for k, x in zip(v["NS.keys"], v["NS.objects"])])
-                return Obj(cname, {k: rebuild(x) for k, x in v.items() if k != "$class"})
-            return v
+        visiting = set()
+        memo = {}
+        visits = [0]
+        MAX_DEPTH = 64
+        MAX_VISITS = 4096
+        def rebuild(u, depth=0):
+            if depth > MAX_DEPTH:
+                raise Unsupported("value expression: NSExpression archive exceeds maximum nesting depth")
+            visits[0] += 1
+            if visits[0] > MAX_VISITS:
+                raise Unsupported("value expression: NSExpression archive exceeds maximum node limit")
+            uid = u.data if isinstance(u, UID) else None
+            if uid is not None:
+                if uid in memo:
+                    return memo[uid]
+                if uid in visiting:
+                    raise Unsupported("value expression: cyclic UID reference in NSExpression archive")
+                visiting.add(uid)
+            try:
+                v = get(u)
+                if v is None or v == "$null":
+                    res = None
+                elif isinstance(v, (bool, int, float, str, bytes)):
+                    res = v
+                elif isinstance(v, dict):
+                    cls_info = get(v["$class"])
+                    cname = get(cls_info["$classname"]) if isinstance(cls_info, dict) else "NSObject"
+                    if "NS.keys" in v:
+                        ks, vs = v["NS.keys"], v["NS.objects"]
+                        if len(ks) != len(vs):
+                            raise Unsupported("value expression: mismatched dictionary keys and values")
+                        res = D(cname, [(rebuild(k, depth + 1), rebuild(x, depth + 1)) for k, x in zip(ks, vs)])
+                    elif "NS.objects" in v:
+                        res = L(cname, [rebuild(x, depth + 1) for x in v["NS.objects"]])
+                    else:
+                        res = Obj(cname, {k: rebuild(x, depth + 1) for k, x in v.items() if k != "$class"})
+                else:
+                    res = v
+            finally:
+                if uid is not None:
+                    visiting.discard(uid)
+            if uid is not None:
+                memo[uid] = res
+            return res
         return rebuild(a["$top"]["root"])
-    except (plistlib.InvalidFileException, KeyError, IndexError, TypeError, AttributeError):
+    except (plistlib.InvalidFileException, KeyError, IndexError, TypeError, AttributeError, RecursionError):
         raise Unsupported("value expression: malformed or unsupported NSExpression archive")
 
 
@@ -1379,10 +1444,10 @@ def _property_flags(a):
 
 def _put_default(o, a, A2, A3, A4=None):
     """The default value of an attribute record, by attribute type (`-[NSAttributeDescription _writeIntoData:...]`): a zero word, or 1 and the value."""
-    import base64, uuid as _uuid
+    import uuid as _uuid
     d, t = a["default"], a["type"]
     if a.get("date_default") is not None:
-        o.u32(1); o.pad(8); o.raw(struct.pack(">d", float(a["date_default"]))); return
+        o.u32(1); o.pad(8); o.raw(struct.pack(">d", _parse_date_default(a["date_default"]))); return
     if d is None: o.u32(0); return
     o.u32(1)
     if t in ("Integer 16", "Integer 32"): o.u32(int(d) & 0xFFFFFFFF)
@@ -1390,14 +1455,13 @@ def _put_default(o, a, A2, A3, A4=None):
     elif t == "Integer 64": o.u64(int(d) & 0xFFFFFFFFFFFFFFFF)
     elif t == "Double": o.pad(8); o.raw(struct.pack(">d", float(d)))
     elif t == "Float": o.pad(4); o.raw(struct.pack(">f", float(d)))
-    elif t == "Date": o.pad(8); o.raw(struct.pack(">d", float(d)))
-    elif t == "Decimal": o.u32(A3.get(_decimal_string(d)))
+    elif t == "Date": o.pad(8); o.raw(struct.pack(">d", _parse_date_default(d)))
+    elif t == "Decimal":
+        _decimal_fields(d)
+        o.u32(A3.get(_decimal_string(d)))
     elif t == "String": o.u32(A2.get(d))
     elif t == "Binary":
-        try:
-            raw = base64.b64decode(d, validate=True)
-        except Exception:
-            raw = d.encode("utf-8")
+        raw = _decode_binary_default(d)
         o.u32(A4.get(raw) if A4 is not None else 0)
     elif t == "UUID":
         o.u32(A4.get(_uuid.UUID(d).bytes) if A4 is not None else 0)
@@ -1644,17 +1708,20 @@ def omo_bytes(m, hashes, archive_string, *, subentity_order=None):
             if vc: A3.add(vc)
             if a["transformer"]: A2.add(a["transformer"])
             if a["default"] is not None:
-                if a["type"] == "Decimal": A3.add(_decimal_string(a["default"]))
+                if a["type"] == "Decimal":
+                    _decimal_fields(a["default"])
+                    A3.add(_decimal_string(a["default"]))
                 elif a["type"] in ("String", "URI", "Transformable"): A2.add(a["default"])
                 elif a["type"] == "Binary":
-                    import base64
-                    try: A4.add(base64.b64decode(a["default"], validate=True))
-                    except Exception: A4.add(a["default"].encode("utf-8"))
+                    A4.add(_decode_binary_default(a["default"]))
                 elif a["type"] == "UUID":
                     import uuid as _uuid
                     A4.add(_uuid.UUID(a["default"]).bytes)
-            if a.get("info"):
-                A4.add(archive_dict(a["info"]))
+                elif a["type"] == "Date":
+                    _parse_date_default(a["default"])
+            if a.get("date_default") is not None:
+                _parse_date_default(a["date_default"])
+            # Attribute userInfo is encoded as NSUserInfo in .mom; the measured .omo attribute property record has no userInfo slot.
             pred = None
             if a["regex"]:
                 pred = archive_regex(a["regex"]); A4.add(pred); A4.add(archive_number(REGEX))
