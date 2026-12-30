@@ -207,8 +207,12 @@ async def _establish_wireless_pairing(device: Any, pair_record: dict[str, Any]) 
 
     async def _guarded_validate_pairing():
         ok = await _maybe_await(raw_validate())
-        if ok is True:
-            _verify_peer_tls_cert(device, device_cert_pem)
+        if ok is not True:
+            raise DeviceError(
+                "Device rejected the pairing record or is not paired over TCP. "
+                "Re-pair over USB with `inix device pair --enable-wifi` and retry."
+            )
+        _verify_peer_tls_cert(device, device_cert_pem)
         return ok
     device.validate_pairing = _guarded_validate_pairing
 
@@ -515,12 +519,16 @@ async def query_developer_mode_state(device: Any) -> bool | None:
         )
         if isinstance(value, bool):
             return value
+    except DeviceError:
+        raise
     except Exception:
         pass
     try:
         value = await device.get_developer_mode_status()
         if isinstance(value, bool):
             return value
+    except DeviceError:
+        raise
     except Exception:
         pass
     return None
@@ -534,6 +542,8 @@ async def query_wifi_lockdown_state(device: Any) -> bool | None:
         )
         if isinstance(value, bool):
             return value
+    except DeviceError:
+        raise
     except Exception:
         pass
     return None

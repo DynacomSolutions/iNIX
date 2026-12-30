@@ -437,9 +437,14 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
             assert asyncio.run(guarded._request("GetValue")) == {"ok": True}
             assert raw_req_called == ["GetValue"]
 
-            # 2. Calling validate_pairing() again re-runs TLS cert check and rejects attacker cert.
+            # 2. Calling validate_pairing() again re-runs TLS cert check and rejects attacker cert,
+            #    and fails closed when raw validate_pairing() returns False.
             guarded.service.socket = attacker_sock
             expect_error(lambda: asyncio.run(guarded.validate_pairing()), "certificate does not match")
+            guarded.service.socket = good_sock
+            guarded.paired = False
+            expect_error(lambda: asyncio.run(guarded.validate_pairing()), "rejected")
+            guarded.paired = True
 
             # 3. create_service_connection() verifies peer cert and closes + raises on mismatch.
             guarded.next_service_sock = good_sock
@@ -453,6 +458,17 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
                 "certificate does not match",
             )
             assert closed_conns == [True]
+
+            # 4. query_* helpers must propagate DeviceError instead of swallowing it.
+            class _CertFailDevice:
+                async def get_value(self, domain, key):
+                    raise cli.DeviceError("Wireless lockdown peer certificate does not match pairing record")
+
+                async def get_developer_mode_status(self):
+                    raise cli.DeviceError("Wireless lockdown peer certificate does not match pairing record")
+
+            expect_error(lambda: asyncio.run(cli.query_developer_mode_state(_CertFailDevice())), "certificate does not match")
+            expect_error(lambda: asyncio.run(cli.query_wifi_lockdown_state(_CertFailDevice())), "certificate does not match")
 
             # reveal-developer-mode over TCP with --enable passes enable_post_restart=False
             reveal_args = parser.parse_args(

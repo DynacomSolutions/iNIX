@@ -186,8 +186,9 @@ async def _establish_wireless_pairing(device, pair_record: dict, expected_udid: 
 
     async def _guarded_validate_pairing():
         ok = await _maybe_await(raw_validate())
-        if ok is True:
-            _verify_peer_tls_cert(device, device_cert_pem)
+        if ok is not True:
+            raise BootstrapError("Wireless device rejected the pairing record")
+        _verify_peer_tls_cert(device, device_cert_pem)
         return ok
     device.validate_pairing = _guarded_validate_pairing
 
@@ -358,11 +359,15 @@ async def bootstrap(args) -> None:
                         domain="com.apple.mobile.wireless_lockdown",
                         key="EnableWifiConnections",
                     )
+                except BootstrapError:
+                    raise
                 except Exception:
                     pass
                 if wifi_enabled is not True:
                     try:
                         await device.set_value(True, "com.apple.mobile.wireless_lockdown", "EnableWifiConnections")
+                    except BootstrapError:
+                        raise
                     except Exception:
                         pass
             else:

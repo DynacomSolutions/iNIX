@@ -420,10 +420,16 @@ def offline_checks():
         check.assertEqual(asyncio.run(guarded._request("GetValue")), {"ok": True})
         check.assertEqual(raw_req_called, ["GetValue"])
 
-        # 2. Calling validate_pairing() again re-runs TLS cert check and rejects attacker cert.
+        # 2. Calling validate_pairing() again re-runs TLS cert check and rejects attacker cert,
+        #    and fails closed when raw validate_pairing() returns False.
         guarded.service.socket = _make_ssl_socket(b"attacker-der")
         with check.assertRaisesRegex(BootstrapError, "certificate does not match"):
             asyncio.run(guarded.validate_pairing())
+        guarded.service.socket = _make_ssl_socket(b"expected-device-der")
+        guarded._valid = False
+        with check.assertRaisesRegex(BootstrapError, "rejected"):
+            asyncio.run(guarded.validate_pairing())
+        guarded._valid = True
 
         # 3. create_service_connection() verifies peer cert and closes + raises on mismatch.
         guarded.next_service_sock = _make_ssl_socket(b"expected-device-der")
@@ -435,6 +441,14 @@ def offline_checks():
         with check.assertRaisesRegex(BootstrapError, "certificate does not match"):
             asyncio.run(guarded.create_service_connection(1234, ssl_context=ctx))
         check.assertEqual(closed_conns, [True])
+
+        # 4. bootstrap() must propagate BootstrapError (e.g. cert mismatch) instead of swallowing it.
+        class CertFailOnWifiDevice(FakeTcpDevice):
+            async def get_value(self, domain, key):
+                raise BootstrapError("Wireless lockdown peer certificate does not match pairing record")
+
+        with check.assertRaisesRegex(BootstrapError, "certificate does not match"):
+            asyncio.run(_run_wireless(CertFailOnWifiDevice(setup["udid"], "18.2", True, _make_ssl_socket(b"expected-device-der"))))
 
     print("Personal Team selection, slot limits, registration order, TLS scoping, Windows CoreADI, wireless validation, bounds and private export checks passed")
 
