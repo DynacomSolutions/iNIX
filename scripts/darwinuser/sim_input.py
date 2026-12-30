@@ -102,6 +102,8 @@ def key_message(usage, down):
 # (docs/research/artifacts/inix-937) proves the byte layout for each code below and for target 0x33 (hardware).
 BUTTONS = {"home": 0x0, "lock": 0x1, "apple-pay": 0x1f4, "side-button": 0xbb8, "siri": 0x400002}
 BUTTON_TARGET = 0x33
+MAX_BUTTON_DURATION = 3600.0
+MAX_UINT32 = 0xFFFFFFFF
 
 
 def button_message(code, down, target=BUTTON_TARGET):
@@ -361,8 +363,10 @@ def cmd_button(a, size):
     _validate_size(size, "button")
     name = a["pos"][0]
     dur = _parse_float(a["duration"], "button", "--duration") if "duration" in a else (0.30 if a.get("home-indicator") else 0.1)
-    if not (math.isfinite(dur) and dur >= 0):
+    if not math.isfinite(dur) or dur < 0:
         sys.exit("sim-ui ui button: --duration must be non-negative")
+    if dur > MAX_BUTTON_DURATION:
+        sys.exit("sim-ui ui button: --duration must be at most %g seconds" % MAX_BUTTON_DURATION)
     if a.get("home-indicator"):
         if name != "home" or a.get("target"):
             sys.exit("sim-ui ui button: --home-indicator requires home without --target")
@@ -374,15 +378,21 @@ def cmd_button(a, size):
         code = BUTTONS[name] if name in BUTTONS else int(name, 0)
     except ValueError:
         sys.exit("sim-ui ui button: %r is not a button (%s) or a code" % (name, ", ".join(BUTTONS)))
+    if not (0 <= code <= MAX_UINT32):
+        sys.exit("sim-ui ui button: button code must be in 0..0xffffffff")
     try:
         target = int(a["target"], 0) if a.get("target") else BUTTON_TARGET
     except ValueError:
         sys.exit("sim-ui ui button: --target must be an integer")
+    if not (0 <= target <= MAX_UINT32):
+        sys.exit("sim-ui ui button: --target must be in 0..0xffffffff")
     p = spool_path(a)
     send(p, [button_message(code, True, target)])
-    if dur > 0:
-        time.sleep(dur)
-    send(p, [button_message(code, False, target)])
+    try:
+        if dur > 0:
+            time.sleep(dur)
+    finally:
+        send(p, [button_message(code, False, target)])
 
 
 def cmd_scroll(a, size):

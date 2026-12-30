@@ -183,16 +183,28 @@ def test_preview_parity() -> None:
             'let rawInterp = #"x \\#("y") z"#\n'
             'let rx1 = /"unmatched quote #Preview("FakeRx")/\n'
             'let rx2 = #/raw regex " // #Preview("FakeRx2")/#\n'
+            'let realRx = /foo/\n'
             'let div = width / height\n'
+            'let optDiv = x? / 2 /* #Preview("FakeInBlockAfterOpt") */\n'
+            'let forceDiv = w! / 2 /* #Preview("FakeInBlockAfterBang") */\n'
             '#Preview("ValidAfterEdgeCases") { Text("ok") }\n'
             'struct ValidAfterEdge_Previews: PreviewProvider { static var previews: some View { Text("ok") } }\n',
             encoding="utf-8",
         )
         edge_targets = preview.discover_previews([lexer_src])
         assert [(t.kind, t.title, t.line) for t in edge_targets] == [
-            ("#Preview", "ValidAfterEdgeCases", 12),
-            ("PreviewProvider", "ValidAfterEdge_Previews", 13),
+            ("#Preview", "ValidAfterEdgeCases", 15),
+            ("PreviewProvider", "ValidAfterEdge_Previews", 16),
         ], edge_targets
+
+        # Backtracking regression: 16 KB of repeated =/[ on one line must stay O(N) (< 0.5s)
+        bt_src = root / "Backtrack.swift"
+        bt_src.write_text("=/[" * (16 * 1024 // 3) + '\n#Preview("AfterBacktrack") { Text("ok") }\n', encoding="utf-8")
+        t0 = time.monotonic()
+        bt_targets = preview.discover_previews([bt_src])
+        bt_elapsed = time.monotonic() - t0
+        assert bt_elapsed < 0.5, f"discover_previews took {bt_elapsed:.3f}s on 16KB =/[ line (expected < 0.5s)"
+        assert [(t.kind, t.title, t.line) for t in bt_targets] == [("#Preview", "AfterBacktrack", 2)], bt_targets
 
         # Performance regression: 256 KB synthetic Swift file must scan in < 1.0s (O(N), not O(N^2))
         chunk = 'let s = "hello \\(x)" // #Preview("ignored")\n'
@@ -284,9 +296,14 @@ def test_simui_parity() -> None:
             (["button", "home", "--duration=-0.5", "--spool", sp], "non-negative"),
             (["button", "home", "--duration=nan", "--spool", sp], "finite"),
             (["button", "home", "--duration=inf", "--spool", sp], "finite"),
+            (["button", "home", "--duration=1e300", "--spool", sp], "at most"),
             (["button", "home", "--size", "0x874", "--spool", sp], "positive"),
             (["button", "home", "--size", "nanx874", "--spool", sp], "finite"),
             (["button", "home", "--target", "notanint", "--spool", sp], "integer"),
+            (["button", "home", "--target", "-1", "--spool", sp], "0..0xffffffff"),
+            (["button", "home", "--target", "0x100000000", "--spool", sp], "0..0xffffffff"),
+            (["button", "0x100000000", "--spool", sp], "0..0xffffffff"),
+            (["button", "-1", "--spool", sp], "0..0xffffffff"),
             (["button", "home", "--home-indicator", "--duration=-1", "--spool", sp], "non-negative"),
             (["button", "home", "--home-indicator", "--size", "0x874", "--spool", sp], "positive"),
         ):

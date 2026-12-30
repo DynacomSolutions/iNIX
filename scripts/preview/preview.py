@@ -87,7 +87,7 @@ def _atomic_write_bytes(path: Path, data: bytes, label: str = "output") -> None:
                 pass
 
 
-_REGEX_PREFIX_CHARS = set("([{,;:?=?!&|^~+-*%<>")
+_REGEX_PREFIX_CHARS = set("([{,;:=&|^~+-*%<>")
 _REGEX_PREFIX_KEYWORDS = frozenset({
     "return", "throw", "case", "where", "in", "try", "await",
     "let", "var", "if", "while", "guard", "for", "switch", "else", "do",
@@ -95,7 +95,11 @@ _REGEX_PREFIX_KEYWORDS = frozenset({
 
 
 def _can_start_regex(text: str, slash_idx: int) -> bool:
-    """Return True if a bare '/' at slash_idx is likely the start of a Swift regex literal."""
+    """Return True if a bare '/' at slash_idx can start a Swift SE-0354 regex literal.
+
+    Postfix operators (`!`, `?`), closing delimiters (`)`, `]`, `}`), identifiers,
+    and numbers are value tokens, so `/` after them is division, never a bare regex.
+    """
     j = slash_idx - 1
     while j >= 0 and text[j] in (" ", "\t", "\r", "\n"):
         j -= 1
@@ -112,17 +116,24 @@ def _can_start_regex(text: str, slash_idx: int) -> bool:
     return False
 
 
-def _scan_bare_regex_end(text: str, start: int) -> int | None:
-    """Return the index after a closing bare '/' on the same line, or None if not a regex literal."""
+def _scan_bare_regex_end(text: str, start: int) -> tuple[int | None, int]:
+    """Return ``(end_index, fail_eol)`` for a bare Swift SE-0354 regex literal.
+
+    If a closing ``/`` is found on the same line, returns ``(i + 1, -1)``.
+    If rejected immediately in O(1) (comment, whitespace after opening ``/``, or newline),
+    returns ``(None, -1)``.
+    If scanning forward fails without a valid closing ``/``, returns ``(None, i)`` so the
+    caller can suppress further bare-regex lookaheads through ``i`` and stay O(N).
+    """
     n = len(text)
     i = start + 1
-    if i >= n or text[i] in ("/", "*", "\n", "\r"):
-        return None
+    if i >= n or text[i] in ("/", "*", "\n", "\r", " ", "\t"):
+        return None, -1
     in_class = False
     while i < n:
         ch = text[i]
         if ch in ("\n", "\r"):
-            return None
+            return None, i
         if ch == "\\" and i + 1 < n and text[i + 1] not in ("\n", "\r"):
             i += 2
             continue
@@ -135,12 +146,12 @@ def _scan_bare_regex_end(text: str, start: int) -> int | None:
             i += 1
             continue
         if ch == "/" and not in_class:
-            # Bare Swift regex literals must not end with trailing whitespace before closing '/'
-            if i == start + 1:
-                return None
-            return i + 1
+            # SE-0354: bare regex literals cannot end with space or tab before closing '/'
+            if i == start + 1 or text[i - 1] in (" ", "\t"):
+                return None, i
+            return i + 1, -1
         i += 1
-    return None
+    return None, i
 
 
 def _strip_swift_comments_and_strings(text: str) -> str:
@@ -160,6 +171,7 @@ def _strip_swift_comments_and_strings(text: str) -> str:
     stack: list[tuple[str, int, bool] | tuple[str, int]] = []
     i = 0
     n = len(text)
+    no_bare_regex_before = 0
 
     while i < n:
         ch = text[i]
@@ -290,12 +302,14 @@ def _strip_swift_comments_and_strings(text: str) -> str:
             stack.append(("string", 0, False))
             i += 1
             continue
-        if ch == "/" and _can_start_regex(text, i):
-            regex_end = _scan_bare_regex_end(text, i)
+        if ch == "/" and i >= no_bare_regex_before and _can_start_regex(text, i):
+            regex_end, fail_eol = _scan_bare_regex_end(text, i)
             if regex_end is not None:
                 out.extend(" " * (regex_end - i))
                 i = regex_end
                 continue
+            if fail_eol > no_bare_regex_before:
+                no_bare_regex_before = fail_eol
         if stack and stack[-1][0] == "paren":
             if ch == "(":
                 stack[-1] = ("paren", stack[-1][1] + 1)
@@ -788,16 +802,28 @@ def self_test() -> None:
             'let rawInterp = #"a \\#("b") c"#\n'
             'let rx1 = /"unmatched quote #Preview("FakeRx")/\n'
             'let rx2 = #/line with " and // #Preview("FakeRx2")/#\n'
+            'let realRx = /foo/\n'
             'let ratio = a / b\n'
+            'let optDiv = x? / 2 /* #Preview("FakeInBlockAfterOpt") */\n'
+            'let forceDiv = w! / 2 /* #Preview("FakeInBlockAfterBang") */\n'
             '#Preview("AfterEdgeCases") { Text("ok") }\n'
             'struct AfterEdge_Previews: PreviewProvider { static var previews: some View { Text("ok") } }\n',
             encoding="utf-8",
         )
         edge_targets = discover_previews([complex_src])
         assert [(t.kind, t.title, t.line) for t in edge_targets] == [
-            ("#Preview", "AfterEdgeCases", 12),
-            ("PreviewProvider", "AfterEdge_Previews", 13),
+            ("#Preview", "AfterEdgeCases", 15),
+            ("PreviewProvider", "AfterEdge_Previews", 16),
         ], edge_targets
+
+        # Backtracking regression: 16 KB of repeated =/[ on one line must stay O(N) (< 0.5s)
+        backtrack_src = root / "Backtrack.swift"
+        backtrack_src.write_text("=/[" * (16 * 1024 // 3) + '\n#Preview("AfterBacktrack") { Text("ok") }\n', encoding="utf-8")
+        t0 = time.monotonic()
+        bt_targets = discover_previews([backtrack_src])
+        bt_elapsed = time.monotonic() - t0
+        assert bt_elapsed < 0.5, f"discover_previews took {bt_elapsed:.3f}s on 16KB =/[ line (expected < 0.5s)"
+        assert [(t.kind, t.title, t.line) for t in bt_targets] == [("#Preview", "AfterBacktrack", 2)], bt_targets
 
         # PNG dimension & decompression bounds
         huge_png = (
