@@ -15,8 +15,7 @@ Options:
   --sdk <name>                   Target SDK identifier (e.g. iphoneos, macosx)
   --target-version <ver>         Deployment target version (e.g. 17.0, 26.0)
   --resources-folder-path <dir>  Output bundle Resources folder (writes <name>.scnassets inside)
-  --compress                     Zlib-compress large geometry buffers inside the .scn archive
-  --index-only                   Only validate inputs and emit the catalog index summary JSON
+  --compress                     Zlib-compress large geometry buffers when compiling .dae inputs
 
 Reuses iNIX's NSKeyedArchiver binary plist conventions from scripts/appletools/coredata.py.
 """
@@ -27,9 +26,10 @@ import hashlib
 import math
 import os
 import plistlib
-import shutil
+import stat
 import struct
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
@@ -38,6 +38,9 @@ from typing import Any
 UID = plistlib.UID
 TOOL_NAME = "inix-scntool"
 TOOL_VERSION = "1.0.0"
+
+MAX_FILE_BYTES = 128 * 1024 * 1024  # 128 MiB safety cap
+MAX_NODE_DEPTH = 256
 
 SUPPORTED_FORMATS = ("c3d", "scn")
 TEXTURE_EXTS = (".png", ".jpg", ".jpeg", ".tga", ".exr", ".hdr", ".ktx", ".astc", ".heic", ".tif", ".tiff")
@@ -93,6 +96,115 @@ def D(cls: str, items: list[tuple[str, Any]] | tuple[tuple[str, Any], ...] = ())
 
 def L(cls: str, items: list[Any] | tuple[Any, ...] = ()) -> Obj:
     return Obj(cls, list(items), "list")
+
+
+def _read_regular_file(path: Path, max_bytes: int = MAX_FILE_BYTES) -> bytes:
+    """Read a regular file safely, rejecting symlinks, FIFOs, devices, and oversized files."""
+    try:
+        st = os.lstat(path)
+    except OSError as exc:
+        raise ScnError(f"cannot stat input {path}: {exc}") from exc
+    if stat.S_ISLNK(st.st_mode):
+        raise ScnError(f"refusing symlink input: {path}")
+    if not stat.S_ISREG(st.st_mode):
+        raise ScnError(f"input is not a regular file: {path}")
+    if st.st_size > max_bytes:
+        raise ScnError(f"input exceeds {max_bytes} byte limit: {path} ({st.st_size} bytes)")
+
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(str(path), flags)
+    except OSError as exc:
+        raise ScnError(f"cannot open input {path}: {exc}") from exc
+    try:
+        fst = os.fstat(fd)
+        if not stat.S_ISREG(fst.st_mode):
+            raise ScnError(f"input is not a regular file: {path}")
+        if fst.st_size > max_bytes:
+            raise ScnError(f"input exceeds {max_bytes} byte limit: {path} ({fst.st_size} bytes)")
+        chunks: list[bytes] = []
+        total = 0
+        while True:
+            buf = os.read(fd, min(65536, max_bytes - total + 1))
+            if not buf:
+                break
+            total += len(buf)
+            if total > max_bytes:
+                raise ScnError(f"input exceeds {max_bytes} byte limit: {path}")
+            chunks.append(buf)
+        return b"".join(chunks)
+    except OSError as exc:
+        raise ScnError(f"error reading input {path}: {exc}") from exc
+    finally:
+        os.close(fd)
+
+
+def _check_no_symlink_components(path: Path, base_dir: Path | None = None) -> None:
+    """Reject symlinks at *path* or any parent component under *base_dir*."""
+    if base_dir is not None:
+        try:
+            rel = path.relative_to(base_dir)
+        except ValueError as exc:
+            raise ScnError(f"output path escapes base directory: {path}") from exc
+        cur = base_dir
+        try:
+            bst = os.lstat(cur)
+            if stat.S_ISLNK(bst.st_mode):
+                raise ScnError(f"refusing symlink output directory: {cur}")
+        except FileNotFoundError:
+            pass
+        except OSError as exc:
+            raise ScnError(f"cannot stat output directory {cur}: {exc}") from exc
+        for part in rel.parts:
+            cur = cur / part
+            try:
+                st = os.lstat(cur)
+            except FileNotFoundError:
+                continue
+            except OSError as exc:
+                raise ScnError(f"cannot stat output path {cur}: {exc}") from exc
+            if stat.S_ISLNK(st.st_mode):
+                raise ScnError(f"refusing symlink in output path: {cur}")
+    else:
+        try:
+            st = os.lstat(path)
+        except FileNotFoundError:
+            return
+        except OSError as exc:
+            raise ScnError(f"cannot stat output path {path}: {exc}") from exc
+        if stat.S_ISLNK(st.st_mode):
+            raise ScnError(f"refusing symlink output path: {path}")
+
+
+def _safe_mkdir(directory: Path, base_dir: Path | None = None) -> None:
+    _check_no_symlink_components(directory, base_dir=base_dir)
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise ScnError(f"cannot create output directory {directory}: {exc}") from exc
+    _check_no_symlink_components(directory, base_dir=base_dir)
+
+
+def _safe_write_bytes(path: Path, data: bytes, base_dir: Path | None = None) -> None:
+    """Atomically write *data* to *path* without following symlinks."""
+    _check_no_symlink_components(path, base_dir=base_dir)
+    _safe_mkdir(path.parent, base_dir=base_dir)
+    _check_no_symlink_components(path, base_dir=base_dir)
+
+    fd, tmp_name = tempfile.mkstemp(prefix=".inix-scn-", dir=str(path.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+        _check_no_symlink_components(path, base_dir=base_dir)
+        os.replace(tmp_path, path)
+    except OSError as exc:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise ScnError(f"cannot write output file {path}: {exc}") from exc
 
 
 def archive_nskeyed(root: Obj) -> bytes:
@@ -154,8 +266,21 @@ def archive_nskeyed(root: Obj) -> bytes:
     return plistlib.dumps(payload, fmt=plistlib.FMT_BINARY, sort_keys=True)
 
 
+def _iter_uids(val: Any) -> list[UID]:
+    out: list[UID] = []
+    if isinstance(val, UID):
+        out.append(val)
+    elif isinstance(val, dict):
+        for v in val.values():
+            out.extend(_iter_uids(v))
+    elif isinstance(val, list):
+        for v in val:
+            out.extend(_iter_uids(v))
+    return out
+
+
 def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, Any]:
-    """Parse and validate that *data* is a well-formed NSKeyedArchiver plist."""
+    """Validate that *data* is a well-formed, acyclic NSKeyedArchiver SCNScene plist."""
     if not data:
         raise ScnError(f"{source}: empty archive")
     try:
@@ -174,13 +299,83 @@ def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, 
     top = doc.get("$top")
     if not isinstance(top, dict) or "root" not in top:
         raise ScnError(f"{source}: missing $top.root")
+
+    root_uid = top["root"]
+    if not isinstance(root_uid, UID):
+        raise ScnError(f"{source}: $top.root must be a plistlib.UID")
+    n_objs = len(objs)
+
+    # Check all UIDs in $top and $objects are in bounds
+    for uid in _iter_uids(top):
+        if not (0 <= uid.data < n_objs):
+            raise ScnError(f"{source}: out-of-range UID {uid.data} in $top (len=$objects={n_objs})")
+    for i, obj in enumerate(objs):
+        for uid in _iter_uids(obj):
+            if not (0 <= uid.data < n_objs):
+                raise ScnError(f"{source}: out-of-range UID {uid.data} in $objects[{i}] (len=$objects={n_objs})")
+
+    # Check for reference cycles in $objects using iterative 3-color DFS
+    # 0 = unvisited, 1 = visiting, 2 = visited
+    state = [0] * n_objs
+    for start in range(n_objs):
+        if state[start] != 0:
+            continue
+        stack: list[tuple[int, int]] = [(start, 0)]
+        while stack:
+            idx, child_pos = stack[-1]
+            if state[idx] == 0:
+                state[idx] = 1
+            children = [u.data for u in _iter_uids(objs[idx]) if u.data != 0]
+            if child_pos < len(children):
+                stack[-1] = (idx, child_pos + 1)
+                nxt = children[child_pos]
+                if state[nxt] == 1:
+                    raise ScnError(f"{source}: reference cycle detected at $objects[{nxt}]")
+                if state[nxt] == 0:
+                    stack.append((nxt, 0))
+            else:
+                state[idx] = 2
+                stack.pop()
+
+    # Verify root resolves to an SCNScene object
+    root_obj = objs[root_uid.data]
+    if not isinstance(root_obj, dict):
+        raise ScnError(f"{source}: root object $objects[{root_uid.data}] must be a dict")
+    cls_ref = root_obj.get("$class")
+    if not isinstance(cls_ref, UID) or not (0 <= cls_ref.data < n_objs):
+        raise ScnError(f"{source}: root object missing valid $class UID")
+    cls_obj = objs[cls_ref.data]
+    if not isinstance(cls_obj, dict):
+        raise ScnError(f"{source}: root $class entry must be a dict")
+    classname = cls_obj.get("$classname")
+    classes = cls_obj.get("$classes") or []
+    if classname != "SCNScene" and "SCNScene" not in classes:
+        raise ScnError(f"{source}: root object must be an SCNScene, got {classname!r}")
+
     return doc
 
 
+def _transpose_mat4(m: list[float] | tuple[float, ...]) -> list[float]:
+    return [
+        m[0], m[4], m[8],  m[12],
+        m[1], m[5], m[9],  m[13],
+        m[2], m[6], m[10], m[14],
+        m[3], m[7], m[11], m[15],
+    ]
+
+
 def _pack_matrix4(values: list[float] | tuple[float, ...]) -> bytes:
+    """Pack a row-major 4x4 matrix into SCNMatrix4 column-major float32 bytes.
+
+    Translation (x, y, z) lands at m41/m42/m43 (indices 12, 13, 14).
+    """
     if len(values) != 16:
         raise ScnError(f"expected 16 floats for 4x4 matrix, got {len(values)}")
-    return struct.pack("<16f", *[float(x) for x in values])
+    col_major = _transpose_mat4(values)
+    try:
+        return struct.pack("<16f", *[float(x) for x in col_major])
+    except (ValueError, OverflowError, struct.error) as exc:
+        raise ScnError(f"invalid matrix float values: {exc}") from exc
 
 
 def _mat4_mul(a: list[float], b: list[float]) -> list[float]:
@@ -406,7 +601,10 @@ def make_geometry_source(
         raise ScnError(
             f"geometry source {semantic}: value count {len(values)} not divisible by {components_per_vector}"
         )
-    raw = struct.pack(f"<{len(values)}f", *values) if values else b""
+    try:
+        raw = struct.pack(f"<{len(values)}f", *values) if values else b""
+    except (ValueError, OverflowError, struct.error) as exc:
+        raise ScnError(f"geometry source {semantic}: invalid float data: {exc}") from exc
     payload, compressed = _maybe_compress(raw, compress)
     return Obj("SCNGeometrySource", {
         "semantic": semantic,
@@ -424,7 +622,10 @@ def make_geometry_source(
 def make_geometry_element(indices: list[int], compress: bool = False) -> Obj:
     if len(indices) % 3 != 0:
         raise ScnError(f"triangle element index count {len(indices)} is not divisible by 3")
-    raw = struct.pack(f"<{len(indices)}I", *indices) if indices else b""
+    try:
+        raw = struct.pack(f"<{len(indices)}I", *indices) if indices else b""
+    except (ValueError, OverflowError, struct.error) as exc:
+        raise ScnError(f"geometry element: invalid index data: {exc}") from exc
     payload, compressed = _maybe_compress(raw, compress)
     return Obj("SCNGeometryElement", {
         "primitiveType": 0,  # SCNGeometryPrimitiveTypeTriangles
@@ -616,20 +817,30 @@ def _parse_dae_cameras(root: ET.Element) -> dict[str, Obj]:
         persp = _find_child(tech, "perspective")
         ortho = _find_child(tech, "orthographic")
         if persp is not None:
-            fov_el = _find_child(persp, "yfov") or _find_child(persp, "xfov")
+            fov_el = _find_child(persp, "yfov")
+            if fov_el is None:
+                fov_el = _find_child(persp, "xfov")
             znear_el = _find_child(persp, "znear")
             zfar_el = _find_child(persp, "zfar")
-            fov = _parse_floats(fov_el.text, "camera fov")[0] if fov_el is not None and fov_el.text else 60.0
-            znear = _parse_floats(znear_el.text, "camera znear")[0] if znear_el is not None and znear_el.text else 0.1
-            zfar = _parse_floats(zfar_el.text, "camera zfar")[0] if zfar_el is not None and zfar_el.text else 100.0
+            fov_vals = _parse_floats(fov_el.text, "camera fov") if fov_el is not None else []
+            zn_vals = _parse_floats(znear_el.text, "camera znear") if znear_el is not None else []
+            zf_vals = _parse_floats(zfar_el.text, "camera zfar") if zfar_el is not None else []
+            fov = fov_vals[0] if fov_vals else 60.0
+            znear = zn_vals[0] if zn_vals else 0.1
+            zfar = zf_vals[0] if zf_vals else 100.0
             cameras[cam_id] = make_camera(name=name, uses_orthographic=False, fov_deg=fov, z_near=znear, z_far=zfar)
         elif ortho is not None:
-            mag_el = _find_child(ortho, "ymag") or _find_child(ortho, "xmag")
+            mag_el = _find_child(ortho, "ymag")
+            if mag_el is None:
+                mag_el = _find_child(ortho, "xmag")
             znear_el = _find_child(ortho, "znear")
             zfar_el = _find_child(ortho, "zfar")
-            scale = _parse_floats(mag_el.text, "camera ymag")[0] if mag_el is not None and mag_el.text else 1.0
-            znear = _parse_floats(znear_el.text, "camera znear")[0] if znear_el is not None and znear_el.text else 0.1
-            zfar = _parse_floats(zfar_el.text, "camera zfar")[0] if zfar_el is not None and zfar_el.text else 100.0
+            mag_vals = _parse_floats(mag_el.text, "camera ymag") if mag_el is not None else []
+            zn_vals = _parse_floats(znear_el.text, "camera znear") if znear_el is not None else []
+            zf_vals = _parse_floats(zfar_el.text, "camera zfar") if zfar_el is not None else []
+            scale = mag_vals[0] if mag_vals else 1.0
+            znear = zn_vals[0] if zn_vals else 0.1
+            zfar = zf_vals[0] if zf_vals else 100.0
             cameras[cam_id] = make_camera(name=name, uses_orthographic=True, orthographic_scale=scale, z_near=znear, z_far=zfar)
         else:
             cameras[cam_id] = make_camera(name=name)
@@ -663,10 +874,24 @@ def _parse_dae_lights(root: ET.Element) -> dict[str, Obj]:
                 if candidate == "spot":
                     falloff = _find_child(el, "falloff_angle")
                     if falloff is not None and falloff.text:
-                        outer_angle = _parse_floats(falloff.text, f"light {lt_id} falloff_angle")[0]
+                        fvals = _parse_floats(falloff.text, f"light {lt_id} falloff_angle")
+                        if fvals:
+                            outer_angle = fvals[0]
                 break
         lights[lt_id] = make_light(name=name, light_type=found_type, color=color, spot_outer_angle=outer_angle)
     return lights
+
+
+def _parse_int_attr(el: ET.Element, attr: str, label: str, default: int | None = None) -> int:
+    raw = el.attrib.get(attr)
+    if raw is None:
+        if default is not None:
+            return default
+        raise ScnError(f"{label}: missing required attribute {attr!r}")
+    try:
+        return int(raw)
+    except ValueError as exc:
+        raise ScnError(f"{label}: invalid integer attribute {attr}={raw!r}") from exc
 
 
 def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -> tuple[list[Obj], list[Obj], list[str]]:
@@ -678,15 +903,17 @@ def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -
             continue
         vals = _parse_floats(fa.text, f"source {src_id}")
         declared_count = fa.attrib.get("count")
-        if declared_count is not None and int(declared_count) != len(vals):
-            raise ScnError(
-                f"geometry {geom_id} source {src_id}: declared count {declared_count} != parsed {len(vals)}"
-            )
+        if declared_count is not None:
+            expected = _parse_int_attr(fa, "count", f"source {src_id} float_array")
+            if expected != len(vals):
+                raise ScnError(
+                    f"geometry {geom_id} source {src_id}: declared count {expected} != parsed {len(vals)}"
+                )
         stride = 3
         tech = _find_child(src, "technique_common")
         acc = _find_child(tech, "accessor") if tech is not None else None
         if acc is not None and "stride" in acc.attrib:
-            stride = int(acc.attrib["stride"])
+            stride = _parse_int_attr(acc, "stride", f"source {src_id} accessor")
         if stride <= 0 or len(vals) % stride != 0:
             raise ScnError(f"geometry {geom_id} source {src_id}: invalid stride {stride}")
         sources[src_id] = (vals, stride)
@@ -703,11 +930,13 @@ def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -
     scn_elements: list[Obj] = []
     material_refs: list[str] = []
 
-    prim_tags = ("triangles", "polylist", "polygons")
+    prim_tags = ("triangles", "polylist", "polygons", "tristrips")
     prim_nodes = [c for c in mesh if _strip_ns(c.tag) in prim_tags]
     pos_vals: list[float] = []
     norm_vals: list[float] = []
     uv_vals: list[float] = []
+    has_normals_any = False
+    has_uvs_any = False
 
     for prim in prim_nodes:
         tag = _strip_ns(prim.tag)
@@ -717,26 +946,83 @@ def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -
         inputs = _find_children(prim, "input")
         if not inputs:
             continue
-        stride = max(int(i.attrib.get("offset", "0")) for i in inputs) + 1
+        stride = max(_parse_int_attr(i, "offset", f"geometry {geom_id} {tag} input", default=0) for i in inputs) + 1
         by_sem: dict[str, tuple[int, str]] = {}
         for inp in inputs:
             sem = inp.attrib.get("semantic", "")
-            off = int(inp.attrib.get("offset", "0"))
+            off = _parse_int_attr(inp, "offset", f"geometry {geom_id} {tag} input", default=0)
+            if off < 0:
+                raise ScnError(f"geometry {geom_id} {tag}: negative input offset {off}")
             src = inp.attrib.get("source", "").lstrip("#")
             if sem == "VERTEX" and src in vertices_pos:
                 by_sem["VERTEX"] = (off, vertices_pos[src])
             elif sem in ("NORMAL", "TEXCOORD"):
                 by_sem.setdefault(sem, (off, src))
-        p_el = _find_child(prim, "p")
-        if p_el is None:
-            continue
-        raw_p = _parse_ints(p_el.text, f"geometry {geom_id} {tag} <p>")
-        if len(raw_p) % stride != 0:
-            raise ScnError(f"geometry {geom_id} {tag}: index count {len(raw_p)} not divisible by stride {stride}")
-        tuple_count = len(raw_p) // stride
 
-        # Build vertex tuples (triangulating polylist if vcount present)
+        p_elements = _find_children(prim, "p")
+        if not p_elements:
+            continue
+
+        pos_info = by_sem.get("VERTEX")
+        norm_info = by_sem.get("NORMAL")
+        uv_info = by_sem.get("TEXCOORD")
+        if pos_info is None or pos_info[1] not in sources:
+            raise ScnError(f"geometry {geom_id}: missing POSITION source")
+
+        pos_arr, pos_stride = sources[pos_info[1]]
+        if pos_stride < 3:
+            raise ScnError(f"geometry {geom_id}: POSITION stride must be >= 3, got {pos_stride}")
+        norm_arr, norm_stride = ([], 3)
+        if norm_info is not None:
+            if norm_info[1] not in sources:
+                raise ScnError(f"geometry {geom_id}: missing NORMAL source {norm_info[1]!r}")
+            norm_arr, norm_stride = sources[norm_info[1]]
+            if norm_stride < 3:
+                raise ScnError(f"geometry {geom_id}: NORMAL stride must be >= 3, got {norm_stride}")
+            has_normals_any = True
+        uv_arr, uv_stride = ([], 2)
+        if uv_info is not None:
+            if uv_info[1] not in sources:
+                raise ScnError(f"geometry {geom_id}: missing TEXCOORD source {uv_info[1]!r}")
+            uv_arr, uv_stride = sources[uv_info[1]]
+            if uv_stride < 2:
+                raise ScnError(f"geometry {geom_id}: TEXCOORD stride must be >= 2, got {uv_stride}")
+            has_uvs_any = True
+
+        # Ensure uniform attributes across multiple primitives in the same mesh
+        if pos_vals and ((norm_info is not None) != (len(norm_vals) > 0)):
+            raise ScnError(f"geometry {geom_id}: inconsistent NORMAL presence across primitives")
+        if pos_vals and ((uv_info is not None) != (len(uv_vals) > 0)):
+            raise ScnError(f"geometry {geom_id}: inconsistent TEXCOORD presence across primitives")
+
+        def _append_tuples(raw_p: list[int], local_tris: list[int]) -> list[int]:
+            if len(raw_p) % stride != 0:
+                raise ScnError(f"geometry {geom_id} {tag}: index count {len(raw_p)} not divisible by stride {stride}")
+            tcount = len(raw_p) // stride
+            base_v = len(pos_vals) // 3
+            for idx_i in range(tcount):
+                pi = raw_p[idx_i * stride + pos_info[0]]
+                if pi < 0 or (pi + 1) * pos_stride > len(pos_arr):
+                    raise ScnError(f"geometry {geom_id}: position index {pi} out of range")
+                pos_vals.extend(pos_arr[pi * pos_stride : pi * pos_stride + 3])
+                if norm_info is not None:
+                    ni = raw_p[idx_i * stride + norm_info[0]]
+                    if ni < 0 or (ni + 1) * norm_stride > len(norm_arr):
+                        raise ScnError(f"geometry {geom_id}: normal index {ni} out of range")
+                    norm_vals.extend(norm_arr[ni * norm_stride : ni * norm_stride + 3])
+                if uv_info is not None:
+                    ti = raw_p[idx_i * stride + uv_info[0]]
+                    if ti < 0 or (ti + 1) * uv_stride > len(uv_arr):
+                        raise ScnError(f"geometry {geom_id}: texcoord index {ti} out of range")
+                    uv_vals.extend(uv_arr[ti * uv_stride : ti * uv_stride + 2])
+            return [base_v + ti for ti in local_tris]
+
+        elem_indices: list[int] = []
         if tag == "polylist":
+            raw_p = _parse_ints(p_elements[0].text, f"geometry {geom_id} polylist <p>")
+            if len(raw_p) % stride != 0:
+                raise ScnError(f"geometry {geom_id} polylist: index count {len(raw_p)} not divisible by stride {stride}")
+            tuple_count = len(raw_p) // stride
             vc_el = _find_child(prim, "vcount")
             if vc_el is None:
                 raise ScnError(f"geometry {geom_id}: polylist missing <vcount>")
@@ -751,41 +1037,56 @@ def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -
                 for k in range(1, vc - 1):
                     tri_indices.extend([cursor, cursor + k, cursor + k + 1])
                 cursor += vc
-        else:
-            tri_indices = list(range(tuple_count))
+            elem_indices.extend(_append_tuples(raw_p, tri_indices))
+        elif tag == "polygons":
+            for p_el in p_elements:
+                raw_p = _parse_ints(p_el.text, f"geometry {geom_id} polygons <p>")
+                if len(raw_p) % stride != 0:
+                    raise ScnError(f"geometry {geom_id} polygons: index count {len(raw_p)} not divisible by stride {stride}")
+                vc = len(raw_p) // stride
+                if vc < 3:
+                    raise ScnError(f"geometry {geom_id}: polygon with {vc} vertices (< 3)")
+                tri_indices = []
+                for k in range(1, vc - 1):
+                    tri_indices.extend([0, k, k + 1])
+                elem_indices.extend(_append_tuples(raw_p, tri_indices))
+        elif tag == "tristrips":
+            for p_el in p_elements:
+                raw_p = _parse_ints(p_el.text, f"geometry {geom_id} tristrips <p>")
+                if len(raw_p) % stride != 0:
+                    raise ScnError(f"geometry {geom_id} tristrips: index count {len(raw_p)} not divisible by stride {stride}")
+                vc = len(raw_p) // stride
+                if vc < 3:
+                    raise ScnError(f"geometry {geom_id}: tristrip with {vc} vertices (< 3)")
+                tri_indices = []
+                for k in range(vc - 2):
+                    if k % 2 == 0:
+                        tri_indices.extend([k, k + 1, k + 2])
+                    else:
+                        tri_indices.extend([k + 1, k, k + 2])
+                elem_indices.extend(_append_tuples(raw_p, tri_indices))
+        else:  # triangles
+            for p_el in p_elements:
+                raw_p = _parse_ints(p_el.text, f"geometry {geom_id} triangles <p>")
+                if len(raw_p) % stride != 0:
+                    raise ScnError(f"geometry {geom_id} triangles: index count {len(raw_p)} not divisible by stride {stride}")
+                vc = len(raw_p) // stride
+                if vc % 3 != 0:
+                    raise ScnError(f"geometry {geom_id}: triangles vertex count {vc} not divisible by 3")
+                elem_indices.extend(_append_tuples(raw_p, list(range(vc))))
 
-        pos_info = by_sem.get("VERTEX")
-        norm_info = by_sem.get("NORMAL")
-        uv_info = by_sem.get("TEXCOORD")
-        if pos_info is None or pos_info[1] not in sources:
-            raise ScnError(f"geometry {geom_id}: missing POSITION source")
-
-        pos_arr, pos_stride = sources[pos_info[1]]
-        norm_arr, norm_stride = sources[norm_info[1]] if (norm_info and norm_info[1] in sources) else ([], 3)
-        uv_arr, uv_stride = sources[uv_info[1]] if (uv_info and uv_info[1] in sources) else ([], 2)
-
-        elem_indices: list[int] = []
-        base_vertex = len(pos_vals) // 3
-        for idx_i in range(tuple_count):
-            pi = raw_p[idx_i * stride + pos_info[0]]
-            if pi < 0 or (pi + 1) * pos_stride > len(pos_arr):
-                raise ScnError(f"geometry {geom_id}: position index {pi} out of range")
-            pos_vals.extend(pos_arr[pi * pos_stride : pi * pos_stride + 3])
-            if norm_info and norm_arr:
-                ni = raw_p[idx_i * stride + norm_info[0]]
-                if ni < 0 or (ni + 1) * norm_stride > len(norm_arr):
-                    raise ScnError(f"geometry {geom_id}: normal index {ni} out of range")
-                norm_vals.extend(norm_arr[ni * norm_stride : ni * norm_stride + 3])
-            if uv_info and uv_arr:
-                ti = raw_p[idx_i * stride + uv_info[0]]
-                if ti < 0 or (ti + 1) * uv_stride > len(uv_arr):
-                    raise ScnError(f"geometry {geom_id}: texcoord index {ti} out of range")
-                uv_vals.extend(uv_arr[ti * uv_stride : ti * uv_stride + 2])
-
-        for ti in tri_indices:
-            elem_indices.append(base_vertex + ti)
         if elem_indices:
             scn_elements.append(make_geometry_element(elem_indices, compress=compress))
+
+    vertex_count = len(pos_vals) // 3
+    if has_normals_any and len(norm_vals) // 3 != vertex_count:
+        raise ScnError(
+            f"geometry {geom_id}: normal count {len(norm_vals) // 3} != vertex count {vertex_count}"
+        )
+    if has_uvs_any and len(uv_vals) // 2 != vertex_count:
+        raise ScnError(
+            f"geometry {geom_id}: texcoord count {len(uv_vals) // 2} != vertex count {vertex_count}"
+        )
 
     if pos_vals:
         scn_sources.append(make_geometry_source("SCNGeometrySourceSemanticVertex", pos_vals, 3, compress=compress))
@@ -840,40 +1141,59 @@ def _parse_node_transform(node_el: ET.Element) -> list[float]:
     return m
 
 
+def _instantiate_geometry(
+    inst_g: ET.Element,
+    geoms: dict[str, tuple[str, list[Obj], list[Obj], list[str]]],
+    materials: dict[str, Obj],
+    node_name: str,
+) -> Obj:
+    g_id = inst_g.attrib.get("url", "").lstrip("#")
+    if g_id not in geoms:
+        raise ScnError(f"node {node_name!r}: unresolved geometry reference #{g_id}")
+    g_name, sources, elements, mat_refs = geoms[g_id]
+    bindings: dict[str, Obj] = {}
+    bm = _find_child(inst_g, "bind_material")
+    tc = _find_child(bm, "technique_common") if bm is not None else None
+    if tc is not None:
+        for im in _find_children(tc, "instance_material"):
+            sym = im.attrib.get("symbol", "")
+            tgt = im.attrib.get("target", "").lstrip("#")
+            if sym and tgt in materials:
+                bindings[sym] = materials[tgt]
+    bound_mats = [bindings[r] for r in mat_refs if r in bindings]
+    if not bound_mats and bindings:
+        bound_mats = [bindings[k] for k in sorted(bindings)]
+    return Obj("SCNGeometry", {
+        "name": g_name,
+        "sources": L("NSArray", sources),
+        "elements": L("NSArray", elements),
+        "materials": L("NSArray", bound_mats),
+    })
+
+
 def _build_node(
     node_el: ET.Element,
     geoms: dict[str, tuple[str, list[Obj], list[Obj], list[str]]],
     materials: dict[str, Obj],
     cameras: dict[str, Obj],
     lights: dict[str, Obj],
+    depth: int = 0,
 ) -> Obj:
+    if depth > MAX_NODE_DEPTH:
+        raise ScnError(f"node nesting exceeds maximum depth ({MAX_NODE_DEPTH})")
     name = node_el.attrib.get("name") or node_el.attrib.get("id", "")
     transform = _parse_node_transform(node_el)
 
+    inst_geoms = _find_children(node_el, "instance_geometry")
     geom_obj: Obj | None = None
-    inst_g = _find_child(node_el, "instance_geometry")
-    if inst_g is not None:
-        g_id = inst_g.attrib.get("url", "").lstrip("#")
-        if g_id in geoms:
-            g_name, sources, elements, mat_refs = geoms[g_id]
-            bindings: dict[str, Obj] = {}
-            bm = _find_child(inst_g, "bind_material")
-            tc = _find_child(bm, "technique_common") if bm is not None else None
-            if tc is not None:
-                for im in _find_children(tc, "instance_material"):
-                    sym = im.attrib.get("symbol", "")
-                    tgt = im.attrib.get("target", "").lstrip("#")
-                    if sym and tgt in materials:
-                        bindings[sym] = materials[tgt]
-            bound_mats = [bindings[r] for r in mat_refs if r in bindings]
-            if not bound_mats and bindings:
-                bound_mats = [bindings[k] for k in sorted(bindings)]
-            geom_obj = Obj("SCNGeometry", {
-                "name": g_name,
-                "sources": L("NSArray", sources),
-                "elements": L("NSArray", elements),
-                "materials": L("NSArray", bound_mats),
-            })
+    extra_children: list[Obj] = []
+    if len(inst_geoms) == 1:
+        geom_obj = _instantiate_geometry(inst_geoms[0], geoms, materials, name)
+    elif len(inst_geoms) > 1:
+        geom_obj = _instantiate_geometry(inst_geoms[0], geoms, materials, name)
+        for idx, ig in enumerate(inst_geoms[1:], start=1):
+            g = _instantiate_geometry(ig, geoms, materials, name)
+            extra_children.append(make_node(name=f"{name}_geom{idx}", geometry=g))
 
     cam_obj: Obj | None = None
     inst_c = _find_child(node_el, "instance_camera")
@@ -887,8 +1207,8 @@ def _build_node(
         l_id = inst_l.attrib.get("url", "").lstrip("#")
         light_obj = lights.get(l_id)
 
-    children = [
-        _build_node(c, geoms, materials, cameras, lights)
+    children = extra_children + [
+        _build_node(c, geoms, materials, cameras, lights, depth=depth + 1)
         for c in _find_children(node_el, "node")
     ]
     return make_node(
@@ -912,47 +1232,52 @@ def compile_dae(
     """Compile a COLLADA .dae XML document into an NSKeyedArchiver binary plist .scn."""
     try:
         root = ET.fromstring(data)
-    except ET.ParseError as exc:
+    except (ET.ParseError, ValueError, UnicodeError, RecursionError) as exc:
         raise ScnError(f"{source_name}: malformed COLLADA XML: {exc}") from exc
     if _strip_ns(root.tag) != "COLLADA":
         raise ScnError(f"{source_name}: expected <COLLADA> root element, got <{_strip_ns(root.tag)}>")
 
-    images = _parse_dae_images(root)
-    effects = _parse_dae_effects(root, images)
-    materials = _parse_dae_materials(root, effects)
-    cameras = _parse_dae_cameras(root)
-    lights = _parse_dae_lights(root)
-    geoms = _parse_dae_geometries(root, compress=compress)
+    try:
+        images = _parse_dae_images(root)
+        effects = _parse_dae_effects(root, images)
+        materials = _parse_dae_materials(root, effects)
+        cameras = _parse_dae_cameras(root)
+        lights = _parse_dae_lights(root)
+        geoms = _parse_dae_geometries(root, compress=compress)
 
-    scene_nodes: list[Obj] = []
-    lib_vs = _find_child(root, "library_visual_scenes")
-    vs_map: dict[str, ET.Element] = {}
-    if lib_vs is not None:
-        for vs in _find_children(lib_vs, "visual_scene"):
-            vs_map[vs.attrib.get("id", "")] = vs
+        scene_nodes: list[Obj] = []
+        lib_vs = _find_child(root, "library_visual_scenes")
+        vs_map: dict[str, ET.Element] = {}
+        if lib_vs is not None:
+            for vs in _find_children(lib_vs, "visual_scene"):
+                vs_map[vs.attrib.get("id", "")] = vs
 
-    scene_el = _find_child(root, "scene")
-    active_vs: ET.Element | None = None
-    if scene_el is not None:
-        ivs = _find_child(scene_el, "instance_visual_scene")
-        if ivs is not None:
-            active_vs = vs_map.get(ivs.attrib.get("url", "").lstrip("#"))
-    if active_vs is None and vs_map:
-        active_vs = vs_map[sorted(vs_map)[0]]
+        scene_el = _find_child(root, "scene")
+        active_vs: ET.Element | None = None
+        if scene_el is not None:
+            ivs = _find_child(scene_el, "instance_visual_scene")
+            if ivs is not None:
+                active_vs = vs_map.get(ivs.attrib.get("url", "").lstrip("#"))
+        if active_vs is None and vs_map:
+            active_vs = vs_map[sorted(vs_map)[0]]
 
-    if active_vs is not None:
-        for n in _find_children(active_vs, "node"):
-            scene_nodes.append(_build_node(n, geoms, materials, cameras, lights))
+        if active_vs is not None:
+            for n in _find_children(active_vs, "node"):
+                scene_nodes.append(_build_node(n, geoms, materials, cameras, lights, depth=0))
 
-    root_node = make_node(name="rootNode", children=scene_nodes)
-    scene = make_scene(
-        root_node,
-        sdk=sdk,
-        target_version=target_version,
-        source_format="dae",
-        compressed=compress,
-    )
-    return archive_nskeyed(scene)
+        root_node = make_node(name="rootNode", children=scene_nodes)
+        scene = make_scene(
+            root_node,
+            sdk=sdk,
+            target_version=target_version,
+            source_format="dae",
+            compressed=compress,
+        )
+        return archive_nskeyed(scene)
+    except ScnError:
+        raise
+    except (ValueError, ZeroDivisionError, OverflowError, IndexError, RecursionError, UnicodeError, struct.error) as exc:
+        raise ScnError(f"{source_name}: malformed COLLADA content: {exc}") from exc
 
 
 def compile_scn_file(
@@ -961,14 +1286,14 @@ def compile_scn_file(
     *,
     compress: bool = False,
 ) -> bytes:
-    """Validate and deterministically re-serialise an existing .scn NSKeyedArchiver plist."""
+    """Validate and deterministically re-serialise an existing .scn NSKeyedArchiver plist.
+
+    Does not blindly mutate raw bytes blobs (e.g. embedded PNGs) when ``--compress``
+    is passed; only geometry buffers with explicit ``scnCompressed`` metadata are
+    compressed during ``.dae`` compilation.
+    """
+    _ = compress
     doc = validate_nskeyed_archive(data, source=source_name)
-    if compress:
-        # Compress raw byte payloads > 64 bytes inside object dicts deterministically
-        objs = doc["$objects"]
-        for i, item in enumerate(objs):
-            if isinstance(item, bytes) and len(item) > 64 and not item.startswith(b"\x78\xda"):
-                objs[i] = zlib.compress(item, level=9)
     return plistlib.dumps(doc, fmt=plistlib.FMT_BINARY, sort_keys=True)
 
 
@@ -984,9 +1309,7 @@ def convert_file(
     """Convert a single .dae or .scn file into a compiled .scn archive."""
     if fmt not in SUPPORTED_FORMATS:
         raise ScnError(f"unsupported output format {fmt!r} (expected one of {SUPPORTED_FORMATS})")
-    if not in_path.is_file():
-        raise ScnError(f"input file does not exist: {in_path}")
-    data = in_path.read_bytes()
+    data = _read_regular_file(in_path)
     ext = in_path.suffix.lower()
     if ext == ".dae":
         compiled = compile_dae(
@@ -1002,8 +1325,7 @@ def convert_file(
         kind = "scn"
     else:
         raise ScnError(f"unsupported input extension {ext!r} for {in_path}")
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_bytes(compiled)
+    _safe_write_bytes(out_path, compiled)
     return {
         "source": in_path.name,
         "output": out_path.name,
@@ -1027,18 +1349,64 @@ def compile_scnassets(
     compress: bool = False,
 ) -> dict[str, Any]:
     """Compile a .scnassets directory deterministically, emitting SCNIndex.plist."""
-    if not in_dir.is_dir():
-        raise ScnError(f"scnassets directory does not exist: {in_dir}")
-    out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        in_st = os.lstat(in_dir)
+    except OSError as exc:
+        raise ScnError(f"scnassets directory does not exist: {in_dir}") from exc
+    if stat.S_ISLNK(in_st.st_mode):
+        raise ScnError(f"refusing symlink scnassets directory: {in_dir}")
+    if not stat.S_ISDIR(in_st.st_mode):
+        raise ScnError(f"scnassets path is not a directory: {in_dir}")
 
+    if os.path.realpath(in_dir) == os.path.realpath(out_dir):
+        raise ScnError(f"output directory must differ from input directory: {out_dir}")
+
+    _safe_mkdir(out_dir)
+
+    in_real = os.path.realpath(in_dir)
     rel_files: list[Path] = []
-    for root, dirs, files in os.walk(in_dir):
-        dirs[:] = sorted(d for d in dirs if not d.startswith("."))
-        for fname in sorted(files):
-            if fname == ".DS_Store" or fname.startswith("._"):
+    for root, dirs, files in os.walk(in_dir, followlinks=False):
+        root_p = Path(root)
+        # Reject symlinked subdirectories outright
+        kept_dirs: list[str] = []
+        for d in sorted(dirs):
+            if d.startswith("."):
                 continue
-            full = Path(root) / fname
-            rel_files.append(full.relative_to(in_dir))
+            dp = root_p / d
+            if os.path.islink(dp):
+                raise ScnError(f"refusing symlink directory inside scnassets: {dp}")
+            if not os.path.realpath(dp).startswith(in_real + os.sep):
+                raise ScnError(f"directory escapes scnassets root: {dp}")
+            kept_dirs.append(d)
+        dirs[:] = kept_dirs
+
+        for fname in sorted(files):
+            if fname.startswith("."):
+                continue
+            fp = root_p / fname
+            st = os.lstat(fp)
+            if stat.S_ISLNK(st.st_mode):
+                raise ScnError(f"refusing symlink file inside scnassets: {fp}")
+            if not stat.S_ISREG(st.st_mode):
+                raise ScnError(f"refusing non-regular file inside scnassets: {fp}")
+            if not os.path.realpath(fp).startswith(in_real + os.sep):
+                raise ScnError(f"file escapes scnassets root: {fp}")
+            rel_files.append(fp.relative_to(in_dir))
+
+    # Reject collisions (e.g. hero.dae and hero.scn) and reserved SCNIndex.plist
+    claimed_outputs: dict[str, str] = {}
+    for rel in sorted(rel_files, key=lambda p: p.as_posix()):
+        rel_posix = rel.as_posix()
+        if rel_posix == "SCNIndex.plist":
+            raise ScnError("source .scnassets cannot contain reserved filename SCNIndex.plist")
+        dest_rel = rel.with_suffix(".scn") if rel.suffix.lower() == ".dae" else rel
+        dest_posix = dest_rel.as_posix()
+        if dest_posix in claimed_outputs:
+            raise ScnError(
+                f"output filename collision for {dest_posix!r}: "
+                f"{claimed_outputs[dest_posix]!r} and {rel_posix!r}"
+            )
+        claimed_outputs[dest_posix] = rel_posix
 
     scenes: list[dict[str, Any]] = []
     textures: list[dict[str, Any]] = []
@@ -1049,18 +1417,17 @@ def compile_scnassets(
     for rel in sorted(rel_files, key=lambda p: p.as_posix()):
         src = in_dir / rel
         ext = rel.suffix.lower()
+        raw = _read_regular_file(src)
         if ext == ".dae":
             dest_rel = rel.with_suffix(".scn")
-            dest = out_dir / dest_rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
             compiled = compile_dae(
-                src.read_bytes(),
+                raw,
                 source_name=str(src),
                 sdk=sdk,
                 target_version=target_version,
                 compress=compress,
             )
-            dest.write_bytes(compiled)
+            _safe_write_bytes(out_dir / dest_rel, compiled, base_dir=out_dir)
             scenes.append({
                 "path": dest_rel.as_posix(),
                 "source": rel.as_posix(),
@@ -1069,10 +1436,8 @@ def compile_scnassets(
                 "size": len(compiled),
             })
         elif ext == ".scn":
-            dest = out_dir / rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            compiled = compile_scn_file(src.read_bytes(), source_name=str(src), compress=compress)
-            dest.write_bytes(compiled)
+            compiled = compile_scn_file(raw, source_name=str(src), compress=compress)
+            _safe_write_bytes(out_dir / rel, compiled, base_dir=out_dir)
             scenes.append({
                 "path": rel.as_posix(),
                 "source": rel.as_posix(),
@@ -1081,10 +1446,7 @@ def compile_scnassets(
                 "size": len(compiled),
             })
         else:
-            dest = out_dir / rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            raw = src.read_bytes()
-            shutil.copyfile(src, dest)
+            _safe_write_bytes(out_dir / rel, raw, base_dir=out_dir)
             entry = {
                 "path": rel.as_posix(),
                 "sha256": _sha256_bytes(raw),
@@ -1112,7 +1474,7 @@ def compile_scnassets(
         "usdSidecars": usd_sidecars,
     }
     index_bytes = plistlib.dumps(index, fmt=plistlib.FMT_BINARY, sort_keys=True)
-    (out_dir / "SCNIndex.plist").write_bytes(index_bytes)
+    _safe_write_bytes(out_dir / "SCNIndex.plist", index_bytes, base_dir=out_dir)
     return index
 
 
@@ -1169,7 +1531,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0
         parser.error("provide either --convert <file> or a .scnassets directory path")
-    except ScnError as exc:
+    except (ScnError, OSError, ValueError, RecursionError, UnicodeError, struct.error) as exc:
         print(f"scntool: error: {exc}", file=sys.stderr)
         return 1
     return 0

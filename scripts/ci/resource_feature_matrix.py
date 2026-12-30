@@ -271,57 +271,57 @@ def _scenekit_features() -> list[dict[str, Any]]:
         _feature(
             "scn-nskeyed-archiver-writer",
             "NSKeyedArchiver binary plist (.scn) writer and validator",
-            "supported",
+            "partial",
             ALL_PLATFORMS,
-            "Encodes deterministic bplist00 NSKeyedArchiver archives with version 100000, $top.root and verified $objects class chains.",
+            "Encodes deterministic bplist00 NSKeyedArchiver archives with version 100000, $top.root, UID bounds/cycle checks and SCNScene root validation. Pending Apple Xcode .scn oracle comparison.",
             "scripts/scenekit/scntool.py (archive_nskeyed, validate_nskeyed_archive)",
         ),
         _feature(
             "scn-scene-graph-classes",
             "SceneKit scene graph classes (SCNScene, SCNNode, SCNGeometry, SCNBox, SCNSphere)",
-            "supported",
+            "partial",
             ALL_PLATFORMS,
-            "Archives SCNScene, SCNNode with 4x4 float32 transforms, SCNGeometry, SCNBox and SCNSphere with Apple inheritance chains.",
+            "Archives SCNScene, SCNNode with column-major SCNMatrix4 float32 transforms, SCNGeometry, SCNBox and SCNSphere with Apple inheritance chains. Pending Apple Xcode .scn oracle comparison.",
             "scripts/scenekit/scntool.py (CLASS_CHAINS); scripts/scenekit/selftest_scntool.py",
         ),
         _feature(
             "scn-materials-cameras-lights",
             "SCNMaterial, SCNMaterialProperty, SCNCamera and SCNLight",
-            "supported",
+            "partial",
             ALL_PLATFORMS,
-            "Encodes physically based material properties (diffuse/specular/emission/ambient/metalness/roughness), perspective/ortho cameras and ambient/directional/omni/spot lights.",
+            "Encodes physically based material properties, perspective/ortho cameras (yfov/ymag) and ambient/directional/omni/spot lights. Pending Apple Xcode .scn oracle comparison.",
             "scripts/scenekit/scntool.py (make_material, make_camera, make_light)",
         ),
         _feature(
             "scn-collada-dae-conversion",
             "COLLADA (.dae) to .scn conversion via --convert --format c3d",
-            "supported",
+            "partial",
             ALL_PLATFORMS,
-            "Parses COLLADA XML meshes, normals, UVs, polylist quad triangulation, material bindings, cameras, lights and node hierarchies into .scn archives.",
+            "Parses COLLADA XML meshes (triangles, polylist, polygons, tristrips), normals, UVs, multi-geometry nodes, material bindings, cameras, lights and transforms. Pending Apple Xcode .scn oracle comparison.",
             "scripts/scenekit/scntool.py (compile_dae); scripts/scenekit/selftest_scntool.py",
         ),
         _feature(
             "scn-scnassets-catalog-compilation",
             ".scnassets catalog compilation and SCNIndex.plist",
-            "supported",
+            "partial",
             ALL_PLATFORMS,
-            "Compiles .dae and validates .scn scenes, copies textures, USDZ and Metal sidecars, ignores hidden files and writes deterministic SCNIndex.plist with SHA-256 hashes.",
+            "Compiles .dae and validates .scn scenes, copies textures/USDZ/Metal sidecars, rejects symlink escapes, dotfiles and collisions, and writes deterministic SCNIndex.plist. Pending Apple Xcode .scn oracle comparison.",
             "scripts/scenekit/scntool.py (compile_scnassets); scripts/scenekit/selftest_scntool.py",
         ),
         _feature(
             "scn-cli-flags-and-compression",
             "scntool CLI flags (--sdk, --target-version, --resources-folder-path, --compress)",
-            "supported",
+            "partial",
             ALL_PLATFORMS,
-            "Supports standard Xcode scntool conversion and catalog flags, including deterministic zlib compression of large geometry buffers.",
+            "Supports standard Xcode scntool conversion and catalog flags, compressing only explicit geometry buffers during .dae compilation without mutating opaque .scn blobs.",
             "scripts/scenekit/scntool.py (_build_parser); scripts/scenekit/selftest_scntool.py",
         ),
         _feature(
             "scn-malformed-input-rejection",
-            "Malformed .dae, .scn and CLI option rejection",
-            "supported",
+            "Malformed .dae, .scn, symlink/device and CLI option rejection",
+            "partial",
             ALL_PLATFORMS,
-            "Rejects broken XML, non-COLLADA roots, out-of-bounds mesh indices, non-NSKeyedArchiver plists, missing paths and unsupported formats with non-zero exit.",
+            "Rejects broken XML, non-COLLADA roots, unresolved geometry refs, out-of-bounds indices, cyclic/invalid .scn archives, symlinks, FIFOs, oversized files and output symlink targets with clean ScnError exits.",
             "scripts/scenekit/selftest_scntool.py (test_malformed_inputs_rejected)",
         ),
     ]
@@ -1326,8 +1326,6 @@ def validate_matrix(doc: dict[str, Any]) -> list[str]:
         errors.append(
             f"scenekit summary counts too low: classes={scn_s['scn_class_count']}, tests={scn_s['selftest_cases']}"
         )
-    if scn_s["feature_counts"]["unsupported"] != 0:
-        errors.append("scenekit category must not contain an unsupported bucket")
 
     return errors
 

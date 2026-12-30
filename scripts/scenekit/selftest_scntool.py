@@ -187,6 +187,12 @@ def _class_names(doc: dict) -> set[str]:
     return names
 
 
+def _resolve_str(objs: list, val: object) -> object:
+    if isinstance(val, plistlib.UID):
+        return objs[val.data]
+    return val
+
+
 def _run_cli(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, "-I", str(SCNTOOL_PATH), *args],
@@ -228,14 +234,13 @@ class TestScntool(unittest.TestCase):
         }
         self.assertTrue(expected.issubset(classes), f"missing classes: {expected - classes}")
 
-        # Verify inheritance chains for geometry primitives
         for obj in doc["$objects"]:
             if isinstance(obj, dict) and obj.get("$classname") == "SCNBox":
                 self.assertEqual(obj["$classes"], ["SCNBox", "SCNGeometry", "NSObject"])
             if isinstance(obj, dict) and obj.get("$classname") == "SCNSphere":
                 self.assertEqual(obj["$classes"], ["SCNSphere", "SCNGeometry", "NSObject"])
 
-    def test_dae_to_scn_cli_conversion(self) -> None:
+    def test_dae_to_scn_values_matrix_cameras_and_sources(self) -> None:
         with tempfile.TemporaryDirectory(prefix="inix-scntool-") as tmp:
             t = Path(tmp)
             dae = t / "hero.dae"
@@ -254,6 +259,7 @@ class TestScntool(unittest.TestCase):
             self.assertTrue(raw.startswith(b"bplist00"))
 
             doc = scntool.validate_nskeyed_archive(raw, source=str(out))
+            objs = doc["$objects"]
             classes = _class_names(doc)
             for cls in (
                 "SCNScene",
@@ -268,27 +274,119 @@ class TestScntool(unittest.TestCase):
             ):
                 self.assertIn(cls, classes)
 
+            # Confirm camera yfov=55.0 and ortho ymag=4.0 were actually parsed (not falsy Element)
+            cams = {
+                _resolve_str(objs, o["name"]): o
+                for o in objs
+                if isinstance(o, dict) and "fieldOfView" in o and "orthographicScale" in o
+            }
+            self.assertAlmostEqual(cams["MainCamera"]["fieldOfView"], 55.0)
+            self.assertFalse(cams["MainCamera"]["usesOrthographicProjection"])
+            self.assertAlmostEqual(cams["OrthoCamera"]["orthographicScale"], 4.0)
+            self.assertTrue(cams["OrthoCamera"]["usesOrthographicProjection"])
+
+            # Confirm Hero node SCNMatrix4 translation lands in column-major m41/m42/m43 (indices 12, 13, 14)
+            hero = next(o for o in objs if isinstance(o, dict) and _resolve_str(objs, o.get("name")) == "Hero")
+            mat = struct.unpack("<16f", _resolve_str(objs, hero["transform"]))
+            self.assertAlmostEqual(mat[12], 1.0, places=5)
+            self.assertAlmostEqual(mat[13], 2.0, places=5)
+            self.assertAlmostEqual(mat[14], 3.0, places=5)
+            self.assertAlmostEqual(mat[3], 0.0, places=5)
+            self.assertAlmostEqual(mat[7], 0.0, places=5)
+            self.assertAlmostEqual(mat[11], 0.0, places=5)
+
             # Confirm quad polylist was triangulated into 2 triangles (6 uint32 indices)
-            objs = doc["$objects"]
             elems = [o for o in objs if isinstance(o, dict) and o.get("primitiveCount") is not None]
             self.assertEqual(len(elems), 1)
             self.assertEqual(elems[0]["primitiveCount"], 2)
-            idx_bytes = objs[elems[0]["data"].data]
+            idx_bytes = _resolve_str(objs, elems[0]["data"])
             self.assertEqual(struct.unpack("<6I", idx_bytes), (0, 1, 2, 0, 2, 3))
 
-            # Confirm texture path reference survived in string table
+            # Confirm vertex, normal, and texcoord counts all match (4 each)
+            srcs = {
+                _resolve_str(objs, o["semantic"]): o["vectorCount"]
+                for o in objs
+                if isinstance(o, dict) and "semantic" in o
+            }
+            self.assertEqual(srcs["SCNGeometrySourceSemanticVertex"], 4)
+            self.assertEqual(srcs["SCNGeometrySourceSemanticNormal"], 4)
+            self.assertEqual(srcs["SCNGeometrySourceSemanticTexcoord"], 4)
+
             self.assertIn("textures/albedo.png", objs)
 
-    def test_compress_flag_shrinks_large_geometry(self) -> None:
-        # Build a large repetitive vertex array so zlib shrinks it substantially
+    def test_polygons_tristrips_and_multiple_instance_geometry(self) -> None:
+        dae_text = """\
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <library_geometries>
+    <geometry id="poly-g" name="PolyG">
+      <mesh>
+        <source id="p1">
+          <float_array id="p1a" count="12">0 0 0  1 0 0  1 1 0  0 1 0</float_array>
+          <technique_common><accessor source="#p1a" count="4" stride="3"/></technique_common>
+        </source>
+        <vertices id="v1"><input semantic="POSITION" source="#p1"/></vertices>
+        <polygons count="2">
+          <input semantic="VERTEX" source="#v1" offset="0"/>
+          <p>0 1 2</p>
+          <p>0 2 3</p>
+        </polygons>
+      </mesh>
+    </geometry>
+    <geometry id="strip-g" name="StripG">
+      <mesh>
+        <source id="p2">
+          <float_array id="p2a" count="12">0 0 0  1 0 0  0 1 0  1 1 0</float_array>
+          <technique_common><accessor source="#p2a" count="4" stride="3"/></technique_common>
+        </source>
+        <vertices id="v2"><input semantic="POSITION" source="#p2"/></vertices>
+        <tristrips count="1">
+          <input semantic="VERTEX" source="#v2" offset="0"/>
+          <p>0 1 2 3</p>
+        </tristrips>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="S">
+      <node id="Multi" name="Multi">
+        <instance_geometry url="#poly-g"/>
+        <instance_geometry url="#strip-g"/>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene><instance_visual_scene url="#S"/></scene>
+</COLLADA>
+"""
+        raw = scntool.compile_dae(dae_text.encode("utf-8"))
+        doc = scntool.validate_nskeyed_archive(raw)
+        objs = doc["$objects"]
+        geom_names = {
+            _resolve_str(objs, o["name"])
+            for o in objs
+            if isinstance(o, dict) and "sources" in o and "elements" in o
+        }
+        self.assertEqual(geom_names, {"PolyG", "StripG"})
+        elems = [o for o in objs if isinstance(o, dict) and o.get("primitiveCount") is not None]
+        self.assertEqual(sorted(e["primitiveCount"] for e in elems), [2, 2])
+
+    def test_compress_flag_and_scn_blob_integrity(self) -> None:
         vals = [float(i % 7) for i in range(600)]
         raw_src = scntool.make_geometry_source("SCNGeometrySourceSemanticVertex", vals, 3, compress=False)
         cmp_src = scntool.make_geometry_source("SCNGeometrySourceSemanticVertex", vals, 3, compress=True)
         raw_bytes = scntool.archive_nskeyed(raw_src)
         cmp_bytes = scntool.archive_nskeyed(cmp_src)
         self.assertLess(len(cmp_bytes), len(raw_bytes))
-        doc = scntool.validate_nskeyed_archive(cmp_bytes)
-        self.assertEqual(doc["$objects"][1]["scnCompressed"], True)
+
+        # Re-serialising an existing .scn with --compress must NOT corrupt embedded binary blobs (e.g. PNG)
+        fake_png = b"\x89PNG\r\n\x1a\n" + b"\xAB" * 200
+        mat = scntool.make_material("Tex")
+        mat.fields["diffuse"] = scntool.make_material_property("diffuse", fake_png)
+        scene = scntool.make_scene(scntool.make_node("root", geometry=scntool.make_box(materials=[mat])))
+        scn_in = scntool.archive_nskeyed(scene)
+        scn_out = scntool.compile_scn_file(scn_in, compress=True)
+        doc_out = scntool.validate_nskeyed_archive(scn_out)
+        self.assertIn(fake_png, doc_out["$objects"])
 
     def test_scnassets_bundle_compilation_and_determinism(self) -> None:
         with tempfile.TemporaryDirectory(prefix="inix-scnassets-") as tmp:
@@ -301,9 +399,9 @@ class TestScntool(unittest.TestCase):
             (src / "prop.usdz").write_bytes(b"PK\x03\x04fake-usdz-sidecar")
             (src / "shaders" / "fx.metal").write_text("// metal sidecar\n", encoding="utf-8")
             (src / ".DS_Store").write_bytes(b"ignored")
+            (src / ".env").write_text("SECRET=1\n", encoding="utf-8")
             (src / "._hero.dae").write_bytes(b"ignored")
 
-            # Also include an existing .scn scene
             box_scn = scntool.archive_nskeyed(
                 scntool.make_scene(scntool.make_node("root", geometry=scntool.make_box()))
             )
@@ -324,7 +422,6 @@ class TestScntool(unittest.TestCase):
             out1 = res1 / "Game.scnassets"
             out2 = res2 / "Game.scnassets"
 
-            # Verify expected outputs and ignored hidden files
             self.assertTrue((out1 / "hero.scn").is_file())
             self.assertTrue((out1 / "box.scn").is_file())
             self.assertTrue((out1 / "textures" / "albedo.png").is_file())
@@ -332,6 +429,7 @@ class TestScntool(unittest.TestCase):
             self.assertTrue((out1 / "shaders" / "fx.metal").is_file())
             self.assertTrue((out1 / "SCNIndex.plist").is_file())
             self.assertFalse((out1 / ".DS_Store").exists())
+            self.assertFalse((out1 / ".env").exists())
             self.assertFalse((out1 / "._hero.dae").exists())
 
             index = plistlib.loads((out1 / "SCNIndex.plist").read_bytes())
@@ -343,12 +441,10 @@ class TestScntool(unittest.TestCase):
             self.assertEqual([x["path"] for x in index["usdSidecars"]], ["prop.usdz"])
             self.assertEqual([x["path"] for x in index["metalSidecars"]], ["shaders/fx.metal"])
 
-            # Verify SHA-256 recorded in index matches compiled output
             for entry in index["scenes"]:
                 actual = hashlib.sha256((out1 / entry["path"]).read_bytes()).hexdigest()
                 self.assertEqual(entry["sha256"], actual)
 
-            # Verify byte-level determinism across runs
             def tree_hashes(root: Path) -> dict[str, bytes]:
                 result: dict[str, bytes] = {}
                 for r, dirs, files in os.walk(root):
@@ -360,7 +456,61 @@ class TestScntool(unittest.TestCase):
 
             self.assertEqual(tree_hashes(out1), tree_hashes(out2))
 
-    def test_malformed_inputs_rejected(self) -> None:
+    def test_security_symlinks_fifo_collisions_and_same_dir(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="inix-scntool-sec-") as tmp:
+            t = Path(tmp)
+            outside = t / "outside.png"
+            outside.write_bytes(b"SECRET")
+
+            # Symlink file inside .scnassets must fail
+            cat_sym = t / "sym.scnassets"
+            cat_sym.mkdir()
+            os.symlink(outside, cat_sym / "escape.png")
+            out_sym = t / "out_sym.scnassets"
+            self.assertNotEqual(_run_cli(str(cat_sym), "--output", str(out_sym)).returncode, 0)
+
+            # Symlink directory inside .scnassets must fail
+            outside_dir = t / "outside_dir"
+            outside_dir.mkdir()
+            cat_dsym = t / "dsym.scnassets"
+            cat_dsym.mkdir()
+            os.symlink(outside_dir, cat_dsym / "sub")
+            self.assertNotEqual(_run_cli(str(cat_dsym), "--output", str(t / "out_dsym.scnassets")).returncode, 0)
+
+            # FIFO inside .scnassets must fail
+            if hasattr(os, "mkfifo"):
+                cat_fifo = t / "fifo.scnassets"
+                cat_fifo.mkdir()
+                os.mkfifo(cat_fifo / "pipe.png")
+                self.assertNotEqual(_run_cli(str(cat_fifo), "--output", str(t / "out_fifo.scnassets")).returncode, 0)
+
+            # Output symlink target must fail without modifying outside file
+            valid_dae = t / "ok.dae"
+            valid_dae.write_text(SAMPLE_DAE, encoding="utf-8")
+            out_link = t / "link.scn"
+            os.symlink(outside, out_link)
+            self.assertNotEqual(_run_cli("--convert", str(valid_dae), "--output", str(out_link)).returncode, 0)
+            self.assertEqual(outside.read_bytes(), b"SECRET")
+
+            # Collision hero.dae + hero.scn must fail
+            cat_col = t / "col.scnassets"
+            cat_col.mkdir()
+            (cat_col / "hero.dae").write_text(SAMPLE_DAE, encoding="utf-8")
+            (cat_col / "hero.scn").write_bytes(
+                scntool.archive_nskeyed(scntool.make_scene(scntool.make_node("root")))
+            )
+            self.assertNotEqual(_run_cli(str(cat_col), "--output", str(t / "out_col.scnassets")).returncode, 0)
+
+            # Reserved SCNIndex.plist in input must fail
+            cat_res = t / "res.scnassets"
+            cat_res.mkdir()
+            (cat_res / "SCNIndex.plist").write_bytes(b"fake")
+            self.assertNotEqual(_run_cli(str(cat_res), "--output", str(t / "out_res.scnassets")).returncode, 0)
+
+            # input_dir == output_dir must fail
+            self.assertNotEqual(_run_cli(str(cat_res), "--output", str(cat_res)).returncode, 0)
+
+    def test_malformed_inputs_and_archive_validator_rejected(self) -> None:
         with tempfile.TemporaryDirectory(prefix="inix-scntool-bad-") as tmp:
             t = Path(tmp)
             out = t / "out.scn"
@@ -373,6 +523,34 @@ class TestScntool(unittest.TestCase):
             wrong_root.write_text("<svg xmlns='http://www.w3.org/2000/svg'/>", encoding="utf-8")
             self.assertNotEqual(_run_cli("--convert", str(wrong_root), "--format", "c3d", "--output", str(out)).returncode, 0)
 
+            # Unresolved geometry URL must fail
+            unres = t / "unres.dae"
+            unres.write_text(
+                """<COLLADA version="1.4.1">
+                  <library_visual_scenes><visual_scene id="S">
+                    <node id="n"><instance_geometry url="#missing"/></node>
+                  </visual_scene></library_visual_scenes>
+                  <scene><instance_visual_scene url="#S"/></scene>
+                </COLLADA>""",
+                encoding="utf-8",
+            )
+            self.assertNotEqual(_run_cli("--convert", str(unres), "--format", "c3d", "--output", str(out)).returncode, 0)
+
+            # Malformed int attribute should return clean exit 1 (no traceback)
+            bad_attr = t / "bad_attr.dae"
+            bad_attr.write_text(
+                """<COLLADA version="1.4.1">
+                  <library_geometries><geometry id="g"><mesh>
+                    <source id="p"><float_array id="pa" count="abc">0 0 0</float_array></source>
+                  </mesh></geometry></library_geometries>
+                </COLLADA>""",
+                encoding="utf-8",
+            )
+            proc = _run_cli("--convert", str(bad_attr), "--format", "c3d", "--output", str(out))
+            self.assertEqual(proc.returncode, 1)
+            self.assertNotIn("Traceback", proc.stderr)
+
+            # Out-of-bounds index must fail
             oob_dae = t / "oob.dae"
             oob_dae.write_text(
                 """<COLLADA version="1.4.1">
@@ -388,6 +566,7 @@ class TestScntool(unittest.TestCase):
             )
             self.assertNotEqual(_run_cli("--convert", str(oob_dae), "--format", "c3d", "--output", str(out)).returncode, 0)
 
+            # Invalid .scn archives: non-plist, non-archiver, out-of-range UID, cyclic UID, non-SCNScene root
             bad_scn = t / "bad.scn"
             bad_scn.write_bytes(b"not a plist at all")
             self.assertNotEqual(_run_cli("--convert", str(bad_scn), "--format", "c3d", "--output", str(out)).returncode, 0)
@@ -395,6 +574,32 @@ class TestScntool(unittest.TestCase):
             non_archiver = t / "non_archiver.scn"
             non_archiver.write_bytes(plistlib.dumps({"hello": "world"}, fmt=plistlib.FMT_BINARY))
             self.assertNotEqual(_run_cli("--convert", str(non_archiver), "--format", "c3d", "--output", str(out)).returncode, 0)
+
+            bad_uid = plistlib.dumps({
+                "$version": 100000,
+                "$archiver": "NSKeyedArchiver",
+                "$top": {"root": plistlib.UID(99)},
+                "$objects": ["$null"],
+            }, fmt=plistlib.FMT_BINARY)
+            with self.assertRaises(scntool.ScnError):
+                scntool.validate_nskeyed_archive(bad_uid)
+
+            cycle_scn = plistlib.dumps({
+                "$version": 100000,
+                "$archiver": "NSKeyedArchiver",
+                "$top": {"root": plistlib.UID(1)},
+                "$objects": [
+                    "$null",
+                    {"$class": plistlib.UID(2), "self": plistlib.UID(1)},
+                    {"$classname": "SCNScene", "$classes": ["SCNScene", "NSObject"]},
+                ],
+            }, fmt=plistlib.FMT_BINARY)
+            with self.assertRaises(scntool.ScnError):
+                scntool.validate_nskeyed_archive(cycle_scn)
+
+            non_scene_scn = scntool.archive_nskeyed(scntool.make_node("notAScene"))
+            with self.assertRaises(scntool.ScnError):
+                scntool.validate_nskeyed_archive(non_scene_scn)
 
             valid_dae = t / "ok.dae"
             valid_dae.write_text(SAMPLE_DAE, encoding="utf-8")

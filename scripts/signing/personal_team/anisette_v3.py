@@ -27,7 +27,8 @@ MAX_WAIT_MESSAGES = 32
 
 def _is_gsa_url(url: str) -> bool:
     parsed = urllib.parse.urlsplit(url)
-    return parsed.scheme == "https" and (parsed.hostname or "").lower() == GSA_HOST
+    host = (parsed.hostname or "").lower()
+    return parsed.scheme == "https" and host.endswith(".apple.com")
 
 
 def _field(obj: dict, name: str) -> str:
@@ -113,15 +114,20 @@ class AnisetteV3:
 
     def _common(self) -> dict[str, str]:
         device = str(self.device).upper()
-        return {
-            "X-Mme-Client-Info": _field(self.client, "client_info").replace("<macOS;", "<Mac OS X;"),
+        client_info = _field(self.client, "client_info")
+        is_windows = "<Windows;" in client_info
+        headers = {
+            "X-Mme-Client-Info": client_info if is_windows else client_info.replace("<macOS;", "<Mac OS X;"),
             "X-Mme-Device-Id": device,
             "X-Apple-I-MD-LU": hashlib.sha256(device.encode()).hexdigest().upper(),
             "X-Apple-I-Client-Time": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "X-Apple-I-TimeZone": "UTC", "X-Apple-Locale": "en_US", "X-Apple-I-Locale": "en_US",
-            "X-Apple-I-SRL-NO": "0", "X-Apple-Client-App-Name": "Xcode",
+            "X-Apple-I-SRL-NO": "0",
             "User-Agent": self.agent,
         }
+        if not is_windows:
+            headers["X-Apple-Client-App-Name"] = "Xcode"
+        return headers
 
     def _provision(self) -> str:
         def exchange(name, payload):
