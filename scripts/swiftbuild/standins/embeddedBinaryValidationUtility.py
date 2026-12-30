@@ -54,7 +54,12 @@ def check(bundle, cert, parent_plist):
         except adhoc.Reject as e: errs.append(f"the code signature is not valid: {e}")
     exe = info.get("CFBundleExecutable")
     if not exe or not any(os.path.isfile(os.path.join(root, d, exe)) for d in ("", "MacOS")): errs.append(f"CFBundleExecutable {exe!r} is missing or not in the bundle")
-    if bundle.rstrip("/").endswith(".appex") and not isinstance(info.get("NSExtension"), dict): errs.append("Info.plist has no NSExtension dictionary")
+    if bundle.rstrip("/").endswith(".appex"):
+        ns_ext = info.get("NSExtension")
+        ex_attr = info.get("EXAppExtensionAttributes")
+        has_ex = isinstance(ex_attr, dict) and bool(ex_attr.get("EXExtensionPointIdentifier"))
+        if not isinstance(ns_ext, dict) and not has_ex:
+            errs.append("Info.plist has no NSExtension or EXAppExtensionAttributes dictionary")
     ident, pid = info.get("CFBundleIdentifier"), parent.get("CFBundleIdentifier")
     if not ident or not pid or not ident.startswith(pid + "."): errs.append(f"CFBundleIdentifier {ident!r} is not prefixed with the parent's {pid!r} and a dot")
     errs += [f"{k} {info.get(k)!r} differs from the parent's {parent.get(k)!r}" for k in CHECKED if info.get(k) != parent.get(k)]

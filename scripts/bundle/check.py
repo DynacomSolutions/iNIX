@@ -140,7 +140,12 @@ def check(path, platform=None, kind=None, parent=None, proc_dir=None, strict_mac
             if k == "loginitem":
                 li = plistlib.load(open(sub_info, "rb")); ok("login item is an agent: LSUIElement or LSBackgroundOnly true", li.get("LSUIElement") is True or li.get("LSBackgroundOnly") is True)
             if k == "appex":
-                ok("appex Info.plist has NSExtension with an extension point", isinstance(plistlib.load(open(sub_info, "rb")).get("NSExtension"), dict) and bool(plistlib.load(open(sub_info, "rb"))["NSExtension"].get("NSExtensionPointIdentifier")))
+                ai = plistlib.load(open(sub_info, "rb"))
+                ns_ext = ai.get("NSExtension")
+                ex_attr = ai.get("EXAppExtensionAttributes")
+                has_ns = isinstance(ns_ext, dict) and bool(ns_ext.get("NSExtensionPointIdentifier"))
+                has_ex = isinstance(ex_attr, dict) and bool(ex_attr.get("EXExtensionPointIdentifier"))
+                ok("appex Info.plist has NSExtension or EXAppExtensionAttributes with an extension point", has_ns or has_ex)
         else: ok(f"{os.path.relpath(sub, path)} has an Info.plist", False)
     # Dependency resolution of the executable
     if mo and strict_macho:

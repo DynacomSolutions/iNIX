@@ -31,16 +31,17 @@ TRIPLE_SDK = {"arm64-apple-ios": "iphoneos", "arm64-apple-ios-simulator": "iphon
               "arm64-apple-watchos-simulator": "watchsimulator", "arm64-apple-xros": "xros", "arm64-apple-xros-simulator": "xrsimulator"}
 # file types for files that carry none (synchronized folders): extension -> PIF file type
 EXT_TYPE = {".swift": "sourcecode.swift", ".m": "sourcecode.c.objc", ".mm": "sourcecode.cpp.objcpp", ".c": "sourcecode.c.c", ".cpp": "sourcecode.cpp.cpp",
-            ".cc": "sourcecode.cpp.cpp", ".h": "sourcecode.c.h", ".metal": "sourcecode.metal", ".xcassets": "folder.assetcatalog",
+            ".cc": "sourcecode.cpp.cpp", ".cxx": "sourcecode.cpp.cpp", ".h": "sourcecode.c.h", ".hpp": "sourcecode.cpp.h", ".metal": "sourcecode.metal", ".xcassets": "folder.assetcatalog",
             ".storyboard": "file.storyboard", ".xib": "file.xib", ".strings": "text.plist.strings", ".stringsdict": "text.plist.stringsdict",
             ".xcstrings": "text.json.xcstrings", ".plist": "text.plist.xml", ".json": "text.json", ".png": "image.png", ".jpg": "image.jpeg",
             ".jpeg": "image.jpeg", ".gif": "image.gif", ".pdf": "image.pdf", ".entitlements": "text.plist.entitlements", ".xcconfig": "text.xcconfig",
             ".xcdatamodeld": "wrapper.xcdatamodeld", ".xcdatamodel": "wrapper.xcdatamodel", ".framework": "wrapper.framework",
+            ".mlmodel": "file.mlmodel", ".mlpackage": "folder.mlpackage",
             ".bundle": "wrapper.plug-in", ".txt": "text", ".md": "net.daringfireball.markdown", ".html": "text.html", ".css": "text.css",
             ".js": "sourcecode.javascript", ".docc": "folder.documentationcatalog", ".intentdefinition": "file.intentdefinition"}
-LEAF_DIRS = {".xcassets", ".xcdatamodeld", ".bundle", ".framework", ".docc", ".app", ".appex", ".xcframework"}
-SOURCE_EXT = {".swift", ".m", ".mm", ".c", ".cpp", ".cc", ".metal", ".intentdefinition", ".xcdatamodeld"}
-NOT_MEMBER_EXT = {".h", ".entitlements", ".xcconfig", ".md", ".docc", ".modulemap"}  # a synchronized folder never makes these resources
+LEAF_DIRS = {".xcassets", ".xcdatamodeld", ".mlpackage", ".bundle", ".framework", ".docc", ".app", ".appex", ".xcframework"}
+SOURCE_EXT = {".swift", ".m", ".mm", ".c", ".cpp", ".cc", ".cxx", ".metal", ".mlmodel", ".mlpackage", ".intentdefinition", ".xcdatamodeld"}
+NOT_MEMBER_EXT = {".h", ".hpp", ".entitlements", ".xcconfig", ".md", ".docc", ".modulemap"}  # a synchronized folder never makes these resources
 PHASE = {"PBXSourcesBuildPhase": "com.apple.buildphase.sources", "PBXFrameworksBuildPhase": "com.apple.buildphase.frameworks",
          "PBXHeadersBuildPhase": "com.apple.buildphase.headers", "PBXResourcesBuildPhase": "com.apple.buildphase.resources",
          "PBXCopyFilesBuildPhase": "com.apple.buildphase.copy-files", "PBXShellScriptBuildPhase": "com.apple.buildphase.shell-script"}
@@ -286,7 +287,7 @@ def package_objects(pif_objects):
                       o["contents"].get("productTypeIdentifier") in ("com.apple.product-type.library.dynamic", "com.apple.product-type.framework"))}
 
 
-def workspace_projects(xcworkspace):
+def _xcworkspace_projects(xcworkspace):
     """The .xcodeproj paths a workspace lists (FileRef locations group:, container: and absolute:, inside nested Groups)."""
     import xml.etree.ElementTree as ET
     base = os.path.dirname(os.path.abspath(xcworkspace)); out = []
@@ -298,6 +299,9 @@ def workspace_projects(xcworkspace):
             elif c.tag == "FileRef" and rel.endswith(".xcodeproj"): out.append(os.path.normpath(p))
     walk(ET.parse(os.path.join(xcworkspace, "contents.xcworkspacedata")).getroot(), base)
     return out
+
+
+workspace_projects = _xcworkspace_projects
 
 
 def implicit_products(ws, sdk=None):
@@ -347,75 +351,6 @@ def adhoc_device_refusal(objs, need, sdk, identity, over, config="Debug"):
         style = own or proj_style.get(o["signature"]) or "Automatic"
         msgs.append(ADHOC_MSG.get(style, ADHOC_MSG["Automatic"]).format(t["name"]))
     if msgs: refuse("an ad hoc watchOS device build, as Xcode refuses it: " + " | ".join(sorted(msgs)))
-
-
-_xcworkspace_projects = workspace_projects  # build_pif's workspace_projects argument (3.INIX-570) shadows the name
-
-
-def workspace_projects(xcworkspace):
-    """The .xcodeproj paths a workspace lists (FileRef locations group:, container: and absolute:, inside nested Groups)."""
-    import xml.etree.ElementTree as ET
-    base = os.path.dirname(os.path.abspath(xcworkspace)); out = []
-    def walk(el, d):
-        for c in el:
-            kind, _, rel = c.get("location", "").partition(":")
-            p = rel if kind == "absolute" else os.path.join(d if kind == "group" else base, rel)
-            if c.tag == "Group": walk(c, p)
-            elif c.tag == "FileRef" and rel.endswith(".xcodeproj"): out.append(os.path.normpath(p))
-    walk(ET.parse(os.path.join(xcworkspace, "contents.xcworkspacedata")).getroot(), base)
-    return out
-
-
-def implicit_products(ws, sdk=None):
-    """Xcode's implicit dependencies in a workspace: a BUILT_PRODUCTS_DIR file reference with no explicit producer resolves to the one
-    target of the workspace whose product has that file name. With two or more, only the targets that build for SDK count (Alamofire's
-    iOS, macOS, tvOS, watchOS and visionOS framework targets all make Alamofire.framework); still two or more: left alone."""
-    sdks = {}
-    def builds_for(pr, tid):
-        if pr.path not in sdks: sdks[pr.path] = {t["name"]: {x for c in t["resolved"].values() for x in c} for t in pr.p.targets()}
-        return sdk in sdks[pr.path].get(pr.o[tid]["name"], ())
-    by_name = {}
-    for pr in ws.projects.values():
-        for tid in pr.root["targets"]:
-            ref = pr.o[tid].get("productReference")
-            if ref: by_name.setdefault(os.path.basename(pr.o[ref].get("path", "")), []).append((pr, tid))
-    for pr in ws.projects.values():
-        for oid, ob in pr.o.items():
-            if ob.get("isa") == "PBXFileReference" and ob.get("sourceTree") == "BUILT_PRODUCTS_DIR" and oid not in pr.refs:
-                hits = by_name.get(os.path.basename(ob.get("path", "")), [])
-                if len(hits) > 1 and sdk: hits = [h for h in hits if builds_for(*h)]
-                if len(hits) == 1: pr.refs[oid] = hits[0]
-
-
-# 3.INIX-567: Xcode 26 and 27 refuse an ad hoc (CODE_SIGN_IDENTITY=-) watchOS device build of every app and app extension, Debug and Release, with
-# or without CODE_SIGN_INJECT_BASE_ENTITLEMENTS (oracle567.sh section B, runs 41010549765 and 41010552789). The message follows the target's own
-# CODE_SIGN_STYLE: Automatic (the default) asks for a development certificate, Manual for a provisioning profile. Linux refuses the same builds.
-# iOS, tvOS and visionOS device builds are refused by Xcode too (DevFam cells) but stay ad hoc signed here: that change is not in this row.
-SIGNED_PRODUCTS = ("com.apple.product-type.application", "com.apple.product-type.app-extension", "com.apple.product-type.watchkit2-extension",
-                   "com.apple.product-type.application.watchapp2", "com.apple.product-type.application.watchapp2-container", "com.apple.product-type.extensionkit-extension")
-ADHOC_MSG = {"Automatic": '"{}" has entitlements that require signing with a development certificate. Enable development signing in the Signing & Capabilities editor.',
-             "Manual": '"{}" requires a provisioning profile. Enable development signing and select a provisioning profile in the Signing & Capabilities editor.'}
-
-
-def adhoc_device_refusal(objs, need, sdk, identity, over, config="Debug"):
-    if sdk != "watchos" or identity != "-" or over.get("CODE_SIGNING_ALLOWED", "YES") == "NO": return
-    proj_style = {}
-    for o in objs:
-        if o["type"] == "project":
-            for c in o["contents"].get("buildConfigurations", []):
-                if c["name"] == config:
-                    for tg in o["contents"].get("targets", []): proj_style[tg] = c["buildSettings"].get("CODE_SIGN_STYLE")
-    msgs = []
-    for o in objs:
-        t = o["contents"]
-        if o["type"] != "target" or t["guid"] not in need or t.get("productTypeIdentifier") not in SIGNED_PRODUCTS: continue
-        own = next((c["buildSettings"].get("CODE_SIGN_STYLE") for c in t.get("buildConfigurations", []) if c["name"] == config), None)
-        style = own or proj_style.get(o["signature"]) or "Automatic"
-        msgs.append(ADHOC_MSG.get(style, ADHOC_MSG["Automatic"]).format(t["name"]))
-    if msgs: refuse("an ad hoc watchOS device build, as Xcode refuses it: " + " | ".join(sorted(msgs)))
-
-
-_xcworkspace_projects = workspace_projects  # build_pif's workspace_projects argument (3.INIX-570) shadows the name
 
 
 def xcode26_launch_screen(ws, objs, config, sdk, gen_dir):
