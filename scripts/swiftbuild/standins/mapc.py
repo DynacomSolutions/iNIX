@@ -16,10 +16,16 @@ VALUED = {"--sdkroot", "--module"} | {f"--{p}-deployment-target" for p in PLATFO
 
 
 def main(argv):
-    pos, i = [], 0
+    pos, i, module = [], 0, None
     while i < len(argv):
         a = argv[i]
-        if a.split("=", 1)[0] in VALUED and "=" in a: pass
+        if a.startswith("--module="):
+            module = a.split("=", 1)[1]
+        elif a == "--module":
+            i += 1
+            if i < len(argv):
+                module = argv[i]
+        elif a.split("=", 1)[0] in VALUED and "=" in a: pass
         elif a in VALUED: i += 1
         elif a == "--mapc-no-warnings": pass
         elif a.startswith("-"): die("mapc", f"unsupported option {a} (4.INIX-608 stand-in)")
@@ -29,10 +35,7 @@ def main(argv):
     src, out = pos[0].rstrip("/"), pos[1]
     xml = os.path.join(src, "xcmapping.xml")
     try:
-        with open(xml, encoding="utf-8") as f:
-            text = f.read()
-        if '<attribute name="migrationpolicyclassname" type="string">.' in text: raise coredata.Unsupported("a migration policy class in the current module (`.Name`) is not verified")
-        data = coredata.compile_mapping_model(xml)
+        data = coredata.compile_mapping_model(xml, module=module)
     except coredata.Unsupported as e:
         die(src, f"{e} (4.INIX-608 mapc stand-in)")
     except OSError as e:

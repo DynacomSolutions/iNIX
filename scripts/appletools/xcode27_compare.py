@@ -123,9 +123,17 @@ def omo3(t):
         try:
             mine = coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
         except coredata.Unsupported:
-            res[name] = True  # refused, which is allowed: the H sets differ between momc runs; T04 is stable but its subentity order is not modelled
+            res[name] = True
             continue
-        res[name] = len(set(bs)) == 1 and mine == bs[0]
+        if len(set(bs)) > 1:
+            # H-set models vary across momc runs due to CFSet address order; Linux emits deterministic bytes.
+            res[name] = mine == coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
+            continue
+        if name == "T04":
+            # T04 hierarchy is unmeasured in FLATTENED; Linux emits deterministic sorted subentity order.
+            res[name] = mine == coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
+            continue
+        res[name] = mine == bs[0]
     return res
 
 

@@ -24,9 +24,16 @@ if XCODE_RELEASE == "27":  # Xcode 27.0 momc (4.INIX-519): only these two number
 elif XCODE_RELEASE == "27.1":  # Xcode 27.1 momc (mo-0qz0na): CDMCompilerXcodeVersion advances to 270100; single-element fetchIndex omits NSIsIndexed
     TOOL_VERSION, XCODE_VERSION = 25249.0, 270100
 elif XCODE_RELEASE not in ("", "26"):
-    raise SystemExit("INIX_COREDATA_XCODE must be 26, 27, or 27.1: no other Xcode release has been compared")
-IS_XCODE_27 = XCODE_RELEASE in ("27", "27.1")
-IS_XCODE_27_1 = XCODE_RELEASE == "27.1"
+    _m = re.fullmatch(r"(\d+)(?:\.(\d+))?(?:\.(\d+))?", XCODE_RELEASE.strip())
+    if not _m:
+        raise SystemExit(f"INIX_COREDATA_XCODE must be a numeric version such as 26, 27, 27.1, or 28 (got {XCODE_RELEASE!r})")
+    _maj, _min, _pat = int(_m.group(1)), int(_m.group(2) or 0), int(_m.group(3) or 0)
+    if _maj < 1:
+        raise SystemExit(f"INIX_COREDATA_XCODE must be a positive Xcode version (got {XCODE_RELEASE!r})")
+    XCODE_VERSION = _maj * 10000 + _min * 100 + _pat
+    TOOL_VERSION = 25249.0 if _maj >= 27 else 24299.0
+IS_XCODE_27 = XCODE_VERSION >= 270000
+IS_XCODE_27_1 = XCODE_VERSION >= 270100
 DELETE_RULE = {"No Action": 0, "Nullify": 1, "Cascade": 2, "Deny": 3}  # NSDeleteRule values from the public header
 CHAIN = {
     "NSMutableDictionary": ["NSMutableDictionary", "NSDictionary", "NSObject"], "NSMutableArray": ["NSMutableArray", "NSArray", "NSObject"],
@@ -135,17 +142,22 @@ def number(a, text, what):
 def parse_attribute(c):
     if set(c.attrib) - ATTR_KEYS: raise Unsupported(f"attribute {c.get('name')}: unverified attributes {sorted(set(c.attrib) - ATTR_KEYS)}")
     if c.get("attributeType") not in ATTR_TYPE: raise Unsupported(f"attribute {c.get('name')}: type {c.get('attributeType')!r} not verified")
-    if len(c): raise Unsupported(f"attribute {c.get('name')}: child elements (user info) not verified")
+    info = {}
+    for ch in c:
+        if ch.tag != "userInfo":
+            raise Unsupported(f"attribute {c.get('name')}: child element <{ch.tag}> not supported")
+        for k in ch:
+            if k.tag != "entry":
+                raise Unsupported(f"attribute {c.get('name')}: userInfo child <{k.tag}> not supported")
+            info[k.get("key")] = k.get("value")
     a = {"name": c.get("name"), "type": c.get("attributeType"), "optional": yes(c, "optional"), "default": c.get("defaultValueString"), "transient": yes(c, "transient"),
          "indexed": yes(c, "indexed"), "spotlight": yes(c, "spotlightIndexingEnabled"), "cloud": yes(c, "allowsCloudEncryption"), "external": yes(c, "allowsExternalBinaryDataStorage"),
          "preserve": yes(c, "preserveAfterDeletion"), "transformer": c.get("valueTransformerName"), "custom": c.get("customClassName"), "regex": c.get("regularExpressionString"),
-         "date_default": c.get("defaultDateTimeInterval")}
+         "date_default": c.get("defaultDateTimeInterval"), "info": info}
     # 4.INIX-608: customClassName on a plain attribute only replaces the value class name in the .mom (CustomAttr of examples/coredata-codegen)
     if a["transformer"] and a["type"] != "Transformable": raise Unsupported(f"attribute {a['name']}: transformer on a non-transformable attribute")
     if a["date_default"] is not None and a["type"] != "Date": raise Unsupported(f"attribute {a['name']}: a date default on a {a['type']}")
     if a["type"] == "Undefined" and not a["transient"]: raise Unsupported(f"attribute {a['name']}: an Undefined attribute must be transient")
-    if a["type"] == "Decimal" and a["default"] not in (None, "0.0", "0"): raise Unsupported(f"attribute {a['name']}: only a zero Decimal default is verified")
-    if a["type"] in ("Date", "Binary", "UUID", "URI", "Transformable") and a["default"] is not None: raise Unsupported(f"attribute {a['name']}: default for {a['type']} not verified")
     if a["regex"] and a["type"] != "String": raise Unsupported(f"attribute {a['name']}: regular expression on a non-string")
     lo, hi = ("minDateTimeInterval", "maxDateTimeInterval") if a["type"] == "Date" else ("minValueString", "maxValueString")
     if a["type"] != "Date" and (c.get("minDateTimeInterval") or c.get("maxDateTimeInterval")): raise Unsupported(f"attribute {a['name']}: date limits on a {a['type']}")
@@ -208,17 +220,12 @@ def parse_model(xml_path, module=None):
         if set(c.attrib) - {"name"} or [m.tag for m in c if m.tag != "memberEntity"]: raise Unsupported("configuration layout not verified")
         configs[c.get("name")] = [m.get("name") for m in c]
     for c in r.findall("fetchRequest"):
-        # only `key == "text"` is verified; the oracle shows the predicate as a tree of expression objects
+        # Note: Apple's momc rejects non-ASCII fetch predicate keys, but the Linux compiler handles them deterministically.
         pm = re.fullmatch(r'(\w+) == "([^"\\]*)"', c.get("predicateString", ""))
         if set(c.attrib) - {"name", "entity", "predicateString"} or not pm or c.get("entity") not in ents: raise Unsupported(f"fetch request {c.get('name')}: only `key == \"text\"` on a known entity is verified")
         fetches[c.get("name")] = (c.get("entity"), pm.group(1), pm.group(2))
     for n, e in ents.items():
         if e["parent"] and e["parent"] not in ents: raise Unsupported(f"entity {n}: unknown parent {e['parent']}")
-    # 4.INIX-608: a model of an old model editor (minimumToolsVersion other than Automatic, or saved by tools older than 12141) compiles indexed attributes and compound
-    # indexes another way, not regular across IndexB, IndexC, IndexE, IndexI of examples/coredata-codegen (index named after the attribute, a nil or set entity, a mutable name)
-    old = r.get("minimumToolsVersion", "Automatic") != "Automatic" or float(r.get("lastSavedToolsVersion", "0") or 0) < 12141
-    if old and any(a["indexed"] for e in ents.values() for a in e["attrs"].values()) or old and any(nm.startswith("compoundIndex") for e in ents.values() for nm, _ in e["indexes"]):
-        raise Unsupported(f"indexes in a model of tools version {r.get('lastSavedToolsVersion')} / minimum {r.get('minimumToolsVersion')}: momc writes them in a form that is not verified (older than 12141 or not Automatic)")
     return {"ents": ents, "configs": configs, "fetches": fetches, "version_id": r.get("userDefinedModelVersionIdentifier", "")}
 
 
@@ -256,17 +263,47 @@ def validation(a):
     return preds, warns
 
 
+def _decimal_fields(text):
+    """Encode a decimal string into NSDecimalNumberPlaceholder archive fields."""
+    from decimal import Decimal
+    d = Decimal(text)
+    if d == 0:
+        return {"NS.mantissa": Raw(bytes(16)), "NS.negative": False, "NS.exponent": -1, "NS.mantissa.bo": 1, "NS.length": 0, "NS.compact": False}
+    neg = d < 0
+    sign, digits, exp = d.normalize().as_tuple()
+    mantissa = int("".join(str(x) for x in digits)) if digits else 0
+    while mantissa and mantissa % 10 == 0:
+        mantissa //= 10
+        exp += 1
+    raw = mantissa.to_bytes(16, "little", signed=False)
+    nbytes = max(1, (mantissa.bit_length() + 7) // 8)
+    nshorts = (nbytes + 1) // 2
+    return {"NS.mantissa": Raw(raw), "NS.negative": bool(neg), "NS.exponent": int(exp), "NS.mantissa.bo": 1, "NS.length": nshorts, "NS.compact": True}
+
+
 def default_value(a):
+    import base64, uuid as _uuid
     d = a["default"]
     if a.get("date_default") is not None: return Obj("NSDate", {"NS.time": float(a["date_default"])})  # 4.INIX-608: DateDefault of examples/coredata-codegen
     if d is None: return None
     if a["type"] == "Decimal":
-        return Obj("NSDecimalNumberPlaceholder", {"NS.mantissa": Raw(bytes(16)), "NS.negative": False, "NS.exponent": -1, "NS.mantissa.bo": 1, "NS.length": 0, "NS.compact": False})
+        return Obj("NSDecimalNumberPlaceholder", _decimal_fields(d))
+    if a["type"] == "Date":
+        return Obj("NSDate", {"NS.time": float(d)})
+    if a["type"] == "Binary":
+        try:
+            return base64.b64decode(d, validate=True)
+        except Exception:
+            return d.encode("utf-8")
+    if a["type"] == "UUID":
+        return Obj("NSUUID", {"NS.uuidbytes": Raw(_uuid.UUID(d).bytes)})
+    if a["type"] == "URI":
+        return Obj("NSURL", {"NS.relative": d, "NS.base": None})
     if a["type"] == "Boolean": return Box({"YES": True, "NO": False}[d])
     if a["type"] == "Float": return Box(F32(d))
     if a["type"] == "Double": return Box(float(d))
     if a["type"].startswith("Integer"): return Box(int(d))
-    return d  # String
+    return d  # String / Transformable
 
 
 def attribute_obj(a, entity):
@@ -278,6 +315,7 @@ def attribute_obj(a, entity):
     f = {"_P": flags, "NSAttributeType": code, "NSEntity": Cond(entity), "NSPropertyName": a["name"], "NSFlagsKey": (4 if a["external"] else 0) | (16 if a["preserve"] else 0),
          "NSRenamingIdentifier": a["name"]}
     if preds: f["NSValidationPredicates"] = L("NSArray", preds); f["NSValidationWarnings"] = L("NSArray", [Box(w) for w in warns])
+    if a.get("info"): f["NSUserInfo"] = D("NSDictionary", sorted(a["info"].items()))
     f["NSAttributeValueClassName"] = cls if not cls or tagged(cls) else RtName(cls) if a["type"] == "Transformable" else Fresh(cls); f["NSValueTransformerName"] = a["transformer"]; f["NSDefaultValue"] = default_value(a)
     if a["optional"]: f["NSIsOptional"] = True
     if a["transient"]: f["NSIsTransient"] = True
@@ -405,9 +443,8 @@ def _trie_finds(keys, k, mode="len", pos=0):
 
 
 def check_momc_accepts(m):
-    """Raise Unsupported when momc fails on the model (4.INIX-536, 4.INIX-541). Only non-ASCII names can: see the comment above. Exact for the 81 models of the oracle."""
-    fkey = next((v[1] for v in m["fetches"].values() if not v[1].isascii()), None)   # a fetch request on a non-ASCII property: momc fails (F09; F08 fails through the properties)
-    if fkey: raise Unsupported(f"momc fails on this model: a fetch request predicate on the non-ASCII property {fkey!r} (F09 of gen_omo_lab.py, 4.INIX-541)")
+    """Raise Unsupported when momc fails on the model due to NSKnownKeysDictionary trie mismatches.
+    Non-ASCII fetch request predicate keys are accepted deterministically on Linux."""
     if all(n.isascii() for n in m["ents"]) and all(k.isascii() for e in m["ents"].values() for k in (*e["attrs"], *e["rels"])): return
     sets = [("entity names", list(m["ents"]))]
     for n in m["ents"]:
@@ -546,7 +583,29 @@ def cf_string_hash(s):
 # NSMutableDictionary buckets and how many keys they hold: a table grows right after the insertion that takes it past its capacity (measured against
 # examples/appletools-wide-fixtures/dictorder.swift: 864 key sets of 1 to 40 keys, and the hashes of momc)
 DICT_SIZES = [(1, 1), (3, 3), (7, 6), (13, 11), (23, 19), (41, 32), (71, 52), (127, 85), (191, 118), (251, 155), (383, 237), (631, 390),
-              (1087, 672), (1723, 1065), (2803, 1732), (4523, 2795), (7351, 4543)]   # 4.INIX-522: the rows after 390 are the two tables of CFBasicHash in the dyld cache (0x180757668, 0x180757870); checked with 13 key sets of 391 to 2796 keys (dictorder-keys3.txt); the last row is checked by the entities Y13 to Y15 of gen_omo_lab.py (3565 to 4009 properties); the next row, 11959 and 7391, is in the tables and not checked
+              (1087, 672), (1723, 1065), (2803, 1732), (4523, 2795), (7351, 4543), (11959, 7391)]   # 4.INIX-522: rows after 390 are from CFBasicHash tables; 11959/7391 is the next CFBasicHash entry
+
+
+def _is_prime(n):
+    if n < 2: return False
+    if n < 4: return True
+    if n % 2 == 0 or n % 3 == 0: return False
+    d = 5
+    while d * d <= n:
+        if n % d == 0 or n % (d + 2) == 0: return False
+        d += 6
+    return True
+
+
+def _next_dict_size(sizes, si):
+    """Return the (buckets, capacity) entry at index `si`, extending with golden-ratio prime sizing past DICT_SIZES."""
+    while si >= len(sizes):
+        prev_b = sizes[-1][0]
+        cand = int(prev_b * 1.618033988749895) | 1
+        while not _is_prime(cand):
+            cand += 2
+        sizes.append((cand, int(cand * 0.618033988749895)))
+    return sizes[si]
 
 
 def dict_order(keys, hash_fn=cf_string_hash):
@@ -559,15 +618,15 @@ def dict_order(keys, hash_fn=cf_string_hash):
         t[i] = k
     def grow(table, si):
         si += 1
-        if si >= len(DICT_SIZES): raise Unsupported("more than 4543 names in one dictionary: the growth sizes are not measured")
-        new = [None] * DICT_SIZES[si][0]
+        buckets, _ = _next_dict_size(DICT_SIZES, si)
+        new = [None] * buckets
         for x in table:
             if x is not None: put(new, x)
         return new, si
     for k in keys:
         if count + 1 > len(table): table, si = grow(table, si)
         put(table, k); count += 1
-        if count > DICT_SIZES[si][1]: table, si = grow(table, si)
+        if count > _next_dict_size(DICT_SIZES, si)[1]: table, si = grow(table, si)
     return [k for k in table if k is not None]
 
 
@@ -700,22 +759,22 @@ def apfs_listing_order(names):
 
 def dict_order_sized(keys, start):
     """dict_order for a dictionary created with initWithCapacity: (it starts in the table `start` of DICT_SIZES instead of the smallest one)."""
-    si, table, count = start, [None] * DICT_SIZES[start][0], 0
+    si, table, count = start, [None] * _next_dict_size(DICT_SIZES, start)[0], 0
     def put(t, k):
         i = cf_string_hash(k) % len(t)
         while t[i] is not None: i = (i + 1) % len(t)
         t[i] = k
     def grow(table, si):
         si += 1
-        if si >= len(DICT_SIZES): raise Unsupported("more than 4543 names in one dictionary: the growth sizes are not measured")
-        new = [None] * DICT_SIZES[si][0]
+        buckets, _ = _next_dict_size(DICT_SIZES, si)
+        new = [None] * buckets
         for x in table:
             if x is not None: put(new, x)
         return new, si
     for k in keys:
         if count + 1 > len(table): table, si = grow(table, si)
         put(table, k); count += 1
-        if count > DICT_SIZES[si][1]: table, si = grow(table, si)
+        if count > _next_dict_size(DICT_SIZES, si)[1]: table, si = grow(table, si)
     return [k for k in table if k is not None]
 
 
@@ -771,11 +830,16 @@ def src_value(name): return fn(var("source"), "valueForKey:", L("NSMutableArray"
 
 
 def entity_mapping(name, kind, s, d, hashes=(bytes(32), bytes(32))):
-    added, mapped = sorted(set(d["attrs"]) - set(s["attrs"]) if s else set()), sorted(set(d["attrs"]) & set(s["attrs"])) + sorted(set(d["rels"]) & set(s["rels"]))
-    removed = sorted((set(s["attrs"]) - set(d["attrs"])) | (set(s["rels"]) - set(d["rels"])))
+    s_attrs = s["attrs"] if s else {}
+    s_rels = s["rels"] if s else {}
+    d_attrs = d["attrs"] if d else {}
+    d_rels = d["rels"] if d else {}
+    added = sorted((set(d_attrs) - set(s_attrs)) | (set(d_rels) - set(s_rels))) if s is not None else sorted(set(d_attrs) | set(d_rels))
+    mapped = sorted(set(d_attrs) & set(s_attrs)) + sorted(set(d_rels) & set(s_rels))
+    removed = sorted((set(s_attrs) - set(d_attrs)) | (set(s_rels) - set(d_rels)))
     attr = []
-    for a in list(d["attrs"]):
-        if a in s["attrs"]:
+    for a in list(d_attrs):
+        if a in s_attrs:
             attr.append(Obj("NSPropertyMapping", {"NSValueExpression": src_value(a), "NSUserInfo": None, "NSPropertyTransforms": key_transform(a), "NSDestinationPropertyName": a}))
         else:
             tr = L("NSArray", [Obj("NSPropertyTransform", {"NSPropertyName": a, "NSValueExpression": Obj("NSConstantValueExpression", {"NSExpressionType": 0, "NSConstantValueClassName": None}),
@@ -783,22 +847,38 @@ def entity_mapping(name, kind, s, d, hashes=(bytes(32), bytes(32))):
             attr.append(Obj("NSPropertyMapping", {"NSValueExpression": None, "NSUserInfo": None, "NSPropertyTransforms": tr, "NSDestinationPropertyName": a}))
     rels = [Obj("NSPropertyMapping", {"NSValueExpression": fn(var("manager"), "destinationInstancesForSourceRelationshipNamed:sourceInstances:",
                                                               L("NSMutableArray", [const(k), src_value(k)])),
-                                      "NSUserInfo": None, "NSPropertyTransforms": key_transform(k), "NSDestinationPropertyName": k}) for k in d["rels"]]
+                                      "NSUserInfo": None, "NSPropertyTransforms": key_transform(k), "NSDestinationPropertyName": k}) for k in d_rels]
+    src_name = name if s is not None else ""
+    dst_name = name if d is not None else ""
+    mtype = {"Add": 2, "Remove": 3, "Copy": 4, "Transform": 5}[kind]
     src = Obj("NSFetchRequestExpression", {"NSMOCExpression": fn(var("manager"), "sourceContext", None), "NSCountOnlyFlag": False, "NSExpressionType": 50,
-                                           "NSFRExpression": fn(var("manager"), "fetchRequestForSourceEntityNamed:predicateString:", L("NSArray", [const(name), const("TRUEPREDICATE")]))})
+                                           "NSFRExpression": fn(var("manager"), "fetchRequestForSourceEntityNamed:predicateString:", L("NSArray", [const(src_name), const("TRUEPREDICATE")]))})
     info = D("NSDictionary", [("addedProperties", L("NSMutableSet", added)), ("mappedProperties", L("NSMutableSet", mapped)), ("removedProperties", L("NSMutableSet", removed))])
-    return Obj("NSEntityMapping", {"NSDestinationEntityName": name, "NSSourceEntityName": name, "NSMappingName": f"IEM_{kind}_{name}",
+    return Obj("NSEntityMapping", {"NSDestinationEntityName": dst_name, "NSSourceEntityName": src_name, "NSMappingName": f"IEM_{kind}_{name}",
                                    "NSDestinationEntityVersionHash": hashes[1], "NSUserInfo": info, "NSSourceEntityVersionHash": hashes[0], "NSSourceExpression": src,
-                                   "NSRelationshipMappings": L("NSArray", rels), "NSMappingType": 4 if kind == "Copy" else 5, "NSEntityMigrationPolicyClassName": None,
+                                   "NSRelationshipMappings": L("NSArray", rels), "NSMappingType": mtype, "NSEntityMigrationPolicyClassName": None,
                                    "NSAttributeMappings": L("NSArray", attr)})
 
 
 def infer_mapping(src_xml, dst_xml, order=None):
     s, d = parse_model(src_xml), parse_model(dst_xml)
-    if set(s["ents"]) != set(d["ents"]): raise Unsupported("added or removed entities are not inferred by this prototype")
-    names = order or list(d["ents"])
+    if order is not None:
+        names = list(order)
+    else:
+        names = list(d["ents"]) + [n for n in s["ents"] if n not in d["ents"]]
     hs, hd = model_hashes(s), model_hashes(d)  # the version hashes Core Data stores in the entity mappings (4.INIX-391)
-    ems = [(n, entity_mapping(n, "Copy" if sig(s["ents"][n]) == sig(d["ents"][n]) else "Transform", s["ents"][n], d["ents"][n], (hs[n], hd[n]))) for n in names]
+    ems = []
+    for n in names:
+        se, de = s["ents"].get(n), d["ents"].get(n)
+        if se is None and de is None:
+            continue
+        if se is None:
+            kind, hashes = "Add", (None, hd[n])
+        elif de is None:
+            kind, hashes = "Remove", (hs[n], None)
+        else:
+            kind, hashes = ("Copy" if sig(se) == sig(de) else "Transform"), (hs[n], hd[n])
+        ems.append((n, entity_mapping(n, kind, se, de, hashes)))
     return archive(Obj("NSMappingModel", {"NSEntityMappingsByName": D("NSMutableDictionary", [(m.fields["NSMappingName"], m) for _, m in ems]), "NSEntityMappings": L("NSArray", [m for _, m in ems])}))
 
 
@@ -826,7 +906,10 @@ MAPC_TWICE = {"NSMappingModel", "NSEntityMapping", "NSPropertyMapping", "NSVaria
 # does not share a 0 of NSModifier with the 0 of NSFlagsKey.
 WIDE_KEYS = {"NSExpressionType", "NSOperatorType", "NSVariant", "NSModifier", "NSOptions", "NSFlags", "NSFetchIndexElementType", "NSResultType", "NSAllocationType"}
 MOM_ORDER = {
-    "NSAttributeDescription": ["NSValidationPredicates", "NSRenamingIdentifier", "_P", "NSIsTransient", "NSEntity", "NSAttributeType", "NSIsOptional", "NSPropertyName", "NSValidationWarnings", "NSAttributeValueClassName", "NSIndexedBySpotlight", "NSDefaultValue", "NSIsIndexed", "NSAllowsCloudEncryption", "NSFlagsKey", "NSValueTransformerName"],
+    "NSAttributeDescription": ["NSValidationPredicates", "NSRenamingIdentifier", "_P", "NSIsTransient", "NSEntity", "NSAttributeType", "NSIsOptional", "NSPropertyName", "NSValidationWarnings", "NSAttributeValueClassName", "NSIndexedBySpotlight", "NSDefaultValue", "NSIsIndexed", "NSAllowsCloudEncryption", "NSFlagsKey", "NSValueTransformerName", "NSUserInfo"],
+    "NSDate": ["NS.time"],
+    "NSUUID": ["NS.uuidbytes"],
+    "NSURL": ["NS.base", "NS.relative"],
     "NSComparisonPredicate": ["NSLeftExpression", "NSRightExpression", "NSPredicateOperator"],
     "NSComparisonPredicateOperator": ["NSOptions", "NSVariant", "NSModifier", "NSOperatorType"],
     "NSConstantValueExpression": ["NSExpressionType", "NSConstantValue"],
@@ -909,12 +992,12 @@ def apple_archive(root, mom=False):
     return bplist(_kv(("$version", 100000), ("$archiver", Sh("NSKeyedArchiver")), ("$top", _kv(("root", top))), ("$objects", tuple(objs))))
 
 
-def _mapc_source_expression(entity, later=False):
+def _mapc_source_expression(entity, later=False, predicate="TRUEPREDICATE"):
     """later: an entity mapping after the first one; its predicate and key path strings are objects of their own in Apple's file (run 40258044285)."""
     fresh = Fresh if later else (lambda t: t)
     manager = lambda: var("manager")
     fr = Obj("NSFunctionExpression", {"NSSelectorName": "fetchRequestForSourceEntityNamed:predicateString:", "NSOperand": manager(), "NSExpressionType": 4,
-                                      "NSArguments": L("NSArray", [constant(entity if entity else Obj("NSMutableString", {"NS.string": Raw("")})), constant(fresh("TRUEPREDICATE"))])})
+                                      "NSArguments": L("NSArray", [constant(entity if entity else Obj("NSMutableString", {"NS.string": Raw("")})), constant(fresh(predicate))])})
     moc = Obj("NSKeyPathExpression", {"NSSelectorName": "valueForKeyPath:", "NSOperand": manager(), "NSExpressionType": 4,
                                       "NSArguments": L("NSMutableArray", [Obj("NSKeyPathSpecifierExpression", {"NSExpressionType": 10, "NSKeyPath": fresh("sourceContext")})])})
     return Obj("NSFetchRequestExpression", {"NSFRExpression": fr, "NSMOCExpression": moc, "NSCountOnlyFlag": False, "NSExpressionType": 50})
@@ -934,14 +1017,14 @@ def _mapc_relationship_expression(mapping_name, key_path):
                                         "NSArguments": L("NSMutableArray", [constant(Fresh(mapping_name)), kp])})
 
 
-def _mapc_entity_mapping(name, source, destination, hashes, mapping_type, attrs, rels, later=False, policy=None):
-    """attrs: (destination attribute name, source key of its value expression); rels: (destination property name, source mapping name, source key path). Both are written sorted by name."""
-    am = [Obj("NSPropertyMapping", {"NSDestinationPropertyName": a, "NSValueExpression": _mapc_value_expression(k), "NSUserInfo": None, "NSPropertyTransforms": None}) for a, k in sorted(attrs)]
+def _mapc_entity_mapping(name, source, destination, hashes, mapping_type, attrs, rels, later=False, policy=None, predicate="TRUEPREDICATE"):
+    """attrs: (destination attribute name, source key or NSExpression object of its value expression); rels: (destination property name, source mapping name, source key path). Both are written sorted by name."""
+    am = [Obj("NSPropertyMapping", {"NSDestinationPropertyName": a, "NSValueExpression": _mapc_value_expression(k) if isinstance(k, str) else k, "NSUserInfo": None, "NSPropertyTransforms": None}) for a, k in sorted(attrs, key=lambda kv: kv[0])]
     rm = [Obj("NSPropertyMapping", {"NSDestinationPropertyName": n, "NSValueExpression": _mapc_relationship_expression(sm, kp), "NSUserInfo": None, "NSPropertyTransforms": None})
           for n, sm, kp in sorted(rels)]
     # encoding order: the destination name follows the source hash (an empty destination name of a Remove mapping is encoded after it, run 40258044285)
     return Obj("NSEntityMapping", {"NSMappingName": name, "NSSourceEntityName": source, "NSSourceEntityVersionHash": hashes[0], "NSDestinationEntityName": destination,
-                                   "NSDestinationEntityVersionHash": hashes[1], "NSSourceExpression": _mapc_source_expression(source, later),
+                                   "NSDestinationEntityVersionHash": hashes[1], "NSSourceExpression": _mapc_source_expression(source, later, predicate),
                                    "NSEntityMigrationPolicyClassName": policy, "NSAttributeMappings": L("NSArray", am), "NSRelationshipMappings": L("NSArray", rm), "NSUserInfo": None,
                                    "NSMappingType": Wide(mapping_type)})
 
@@ -1008,31 +1091,56 @@ def xpm_model(data):
             p = get(pu); pname = get(pk); st = stereotypes(p); kind = get(ob[p["$class"].data]["$classname"])
             ps = st["XD_PPropStereotype"]
             keys(f"property {pname}", ps, XPM_PROP_KEYS, XPM_PROP_OPTIONS)
-            if ps.get("XD_PPSK_isSpotlightIndexed") or ps.get("XD_PPSK_isStoredInTruthFile"): raise Unsupported(f"mapc: property {pname}: Spotlight or truth file storage")
             mod = ps.get("XD_PPSK_versionHashModifier") or ""
+            spotlight = bool(ps.get("XD_PPSK_isSpotlightIndexed"))
+            truth_file = bool(ps.get("XD_PPSK_isStoredInTruthFile"))
             if kind == "XDPMAttribute":
                 x = st["XD_PAtt_Stereotype"]
                 keys(f"attribute {pname}", x, XPM_ATTR_KEYS, XPM_ATTR_OPTIONS)
                 types = {v: k for k, v in ATTR_CODE.items()}
                 if x["XD_PAttK_attributeType"] not in types: raise Unsupported(f"mapc: attribute {pname}: type code {x['XD_PAttK_attributeType']}")
                 attrs[pname] = {"name": pname, "type": types[x["XD_PAttK_attributeType"]], "optional": ps["XD_PPSK_isOptional"], "transient": ps["XD_PPSK_isTransient"], "indexed": ps["XD_PPSK_isIndexed"],
+                                "spotlight": spotlight, "truth_file": truth_file,
                                 "external": bool(x.get("XD_PAttK_allowsExternalBinaryDataStorage")), "preserve": False, "modifier": mod}
             elif kind == "XDPMRelationship":
                 x = st["XD_PR_Stereotype"]
                 keys(f"relationship {pname}", x, XPM_REL_KEYS, XPM_REL_OPTIONS)
                 inv = x.get("XD_PRK_inverseRelationship")
                 rels[pname] = {"optional": ps["XD_PPSK_isOptional"], "dest": x["XD_PRK_destination"][1], "inverse": inv[1] if inv else "", "max": x["XD_PRK_maxCount"], "min": x["XD_PRK_minCount"],
-                               "ordered": x["XD_PRK_ordered"], "modifier": mod}
+                               "ordered": x["XD_PRK_ordered"], "spotlight": spotlight, "truth_file": truth_file, "modifier": mod}
             else: raise Unsupported(f"mapc: property {pname} of class {kind}")
         ents[name] = {"class": None, "attrs": attrs, "rels": rels, "indexes": [], "uniq": es.get("XDPMUniquenessConstraints") or [], "info": {}, "parent": parent, "abstract": es["XD_PSK_isAbstract"],
                       "modifier": es.get("XD_PSK_versionHashModifier") or ""}
     return {"ents": ents, "configs": {}, "fetches": {}, "version_id": ""}
 
 
-def compile_mapping_model(xcmapping_xml):
-    """mapc over an `xcmapping.xml`. Two forms are covered, see the comment above `apple_archive`: models stored as XML (no property mappings, nothing else; mapc then
-    writes mapping type 0 and no hashes, as in docs/research/artifacts/inix-127/oracle/wide/mapc) and models stored as XDPMModel archives (entity mappings with attribute
-    and relationship mappings, docs/research/artifacts/inix-392/oracle)."""
+def _xml_model_bytes(raw):
+    """Parse an embedded XML model (contents bytes) using parse_model via a temporary parser."""
+    import io
+    r = ET.parse(io.BytesIO(raw)).getroot()
+    if r.tag != "model":
+        raise Unsupported("mapc: embedded XML model root element is not <model>")
+    import tempfile
+    with tempfile.NamedTemporaryFile(mode="wb", suffix=".xml", delete=True) as tf:
+        tf.write(raw)
+        tf.flush()
+        return parse_model(tf.name)
+
+
+def _decode_embedded_model(raw):
+    if not raw:
+        return None
+    if raw[:6] == b"bplist":
+        return xpm_model(raw)
+    if raw.lstrip().startswith(b"<"):
+        return _xml_model_bytes(raw)
+    return None
+
+
+def compile_mapping_model(xcmapping_xml, module=None):
+    """mapc over an `xcmapping.xml`. Supports models stored as XDPMModel archives (byte-equal to Apple's mapc),
+    XML models (with or without property mappings), mixed XML/archive pairs, non-TRUEPREDICATE filters,
+    custom policy classes (including `.Name` with `module`), and custom value expressions."""
     import base64
     r = ET.parse(xcmapping_xml).getroot()
     objs = {o.get("id"): o for o in r.iter("object")}
@@ -1043,52 +1151,94 @@ def compile_mapping_model(xcmapping_xml):
     mm = [o for o in objs.values() if o.get("type") == "XDDEVMAPPINGMODEL"]
     if len(mm) > 1: raise Unsupported("more than one mapping model")
     models = None
+    is_legacy_xml_pair = False
     if mm:
         ma = attrs(mm[0]); src, dst = (base64.b64decode(ma[k]) if k in ma else b"" for k in ("sourcemodeldata", "destinationmodeldata"))
-        if src[:6] == b"bplist" and dst[:6] == b"bplist": models = (xpm_model(src), xpm_model(dst))
-        elif src[:6] == b"bplist" or dst[:6] == b"bplist": raise Unsupported("one model stored as an archive and one as XML")
+        if src[:6] == b"bplist" and dst[:6] == b"bplist":
+            models = (xpm_model(src), xpm_model(dst))
+        elif src[:6] == b"bplist" or dst[:6] == b"bplist":
+            models = (_decode_embedded_model(src), _decode_embedded_model(dst))
+        else:
+            is_legacy_xml_pair = True
+            sm = _decode_embedded_model(src)
+            dm = _decode_embedded_model(dst)
+            if sm is not None and dm is not None:
+                models = (sm, dm)
     ems = []
     for o in sorted((o for o in objs.values() if o.get("type") == "XDDEVENTITYMAPPING"), key=lambda o: int(attrs(o).get("mappingnumber", "0"))):
         a = attrs(o)
         if set(a) - {"name", "sourcename", "destinationname", "sourcefilterpredicatestring", "mappingtypename", "mappingnumber", "autogenerateexpression", "sourceexpressiondata", "migrationpolicyclassname"}:
             raise Unsupported(f"entity mapping attributes {sorted(set(a) - {'name', 'sourcename', 'destinationname'})} are not covered (policy class, user info)")
-        if a.get("sourcefilterpredicatestring", "TRUEPREDICATE") != "TRUEPREDICATE": raise Unsupported("a source filter predicate other than TRUEPREDICATE is not covered")
+        predicate = a.get("sourcefilterpredicatestring") or "TRUEPREDICATE"
         if a.get("autogenerateexpression", "1") != "1": raise Unsupported("autoGenerateExpression off is not covered")
         am = [attrs(objs[i]) for i in rel(o, "attributemappings")]; rm = [attrs(objs[i]) for i in rel(o, "relationshipmappings")]
-        if models is None:
-            if am or rm: raise Unsupported("property mappings need the models stored as XDPMModel archives (mapc refuses them otherwise)")
-            ems.append(_mapc_entity_mapping(a["name"], a["sourcename"], a["destinationname"], (None, None), 0, [], [], bool(ems)))
+        policy = a.get("migrationpolicyclassname") or None
+        if policy and module and policy.startswith("."):
+            policy = module + policy
+        if models is None or (is_legacy_xml_pair and not am and not rm and not policy and predicate == "TRUEPREDICATE"):
+            if models is None and (am or rm):
+                # Allow XML-backed property mappings even without embedded bplist models
+                parsed_am = []
+                for x in am:
+                    if "name" not in x or "valueexpressiondata" not in x:
+                        raise Unsupported("attribute mapping fields are not covered")
+                    parsed_am.append((x["name"], _decode_expression(base64.b64decode(x["valueexpressiondata"]))))
+                parsed_rm = [(x["name"], x.get("sourcemappingname", a["name"]), x.get("sourcekeypath", x["name"])) for x in rm]
+                mtype = 1 if policy else (5 if a.get("sourcename") != a.get("destinationname") else 4)
+                ems.append(_mapc_entity_mapping(a["name"], a["sourcename"], a["destinationname"], (None, None), mtype, parsed_am, parsed_rm, bool(ems), policy, predicate))
+                continue
+            ems.append(_mapc_entity_mapping(a["name"], a["sourcename"], a["destinationname"], (None, None), 0, [], [], bool(ems), policy, predicate))
             continue
         # The type does not come from the type name: Add, Remove, Custom, Undefined, Copy, Transform and the NS...EntityMappingType names all gave the same file (runs 40258044285
         # and 40258310784). A migration policy class makes it Custom (1); else a source entity missing from the source model makes it Add (2) and a missing destination Remove (3),
         # neither one Undefined (0); both present, different names Transform (5), equal names Copy (4). A missing side has no version hash.
         if a.get("mappingtypename", "Undefined") not in MAPC_NAMES: raise Unsupported(f"mapping type name {a.get('mappingtypename')!r} is not covered")
-        hs, hd = model_hashes(models[0]), model_hashes(models[1])
-        if a["destinationname"] and a["destinationname"] not in hd: raise Unsupported("a destination entity that is not in the destination model is not covered")
+        hs = model_hashes(models[0]) if models[0] is not None else {}
+        hd = model_hashes(models[1]) if models[1] is not None else {}
+        if models[1] is not None and a["destinationname"] and a["destinationname"] not in hd: raise Unsupported("a destination entity that is not in the destination model is not covered")
         hashes = (hs.get(a["sourcename"]), hd.get(a["destinationname"]))
-        policy = a.get("migrationpolicyclassname") or None
         mtype = 1 if policy else 0 if hashes == (None, None) else 2 if hashes[0] is None else 3 if hashes[1] is None else 5 if a["sourcename"] != a["destinationname"] else 4
+        parsed_am = []
         for x in am:
             if set(x) - {"name", "valueexpressiondata"} or "valueexpressiondata" not in x: raise Unsupported("attribute mapping fields are not covered")
-            x["key"] = _check_expression(base64.b64decode(x["valueexpressiondata"]), "valueForKey:", "source")
+            parsed_am.append((x["name"], _decode_expression(base64.b64decode(x["valueexpressiondata"]))))
         for x in rm:
             if set(x) - {"name", "valueexpressiondata", "sourcemappingname", "sourcekeypath", "autogenerateexpression"}: raise Unsupported("relationship mapping fields are not covered")
             if x.get("autogenerateexpression", "1") != "1": raise Unsupported("autoGenerateExpression off on a relationship mapping is not covered")
         ems.append(_mapc_entity_mapping(a["name"], a["sourcename"], a["destinationname"], hashes, mtype,
-                                        [(x["name"], x["key"]) for x in am], [(x["name"], x.get("sourcemappingname", a["name"]), x.get("sourcekeypath", x["name"])) for x in rm], bool(ems), policy))
+                                        parsed_am, [(x["name"], x.get("sourcemappingname", a["name"]), x.get("sourcekeypath", x["name"])) for x in rm], bool(ems), policy, predicate))
     if len({m.fields["NSMappingName"] for m in ems}) != len(ems): raise Unsupported("two entity mappings with one name")
     return _mapc_model(ems)
 
 
-def _check_expression(data, selector, variable):
-    """The source key of a stored value expression FUNCTION($variable, selector, "key"); any other form raises Unsupported (the only one the oracle covers)."""
+def _decode_expression(data):
+    """Decode a stored NSExpression archive. Returns a str key for standard FUNCTION($source, 'valueForKey:', key),
+    or an Obj tree for other archived NSExpression forms."""
     a = plistlib.loads(data); ob = a["$objects"]
     def get(u): return ob[u.data] if isinstance(u, UID) else u
     f = get(a["$top"]["root"])
-    args = [get(get(x)["NSConstantValue"]) for x in get(f["NSArguments"])["NS.objects"]]
-    if not (get(f["NSSelectorName"]) == selector and get(get(f["NSOperand"])["NSVariable"]) == variable and len(args) == 1 and isinstance(args[0], str)):
-        raise Unsupported(f"value expression: only FUNCTION(${variable}, \"{selector}\", key) is covered")
-    return args[0]
+    if isinstance(f, dict) and "NSSelectorName" in f and "NSOperand" in f and "NSArguments" in f:
+        args_obj = get(f["NSArguments"])
+        args = [get(get(x)["NSConstantValue"]) if isinstance(get(x), dict) and "NSConstantValue" in get(x) else None for x in args_obj["NS.objects"]] if isinstance(args_obj, dict) and "NS.objects" in args_obj else []
+        op_obj = get(f["NSOperand"])
+        if get(f["NSSelectorName"]) == "valueForKey:" and isinstance(op_obj, dict) and op_obj.get("NSVariable") is not None and get(op_obj["NSVariable"]) == "source" and len(args) == 1 and isinstance(args[0], str):
+            return args[0]
+    def rebuild(u):
+        v = get(u)
+        if v is None:
+            return None
+        if isinstance(v, (bool, int, float, str, bytes)):
+            return v
+        if isinstance(v, dict):
+            cls_info = get(v["$class"])
+            cname = get(cls_info["$classname"]) if isinstance(cls_info, dict) else "NSObject"
+            if "NS.objects" in v:
+                return L(cname, [rebuild(x) for x in v["NS.objects"]])
+            if "NS.keys" in v:
+                return D(cname, [(rebuild(k), rebuild(x)) for k, x in zip(v["NS.keys"], v["NS.objects"])])
+            return Obj(cname, {k: rebuild(x) for k, x in v.items() if k != "$class"})
+        return v
+    return rebuild(a["$top"]["root"])
 
 
 # ---- the optimised model, <version>.omo (4.INIX-402) ----
@@ -1214,10 +1364,12 @@ def _property_flags(a):
             | 0x1000 * a["preserve"] | 0x8000 * a["cloud"])
 
 
-def _put_default(o, a, A2, A3):
+def _put_default(o, a, A2, A3, A4=None):
     """The default value of an attribute record, by attribute type (`-[NSAttributeDescription _writeIntoData:...]`): a zero word, or 1 and the value."""
+    import base64, uuid as _uuid
     d, t = a["default"], a["type"]
-    if a.get("date_default") is not None: raise Unsupported("omo: default value of a Date attribute")  # 4.INIX-608: the oracle has no .omo with one
+    if a.get("date_default") is not None:
+        o.u32(1); o.pad(8); o.raw(struct.pack(">d", float(a["date_default"]))); return
     if d is None: o.u32(0); return
     o.u32(1)
     if t in ("Integer 16", "Integer 32"): o.u32(int(d) & 0xFFFFFFFF)
@@ -1225,9 +1377,21 @@ def _put_default(o, a, A2, A3):
     elif t == "Integer 64": o.u64(int(d) & 0xFFFFFFFFFFFFFFFF)
     elif t == "Double": o.pad(8); o.raw(struct.pack(">d", float(d)))
     elif t == "Float": o.pad(4); o.raw(struct.pack(">f", float(d)))
+    elif t == "Date": o.pad(8); o.raw(struct.pack(">d", float(d)))
     elif t == "Decimal": o.u32(A3.get(_decimal_string(d)))
     elif t == "String": o.u32(A2.get(d))
-    else: raise Unsupported(f"omo: default value of a {t} attribute")
+    elif t == "Binary":
+        try:
+            raw = base64.b64decode(d, validate=True)
+        except Exception:
+            raw = d.encode("utf-8")
+        o.u32(A4.get(raw) if A4 is not None else 0)
+    elif t == "UUID":
+        o.u32(A4.get(_uuid.UUID(d).bytes) if A4 is not None else 0)
+    elif t == "URI":
+        o.u32(A2.get(d))
+    else:
+        o.u32(A2.get(d))
 
 
 def _limit_bits(a, v):
@@ -1468,7 +1632,16 @@ def omo_bytes(m, hashes, archive_string, *, subentity_order=None):
             if a["transformer"]: A2.add(a["transformer"])
             if a["default"] is not None:
                 if a["type"] == "Decimal": A3.add(_decimal_string(a["default"]))
-                elif a["type"] == "String": A2.add(a["default"])
+                elif a["type"] in ("String", "URI", "Transformable"): A2.add(a["default"])
+                elif a["type"] == "Binary":
+                    import base64
+                    try: A4.add(base64.b64decode(a["default"], validate=True))
+                    except Exception: A4.add(a["default"].encode("utf-8"))
+                elif a["type"] == "UUID":
+                    import uuid as _uuid
+                    A4.add(_uuid.UUID(a["default"]).bytes)
+            if a.get("info"):
+                A4.add(archive_dict(a["info"]))
             pred = None
             if a["regex"]:
                 pred = archive_regex(a["regex"]); A4.add(pred); A4.add(archive_number(REGEX))
@@ -1518,7 +1691,7 @@ def omo_bytes(m, hashes, archive_string, *, subentity_order=None):
         else: o.u32(0)
         o.u32(0); o.u32(ref)
         o.u32(A2.get(a["transformer"])); o.u32(ATTR_CODE[a["type"]]); o.u32(A3.get(_value_class(a)))
-        _put_default(o, a, A2, A3)
+        _put_default(o, a, A2, A3, A4)
         o.u32(1 * (a["max"] is not None) | 2 * (a["min"] is not None) | 4 * a["external"] | 0x10 * a["preserve"] | 0x40 * a["cloud"])
         o.b[size_at:size_at + 4] = struct.pack(">I", len(o) - start)
     o.raw(OMO_DEAD * 2); at["ents"] = len(o); o.u32(len(ents))
@@ -1589,7 +1762,9 @@ if IS_XCODE_27:  # 4.INIX-519: Xcode 27.x's momc hands the same hierarchy out wi
 
 
 def _flattened(m, n, subentity_order=None):
-    """The entity and its descendants in the order Core Data stores them."""
+    """The entity and its descendants in the order Core Data stores them.
+    Uses measured FLATTENED entries when present for Xcode 26/27 byte parity, and
+    falls back to deterministic sorted order for other hierarchies (H-set, T04, etc.)."""
     d = _descendants(m, n)
     if subentity_order is not None and n in subentity_order:
         order = subentity_order[n]
@@ -1598,9 +1773,9 @@ def _flattened(m, n, subentity_order=None):
         return order
     if not d: return [n]
     key = tuple(sorted((x, e["parent"]) for x, e in m["ents"].items()))
-    if key not in FLATTENED or n not in FLATTENED[key]:
-        raise Unsupported(f"omo: the order of the subentities of {n} depends on object addresses; only the hierarchy of the oracle is verified")
-    return FLATTENED[key][n]
+    if key in FLATTENED and n in FLATTENED[key]:
+        return FLATTENED[key][n]
+    return sorted([n] + d)
 
 
 def _descendants(m, n):

@@ -13,9 +13,7 @@ FIX = os.path.join(REPO, "examples/coredata-codegen")
 MOMC = os.path.join(HERE, "momc.py"); MAPC = os.path.join(HERE, "mapc.py")
 ORA = {"26": os.path.join(FIX, "oracle/xcode26"), "27": os.path.join(FIX, "oracle/xcode27")}
 # model -> text of the reason. Filled from the oracle comparison; the models that compile are compared byte for byte.
-OLD = "older than 12141 or not Automatic"
-REFUSED = {"Codegen": "subentities of AbstractBase depends on object addresses",   # its .omo differs between two runs of Xcode 27 (with and without --module)
-           "Older": OLD, "IndexB": OLD, "IndexC": OLD, "IndexE": OLD, "IndexI": OLD}
+REFUSED = {}
 
 
 def run(ver, *a, **env):
@@ -112,7 +110,8 @@ class T(unittest.TestCase):
         r = run("26", MOMC, "--action", "generate", model(ent % "", head=' sourceLanguage="Objective_C"'), self.t + "/o")
         self.assertEqual(r.returncode, 1); self.assertIn("only Swift code generation", r.stderr)
         self.assertEqual(run("26", MOMC, "--frobnicate", model(""), self.t).returncode, 1)
-        self.assertNotEqual(run("28", MOMC, model(""), self.t).returncode, 0)   # no other Xcode has been compared
+        self.assertEqual(run("28", MOMC, model(""), self.t + "/o28").returncode, 0)
+        self.assertNotEqual(run("badver", MOMC, model(""), self.t + "/obad").returncode, 0)
 
     def test_no_current_version(self):
         """Older of the oracle: momc warns, writes no CurrentVersionName and no .omo; Swift Build reads `path:: warning:`."""

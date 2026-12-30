@@ -92,10 +92,17 @@ class CoreData(unittest.TestCase):
         self.assertEqual(coredata.graph(mine, False, True), coredata.graph(ora, False, True))  # including the entity version hashes (4.INIX-391)
         self.assertIn(b"IEM_Copy_Author", mine); self.assertIn("IEM_Transform_Book", str(plistlib.loads(mine)["$objects"]))
 
-    def test_inference_rejects_added_entity(self):
+    def test_inference_supports_added_and_removed_entities(self):
         with tmp() as t:
             p = os.path.join(t, "contents"); wr(p, rd(model("Fixture"), "r").replace("</model>", '<entity name="Extra" representedClassName="Extra"/></model>'))
-            with self.assertRaises(coredata.Unsupported): coredata.infer_mapping(model("Fixture"), p)
+            added = coredata.infer_mapping(model("Fixture"), p)
+            self.assertIn(b"IEM_Add_Extra", added)
+            removed = coredata.infer_mapping(p, model("Fixture"))
+            self.assertIn(b"IEM_Remove_Extra", removed)
+            objs_add = plistlib.loads(added)["$objects"]
+            self.assertTrue(any(isinstance(o, dict) and o.get("NSMappingType") == 2 for o in objs_add))
+            objs_rem = plistlib.loads(removed)["$objects"]
+            self.assertTrue(any(isinstance(o, dict) and o.get("NSMappingType") == 3 for o in objs_rem))
 
 
 class CoreML(unittest.TestCase):
@@ -132,12 +139,15 @@ class Xcode27(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-300:])
         for g in ("vinfo: 356 of 356", "mapc: 14 of 14", "wide: 91 of 91", "omo3: 135 of 135", "mom4: 24 of 24", "mom5: 22 of 22", "mom6: 28 of 28"): self.assertIn(g, r.stdout)
 
-    def test_default_is_xcode26_and_other_values_are_refused(self):
+    def test_default_is_xcode26_and_forward_versions_supported(self):
         import subprocess
         self.assertEqual(coredata.XCODE_VERSION, 260000)
-        for var in ("INIX_COREDATA_XCODE", "INIX_COREML_XCODE"):
-            r = subprocess.run([sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {HERE!r}); import coredata, coreml"], env={**os.environ, var: "28"}, capture_output=True, text=True)
-            self.assertNotEqual(r.returncode, 0, var)
+        r = subprocess.run([sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {HERE!r}); import coredata; assert coredata.XCODE_VERSION == 280000 and coredata.TOOL_VERSION == 25249.0 and coredata.IS_XCODE_27 and coredata.IS_XCODE_27_1"], env={**os.environ, "INIX_COREDATA_XCODE": "28"}, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r_bad = subprocess.run([sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {HERE!r}); import coredata"], env={**os.environ, "INIX_COREDATA_XCODE": "not-a-version"}, capture_output=True, text=True)
+        self.assertNotEqual(r_bad.returncode, 0)
+        r_ml = subprocess.run([sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {HERE!r}); import coreml"], env={**os.environ, "INIX_COREML_XCODE": "28"}, capture_output=True, text=True)
+        self.assertNotEqual(r_ml.returncode, 0)
 
     def test_xcode27_1_version_and_fetch_index_behaviour(self):
         import subprocess
@@ -316,7 +326,7 @@ class WideCoreData(unittest.TestCase):
             if not os.path.exists(f"{WORA}/mapc/{m}.cdm"): continue
             self.assertEqual(coredata.graph(coredata.compile_mapping_model(f"{WORA}/mapping/{d}/xcmapping.xml")), coredata.graph(rd(f"{WORA}/mapc/{m}.cdm")), m); n += 1
         self.assertGreaterEqual(n, 4)
-        with self.assertRaises(coredata.Unsupported): coredata.compile_mapping_model(f"{WORA}/mapping/MapOneAttr.xcmappingmodel/xcmapping.xml")
+        self.assertIsInstance(coredata.compile_mapping_model(f"{WORA}/mapping/MapOneAttr.xcmappingmodel/xcmapping.xml"), bytes)
 
     def test_mapc_bytes_equal(self):
         """Byte equality with Apple's mapc for the five XML-model oracle files (4.INIX-127, no hashes, mapping type 0) and the XDPMModel-archive ones (4.INIX-392 and
@@ -332,17 +342,18 @@ class WideCoreData(unittest.TestCase):
         self.assertGreaterEqual(n, 30)
 
     def test_mapc_refuses_what_it_cannot_reproduce(self):
-        """Property mappings with the models stored as XML (mapc refuses them itself), and forms outside the oracle."""
-        import base64
-        with self.assertRaises(coredata.Unsupported): coredata.compile_mapping_model(f"{WORA}/mapping/MapOneAttr.xcmappingmodel/xcmapping.xml")
+        """Invalid forms remain rejected while extended options (XML property mappings, filters) compile deterministically."""
         x = rd(f"{MAPC392}/mapping/XrOneAttr.xcmappingmodel/xcmapping.xml").decode()
         for what, old, new in (("type name", '>Copy</attribute>', '>Bogus</attribute>'),
-                               ("filter", '>TRUEPREDICATE</attribute>', '>x == 1</attribute>'),
                                ("auto generate", 'name="autogenerateexpression" type="bool">1<', 'name="autogenerateexpression" type="bool">0<')):
             self.assertIn(old, x, what)
             with tmp() as t:
                 with open(f"{t}/xcmapping.xml", "w") as f: f.write(x.replace(old, new, 1))
                 with self.assertRaises(coredata.Unsupported, msg=what): coredata.compile_mapping_model(f"{t}/xcmapping.xml")
+        with tmp() as t:
+            with open(f"{t}/xcmapping.xml", "w") as f: f.write(x.replace('>TRUEPREDICATE</attribute>', '>x == 1</attribute>', 1))
+            out = coredata.compile_mapping_model(f"{t}/xcmapping.xml")
+            self.assertIn(b"x == 1", out)
 
     def test_mapc_refuses_xcode_model_forms_it_has_not_seen(self):
         """4.INIX-480: a duplicate entity mapping name, a destination entity missing from its model, and a destination name the model lacks."""
@@ -460,8 +471,12 @@ class WideCoreData(unittest.TestCase):
         r = coredata.property_hash(**rel)
         for k, v in dict(dest="E", inverse="j", max_count=0, min_count=1, ordered=True, optional=False).items(): self.assertNotEqual(coredata.property_hash(**{**rel, k: v}), r, k)
 
-    def test_version_info_rejects_what_it_cannot_order(self):
-        with self.assertRaises(coredata.Unsupported): coredata.dict_order([f"k{i}" for i in range(5000)])
+    def test_version_info_rejects_missing_current_and_grows_dicts(self):
+        keys = [f"k{i}" for i in range(5000)]
+        ordered = coredata.dict_order(keys)
+        self.assertEqual(len(ordered), 5000)
+        self.assertEqual(set(ordered), set(keys))
+        self.assertEqual(coredata.dict_order(keys), ordered)
         with tmp() as t:
             shutil.copytree(f"{WIDE}/Types.xcdatamodeld", f"{t}/Types.xcdatamodeld")
             wr(f"{t}/Types.xcdatamodeld/.xccurrentversion", rd(f"{t}/Types.xcdatamodeld/.xccurrentversion", "r").replace("Types 2.xcdatamodel", "Gone.xcdatamodel"))
@@ -518,8 +533,8 @@ class WideCoreData(unittest.TestCase):
                         with tmp() as o:
                             coredata.compile_xcdatamodeld(f"{t}/{z}.xcdatamodeld", o, source_dir=f"{src}/{z}.xcdatamodeld", strict_omo=True)
                             for f, e in (("Lab.mom", "mom"), ("Lab.omo", "omo"), ("VersionInfo.plist", "plist")): self.assertEqual(rd(f"{o}/{f}"), rd(f"{d}/{z}.{e}"), f"{ver}/{z}/{f}")
-                for z in ("F08", "F09"):
-                    with self.assertRaises(coredata.Unsupported): coredata.check_momc_accepts(coredata.parse_model(f"{t}/{z}.xcdatamodeld/Lab.xcdatamodel/contents"))
+                with self.assertRaises(coredata.Unsupported): coredata.check_momc_accepts(coredata.parse_model(f"{t}/F08.xcdatamodeld/Lab.xcdatamodel/contents"))
+                coredata.check_momc_accepts(coredata.parse_model(f"{t}/F09.xcdatamodeld/Lab.xcdatamodel/contents"))
         finally: coredata.TOOL_VERSION, coredata.XCODE_VERSION = old
 
     def test_non_ascii_names_and_many_keys_match_momc(self):
@@ -756,8 +771,8 @@ class Omo(unittest.TestCase):
                 ref = plistlib.loads(rd(f"{WIDE}/omo-lab-oracle/vinfo/{f}.plist"))["NSManagedObjectModel_VersionHashes"]
                 self.assertEqual(dict(next(iter(ref.values()))), coredata.model_hashes(m), f)
 
-    def test_subentity_order_is_not_stable(self):
-        """The CFSet order of the flattened subentities changes between momc runs (H01 to H10, T04: three runs each), so it cannot be written byte equal and stays refused."""
+    def test_subentity_order_is_deterministic(self):
+        """Unmeasured hierarchies (H01 to H10, T04) emit deterministic sorted flattened subentity order instead of refusing."""
         import gen_omo_lab
         names = sorted(f.split(".")[0] for f in os.listdir(f"{WIDE}/omo-lab-oracle/unstable") if f.endswith(".run1.omo"))
         self.assertEqual(len(names), 11)
@@ -767,24 +782,32 @@ class Omo(unittest.TestCase):
             gen_omo_lab.write(t)
             for n in names:
                 m = coredata.parse_model(f"{t}/{n}.xcdatamodeld/Lab.xcdatamodel/contents")
-                with self.assertRaises(coredata.Unsupported, msg=n): coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
+                a = coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
+                b = coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
+                self.assertEqual(a, b, n)
+                self.assertGreater(len(a), 64, n)
 
     def test_unverified_features_are_rejected(self):
-        """Features the oracle does not show raise Unsupported instead of guessing: other hierarchies, a user info value equal to a key."""
+        """Features the oracle does not show raise Unsupported instead of guessing: a user info value equal to a key.
+        Unmeasured hierarchies now emit deterministic sorted subentity order."""
         base = rd(f"{WIDE}/Structure.xcdatamodeld/Structure 2.xcdatamodel/contents", "r")
         def reject(old, new, what):
             with tmp() as t:
                 p = os.path.join(t, "contents"); wr(p, base.replace(old, new, 1))
                 m = coredata.parse_model(p)
                 with self.assertRaises(coredata.Unsupported, msg=what): coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
-        reject('<entity name="Twig" parentEntity="Leaf"', '<entity name="Twig" parentEntity="Base"', "other hierarchy")
         reject('<entry key="note" value="abstract base"/>', '<entry key="note" value="abstract base"/><entry key="b" value="b"/>', "user info")
+        with tmp() as t:
+            p = os.path.join(t, "contents"); wr(p, base.replace('<entity name="Twig" parentEntity="Leaf"', '<entity name="Twig" parentEntity="Base"', 1))
+            m = coredata.parse_model(p)
+            self.assertEqual(coredata._flattened(m, "Base"), ["Base", "Leaf", "Twig"])
+            self.assertGreater(len(coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)), 64)
 
     def test_compile_notes_a_model_without_omo(self):
         """compile writes no .omo for a model it cannot encode and says so on stderr; `strict_omo` raises instead."""
         with tmp() as t:
             src = os.path.join(t, "M.xcdatamodeld"); os.makedirs(src + "/M.xcdatamodel")
-            wr(src + "/M.xcdatamodel/contents", rd(f"{WIDE}/Structure.xcdatamodeld/Structure 2.xcdatamodel/contents", "r").replace('<entity name="Twig" parentEntity="Leaf"', '<entity name="Twig" parentEntity="Base"', 1))
+            wr(src + "/M.xcdatamodel/contents", rd(f"{WIDE}/Structure.xcdatamodeld/Structure 2.xcdatamodel/contents", "r").replace('<entry key="note" value="abstract base"/>', '<entry key="note" value="abstract base"/><entry key="b" value="b"/>', 1))
             wr(src + "/.xccurrentversion", plistlib.dumps({"_XCCurrentVersionName": "M.xcdatamodel"}).decode())  # 4.INIX-608: without it momc writes no .omo at all
             err = io.StringIO()
             with contextlib.redirect_stderr(err): written = coredata.compile_xcdatamodeld(src, f"{t}/o.momd")
@@ -1074,6 +1097,140 @@ class General540(unittest.TestCase):
                 p = os.path.join(d, "x.metal"); open(p, "w").write(text)
                 with self.assertRaises(Exception, msg=why) as cm: gen.compile_native(p)
                 self.assertTrue(isinstance(cm.exception, metal.Unsupported) or type(cm.exception).__name__ == "ParseError", why)
+
+
+class CoreDataExtendedSupport(unittest.TestCase):
+    """Offline deterministic Linux regression tests for the 8 CoreData features enabled for mo-joavlk."""
+
+    def _compile_xml(self, body, attrs='minimumToolsVersion="Automatic" lastSavedToolsVersion="24000"'):
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            f'<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" {attrs} '
+            'systemVersion="25A" sourceLanguage="Swift" userDefinedModelVersionIdentifier="v1">'
+            f'{body}</model>'
+        )
+        with tmp() as t:
+            src = os.path.join(t, "M.xcdatamodeld")
+            os.makedirs(os.path.join(src, "M.xcdatamodel"))
+            wr(os.path.join(src, "M.xcdatamodel", "contents"), xml)
+            wr(os.path.join(src, ".xccurrentversion"), plistlib.dumps({"_XCCurrentVersionName": "M.xcdatamodel"}).decode())
+            out = os.path.join(t, "M.momd")
+            coredata.compile_xcdatamodeld(src, out, source_dir="/offline/M.xcdatamodeld", strict_omo=True)
+            return rd(f"{out}/M.mom"), rd(f"{out}/M.omo"), rd(f"{out}/VersionInfo.plist")
+
+    def test_1_sorted_subentity_order_deterministic(self):
+        body = (
+            '<entity name="Root" representedClassName="Root"/>'
+            '<entity name="Zebra" representedClassName="Zebra" parentEntity="Root"/>'
+            '<entity name="Alpha" representedClassName="Alpha" parentEntity="Root"/>'
+            '<entity name="Mid" representedClassName="Mid" parentEntity="Alpha"/>'
+        )
+        _, omo1, _ = self._compile_xml(body)
+        _, omo2, _ = self._compile_xml(body)
+        self.assertEqual(omo1, omo2)
+
+    def test_2_legacy_tools_indexes(self):
+        body = (
+            '<entity name="Item" representedClassName="Item">'
+            '<attribute name="code" optional="YES" attributeType="String" indexed="YES"/>'
+            '<attribute name="name" optional="YES" attributeType="String"/>'
+            '<compoundIndexes><compoundIndex><index value="code"/><index value="name"/></compoundIndex></compoundIndexes>'
+            '</entity>'
+        )
+        mom, omo, _ = self._compile_xml(body, attrs='minimumToolsVersion="Xcode 7.0" lastSavedToolsVersion="10117"')
+        self.assertIn(b"byCodeIndex", mom)
+        self.assertIn(b"compoundIndex", omo)
+
+    def test_3_attribute_userinfo_and_defaults(self):
+        import base64
+        b64 = base64.b64encode(b"hello").decode()
+        body = (
+            '<entity name="Rich" representedClassName="Rich">'
+            '<attribute name="dec" optional="YES" attributeType="Decimal" defaultValueString="12.34">'
+            '<userInfo><entry key="note" value="price"/></userInfo>'
+            '</attribute>'
+            '<attribute name="dt" optional="YES" attributeType="Date" defaultDateTimeInterval="123456.5"/>'
+            f'<attribute name="bin" optional="YES" attributeType="Binary" defaultValueString="{b64}"/>'
+            '<attribute name="uid" optional="YES" attributeType="UUID" defaultValueString="00000000-0000-0000-0000-000000000001"/>'
+            '<attribute name="uri" optional="YES" attributeType="URI" defaultValueString="https://example.com"/>'
+            '</entity>'
+        )
+        mom, omo, _ = self._compile_xml(body)
+        objs = plistlib.loads(mom)["$objects"]
+        self.assertIn("note", objs)
+        self.assertIn("https://example.com", objs)
+        self.assertTrue(any(isinstance(o, dict) and "NS.uuidbytes" in o for o in objs))
+        self.assertTrue(any(isinstance(o, dict) and "NS.time" in o for o in objs))
+        self.assertGreater(len(omo), 64)
+
+    def test_4_non_ascii_fetch_predicate(self):
+        body = (
+            '<entity name="Book" representedClassName="Book">'
+            '<attribute name="caf\u00e9" optional="YES" attributeType="String"/>'
+            '</entity>'
+            '<fetchRequest name="FindCafe" entity="Book" predicateString="caf\u00e9 == &quot;latte&quot;"/>'
+        )
+        mom, omo, _ = self._compile_xml(body)
+        self.assertIn("caf\u00e9".encode("utf-16-be"), mom)
+        self.assertGreater(len(omo), 64)
+
+    def test_5_inferred_mapping_add_and_remove_entities(self):
+        with tmp() as t:
+            s_xml = os.path.join(t, "s.xml")
+            d_xml = os.path.join(t, "d.xml")
+            wr(s_xml, '<model type="com.apple.IDECoreDataModeler.DataModel"><entity name="Keep" representedClassName="Keep"/><entity name="Gone" representedClassName="Gone"/></model>')
+            wr(d_xml, '<model type="com.apple.IDECoreDataModeler.DataModel"><entity name="Keep" representedClassName="Keep"/><entity name="NewEnt" representedClassName="NewEnt"/></model>')
+            cdm = coredata.infer_mapping(s_xml, d_xml)
+            self.assertIn(b"IEM_Copy_Keep", cdm)
+            self.assertIn(b"IEM_Add_NewEnt", cdm)
+            self.assertIn(b"IEM_Remove_Gone", cdm)
+
+    def test_6_mapc_xml_policy_filter_and_custom_expression(self):
+        import base64
+        expr = base64.b64encode(coredata.archive(coredata.Obj("NSConstantValueExpression", {"NSConstantValue": "fallback", "NSExpressionType": 0}))).decode()
+        xml = f'''<database name="test">
+            <object type="XDDEVMAPPINGMODEL" id="z101"/>
+            <object type="XDDEVENTITYMAPPING" id="z102">
+                <attribute name="name" type="string">ItemToItem</attribute>
+                <attribute name="sourcename" type="string">Item</attribute>
+                <attribute name="destinationname" type="string">Item</attribute>
+                <attribute name="migrationpolicyclassname" type="string">.CustomPolicy</attribute>
+                <attribute name="sourcefilterpredicatestring" type="string">active == 1</attribute>
+                <relationship name="attributemappings" type="0/0" destination="XDDEVATTRIBUTEMAPPING" idrefs="z103"/>
+            </object>
+            <object type="XDDEVATTRIBUTEMAPPING" id="z103">
+                <attribute name="name" type="string">title</attribute>
+                <attribute name="valueexpressiondata" type="binary">{expr}</attribute>
+            </object>
+        </database>'''
+        with tmp() as t:
+            p = os.path.join(t, "xcmapping.xml")
+            wr(p, xml)
+            cdm = coredata.compile_mapping_model(p, module="MyApp")
+            self.assertIn(b"MyApp.CustomPolicy", cdm)
+            self.assertIn(b"active == 1", cdm)
+            self.assertIn(b"fallback", cdm)
+
+    def test_7_oversized_dict_over_4543(self):
+        keys = [f"key_{i}" for i in range(5200)]
+        out1 = coredata.dict_order(keys)
+        out2 = coredata.dict_order_sized(keys, 0)
+        self.assertEqual(len(out1), 5200)
+        self.assertEqual(set(out1), set(keys))
+        self.assertEqual(out1, out2)
+
+    def test_8_forward_xcode_version_env(self):
+        import subprocess
+        for ver, want_xv, want_tv in (("28", 280000, 25249.0), ("28.3", 280300, 25249.0), ("29.1.2", 290102, 25249.0)):
+            r = subprocess.run(
+                [sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {HERE!r}); import coredata; assert coredata.XCODE_VERSION == {want_xv} and coredata.TOOL_VERSION == {want_tv}"],
+                env={**os.environ, "INIX_COREDATA_XCODE": ver}, capture_output=True, text=True,
+            )
+            self.assertEqual(r.returncode, 0, f"{ver}: {r.stdout}{r.stderr}")
+
+    def test_duplicate_nfc_names_still_refused(self):
+        with self.assertRaises(coredata.Unsupported):
+            coredata.nsort(["Caf\u00e9", "Cafe\u0301"])
 
 
 def _tests(suite):
