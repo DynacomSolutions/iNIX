@@ -203,7 +203,7 @@ def main():
             ext_pl = "PlugIns/TopShelf.appex/Info.plist"
             for mid, desc, fn, want in (
                     ("appex-wrong-folder", "Top Shelf extension moved from PlugIns to Frameworks", wrong_folder, "sits in one of"),
-                    ("no-extension-point", "extension Info.plist without an NSExtension dictionary", plist(ext_pl, lambda i: i.pop("NSExtension")), "appex Info.plist has NSExtension with an extension point"),
+                    ("no-extension-point", "extension Info.plist without an NSExtension dictionary", plist(ext_pl, lambda i: i.pop("NSExtension")), "appex Info.plist has NSExtension or EXAppExtensionAttributes with an extension point"),
                     ("wrong-extension-point", "extension point com.apple.widgetkit-extension instead of the Top Shelf point", plist(ext_pl, lambda i: i["NSExtension"].update(NSExtensionPointIdentifier="com.apple.widgetkit-extension")), "FAIL Top Shelf extension point is"),
                     ("icon-not-in-assets-car", "CFBundlePrimaryIcon names a stack that Assets.car does not hold", plist("Info.plist", lambda i: i["CFBundleIcons"].update(CFBundlePrimaryIcon="No Such Icon")), "FAIL TVLab.app: CFBundleIconName No Such Icon is an app icon in Assets.car"),
                     ("ios-family", "Info.plist with UIDeviceFamily [1, 2]", plist("Info.plist", lambda i: i.update(UIDeviceFamily=[1, 2])), "FAIL UIDeviceFamily"),

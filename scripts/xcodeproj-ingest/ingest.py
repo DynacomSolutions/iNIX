@@ -238,7 +238,7 @@ def copy_spec(ph):
     return DST_SUBFOLDER.get(ph.get("dstSubfolder", "").lower(), "name:" + ph.get("dstSubfolder", ""))
 
 COMPILED_RES = {".xcassets", ".storyboard", ".xib", ".xcstrings", ".strings", ".xcdatamodeld", ".metal",
-                ".intentdefinition", ".mlmodel", ".stringsdict"}
+                ".intentdefinition", ".mlmodel", ".mlpackage", ".stringsdict"}
 TRIPLE = {"iphoneos": "arm64-apple-ios%s", "iphonesimulator": "arm64-apple-ios%s-simulator",
           "macosx": "arm64-apple-macosx%s", "appletvos": "arm64-apple-tvos%s", "appletvsimulator": "arm64-apple-tvos%s-simulator",
           "watchos": "arm64_32-apple-watchos%s", "watchsimulator": "arm64-apple-watchos%s-simulator",

@@ -689,13 +689,14 @@ class T(unittest.TestCase):
     def test_embedded_binary_validation(self):
         parent = self.t + "/Parent.plist"; plistlib.dump({"CFBundleIdentifier": "org.x.app", "CFBundleVersion": "1", "CFBundleShortVersionString": "1.0"}, open(parent, "wb"))
         b = self.t + "/E.appex"; os.makedirs(b + "/_CodeSignature"); open(b + "/E", "w").write("x"); open(b + "/_CodeSignature/CodeResources", "w").write("x")
-        good = {"CFBundleIdentifier": "org.x.app.ext", "CFBundleExecutable": "E", "CFBundleVersion": "1", "CFBundleShortVersionString": "1.0", "NSExtension": {}}
+        good = {"CFBundleIdentifier": "org.x.app.ext", "CFBundleExecutable": "E", "CFBundleVersion": "1", "CFBundleShortVersionString": "1.0", "NSExtension": {"NSExtensionPointIdentifier": "com.apple.widgetkit-extension"}}
         def go(info, cert="-"):
             plistlib.dump(info, open(b + "/Info.plist", "wb")); return run("embeddedBinaryValidationUtility", b, "-signing-cert", cert, "-info-plist-path", parent)
         rc, _, err = go(good); self.assertEqual(rc, 0, err)
         for bad, msg in (({"CFBundleIdentifier": "org.x.apple"}, "not prefixed"), ({"CFBundleIdentifier": "org.x.app"}, "not prefixed"), ({"CFBundleVersion": "2"}, "CFBundleVersion '2' differs"),
                          ({"CFBundleShortVersionString": "1.1"}, "CFBundleShortVersionString '1.1' differs"), ({"CFBundleExecutable": "Z"}, "CFBundleExecutable 'Z' is missing"),
-                         ({"NSExtension": 1}, "no NSExtension")):
+                         ({"NSExtension": 1}, "no NSExtension"), ({"NSExtension": {}}, "no NSExtension"),
+                         ({"NSExtension": {"NSExtensionPointIdentifier": "   "}}, "no NSExtension")):
             rc, _, err = go({**good, **bad}); self.assertEqual(rc, 1, msg); self.assertIn(msg, err)
         rc, _, err = go(good, "Apple Development: A"); self.assertEqual(rc, 1); self.assertIn("only the ad hoc identity", err)
         # 3.INIX-609: a certificate SHA-1 is accepted; with rcodesign, the CMS of the executable must hold it (this bundle has none)

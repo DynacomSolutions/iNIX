@@ -41,6 +41,7 @@ def find_info(root):
 def nested(root):
     """Yield (path, kind) of bundles below root without descending into them."""
     for dp, dn, _ in os.walk(root):
+        dn.sort()
         for d in list(dn):
             e = os.path.splitext(d)[1]
             if e == ".app" and os.path.basename(dp) == "LoginItems": yield os.path.join(dp, d), "loginitem"; dn.remove(d)
@@ -96,6 +97,19 @@ def check(path, platform=None, kind=None, parent=None, proc_dir=None, strict_mac
     if not deep: ok("no Contents or Versions folder in a flat bundle", not ({"Contents", "Versions", "MacOS", "Resources"} & top))
     if deep and kind != "framework": ok("macOS _CodeSignature, if any, is a directory in Contents", not os.path.lexists(root("_CodeSignature")) and (not os.path.lexists(root(L["codesig"])) or os.path.isdir(root(L["codesig"]))))
     if kind in ("app", "loginitem"): ok("PkgInfo is APPL???? at " + L["pkginfo"], os.path.isfile(root(L["pkginfo"])) and open(root(L["pkginfo"]), "rb").read() == b"APPL????")
+    if kind == "xpc":
+        xs = info.get("XPCService")
+        ok("xpc Info.plist has an XPCService dictionary with a ServiceType Application, User or System", isinstance(xs, dict) and xs.get("ServiceType", "Application") in ("Application", "User", "System"))
+    if kind == "loginitem":
+        ok("login item is an agent: LSUIElement or LSBackgroundOnly true", info.get("LSUIElement") is True or info.get("LSBackgroundOnly") is True)
+    if kind == "appex":
+        ns_ext = info.get("NSExtension")
+        ex_attr = info.get("EXAppExtensionAttributes")
+        ns_pt = ns_ext.get("NSExtensionPointIdentifier") if isinstance(ns_ext, dict) else None
+        ex_pt = ex_attr.get("EXExtensionPointIdentifier") if isinstance(ex_attr, dict) else None
+        has_ns = isinstance(ns_pt, str) and bool(ns_pt.strip())
+        has_ex = isinstance(ex_pt, str) and bool(ex_pt.strip())
+        ok("appex Info.plist has NSExtension or EXAppExtensionAttributes with an extension point", has_ns or has_ex)
     # Resources must sit in the platform's resource folder: on deep bundles never beside the Info.plist or the executable.
     wrong = [root(".")] + ([root("Contents"), root(L["exe_dir"])] if deep and kind != "framework" else [])
     wrong += [root("Versions", v) for v in os.listdir(root("Versions"))] if deep and kind == "framework" and os.path.isdir(root("Versions")) else []
@@ -134,13 +148,6 @@ def check(path, platform=None, kind=None, parent=None, proc_dir=None, strict_mac
                 else:
                     ok("watch app has WKApplication true and WKCompanionAppBundleIdentifier of the host, or runs independently without one",
                        wi.get("WKApplication") is True and (wc == info.get("CFBundleIdentifier") or (wc is None and wi.get("WKRunsIndependentlyOfCompanionApp") is True)))
-            if k == "xpc":
-                xs = plistlib.load(open(sub_info, "rb")).get("XPCService")
-                ok("xpc Info.plist has an XPCService dictionary with a ServiceType Application, User or System", isinstance(xs, dict) and xs.get("ServiceType", "Application") in ("Application", "User", "System"))
-            if k == "loginitem":
-                li = plistlib.load(open(sub_info, "rb")); ok("login item is an agent: LSUIElement or LSBackgroundOnly true", li.get("LSUIElement") is True or li.get("LSBackgroundOnly") is True)
-            if k == "appex":
-                ok("appex Info.plist has NSExtension with an extension point", isinstance(plistlib.load(open(sub_info, "rb")).get("NSExtension"), dict) and bool(plistlib.load(open(sub_info, "rb"))["NSExtension"].get("NSExtensionPointIdentifier")))
         else: ok(f"{os.path.relpath(sub, path)} has an Info.plist", False)
     # Dependency resolution of the executable
     if mo and strict_macho:
