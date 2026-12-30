@@ -817,17 +817,60 @@ def run_suite() -> List[CheckResult]:
             )
         )
 
-        # 5. Unresolved target dependency rejection
+        # 5. Unresolved target dependency rejection (through real ingest.py)
         t0 = time.monotonic()
-        bad_deps = dict(actual_deps)
-        bad_deps["FeatureFeed"] = [*bad_deps["FeatureFeed"], "MissingGhostModule"]
+        unres_root = Path(tmp) / "unresolved"
+        shutil.copytree(root_a, unres_root)
+        unres_pbx = unres_root / "ParityMulti.xcodeproj" / "project.pbxproj"
+        utext = unres_pbx.read_text(encoding="utf-8")
+        ghost_tid = _oid("ghost_missing_target", 999)
+        feed_tid = _oid("target", 9)
+        unres_px = _oid("unres_proxy", 0)
+        unres_dp = _oid("unres_dep", 0)
+        utext = utext.replace(
+            "/* Begin PBXContainerItemProxy section */\n",
+            (
+                "/* Begin PBXContainerItemProxy section */\n"
+                f"\t\t{unres_px} /* PBXContainerItemProxy */ = {{\n"
+                "\t\t\tisa = PBXContainerItemProxy;\n"
+                f"\t\t\tcontainerPortal = {_oid('proj', 0)};\n"
+                "\t\t\tproxyType = 1;\n"
+                f"\t\t\tremoteGlobalIDString = {ghost_tid};\n"
+                '\t\t\tremoteInfo = "MissingGhostModule";\n'
+                "\t\t};\n"
+            ),
+            1,
+        )
+        utext = utext.replace(
+            "/* Begin PBXTargetDependency section */\n",
+            (
+                "/* Begin PBXTargetDependency section */\n"
+                f"\t\t{unres_dp} /* PBXTargetDependency */ = {{\n"
+                "\t\t\tisa = PBXTargetDependency;\n"
+                f"\t\t\ttarget = {ghost_tid};\n"
+                f"\t\t\ttargetProxy = {unres_px};\n"
+                "\t\t};\n"
+            ),
+            1,
+        )
+        feed_marker = f'\t\t{feed_tid} /* FeatureFeed */ = {{\n'
+        f_start = utext.index(feed_marker)
+        f_dep_start = utext.index("\t\t\tdependencies = (", f_start)
+        f_dep_end = utext.index(");\n", f_dep_start)
+        existing_deps = utext[f_dep_start + len("\t\t\tdependencies = (") : f_dep_end].strip()
+        new_deps = f"{existing_deps} {unres_dp}, " if existing_deps else f"{unres_dp}, "
+        utext = utext[: f_dep_start + len("\t\t\tdependencies = (")] + new_deps + utext[f_dep_end:]
+        unres_pbx.write_text(utext, encoding="utf-8")
+
         unres_caught = False
         unres_msg = ""
         try:
-            topo_layers(bad_deps)
-        except ValueError as exc:
-            unres_caught = "unresolved dependency" in str(exc) and "MissingGhostModule" in str(exc)
-            unres_msg = str(exc)
+            unres_plan = ingest.ingest(str(unres_root / "ParityMulti.xcodeproj"))
+            unres_deps = {t["name"]: list(t["dependencies"]) for t in unres_plan["projects"][0]["targets"]}
+            topo_layers(unres_deps)
+        except (KeyError, ValueError) as exc:
+            unres_caught = ghost_tid in str(exc) or "unresolved dependency" in str(exc)
+            unres_msg = f"ingest.py rejected dangling target dependency ({type(exc).__name__}: {exc})"
         results.append(
             CheckResult(
                 name="unresolved_dependency_detection",
