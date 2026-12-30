@@ -565,6 +565,9 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         return
     num = lambda k, d="0": number(where, e.get(k, d), k); path = None
     if tag == "text":
+        if budget is not None:
+            budget[1] -= sum(len(st[p]) for p in ("font-size", "text-anchor") if isinstance(st.get(p), str)) // 4
+            if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
         fs = number(where, st.get("font-size", "16"), "font-size")
         tx = num("x")
         ty = num("y", str(fs))
@@ -573,7 +576,9 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         for child in e:
             if budget is not None:
                 budget[0] -= 1
+                budget[1] -= sum(len(v) for v in child.attrib.values()) // 4
                 if budget[0] < 0: raise W.SecurityError(where, "SVG exceeds element expansion limit")
+                if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds attribute expansion limit")
             if name(child) == "tspan":
                 cx = number(where, child.get("x"), "x") if child.get("x") is not None else tx
                 cy = number(where, child.get("y"), "y") if child.get("y") is not None else ty
@@ -676,6 +681,11 @@ def self_test():
     try: svg('<defs><text id="t">' + (' ' * 5000) + '</text></defs>' + '<use href="#t"/>' * 45); raise AssertionError("svg space flood DoS")
     except W.SecurityError: pass
     try: svg('<defs><text id="t">' + ('<tspan/>' * 500) + '</text></defs>' + '<use href="#t"/>' * 25); raise AssertionError("svg empty tspan DoS")
+    except W.SecurityError: pass
+    # Repeated long <tspan> attributes and long inherited text styles must charge budget before parsing.
+    try: svg('<defs><text id="t"><tspan x="' + ('0' * 1000) + '"/></text></defs>' + '<use href="#t"/>' * 900); raise AssertionError("svg tspan attr DoS")
+    except W.SecurityError: pass
+    try: svg('<g font-size="' + ('0' * 1000) + '1" text-anchor="' + (' ' * 1000) + '">' + '<text/>' * 500 + '</g>'); raise AssertionError("svg inherited text style DoS")
     except W.SecurityError: pass
     print("svgdraw ok")
 
