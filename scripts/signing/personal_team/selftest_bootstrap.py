@@ -169,7 +169,81 @@ def offline_checks():
         with check.assertRaisesRegex(AnisetteError, "size limit"):
             anisette_v3._send(base + "/v3/client_info", {}, None)
 
-    print("Personal Team selection, slot limits, registration order, TLS scoping, bounds and private export checks passed")
+    # _is_gsa_url accepts any *.apple.com HTTPS host and rejects non-Apple/non-HTTPS URLs.
+    check.assertTrue(anisette_v3._is_gsa_url("https://gsa.apple.com/grandslam/GsService2/lookup"))
+    check.assertTrue(anisette_v3._is_gsa_url("https://gsa-ws.apple.com/grandslam/GsService2"))
+    check.assertFalse(anisette_v3._is_gsa_url("http://gsa.apple.com/grandslam/GsService2/lookup"))
+    check.assertFalse(anisette_v3._is_gsa_url("https://evil.example.org/apple.com"))
+
+    # Windows client_info is passed verbatim without X-Apple-Client-App-Name.
+    win_info = "<PC> <Windows;6.2(0,0);9200> <com.apple.AuthKitWin/1 (com.apple.iCloud/7.21)>"
+    win_headers = {}
+
+    def fake_send_win(url, headers, data, *, ssl_context=None):
+        if url.endswith("/v3/client_info"):
+            return f'{{"client_info":"{win_info}","user_agent":"test-win"}}'.encode()
+        if url == anisette_v3.LOOKUP:
+            win_headers.update(headers)
+            return plistlib.dumps({"urls": {
+                "midStartProvisioning": "https://gsa-ws.apple.com/start",
+                "midFinishProvisioning": "https://gsa-ws.apple.com/finish",
+            }})
+        if url.endswith("/start"):
+            check.assertIs(ssl_context, ctx)
+            return plistlib.dumps({"Response": {"Status": {"ec": 0}, "spim": "c3BpbQ=="}})
+        if url.endswith("/finish"):
+            check.assertIs(ssl_context, ctx)
+            return plistlib.dumps({"Response": {"Status": {"ec": 0}, "ptm": "cHRt", "tk": "dGs="}})
+        raise AssertionError(url)
+
+    win_provider = anisette_v3.AnisetteV3(
+        base, send=fake_send_win, connect=lambda _url: FakeSocket(messages), ssl_context=ctx
+    )
+    check.assertEqual(win_headers["X-Mme-Client-Info"], win_info)
+    check.assertNotIn("X-Apple-Client-App-Name", win_headers)
+    win_common = win_provider._common()
+    check.assertEqual(win_common["X-Mme-Client-Info"], win_info)
+    check.assertNotIn("X-Apple-Client-App-Name", win_common)
+
+    # macOS client_info keeps <Mac OS X; normalization and X-Apple-Client-App-Name: Xcode.
+    mac_common = provider._common()
+    check.assertEqual(mac_common["X-Mme-Client-Info"], "<Mac OS X;14>")
+    check.assertEqual(mac_common["X-Apple-Client-App-Name"], "Xcode")
+
+    # Wireless --host / --pairing mutual validation and pairing file safety checks.
+    check.assertIsNone(cli.validate_wireless_args(None, None))
+    with check.assertRaises(BootstrapError):
+        cli.validate_wireless_args("192.0.2.10", None)
+    with check.assertRaises(BootstrapError):
+        cli.validate_wireless_args(None, Path("device.mobiledevicepairing"))
+    check.assertEqual(
+        cli.validate_wireless_args("192.0.2.10", Path("device.mobiledevicepairing")),
+        ("192.0.2.10", Path("device.mobiledevicepairing")),
+    )
+    with tempfile.TemporaryDirectory() as folder:
+        valid_pair = Path(folder) / "device.mobiledevicepairing"
+        cli.write_new(valid_pair, plistlib.dumps({k: b"v" for k in cli.PAIRING_FIELDS}))
+        loaded = cli.load_pairing_record(valid_pair)
+        check.assertEqual(set(loaded.keys()), set(cli.PAIRING_FIELDS))
+
+        symlink_pair = Path(folder) / "link.mobiledevicepairing"
+        symlink_pair.symlink_to(valid_pair)
+        with check.assertRaisesRegex(BootstrapError, "symlink"):
+            cli.load_pairing_record(symlink_pair)
+
+        loose_pair = Path(folder) / "loose.mobiledevicepairing"
+        loose_pair.write_bytes(plistlib.dumps({k: b"v" for k in cli.PAIRING_FIELDS}))
+        os.chmod(loose_pair, 0o644)
+        if os.name != "nt":
+            with check.assertRaisesRegex(BootstrapError, "600"):
+                cli.load_pairing_record(loose_pair)
+
+        incomplete_pair = Path(folder) / "incomplete.mobiledevicepairing"
+        cli.write_new(incomplete_pair, plistlib.dumps({"HostID": "only-one"}))
+        with check.assertRaisesRegex(BootstrapError, "missing required"):
+            cli.load_pairing_record(incomplete_pair)
+
+    print("Personal Team selection, slot limits, registration order, TLS scoping, Windows CoreADI, wireless validation, bounds and private export checks passed")
 
 
 def main():

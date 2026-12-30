@@ -6,12 +6,14 @@ import argparse
 import asyncio
 import getpass
 import hashlib
+import ipaddress
 import logging
 import os
 from pathlib import Path
 import plistlib
 import re
 import shutil
+import stat
 import sys
 import tempfile
 import warnings
@@ -29,6 +31,72 @@ from .ipa import PRODUCTS, apple_roots, apple_ssl_context, new_identity, read_pr
 MAGIC = b"INIXUSB1"
 # Version 1 fixes the OWASP PBKDF2-HMAC-SHA256 work factor for both readers.
 KDF_ITERATIONS = 600_000
+PAIRING_FIELDS = (
+    "HostID",
+    "SystemBUID",
+    "DeviceCertificate",
+    "HostCertificate",
+    "HostPrivateKey",
+)
+_HOSTNAME_LABEL_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+
+
+def validate_host(host: str) -> str:
+    """Validate an IPv4/IPv6 address or RFC 1035 hostname."""
+    cleaned = host.strip()
+    if not cleaned or len(cleaned) > 253:
+        raise BootstrapError(f"Invalid device host: {host!r}")
+    if any(ch in cleaned for ch in ("/", "\\", "@", " ", "\t", "\r", "\n", "\x00")):
+        raise BootstrapError(f"Invalid device host: {host!r}")
+    bare = cleaned[1:-1] if cleaned.startswith("[") and cleaned.endswith("]") else cleaned
+    try:
+        ipaddress.ip_address(bare)
+        return bare
+    except ValueError:
+        pass
+    labels = bare.rstrip(".").split(".")
+    if not labels or any(not _HOSTNAME_LABEL_RE.match(label) for label in labels):
+        raise BootstrapError(f"Invalid device host: {host!r}")
+    return bare
+
+
+def validate_wireless_args(host: str | None, pairing: Path | None) -> tuple[str, Path] | None:
+    """Validate that --host and --pairing are supplied together and well-formed."""
+    if host is None and pairing is None:
+        return None
+    if not host or pairing is None:
+        raise BootstrapError("Supply both --host and --pairing together for wireless bootstrap")
+    return validate_host(host), pairing
+
+
+def load_pairing_record(path: Path) -> dict:
+    """Load and validate a private pairing plist without leaking secret contents."""
+    try:
+        st = os.lstat(path)
+    except OSError as exc:
+        raise BootstrapError(f"Pairing record cannot be accessed: {path}") from exc
+    if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
+        raise BootstrapError(f"Pairing record must be a regular file (not a symlink): {path}")
+    if hasattr(os, "getuid") and st.st_uid != os.getuid():
+        raise BootstrapError(f"Pairing record must be owned by the current user: {path}")
+    if os.name != "nt" and (stat.S_IMODE(st.st_mode) & 0o077):
+        raise BootstrapError(f"Pairing record must not be group or world accessible (chmod 600): {path}")
+    try:
+        flags = os.O_RDONLY
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        with os.fdopen(os.open(path, flags), "rb") as stream:
+            data = plistlib.loads(stream.read())
+    except Exception:
+        raise BootstrapError(f"Failed to parse pairing plist: {path}") from None
+    if not isinstance(data, dict):
+        raise BootstrapError(f"Pairing plist must be a dictionary: {path}")
+    missing = [key for key in PAIRING_FIELDS if not data.get(key)]
+    if missing:
+        raise BootstrapError(
+            "Pairing record is missing required field(s): " + ", ".join(missing)
+        )
+    return data
 
 
 def seal(setup: dict, passphrase: str) -> bytes:
@@ -120,13 +188,15 @@ def prepare(services, setup: dict, installed: dict, products: list[dict]) -> Non
 
 
 async def bootstrap(args) -> None:
-    from pymobiledevice3.lockdown import create_using_usbmux
+    from pymobiledevice3.lockdown import create_using_tcp, create_using_usbmux
     from pymobiledevice3.services.installation_proxy import InstallationProxyService
 
     if not shutil.which(args.rcodesign) or not shutil.which("openssl"):
         raise BootstrapError("Install rcodesign and OpenSSL 3 before bootstrap")
     if args.output.exists() or args.output.is_symlink():
         raise BootstrapError("Choose a new private directory with --output")
+    wireless = validate_wireless_args(getattr(args, "host", None), getattr(args, "pairing", None))
+    pair_record = load_pairing_record(wireless[1]) if wireless else None
     products = [read_product(args.assets / (name + ".ipa"), name) for name in PRODUCTS]
     account = input("Apple ID: ").strip()
     passphrase = getpass.getpass("New passphrase for the encrypted transfer file: ")
@@ -134,14 +204,24 @@ async def bootstrap(args) -> None:
         raise BootstrapError("Enter the same non-empty transfer passphrase twice")
     roots = apple_roots()
     gsa_ssl_context = apple_ssl_context(roots)
-    print("Unlock the selected USB device and accept the trust request if prompted.")
-    async with await create_using_usbmux(serial=args.udid, connection_type="USB") as device:
-        pair = device.pair_record
-        fields = ("HostID", "SystemBUID", "DeviceCertificate", "HostCertificate", "HostPrivateKey")
-        if device.udid != args.udid or not pair or not all(pair.get(k) for k in fields):
-            raise BootstrapError("No valid pairing record for the selected USB device")
+    if wireless:
+        print(f"Connecting to {wireless[0]} over wireless TCP lockdown.")
+        lockdown_ctx = await create_using_tcp(
+            hostname=wireless[0],
+            pair_record=pair_record,
+            autopair=False,
+        )
+        transport_label = "wireless TCP"
+    else:
+        print("Unlock the selected USB device and accept the trust request if prompted.")
+        lockdown_ctx = await create_using_usbmux(serial=args.udid, connection_type="USB")
+        transport_label = "USB"
+    async with lockdown_ctx as device:
+        pair = device.pair_record or pair_record
+        if device.udid != args.udid or not pair or not all(pair.get(k) for k in PAIRING_FIELDS):
+            raise BootstrapError(f"No valid pairing record for the selected {transport_label} device")
         # The companion does not need the computer's root key or escrow bag.
-        pairing = plistlib.dumps({k: pair[k] for k in fields})
+        pairing = plistlib.dumps({k: pair[k] for k in PAIRING_FIELDS})
         setup = {"pairing": pairing, "udid": args.udid, "anisette": args.anisette, "roots": roots}
         async with InstallationProxyService(device) as proxy:
             installed = await proxy.get_apps(application_type="User")
@@ -156,9 +236,24 @@ async def bootstrap(args) -> None:
             write_new(args.output / "iNIX.inixsetup", seal(setup, passphrase))
             write_new(args.output / "device.mobiledevicepairing", pairing)
             print("Saved the encrypted setup and a separate private pairing record. Transfer only iNIX.inixsetup.")
-            await device.set_value(True, "com.apple.mobile.wireless_lockdown", "EnableWifiConnections")
+            if wireless:
+                wifi_enabled = False
+                try:
+                    wifi_enabled = await device.get_value(
+                        domain="com.apple.mobile.wireless_lockdown",
+                        key="EnableWifiConnections",
+                    )
+                except Exception:
+                    pass
+                if wifi_enabled is not True:
+                    try:
+                        await device.set_value(True, "com.apple.mobile.wireless_lockdown", "EnableWifiConnections")
+                    except Exception:
+                        pass
+            else:
+                await device.set_value(True, "com.apple.mobile.wireless_lockdown", "EnableWifiConnections")
             for app, asset in signed:
-                print("Installing", app["name"], "over USB.")
+                print("Installing", app["name"], f"over {transport_label}.")
                 async with InstallationProxyService(device) as proxy:
                     await proxy.install_from_local(asset)
                 async with InstallationProxyService(device) as proxy:
@@ -178,6 +273,8 @@ def main(argv=None) -> int:
     parser.add_argument("--output", type=Path, default=Path("iNIX-USB"), help="New private export directory")
     parser.add_argument("--rcodesign", default="rcodesign", help="Path to apple-codesign's rcodesign")
     parser.add_argument("--team-id", help="Select one free Personal Team when several are available")
+    parser.add_argument("--host", help="IPv4, IPv6, or hostname of the iPhone for wireless TCP lockdown")
+    parser.add_argument("--pairing", type=Path, help="Path to a private .mobiledevicepairing plist for wireless TCP lockdown")
     args = parser.parse_args(argv)
     os.umask(0o077)
     # Never fall back to an echoed password when there is no terminal.
@@ -186,6 +283,7 @@ def main(argv=None) -> int:
     try:
         args.udid = validate_udid(args.udid)
         args.anisette = server_base(args.anisette)
+        validate_wireless_args(args.host, args.pairing)
         asyncio.run(bootstrap(args))
         return 0
     except BootstrapError as error:

@@ -128,15 +128,20 @@ struct Anisette: Sendable {
         let id = stored?.identifier ?? UUID()
         let info = try await transport.request(base.appendingPathComponent("v3/client_info"), headers: [:], body: nil)
         let client = try Self.json(info)
+        let rawClientInfo = try client.string("client_info")
+        let isWindows = rawClientInfo.contains("<Windows;")
         var headers: Headers = [
             "X-Mme-Device-Id": id.uuidString,
             "X-Apple-I-MD-LU": try Data(id.uuidString.utf8).sha256().hex.uppercased(),
             "X-Apple-I-Client-Time": ISO8601DateFormatter().string(from: Date()),
             "X-Apple-I-SRL-NO": "0", "X-Apple-I-TimeZone": "UTC", "X-Apple-Locale": "en_US",
-            "X-Apple-I-Locale": "en_US", "X-Apple-Client-App-Name": "Xcode",
-            "X-Mme-Client-Info": try client.string("client_info").replacingOccurrences(of: "<macOS;", with: "<Mac OS X;"),
+            "X-Apple-I-Locale": "en_US",
+            "X-Mme-Client-Info": isWindows ? rawClientInfo : rawClientInfo.replacingOccurrences(of: "<macOS;", with: "<Mac OS X;"),
             "User-Agent": try client.string("user_agent")
         ]
+        if !isWindows {
+            headers["X-Apple-Client-App-Name"] = "Xcode"
+        }
         common = headers
         let lookup = URL(string: "https://gsa.apple.com/grandslam/GsService2/lookup")!
         endpoints = try await AppleEndpoints(data: transport.request(lookup, headers: headers, body: nil))
