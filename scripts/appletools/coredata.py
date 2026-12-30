@@ -1152,23 +1152,30 @@ def compile_mapping_model(xcmapping_xml, module=None):
     if len(mm) > 1: raise Unsupported("more than one mapping model")
     models = None
     is_legacy_xml_pair = False
+    hs = hd = None
     if mm:
         ma = attrs(mm[0]); src, dst = (base64.b64decode(ma[k]) if k in ma else b"" for k in ("sourcemodeldata", "destinationmodeldata"))
         if src[:6] == b"bplist" and dst[:6] == b"bplist":
             models = (xpm_model(src), xpm_model(dst))
+            hs, hd = model_hashes(models[0]), model_hashes(models[1])
         elif src[:6] == b"bplist" or dst[:6] == b"bplist":
             models = (_decode_embedded_model(src), _decode_embedded_model(dst))
+            hs = model_hashes(models[0]) if models[0] is not None else {}
+            hd = model_hashes(models[1]) if models[1] is not None else {}
         else:
             is_legacy_xml_pair = True
             sm = _decode_embedded_model(src)
             dm = _decode_embedded_model(dst)
             if sm is not None and dm is not None:
                 models = (sm, dm)
+                hs, hd = model_hashes(models[0]), model_hashes(models[1])
     ems = []
     for o in sorted((o for o in objs.values() if o.get("type") == "XDDEVENTITYMAPPING"), key=lambda o: int(attrs(o).get("mappingnumber", "0"))):
         a = attrs(o)
         if set(a) - {"name", "sourcename", "destinationname", "sourcefilterpredicatestring", "mappingtypename", "mappingnumber", "autogenerateexpression", "sourceexpressiondata", "migrationpolicyclassname"}:
-            raise Unsupported(f"entity mapping attributes {sorted(set(a) - {'name', 'sourcename', 'destinationname'})} are not covered (policy class, user info)")
+            raise Unsupported(f"entity mapping attributes {sorted(set(a) - {'name', 'sourcename', 'destinationname'})} are not covered (user info)")
+        for req in ("name", "sourcename", "destinationname"):
+            if req not in a: raise Unsupported(f"entity mapping missing required attribute {req!r}")
         predicate = a.get("sourcefilterpredicatestring") or "TRUEPREDICATE"
         if a.get("autogenerateexpression", "1") != "1": raise Unsupported("autoGenerateExpression off is not covered")
         am = [attrs(objs[i]) for i in rel(o, "attributemappings")]; rm = [attrs(objs[i]) for i in rel(o, "relationshipmappings")]
@@ -1180,10 +1187,15 @@ def compile_mapping_model(xcmapping_xml, module=None):
                 # Allow XML-backed property mappings even without embedded bplist models
                 parsed_am = []
                 for x in am:
-                    if "name" not in x or "valueexpressiondata" not in x:
+                    if set(x) - {"name", "valueexpressiondata"} or "name" not in x or "valueexpressiondata" not in x:
                         raise Unsupported("attribute mapping fields are not covered")
                     parsed_am.append((x["name"], _decode_expression(base64.b64decode(x["valueexpressiondata"]))))
-                parsed_rm = [(x["name"], x.get("sourcemappingname", a["name"]), x.get("sourcekeypath", x["name"])) for x in rm]
+                for x in rm:
+                    if set(x) - {"name", "valueexpressiondata", "sourcemappingname", "sourcekeypath", "autogenerateexpression"} or "name" not in x:
+                        raise Unsupported("relationship mapping fields are not covered")
+                    if x.get("autogenerateexpression", "1") != "1":
+                        raise Unsupported("autoGenerateExpression off on a relationship mapping is not covered")
+                parsed_rm = [(x["name"], x.get("sourcemappingname") or a["name"], x.get("sourcekeypath") or x["name"]) for x in rm]
                 mtype = 1 if policy else (5 if a.get("sourcename") != a.get("destinationname") else 4)
                 ems.append(_mapc_entity_mapping(a["name"], a["sourcename"], a["destinationname"], (None, None), mtype, parsed_am, parsed_rm, bool(ems), policy, predicate))
                 continue
@@ -1193,52 +1205,53 @@ def compile_mapping_model(xcmapping_xml, module=None):
         # and 40258310784). A migration policy class makes it Custom (1); else a source entity missing from the source model makes it Add (2) and a missing destination Remove (3),
         # neither one Undefined (0); both present, different names Transform (5), equal names Copy (4). A missing side has no version hash.
         if a.get("mappingtypename", "Undefined") not in MAPC_NAMES: raise Unsupported(f"mapping type name {a.get('mappingtypename')!r} is not covered")
-        hs = model_hashes(models[0]) if models[0] is not None else {}
-        hd = model_hashes(models[1]) if models[1] is not None else {}
         if models[1] is not None and a["destinationname"] and a["destinationname"] not in hd: raise Unsupported("a destination entity that is not in the destination model is not covered")
         hashes = (hs.get(a["sourcename"]), hd.get(a["destinationname"]))
         mtype = 1 if policy else 0 if hashes == (None, None) else 2 if hashes[0] is None else 3 if hashes[1] is None else 5 if a["sourcename"] != a["destinationname"] else 4
         parsed_am = []
         for x in am:
-            if set(x) - {"name", "valueexpressiondata"} or "valueexpressiondata" not in x: raise Unsupported("attribute mapping fields are not covered")
+            if set(x) - {"name", "valueexpressiondata"} or "name" not in x or "valueexpressiondata" not in x: raise Unsupported("attribute mapping fields are not covered")
             parsed_am.append((x["name"], _decode_expression(base64.b64decode(x["valueexpressiondata"]))))
         for x in rm:
-            if set(x) - {"name", "valueexpressiondata", "sourcemappingname", "sourcekeypath", "autogenerateexpression"}: raise Unsupported("relationship mapping fields are not covered")
+            if set(x) - {"name", "valueexpressiondata", "sourcemappingname", "sourcekeypath", "autogenerateexpression"} or "name" not in x: raise Unsupported("relationship mapping fields are not covered")
             if x.get("autogenerateexpression", "1") != "1": raise Unsupported("autoGenerateExpression off on a relationship mapping is not covered")
         ems.append(_mapc_entity_mapping(a["name"], a["sourcename"], a["destinationname"], hashes, mtype,
-                                        parsed_am, [(x["name"], x.get("sourcemappingname", a["name"]), x.get("sourcekeypath", x["name"])) for x in rm], bool(ems), policy, predicate))
+                                        parsed_am, [(x["name"], x.get("sourcemappingname") or a["name"], x.get("sourcekeypath") or x["name"]) for x in rm], bool(ems), policy, predicate))
     if len({m.fields["NSMappingName"] for m in ems}) != len(ems): raise Unsupported("two entity mappings with one name")
     return _mapc_model(ems)
 
 
 def _decode_expression(data):
     """Decode a stored NSExpression archive. Returns a str key for standard FUNCTION($source, 'valueForKey:', key),
-    or an Obj tree for other archived NSExpression forms."""
-    a = plistlib.loads(data); ob = a["$objects"]
-    def get(u): return ob[u.data] if isinstance(u, UID) else u
-    f = get(a["$top"]["root"])
-    if isinstance(f, dict) and "NSSelectorName" in f and "NSOperand" in f and "NSArguments" in f:
-        args_obj = get(f["NSArguments"])
-        args = [get(get(x)["NSConstantValue"]) if isinstance(get(x), dict) and "NSConstantValue" in get(x) else None for x in args_obj["NS.objects"]] if isinstance(args_obj, dict) and "NS.objects" in args_obj else []
-        op_obj = get(f["NSOperand"])
-        if get(f["NSSelectorName"]) == "valueForKey:" and isinstance(op_obj, dict) and op_obj.get("NSVariable") is not None and get(op_obj["NSVariable"]) == "source" and len(args) == 1 and isinstance(args[0], str):
-            return args[0]
-    def rebuild(u):
-        v = get(u)
-        if v is None:
-            return None
-        if isinstance(v, (bool, int, float, str, bytes)):
+    or an Obj tree for other archived NSExpression forms. Malformed archives raise Unsupported."""
+    try:
+        a = plistlib.loads(data); ob = a["$objects"]
+        def get(u): return ob[u.data] if isinstance(u, UID) else u
+        f = get(a["$top"]["root"])
+        if isinstance(f, dict) and "NSSelectorName" in f and "NSOperand" in f and "NSArguments" in f:
+            args_obj = get(f["NSArguments"])
+            args = [get(get(x)["NSConstantValue"]) if isinstance(get(x), dict) and "NSConstantValue" in get(x) else None for x in args_obj["NS.objects"]] if isinstance(args_obj, dict) and "NS.objects" in args_obj else []
+            op_obj = get(f["NSOperand"])
+            if get(f["NSSelectorName"]) == "valueForKey:" and isinstance(op_obj, dict) and op_obj.get("NSVariable") is not None and get(op_obj["NSVariable"]) == "source" and len(args) == 1 and isinstance(args[0], str):
+                return args[0]
+        def rebuild(u):
+            v = get(u)
+            if v is None:
+                return None
+            if isinstance(v, (bool, int, float, str, bytes)):
+                return v
+            if isinstance(v, dict):
+                cls_info = get(v["$class"])
+                cname = get(cls_info["$classname"]) if isinstance(cls_info, dict) else "NSObject"
+                if "NS.objects" in v:
+                    return L(cname, [rebuild(x) for x in v["NS.objects"]])
+                if "NS.keys" in v:
+                    return D(cname, [(rebuild(k), rebuild(x)) for k, x in zip(v["NS.keys"], v["NS.objects"])])
+                return Obj(cname, {k: rebuild(x) for k, x in v.items() if k != "$class"})
             return v
-        if isinstance(v, dict):
-            cls_info = get(v["$class"])
-            cname = get(cls_info["$classname"]) if isinstance(cls_info, dict) else "NSObject"
-            if "NS.objects" in v:
-                return L(cname, [rebuild(x) for x in v["NS.objects"]])
-            if "NS.keys" in v:
-                return D(cname, [(rebuild(k), rebuild(x)) for k, x in zip(v["NS.keys"], v["NS.objects"])])
-            return Obj(cname, {k: rebuild(x) for k, x in v.items() if k != "$class"})
-        return v
-    return rebuild(a["$top"]["root"])
+        return rebuild(a["$top"]["root"])
+    except (plistlib.InvalidFileException, KeyError, IndexError, TypeError, AttributeError):
+        raise Unsupported("value expression: malformed or unsupported NSExpression archive")
 
 
 # ---- the optimised model, <version>.omo (4.INIX-402) ----
