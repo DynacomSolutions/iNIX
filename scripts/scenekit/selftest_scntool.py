@@ -8,10 +8,12 @@ from __future__ import annotations
 import hashlib
 import os
 import plistlib
+import stat
 import struct
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -255,6 +257,7 @@ class TestScntool(unittest.TestCase):
                 "--target-version", "26.0",
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(stat.S_IMODE(out.stat().st_mode), 0o644)
             raw = out.read_bytes()
             self.assertTrue(raw.startswith(b"bplist00"))
 
@@ -507,8 +510,40 @@ class TestScntool(unittest.TestCase):
             (cat_res / "SCNIndex.plist").write_bytes(b"fake")
             self.assertNotEqual(_run_cli(str(cat_res), "--output", str(t / "out_res.scnassets")).returncode, 0)
 
-            # input_dir == output_dir must fail
+            # input_dir == output_dir and output_dir inside input_dir must fail
             self.assertNotEqual(_run_cli(str(cat_res), "--output", str(cat_res)).returncode, 0)
+            self.assertNotEqual(_run_cli(str(cat_res), "--output", str(cat_res / "nested_out")).returncode, 0)
+
+            # --resources-folder-path with empty / escaping input basename must fail
+            self.assertNotEqual(
+                _run_cli("/", "--resources-folder-path", str(t / "res_root")).returncode, 0
+            )
+            self.assertNotEqual(
+                _run_cli(str(cat_res / ".."), "--resources-folder-path", str(t / "res_root")).returncode, 0
+            )
+
+            # Output files inside compiled .scnassets must have 0644 mode
+            cat_mode = t / "mode.scnassets"
+            cat_mode.mkdir()
+            (cat_mode / "hero.dae").write_text(SAMPLE_DAE, encoding="utf-8")
+            out_mode = t / "out_mode.scnassets"
+            proc_mode = _run_cli(str(cat_mode), "--output", str(out_mode))
+            self.assertEqual(proc_mode.returncode, 0, proc_mode.stderr)
+            self.assertEqual(stat.S_IMODE((out_mode / "hero.scn").stat().st_mode), 0o644)
+            self.assertEqual(stat.S_IMODE((out_mode / "SCNIndex.plist").stat().st_mode), 0o644)
+
+            # Unreadable subdirectory inside .scnassets must fail (when not root)
+            if hasattr(os, "geteuid") and os.geteuid() != 0:
+                cat_unr = t / "unr.scnassets"
+                sub_unr = cat_unr / "locked"
+                sub_unr.mkdir(parents=True)
+                (sub_unr / "a.png").write_bytes(b"png")
+                os.chmod(sub_unr, 0o000)
+                try:
+                    proc_unr = _run_cli(str(cat_unr), "--output", str(t / "out_unr.scnassets"))
+                    self.assertNotEqual(proc_unr.returncode, 0)
+                finally:
+                    os.chmod(sub_unr, 0o755)
 
     def test_malformed_inputs_and_archive_validator_rejected(self) -> None:
         with tempfile.TemporaryDirectory(prefix="inix-scntool-bad-") as tmp:
@@ -605,6 +640,202 @@ class TestScntool(unittest.TestCase):
             valid_dae.write_text(SAMPLE_DAE, encoding="utf-8")
             self.assertNotEqual(_run_cli("--convert", str(valid_dae), "--format", "bogus", "--output", str(out)).returncode, 0)
             self.assertNotEqual(_run_cli("--convert", str(t / "missing.dae"), "--format", "c3d", "--output", str(out)).returncode, 0)
+
+    def test_validator_linear_time_dag_and_wide_children(self) -> None:
+        # 40-level shared-array DAG inside an NSKeyedArchiver plist (would blow up 2^40 without memoization)
+        shared_arr: list[object] = [plistlib.UID(0)]
+        for _ in range(40):
+            shared_arr = [shared_arr, shared_arr]
+        dag_doc = {
+            "$version": 100000,
+            "$archiver": "NSKeyedArchiver",
+            "$top": {"root": plistlib.UID(1)},
+            "$objects": [
+                "$null",
+                {"$class": plistlib.UID(2), "dag": shared_arr},
+                {"$classname": "SCNScene", "$classes": ["SCNScene", "NSObject"]},
+            ],
+        }
+        orig_loads = scntool.plistlib.loads
+        try:
+            scntool.plistlib.loads = lambda _data: dag_doc  # type: ignore[assignment]
+            t0 = time.monotonic()
+            scntool.validate_nskeyed_archive(b"bplist00-dag-stub", source="dag.scn")
+            elapsed_dag = time.monotonic() - t0
+        finally:
+            scntool.plistlib.loads = orig_loads  # type: ignore[assignment]
+        self.assertLess(elapsed_dag, 2.0, f"DAG validation took too long: {elapsed_dag:.2f}s")
+
+        # Wide 16,000-child SCNScene archive
+        n_children = 16000
+        # objs: 0=$null, 1=scene, 2=scene_cls, 3=node_cls, 4..4+n-1=child nodes
+        objs: list[object] = [
+            "$null",
+            {"$class": plistlib.UID(2), "children": [plistlib.UID(4 + i) for i in range(n_children)]},
+            {"$classname": "SCNScene", "$classes": ["SCNScene", "NSObject"]},
+            {"$classname": "SCNNode", "$classes": ["SCNNode", "NSObject"]},
+        ]
+        objs.extend({"$class": plistlib.UID(3)} for _ in range(n_children))
+        wide_bytes = plistlib.dumps({
+            "$version": 100000,
+            "$archiver": "NSKeyedArchiver",
+            "$top": {"root": plistlib.UID(1)},
+            "$objects": objs,
+        }, fmt=plistlib.FMT_BINARY)
+        t1 = time.monotonic()
+        scntool.validate_nskeyed_archive(wide_bytes, source="wide.scn")
+        elapsed_wide = time.monotonic() - t1
+        self.assertLess(elapsed_wide, 5.0, f"wide validation took too long: {elapsed_wide:.2f}s")
+
+    def test_validator_rejects_malformed_classes_and_non_string_keys(self) -> None:
+        base_cls_int = {
+            "$version": 100000,
+            "$archiver": "NSKeyedArchiver",
+            "$top": {"root": plistlib.UID(1)},
+            "$objects": [
+                "$null",
+                {"$class": plistlib.UID(2)},
+                {"$classname": "NotScene", "$classes": 123},
+            ],
+        }
+        with self.assertRaises(scntool.ScnError):
+            scntool.validate_nskeyed_archive(plistlib.dumps(base_cls_int, fmt=plistlib.FMT_BINARY))
+
+        base_cls_str = {
+            "$version": 100000,
+            "$archiver": "NSKeyedArchiver",
+            "$top": {"root": plistlib.UID(1)},
+            "$objects": [
+                "$null",
+                {"$class": plistlib.UID(2)},
+                {"$classname": "NotScene", "$classes": "notSCNSceneX"},
+            ],
+        }
+        with self.assertRaises(scntool.ScnError):
+            scntool.validate_nskeyed_archive(plistlib.dumps(base_cls_str, fmt=plistlib.FMT_BINARY))
+
+        base_cls_mixed = {
+            "$version": 100000,
+            "$archiver": "NSKeyedArchiver",
+            "$top": {"root": plistlib.UID(1)},
+            "$objects": [
+                "$null",
+                {"$class": plistlib.UID(2)},
+                {"$classname": "NotScene", "$classes": ["SCNScene", 42]},
+            ],
+        }
+        with self.assertRaises(scntool.ScnError):
+            scntool.validate_nskeyed_archive(plistlib.dumps(base_cls_mixed, fmt=plistlib.FMT_BINARY))
+
+        int_key_doc = {
+            "$version": 100000,
+            "$archiver": "NSKeyedArchiver",
+            "$top": {"root": plistlib.UID(1)},
+            "$objects": [
+                "$null",
+                {"$class": plistlib.UID(2), 7: "bad"},
+                {"$classname": "SCNScene", "$classes": ["SCNScene", "NSObject"]},
+            ],
+        }
+        orig_loads = scntool.plistlib.loads
+        try:
+            scntool.plistlib.loads = lambda _data: int_key_doc  # type: ignore[assignment]
+            with self.assertRaises(scntool.ScnError):
+                scntool.validate_nskeyed_archive(b"bplist00-intkey-stub")
+        finally:
+            scntool.plistlib.loads = orig_loads  # type: ignore[assignment]
+
+    def test_geometry_trifans_holes_vertices_inputs_and_material_alignment(self) -> None:
+        # <trifans> must raise ScnError
+        trifans_dae = """<COLLADA version="1.4.1">
+          <library_geometries><geometry id="tf"><mesh>
+            <source id="p"><float_array id="pa" count="9">0 0 0 1 0 0 0 1 0</float_array>
+              <technique_common><accessor source="#pa" count="3" stride="3"/></technique_common>
+            </source>
+            <vertices id="v"><input semantic="POSITION" source="#p"/></vertices>
+            <trifans count="1"><input semantic="VERTEX" source="#v" offset="0"/><p>0 1 2</p></trifans>
+          </mesh></geometry></library_geometries>
+        </COLLADA>"""
+        with self.assertRaises(scntool.ScnError):
+            scntool.compile_dae(trifans_dae.encode("utf-8"))
+
+        # <polygons> with <ph> (holes) must raise ScnError
+        ph_dae = """<COLLADA version="1.4.1">
+          <library_geometries><geometry id="phg"><mesh>
+            <source id="p"><float_array id="pa" count="12">0 0 0 1 0 0 1 1 0 0 1 0</float_array>
+              <technique_common><accessor source="#pa" count="4" stride="3"/></technique_common>
+            </source>
+            <vertices id="v"><input semantic="POSITION" source="#p"/></vertices>
+            <polygons count="1"><input semantic="VERTEX" source="#v" offset="0"/>
+              <ph><p>0 1 2 3</p><h>0 1 2</h></ph>
+            </polygons>
+          </mesh></geometry></library_geometries>
+        </COLLADA>"""
+        with self.assertRaises(scntool.ScnError):
+            scntool.compile_dae(ph_dae.encode("utf-8"))
+
+        # NORMAL and TEXCOORD declared inside <vertices> + 1:1 material alignment with unbound first primitive
+        verts_and_align_dae = """<COLLADA version="1.4.1">
+          <library_materials>
+            <material id="mat-b" name="MatB"/>
+          </library_materials>
+          <library_geometries><geometry id="g" name="G"><mesh>
+            <source id="p">
+              <float_array id="pa" count="9">0 0 0  1 0 0  0 1 0</float_array>
+              <technique_common><accessor source="#pa" count="3" stride="3"/></technique_common>
+            </source>
+            <source id="n">
+              <float_array id="na" count="9">0 0 1  0 0 1  0 0 1</float_array>
+              <technique_common><accessor source="#na" count="3" stride="3"/></technique_common>
+            </source>
+            <source id="uv">
+              <float_array id="uva" count="6">0 0  1 0  0 1</float_array>
+              <technique_common><accessor source="#uva" count="3" stride="2"/></technique_common>
+            </source>
+            <vertices id="v">
+              <input semantic="POSITION" source="#p"/>
+              <input semantic="NORMAL" source="#n"/>
+              <input semantic="TEXCOORD" source="#uv"/>
+            </vertices>
+            <triangles count="1">
+              <input semantic="VERTEX" source="#v" offset="0"/>
+              <p>0 1 2</p>
+            </triangles>
+            <triangles material="SymB" count="1">
+              <input semantic="VERTEX" source="#v" offset="0"/>
+              <p>0 1 2</p>
+            </triangles>
+          </mesh></geometry></library_geometries>
+          <library_visual_scenes><visual_scene id="S">
+            <node id="N"><instance_geometry url="#g">
+              <bind_material><technique_common>
+                <instance_material symbol="SymB" target="#mat-b"/>
+              </technique_common></bind_material>
+            </instance_geometry></node>
+          </visual_scene></library_visual_scenes>
+          <scene><instance_visual_scene url="#S"/></scene>
+        </COLLADA>"""
+        raw = scntool.compile_dae(verts_and_align_dae.encode("utf-8"))
+        doc = scntool.validate_nskeyed_archive(raw)
+        objs = doc["$objects"]
+        srcs = {
+            _resolve_str(objs, o["semantic"]): o["vectorCount"]
+            for o in objs
+            if isinstance(o, dict) and "semantic" in o
+        }
+        self.assertEqual(srcs["SCNGeometrySourceSemanticVertex"], 6)
+        self.assertEqual(srcs["SCNGeometrySourceSemanticNormal"], 6)
+        self.assertEqual(srcs["SCNGeometrySourceSemanticTexcoord"], 6)
+
+        geom = next(o for o in objs if isinstance(o, dict) and "sources" in o and "elements" in o)
+        elem_uids = _resolve_str(objs, geom["elements"])["NS.objects"]
+        mat_uids = _resolve_str(objs, geom["materials"])["NS.objects"]
+        self.assertEqual(len(elem_uids), 2)
+        self.assertEqual(len(mat_uids), 2)
+        mat0 = _resolve_str(objs, mat_uids[0])
+        mat1 = _resolve_str(objs, mat_uids[1])
+        self.assertEqual(_resolve_str(objs, mat0["name"]), "G_default_0")
+        self.assertEqual(_resolve_str(objs, mat1["name"]), "MatB")
 
 
 if __name__ == "__main__":

@@ -197,14 +197,16 @@ def _safe_write_bytes(path: Path, data: bytes, base_dir: Path | None = None) -> 
         with os.fdopen(fd, "wb") as f:
             f.write(data)
             f.flush()
+        os.chmod(tmp_path, 0o644)
         _check_no_symlink_components(path, base_dir=base_dir)
         os.replace(tmp_path, path)
     except OSError as exc:
+        raise ScnError(f"cannot write output file {path}: {exc}") from exc
+    finally:
         try:
             tmp_path.unlink(missing_ok=True)
         except OSError:
             pass
-        raise ScnError(f"cannot write output file {path}: {exc}") from exc
 
 
 def archive_nskeyed(root: Obj) -> bytes:
@@ -266,17 +268,57 @@ def archive_nskeyed(root: Obj) -> bytes:
     return plistlib.dumps(payload, fmt=plistlib.FMT_BINARY, sort_keys=True)
 
 
-def _iter_uids(val: Any) -> list[UID]:
+def _collect_uids(val: Any, source: str = "<input>") -> list[UID]:
+    """Iteratively collect UIDs from a plist value, visiting each container once by id().
+
+    Also rejects non-string dictionary keys so downstream plist/JSON handling stays safe.
+    """
     out: list[UID] = []
-    if isinstance(val, UID):
-        out.append(val)
-    elif isinstance(val, dict):
-        for v in val.values():
-            out.extend(_iter_uids(v))
-    elif isinstance(val, list):
-        for v in val:
-            out.extend(_iter_uids(v))
+    seen_containers: set[int] = set()
+    stack: list[Any] = [val]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, UID):
+            out.append(cur)
+        elif isinstance(cur, dict):
+            cid = id(cur)
+            if cid in seen_containers:
+                continue
+            seen_containers.add(cid)
+            for k, v in cur.items():
+                if not isinstance(k, str):
+                    raise ScnError(f"{source}: dictionary key must be a string, got {type(k).__name__}")
+                stack.append(v)
+        elif isinstance(cur, list):
+            cid = id(cur)
+            if cid in seen_containers:
+                continue
+            seen_containers.add(cid)
+            stack.extend(cur)
     return out
+
+
+def _check_dict_keys_str(val: Any, source: str) -> None:
+    """Reject non-string dictionary keys iteratively, visiting each container once."""
+    seen_containers: set[int] = set()
+    stack: list[Any] = [val]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, dict):
+            cid = id(cur)
+            if cid in seen_containers:
+                continue
+            seen_containers.add(cid)
+            for k, v in cur.items():
+                if not isinstance(k, str):
+                    raise ScnError(f"{source}: dictionary key must be a string, got {type(k).__name__}")
+                stack.append(v)
+        elif isinstance(cur, list):
+            cid = id(cur)
+            if cid in seen_containers:
+                continue
+            seen_containers.add(cid)
+            stack.extend(cur)
 
 
 def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, Any]:
@@ -289,6 +331,7 @@ def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, 
         raise ScnError(f"{source}: invalid plist: {exc}") from exc
     if not isinstance(doc, dict):
         raise ScnError(f"{source}: plist root must be a dict")
+    _check_dict_keys_str(doc, source)
     if doc.get("$archiver") != "NSKeyedArchiver":
         raise ScnError(f"{source}: expected $archiver 'NSKeyedArchiver', got {doc.get('$archiver')!r}")
     if doc.get("$version") != 100000:
@@ -305,14 +348,20 @@ def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, 
         raise ScnError(f"{source}: $top.root must be a plistlib.UID")
     n_objs = len(objs)
 
-    # Check all UIDs in $top and $objects are in bounds
-    for uid in _iter_uids(top):
+    # Check all UIDs in $top and $objects are in bounds, precomputing adjacency once (O(V+E))
+    for uid in _collect_uids(top, source=source):
         if not (0 <= uid.data < n_objs):
             raise ScnError(f"{source}: out-of-range UID {uid.data} in $top (len=$objects={n_objs})")
+    adj: list[list[int]] = [[] for _ in range(n_objs)]
     for i, obj in enumerate(objs):
-        for uid in _iter_uids(obj):
-            if not (0 <= uid.data < n_objs):
-                raise ScnError(f"{source}: out-of-range UID {uid.data} in $objects[{i}] (len=$objects={n_objs})")
+        seen_edge: set[int] = set()
+        for uid in _collect_uids(obj, source=source):
+            u = uid.data
+            if not (0 <= u < n_objs):
+                raise ScnError(f"{source}: out-of-range UID {u} in $objects[{i}] (len=$objects={n_objs})")
+            if u != 0 and u not in seen_edge:
+                seen_edge.add(u)
+                adj[i].append(u)
 
     # Check for reference cycles in $objects using iterative 3-color DFS
     # 0 = unvisited, 1 = visiting, 2 = visited
@@ -320,18 +369,19 @@ def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, 
     for start in range(n_objs):
         if state[start] != 0:
             continue
+        state[start] = 1
         stack: list[tuple[int, int]] = [(start, 0)]
         while stack:
             idx, child_pos = stack[-1]
-            if state[idx] == 0:
-                state[idx] = 1
-            children = [u.data for u in _iter_uids(objs[idx]) if u.data != 0]
+            children = adj[idx]
             if child_pos < len(children):
                 stack[-1] = (idx, child_pos + 1)
                 nxt = children[child_pos]
-                if state[nxt] == 1:
+                st_nxt = state[nxt]
+                if st_nxt == 1:
                     raise ScnError(f"{source}: reference cycle detected at $objects[{nxt}]")
-                if state[nxt] == 0:
+                if st_nxt == 0:
+                    state[nxt] = 1
                     stack.append((nxt, 0))
             else:
                 state[idx] = 2
@@ -348,7 +398,13 @@ def validate_nskeyed_archive(data: bytes, source: str = "<input>") -> dict[str, 
     if not isinstance(cls_obj, dict):
         raise ScnError(f"{source}: root $class entry must be a dict")
     classname = cls_obj.get("$classname")
-    classes = cls_obj.get("$classes") or []
+    raw_classes = cls_obj.get("$classes")
+    if raw_classes is None:
+        classes: list[str] = []
+    elif isinstance(raw_classes, list) and all(isinstance(c, str) for c in raw_classes):
+        classes = raw_classes
+    else:
+        raise ScnError(f"{source}: root $class $classes must be a list of strings")
     if classname != "SCNScene" and "SCNScene" not in classes:
         raise ScnError(f"{source}: root object must be an SCNScene, got {classname!r}")
 
@@ -918,13 +974,23 @@ def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -
             raise ScnError(f"geometry {geom_id} source {src_id}: invalid stride {stride}")
         sources[src_id] = (vals, stride)
 
-    vertices_pos: dict[str, str] = {}
+    vertices_inputs: dict[str, dict[str, str]] = {}
     verts = _find_child(mesh, "vertices")
     if verts is not None:
         v_id = verts.attrib.get("id", "")
+        v_map: dict[str, str] = {}
         for inp in _find_children(verts, "input"):
-            if inp.attrib.get("semantic") == "POSITION":
-                vertices_pos[v_id] = inp.attrib.get("source", "").lstrip("#")
+            sem = inp.attrib.get("semantic", "")
+            src_ref = inp.attrib.get("source", "").lstrip("#")
+            if sem in ("POSITION", "NORMAL", "TEXCOORD") and src_ref:
+                v_map.setdefault(sem, src_ref)
+        if v_id and "POSITION" in v_map:
+            vertices_inputs[v_id] = v_map
+
+    # Reject unsupported <trifans> explicitly instead of emitting empty geometry
+    for child in mesh:
+        if _strip_ns(child.tag) == "trifans":
+            raise ScnError(f"geometry {geom_id}: unsupported primitive type <trifans>")
 
     scn_sources: list[Obj] = []
     scn_elements: list[Obj] = []
@@ -940,9 +1006,9 @@ def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -
 
     for prim in prim_nodes:
         tag = _strip_ns(prim.tag)
+        if tag == "polygons" and _find_children(prim, "ph"):
+            raise ScnError(f"geometry {geom_id}: unsupported <polygons> with holes (<ph>)")
         mat_sym = prim.attrib.get("material", "")
-        if mat_sym:
-            material_refs.append(mat_sym)
         inputs = _find_children(prim, "input")
         if not inputs:
             continue
@@ -954,8 +1020,13 @@ def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -
             if off < 0:
                 raise ScnError(f"geometry {geom_id} {tag}: negative input offset {off}")
             src = inp.attrib.get("source", "").lstrip("#")
-            if sem == "VERTEX" and src in vertices_pos:
-                by_sem["VERTEX"] = (off, vertices_pos[src])
+            if sem == "VERTEX" and src in vertices_inputs:
+                v_map = vertices_inputs[src]
+                by_sem["VERTEX"] = (off, v_map["POSITION"])
+                if "NORMAL" in v_map:
+                    by_sem.setdefault("NORMAL", (off, v_map["NORMAL"]))
+                if "TEXCOORD" in v_map:
+                    by_sem.setdefault("TEXCOORD", (off, v_map["TEXCOORD"]))
             elif sem in ("NORMAL", "TEXCOORD"):
                 by_sem.setdefault(sem, (off, src))
 
@@ -1077,6 +1148,7 @@ def _parse_dae_mesh(geom_id: str, name: str, mesh: ET.Element, compress: bool) -
 
         if elem_indices:
             scn_elements.append(make_geometry_element(elem_indices, compress=compress))
+            material_refs.append(mat_sym)
 
     vertex_count = len(pos_vals) // 3
     if has_normals_any and len(norm_vals) // 3 != vertex_count:
@@ -1160,9 +1232,17 @@ def _instantiate_geometry(
             tgt = im.attrib.get("target", "").lstrip("#")
             if sym and tgt in materials:
                 bindings[sym] = materials[tgt]
-    bound_mats = [bindings[r] for r in mat_refs if r in bindings]
-    if not bound_mats and bindings:
-        bound_mats = [bindings[k] for k in sorted(bindings)]
+    if bindings:
+        bound_mats: list[Obj] = []
+        for idx, r in enumerate(mat_refs):
+            if r and r in bindings:
+                bound_mats.append(bindings[r])
+            elif r:
+                raise ScnError(f"node {node_name!r}: unresolved material symbol {r!r} for element {idx}")
+            else:
+                bound_mats.append(make_material(name=f"{g_name}_default_{idx}"))
+    else:
+        bound_mats = []
     return Obj("SCNGeometry", {
         "name": g_name,
         "sources": L("NSArray", sources),
@@ -1294,7 +1374,10 @@ def compile_scn_file(
     """
     _ = compress
     doc = validate_nskeyed_archive(data, source=source_name)
-    return plistlib.dumps(doc, fmt=plistlib.FMT_BINARY, sort_keys=True)
+    try:
+        return plistlib.dumps(doc, fmt=plistlib.FMT_BINARY, sort_keys=True)
+    except (TypeError, ValueError, OverflowError, plistlib.InvalidFileException) as exc:
+        raise ScnError(f"{source_name}: cannot serialise archive: {exc}") from exc
 
 
 def convert_file(
@@ -1358,14 +1441,18 @@ def compile_scnassets(
     if not stat.S_ISDIR(in_st.st_mode):
         raise ScnError(f"scnassets path is not a directory: {in_dir}")
 
-    if os.path.realpath(in_dir) == os.path.realpath(out_dir):
-        raise ScnError(f"output directory must differ from input directory: {out_dir}")
+    in_real = os.path.realpath(in_dir)
+    out_real = os.path.realpath(out_dir)
+    if in_real == out_real or out_real.startswith(in_real + os.sep):
+        raise ScnError(f"output directory must not be or lie inside input directory: {out_dir}")
 
     _safe_mkdir(out_dir)
 
-    in_real = os.path.realpath(in_dir)
+    def _on_walk_error(exc: OSError) -> None:
+        raise ScnError(f"cannot read scnassets directory: {exc}") from exc
+
     rel_files: list[Path] = []
-    for root, dirs, files in os.walk(in_dir, followlinks=False):
+    for root, dirs, files in os.walk(in_dir, followlinks=False, onerror=_on_walk_error):
         root_p = Path(root)
         # Reject symlinked subdirectories outright
         kept_dirs: list[str] = []
@@ -1519,7 +1606,15 @@ def main(argv: list[str] | None = None) -> int:
             if args.output:
                 out_dir = Path(args.output)
             elif args.resources_folder_path:
-                out_dir = Path(args.resources_folder_path) / in_dir.name
+                res_dir = Path(args.resources_folder_path)
+                base_name = in_dir.resolve().name
+                if not base_name or base_name in (".", "..") or "/" in base_name or "\\" in base_name:
+                    raise ScnError(f"invalid scnassets input directory name: {args.input!r}")
+                out_dir = res_dir / base_name
+                try:
+                    out_dir.resolve().relative_to(res_dir.resolve())
+                except ValueError as exc:
+                    raise ScnError(f"output path escapes --resources-folder-path: {out_dir}") from exc
             else:
                 raise ScnError("directory compilation requires --output or --resources-folder-path")
             compile_scnassets(
@@ -1531,7 +1626,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0
         parser.error("provide either --convert <file> or a .scnassets directory path")
-    except (ScnError, OSError, ValueError, RecursionError, UnicodeError, struct.error) as exc:
+    except (ScnError, OSError, TypeError, ValueError, RecursionError, UnicodeError, struct.error) as exc:
         print(f"scntool: error: {exc}", file=sys.stderr)
         return 1
     return 0
