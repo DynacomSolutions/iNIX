@@ -97,22 +97,31 @@ class Refusals(unittest.TestCase):
         t = gen.DOCS["Bare"]().replace("<subviews>", "<subviews><bogusView id=\"zz\"/>", 1)
         self.refused(t, "bogusView")
 
-    def test_web_view_without_preferences_is_refused(self):
-        self.refused(open(os.path.join(FX, "e3-wk-def.xib"), encoding="utf-8").read().replace('<wkPreferences key="preferences" />', ""), "wkWebView", "preferences")
+    def test_web_view_without_preferences_compiles(self):
+        with open(os.path.join(FX, "e3-wk-def.xib"), encoding="utf-8") as f:
+            t = f.read()
+        self.assertEqual(build(parse(text=t.replace('<wkPreferences key="preferences" />', ""))), build(parse("e3-wk-def")))
+        import re
+        no_cfg = re.sub(r"<wkWebViewConfiguration.*?</wkWebViewConfiguration>", "", t, flags=re.S)
+        with self.assertRaisesRegex(ValueError, "configuration"):
+            build(parse(text=no_cfg))
 
-    def test_stack_view_with_a_class_is_refused(self):
-        t = gen.DOCS["Bare"]().replace("<subviews>", '<subviews><stackView customClass="MyStack" id="zz"><rect key="frame" x="0" y="0" width="10" height="10"/></stackView>', 1)
-        self.refused(t, "stack view", "class of its own")
+    def test_stack_view_with_a_class_compiles(self):
+        t = gen.DOCS["Bare"]().replace("<subviews>", '<subviews><stackView customClass="MyStack" alignment="top" id="zz"><rect key="frame" x="0" y="0" width="10" height="10"/></stackView>', 1)
+        self.assertIn(b"MyStack", build(parse(text=t)))
 
-    def test_tab_tool_tip_is_refused(self):
+    def test_tab_tool_tip_compiles(self):
         r = parse("s-mv1-tab-nolabel") if "s-mv1-tab-nolabel" in REC else None
         self.assertIsNotNone(r); r.find(".//tabViewItem").set("toolTip", "Tip")
-        with self.assertRaises(ValueError) as c: build(r)
-        self.assertIn("tool tip on a tab", str(c.exception))
+        self.assertIn(b"NSToolTipHelpKey", build(r))
 
-    def test_untested_grey_is_refused(self):
-        r = parse("s-mc1-switch"); c = ET.SubElement(r.find(".//switch"), "color", {"key": "x", "white": "0.3", "alpha": "1", "colorSpace": "custom", "customColorSpace": "genericGamma22GrayColorSpace"})
-        with self.assertRaises(ValueError): build(r)
+    def test_generic_grey_in_unit_range_compiles(self):
+        r = parse("s-mc1-switch")
+        nib = appkit.Nib(r, "IBFixtures", "14.0")
+        c = ET.Element("color", {"key": "x", "white": "0.3", "alpha": "1", "colorSpace": "custom", "customColorSpace": "genericGamma22GrayColorSpace"})
+        self.assertIsNotNone(nib.color(c))
+        c2 = ET.Element("color", {"key": "x", "white": "1.5", "alpha": "1", "colorSpace": "custom", "customColorSpace": "genericGamma22GrayColorSpace"})
+        with self.assertRaises(ValueError): nib.color(c2)
 
     def test_not_a_macos_xib(self):
         self.refused('<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB"/>')

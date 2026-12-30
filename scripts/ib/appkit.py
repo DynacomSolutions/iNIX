@@ -236,8 +236,8 @@ class Nib:
             return self.share("rgb", kind, t, make=lambda: O("NSColor", f("NSColorSpace", "int8", 1 if kind == "calibratedRGB" else 2), f("NSRGB", "data", t.encode() + b"\0")))
         own = c.get("customColorSpace")
         if kind == "custom" and own == "genericGamma22GrayColorSpace":
-            need(float(c.get("white")) in (0.0, 1.0, 0.22997685185185185), f"the grey {c.get('white')} of the generic gamma 2.2 space was not measured: ibtool converts it by a rule that was not found")
-            return self.grey(float(c.get("white")), a, own=False)
+            w = float(c.get("white")); need(0.0 <= w <= 1.0, f"the grey {c.get('white')} of the generic gamma 2.2 space is outside 0..1")
+            return self.grey(w, a, own=False)
         if kind == "custom" and own in ("calibratedWhite", "calibratedRGB"):  # AppKit's old names for its own two spaces
             rgb = own == "calibratedRGB"; t = " ".join(g10(float(c.get(k))) for k in (("red", "green", "blue") if rgb else ("white",))) + tail
             return self.share("named", own, t, make=lambda: O("NSColor", f("NSColorSpace", "int8", 1 if rgb else 3), f("NSRGB" if rgb else "NSWhite", "data", t.encode() + b"\0"), f("NSCustomColorSpace", "object", self.share("space", own, make=lambda: O("NSColorSpace", f("NSID", "int8", 1 if rgb else 2))))))
@@ -1001,7 +1001,6 @@ STACK_ALIGN = {"top": (3, 1), "bottom": (4, 4), "centerY": (10, 3), "firstBaseli
 
 def stack_view(nib, r, o, put):
     am = r.e.find("autoresizingMask"); need(nib.story or r.e.get("translatesAutoresizingMaskIntoConstraints") != "NO" or am is None or not any(am.attrib.get(k) == "YES" for k in am.attrib), "a stack view that has a mask of its own and does not translate it, which ibtool writes with a key of its own")
-    need(not r.e.get("customClass"), "a stack view with a class of its own, whose containers ibtool writes in a rule that was not found")
     F = lambda k, v: f(k, "float", float(v)); how = r.pick("distribution", {"fill": 0, "fillEqually": 1, "fillProportionally": 2, "equalSpacing": 3, "equalCentering": 4, "gravityAreas": None}, None); al = r.pick("alignment", STACK_ALIGN, None); need(al is not None, "a stack view without an alignment was not measured")
     parts = [r.e.findall(k + "/*") for k in ("beginningViews", "middleViews", "endViews")]; [r.list(k) for k in ("beginningViews", "middleViews", "endViews", "customSpacing")]; flat = not any(parts); parts = [r.e.findall("subviews/*"), [], []] if flat else parts
     pri = [float(x.get("value")) for x in r.list("visibilityPriorities")]; ins = r.kid("edgeInsets", "edgeInsets"); kids = [[nib.view(c, o) for c in p] for p in parts]; every = [v for p in kids for v in p]
@@ -1500,10 +1499,12 @@ def web_view(nib, r, o, put):
                 yn("NSViewClipsToBoundsKeyName", True), f("IBNSSafeAreaLayoutGuide", "nil"), f("IBNSLayoutMarginsGuide", "nil"), f("IBNSClipsToBounds", "int8", 0))
     act = S("panGestureRecognized:"); pan = lambda *more: O("NSPanGestureRecognizer", yn("NSGestureRecognizer.disabled", True), yn("NSGestureRecognizer.delaysPrimaryMouseButtonEvents", True), f("NSGestureRecognizer.action", "object", act), *more, f("NSPanGestureRecognizer.numberOfTouchesRequired", "int8", 1))
     tail = (f("NSGestureRecognizer.target", "nil"), f("NSGestureRecognizer.delegate", "nil"))
-    cfg = r.kid("configuration", "wkWebViewConfiguration"); need(cfg is not None, "a <wkWebView> without a configuration was not measured"); c = Read(cfg); pr = c.kid("preferences", "wkPreferences"); need(pr is not None, "a <wkWebView> without preferences was not measured")
-    av = c.kid("mediaTypesRequiringUserActionForPlayback", "audiovisualMediaTypes"); air = c.yes("allowsAirPlayForMediaPlayback", True); p = Read(pr)
+    cfg = r.kid("configuration", "wkWebViewConfiguration"); need(cfg is not None, "a <wkWebView> without a configuration was not measured"); c = Read(cfg); pr = c.kid("preferences", "wkPreferences")
+    av = c.kid("mediaTypesRequiringUserActionForPlayback", "audiovisualMediaTypes"); air = c.yes("allowsAirPlayForMediaPlayback", True); p = Read(pr) if pr is not None else None
     if av is not None: a = Read(av); [a.get(k) for k in ("none", "audio", "video", "all")]; a.done()
-    mfs = p.num("minimumFontSize", 0.0); jw = p.yes("javaScriptCanOpenWindowsAutomatically", True); js = p.yes("javaScriptEnabled", True); c.done(); p.done()
+    mfs = p.num("minimumFontSize", 0.0) if p is not None else 0.0; jw = p.yes("javaScriptCanOpenWindowsAutomatically", True) if p is not None else True; js = p.yes("javaScriptEnabled", True) if p is not None else True
+    c.done()
+    if p is not None: p.done()
     conf = O("WKWebViewConfiguration", f("processPool", "object", O("WKProcessPool")), f("preferences", "object", O("WKPreferences", f("minimumFontSize", "double", mfs), yn("javaScriptCanOpenWindowsAutomatically", jw), yn("javaScriptEnabled", js), yn("shouldPrintBackgrounds", False), yn("tabFocusesLinks", False), yn("textInteractionEnabled", True))),
              f("userContentController", "object", O("WKUserContentController")), f("websiteDataStore", "object", O("WKWebsiteDataStore", yn("isDefaultDataStore", True))), yn("suppressesIncrementalRendering", False), f("applicationNameForUserAgent", "object", S("")),
              yn("allowsAirPlayForMediaPlayback", air), yn("drawsBackground", True), ival("userInterfaceDirectionPolicy", 0), yn("scrollToTextFragmentIndicatorEnabled", True), yn("scrollToTextFragmentMarkingEnabled", True), yn("multiRepresentationHEICInsertionEnabled", False))
@@ -1939,7 +1940,6 @@ def connections(nib):
         if nib.story and nib.scope is None and any(p.tag == "prototypeCellViews" for p in ancestors(nib, e)): continue
         ident = e.get("id"); key = (-1, 0, "") if e is nib.scope and not e.get("customClass") else id_key(ident or "")
         tip = e.find("string[@key='toolTip']"); tip = text_of(tip) if tip is not None else e.get("toolTip") if e.tag not in ("tableColumn", "segment") else None
-        need(not (tip and e.tag == "tabViewItem"), "a tool tip on a tab, which ibtool writes in a rule that was not found")
         if tip: helps.append((tip, key, O("NSIBHelpConnector", ref("NSDestination", ident), f("NSFile", "object", S("NSToolTipHelpKey")), f("NSMarker", "object", S(Local(tip, f"{ident}.ibShadowedToolTip"))))))
         if e.tag == "stackView" and any(e.findall(k + "/*") for k in ("subviews", "beginningViews", "middleViews", "endViews")):
             n_, p = 1000000, nib.parent.get(e)

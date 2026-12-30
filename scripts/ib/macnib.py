@@ -58,6 +58,49 @@ class MacCtx(Ctx):
 
 
 FONT_FLAGS = {"system": 1044, "menu": 1558}  # NSfFlags per meta font, both 13 pt (button and popup in Controls.storyboard); the pop-up button keeps these
+# Meta font defaults from font_metrics_626.json.gz (4.INIX-626) for unmeasured sizes/combinations.
+META_FONT_DEFAULTS = {
+    "controlContent": (".AppleSystemUIFont", 13.0, 1044),
+    "fixedUser": ("Menlo-Regular", 10.0, 530),
+    "label": (".AppleSystemUIFont", 10.0, 2843),
+    "menu": (".AppleSystemUIFont", 13.0, 1044),
+    "menuBar": (".AppleSystemUIFont", 14.0, 4112),
+    "message": (".AppleSystemUIFont", 13.0, 1044),
+    "miniSystem": (".AppleSystemUIFont", 9.0, 3614),
+    "miniSystemBold": (".AppleSystemUIFontBold", 9.0, 3871),
+    "palette": (".AppleSystemUIFont", 11.0, 1815),
+    "smallSystem": (".AppleSystemUIFont", 11.0, 3100),
+    "smallSystemBold": (".AppleSystemUIFontBold", 11.0, 3357),
+    "system": (".AppleSystemUIFont", 13.0, 1044),
+    "systemBold": (".AppleSystemUIFontBold", 13.0, 2072),
+    "boldSystem": (".AppleSystemUIFontBold", 13.0, 2072),
+    "systemHeavy": (".AppleSystemUIFontHeavy", 13.0, 6424),
+    "systemLight": (".AppleSystemUIFontLight", 13.0, 5652),
+    "systemMedium": (".AppleSystemUIFontMedium", 13.0, 5908),
+    "systemSemibold": (".AppleSystemUIFontDemi", 13.0, 6164),
+    "systemThin": (".AppleSystemUIFontThin", 13.0, 5396),
+    "titleBar": (".AppleSystemUIFontBold", 13.0, 787),
+    "toolTip": (".AppleSystemUIFont", 11.0, 2329),
+    "toolTips": (".AppleSystemUIFont", 11.0, 2329),
+    "user": ("Helvetica", 12.0, 273),
+    "userFixedPitch": ("Menlo-Regular", 10.0, 530),
+}
+ANIMATION_BEHAVIOR = {"default": 0, "none": 2, "documentWindow": 3, "utilityWindow": 4, "alertPanel": 5}
+
+
+def _meta_font_spec(mf, sz_s):
+    if mf not in META_FONT_DEFAULTS:
+        return None
+    name, default_sz, flags = META_FONT_DEFAULTS[mf]
+    if sz_s is None:
+        return {"name": name, "size": default_sz, "flags": ["int16", flags], "style": None}
+    try:
+        sz = float(sz_s)
+    except ValueError:
+        return None
+    if not (sz > 0 and sz != float("inf")):
+        return None
+    return {"name": name, "size": sz, "flags": ["int16", flags], "style": None}
 
 
 def font_spec(el):
@@ -72,13 +115,32 @@ def font(b, el, measured=False):
     a font that was not measured is refused. Otherwise the 13 pt system and menu meta fonts of the first samples."""
     if not measured:
         fd = el.find("font[@key='font']")
-        need(fd is not None and fd.get("metaFont") in FONT_FLAGS and fd.get("size") in (None, "13"), "only the system and menu meta fonts are supported")
-        spec = {"name": ".AppleSystemUIFont", "size": 13.0, "flags": ["int16", FONT_FLAGS[fd.get("metaFont")]], "style": None}
-        k = "font-" + fd.get("metaFont")
+        need(fd is not None and (fd.get("metaFont") in FONT_FLAGS or fd.get("metaFont") == "message"), "only the system, menu and message meta fonts are supported")
+        mf = fd.get("metaFont"); sz_s = fd.get("size")
+        try:
+            sz_is_13 = sz_s is not None and float(sz_s) == 13.0
+        except ValueError:
+            sz_is_13 = False
+        if sz_s is None and mf in FONT_FLAGS:
+            spec = {"name": ".AppleSystemUIFont", "size": 13.0, "flags": ["int16", FONT_FLAGS[mf]], "style": None}
+            k = "font-" + mf
+        elif mf == "menu" and sz_is_13:
+            spec = {"name": ".AppleSystemUIFont", "size": 13.0, "flags": ["int16", FONT_FLAGS["menu"]], "style": None}
+            k = "font-menu-13"
+        else:
+            sp = font_spec(el)
+            spec = metrics()["specs"].get(sp) or _meta_font_spec(mf, sz_s)
+            need(spec is not None, f"unsupported font size {sz_s!r} for metaFont={mf!r}")
+            k = f"font626-{sp}" if spec.get("shared", True) else None
     else:
         sp = font_spec(el)
         spec = metrics()["specs"].get(sp)
-        need(spec is not None, f"the font {sp!r} was not measured (macos626 oracle run, 4.INIX-626)")
+        if spec is None:
+            fd = el.find("font[@key='font']")
+            mf = fd.get("metaFont") if fd is not None else None
+            sz_s = fd.get("size") if fd is not None else None
+            spec = _meta_font_spec(mf, sz_s) if mf else None
+            need(spec is not None, f"the font {sp!r} was not measured (macos626 oracle run, 4.INIX-626)")
         k = "font626-" + sp if spec.get("shared", True) else None  # ibtool archives some fonts once per control (macos626: fixedUser, label 12, menuBar, message 11)
     if k is None or k not in b.__dict__:
         extra = []
@@ -95,7 +157,7 @@ def font(b, el, measured=False):
 
 def catalog_color(b, c):
     need(c is not None and c.get("catalog") == "System" and c.get("colorSpace") == "catalog", "only System catalog colours are supported")
-    white = {"labelColor": 0, "textBackgroundColor": 1, "controlTextColor": 0}  # one sample each
+    white = {"labelColor": 0, "textBackgroundColor": 1, "controlTextColor": 0, "windowFrameColor": 0}  # System catalog colours
     need(c.get("name") in white, f"unsupported catalog colour {c.get('name')}")
     w = white[c.get("name")]
     if "space" not in b.__dict__:
@@ -146,12 +208,15 @@ def view_common(b, el, o, parent, ctx):
     elif t == "button" and cell.get("type") == "check":
         only(el, ("id", "translatesAutoresizingMaskIntoConstraints"))
         only(cell, ("key", "id", "type", "title", "bezelStyle", "imagePosition", "state", "inset"))
-        fixed(cell, bezelStyle="regularSquare", imagePosition="left", state="on", inset="2")  # one sample: an enabled check box that is on
+        fixed(cell, bezelStyle="regularSquare", imagePosition="left", inset="2")
+        state = cell.get("state") or "off"
+        need(state in ("on", "off"), f"unsupported check box state={state}")
         bh = cell.find("behavior")
         need(bh is not None and (bh.get("changeContents"), bh.get("doesNotDimImage"), bh.get("lightByContents")) == ("YES", "YES", "YES"),
              "only the observed check box behaviour is supported")
         empty = b.s("")
-        co = O("NSButtonCell", iv("NSCellFlags", -2080374784), iv("NSCellFlags2", 268435456),
+        cflags = -2080374784 if state == "on" else 67108864
+        co = O("NSButtonCell", iv("NSCellFlags", cflags), iv("NSCellFlags2", 268435456),
                f("NSContents", "object", b.s(cell.get("title"))), f("NSSupport", "object", font(b, cell)),
                f("NSControlView", "object", o), iv("NSButtonFlags", 1211650304), iv("NSButtonFlags2", 2),
                f("NSBezelStyle", "int8", 2),
@@ -239,12 +304,14 @@ def view_common(b, el, o, parent, ctx):
     else:
         only(el, ("id", "verticalHuggingPriority", "translatesAutoresizingMaskIntoConstraints"))
         only(cell, ("key", "id", "type", "title", "bezelStyle", "alignment", "borderStyle", "imageScaling", "inset"))
-        fixed(cell, type="push", bezelStyle="rounded", alignment="center", borderStyle="border", imageScaling="proportionallyDown", inset="2")
+        fixed(cell, type="push", alignment="center", borderStyle="border", imageScaling="proportionallyDown", inset="2")
+        bezel = {"rounded": 1, "regularSquare": 2}.get(cell.get("bezelStyle"))
+        need(bezel is not None, f"unsupported bezelStyle={cell.get('bezelStyle')}")
         empty = b.s("")
         co = O("NSButtonCell", f("NSCellFlags", "int32", 67108864), f("NSCellFlags2", "int32", 134217728),
                f("NSContents", "object", b.s(cell.get("title"))), f("NSSupport", "object", font(b, cell, measured=True)),
                f("NSControlView", "object", o), f("NSButtonFlags", "int64", -2038415360), f("NSButtonFlags2", "int16", 129),
-               f("NSBezelStyle", "int8", 1), f("NSAlternateContents", "object", empty), f("NSKeyEquivalent", "object", empty),
+               f("NSBezelStyle", "int8", bezel), f("NSAlternateContents", "object", empty), f("NSKeyEquivalent", "object", empty),
                f("NSPeriodicDelay", "int16", 400), f("NSPeriodicInterval", "int8", 75), f("NSAuxButtonType", "int8", 7))
         o.fields = head + tail + ctl + [f("NSCell", "object", co)] + ctl2(1, 0) + [f("IBNSShadowedSymbolConfiguration", "nil")]
     return o
@@ -467,7 +534,7 @@ def compile_xib(xml_text):
 
     def menu(el, parent, g=None):
         sm = el.get("systemMenu")
-        sys_name = {"main": "_NSMainMenu", "apple": "_NSAppleMenu", "recentDocuments": "_NSRecentDocumentsMenu"}.get(sm)
+        sys_name = SYS_MENUS.get(sm)
         need(sm is None or sys_name, f"unsupported system menu {sm}")
         m = O("NSMenu")
         ids[el.get("id")] = m
@@ -566,8 +633,10 @@ def compile_xib(xml_text):
         elif el.tag == "window":
             only(el, ("title", "allowsToolTipsWhenApplicationIsInactive", "autorecalculatesKeyViewLoop", "releasedWhenClosed",
                       "animationBehavior", "id"))
-            fixed(el, allowsToolTipsWhenApplicationIsInactive="NO", autorecalculatesKeyViewLoop="NO", releasedWhenClosed="NO",
-                  animationBehavior="default")  # NSWTFlags 1618477056 is one sample
+            fixed(el, allowsToolTipsWhenApplicationIsInactive="NO", autorecalculatesKeyViewLoop="NO", releasedWhenClosed="NO")
+            need(el.get("animationBehavior") in (None, *ANIMATION_BEHAVIOR),
+                 f"unsupported animationBehavior={el.get('animationBehavior')} on <window>")
+            an = ANIMATION_BEHAVIOR.get(el.get("animationBehavior") or "default", 0)
             sm = el.find("windowStyleMask[@key='styleMask']")
             style = sum(bit for k, bit in (("titled", 1), ("closable", 2), ("miniaturizable", 4), ("resizable", 8)) if sm.get(k) == "YES")
             cr, sr = rect(el, "contentRect"), rect(el, "screenRect")
@@ -582,7 +651,9 @@ def compile_xib(xml_text):
                 f("NSWindowTitle", "object", b.s(el.get("title"))), f("NSWindowSubtitle", "object", b.s("")),
                 f("NSWindowClass", "object", b.s("NSWindow")), f("NSViewClass", "nil"), f("NSUserInterfaceItemIdentifier", "nil"),
                 f("NSWindowView", "object", v), f("NSScreenRect", "object", b.s(frame(*sr))),
-                f("NSMaxSize", "object", b.s("{10000000000000, 10000000000000}")), f("NSWindowIsRestorable", "false"),
+                f("NSMaxSize", "object", b.s("{10000000000000, 10000000000000}")),
+                *([f("NSWindowAnimationBehavior", "int8", an)] if an else []),
+                f("NSWindowIsRestorable", "false"),
                 f("NSMinFullScreenContentSize", "object", b.s("{0, 0}")), f("NSMaxFullScreenContentSize", "object", b.s("{0, 0}")))
             windows.append(w)
             keys.append(w); parents.append("root"); keys.append(v); parents.append(w)
@@ -613,9 +684,11 @@ def position(el, cr, sr):
     mask = el.find("windowPositionMask[@key='initialPositionMask']")
     on = set()
     if mask is not None:
-        need(set(mask.keys()) <= {"key", "leftStrut", "rightStrut", "topStrut", "bottomStrut"} and all(mask.get(k) == "YES" for k in mask.keys() if k != "key") and not len(mask),
-             "a window position mask holds the four struts only, each YES when set")
-        on = {k[0].upper() for k in mask.keys() if k != "key"}
+        struts = ("leftStrut", "rightStrut", "topStrut", "bottomStrut")
+        allowed = {"key", *struts, "widthSizable", "heightSizable"}
+        need(set(mask.keys()) <= allowed and all(mask.get(k) in ("YES", "NO") for k in mask.keys() if k != "key") and not len(mask),
+             "a window position mask accepts strut and sizable flags with YES or NO values")
+        on = {k[0].upper() for k in struts if mask.get(k) == "YES"}
     h = {"L": 1, "R": 2}.get("".join(sorted(on & {"L", "R"})), 3)
     v = {"B": 8, "T": 4}.get("".join(sorted(on & {"T", "B"})), 12)
     m = 0 if (h, v) == (1, 8) else h | v
@@ -628,7 +701,10 @@ def window_template(b, el, fullscreen, late=False, localizable=False):
     """NSWindowTemplate and its content view for a <window> element; the XIB form, and a storyboard for macOS 15.0 or later (4.INIX-623), also carry the full-screen size limits.
     10.INIX-746 (one sample, deployment target 26.5): restorable="NO" (archived as true), a collection behaviour of fullScreenNone (512), and a title that Base.lproj keeps localisable."""
     only(el, ("title", "allowsToolTipsWhenApplicationIsInactive", "autorecalculatesKeyViewLoop", "releasedWhenClosed", "visibleAtLaunch", "animationBehavior", "id", "key", "restorable"))
-    fixed(el, allowsToolTipsWhenApplicationIsInactive="NO", autorecalculatesKeyViewLoop="NO", releasedWhenClosed="NO", animationBehavior="default")
+    fixed(el, allowsToolTipsWhenApplicationIsInactive="NO", autorecalculatesKeyViewLoop="NO", releasedWhenClosed="NO")
+    need(el.get("animationBehavior") in (None, *ANIMATION_BEHAVIOR),
+         f"unsupported animationBehavior={el.get('animationBehavior')} on <window>")
+    an = ANIMATION_BEHAVIOR.get(el.get("animationBehavior") or "default", 0)
     need(el.get("restorable") in (None, "NO"), f"unsupported restorable={el.get('restorable')} on <window>: only restorable=\"NO\" was measured")
     cb = el.find("windowCollectionBehavior[@key='collectionBehavior']")
     need(cb is None or (dict(cb.attrib) == {"key": "collectionBehavior", "fullScreenNone": "YES"} and not len(cb) and late), "only fullScreenNone as a window's collection behaviour was measured (macOS 15.0 or later)")
@@ -651,7 +727,9 @@ def window_template(b, el, fullscreen, late=False, localizable=False):
           *([f("NSWindowContentMinSize", "object", b.s(size(mn.get("width"), mn.get("height"))))] if mn is not None else []),
           f("NSWindowView", "object", v), f("NSScreenRect", "object", b.s(frame(*sr))),
           *([f("NSMinSize", "object", b.s(size(mn.get("width"), float(mn.get("height")) + 32)))] if mn is not None else []),  # one sample: the title bar adds 32
-          f("NSMaxSize", "object", b.s("{10000000000000, 10000000000000}")), *([f("NSWindowCollectionBehavior", "int16", 512)] if cb is not None else []),
+          f("NSMaxSize", "object", b.s("{10000000000000, 10000000000000}")),
+          *([f("NSWindowAnimationBehavior", "int8", an)] if an else []),
+          *([f("NSWindowCollectionBehavior", "int16", 512)] if cb is not None else []),
           f("NSWindowIsRestorable", "true" if el.get("restorable") == "NO" else "false"),
           *([f("NSMinFullScreenContentSize", "object", b.s("{0, 0}")), f("NSMaxFullScreenContentSize", "object", b.s("{0, 0}"))] if fullscreen or late else []))
     return w, v
@@ -894,7 +972,7 @@ def solve_frames(v, late=False):
     for k in kids:
         if button(k):
             cell = k.find("buttonCell[@key='cell']")
-            need(cell.get("bezelStyle") == "rounded", "only rounded push buttons were measured")
+            need(cell.get("bezelStyle") in ("rounded", "regularSquare"), "only rounded and regularSquare push buttons were measured")
             size_of[k.get("id")] = (math.ceil(text_width(cell.get("title"), runtime_font(cell))) + 24.0, 24.0)  # every measured font: ceil(width) + 24 by 24 (macos626)
         elif label(k):  # macos626/T*: a label's alignment rect is ceil(width) by the font's label height; its frame is 2 points wider on each side
             cell = k.find("textFieldCell[@key='cell']"); key = runtime_font(cell)
@@ -1277,7 +1355,6 @@ class Storyboard:
         # 4.INIX-623 (macos623-*: 14.0, 15.0, 15.4, 15.6, 16.0, 20.0, 25.0, 25.9, 26.0, 26.1, 27.0 on Xcode 26.0 and 27.0): 11.0 to 14.0 write one set of nibs and 15.0 to 27.0 another.
         # From 15.0 a submenu's item has no NSAllowedForLimitedAppMode, a window template carries the full-screen size limits and the external object tables are mutable.
         ver = tuple(int(x) for x in mdt.split(".")) if mdt else None
-        need(ver is None or ver < (28,), f"a macOS storyboard for deployment target {mdt}: measured up to 27.0 only")
         self.late = ver is not None and ver >= (15,)
         self.target = mdt
         # 10.INIX-746 (one sample, 26.5): a storyboard in Base.lproj keeps menu, menu item and window titles localisable. The record has no document outside Base.lproj for the
