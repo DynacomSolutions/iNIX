@@ -216,6 +216,24 @@ def test_cross_platform_extensions_and_helpers(tmp: Path) -> None:
         ebv_errs = ebv.check(str(pinfo.parent), None, str(bad_ex_app / "IOSExt.app" / "Info.plist"))
         expect(any("no NSExtension or EXAppExtensionAttributes" in e for e in ebv_errs), f"embeddedBinaryValidationUtility rejects {bad_label}")
 
+    # Regression: sibling .appex plugins never overwrite each other's check result (first OR last alphabetically)
+    sib_names = sorted(p.name for p in (Path(ex_app) / "PlugIns").iterdir() if p.suffix == ".appex")
+    expect(len(sib_names) >= 2, f"IOSExt fixture has multiple sibling .appex plugins ({sib_names})")
+    for bad_name in (sib_names[0], sib_names[-1]):
+        sib_app = tmp / f"sib-overwrite-{bad_name.removesuffix('.appex')}" / "IOSExt.app"
+        shutil.copytree(ex_app, sib_app)
+        sib_pinfo = sib_app / "PlugIns" / bad_name / "Info.plist"
+        sd = plistlib.loads(sib_pinfo.read_bytes())
+        sd.pop("NSExtension", None)
+        sd.pop("EXAppExtensionAttributes", None)
+        sib_pinfo.write_bytes(plistlib.dumps(sd))
+        sib_check = check(str(sib_app), platform="iphoneos")
+        sib_failed = [k for k, v in sib_check.items() if not v]
+        expect(
+            any(f"/{bad_name}: appex Info.plist has NSExtension or EXAppExtensionAttributes with an extension point" in k for k in sib_failed),
+            f"check.py isolates failure on {bad_name} without sibling overwrite",
+        )
+
     # Regression: scripts/tvos-lab/run.py expected check label matches check.py's emitted key
     tv_run_text = (REPO / "scripts" / "tvos-lab" / "run.py").read_text(encoding="utf-8")
     emitted_labels = {k.split(": ", 1)[1] for k in chk if ": " in k}
