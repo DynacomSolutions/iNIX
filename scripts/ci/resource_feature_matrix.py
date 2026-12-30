@@ -633,9 +633,9 @@ def _interface_features() -> list[dict[str, Any]]:
         _feature(
             "ib-refusal-uikit-macos-cross-compile",
             "Refusal of cross-toolkit XIB and storyboard inputs",
-            "unsupported",
+            "supported",
             ["iOS", "macOS"],
-            "Refuses passing Cocoa XIB/storyboards to xib2nib.py or UIKit XIB/storyboards to macnib.py.",
+            "Input-validation parity: refuses passing Cocoa XIB/storyboards to xib2nib.py or UIKit XIB/storyboards to macnib.py, matching Apple's refusal of cross-toolkit inputs.",
             "scripts/ib/selftest.py (test_unsupported_input_is_rejected)",
         ),
         _feature(
@@ -649,9 +649,9 @@ def _interface_features() -> list[dict[str, Any]]:
         _feature(
             "ib-refusal-broken-xml-duplicate-attrs",
             "Refusal of malformed XML and duplicate attributes",
-            "unsupported",
+            "supported",
             ["iOS", "macOS", "tvOS", "watchOS", "visionOS"],
-            "Refuses malformed XML and duplicate attributes matching ibtool error cases such as accessibility-order-lguNone.storyboard.",
+            "Input-validation parity: refuses malformed XML and duplicate attributes, matching ibtool error cases such as accessibility-order-lguNone.storyboard.",
             "scripts/ib/selftest.py; scripts/ib/selftest_uikit.py",
         ),
     ]
@@ -934,9 +934,9 @@ def _asset_features() -> list[dict[str, Any]]:
         _feature(
             "assets-refusal-symbol-validation",
             "Refusal of invalid or unsupported SF Symbol templates",
-            "unsupported",
+            "supported",
             ALL_PLATFORMS,
-            "Refuses symbol templates missing Regular-M or guides, v8.0+ format, non-group glyphs, transform styles, mismatched points or stroked variable layers.",
+            "Input-validation parity: refuses invalid SF Symbol templates missing Regular-M or guides, v8.0+ format, non-group glyphs, transform styles, mismatched points or stroked variable layers, matching Apple's refusal of invalid inputs.",
             "scripts/assets/symbolcar.py; scripts/assets/selftest_unified.py (REFUSED)",
         ),
         _feature(
@@ -966,9 +966,9 @@ def _asset_features() -> list[dict[str, Any]]:
         _feature(
             "assets-refusal-json-and-device-validation",
             "Refusal of invalid JSON types, NaN and mismatched target devices",
-            "unsupported",
+            "supported",
             ALL_PLATFORMS,
-            "Refuses NaN values, wrong JSON field types (even in skipped platform sets) and unknown or mismatched target devices.",
+            "Input-validation parity: refuses NaN values, wrong JSON field types (even in skipped platform sets) and unknown or mismatched target devices, matching Apple's refusal of invalid inputs.",
             "scripts/assets/selftest_unified.py (REFUSED: json-*, device-*)",
         ),
     ]
@@ -1123,9 +1123,9 @@ def _data_model_features() -> list[dict[str, Any]]:
         _feature(
             "dm-refusal-case-nfc-collisions",
             "Refusal of case-folding or NFC-equivalent duplicate names",
-            "unsupported",
+            "supported",
             ALL_PLATFORMS,
-            "Refuses model names that differ only in letter case or Unicode canonical equivalence.",
+            "Input-validation parity: refuses Core Data model names that differ only in letter case or Unicode canonical equivalence, matching Apple's refusal of duplicate names.",
             "scripts/appletools/coredata.py (nsort)",
         ),
         _feature(
