@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import errno
 import hashlib
+import hmac
 import importlib.util
+import inspect
 import ipaddress
 import json
 import logging
@@ -18,6 +21,8 @@ from pathlib import Path
 import plistlib
 import re
 import socket
+import ssl
+import stat
 import subprocess
 import sys
 import tempfile
@@ -25,6 +30,7 @@ from typing import Any, Callable
 
 DEFAULT_LOCKDOWN_PORT = 62078
 DEFAULT_USBMUXD_SOCKET = Path("/var/run/usbmuxd")
+MAX_PAIRING_BYTES = 1 * 1024 * 1024
 PAIRING_FIELDS = (
     "HostID",
     "SystemBUID",
@@ -93,20 +99,180 @@ def validate_existing_file(path: Path, label: str) -> Path:
 
 def load_pairing_record(path: Path) -> dict[str, Any]:
     """Load and validate a pairing plist without printing any secret contents."""
-    safe_path = validate_existing_file(path, "Pairing record")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
     try:
-        raw = safe_path.read_bytes()
+        fd = os.open(path, flags)
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise DeviceError(f"Pairing record must not be a symbolic link: {path}") from exc
+        raise DeviceError(f"Pairing record does not exist or cannot be accessed: {path}") from exc
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise DeviceError(f"Pairing record must be a regular file: {path}")
+        if hasattr(os, "getuid") and st.st_uid != os.getuid():
+            raise DeviceError(f"Pairing record must be owned by the current user: {path}")
+        if os.name != "nt" and (stat.S_IMODE(st.st_mode) & 0o077):
+            raise DeviceError(f"Pairing record must not be group or world accessible (chmod 600): {path}")
+        with os.fdopen(fd, "rb") as stream:
+            fd = -1
+            raw = stream.read(MAX_PAIRING_BYTES + 1)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+    if len(raw) > MAX_PAIRING_BYTES:
+        raise DeviceError(f"Pairing record exceeds size limit ({MAX_PAIRING_BYTES} bytes): {path}")
+    try:
         data = plistlib.loads(raw)
     except Exception:
-        raise DeviceError(f"Failed to parse pairing plist: {safe_path}") from None
+        raise DeviceError(f"Failed to parse pairing plist: {path}") from None
     if not isinstance(data, dict):
-        raise DeviceError(f"Pairing plist must be a dictionary: {safe_path}")
+        raise DeviceError(f"Pairing plist must be a dictionary: {path}")
     missing = [key for key in PAIRING_FIELDS if not data.get(key)]
     if missing:
         raise DeviceError(
             "Pairing record is missing required field(s): " + ", ".join(missing)
         )
     return data
+
+
+def _parse_ios_major(version: object) -> int | None:
+    if not isinstance(version, str):
+        return None
+    major = version.strip().split(".", 1)[0]
+    return int(major) if major.isdigit() else None
+
+
+def _cert_to_der(cert_bytes: bytes) -> bytes:
+    if cert_bytes.startswith(b"-----BEGIN"):
+        return ssl.PEM_cert_to_DER_cert(cert_bytes.decode("ascii"))
+    return cert_bytes
+
+
+def _get_peer_der_cert(device: object) -> bytes | None:
+    candidates = []
+    service = getattr(device, "service", None)
+    if service is not None:
+        candidates.append(getattr(service, "socket", None))
+        writer = getattr(service, "writer", None) or getattr(service, "_writer", None)
+        if writer is not None and hasattr(writer, "get_extra_info"):
+            candidates.append(writer.get_extra_info("ssl_object"))
+    candidates.append(getattr(device, "socket", None))
+    for sock in candidates:
+        if isinstance(sock, (ssl.SSLSocket, ssl.SSLObject)):
+            der = sock.getpeercert(binary_form=True)
+            if isinstance(der, (bytes, bytearray)) and der:
+                return bytes(der)
+    return None
+
+
+def _verify_peer_tls_cert(device: object, expected_cert: object) -> None:
+    if not isinstance(expected_cert, (bytes, bytearray)) or not expected_cert:
+        raise DeviceError("Pairing record is missing a valid DeviceCertificate")
+    try:
+        expected_der = _cert_to_der(bytes(expected_cert))
+    except Exception as exc:
+        raise DeviceError("Pairing record DeviceCertificate is invalid") from exc
+    peer_der = _get_peer_der_cert(device)
+    if peer_der is None:
+        raise DeviceError("Wireless lockdown session is not TLS-wrapped with a peer certificate")
+    if not hmac.compare_digest(peer_der, expected_der):
+        raise DeviceError("Wireless lockdown peer certificate does not match pairing record")
+
+
+async def _maybe_await(value: Any) -> Any:
+    if inspect.isawaitable(value):
+        return await value
+    return value
+
+
+async def _establish_wireless_pairing(device: Any, pair_record: dict[str, Any]) -> None:
+    major = _parse_ios_major(getattr(device, "product_version", None))
+    if major is None or major < 7:
+        raise DeviceError("Refusing wireless pairing on iOS < 7.0 or unknown iOS version")
+    sanitized = sanitize_pair_record(pair_record)
+    device_cert_pem = sanitized["DeviceCertificate"]
+    device.pair_record = sanitized
+    raw_validate = getattr(device, "validate_pairing", None)
+    if raw_validate is None:
+        raise DeviceError("Lockdown client does not support validate_pairing()")
+
+    raw_request = getattr(device, "_request", None)
+    if callable(raw_request):
+        async def _guarded_request(request, options=None, verify_request=True):
+            if request == "ValidatePair":
+                raise DeviceError("refused: ValidatePair would send pairing keys")
+            return await _maybe_await(raw_request(request, options, verify_request))
+        device._request = _guarded_request
+
+    async def _guarded_validate_pairing():
+        try:
+            ok = await _maybe_await(raw_validate())
+            if ok is not True:
+                raise DeviceError(
+                    "Device rejected the pairing record or is not paired over TCP. "
+                    "Re-pair over USB with `inix device pair --enable-wifi` and retry."
+                )
+            _verify_peer_tls_cert(device, device_cert_pem)
+            return ok
+        except Exception as exc:
+            try:
+                device.paired = False
+            except Exception:
+                pass
+            for target in (device, getattr(device, "service", None)):
+                close_fn = getattr(target, "close", None)
+                if callable(close_fn):
+                    try:
+                        await _maybe_await(close_fn())
+                    except Exception:
+                        pass
+            if isinstance(exc, DeviceError):
+                raise
+            raise DeviceError(f"wireless pairing validation failed: {exc}") from exc
+    device.validate_pairing = _guarded_validate_pairing
+
+    raw_create_service = getattr(device, "create_service_connection", None)
+    if callable(raw_create_service):
+        async def _guarded_create_service_connection(port, ssl_context=None, strip_ssl=False):
+            conn = await _maybe_await(raw_create_service(port, ssl_context=ssl_context, strip_ssl=strip_ssl))
+            if ssl_context is not None:
+                try:
+                    _verify_peer_tls_cert(type("_SvcProxy", (), {"service": conn})(), device_cert_pem)
+                except BaseException:
+                    close_fn = getattr(conn, "close", None)
+                    if callable(close_fn):
+                        await _maybe_await(close_fn())
+                    raise
+            return conn
+        device.create_service_connection = _guarded_create_service_connection
+
+    result = await device.validate_pairing()
+    if result is not True:
+        raise DeviceError(
+            "Device rejected the pairing record or is not paired over TCP. "
+            "Re-pair over USB with `inix device pair --enable-wifi` and retry."
+        )
+
+
+class _WirelessLockdownContext:
+    """Enter a TCP lockdown client without sending pairing keys before TLS."""
+
+    def __init__(self, inner: Any, pair_record: dict[str, Any]):
+        self._inner = inner
+        self._pair_record = pair_record
+
+    async def __aenter__(self):
+        device = await self._inner.__aenter__()
+        try:
+            await _establish_wireless_pairing(device, self._pair_record)
+        except BaseException:
+            await self._inner.__aexit__(*sys.exc_info())
+            raise
+        return device
+
+    async def __aexit__(self, exc_type, exc, tb):
+        return await self._inner.__aexit__(exc_type, exc, tb)
 
 
 def sanitize_pair_record(pair_record: dict[str, Any]) -> dict[str, Any]:
@@ -345,12 +511,12 @@ async def open_lockdown_client(args: argparse.Namespace):
         pair_record = load_pairing_record(args.pairing)
         from pymobiledevice3.lockdown import create_using_tcp
 
-        return mode, await create_using_tcp(
+        client = await create_using_tcp(
             hostname=host,
             port=port,
-            pair_record=pair_record,
             autopair=False,
         )
+        return mode, _WirelessLockdownContext(client, pair_record)
 
     check_usbmuxd()
     from pymobiledevice3.lockdown import create_using_usbmux
@@ -369,12 +535,16 @@ async def query_developer_mode_state(device: Any) -> bool | None:
         )
         if isinstance(value, bool):
             return value
+    except DeviceError:
+        raise
     except Exception:
         pass
     try:
         value = await device.get_developer_mode_status()
         if isinstance(value, bool):
             return value
+    except DeviceError:
+        raise
     except Exception:
         pass
     return None
@@ -388,6 +558,8 @@ async def query_wifi_lockdown_state(device: Any) -> bool | None:
         )
         if isinstance(value, bool):
             return value
+    except DeviceError:
+        raise
     except Exception:
         pass
     return None

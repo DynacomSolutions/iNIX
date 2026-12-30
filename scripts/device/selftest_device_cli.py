@@ -9,12 +9,13 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import ssl
 import stat
 import subprocess
 import sys
 import tempfile
 import types
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -96,11 +97,18 @@ def test_pairing_io_and_sanitization() -> None:
 
         bad_plist = root / "bad.mobiledevicepairing"
         bad_plist.write_bytes(b"not-a-plist")
+        os.chmod(bad_plist, 0o600)
         expect_error(lambda: cli.load_pairing_record(bad_plist), "Failed to parse")
 
         incomplete = root / "incomplete.mobiledevicepairing"
         incomplete.write_bytes(plistlib.dumps({"HostID": "only-one"}))
+        os.chmod(incomplete, 0o600)
         expect_error(lambda: cli.load_pairing_record(incomplete), "missing required field")
+
+        oversized = root / "oversized.mobiledevicepairing"
+        oversized.write_bytes(b"A" * (cli.MAX_PAIRING_BYTES + 1))
+        os.chmod(oversized, 0o600)
+        expect_error(lambda: cli.load_pairing_record(oversized), "size limit")
 
         real_dir = root / "real"
         real_dir.mkdir()
@@ -199,20 +207,30 @@ def test_connection_mode_rules() -> None:
 
 
 class _FakeDevice:
-    def __init__(self, udid: str, *, dev_mode: bool = True, wifi: bool = False, paired: bool = True):
+    def __init__(self, udid: str, *, dev_mode: bool = True, wifi: bool = False, paired: bool = True,
+                 product_version: str = "18.2", peer_der: bytes | None = b"device-cert-bytes"):
         self.udid = udid
         self.all_values = {
             "DeviceName": "Test iPhone",
-            "ProductVersion": "18.2",
+            "ProductVersion": product_version,
             "ProductType": "iPhone16,1",
         }
-        self.product_version = "18.2"
+        self.product_version = product_version
         self.product_type = "iPhone16,1"
         self.paired = paired
         self.pair_record = sample_pair_record(extra=True)
         self._dev_mode = dev_mode
         self._wifi = wifi
         self.set_values: list[tuple[object, str, str]] = []
+        if peer_der is not None:
+            sock = MagicMock(spec=ssl.SSLSocket)
+            sock.getpeercert.return_value = peer_der
+            self.service = types.SimpleNamespace(socket=sock)
+        else:
+            self.service = types.SimpleNamespace(socket=None)
+
+    async def validate_pairing(self) -> bool:
+        return self.paired
 
     async def __aenter__(self):
         return self
@@ -359,11 +377,125 @@ def test_subcommands_with_mocked_pymobiledevice3() -> None:
             assert status_res["port"] == 62078
             assert recorder["tcp_kwargs"]["hostname"] == "192.0.2.10"
             assert recorder["tcp_kwargs"]["autopair"] is False
+            assert "pair_record" not in recorder["tcp_kwargs"]
 
             # status fails closed when device is not paired
             recorder["device"].paired = False
             expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "not paired")
             recorder["device"].paired = True
+
+            # status fails closed on iOS < 7.0
+            recorder["device"].product_version = "6.1"
+            expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "iOS < 7.0")
+            recorder["device"].product_version = "18.2"
+
+            # status fails closed on missing TLS or peer cert mismatch
+            orig_service = recorder["device"].service
+            recorder["device"].service = types.SimpleNamespace(socket=None)
+            expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "TLS-wrapped")
+            assert recorder["device"].paired is False
+            recorder["device"].paired = True
+            bad_sock = MagicMock(spec=ssl.SSLSocket)
+            bad_sock.getpeercert.return_value = b"wrong-cert"
+            recorder["device"].service = types.SimpleNamespace(socket=bad_sock)
+            expect_error(lambda: asyncio.run(cli.cmd_status(status_args)), "certificate does not match")
+            assert recorder["device"].paired is False
+            recorder["device"].paired = True
+            recorder["device"].service = orig_service
+
+            # Reconnect and service connection guards on _establish_wireless_pairing.
+            raw_req_called: list[str] = []
+            closed_conns: list[bool] = []
+            closed_devices: list[bool] = []
+            good_sock = MagicMock(spec=ssl.SSLSocket)
+            good_sock.getpeercert.return_value = b"device-cert-bytes"
+            attacker_sock = MagicMock(spec=ssl.SSLSocket)
+            attacker_sock.getpeercert.return_value = b"attacker-cert"
+
+            class _GuardedFakeDevice(_FakeDevice):
+                def __init__(self, udid: str):
+                    super().__init__(udid, peer_der=b"device-cert-bytes")
+                    self.next_service_sock = good_sock
+                    self.raise_on_validate = False
+
+                async def validate_pairing(self) -> bool:
+                    if self.raise_on_validate:
+                        raise RuntimeError("boom")
+                    return self.paired
+
+                async def close(self):
+                    closed_devices.append(True)
+
+                async def _request(self, request, options=None, verify_request=True):
+                    raw_req_called.append(request)
+                    return {"ok": True}
+
+                async def create_service_connection(self, port, ssl_context=None, strip_ssl=False):
+                    sock = self.next_service_sock
+
+                    class _FakeConn:
+                        def __init__(self, s):
+                            self.socket = s
+
+                        async def close(self):
+                            closed_conns.append(True)
+
+                    return _FakeConn(sock)
+
+            guarded = _GuardedFakeDevice("00008110-00123456789ABCDE")
+            asyncio.run(cli._establish_wireless_pairing(guarded, sample_pair_record()))
+
+            # 1. ValidatePair via _request is refused and never reaches underlying _request.
+            expect_error(lambda: asyncio.run(guarded._request("ValidatePair", {})), "ValidatePair")
+            assert raw_req_called == []
+            assert asyncio.run(guarded._request("GetValue")) == {"ok": True}
+            assert raw_req_called == ["GetValue"]
+
+            # 2. Calling validate_pairing() again re-runs TLS cert check, resets paired=False, closes device.
+            guarded.paired = True
+            guarded.service.socket = attacker_sock
+            expect_error(lambda: asyncio.run(guarded.validate_pairing()), "certificate does not match")
+            assert guarded.paired is False
+            assert len(closed_devices) == 1
+
+            guarded.paired = True
+            guarded.service.socket = good_sock
+            guarded.paired = False
+            expect_error(lambda: asyncio.run(guarded.validate_pairing()), "rejected")
+            assert guarded.paired is False
+            assert len(closed_devices) == 2
+
+            guarded.paired = True
+            guarded.raise_on_validate = True
+            expect_error(lambda: asyncio.run(guarded.validate_pairing()), "wireless pairing validation failed")
+            assert guarded.paired is False
+            assert len(closed_devices) == 3
+            guarded.raise_on_validate = False
+            guarded.paired = True
+
+            # 3. create_service_connection() verifies peer cert and closes + raises on mismatch.
+            guarded.next_service_sock = good_sock
+            conn_ok = asyncio.run(guarded.create_service_connection(1234, ssl_context=object()))
+            assert conn_ok is not None
+            assert closed_conns == []
+
+            guarded.next_service_sock = attacker_sock
+            expect_error(
+                lambda: asyncio.run(guarded.create_service_connection(1234, ssl_context=object())),
+                "certificate does not match",
+            )
+            assert closed_conns == [True]
+
+            # 4. query_* helpers must propagate DeviceError instead of swallowing it.
+            class _CertFailDevice:
+                async def get_value(self, domain, key):
+                    raise cli.DeviceError("Wireless lockdown peer certificate does not match pairing record")
+
+                async def get_developer_mode_status(self):
+                    raise cli.DeviceError("Wireless lockdown peer certificate does not match pairing record")
+
+            expect_error(lambda: asyncio.run(cli.query_developer_mode_state(_CertFailDevice())), "certificate does not match")
+            expect_error(lambda: asyncio.run(cli.query_wifi_lockdown_state(_CertFailDevice())), "certificate does not match")
 
             # reveal-developer-mode over TCP with --enable passes enable_post_restart=False
             reveal_args = parser.parse_args(
