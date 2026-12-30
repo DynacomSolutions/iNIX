@@ -3,7 +3,7 @@
 
 Swift Build runs `mapc [options] MODEL.xcmappingmodel RESOURCES/MODEL.cdm` (CoreData.xcspec, com.apple.compilers.model.coredatamapping). A mapping model outside
 what the oracle shows is refused with the reason as `MODEL: error: ...`, the form the xcspec's CommandOutputParser reads; nothing is written then.
-A class in the current module (`.Policy`) is refused: what --module does to it is not verified.
+A class in the current module (`.Policy`) is expanded with `--module`, and refused when `--module` is omitted.
 """
 import os, plistlib, sys, xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.realpath(__file__))

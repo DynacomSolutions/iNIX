@@ -14,7 +14,8 @@ MOMC = os.path.join(HERE, "momc.py"); MAPC = os.path.join(HERE, "mapc.py")
 ORA = {"26": os.path.join(FIX, "oracle/xcode26"), "27": os.path.join(FIX, "oracle/xcode27")}
 # model -> text of the reason. Filled from the oracle comparison; the models that compile are compared byte for byte.
 OLD = "older than 12141 or not Automatic"
-REFUSED = {"Older": OLD, "IndexB": OLD, "IndexC": OLD, "IndexE": OLD, "IndexI": OLD}
+REFUSED = {"Codegen": "subentities of AbstractBase depends on object addresses",   # its .omo differs between two runs of Xcode 27 (with and without --module)
+           "Older": OLD, "IndexB": OLD, "IndexC": OLD, "IndexE": OLD, "IndexI": OLD}
 
 
 def run(ver, *a, **env):

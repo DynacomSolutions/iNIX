@@ -771,8 +771,8 @@ class Omo(unittest.TestCase):
                 ref = plistlib.loads(rd(f"{WIDE}/omo-lab-oracle/vinfo/{f}.plist"))["NSManagedObjectModel_VersionHashes"]
                 self.assertEqual(dict(next(iter(ref.values()))), coredata.model_hashes(m), f)
 
-    def test_subentity_order_is_deterministic(self):
-        """Unmeasured hierarchies (H01 to H10, T04) emit deterministic sorted flattened subentity order instead of refusing."""
+    def test_subentity_order_is_not_stable(self):
+        """The CFSet order of the flattened subentities changes between momc runs (H01 to H10, T04: three runs each), so it cannot be written byte equal and stays refused."""
         import gen_omo_lab
         names = sorted(f.split(".")[0] for f in os.listdir(f"{WIDE}/omo-lab-oracle/unstable") if f.endswith(".run1.omo"))
         self.assertEqual(len(names), 11)
@@ -782,32 +782,24 @@ class Omo(unittest.TestCase):
             gen_omo_lab.write(t)
             for n in names:
                 m = coredata.parse_model(f"{t}/{n}.xcdatamodeld/Lab.xcdatamodel/contents")
-                a = coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
-                b = coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
-                self.assertEqual(a, b, n)
-                self.assertGreater(len(a), 64, n)
+                with self.assertRaises(coredata.Unsupported, msg=n): coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
 
     def test_unverified_features_are_rejected(self):
-        """Features the oracle does not show raise Unsupported instead of guessing: a user info value equal to a key.
-        Unmeasured hierarchies now emit deterministic sorted subentity order."""
+        """Features the oracle does not show raise Unsupported instead of guessing: other hierarchies, a user info value equal to a key."""
         base = rd(f"{WIDE}/Structure.xcdatamodeld/Structure 2.xcdatamodel/contents", "r")
         def reject(old, new, what):
             with tmp() as t:
                 p = os.path.join(t, "contents"); wr(p, base.replace(old, new, 1))
                 m = coredata.parse_model(p)
                 with self.assertRaises(coredata.Unsupported, msg=what): coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
+        reject('<entity name="Twig" parentEntity="Leaf"', '<entity name="Twig" parentEntity="Base"', "other hierarchy")
         reject('<entry key="note" value="abstract base"/>', '<entry key="note" value="abstract base"/><entry key="b" value="b"/>', "user info")
-        with tmp() as t:
-            p = os.path.join(t, "contents"); wr(p, base.replace('<entity name="Twig" parentEntity="Leaf"', '<entity name="Twig" parentEntity="Base"', 1))
-            m = coredata.parse_model(p)
-            self.assertEqual(coredata._flattened(m, "Base"), ["Base", "Leaf", "Twig"])
-            self.assertGreater(len(coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)), 64)
 
     def test_compile_notes_a_model_without_omo(self):
         """compile writes no .omo for a model it cannot encode and says so on stderr; `strict_omo` raises instead."""
         with tmp() as t:
             src = os.path.join(t, "M.xcdatamodeld"); os.makedirs(src + "/M.xcdatamodel")
-            wr(src + "/M.xcdatamodel/contents", rd(f"{WIDE}/Structure.xcdatamodeld/Structure 2.xcdatamodel/contents", "r").replace('<entry key="note" value="abstract base"/>', '<entry key="note" value="abstract base"/><entry key="b" value="b"/>', 1))
+            wr(src + "/M.xcdatamodel/contents", rd(f"{WIDE}/Structure.xcdatamodeld/Structure 2.xcdatamodel/contents", "r").replace('<entity name="Twig" parentEntity="Leaf"', '<entity name="Twig" parentEntity="Base"', 1))
             wr(src + "/.xccurrentversion", plistlib.dumps({"_XCCurrentVersionName": "M.xcdatamodel"}).decode())  # 4.INIX-608: without it momc writes no .omo at all
             err = io.StringIO()
             with contextlib.redirect_stderr(err): written = coredata.compile_xcdatamodeld(src, f"{t}/o.momd")
@@ -1118,16 +1110,15 @@ class CoreDataExtendedSupport(unittest.TestCase):
             coredata.compile_xcdatamodeld(src, out, source_dir="/offline/M.xcdatamodeld", strict_omo=True)
             return rd(f"{out}/M.mom"), rd(f"{out}/M.omo"), rd(f"{out}/VersionInfo.plist")
 
-    def test_1_sorted_subentity_order_deterministic(self):
+    def test_1_unmeasured_subentity_order_refused(self):
         body = (
             '<entity name="Root" representedClassName="Root"/>'
             '<entity name="Zebra" representedClassName="Zebra" parentEntity="Root"/>'
             '<entity name="Alpha" representedClassName="Alpha" parentEntity="Root"/>'
             '<entity name="Mid" representedClassName="Mid" parentEntity="Alpha"/>'
         )
-        _, omo1, _ = self._compile_xml(body)
-        _, omo2, _ = self._compile_xml(body)
-        self.assertEqual(omo1, omo2)
+        with self.assertRaises(coredata.Unsupported):
+            self._compile_xml(body)
 
     def test_2_legacy_tools_indexes(self):
         body = (
@@ -1291,8 +1282,71 @@ class CoreDataExtendedSupport(unittest.TestCase):
             with self.assertRaises(coredata.Unsupported):
                 coredata.parse_model(bad_ui)
 
+    def test_decimal_38_digit_parity_and_refusals(self):
+        digits35 = "12345678901234567890123456789012345"
+        mom_fields = coredata._decimal_fields(digits35)
+        self.assertEqual(int.from_bytes(mom_fields["NS.mantissa"].v, "little"), int(digits35))
+        self.assertEqual(coredata._decimal_string(digits35), digits35)
+        # .mom and .omo agree on a 35-digit decimal without rounding to 28 digits
+        xml = f'<model type="com.apple.IDECoreDataModeler.DataModel"><entity name="Item" representedClassName="Item"><attribute name="amt" attributeType="Decimal" defaultValueString="{digits35}"/></entity></model>'
+        with tmp() as t:
+            p = os.path.join(t, "contents")
+            wr(p, xml)
+            m = coredata.parse_model(p)
+            omo = coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
+            self.assertIn(digits35.encode("utf-8"), omo)
+        # >38 significant digits, huge overflow and underflow raise Unsupported cleanly
+        for bad in ("123456789012345678901234567890123456789", "1E9999999", "1E-9999999"):
+            with self.assertRaises(coredata.Unsupported, msg=bad):
+                coredata._decimal_fields(bad)
+            with self.assertRaises(coredata.Unsupported, msg=bad):
+                coredata._decimal_string(bad)
+
+    def test_malformed_uuid_and_inline_list_expression_raise_unsupported(self):
+        with self.assertRaises(coredata.Unsupported):
+            coredata.default_value({"type": "UUID", "default": "not-a-uuid", "date_default": None})
+        with self.assertRaises(coredata.Unsupported):
+            coredata._parse_uuid_default("not-a-uuid")
+        xml = '<model type="com.apple.IDECoreDataModeler.DataModel"><entity name="Item" representedClassName="Item"><attribute name="uid" attributeType="UUID" defaultValueString="not-a-uuid"/></entity></model>'
+        with tmp() as t:
+            p = os.path.join(t, "contents")
+            wr(p, xml)
+            m = coredata.parse_model(p)
+            with self.assertRaises(coredata.Unsupported):
+                coredata.omo_bytes(m, coredata.model_hashes(m), coredata.archive_string)
+        UID = plistlib.UID
+        inline_list_arch = plistlib.dumps({"$version": 100000, "$archiver": "NSKeyedArchiver", "$top": {"root": UID(1)}, "$objects": ["$null", ["a", "b"]]}, fmt=plistlib.FMT_BINARY)
+        with self.assertRaises(coredata.Unsupported):
+            coredata._decode_expression(inline_list_arch)
+        # mapc.py stand-in exits non-zero and writes no output file for inline list NSExpression
+        import base64, subprocess
+        expr = base64.b64encode(inline_list_arch).decode()
+        map_xml = f'''<database name="test">
+            <object type="XDDEVMAPPINGMODEL" id="z101"/>
+            <object type="XDDEVENTITYMAPPING" id="z102">
+                <attribute name="name" type="string">E</attribute>
+                <attribute name="sourcename" type="string">Item</attribute>
+                <attribute name="destinationname" type="string">Item</attribute>
+                <relationship name="attributemappings" type="0/0" destination="XDDEVATTRIBUTEMAPPING" idrefs="z103"/>
+            </object>
+            <object type="XDDEVATTRIBUTEMAPPING" id="z103">
+                <attribute name="name" type="string">title</attribute>
+                <attribute name="valueexpressiondata" type="binary">{expr}</attribute>
+            </object>
+        </database>'''
+        with tmp() as t:
+            pkg = os.path.join(t, "M.xcmappingmodel")
+            os.makedirs(pkg)
+            wr(os.path.join(pkg, "xcmapping.xml"), map_xml)
+            out = os.path.join(t, "out.cdm")
+            mapc_py = os.path.join(HERE, "../swiftbuild/standins/mapc.py")
+            r = subprocess.run([sys.executable, "-I", mapc_py, pkg, out], capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertNotIn("AttributeError", r.stderr)
+            self.assertFalse(os.path.exists(out))
+
     def test_7_oversized_dict_over_4543(self):
-        for pair in ((11959, 7391), (19447, 12019), (31231, 19302), (50177, 31011), (80599, 49813), (129457, 80009), (207931, 128508)):
+        for pair in ((11959, 7391), (19447, 12019), (31231, 19302), (50683, 31324), (81919, 50629), (132607, 81956), (214519, 132580)):
             self.assertIn(pair, coredata.DICT_SIZES)
         keys = [f"key_{i}" for i in range(5200)]
         out1 = coredata.dict_order(keys)

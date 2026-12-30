@@ -272,33 +272,52 @@ def validation(a):
     return preds, warns
 
 
+def _decimal_parse(text):
+    """Parse and validate a Decimal string against NSDecimal (38-digit mantissa, exponent [-128, 127])."""
+    import decimal
+    ctx = decimal.Context(prec=38, traps=[decimal.InvalidOperation, decimal.Inexact, decimal.Overflow, decimal.Underflow])
+    try:
+        d = ctx.create_decimal(text)
+    except (decimal.InvalidOperation, decimal.Inexact, decimal.Overflow, decimal.Underflow, ValueError, TypeError) as e:
+        raise Unsupported(f"attribute default: invalid or unrepresentable Decimal {text!r}") from e
+    if not d.is_finite():
+        raise Unsupported(f"attribute default: non-finite Decimal {text!r}")
+    if d == 0:
+        return decimal.Decimal(0), False, 0, -1
+    neg = d < 0
+    try:
+        norm = ctx.normalize(d)
+    except (decimal.InvalidOperation, decimal.Inexact, decimal.Overflow, decimal.Underflow) as e:
+        raise Unsupported(f"attribute default: invalid or unrepresentable Decimal {text!r}") from e
+    _, digits, exp = norm.as_tuple()
+    mantissa = int("".join(str(x) for x in digits)) if digits else 0
+    while mantissa and mantissa % 10 == 0:
+        mantissa //= 10
+        exp += 1
+    if not (-128 <= exp <= 127):
+        raise Unsupported(f"attribute default: Decimal exponent {exp} outside NSDecimal range [-128, 127]")
+    if mantissa.bit_length() > 128:
+        raise Unsupported("attribute default: Decimal mantissa overflows 128-bit NSDecimal")
+    return norm, neg, mantissa, exp
+
+
 def _decimal_fields(text):
     """Encode a decimal string into NSDecimalNumberPlaceholder archive fields."""
-    import decimal
-    with decimal.localcontext() as ctx:
-        ctx.prec = 38
-        try:
-            d = decimal.Decimal(text)
-        except (decimal.InvalidOperation, ValueError, TypeError) as e:
-            raise Unsupported(f"attribute default: invalid Decimal {text!r}") from e
-        if not d.is_finite():
-            raise Unsupported(f"attribute default: non-finite Decimal {text!r}")
-        if d == 0:
-            return {"NS.mantissa": Raw(bytes(16)), "NS.negative": False, "NS.exponent": -1, "NS.mantissa.bo": 1, "NS.length": 0, "NS.compact": False}
-        neg = d < 0
-        _, digits, exp = d.normalize().as_tuple()
-        mantissa = int("".join(str(x) for x in digits)) if digits else 0
-        while mantissa and mantissa % 10 == 0:
-            mantissa //= 10
-            exp += 1
-        if not (-128 <= exp <= 127):
-            raise Unsupported(f"attribute default: Decimal exponent {exp} outside NSDecimal range [-128, 127]")
-        if mantissa.bit_length() > 128:
-            raise Unsupported(f"attribute default: Decimal mantissa overflows 128-bit NSDecimal")
-        raw = mantissa.to_bytes(16, "little", signed=False)
-        nbytes = max(1, (mantissa.bit_length() + 7) // 8)
-        nshorts = (nbytes + 1) // 2
-        return {"NS.mantissa": Raw(raw), "NS.negative": bool(neg), "NS.exponent": int(exp), "NS.mantissa.bo": 1, "NS.length": nshorts, "NS.compact": True}
+    _, neg, mantissa, exp = _decimal_parse(text)
+    if mantissa == 0:
+        return {"NS.mantissa": Raw(bytes(16)), "NS.negative": False, "NS.exponent": -1, "NS.mantissa.bo": 1, "NS.length": 0, "NS.compact": False}
+    raw = mantissa.to_bytes(16, "little", signed=False)
+    nbytes = max(1, (mantissa.bit_length() + 7) // 8)
+    nshorts = (nbytes + 1) // 2
+    return {"NS.mantissa": Raw(raw), "NS.negative": bool(neg), "NS.exponent": int(exp), "NS.mantissa.bo": 1, "NS.length": nshorts, "NS.compact": True}
+
+
+def _parse_uuid_default(d):
+    import uuid as _uuid
+    try:
+        return _uuid.UUID(d).bytes
+    except (ValueError, TypeError, AttributeError) as e:
+        raise Unsupported(f"attribute default: invalid UUID {d!r}") from e
 
 
 def _decode_binary_default(d):
@@ -321,7 +340,6 @@ def _parse_date_default(d):
 
 
 def default_value(a):
-    import uuid as _uuid
     d = a["default"]
     if a.get("date_default") is not None: return Obj("NSDate", {"NS.time": _parse_date_default(a["date_default"])})  # 4.INIX-608: DateDefault of examples/coredata-codegen
     if d is None: return None
@@ -332,7 +350,7 @@ def default_value(a):
     if a["type"] == "Binary":
         return _decode_binary_default(d)
     if a["type"] == "UUID":
-        return Obj("NSUUID", {"NS.uuidbytes": Raw(_uuid.UUID(d).bytes)})
+        return Obj("NSUUID", {"NS.uuidbytes": Raw(_parse_uuid_default(d))})
     if a["type"] == "URI":
         return Obj("NSURL", {"NS.relative": d, "NS.base": None})
     if a["type"] == "Boolean": return Box({"YES": True, "NO": False}[d])
@@ -623,8 +641,8 @@ def cf_string_hash(s):
 DICT_SIZES = [
     (1, 1), (3, 3), (7, 6), (13, 11), (23, 19), (41, 32), (71, 52), (127, 85), (191, 118), (251, 155), (383, 237), (631, 390),
     (1087, 672), (1723, 1065), (2803, 1732), (4523, 2795), (7351, 4543),
-    (11959, 7391), (19447, 12019), (31231, 19302), (50177, 31011),
-    (80599, 49813), (129457, 80009), (207931, 128508),
+    (11959, 7391), (19447, 12019), (31231, 19302), (50683, 31324),
+    (81919, 50629), (132607, 81956), (214519, 132580),
 ]
 
 
@@ -1306,8 +1324,10 @@ def _decode_expression(data):
                         res = L(cname, [rebuild(x, depth + 1) for x in v["NS.objects"]])
                     else:
                         res = Obj(cname, {k: rebuild(x, depth + 1) for k, x in v.items() if k != "$class"})
+                elif isinstance(v, list):
+                    raise Unsupported("value expression: inline list in NSExpression archive is not supported")
                 else:
-                    res = v
+                    raise Unsupported(f"value expression: unsupported value type {type(v).__name__} in NSExpression archive")
             finally:
                 if uid is not None:
                     visiting.discard(uid)
@@ -1431,8 +1451,8 @@ def _value_class(a):
 
 
 def _decimal_string(text):
-    from decimal import Decimal
-    d = Decimal(text); return str(d.normalize() if d != 0 else Decimal(0))
+    norm, _, _, _ = _decimal_parse(text)
+    return str(norm)
 
 
 def _property_flags(a):
@@ -1444,7 +1464,6 @@ def _property_flags(a):
 
 def _put_default(o, a, A2, A3, A4=None):
     """The default value of an attribute record, by attribute type (`-[NSAttributeDescription _writeIntoData:...]`): a zero word, or 1 and the value."""
-    import uuid as _uuid
     d, t = a["default"], a["type"]
     if a.get("date_default") is not None:
         o.u32(1); o.pad(8); o.raw(struct.pack(">d", _parse_date_default(a["date_default"]))); return
@@ -1457,14 +1476,13 @@ def _put_default(o, a, A2, A3, A4=None):
     elif t == "Float": o.pad(4); o.raw(struct.pack(">f", float(d)))
     elif t == "Date": o.pad(8); o.raw(struct.pack(">d", _parse_date_default(d)))
     elif t == "Decimal":
-        _decimal_fields(d)
         o.u32(A3.get(_decimal_string(d)))
     elif t == "String": o.u32(A2.get(d))
     elif t == "Binary":
         raw = _decode_binary_default(d)
         o.u32(A4.get(raw) if A4 is not None else 0)
     elif t == "UUID":
-        o.u32(A4.get(_uuid.UUID(d).bytes) if A4 is not None else 0)
+        o.u32(A4.get(_parse_uuid_default(d)) if A4 is not None else 0)
     elif t == "URI":
         o.u32(A2.get(d))
     else:
@@ -1709,14 +1727,12 @@ def omo_bytes(m, hashes, archive_string, *, subentity_order=None):
             if a["transformer"]: A2.add(a["transformer"])
             if a["default"] is not None:
                 if a["type"] == "Decimal":
-                    _decimal_fields(a["default"])
                     A3.add(_decimal_string(a["default"]))
                 elif a["type"] in ("String", "URI", "Transformable"): A2.add(a["default"])
                 elif a["type"] == "Binary":
                     A4.add(_decode_binary_default(a["default"]))
                 elif a["type"] == "UUID":
-                    import uuid as _uuid
-                    A4.add(_uuid.UUID(a["default"]).bytes)
+                    A4.add(_parse_uuid_default(a["default"]))
                 elif a["type"] == "Date":
                     _parse_date_default(a["default"])
             if a.get("date_default") is not None:
@@ -1842,9 +1858,7 @@ if IS_XCODE_27:  # 4.INIX-519: Xcode 27.x's momc hands the same hierarchy out wi
 
 
 def _flattened(m, n, subentity_order=None):
-    """The entity and its descendants in the order Core Data stores them.
-    Uses measured FLATTENED entries when present for Xcode 26/27 byte parity, and
-    falls back to deterministic sorted order for other hierarchies (H-set, T04, etc.)."""
+    """The entity and its descendants in the order Core Data stores them."""
     d = _descendants(m, n)
     if subentity_order is not None and n in subentity_order:
         order = subentity_order[n]
@@ -1853,9 +1867,9 @@ def _flattened(m, n, subentity_order=None):
         return order
     if not d: return [n]
     key = tuple(sorted((x, e["parent"]) for x, e in m["ents"].items()))
-    if key in FLATTENED and n in FLATTENED[key]:
-        return FLATTENED[key][n]
-    return sorted([n] + d)
+    if key not in FLATTENED or n not in FLATTENED[key]:
+        raise Unsupported(f"omo: the order of the subentities of {n} depends on object addresses; only the hierarchy of the oracle is verified")
+    return FLATTENED[key][n]
 
 
 def _descendants(m, n):

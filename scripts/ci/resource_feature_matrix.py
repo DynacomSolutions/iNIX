@@ -1020,10 +1020,10 @@ def _data_model_features() -> list[dict[str, Any]]:
         ),
         _feature(
             "dm-refusal-address-ordered-omo-subentities",
-            "Deterministic sorted order for unmeasured .omo subentity sets",
-            "partial",
+            "Refusal of unmeasured .omo subentity hierarchies",
+            "unsupported",
             ALL_PLATFORMS,
-            "Uses measured FLATTENED order for oracle hierarchies and deterministic sorted order for other hierarchies (11 H-set models + T04) instead of refusing; xcode27_compare omo3 compares strictly against real Apple oracle runs.",
+            "Refuses unmeasured .omo subentity hierarchies because their flattened order depends on CFSet object addresses; only measured oracle hierarchies in FLATTENED are emitted (135 of 135 byte-equal in omo3 across three momc runs).",
             "scripts/appletools/coredata.py (_flattened); scripts/appletools/selftest.py",
         ),
         _feature(
@@ -1079,7 +1079,7 @@ def _data_model_features() -> list[dict[str, Any]]:
             "Dictionaries with more than 4,543 names",
             "partial",
             ALL_PLATFORMS,
-            "Extends DICT_SIZES with Apple's published CFBasicHash.c capacity pairs from (11959, 7391) through (207931, 128508) instead of capping at 4,543 names.",
+            "Extends DICT_SIZES with Apple's published CFBasicHash.c capacity pairs from (11959, 7391) through (214519, 132580) instead of capping at 4,543 names.",
             "scripts/appletools/coredata.py (dict_order, dict_order_sized)",
         ),
         _feature(
