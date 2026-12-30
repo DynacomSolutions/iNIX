@@ -68,7 +68,7 @@ _FONT_5X7 = {
 }
 _FONT_FALLBACK = (31, 17, 17, 17, 17, 17, 31)
 
-def text_subpaths(text, x, y, size, anchor="start", y_up=False):
+def text_subpaths(text, x, y, size, anchor="start", y_up=False, budget=None, max_rects=None, where="."):
     """Build deterministic filled rectangle subpaths for `text` at baseline (x, y) with cap height `size`.
     When `y_up` is True (PDF text space), positive Y points upward; otherwise downward (SVG)."""
     if not text or size <= 0: return [], 0.0
@@ -86,6 +86,11 @@ def text_subpaths(text, x, y, size, anchor="start", y_up=False):
                 if bits & (16 >> cx):
                     cx0 = cx
                     while cx < 5 and (bits & (16 >> cx)): cx += 1
+                    if budget is not None:
+                        budget[1] -= 1
+                        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds path segment limit")
+                    if max_rects is not None and len(out) >= max_rects:
+                        raise W.SecurityError(where, "PDF exceeds operator limit")
                     x0, x1 = ox + cx0 * cell, ox + cx * cell
                     if y_up:
                         y1, y0 = y + (7 - ry) * cell, y + (6 - ry) * cell
@@ -452,8 +457,8 @@ def _parse_filter_ref(where, value, ids):
                 ops.append({"op": "colormatrix", "m": (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2125, 0.7154, 0.0721, 0, 0)})
             else:
                 bad(where, f"feColorMatrix type '{kind}'")
-        elif ctag in ("feComposite", "feMerge", "feMergeNode", "feBlend"):
-            pass  # accepted for compatibility with common drop-shadow/glow filter chains
+        else:
+            bad(where, f"filter primitive '{ctag}'")
     return tuple(ops)
 
 def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budget=None):
@@ -546,7 +551,7 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         path = []
         for rx, ry, txt in runs:
             if txt:
-                sub, _ = text_subpaths(txt, rx, ry, fs, anchor=anchor, y_up=False)
+                sub, _ = text_subpaths(txt, rx, ry, fs, anchor=anchor, y_up=False, budget=budget, where=where)
                 path.extend(sub)
         if not path: return
         f = st["@fill"]
@@ -616,10 +621,15 @@ def self_test():
     assert not svg('<rect width="0" height="4"/><path d="" /><a><rect width="1" height="1"/></a><foreignObject><rect width="1" height="1"/></foreignObject>').items and len(svg('<g display="none"><rect width="1" height="1"/></g><symbol id="s"><rect width="1" height="1"/></symbol>').items) == 2
     assert svg('<text x="0" y="7" font-size="7">A</text>').items
     assert isinstance(svg('<defs><filter id="f"><feGaussianBlur stdDeviation="1"/></filter></defs><rect width="4" height="4" filter="url(#f)"/>').items[0], Group)
-    for body in ('<rect width="1" height="1" filter="url(#missing)"/>', '<path d="M0 0 k"/>', '<defs><linearGradient id="g"/></defs><rect width="1" height="1" fill="url(#g)"/>', '<use href="#none"/>', '<rect id="r" width="2" height="2"/><use href="#r" width="4" height="4"/>',
+    for body in ('<rect width="1" height="1" filter="url(#missing)"/>',
+                 '<defs><filter id="f"><feMerge><feMergeNode/></feMerge></filter></defs><rect width="1" height="1" filter="url(#f)"/>',
+                 '<defs><filter id="f"><feTurbulence baseFrequency="0.05"/></filter></defs><rect width="1" height="1" filter="url(#f)"/>',
+                 '<path d="M0 0 k"/>', '<defs><linearGradient id="g"/></defs><rect width="1" height="1" fill="url(#g)"/>', '<use href="#none"/>', '<rect id="r" width="2" height="2"/><use href="#r" width="4" height="4"/>',
                  '<defs><symbol id="s" viewBox="0 0 4 4" transform="scale(2)"><path d="M0 0h1v1z"/></symbol></defs><use href="#s" width="4" height="4"/>', '<defs><clipPath id="c"><path d="M0 0h4v4z"/><path d="M0 0h4v4z" transform="scale(2)"/></clipPath></defs><rect width="4" height="4" clip-path="url(#c)"/>'):
         try: svg(body); raise AssertionError(body)
         except CarError: pass
+    try: svg('<text x="0" y="7" font-size="7">' + ("A" * 50000) + '</text>'); raise AssertionError("svg text DoS")
+    except W.SecurityError: pass
     print("svgdraw ok")
 
 if __name__ == "__main__": self_test()

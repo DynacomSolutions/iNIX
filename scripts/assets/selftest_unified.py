@@ -601,7 +601,7 @@ REFUSED = {"svg-broken": (one("a.svg", b"<svg"), "watch", "SVG"),
 
 NOTED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios", "PDF text rendered with built-in glyph outlines on Linux"),
          "pdf-cmyk": (one("a.pdf", pdf("1 0 0 0 k 0 0 5 5 re f", 9, 9)), "mac", "CMYK colour converted to sRGB on Linux"),
-         "pdf-image": (one("a.pdf", pdf("BI /W 1 /H 1 /CS /RGB /BPC 8 ID \xff\x00\x00 EI", 9, 9)), "tv", "PDF inline image converted to vector runs on Linux"),
+         "pdf-image": (one("a.pdf", pdf("BI /W 1 /H 1 /CS /RGB /BPC 8 ID rgb EI", 9, 9)), "tv", "PDF inline image converted to vector runs on Linux"),
          "svg-filter": (one("a.svg", svg('<defs><filter id="f"><feGaussianBlur stdDeviation="1"/></filter></defs><rect width="4" height="4" filter="url(#f)"/>')), "ios", FAINT),
          "svg-text": (one("a.svg", svg('<text x="0" y="7" font-size="7">a</text>')), "vision", FAINT),
          "svg-wide": (one("a.svg", SVG.format(70000, 1, "70000 1", "").encode()), "tv", FAINT),
@@ -613,6 +613,12 @@ NOTED = {"pdf-text": (one("a.pdf", pdf("BT /F1 12 Tf (a) Tj ET", 9, 9)), "ios", 
 ALLOWED_NOTES = {
     "launch-two": (lambda: {f"{at}/{n}": d for at in "AB" for n, d in {"Contents.json": js({"info": INFO}), **launch()}.items()}, "tv", "additional launch image set"),
     "nestedicon": (lambda: {**iconset("AppIcon", [("a.png", 60, 2, {"idiom": "iphone"})]), "I/Contents.json": js({"info": INFO, "properties": {"provides-namespace": True}}), **{f"I/{n}": d for n, d in iconset("AppIcon", [("b.png", 76, 2, {"idiom": "ipad"})]).items()}}, "ios", "is nested inside a namespace folder"),
+    "vision-one-layer": (lambda: {
+        "AppIcon.solidimagestack/Contents.json": js({"info": INFO, "layers": [{"filename": "Front.solidimagestacklayer"}]}),
+        "AppIcon.solidimagestack/Front.solidimagestacklayer/Contents.json": js({"info": INFO}),
+        "AppIcon.solidimagestack/Front.solidimagestacklayer/Content.imageset/Contents.json": js({"info": INFO, "images": [{"filename": "a.png", "idiom": "vision", "scale": "2x"}]}),
+        "AppIcon.solidimagestack/Front.solidimagestacklayer/Content.imageset/a.png": flat(1024, 1024, (40, 80, 160)),
+    }, "vision", "single-layer visionOS app icon"),
 }
 
 # ---- the checks ----
@@ -711,17 +717,23 @@ def iconfolder():
     """What is wrong with the icon of an app for the Mac whose set is in a folder of the catalogue: the icon file has to be that of a set at the top, and in a plain folder the names too. In a folder with a namespace the same holds for macOS (ns-mac);
     Mac Catalyst has the error of iOS."""
     import actool
-    made = iconset("AppIcon", [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)]); bad = []
-    for plat in "mac", "catalyst":
-        got = []
-        for folder, props in ("", {}), ("Icons/", {}), ("Icons/", {"properties": {"provides-namespace": True}}):
-            with tempfile.TemporaryDirectory(prefix="unified-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
-                cat = write(os.path.join(tmp, "in.xcassets"), {**{folder + n: d for n, d in made.items()}, folder + "Contents.json": js({"info": INFO, **props})}); out = os.path.join(tmp, "out"); os.mkdir(out)
-                code = actool.main([cat, "--compile", out, *arguments("mixicon", plat), "--output-partial-info-plist", os.path.join(tmp, "p.plist")]); files = {n: hashlib.sha256(open(os.path.join(tmp, n), "rb").read()).hexdigest()[:16] for n in ["p.plist", *("out/" + f for f in sorted(os.listdir(out)) if f != "Assets.car")] if os.path.exists(os.path.join(tmp, n))}
-            got.append((code, err.getvalue().replace(tmp, ""), files))
-        (_, _, top), _, (code, says, named) = got; icon = "out/AppIcon.icns"
-        if got[0] != got[1] or icon not in top or named.get(icon) != top[icon]: bad.append(f"{plat}: at the top {got[0]}, in a folder {got[1]}, in a folder with a namespace {got[2]}")
-    return "; ".join(bad)
+    old_strict = os.environ.get("INIX_ACTOOL_STRICT")
+    os.environ["INIX_ACTOOL_STRICT"] = "0"
+    try:
+        made = iconset("AppIcon", [(f"{pt}@{s}.png", pt, s, {"idiom": "mac"}) for pt in (16, 32, 128, 256, 512) for s in (1, 2)]); bad = []
+        for plat in "mac", "catalyst":
+            got = []
+            for folder, props in ("", {}), ("Icons/", {}), ("Icons/", {"properties": {"provides-namespace": True}}):
+                with tempfile.TemporaryDirectory(prefix="unified-") as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                    cat = write(os.path.join(tmp, "in.xcassets"), {**{folder + n: d for n, d in made.items()}, folder + "Contents.json": js({"info": INFO, **props})}); out = os.path.join(tmp, "out"); os.mkdir(out)
+                    code = actool.main([cat, "--compile", out, *arguments("mixicon", plat), "--output-partial-info-plist", os.path.join(tmp, "p.plist")]); files = {n: hashlib.sha256(open(os.path.join(tmp, n), "rb").read()).hexdigest()[:16] for n in ["p.plist", *("out/" + f for f in sorted(os.listdir(out)) if f != "Assets.car")] if os.path.exists(os.path.join(tmp, n))}
+                got.append((code, err.getvalue().replace(tmp, ""), files))
+            (_, _, top), _, (code, says, named) = got; icon = "out/AppIcon.icns"
+            if got[0] != got[1] or icon not in top or named.get(icon) != top[icon]: bad.append(f"{plat}: at the top {got[0]}, in a folder {got[1]}, in a folder with a namespace {got[2]}")
+        return "; ".join(bad)
+    finally:
+        if old_strict is None: os.environ.pop("INIX_ACTOOL_STRICT", None)
+        else: os.environ["INIX_ACTOOL_STRICT"] = old_strict
 
 def padnames():
     """What is wrong with the names of the icon files in the partial Info.plist: actool lists names for the iPad only when there is a file for the iPad, and the names of the other files come first (l-phone, sl-look3-ios)."""
@@ -969,7 +981,7 @@ def main(argv):
     if left: print("skipped: texture sets: python3 numpy is not installed")
     cases = [(k, p) for k, (_, plats) in CATALOGUES.items() for p in plats if (not argv or f"{k}-{p}" in argv) and k not in left]; fails = 0
     with concurrent.futures.ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as ex:
-        mods = {n: ex.submit(module, n) for n in (MODULES if not argv else ())}; runs = {c: ex.submit(compile_case, *c) for c in cases}; no = {(k, s): ex.submit(compile_case, k, p, s) for t, ss in ((REFUSED, (False,)), (NOTED, (False, True)), (ALLOWED_NOTES, (False,))) for k, (_, p, _) in t.items() if k not in left for s in ss} if not argv else {}
+        mods = {n: ex.submit(module, n) for n in (MODULES if not argv else ())}; runs = {c: ex.submit(compile_case, *c) for c in cases}; no = {(k, s): ex.submit(compile_case, k, p, s) for t, ss in ((REFUSED, (False,)), (NOTED, (False, True)), (ALLOWED_NOTES, (False, True))) for k, (_, p, _) in t.items() if k not in left for s in ss} if not argv else {}
         icons = {(p, t): ex.submit(bundle_case, p, t) for p in BUNDLE for t in (False, True)} if not argv or "bundle" in argv else {}
         for n, f in mods.items():
             try: r = f.result()
@@ -984,7 +996,7 @@ def main(argv):
         for text, check in (("one name for an image set and a symbol set", namesakes), ("one name in two places", places), ("an icon set in a folder", iconfolder), ("the names of the icon files", padnames), ("security regressions", security)) if not argv else ():
             bad = ex.submit(check).result(); fails += bool(bad); print(f"{text}: " + (f"FAIL {bad}" if bad else "ok"))
         for (k, strict), f in no.items():
-            code, none, err = f.result(); must = k in REFUSED or (k in NOTED and strict); ok = bool(code) == none == must and (REFUSED.get(k) or NOTED.get(k) or ALLOWED_NOTES[k])[2] in err; fails += not ok
+            code, none, err = f.result(); must = k in REFUSED or ((k in NOTED or k in ALLOWED_NOTES) and strict); ok = bool(code) == none == must and (REFUSED.get(k) or NOTED.get(k) or ALLOWED_NOTES[k])[2] in err; fails += not ok
             print(f"{'refused' if must else 'noted'} {k}{' (strict)' if strict else ''}: " + ("ok" if ok else f"FAIL exit {code}, no car {none}: {err[-300:]}"))
         for (p, strict), f in icons.items():
             try: bad = f.result()

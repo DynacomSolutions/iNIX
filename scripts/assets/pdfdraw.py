@@ -222,7 +222,7 @@ PACKED = "80e79ecf6f2fbcc7"
 
 class Space:
     """A colour space. raw: what the document names; the key of a device space never equals that of its profile. rgb(components): sRGB values 0 to 1."""
-    def __init__(s, n, profile=None, alternate=None): s.n, s.device = n, profile is None; s.profile = PROFILE(n) if s.device else profile; s.key = (n, s.profile); s.alternate = alternate or ("DeviceRGB" if n == 3 else "DeviceGray"); s.exact, s.curves = True, None
+    def __init__(s, n, profile=None, alternate=None): s.n, s.device = n, profile is None; s.profile = PROFILE(3 if n == 4 else n) if s.device else profile; s.key = (n, s.profile); s.alternate = alternate or ("DeviceCMYK" if n == 4 else "DeviceRGB" if n == 3 else "DeviceGray"); s.exact, s.curves = n != 4, None
     def read(s, where):
         """Reads the curves and the matrix of an ICC profile other than sRGB."""
         p = s.profile
@@ -235,7 +235,7 @@ class Space:
             m = [[v / 65536 for v in struct.unpack(">3i", tags[t][8:20])] for t in (b"rXYZ", b"gXYZ", b"bXYZ")]; q = [[v / 65536 for v in c] for c in ((28578, 14581, 912), (25241, 46981, 6362), (9376, 3972, 46799))]; s.m = solve(q, m)
         return s
     def rgb(s, c):
-        if not s.curves: return tuple(c) if s.n == 3 else (c[0],) * 3
+        if not s.curves: return _cmyk_to_rgb(*c) if s.n == 4 else tuple(c) if s.n == 3 else (c[0],) * 3
         lin = [f(v) for f, v in zip(s.curves, c)]
         return tuple(srgb_encoded(sum(lin[j] * s.m[j][i] for j in range(3))) for i in range(3)) if s.n == 3 else (srgb_encoded(lin[0]),) * 3
 
@@ -371,7 +371,9 @@ class Content:
             s.line = new
         if g.intent != s.intent: s.intent = g.intent; s.out += ["/" + g.intent, "ri"]
         for k, on, op in (("f", fill, "sc"), ("s", stroke, "SC")):
-            space, comps, alpha = (g.fill, g.stroke)[k == "s"]; alpha = (g.ca, g.CA)[k == "s"]; c = (comps, None if space.device and space.n == 1 else space.key, alpha)
+            space, comps, alpha = (g.fill, g.stroke)[k == "s"]; alpha = (g.ca, g.CA)[k == "s"]
+            if space.device and space.n == 4: space, comps = Space(3), _cmyk_to_rgb(*comps)
+            c = (comps, None if space.device and space.n == 1 else space.key, alpha)
             if not on or c == s.colour[k]: continue
             if c[:2] != s.colour[k][:2] or s.raw[k] or c[1]:
                 if s.raw[k] != space.key: s.out += ["/" + s.w.space(s, space), "cs" if k == "f" else "CS"]
@@ -482,7 +484,7 @@ class Page:
             return Space(3 if "RGB" in v else 1)
         if v in ("DeviceCMYK", "CMYK"):
             s.notes.add("CMYK colour converted to sRGB on Linux")
-            return Space(3)
+            return Space(4)
         if isinstance(v, list) and v and v[0] == "ICCBased":
             st = s.f.get(v[1]); n = s.f.get(st.d.get("N"))
             if n not in (1, 3): bad(s.where, "CMYK colour profile" if n == 4 else "colour profile")
@@ -608,8 +610,10 @@ class Page:
                             continue
                         txt = _pdf_str_text(it)
                         if not txt: continue
-                        subs, width = S.text_subpaths(txt, cur_x, g.ts, fs, anchor="start", y_up=True)
+                        subs, width = S.text_subpaths(txt, cur_x, g.ts, fs, anchor="start", y_up=True, max_rects=500000 - s.ops, where=s.where)
                         for sub, _closed in subs:
+                            s.ops += 1
+                            if s.ops > 500000: raise W.SecurityError(s.where, "PDF exceeds operator limit")
                             x0, y0 = sub[0]
                             x1, y1 = sub[2][0]
                             t_ops.append(("re", (x0 * hz, y0), ((x1 - x0) * hz, y1 - y0)))
@@ -637,31 +641,36 @@ class Page:
                 iw = int(d.get("W", d.get("Width", 0)))
                 ih = int(d.get("H", d.get("Height", 0)))
                 bpc = int(d.get("BPC", d.get("BitsPerComponent", 8)))
+                if d.get("IM") or d.get("ImageMask"): bad(s.where, "inline image mask")
                 if iw <= 0 or ih <= 0 or iw * ih > W.MAX_PIXELS: bad(s.where, "invalid inline image dimensions")
+                if bpc not in (1, 8): bad(s.where, f"inline image BitsPerComponent {bpc}")
+                cs_val = d.get("CS", d.get("ColorSpace", "RGB"))
+                cs_name = str(cs_val)
+                if cs_name in ("G", "DeviceGray"): ncomp = 1
+                elif cs_name in ("RGB", "DeviceRGB"): ncomp = 3
+                elif cs_name in ("CMYK", "DeviceCMYK"): ncomp = 4
+                else: bad(s.where, f"inline image colour space {cs_name}")
+                if bpc == 1 and ncomp != 1: bad(s.where, f"1-bit inline image with colour space {cs_name}")
                 flt = d.get("F", d.get("Filter"))
                 if flt:
                     flt_map = {"Fl": "FlateDecode", "AHx": "ASCIIHexDecode", "A85": "ASCII85Decode"}
                     flist = [Name(flt_map.get(str(f), str(f))) for f in (flt if isinstance(flt, list) else [flt])]
                     img_raw = s.f.data(Stream({"Filter": flist}, img_raw))
-                cs_val = d.get("CS", d.get("ColorSpace", "RGB"))
-                if isinstance(cs_val, Name): cs_name = str(cs_val)
-                else: cs_name = str(cs_val)
-                if cs_name in ("G", "DeviceGray"): ncomp = 1
-                elif cs_name in ("CMYK", "DeviceCMYK"): ncomp = 4
-                else: ncomp = 3
+                row_bytes_len = (iw * ncomp * bpc + 7) // 8
+                expected_len = row_bytes_len * ih
+                if len(img_raw) != expected_len:
+                    bad(s.where, f"inline image data length {len(img_raw)} does not match expected {expected_len}")
                 s.notes.add("PDF inline image converted to vector runs on Linux")
                 def _px_rgb(row_bytes, px_idx):
                     if bpc == 1:
                         byte_i = px_idx // 8
-                        bit = (row_bytes[byte_i] >> (7 - (px_idx % 8))) & 1 if byte_i < len(row_bytes) else 0
+                        bit = (row_bytes[byte_i] >> (7 - (px_idx % 8))) & 1
                         return (float(bit), float(bit), float(bit))
                     off = px_idx * ncomp
-                    if off + ncomp > len(row_bytes): return (0.0, 0.0, 0.0)
                     vals = [row_bytes[off + c] / 255.0 for c in range(ncomp)]
                     if ncomp == 1: return (vals[0], vals[0], vals[0])
                     if ncomp == 4: return _cmyk_to_rgb(*vals)
                     return (vals[0], vals[1], vals[2])
-                row_bytes_len = (iw * ncomp * bpc + 7) // 8
                 ig = g.copy()
                 rgb_sp = s.space(Name("DeviceRGB"), res)
                 for py in range(ih):
@@ -675,6 +684,8 @@ class Page:
                         px0 = px
                         px += 1
                         while px < iw and _px_rgb(rslice, px) == col: px += 1
+                        s.ops += 1
+                        if s.ops > 500000: raise W.SecurityError(s.where, "PDF exceeds operator limit")
                         ig.fill = (rgb_sp, col, 1)
                         s.paint(content, ig, [("re", (px0 / iw, y0), ((px - px0) / iw, rh))], "f")
             elif o == "Do":
@@ -698,7 +709,7 @@ def document(data, where):
 
 def self_test():
     assert hashlib.sha256(srgb_profile()).hexdigest() == "2b3aa1645779a9e634744faf9b01e9102b0c9b88fd6deced7934df86b949af7e", "the public sRGB profile"
-    page = lambda body, res="", box="0 0 8 8": (lambda b: b"%%PDF-1.4\n1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n2 0 obj\n<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[%s]/Resources<<%s>>/Contents 4 0 R>>\nendobj\n4 0 obj\n<</Length %d>>\nstream\n%s\nendstream\nendobj\ntrailer\n<</Root 1 0 R>>\n" % (box.encode(), res.encode(), len(b), b))(body.encode())
+    page = lambda body, res="", box="0 0 8 8": (lambda b: b"%%PDF-1.4\n1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n2 0 obj\n<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[%s]/Resources<<%s>>/Contents 4 0 R>>\nendobj\n4 0 obj\n<</Length %d>>\nstream\n%s\nendstream\nendobj\ntrailer\n<</Root 1 0 R>>\n" % (box.encode(), res.encode(), len(b), b))(body.encode("latin1"))
     def text(body, **k): out = document(page(body, **k), "t")[1]; return zlib.decompress(re.search(rb"stream\n(.*?)\nendstream", out, re.S)[1]).decode()
     assert text("") == "q Q" and text("0 g 1 1 2 2 re f") == "q Q q 1 1 2 2 re f Q"
     assert text("q 1 0 0 rg 2 0 0 2 1 1 cm 1 1 2 2 re f Q 0 0 5 5 re W n 0 0 1 RG 1 1 m 3 4 l S") == "q Q q /Cs1 cs 1 0 0 sc 3 3 4 4 re f Q q 0 0 5 5 re W n /Cs1 CS 0 0 1 SC 1\n1 m 3 4 l S Q"
@@ -711,10 +722,17 @@ def self_test():
     assert "other than sRGB" in notes("/C cs 0.5 sc 1 1 2 2 re f", "/ColorSpace<</C[/ICCBased 5 0 R]>>", grey(grey_profile()))[0]
     assert document(page("/F 12 Tf BT 0 0 Td (A) Tj ET"), "t")[0].items
     assert document(page("1 0 0 0 k 0 0 5 5 re f"), "t")[0].items[0].colour[:3] == (0, 255, 255)
+    assert document(page("/DeviceCMYK cs 0 0 0 1 sc 0 0 5 5 re f"), "t")[0].items[0].colour[:3] == (0, 0, 0)
     assert document(page("BI /W 2 /H 1 /CS /RGB /BPC 8 ID \xff\x00\x00\x00\x00\xff EI"), "t")[0].items
-    for b in ("1 m", "zz", "0 0 2147483648 1 re f"):
+    for b in ("1 m", "zz", "0 0 2147483648 1 re f", "BI /W 2 /H 1 /CS /RGB /BPC 0 ID \x00 EI",
+              "BI /W 2 /H 1 /CS /RGB /BPC 4 ID \x00\x00\x00 EI",
+              "BI /W 2 /H 1 /CS /RGB /BPC 8 ID \xff\x00 EI",
+              "BI /W 2 /H 1 /CS /Indexed /BPC 8 ID \x00\x00 EI",
+              "BI /W 1 /H 1 /IM true /BPC 1 ID \x00 EI"):
         try: document(page(b), "t"); raise AssertionError(b)
         except CarError: pass
+    try: document(page("/F 12 Tf BT 0 0 Td (" + ("A" * 60000) + ") Tj ET"), "t"); raise AssertionError("text DoS")
+    except W.SecurityError: pass
     print("pdfdraw ok")
 
 if __name__ == "__main__": self_test()

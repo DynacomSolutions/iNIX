@@ -856,17 +856,17 @@ def _asset_features() -> list[dict[str, Any]]:
         _feature(
             "assets-refusal-visionos-one-layer-icon",
             "Single-layer visionOS app icons",
-            "supported",
+            "partial",
             ["visionOS"],
-            "Compiles single-layer visionOS .solidimagestack app icons on Linux; still refuses empty 0-layer stacks.",
+            "Compiles single-layer visionOS .solidimagestack app icons on Linux with a strict-mode refusal because Apple actool requires at least 2 layers; still refuses empty 0-layer stacks.",
             "scripts/assets/visioncar.py; scripts/assets/unicar.py",
         ),
         _feature(
             "assets-refusal-reality-assets",
-            "Compilation of .rkassets to .reality on Linux",
+            "Compilation of .rkassets to an iNIX USDZ-backed .reality container on Linux",
             "partial",
             ["visionOS"],
-            "Compiles .rkassets bundles into deterministic, 64-byte-aligned .reality archives backed by USDZ with header.json and assetMap.json on Linux.",
+            "Compiles .rkassets bundles into deterministic, 64-byte-aligned iNIX USDZ-backed .reality containers (header.json, assetMap.json, assets/Scene.usdz) on Linux; Apple RealityKit load parity is not yet proven.",
             "scripts/reality/compile_reality.py; scripts/reality/usdz.py",
         ),
         _feature(

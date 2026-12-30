@@ -161,24 +161,43 @@ def _colormatrix_rows(rows, w, h, m):
             dst[i + 3] = up(na * 255)
     return out
 
-def _apply_filters(page, filters, scale):
+MAX_FILTER_PIXEL_OPS = 4_000_000  # cap total canvas_pixels * filter_ops per document
+
+def _charge_filter(filter_budget, cost):
+    if filter_budget is None: return
+    filter_budget[0] -= cost
+    if filter_budget[0] < 0: raise W.SecurityError(".", "SVG filter exceeds pixel operation budget")
+
+def _apply_filters(page, filters, scale, filter_budget=None):
     """Apply parsed SVG filter primitives to a Page's premultiplied BGRA rows."""
     w, h = page.w, page.h
     if not filters: return
+    px_count = w * h
     rows = page.rows
     for f in filters:
         op = f["op"]
         if op == "blur":
+            rx = min(32, max(0, int(round(f["sx"] * scale))))
+            ry = min(32, max(0, int(round(f["sy"] * scale))))
+            passes = max(1, 3 * ((1 if rx > 0 else 0) + (1 if ry > 0 else 0)))
+            _charge_filter(filter_budget, px_count * passes)
             rows = _blur_rows(rows, w, h, f["sx"] * scale, f["sy"] * scale)
         elif op == "offset":
+            _charge_filter(filter_budget, px_count)
             rows = _offset_rows(rows, w, h, f["dx"] * scale, f["dy"] * scale)
         elif op == "colormatrix":
+            _charge_filter(filter_budget, px_count)
             rows = _colormatrix_rows(rows, w, h, f["m"])
         elif op == "flood":
+            _charge_filter(filter_budget, px_count)
             r, g, b, a = f["colour"]
             px = bytes((up(b * a), up(g * a), up(r * a), up(255 * a)))
             rows = [bytearray(px * w) for _ in range(h)]
         elif op == "drop-shadow":
+            rx = min(32, max(0, int(round(f["sx"] * scale))))
+            ry = min(32, max(0, int(round(f["sy"] * scale))))
+            passes = 2 + 3 * ((1 if rx > 0 else 0) + (1 if ry > 0 else 0))
+            _charge_filter(filter_budget, px_count * passes)
             sr, sg, sb, sa = f["colour"]
             sh = [bytearray(4 * w) for _ in range(h)]
             for y in range(h):
@@ -200,16 +219,17 @@ def _apply_filters(page, filters, scale):
     page.rows = rows
     page.exact = False
 
-def draw(items, page, m, scale, clips=None):
+def draw(items, page, m, scale, clips=None, filter_budget=None):
     """Draws svgdraw items; m maps the document's points to pixels with y up, scale is its size."""
     if clips is None: clips = {}
+    if filter_budget is None: filter_budget = [MAX_FILTER_PIXEL_OPS]
     for it in items:
         if isinstance(it, svgdraw.Group):
             page.exact &= it.plain and len(it) == 1 or not page.cut()  # actool cuts the layer of a group with the clip box once more (fg-ios); a shape with a fill and a stroke is such a layer too
-            if len(it) == 1 and not isinstance(it[0], svgdraw.Group) and not it.layer and not it.filters: draw([it[0].faded(it.opacity)], page, m, scale, clips)
+            if len(it) == 1 and not isinstance(it[0], svgdraw.Group) and not it.layer and not it.filters: draw([it[0].faded(it.opacity)], page, m, scale, clips, filter_budget)
             else:
-                p = Page(page.w, page.h, page.frame); p.masks = page.masks; p.mask_bytes = page.mask_bytes; draw(it, p, m, scale, clips)
-                if it.filters: _apply_filters(p, it.filters, scale)
+                p = Page(page.w, page.h, page.frame); p.masks = page.masks; p.mask_bytes = page.mask_bytes; draw(it, p, m, scale, clips, filter_budget)
+                if it.filters: _apply_filters(p, it.filters, scale, filter_budget)
                 page.lay(p, it.opacity)
         else:
             clip = []
@@ -293,6 +313,11 @@ def self_test():
     p = page(svg('<rect x="1" y="2" width="3" height="4" fill="#336699"/>')); assert p.exact and bytes(p.rows[2]) == bytes(4) + bytes((0x99, 0x66, 0x33, 255)) * 3 + bytes(16) and not any(p.rows[1])
     p = page(svg('<rect width="8" height="8" fill="#ff0000"/><rect width="8" height="8" fill="#0000ff" fill-opacity=".5"/>')); assert bytes(p.rows[0][:4]) == bytes((128, 0, 127, 255)), bytes(p.rows[0][:4])
     p = page(svg('<g opacity=".5"><rect width="8" height="8" fill="#ff0000"/><rect width="4" height="8" fill="#0000ff"/></g>')); assert bytes(p.rows[0][:4]) == bytes((128, 0, 0, 128)) and bytes(p.rows[0][16:20]) == bytes((0, 0, 128, 128))
-    assert not page(svg('<path d="M1 1L7 2L3 7Z"/>')).exact; print("vectorcar ok")
+    assert not page(svg('<path d="M1 1L7 2L3 7Z"/>')).exact
+    # Filter pixel-op budget rejects excessive repeated blurs cleanly.
+    big = svg('<defs><filter id="f"><feGaussianBlur stdDeviation="4"/></filter></defs>' + ('<rect width="1024" height="1024" filter="url(#f)"/>' * 2), w=1024, h=1024)
+    try: render(svgdraw.document(big, "t"), 1, 1024, 1024); raise AssertionError("filter budget DoS")
+    except W.SecurityError: pass
+    print("vectorcar ok")
 
 if __name__ == "__main__": self_test()
