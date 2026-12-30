@@ -1043,15 +1043,20 @@ def compile_mapping_model(xcmapping_xml):
     mm = [o for o in objs.values() if o.get("type") == "XDDEVMAPPINGMODEL"]
     if len(mm) > 1: raise Unsupported("more than one mapping model")
     models = None
+    hs = hd = None
     if mm:
         ma = attrs(mm[0]); src, dst = (base64.b64decode(ma[k]) if k in ma else b"" for k in ("sourcemodeldata", "destinationmodeldata"))
-        if src[:6] == b"bplist" and dst[:6] == b"bplist": models = (xpm_model(src), xpm_model(dst))
+        if src[:6] == b"bplist" and dst[:6] == b"bplist":
+            models = (xpm_model(src), xpm_model(dst))
+            hs, hd = model_hashes(models[0]), model_hashes(models[1])
         elif src[:6] == b"bplist" or dst[:6] == b"bplist": raise Unsupported("one model stored as an archive and one as XML")
     ems = []
     for o in sorted((o for o in objs.values() if o.get("type") == "XDDEVENTITYMAPPING"), key=lambda o: int(attrs(o).get("mappingnumber", "0"))):
         a = attrs(o)
         if set(a) - {"name", "sourcename", "destinationname", "sourcefilterpredicatestring", "mappingtypename", "mappingnumber", "autogenerateexpression", "sourceexpressiondata", "migrationpolicyclassname"}:
-            raise Unsupported(f"entity mapping attributes {sorted(set(a) - {'name', 'sourcename', 'destinationname'})} are not covered (policy class, user info)")
+            raise Unsupported(f"entity mapping attributes {sorted(set(a) - {'name', 'sourcename', 'destinationname'})} are not covered (user info)")
+        for req in ("name", "sourcename", "destinationname"):
+            if req not in a: raise Unsupported(f"entity mapping missing required attribute {req!r}")
         if a.get("sourcefilterpredicatestring", "TRUEPREDICATE") != "TRUEPREDICATE": raise Unsupported("a source filter predicate other than TRUEPREDICATE is not covered")
         if a.get("autogenerateexpression", "1") != "1": raise Unsupported("autoGenerateExpression off is not covered")
         am = [attrs(objs[i]) for i in rel(o, "attributemappings")]; rm = [attrs(objs[i]) for i in rel(o, "relationshipmappings")]
@@ -1063,30 +1068,36 @@ def compile_mapping_model(xcmapping_xml):
         # and 40258310784). A migration policy class makes it Custom (1); else a source entity missing from the source model makes it Add (2) and a missing destination Remove (3),
         # neither one Undefined (0); both present, different names Transform (5), equal names Copy (4). A missing side has no version hash.
         if a.get("mappingtypename", "Undefined") not in MAPC_NAMES: raise Unsupported(f"mapping type name {a.get('mappingtypename')!r} is not covered")
-        hs, hd = model_hashes(models[0]), model_hashes(models[1])
         if a["destinationname"] and a["destinationname"] not in hd: raise Unsupported("a destination entity that is not in the destination model is not covered")
         hashes = (hs.get(a["sourcename"]), hd.get(a["destinationname"]))
         policy = a.get("migrationpolicyclassname") or None
         mtype = 1 if policy else 0 if hashes == (None, None) else 2 if hashes[0] is None else 3 if hashes[1] is None else 5 if a["sourcename"] != a["destinationname"] else 4
         for x in am:
-            if set(x) - {"name", "valueexpressiondata"} or "valueexpressiondata" not in x: raise Unsupported("attribute mapping fields are not covered")
+            if set(x) - {"name", "valueexpressiondata"} or "name" not in x or "valueexpressiondata" not in x: raise Unsupported("attribute mapping fields are not covered")
             x["key"] = _check_expression(base64.b64decode(x["valueexpressiondata"]), "valueForKey:", "source")
         for x in rm:
-            if set(x) - {"name", "valueexpressiondata", "sourcemappingname", "sourcekeypath", "autogenerateexpression"}: raise Unsupported("relationship mapping fields are not covered")
+            if set(x) - {"name", "valueexpressiondata", "sourcemappingname", "sourcekeypath", "autogenerateexpression"} or "name" not in x: raise Unsupported("relationship mapping fields are not covered")
             if x.get("autogenerateexpression", "1") != "1": raise Unsupported("autoGenerateExpression off on a relationship mapping is not covered")
         ems.append(_mapc_entity_mapping(a["name"], a["sourcename"], a["destinationname"], hashes, mtype,
-                                        [(x["name"], x["key"]) for x in am], [(x["name"], x.get("sourcemappingname", a["name"]), x.get("sourcekeypath", x["name"])) for x in rm], bool(ems), policy))
+                                        [(x["name"], x["key"]) for x in am],
+                                        [(x["name"], x.get("sourcemappingname") or a["name"], x.get("sourcekeypath") or x["name"]) for x in rm],
+                                        bool(ems), policy))
     if len({m.fields["NSMappingName"] for m in ems}) != len(ems): raise Unsupported("two entity mappings with one name")
     return _mapc_model(ems)
 
 
 def _check_expression(data, selector, variable):
     """The source key of a stored value expression FUNCTION($variable, selector, "key"); any other form raises Unsupported (the only one the oracle covers)."""
-    a = plistlib.loads(data); ob = a["$objects"]
-    def get(u): return ob[u.data] if isinstance(u, UID) else u
-    f = get(a["$top"]["root"])
-    args = [get(get(x)["NSConstantValue"]) for x in get(f["NSArguments"])["NS.objects"]]
-    if not (get(f["NSSelectorName"]) == selector and get(get(f["NSOperand"])["NSVariable"]) == variable and len(args) == 1 and isinstance(args[0], str)):
+    try:
+        a = plistlib.loads(data); ob = a["$objects"]
+        def get(u): return ob[u.data] if isinstance(u, UID) else u
+        f = get(a["$top"]["root"])
+        args = [get(get(x)["NSConstantValue"]) for x in get(f["NSArguments"])["NS.objects"]]
+        sel = get(f["NSSelectorName"])
+        var_name = get(get(f["NSOperand"])["NSVariable"])
+    except (plistlib.InvalidFileException, KeyError, IndexError, TypeError, AttributeError):
+        raise Unsupported(f"value expression: only FUNCTION(${variable}, \"{selector}\", key) is covered")
+    if not (sel == selector and var_name == variable and len(args) == 1 and isinstance(args[0], str)):
         raise Unsupported(f"value expression: only FUNCTION(${variable}, \"{selector}\", key) is covered")
     return args[0]
 

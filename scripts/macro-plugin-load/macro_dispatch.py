@@ -40,7 +40,8 @@ def route(msg, routes):
         return routes.get(body.get("moduleName"))
     if kind in ("expandFreestandingMacro", "expandAttachedMacro"):
         m = body["macro"]
-        return routes.get(f'{m["moduleName"]}.{m.get("typeName", "")}') or routes.get(m["moduleName"])
+        mod = m.get("moduleName", "")
+        return routes.get(f'{mod}.{m.get("typeName", "")}') or routes.get(mod)
     return None
 
 
@@ -74,7 +75,11 @@ def serve(cfg_path, inp, out):
             write_frame(out, resp)
     finally:
         for p in procs.values():
-            p.stdin.close(); p.wait()
+            try:
+                p.stdin.close()
+            except OSError:
+                pass
+            p.wait()
 
 
 if __name__ == "__main__":
