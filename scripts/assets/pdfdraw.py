@@ -377,7 +377,8 @@ class Content:
             if not on or c == s.colour[k]: continue
             if c[:2] != s.colour[k][:2] or s.raw[k] or c[1]:
                 if s.raw[k] != space.key: s.out += ["/" + s.w.space(s, space), "cs" if k == "f" else "CS"]
-                s.out += [*map(digits, comps), op]; s.raw[k] = None if space.device else space.key
+                out_comps = _cmyk_to_rgb(*comps) if space.device and space.n == 4 else comps
+                s.out += [*map(digits, out_comps), op]; s.raw[k] = None if space.device else space.key
             s.colour[k] = c; s.opacity(k, alpha)
         if stroke and g.ctm != (1, 0, 0, 1, 0, 0): mirrored = any(len(o) == 5 for o in moved(ops, g.ctm)); s.out += ["q", *map(digits, g.ctm), "cm", *(plain(ops) if mirrored else spelled(ops)), how, "Q"]
         else: s.out += [*spelled(moved(ops, g.ctm)), how]
@@ -416,7 +417,11 @@ class Writer:
         for f in s.forms:
             stream(f.ids[1], ["/Type", "/XObject", "/Subtype", "/Form", "/FormType", "1", "/BBox", num(f.bounds), "/Resources", f"{f.ids[0]} 0 R", "/Group", "<<", "/S", "/Transparency", "/CS", f"{s.names[f.group.key][1]} 0 R", "/I", "true", "/K", "false", ">>"], f.stream()); put(f.ids[0], f.resources())
         for (key, v), (_, i) in s.gs.items(): put(i, ["<<", "/Type", "/ExtGState", "/" + key, "%.4g" % v, ">>"])
-        for _, i, space in s.names.values(): s.count += 1; stream(s.count, ["/N", str(space.n), "/Alternate", "/" + space.alternate], space.profile); put(i, ["[", "/ICCBased", f"{s.count} 0 R", "]"])
+        for _, i, space in s.names.values():
+            s.count += 1
+            out_n, out_alt = (3, "DeviceRGB") if space.device and space.n == 4 else (space.n, space.alternate)
+            stream(s.count, ["/N", str(out_n), "/Alternate", "/" + out_alt], space.profile)
+            put(i, ["[", "/ICCBased", f"{s.count} 0 R", "]"])
         put(2, ["<<", "/Type", "/Pages", "/MediaBox", num(s.box), "/Count", "1", "/Kids", "[", "1 0 R", "]", ">>"]); put(s.count + 1, ["<<", "/Type", "/Catalog", "/Pages", "2 0 R", *(["/Version", "/1.4"] if s.forms else []), ">>"]); put(s.count + 2, ["<<", ">>"])
         out, at = bytearray(b"%PDF-1.3\n%\xc4\xe5\xf2\xe5\xeb\xa7\xf3\xa0\xd0\xc4\xc6\n"), {}
         for i, d, st in objs: at[i] = len(out); out += b"%d 0 obj\n%s\n" % (i, d.encode()) + (b"stream\n" + st + b"\nendstream\n" if st is not None else b"") + b"endobj\n"
@@ -562,7 +567,10 @@ class Page:
                 if o != "n": s.paint(content, g, path, {"s": "S", "F": "f", "b": "B", "b*": "B*"}.get(o, str(o)))
                 if cut is not None: g.clip = (g.clip or Clip()).cut(moved(tidy(path), g.ctm), cut)
                 path, at, cut = [], None, None
-            elif o in ("CS", "cs"): sp = s.space(a[0], res); setattr(g, "stroke" if o == "CS" else "fill", (sp, (0,) * sp.n, 1))
+            elif o in ("CS", "cs"):
+                sp = s.space(a[0], res)
+                default_c = (0.0, 0.0, 0.0, 1.0) if sp.n == 4 else (0,) * sp.n
+                setattr(g, "stroke" if o == "CS" else "fill", (sp, default_c, 1))
             elif o in ("sc", "scn", "SC", "SCN"): k = "fill" if o[0] == "s" else "stroke"; setattr(g, k, (getattr(g, k)[0], tuple(map(clamp, a)), 1))
             elif o in ("g", "G", "rg", "RG"): sp = s.space(Name("DeviceGray" if o in "gG" else "DeviceRGB"), res); setattr(g, "fill" if o.islower() else "stroke", (sp, tuple(map(clamp, a)), 1))
             elif o in ("k", "K"):
@@ -723,6 +731,12 @@ def self_test():
     assert document(page("/F 12 Tf BT 0 0 Td (A) Tj ET"), "t")[0].items
     assert document(page("1 0 0 0 k 0 0 5 5 re f"), "t")[0].items[0].colour[:3] == (0, 255, 255)
     assert document(page("/DeviceCMYK cs 0 0 0 1 sc 0 0 5 5 re f"), "t")[0].items[0].colour[:3] == (0, 0, 0)
+    assert document(page("/DeviceCMYK cs 0 0 5 5 re f"), "t")[0].items[0].colour[:3] == (0, 0, 0)
+    assert document(page("/DeviceCMYK CS 0 0 5 5 re S"), "t")[0].items[0].colour[:3] == (0, 0, 0)
+    cmyk_grp_pdf = document(page("/F Do", F).replace(b"trailer", f"5 0 obj\n{form('1 0 0 0 k 1 1 2 2 re f', '/S/Transparency/CS/DeviceCMYK')}trailer".encode()), "t")[1]
+    assert b"/N 3 /Alternate /DeviceRGB" in cmyk_grp_pdf and b"/N 4" not in cmyk_grp_pdf and b"/Alternate /DeviceCMYK" not in cmyk_grp_pdf
+    cmyk_cs_pdf = document(page("/DeviceCMYK cs 0 0 5 5 re f"), "t")[1]
+    assert b"/N 3 /Alternate /DeviceRGB" in cmyk_cs_pdf and b"/N 4" not in cmyk_cs_pdf and b"/Alternate /DeviceCMYK" not in cmyk_cs_pdf
     assert document(page("BI /W 2 /H 1 /CS /RGB /BPC 8 ID \xff\x00\x00\x00\x00\xff EI"), "t")[0].items
     for b in ("1 m", "zz", "0 0 2147483648 1 re f", "BI /W 2 /H 1 /CS /RGB /BPC 0 ID \x00 EI",
               "BI /W 2 /H 1 /CS /RGB /BPC 4 ID \x00\x00\x00 EI",

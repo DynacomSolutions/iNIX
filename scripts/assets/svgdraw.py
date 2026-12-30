@@ -77,6 +77,9 @@ def text_subpaths(text, x, y, size, anchor="start", y_up=False, budget=None, max
     total = advance * len(text) - (cell if text else 0.0)
     ox = x - (total / 2.0 if anchor == "middle" else total if anchor == "end" else 0.0)
     out = []
+    if budget is not None:
+        budget[1] -= len(text)
+        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds path segment limit")
     for ch in text:
         rows = _FONT_5X7.get(ch, _FONT_FALLBACK)
         for ry, bits in enumerate(rows):
@@ -318,7 +321,7 @@ def document(data, where):
     if vb and (len(vb) != 4 or vb[2] <= 0 or vb[3] <= 0): bad(where, f"viewBox '{root.get('viewBox')}'")
     w = number(where, root.get("width"), "width", vb[2] if vb else None) if root.get("width") else None; h = number(where, root.get("height"), "height", vb[3] if vb else None) if root.get("height") else None
     if vb: w, h = vb[2] if w is None else w, vb[3] if h is None else h  # a side that is not given is the viewBox's
-    top = Group(); boxless = w is None or h is None; m = (1, 0, 0, 1, 0, 0) if boxless or not vb else fit(where, vb, w, h, root.get("preserveAspectRatio")); walk(where, root, m, dict(DEFAULT), top, ids, rules, 0, True, budget=[10000, 200000])
+    top = Group(); boxless = w is None or h is None; m = (1, 0, 0, 1, 0, 0) if boxless or not vb else fit(where, vb, w, h, root.get("preserveAspectRatio")); walk(where, root, m, dict(DEFAULT), top, ids, rules, 0, True, budget=[10000, 200000], filter_cache={"cache": {}, "parsed": 0, "apps": 0, "ops": 0})
     if boxless: w, h = bounds(top)  # a document without a size and a viewBox is as large as its drawing reaches
     if w <= 0 or h <= 0: bad(where, "document without a size")
     return Document(w, h, top)
@@ -341,7 +344,7 @@ def fit(where, vb, w, h, par):
     if not a or len(t) > 1 and t[1] != "meet": bad(where, f"preserveAspectRatio '{par}'")
     s = min(sx, sy); k = {"Min": 0, "Mid": .5, "Max": 1}; return s, 0, 0, s, (w - vb[2] * s) * k[a[1]] - vb[0] * s, (h - vb[3] * s) * k[a[2]] - vb[1] * s
 
-def clipped(where, value, m, out, start, ids, rules, budget=None):
+def clipped(where, value, m, out, start, ids, rules, budget=None, filter_cache=None):
     """Cuts what was added to `out` since `start` with the shapes of a clipPath element. One path is exact; the union of several is drawn as one path, which is right when they do not overlap. m: the space around the clipped element,
     whose own transform does not move the clip path (fo9-ios). actool passes over a transform of the clipPath, over clip paths on it and on its shapes, and over groups in it; without a shape it cuts nothing (fo9-ios, fo10-ios)."""
     ref = None
@@ -382,7 +385,7 @@ def clipped(where, value, m, out, start, ids, rules, budget=None):
         budget[1] -= len(rules)
         if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds style expansion limit")
     clip_rules = [(k, n, {p: v for p, v in d.items() if p != "clip-path"}) for k, n, d in rules]
-    for c in shapes: walk(where, c, m, {**DEFAULT, "fill-rule": "clip"}, got, ids, clip_rules, 1, False, {"clip-path": "none"}, budget)
+    for c in shapes: walk(where, c, m, {**DEFAULT, "fill-rule": "clip"}, got, ids, clip_rules, 1, False, {"clip-path": "none"}, budget, filter_cache)
     if not got: bad(where, "clipPath whose shapes are empty")
     if any(isinstance(s, Group) or s.stroke or s.clip for s in got) or len({s.evenodd for s in got}) > 1 or len(got) > 1 and got[0].evenodd or len({s.m for s in got}) > 1: bad(where, "clipPath with several kinds of shapes")
     cut = ([q for s in got for q in s.path], got[0].m, got[0].evenodd)
@@ -405,63 +408,92 @@ def paint(where, name_, own, st, ids):
     got = UNKNOWN if ref is not None and ref not in ids else colour(where, own[name_], st["color"])
     return st["@" + name_] if got == UNKNOWN else got and (*got[:3], got[3] * st["%" + name_])
 
-def _parse_filter_ref(where, value, ids):
+MAX_FILTER_PRIMITIVES = 256
+MAX_FILTER_APPLICATIONS = 64
+MAX_FILTER_OPS = 256
+
+def _parse_filter_ref(where, value, ids, budget=None, filter_cache=None):
     """Parse an SVG `filter=\"url(#id)\"` attribute into a tuple of primitive dicts."""
-    ref = None
+    ref = fid = None
     v = value.strip()
     if v.startswith("url(") and v.endswith(")"):
         inner = v[4:-1].strip()
         if len(inner) >= 2 and inner[0] in "'\"" and inner[-1] in "'\"": inner = inner[1:-1]
-        if inner.startswith("#") and len(inner) > 1: ref = ids.get(inner[1:])
+        if inner.startswith("#") and len(inner) > 1:
+            fid = inner[1:]
+            ref = ids.get(fid)
     if ref is None or name(ref) != "filter": bad(where, f"filter '{value}'")
-    ops = []
-    for child in ref:
-        ctag = name(child)
-        if ctag == "feGaussianBlur":
-            sd = [number(where, t, "stdDeviation") for t in re.split(r"[\s,]+", (child.get("stdDeviation") or "0").strip()) if t]
-            if not sd: sd = [0.0]
-            ops.append({"op": "blur", "sx": max(0.0, sd[0]), "sy": max(0.0, sd[1] if len(sd) > 1 else sd[0])})
-        elif ctag == "feDropShadow":
-            dx = number(where, child.get("dx") or "2", "dx")
-            dy = number(where, child.get("dy") or "2", "dy")
-            sd = [number(where, t, "stdDeviation") for t in re.split(r"[\s,]+", (child.get("stdDeviation") or "2").strip()) if t]
-            fc = colour(where, child.get("flood-color") or "black", "black")
-            if fc == UNKNOWN or fc is None: fc = (0, 0, 0, 1.0)
-            fo = max(0.0, min(1.0, number(where, child.get("flood-opacity") or "1", "flood-opacity")))
-            ops.append({"op": "drop-shadow", "dx": dx, "dy": dy, "sx": max(0.0, sd[0] if sd else 0.0), "sy": max(0.0, sd[1] if len(sd) > 1 else (sd[0] if sd else 0.0)), "colour": (*fc[:3], fc[3] * fo)})
-        elif ctag == "feOffset":
-            ops.append({"op": "offset", "dx": number(where, child.get("dx") or "0", "dx"), "dy": number(where, child.get("dy") or "0", "dy")})
-        elif ctag == "feFlood":
-            fc = colour(where, child.get("flood-color") or "black", "black")
-            if fc == UNKNOWN or fc is None: fc = (0, 0, 0, 1.0)
-            fo = max(0.0, min(1.0, number(where, child.get("flood-opacity") or "1", "flood-opacity")))
-            ops.append({"op": "flood", "colour": (*fc[:3], fc[3] * fo)})
-        elif ctag == "feColorMatrix":
-            kind = (child.get("type") or "matrix").strip()
-            vals = [float(t) for t in re.findall(NUM, child.get("values") or "")]
-            if kind == "matrix" and len(vals) == 20:
-                ops.append({"op": "colormatrix", "m": tuple(vals)})
-            elif kind == "saturate":
-                s = vals[0] if vals else 1.0
-                ops.append({"op": "colormatrix", "m": (0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s, 0, 0,
-                                                        0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s, 0, 0,
-                                                        0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s, 0, 0,
-                                                        0, 0, 0, 1, 0)})
-            elif kind == "hueRotate":
-                ang = math.radians(vals[0] if vals else 0.0); c, sn = math.cos(ang), math.sin(ang)
-                ops.append({"op": "colormatrix", "m": (0.213 + c * 0.787 - sn * 0.213, 0.715 - c * 0.715 - sn * 0.715, 0.072 - c * 0.072 + sn * 0.928, 0, 0,
-                                                        0.213 - c * 0.213 + sn * 0.143, 0.715 + c * 0.285 + sn * 0.140, 0.072 - c * 0.072 - sn * 0.283, 0, 0,
-                                                        0.213 - c * 0.213 - sn * 0.787, 0.715 - c * 0.715 + sn * 0.715, 0.072 + c * 0.928 + sn * 0.072, 0, 0,
-                                                        0, 0, 0, 1, 0)})
-            elif kind == "luminanceToAlpha":
-                ops.append({"op": "colormatrix", "m": (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2125, 0.7154, 0.0721, 0, 0)})
+    if filter_cache is not None and fid in filter_cache["cache"]:
+        ops = filter_cache["cache"][fid]
+    else:
+        ops = []
+        for child in ref:
+            if filter_cache is not None:
+                filter_cache["parsed"] += 1
+                if filter_cache["parsed"] > MAX_FILTER_PRIMITIVES:
+                    raise W.SecurityError(where, "SVG exceeds filter primitive limit")
+            if budget is not None:
+                budget[1] -= 1
+                if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds filter primitive limit")
+            ctag = name(child)
+            if ctag == "feGaussianBlur":
+                sd = [number(where, t, "stdDeviation") for t in re.split(r"[\s,]+", (child.get("stdDeviation") or "0").strip()) if t]
+                if not sd: sd = [0.0]
+                ops.append({"op": "blur", "sx": max(0.0, sd[0]), "sy": max(0.0, sd[1] if len(sd) > 1 else sd[0])})
+            elif ctag == "feDropShadow":
+                dx = number(where, child.get("dx") or "2", "dx")
+                dy = number(where, child.get("dy") or "2", "dy")
+                sd = [number(where, t, "stdDeviation") for t in re.split(r"[\s,]+", (child.get("stdDeviation") or "2").strip()) if t]
+                fc = colour(where, child.get("flood-color") or "black", "black")
+                if fc == UNKNOWN or fc is None: fc = (0, 0, 0, 1.0)
+                fo = max(0.0, min(1.0, number(where, child.get("flood-opacity") or "1", "flood-opacity")))
+                ops.append({"op": "drop-shadow", "dx": dx, "dy": dy, "sx": max(0.0, sd[0] if sd else 0.0), "sy": max(0.0, sd[1] if len(sd) > 1 else (sd[0] if sd else 0.0)), "colour": (*fc[:3], fc[3] * fo)})
+            elif ctag == "feOffset":
+                ops.append({"op": "offset", "dx": number(where, child.get("dx") or "0", "dx"), "dy": number(where, child.get("dy") or "0", "dy")})
+            elif ctag == "feFlood":
+                fc = colour(where, child.get("flood-color") or "black", "black")
+                if fc == UNKNOWN or fc is None: fc = (0, 0, 0, 1.0)
+                fo = max(0.0, min(1.0, number(where, child.get("flood-opacity") or "1", "flood-opacity")))
+                ops.append({"op": "flood", "colour": (*fc[:3], fc[3] * fo)})
+            elif ctag == "feColorMatrix":
+                kind = (child.get("type") or "matrix").strip()
+                vals = [float(t) for t in re.findall(NUM, child.get("values") or "")]
+                if kind == "matrix" and len(vals) == 20:
+                    ops.append({"op": "colormatrix", "m": tuple(vals)})
+                elif kind == "saturate":
+                    s = vals[0] if vals else 1.0
+                    ops.append({"op": "colormatrix", "m": (0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s, 0, 0,
+                                                            0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s, 0, 0,
+                                                            0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s, 0, 0,
+                                                            0, 0, 0, 1, 0)})
+                elif kind == "hueRotate":
+                    ang = math.radians(vals[0] if vals else 0.0); c, sn = math.cos(ang), math.sin(ang)
+                    ops.append({"op": "colormatrix", "m": (0.213 + c * 0.787 - sn * 0.213, 0.715 - c * 0.715 - sn * 0.715, 0.072 - c * 0.072 + sn * 0.928, 0, 0,
+                                                            0.213 - c * 0.213 + sn * 0.143, 0.715 + c * 0.285 + sn * 0.140, 0.072 - c * 0.072 - sn * 0.283, 0, 0,
+                                                            0.213 - c * 0.213 - sn * 0.787, 0.715 - c * 0.715 + sn * 0.715, 0.072 + c * 0.928 + sn * 0.072, 0, 0,
+                                                            0, 0, 0, 1, 0)})
+                elif kind == "luminanceToAlpha":
+                    ops.append({"op": "colormatrix", "m": (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2125, 0.7154, 0.0721, 0, 0)})
+                else:
+                    bad(where, f"feColorMatrix type '{kind}'")
             else:
-                bad(where, f"feColorMatrix type '{kind}'")
-        else:
-            bad(where, f"filter primitive '{ctag}'")
-    return tuple(ops)
+                bad(where, f"filter primitive '{ctag}'")
+        ops = tuple(ops)
+        if filter_cache is not None:
+            filter_cache["cache"][fid] = ops
+    if filter_cache is not None:
+        filter_cache["apps"] += 1
+        if filter_cache["apps"] > MAX_FILTER_APPLICATIONS:
+            raise W.SecurityError(where, "SVG exceeds filter application limit")
+        filter_cache["ops"] += len(ops)
+        if filter_cache["ops"] > MAX_FILTER_OPS:
+            raise W.SecurityError(where, "SVG exceeds filter operation limit")
+    if budget is not None:
+        budget[1] -= max(1, len(ops))
+        if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds filter operation limit")
+    return ops
 
-def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budget=None):
+def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budget=None, filter_cache=None):
     """Adds what an element draws to out. actool draws hidden elements too (display, visibility), and a symbol outside defs like a group (fo7-ios).
     stated: what the use element of this target states: every property and the transform take the place of what the target states, and the clip path lies in the space around it (fo4-ios to fo6-ios)."""
     if budget is not None:
@@ -490,7 +522,7 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         if own.get(p) not in (None, "none", "normal"): bad(where, f"{p} '{own[p]}'")
     flt_ops = ()
     if own.get("filter") not in (None, "none"):
-        flt_ops = _parse_filter_ref(where, own["filter"], ids)
+        flt_ops = _parse_filter_ref(where, own["filter"], ids, budget=budget, filter_cache=filter_cache)
     tr_attr = e.get("transform")
     turn = stated["transform"] if "transform" in stated else matrix(where, tr_attr) if tr_attr and not root else None
     if tag == "use":
@@ -508,7 +540,7 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
             if min(vb[2:]) <= 0: bad(where, f"viewBox '{box}'")
             if turn is None and ref.get("transform"): bad(where, "symbol element with a viewBox and a transform")
             turn = mul(turn or (1, 0, 0, 1, 0, 0), fit(where, vb, *size, ref.get("preserveAspectRatio")))
-        return walk(where, ref, m, style, out, ids, rules, depth + 1, False, {**{k: v for k, v in own.items() if k != "transform"}, **({"transform": turn} if turn else {})}, budget)
+        return walk(where, ref, m, style, out, ids, rules, depth + 1, False, {**{k: v for k, v in own.items() if k != "transform"}, **({"transform": turn} if turn else {})}, budget, filter_cache)
     around, m = m, mul(m, turn) if turn else m
     st = dict(style); st.update({p: v for p, v in own.items() if p in INHERIT and v != "inherit"}); st.update({"%" + p: st["%" + p] * max(0.0, min(1.0, number(where, own[p + "-opacity"], p + "-opacity"))) for p in PAINTS if own.get(p + "-opacity", "inherit") != "inherit"})
     if budget is not None and any(p in own for p in PAINTS) and isinstance(st.get("color"), str):
@@ -521,7 +553,7 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
             if budget is not None and len(e) > budget[0]: raise W.SecurityError(where, "SVG exceeds element expansion limit")
             f[:] = list(e)
         if "style" in f.attrib: f.set("style", ";".join(f"{k}:{v}" for k, v in declarations(f.get("style")).items() if k != "clip-path"))
-        walk(where, f, m, style, out, ids, [(k, n, d) for (k, n, _), d in zip(rules, plain)], depth, root, {k: v for k, v in stated.items() if k not in ("clip-path", "transform")}, budget); return clipped(where, own["clip-path"], around, out, start, ids, rules, budget)
+        walk(where, f, m, style, out, ids, [(k, n, d) for (k, n, _), d in zip(rules, plain)], depth, root, {k: v for k, v in stated.items() if k not in ("clip-path", "transform")}, budget, filter_cache); return clipped(where, own["clip-path"], around, out, start, ids, rules, budget, filter_cache)
     op = max(0.0, min(1.0, number(where, own.get("opacity", "1"), "opacity", 1.0))); st["%opacity"] *= op
     if op < 1: op = st["%opacity"]  # an element that states an opacity is drawn with those of the elements around it once more, besides their own effect (fo8-ios, fo10-ios)
     if op == 0: return
@@ -529,7 +561,7 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         g = Group(); g.opacity = op; g.plain = tag in SHAPES and not flt_ops; g.layer = bool(flt_ops); g.filters = flt_ops; out.append(g); out = g
     if tag in ("svg", "g", "symbol"):
         if tag == "svg" and not root: bad(where, "nested svg element")
-        for c in e: walk(where, c, m, st, out, ids, rules, depth, False, budget=budget)
+        for c in e: walk(where, c, m, st, out, ids, rules, depth, False, budget=budget, filter_cache=filter_cache)
         return
     num = lambda k, d="0": number(where, e.get(k, d), k); path = None
     if tag == "text":
@@ -539,6 +571,9 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         anchor = (st.get("text-anchor") or "start").strip()
         runs = [(tx, ty, e.text or "")]
         for child in e:
+            if budget is not None:
+                budget[0] -= 1
+                if budget[0] < 0: raise W.SecurityError(where, "SVG exceeds element expansion limit")
             if name(child) == "tspan":
                 cx = number(where, child.get("x"), "x") if child.get("x") is not None else tx
                 cy = number(where, child.get("y"), "y") if child.get("y") is not None else ty
@@ -629,6 +664,18 @@ def self_test():
         try: svg(body); raise AssertionError(body)
         except CarError: pass
     try: svg('<text x="0" y="7" font-size="7">' + ("A" * 50000) + '</text>'); raise AssertionError("svg text DoS")
+    except W.SecurityError: pass
+    # Repeated filter references must fail fast via per-document filter caching/budget.
+    many_ops = "".join('<feOffset dx="0" dy="0"/>' for _ in range(40))
+    many_refs = "".join('<rect width="1" height="1" filter="url(#f)"/>' for _ in range(10))
+    try: svg(f'<defs><filter id="f">{many_ops}</filter></defs>{many_refs}'); raise AssertionError("svg filter DoS")
+    except W.SecurityError: pass
+    try: svg('<defs><filter id="f"/></defs>' + '<rect width="1" height="1" filter="url(#f)"/>' * 70); raise AssertionError("svg filter app limit")
+    except W.SecurityError: pass
+    # Space-flood and empty <tspan> text elements must charge the SVG work/element budget.
+    try: svg('<defs><text id="t">' + (' ' * 5000) + '</text></defs>' + '<use href="#t"/>' * 45); raise AssertionError("svg space flood DoS")
+    except W.SecurityError: pass
+    try: svg('<defs><text id="t">' + ('<tspan/>' * 500) + '</text></defs>' + '<use href="#t"/>' * 25); raise AssertionError("svg empty tspan DoS")
     except W.SecurityError: pass
     print("svgdraw ok")
 
