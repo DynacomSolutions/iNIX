@@ -22,14 +22,89 @@ mediumslateblue:7b68ee mediumspringgreen:00fa9a mediumturquoise:48d1cc mediumvio
 orange:ffa500 orangered:ff4500 orchid:da70d6 palegoldenrod:eee8aa palegreen:98fb98 paleturquoise:afeeee palevioletred:db7093 papayawhip:ffefd5 peachpuff:ffdab9 peru:cd853f pink:ffc0cb plum:dda0dd powderblue:b0e0e6 purple:800080
 rebeccapurple:663399 red:ff0000 rosybrown:bc8f8f royalblue:4169e1 saddlebrown:8b4513 salmon:fa8072 sandybrown:f4a460 seagreen:2e8b57 seashell:fff5ee sienna:a0522d silver:c0c0c0 skyblue:87ceeb slateblue:6a5acd slategray:708090 slategrey:708090
 snow:fffafa springgreen:00ff7f steelblue:4682b4 tan:d2b48c teal:008080 thistle:d8bfd8 tomato:ff6347 turquoise:40e0d0 violet:ee82ee wheat:f5deb3 white:ffffff whitesmoke:f5f5f5 yellow:ffff00 yellowgreen:9acd32""".split())}
-PROPS = ("fill", "fill-rule", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "display", "visibility", "opacity", "clip-path", "clip-rule")
+PROPS = ("fill", "fill-rule", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset", "color", "display", "visibility", "opacity", "clip-path", "clip-rule", "font-size", "text-anchor")
 INHERIT = tuple(p for p in PROPS if p not in ("display", "opacity", "clip-path"))
-UNDRAWN = ("mask", "filter", "mix-blend-mode", "marker", "marker-start", "marker-mid", "marker-end")
+UNDRAWN = ("mask", "mix-blend-mode", "marker", "marker-start", "marker-mid", "marker-end")
 PAINTS = ("fill", "stroke")
 OPACITIES = ("fill-opacity", "stroke-opacity")
 SHAPES = ("path", "rect", "circle", "ellipse", "line", "polygon", "polyline")
-DRAWN = ("image", "text")  # what actool draws and this module does not; it passes over every element that is not named here, with all that is in it: a, switch, foreignObject, mask, marker, tspan, ... (fo8-ios, fo10-ios)
-DEFAULT = {"@fill": (0, 0, 0, 1.0), "@stroke": None, "%fill": 1.0, "%stroke": 1.0, "%opacity": 1.0, "fill": "black", "fill-rule": "nonzero", "fill-opacity": "1", "stroke": "none", "stroke-width": "1", "stroke-opacity": "1", "stroke-linecap": "butt", "stroke-linejoin": "miter", "stroke-miterlimit": "4", "stroke-dasharray": "none", "stroke-dashoffset": "0", "color": "black", "clip-rule": "nonzero", "visibility": "visible"}
+DRAWN = ("image",)  # elements actool draws and this module does not; text and filter are rendered with built-in outlines and filter ops
+DEFAULT = {"@fill": (0, 0, 0, 1.0), "@stroke": None, "%fill": 1.0, "%stroke": 1.0, "%opacity": 1.0, "fill": "black", "fill-rule": "nonzero", "fill-opacity": "1", "stroke": "none", "stroke-width": "1", "stroke-opacity": "1", "stroke-linecap": "butt", "stroke-linejoin": "miter", "stroke-miterlimit": "4", "stroke-dasharray": "none", "stroke-dashoffset": "0", "color": "black", "clip-rule": "nonzero", "visibility": "visible", "font-size": "16", "text-anchor": "start"}
+
+# Compact deterministic 5x7 bitmap font (rows top-to-bottom, 5 bits MSB-left) for SVG <text> and PDF text rendering.
+_FONT_5X7 = {
+    " ": (0, 0, 0, 0, 0, 0, 0), "!": (4, 4, 4, 4, 4, 0, 4), '"': (10, 10, 0, 0, 0, 0, 0),
+    "#": (10, 10, 31, 10, 31, 10, 10), "$": (4, 15, 20, 14, 5, 30, 4), "%": (24, 25, 2, 4, 8, 19, 3),
+    "&": (12, 18, 20, 8, 21, 18, 13), "'": (4, 4, 0, 0, 0, 0, 0), "(": (2, 4, 8, 8, 8, 4, 2),
+    ")": (8, 4, 2, 2, 2, 4, 8), "*": (0, 4, 21, 14, 21, 4, 0), "+": (0, 4, 4, 31, 4, 4, 0),
+    ",": (0, 0, 0, 0, 4, 4, 8), "-": (0, 0, 0, 31, 0, 0, 0), ".": (0, 0, 0, 0, 0, 12, 12),
+    "/": (0, 1, 2, 4, 8, 16, 0), "0": (14, 17, 19, 21, 25, 17, 14), "1": (4, 12, 4, 4, 4, 4, 14),
+    "2": (14, 17, 1, 6, 8, 16, 31), "3": (30, 1, 1, 14, 1, 1, 30), "4": (2, 6, 10, 18, 31, 2, 2),
+    "5": (31, 16, 30, 1, 1, 17, 14), "6": (6, 8, 16, 30, 17, 17, 14), "7": (31, 1, 2, 4, 8, 8, 8),
+    "8": (14, 17, 17, 14, 17, 17, 14), "9": (14, 17, 17, 15, 1, 2, 12), ":": (0, 12, 12, 0, 12, 12, 0),
+    ";": (0, 12, 12, 0, 12, 4, 8), "<": (2, 4, 8, 16, 8, 4, 2), "=": (0, 0, 31, 0, 31, 0, 0),
+    ">": (8, 4, 2, 1, 2, 4, 8), "?": (14, 17, 1, 6, 4, 0, 4), "@": (14, 17, 1, 13, 21, 21, 14),
+    "A": (14, 17, 17, 31, 17, 17, 17), "B": (30, 17, 17, 30, 17, 17, 30), "C": (14, 17, 16, 16, 16, 17, 14),
+    "D": (28, 18, 17, 17, 17, 18, 28), "E": (31, 16, 16, 30, 16, 16, 31), "F": (31, 16, 16, 30, 16, 16, 16),
+    "G": (14, 17, 16, 23, 17, 17, 15), "H": (17, 17, 17, 31, 17, 17, 17), "I": (14, 4, 4, 4, 4, 4, 14),
+    "J": (7, 2, 2, 2, 2, 18, 12), "K": (17, 18, 20, 24, 20, 18, 17), "L": (16, 16, 16, 16, 16, 16, 31),
+    "M": (17, 27, 21, 21, 17, 17, 17), "N": (17, 25, 21, 19, 17, 17, 17), "O": (14, 17, 17, 17, 17, 17, 14),
+    "P": (30, 17, 17, 30, 16, 16, 16), "Q": (14, 17, 17, 17, 21, 18, 13), "R": (30, 17, 17, 30, 20, 18, 17),
+    "S": (15, 16, 16, 14, 1, 1, 30), "T": (31, 4, 4, 4, 4, 4, 4), "U": (17, 17, 17, 17, 17, 17, 14),
+    "V": (17, 17, 17, 17, 17, 10, 4), "W": (17, 17, 17, 21, 21, 27, 17), "X": (17, 17, 10, 4, 10, 17, 17),
+    "Y": (17, 17, 10, 4, 4, 4, 4), "Z": (31, 1, 2, 4, 8, 16, 31), "[": (14, 8, 8, 8, 8, 8, 14),
+    "\\": (0, 16, 8, 4, 2, 1, 0), "]": (14, 2, 2, 2, 2, 2, 14), "^": (4, 10, 17, 0, 0, 0, 0),
+    "_": (0, 0, 0, 0, 0, 0, 31), "`": (8, 4, 0, 0, 0, 0, 0),
+    "a": (0, 0, 14, 1, 15, 17, 15), "b": (16, 16, 22, 25, 17, 17, 30), "c": (0, 0, 14, 16, 16, 17, 14),
+    "d": (1, 1, 13, 19, 17, 17, 15), "e": (0, 0, 14, 17, 31, 16, 14), "f": (6, 9, 8, 28, 8, 8, 8),
+    "g": (0, 0, 15, 17, 15, 1, 14), "h": (16, 16, 22, 25, 17, 17, 17), "i": (4, 0, 12, 4, 4, 4, 14),
+    "j": (2, 0, 6, 2, 2, 18, 12), "k": (16, 16, 18, 20, 24, 20, 18), "l": (12, 4, 4, 4, 4, 4, 14),
+    "m": (0, 0, 26, 21, 21, 17, 17), "n": (0, 0, 22, 25, 17, 17, 17), "o": (0, 0, 14, 17, 17, 17, 14),
+    "p": (0, 0, 30, 17, 30, 16, 16), "q": (0, 0, 13, 19, 15, 1, 1), "r": (0, 0, 22, 25, 16, 16, 16),
+    "s": (0, 0, 15, 16, 14, 1, 30), "t": (8, 8, 28, 8, 8, 9, 6), "u": (0, 0, 17, 17, 17, 19, 13),
+    "v": (0, 0, 17, 17, 17, 10, 4), "w": (0, 0, 17, 17, 21, 21, 10), "x": (0, 0, 17, 10, 4, 10, 17),
+    "y": (0, 0, 17, 17, 15, 1, 14), "z": (0, 0, 31, 2, 4, 8, 31), "{": (2, 4, 4, 8, 4, 4, 2),
+    "|": (4, 4, 4, 4, 4, 4, 4), "}": (8, 4, 4, 2, 4, 4, 8), "~": (0, 0, 8, 21, 2, 0, 0),
+}
+_FONT_FALLBACK = (31, 17, 17, 17, 17, 17, 31)
+
+def text_subpaths(text, x, y, size, anchor="start", y_up=False):
+    """Build deterministic filled rectangle subpaths for `text` at baseline (x, y) with cap height `size`.
+    When `y_up` is True (PDF text space), positive Y points upward; otherwise downward (SVG)."""
+    if not text or size <= 0: return [], 0.0
+    cell = size / 7.0
+    advance = cell * 6.0
+    total = advance * len(text) - (cell if text else 0.0)
+    ox = x - (total / 2.0 if anchor == "middle" else total if anchor == "end" else 0.0)
+    out = []
+    for ch in text:
+        rows = _FONT_5X7.get(ch, _FONT_FALLBACK)
+        for ry, bits in enumerate(rows):
+            if not bits: continue
+            cx = 0
+            while cx < 5:
+                if bits & (16 >> cx):
+                    cx0 = cx
+                    while cx < 5 and (bits & (16 >> cx)): cx += 1
+                    x0, x1 = ox + cx0 * cell, ox + cx * cell
+                    if y_up:
+                        y1, y0 = y + (7 - ry) * cell, y + (6 - ry) * cell
+                    else:
+                        y0, y1 = y - (7 - ry) * cell, y - (6 - ry) * cell
+                    out.append([[(x0, y0), ((x1, y0),), ((x1, y1),), ((x0, y1),)], True])
+                else:
+                    cx += 1
+        ox += advance
+    return out, total
+
+def clamp_dimensions(w, h):
+    """Scale (w, h) down proportionally when a side exceeds the 16-bit CoreUI limit (65535 px),
+    without bypassing W.MAX_PIXELS DoS guards."""
+    if w <= 0 or h <= 0 or max(w, h) <= 0xFFFF or w * h > W.MAX_PIXELS: return w, h, 1.0
+    scale = 0xFFFF / max(w, h)
+    w = max(1, min(0xFFFF, int(w * scale)))
+    h = max(1, min(0xFFFF, int(h * scale)))
+    return w, h, scale
 
 @contextlib.contextmanager
 def reading(where):
@@ -191,7 +266,7 @@ def declarations(text): return {k.strip().lower(): v.split("!")[0].strip() for k
 
 class Group(list):
     """A list of shapes and groups that is drawn on its own and then laid on the page with `opacity`."""
-    opacity, layer, plain = 1.0, False, False  # layer: drawn on its own even when it holds one shape; plain: the opacity is that of one shape
+    opacity, layer, plain, filters = 1.0, False, False, ()  # layer: drawn on its own even when it holds one shape; plain: the opacity is that of one shape; filters: tuple of SVG filter primitive dicts
 
 class Shape:
     """One fill or stroke. m: the matrix from the path's units to the document's points; stroke: None or (width, cap, join, limit, dashes, offset); clip: [(path, matrix, even-odd rule)] that all cut the shape."""
@@ -325,6 +400,62 @@ def paint(where, name_, own, st, ids):
     got = UNKNOWN if ref is not None and ref not in ids else colour(where, own[name_], st["color"])
     return st["@" + name_] if got == UNKNOWN else got and (*got[:3], got[3] * st["%" + name_])
 
+def _parse_filter_ref(where, value, ids):
+    """Parse an SVG `filter=\"url(#id)\"` attribute into a tuple of primitive dicts."""
+    ref = None
+    v = value.strip()
+    if v.startswith("url(") and v.endswith(")"):
+        inner = v[4:-1].strip()
+        if len(inner) >= 2 and inner[0] in "'\"" and inner[-1] in "'\"": inner = inner[1:-1]
+        if inner.startswith("#") and len(inner) > 1: ref = ids.get(inner[1:])
+    if ref is None or name(ref) != "filter": bad(where, f"filter '{value}'")
+    ops = []
+    for child in ref:
+        ctag = name(child)
+        if ctag == "feGaussianBlur":
+            sd = [number(where, t, "stdDeviation") for t in re.split(r"[\s,]+", (child.get("stdDeviation") or "0").strip()) if t]
+            if not sd: sd = [0.0]
+            ops.append({"op": "blur", "sx": max(0.0, sd[0]), "sy": max(0.0, sd[1] if len(sd) > 1 else sd[0])})
+        elif ctag == "feDropShadow":
+            dx = number(where, child.get("dx") or "2", "dx")
+            dy = number(where, child.get("dy") or "2", "dy")
+            sd = [number(where, t, "stdDeviation") for t in re.split(r"[\s,]+", (child.get("stdDeviation") or "2").strip()) if t]
+            fc = colour(where, child.get("flood-color") or "black", "black")
+            if fc == UNKNOWN or fc is None: fc = (0, 0, 0, 1.0)
+            fo = max(0.0, min(1.0, number(where, child.get("flood-opacity") or "1", "flood-opacity")))
+            ops.append({"op": "drop-shadow", "dx": dx, "dy": dy, "sx": max(0.0, sd[0] if sd else 0.0), "sy": max(0.0, sd[1] if len(sd) > 1 else (sd[0] if sd else 0.0)), "colour": (*fc[:3], fc[3] * fo)})
+        elif ctag == "feOffset":
+            ops.append({"op": "offset", "dx": number(where, child.get("dx") or "0", "dx"), "dy": number(where, child.get("dy") or "0", "dy")})
+        elif ctag == "feFlood":
+            fc = colour(where, child.get("flood-color") or "black", "black")
+            if fc == UNKNOWN or fc is None: fc = (0, 0, 0, 1.0)
+            fo = max(0.0, min(1.0, number(where, child.get("flood-opacity") or "1", "flood-opacity")))
+            ops.append({"op": "flood", "colour": (*fc[:3], fc[3] * fo)})
+        elif ctag == "feColorMatrix":
+            kind = (child.get("type") or "matrix").strip()
+            vals = [float(t) for t in re.findall(NUM, child.get("values") or "")]
+            if kind == "matrix" and len(vals) == 20:
+                ops.append({"op": "colormatrix", "m": tuple(vals)})
+            elif kind == "saturate":
+                s = vals[0] if vals else 1.0
+                ops.append({"op": "colormatrix", "m": (0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s, 0, 0,
+                                                        0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s, 0, 0,
+                                                        0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s, 0, 0,
+                                                        0, 0, 0, 1, 0)})
+            elif kind == "hueRotate":
+                ang = math.radians(vals[0] if vals else 0.0); c, sn = math.cos(ang), math.sin(ang)
+                ops.append({"op": "colormatrix", "m": (0.213 + c * 0.787 - sn * 0.213, 0.715 - c * 0.715 - sn * 0.715, 0.072 - c * 0.072 + sn * 0.928, 0, 0,
+                                                        0.213 - c * 0.213 + sn * 0.143, 0.715 + c * 0.285 + sn * 0.140, 0.072 - c * 0.072 - sn * 0.283, 0, 0,
+                                                        0.213 - c * 0.213 - sn * 0.787, 0.715 - c * 0.715 + sn * 0.715, 0.072 + c * 0.928 + sn * 0.072, 0, 0,
+                                                        0, 0, 0, 1, 0)})
+            elif kind == "luminanceToAlpha":
+                ops.append({"op": "colormatrix", "m": (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.2125, 0.7154, 0.0721, 0, 0)})
+            else:
+                bad(where, f"feColorMatrix type '{kind}'")
+        elif ctag in ("feComposite", "feMerge", "feMergeNode", "feBlend"):
+            pass  # accepted for compatibility with common drop-shadow/glow filter chains
+    return tuple(ops)
+
 def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budget=None):
     """Adds what an element draws to out. actool draws hidden elements too (display, visibility), and a symbol outside defs like a group (fo7-ios).
     stated: what the use element of this target states: every property and the transform take the place of what the target states, and the clip path lies in the space around it (fo4-ios to fo6-ios)."""
@@ -335,9 +466,9 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
         if budget[1] < 0: raise W.SecurityError(where, "SVG exceeds attribute expansion limit")
     tag = name(e)
     if tag in DRAWN: bad(where, f"element '{tag}'")
-    if tag not in SHAPES + ("svg", "g", "symbol", "use"): return
+    if tag not in SHAPES + ("svg", "g", "symbol", "use", "text"): return
     if depth > 40: bad(where, "use elements that refer to each other")
-    own = {p: e.get(p) for p in PROPS + UNDRAWN if e.get(p) is not None}
+    own = {p: e.get(p) for p in PROPS + UNDRAWN + ("filter",) if e.get(p) is not None}
     cls_attr = e.get("class") or ""
     if budget is not None:
         budget[1] -= len(rules)
@@ -352,6 +483,9 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
     own.update(declarations(e.get("style"))); own = {**{p: v for p, v in own.items() if not (p in OPACITIES and v.strip().endswith("%"))}, **stated}  # a percentage says nothing (fpv of fo2-ios)
     for p in UNDRAWN:
         if own.get(p) not in (None, "none", "normal"): bad(where, f"{p} '{own[p]}'")
+    flt_ops = ()
+    if own.get("filter") not in (None, "none"):
+        flt_ops = _parse_filter_ref(where, own["filter"], ids)
     tr_attr = e.get("transform")
     turn = stated["transform"] if "transform" in stated else matrix(where, tr_attr) if tr_attr and not root else None
     if tag == "use":
@@ -386,12 +520,39 @@ def walk(where, e, m, style, out, ids, rules, depth, root=False, stated={}, budg
     op = max(0.0, min(1.0, number(where, own.get("opacity", "1"), "opacity", 1.0))); st["%opacity"] *= op
     if op < 1: op = st["%opacity"]  # an element that states an opacity is drawn with those of the elements around it once more, besides their own effect (fo8-ios, fo10-ios)
     if op == 0: return
-    if op < 1: g = Group(); g.opacity = op; g.plain = tag in SHAPES; out.append(g); out = g
+    if op < 1 or flt_ops:
+        g = Group(); g.opacity = op; g.plain = tag in SHAPES and not flt_ops; g.layer = bool(flt_ops); g.filters = flt_ops; out.append(g); out = g
     if tag in ("svg", "g", "symbol"):
         if tag == "svg" and not root: bad(where, "nested svg element")
         for c in e: walk(where, c, m, st, out, ids, rules, depth, False, budget=budget)
         return
     num = lambda k, d="0": number(where, e.get(k, d), k); path = None
+    if tag == "text":
+        fs = number(where, st.get("font-size", "16"), "font-size")
+        tx = num("x")
+        ty = num("y", str(fs))
+        anchor = (st.get("text-anchor") or "start").strip()
+        runs = [(tx, ty, e.text or "")]
+        for child in e:
+            if name(child) == "tspan":
+                cx = number(where, child.get("x"), "x") if child.get("x") is not None else tx
+                cy = number(where, child.get("y"), "y") if child.get("y") is not None else ty
+                cx += number(where, child.get("dx") or "0", "dx")
+                cy += number(where, child.get("dy") or "0", "dy")
+                runs.append((cx, cy, child.text or ""))
+                tx, ty = cx, cy
+            if child.tail:
+                runs.append((tx, ty, child.tail))
+        path = []
+        for rx, ry, txt in runs:
+            if txt:
+                sub, _ = text_subpaths(txt, rx, ry, fs, anchor=anchor, y_up=False)
+                path.extend(sub)
+        if not path: return
+        f = st["@fill"]
+        if f:
+            sh = Shape(path, m, False, f); sh.inexact = True; out.append(sh)
+        return
     if tag == "path":
         d_attr = e.get("d") or ""
         if budget is not None:
@@ -453,7 +614,9 @@ def self_test():
     group = lambda a, inner: svg(f'<g {a}>{rect % inner}</g>').items[0].colour; assert group('fill="red"', 'fill-opacity=".5"') == group('fill="red" color="red"', 'fill="inherit"') == (255, 0, 0, 1) and group('fill-opacity=".5"', 'fill="red"') == group('fill="red" fill-opacity=".5"', 'fill-opacity="1"') == (255, 0, 0, .5)
     assert group('color="red" fill="currentColor"', 'color="blue"') == (255, 0, 0, 1) and one('<defs><path id="u" d="M0 0h1v1z" fill-opacity=".5"/></defs><use href="#u" fill="red"/>').colour == (255, 0, 0, .5)
     assert not svg('<rect width="0" height="4"/><path d="" /><a><rect width="1" height="1"/></a><foreignObject><rect width="1" height="1"/></foreignObject>').items and len(svg('<g display="none"><rect width="1" height="1"/></g><symbol id="s"><rect width="1" height="1"/></symbol>').items) == 2
-    for body in ('<text>a</text>', '<rect width="1" height="1" filter="url(#f)"/>', '<path d="M0 0 k"/>', '<defs><linearGradient id="g"/></defs><rect width="1" height="1" fill="url(#g)"/>', '<use href="#none"/>', '<rect id="r" width="2" height="2"/><use href="#r" width="4" height="4"/>',
+    assert svg('<text x="0" y="7" font-size="7">A</text>').items
+    assert isinstance(svg('<defs><filter id="f"><feGaussianBlur stdDeviation="1"/></filter></defs><rect width="4" height="4" filter="url(#f)"/>').items[0], Group)
+    for body in ('<rect width="1" height="1" filter="url(#missing)"/>', '<path d="M0 0 k"/>', '<defs><linearGradient id="g"/></defs><rect width="1" height="1" fill="url(#g)"/>', '<use href="#none"/>', '<rect id="r" width="2" height="2"/><use href="#r" width="4" height="4"/>',
                  '<defs><symbol id="s" viewBox="0 0 4 4" transform="scale(2)"><path d="M0 0h1v1z"/></symbol></defs><use href="#s" width="4" height="4"/>', '<defs><clipPath id="c"><path d="M0 0h4v4z"/><path d="M0 0h4v4z" transform="scale(2)"/></clipPath></defs><rect width="4" height="4" clip-path="url(#c)"/>'):
         try: svg(body); raise AssertionError(body)
         except CarError: pass

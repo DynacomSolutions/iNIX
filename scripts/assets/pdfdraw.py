@@ -422,13 +422,27 @@ class Writer:
         out += b"xref\n0 %d\n0000000000 65535 f \n" % n + b"".join(b"%010d 00000 n \n" % at[i] for i in range(1, n)) + f"trailer\n{wrap(['<<', '/Size', str(n), '/Root', f'{n - 2} 0 R', '/Info', f'{n - 1} 0 R', '/ID', '[', z, z, ']', '>>'])}\nstartxref\n{x}\n%%EOF\n".encode(); return bytes(out)
 
 # ---- the page ----
+def _cmyk_to_rgb(c, m, y, k):
+    clamp = lambda v: max(0.0, min(1.0, v))
+    c, m, y, k = clamp(c), clamp(m), clamp(y), clamp(k)
+    return ((1.0 - c) * (1.0 - k), (1.0 - m) * (1.0 - k), (1.0 - y) * (1.0 - k))
+
+def _pdf_str_text(b):
+    if isinstance(b, bytes):
+        return b.decode("latin1", errors="replace")
+    return str(b)
+
 class State:
-    def __init__(s, clip): s.ctm, s.clip, s.fill, s.stroke, s.ca, s.CA, s.width, s.cap, s.join, s.miter, s.dash, s.intent = (1, 0, 0, 1, 0, 0), clip, (Space(1), (0,), 1), (Space(1), (0,), 1), 1, 1, 1, 0, 0, 10, ((), 0), "RelativeColorimetric"
+    def __init__(s, clip):
+        s.ctm, s.clip, s.fill, s.stroke, s.ca, s.CA, s.width, s.cap, s.join, s.miter, s.dash, s.intent = (1, 0, 0, 1, 0, 0), clip, (Space(1), (0,), 1), (Space(1), (0,), 1), 1, 1, 1, 0, 0, 10, ((), 0), "RelativeColorimetric"
+        s.tm = s.tlm = (1, 0, 0, 1, 0, 0)
+        s.font_size, s.leading, s.tc, s.tw, s.tz, s.tr, s.ts = 12.0, 0.0, 0.0, 0.0, 100.0, 0, 0.0
     def copy(s): g = State.__new__(State); g.__dict__.update(s.__dict__); return g
 
-IGNORED = {"BMC": 1, "BDC": 2, "EMC": 0, "MP": 1, "DP": 2, "BX": 0, "EX": 0, "i": 1, "BT": 0, "ET": 0, "Tc": 1, "Tw": 1, "Tz": 1, "TL": 1, "Tf": 2, "Tr": 1, "Ts": 1, "Td": 2, "TD": 2, "Tm": 6, "T*": 0}
-COUNT = {**IGNORED, "q": 0, "Q": 0, "cm": 6, "w": 1, "J": 1, "j": 1, "M": 1, "d": 2, "ri": 1, "gs": 1, "m": 2, "l": 2, "c": 6, "v": 4, "y": 4, "h": 0, "re": 4, "S": 0, "s": 0, "f": 0, "F": 0, "f*": 0, "B": 0, "B*": 0, "b": 0, "b*": 0, "n": 0, "W": 0, "W*": 0, "CS": 1, "cs": 1, "G": 1, "g": 1, "RG": 3, "rg": 3, "Do": 1}
-UNDRAWN = {"sh": "shading", "BI": "inline image", "K": "CMYK colour", "k": "CMYK colour", **dict.fromkeys(("Tj", "TJ", "'", '"'), "text (convert it to outlines)")}
+IGNORED = {"BMC": 1, "BDC": 2, "EMC": 0, "MP": 1, "DP": 2, "BX": 0, "EX": 0, "i": 1}
+TEXT_OPS = {"BT": 0, "ET": 0, "Tc": 1, "Tw": 1, "Tz": 1, "TL": 1, "Tf": 2, "Tr": 1, "Ts": 1, "Td": 2, "TD": 2, "Tm": 6, "T*": 0, "Tj": 1, "TJ": 1, "'": 1, '"': 3}
+COUNT = {**IGNORED, **TEXT_OPS, "q": 0, "Q": 0, "cm": 6, "w": 1, "J": 1, "j": 1, "M": 1, "d": 2, "ri": 1, "gs": 1, "m": 2, "l": 2, "c": 6, "v": 4, "y": 4, "h": 0, "re": 4, "S": 0, "s": 0, "f": 0, "F": 0, "f*": 0, "B": 0, "B*": 0, "b": 0, "b*": 0, "n": 0, "W": 0, "W*": 0, "CS": 1, "cs": 1, "G": 1, "g": 1, "RG": 3, "rg": 3, "K": 4, "k": 4, "BI": 0, "Do": 1}
+UNDRAWN = {"sh": "shading"}
 
 class Page:
     """Runs the content of the first page: every painted path goes to the Content that is being written and to the list of shapes."""
@@ -466,6 +480,9 @@ class Page:
         if v in ("DeviceRGB", "RGB", "DeviceGray", "G"):
             if ("DefaultRGB" if "RGB" in v else "DefaultGray") in named: bad(s.where, "default colour space")
             return Space(3 if "RGB" in v else 1)
+        if v in ("DeviceCMYK", "CMYK"):
+            s.notes.add("CMYK colour converted to sRGB on Linux")
+            return Space(3)
         if isinstance(v, list) and v and v[0] == "ICCBased":
             st = s.f.get(v[1]); n = s.f.get(st.d.get("N"))
             if n not in (1, 3): bad(s.where, "CMYK colour profile" if n == 4 else "colour profile")
@@ -514,7 +531,7 @@ class Page:
             if o in ("sc", "scn", "SC", "SCN"): need = (g.fill if o[0] == "s" else g.stroke)[0].n
             elif o in COUNT: need = COUNT[o]
             else: bad(s.where, f"operator '{o}'")
-            if len(args) < need or o not in ("BDC", "DP", "BMC", "MP", "d", "ri", "gs", "CS", "cs", "Do", "Tf") and any(isinstance(v, (str, bytes, list, dict)) for v in args): bad(s.where, f"operands of '{o}'")
+            if len(args) < need or o not in ("BDC", "DP", "BMC", "MP", "d", "ri", "gs", "CS", "cs", "Do", "Tf", "Tj", "TJ", "'", '"') and any(isinstance(v, (str, bytes, list, dict)) for v in args): bad(s.where, f"operands of '{o}'")
             a, args = args[-need:] if need else [], []; pts = list(zip(a[::2], a[1::2])) if o in ("m", "l", "c", "v", "y", "re") else None
             if o == "q": stack.append(g.copy())
             elif o == "Q": g = stack.pop() if stack else g
@@ -546,6 +563,120 @@ class Page:
             elif o in ("CS", "cs"): sp = s.space(a[0], res); setattr(g, "stroke" if o == "CS" else "fill", (sp, (0,) * sp.n, 1))
             elif o in ("sc", "scn", "SC", "SCN"): k = "fill" if o[0] == "s" else "stroke"; setattr(g, k, (getattr(g, k)[0], tuple(map(clamp, a)), 1))
             elif o in ("g", "G", "rg", "RG"): sp = s.space(Name("DeviceGray" if o in "gG" else "DeviceRGB"), res); setattr(g, "fill" if o.islower() else "stroke", (sp, tuple(map(clamp, a)), 1))
+            elif o in ("k", "K"):
+                rgb = _cmyk_to_rgb(*a)
+                sp = s.space(Name("DeviceRGB"), res)
+                setattr(g, "fill" if o.islower() else "stroke", (sp, rgb, 1))
+                s.notes.add("CMYK colour converted to sRGB on Linux")
+            elif o == "BT": g.tm = g.tlm = (1, 0, 0, 1, 0, 0)
+            elif o == "ET": pass
+            elif o == "Tc": g.tc = float(a[0])
+            elif o == "Tw": g.tw = float(a[0])
+            elif o == "Tz": g.tz = float(a[0])
+            elif o == "TL": g.leading = float(a[0])
+            elif o == "Tf": g.font_size = float(a[1])
+            elif o == "Tr": g.tr = int(a[0])
+            elif o == "Ts": g.ts = float(a[0])
+            elif o in ("Td", "TD"):
+                tx, ty = float(a[0]), float(a[1])
+                if o == "TD": g.leading = -ty
+                g.tlm = S.mul(g.tlm, (1, 0, 0, 1, tx, ty)); g.tm = g.tlm
+            elif o == "Tm": g.tm = g.tlm = tuple(float(v) for v in a)
+            elif o == "T*":
+                g.tlm = S.mul(g.tlm, (1, 0, 0, 1, 0, -g.leading)); g.tm = g.tlm
+            elif o in ("Tj", "TJ", "'", '"'):
+                if o == '"':
+                    g.tw, g.tc = float(a[0]), float(a[1])
+                    g.tlm = S.mul(g.tlm, (1, 0, 0, 1, 0, -g.leading)); g.tm = g.tlm
+                    items_t = [a[2]]
+                elif o == "'":
+                    g.tlm = S.mul(g.tlm, (1, 0, 0, 1, 0, -g.leading)); g.tm = g.tlm
+                    items_t = [a[0]]
+                elif o == "TJ" and isinstance(a[0], list):
+                    items_t = a[0]
+                else:
+                    items_t = [a[0]]
+                if g.tr != 3 and g.font_size != 0:
+                    s.notes.add("PDF text rendered with built-in glyph outlines on Linux")
+                    fs = abs(g.font_size)
+                    hz = g.tz / 100.0
+                    cur_x = 0.0
+                    t_ops = []
+                    for it in items_t:
+                        if isinstance(it, (int, float)):
+                            cur_x -= (it / 1000.0) * fs * hz
+                            continue
+                        txt = _pdf_str_text(it)
+                        if not txt: continue
+                        subs, width = S.text_subpaths(txt, cur_x, g.ts, fs, anchor="start", y_up=True)
+                        for sub, _closed in subs:
+                            x0, y0 = sub[0]
+                            x1, y1 = sub[2][0]
+                            t_ops.append(("re", (x0 * hz, y0), ((x1 - x0) * hz, y1 - y0)))
+                        cur_x += (width + (fs / 7.0)) * hz
+                    if t_ops:
+                        tg = g.copy(); tg.ctm = S.mul(g.ctm, g.tm)
+                        s.paint(content, tg, t_ops, "S" if g.tr == 1 else "B" if g.tr == 2 else "f")
+            elif o == "BI":
+                d = {}
+                while True:
+                    k = x.value()
+                    if isinstance(k, Op) and k == "ID": break
+                    if k is None: bad(s.where, "inline image missing ID")
+                    if not isinstance(k, Name): bad(s.where, "inline image dictionary")
+                    d[str(k)] = x.value()
+                # Skip a single whitespace byte after ID per PDF spec.
+                pos = x.i
+                if pos < len(raw) and raw[pos:pos + 1] in (b"\r", b"\n", b" ", b"\t", b"\f", b"\0"):
+                    if raw[pos:pos + 2] == b"\r\n": pos += 2
+                    else: pos += 1
+                m_ei = re.compile(rb"[\0\t\n\f\r ]EI(?=$|[\0\t\n\f\r ])").search(raw, pos)
+                if not m_ei: bad(s.where, "inline image missing EI")
+                img_raw = raw[pos:m_ei.start()]
+                x.i = m_ei.end()
+                iw = int(d.get("W", d.get("Width", 0)))
+                ih = int(d.get("H", d.get("Height", 0)))
+                bpc = int(d.get("BPC", d.get("BitsPerComponent", 8)))
+                if iw <= 0 or ih <= 0 or iw * ih > W.MAX_PIXELS: bad(s.where, "invalid inline image dimensions")
+                flt = d.get("F", d.get("Filter"))
+                if flt:
+                    flt_map = {"Fl": "FlateDecode", "AHx": "ASCIIHexDecode", "A85": "ASCII85Decode"}
+                    flist = [Name(flt_map.get(str(f), str(f))) for f in (flt if isinstance(flt, list) else [flt])]
+                    img_raw = s.f.data(Stream({"Filter": flist}, img_raw))
+                cs_val = d.get("CS", d.get("ColorSpace", "RGB"))
+                if isinstance(cs_val, Name): cs_name = str(cs_val)
+                else: cs_name = str(cs_val)
+                if cs_name in ("G", "DeviceGray"): ncomp = 1
+                elif cs_name in ("CMYK", "DeviceCMYK"): ncomp = 4
+                else: ncomp = 3
+                s.notes.add("PDF inline image converted to vector runs on Linux")
+                def _px_rgb(row_bytes, px_idx):
+                    if bpc == 1:
+                        byte_i = px_idx // 8
+                        bit = (row_bytes[byte_i] >> (7 - (px_idx % 8))) & 1 if byte_i < len(row_bytes) else 0
+                        return (float(bit), float(bit), float(bit))
+                    off = px_idx * ncomp
+                    if off + ncomp > len(row_bytes): return (0.0, 0.0, 0.0)
+                    vals = [row_bytes[off + c] / 255.0 for c in range(ncomp)]
+                    if ncomp == 1: return (vals[0], vals[0], vals[0])
+                    if ncomp == 4: return _cmyk_to_rgb(*vals)
+                    return (vals[0], vals[1], vals[2])
+                row_bytes_len = (iw * ncomp * bpc + 7) // 8
+                ig = g.copy()
+                rgb_sp = s.space(Name("DeviceRGB"), res)
+                for py in range(ih):
+                    rstart = py * row_bytes_len
+                    rslice = img_raw[rstart:rstart + row_bytes_len]
+                    y0 = 1.0 - (py + 1) / ih
+                    rh = 1.0 / ih
+                    px = 0
+                    while px < iw:
+                        col = _px_rgb(rslice, px)
+                        px0 = px
+                        px += 1
+                        while px < iw and _px_rgb(rslice, px) == col: px += 1
+                        ig.fill = (rgb_sp, col, 1)
+                        s.paint(content, ig, [("re", (px0 / iw, y0), ((px - px0) / iw, rh))], "f")
             elif o == "Do":
                 s.forms += 1
                 if s.forms > 4096: raise W.SecurityError(s.where, "PDF exceeds form expansion limit")
@@ -578,7 +709,10 @@ def self_test():
     assert notes("1 j 1 0 0 RG 1 1 2 2 re S") == notes("0 g 1 1 2 2 re f") == [] and notes("0.5 g 1 1 2 2 re f") == ["it has a plain grey profile in place of Apple's"]
     if W.XCODE != 26: assert notes("/F Do", F, form(red)) == [] and [len(notes("/F Do", F, *f)) for f in ((form(red, "/S/Transparency"),), (form("1 j 1 0 0 RG 1 1 2 2 re S"),), (form("/G Do"), form(red)))] == [1, 1, 1]
     assert "other than sRGB" in notes("/C cs 0.5 sc 1 1 2 2 re f", "/ColorSpace<</C[/ICCBased 5 0 R]>>", grey(grey_profile()))[0]
-    for b in ("/F 1 Tf (a) Tj", "1 0 0 0 k", "1 m", "zz", "0 0 2147483648 1 re f"):
+    assert document(page("/F 12 Tf BT 0 0 Td (A) Tj ET"), "t")[0].items
+    assert document(page("1 0 0 0 k 0 0 5 5 re f"), "t")[0].items[0].colour[:3] == (0, 255, 255)
+    assert document(page("BI /W 2 /H 1 /CS /RGB /BPC 8 ID \xff\x00\x00\x00\x00\xff EI"), "t")[0].items
+    for b in ("1 m", "zz", "0 0 2147483648 1 re f"):
         try: document(page(b), "t"); raise AssertionError(b)
         except CarError: pass
     print("pdfdraw ok")
