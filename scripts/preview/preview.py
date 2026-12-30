@@ -11,6 +11,7 @@ without claiming to render real SwiftUI pixels.
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_right
 import hashlib
 import json
 import os
@@ -28,13 +29,15 @@ from typing import Callable, Iterable, Sequence
 
 
 PLATFORMS = {"ios", "tvos", "watchos", "visionos", "macos", "maccatalyst"}
-PREVIEW_RE = re.compile(r"#Preview(?:\s*\(\s*([\"'])(.*?)\1)?", re.MULTILINE)
+PREVIEW_RE = re.compile(r"#Preview\b")
+PREVIEW_TITLE_RE = re.compile(r"\s*\(\s*([\"'])(.*?)\1")
 PROVIDER_RE = re.compile(
     r"(?:struct|class|enum)\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(?:[^\n{]*,\s*)?PreviewProvider\b",
-    re.MULTILINE,
 )
 SWIFT_EXTENSIONS = {".swift", ".m", ".mm"}
 SCHEME_RE = re.compile(r"^[A-Za-z0-9._+\- /()]+$")
+MAX_PNG_DIMENSION = 16384
+MAX_PNG_RAW_BYTES = 128 * 1024 * 1024
 
 
 @dataclass(frozen=True)
@@ -84,52 +87,136 @@ def _atomic_write_bytes(path: Path, data: bytes, label: str = "output") -> None:
                 pass
 
 
-def _line_number(text: str, offset: int) -> int:
-    return text.count("\n", 0, offset) + 1
+_REGEX_PREFIX_CHARS = set("([{,;:?=?!&|^~+-*%<>")
+_REGEX_PREFIX_KEYWORDS = frozenset({
+    "return", "throw", "case", "where", "in", "try", "await",
+    "let", "var", "if", "while", "guard", "for", "switch", "else", "do",
+})
 
 
-def _strip_swift_comments(text: str) -> tuple[str, list[tuple[int, int]]]:
-    """Replace Swift comments with spaces and record string literal spans."""
+def _can_start_regex(text: str, slash_idx: int) -> bool:
+    """Return True if a bare '/' at slash_idx is likely the start of a Swift regex literal."""
+    j = slash_idx - 1
+    while j >= 0 and text[j] in (" ", "\t", "\r", "\n"):
+        j -= 1
+    if j < 0:
+        return True
+    ch = text[j]
+    if ch in _REGEX_PREFIX_CHARS:
+        return True
+    if ch.isalnum() or ch == "_":
+        k = j
+        while k >= 0 and (text[k].isalnum() or text[k] == "_"):
+            k -= 1
+        return text[k + 1:j + 1] in _REGEX_PREFIX_KEYWORDS
+    return False
 
-    out: list[str] = []
-    strings: list[tuple[int, int]] = []
-    i = 0
+
+def _scan_bare_regex_end(text: str, start: int) -> int | None:
+    """Return the index after a closing bare '/' on the same line, or None if not a regex literal."""
     n = len(text)
-    in_string = False
-    str_start = 0
-    block_depth = 0
+    i = start + 1
+    if i >= n or text[i] in ("/", "*", "\n", "\r"):
+        return None
+    in_class = False
     while i < n:
         ch = text[i]
-        nxt = text[i + 1] if i + 1 < n else ""
-        if block_depth > 0:
-            if ch == "/" and nxt == "*":
-                block_depth += 1
-                out.extend((" ", " "))
-                i += 2
-            elif ch == "*" and nxt == "/":
-                block_depth -= 1
-                out.extend((" ", " "))
-                i += 2
-            elif ch == "\n":
-                out.append("\n")
-                i += 1
-            else:
-                out.append(" ")
-                i += 1
+        if ch in ("\n", "\r"):
+            return None
+        if ch == "\\" and i + 1 < n and text[i + 1] not in ("\n", "\r"):
+            i += 2
             continue
-        if in_string:
-            out.append(ch)
-            if ch == "\\" and i + 1 < n:
-                out.append(nxt)
-                i += 2
-                continue
-            if ch == '"':
-                in_string = False
-                strings.append((str_start, i + 1))
+        if ch == "[":
+            in_class = True
             i += 1
             continue
+        if ch == "]" and in_class:
+            in_class = False
+            i += 1
+            continue
+        if ch == "/" and not in_class:
+            # Bare Swift regex literals must not end with trailing whitespace before closing '/'
+            if i == start + 1:
+                return None
+            return i + 1
+        i += 1
+    return None
+
+
+def _strip_swift_comments_and_strings(text: str) -> str:
+    """Replace Swift comments, string literals, and regex literals with spaces in O(N) time.
+
+    Preserves newlines so byte/char offsets map 1:1 to line numbers in the original source.
+    Handles:
+    - ``//`` line comments and nested ``/* ... */`` block comments
+    - normal ``"..."`` and multiline ``\"\"\"...\"\"\"`` string literals
+    - raw/extended string literals ``#*"..."#*`` and ``#*\"\"\"...\"\"\"#*``
+    - nested ``\\(...)`` string interpolations (including matching ``#`` count)
+    - extended regex literals ``#/.../#`` and simple bare regex literals ``/.../``
+    """
+
+    out: list[str] = []
+    # Stack frames: ("string", hashes, multiline) or ("paren", depth)
+    stack: list[tuple[str, int, bool] | tuple[str, int]] = []
+    i = 0
+    n = len(text)
+
+    while i < n:
+        ch = text[i]
+        if stack and stack[-1][0] == "string":
+            _, hashes, multiline = stack[-1]  # type: ignore[misc]
+            # Escape sequence or string interpolation: \ followed by `hashes` '#' chars
+            if ch == "\\":
+                if i + 1 + hashes < n and text[i + 1:i + 1 + hashes] == "#" * hashes:
+                    after = text[i + 1 + hashes]
+                    if after == "(":
+                        out.extend(" " * (2 + hashes))
+                        stack.append(("paren", 0))
+                        i += 2 + hashes
+                        continue
+                    out.extend(" " * (1 + hashes))
+                    if after == "\n":
+                        out.append("\n")
+                    else:
+                        out.append(" ")
+                    i += 2 + hashes
+                    continue
+                out.append(" ")
+                i += 1
+                continue
+            # Closing delimiter
+            if multiline:
+                if (
+                    ch == '"'
+                    and text[i:i + 3] == '"""'
+                    and text[i + 3:i + 3 + hashes] == "#" * hashes
+                ):
+                    out.extend(" " * (3 + hashes))
+                    stack.pop()
+                    i += 3 + hashes
+                    continue
+            else:
+                if ch == '"' and text[i + 1:i + 1 + hashes] == "#" * hashes:
+                    out.extend(" " * (1 + hashes))
+                    stack.pop()
+                    i += 1 + hashes
+                    continue
+            if ch == "\n":
+                out.append("\n")
+                if not multiline:
+                    # Recover from unterminated single-line string so later code stays visible.
+                    stack.pop()
+                i += 1
+                continue
+            out.append(" ")
+            i += 1
+            continue
+
+        # Code mode (top-level or inside string interpolation parens)
+        nxt = text[i + 1] if i + 1 < n else ""
         if ch == "/" and nxt == "/":
-            out.extend((" ", " "))
+            out.append(" ")
+            out.append(" ")
             i += 2
             while i < n and text[i] != "\n":
                 out.append(" ")
@@ -137,21 +224,107 @@ def _strip_swift_comments(text: str) -> tuple[str, list[tuple[int, int]]]:
             continue
         if ch == "/" and nxt == "*":
             block_depth = 1
-            out.extend((" ", " "))
+            out.append(" ")
+            out.append(" ")
             i += 2
+            while i < n and block_depth > 0:
+                c = text[i]
+                c2 = text[i + 1] if i + 1 < n else ""
+                if c == "/" and c2 == "*":
+                    block_depth += 1
+                    out.append(" ")
+                    out.append(" ")
+                    i += 2
+                elif c == "*" and c2 == "/":
+                    block_depth -= 1
+                    out.append(" ")
+                    out.append(" ")
+                    i += 2
+                elif c == "\n":
+                    out.append("\n")
+                    i += 1
+                else:
+                    out.append(" ")
+                    i += 1
+            continue
+        if ch == "#":
+            h = 0
+            while i + h < n and text[i + h] == "#":
+                h += 1
+            if i + h < n and text[i + h] == '"':
+                if text[i + h:i + h + 3] == '"""':
+                    out.extend(" " * (h + 3))
+                    stack.append(("string", h, True))
+                    i += h + 3
+                    continue
+                out.extend(" " * (h + 1))
+                stack.append(("string", h, False))
+                i += h + 1
+                continue
+            if i + h < n and text[i + h] == "/":
+                # Extended Swift regex literal: #/.../# (may span lines)
+                closer = "/" + ("#" * h)
+                j = i + h + 1
+                while j < n:
+                    if text[j] == "\\" and j + 1 < n:
+                        j += 2
+                        continue
+                    if text[j:j + len(closer)] == closer:
+                        j += len(closer)
+                        break
+                    j += 1
+                for k in range(i, j):
+                    out.append("\n" if text[k] == "\n" else " ")
+                i = j
+                continue
+            out.extend("#" * h)
+            i += h
             continue
         if ch == '"':
-            in_string = True
-            str_start = i
+            if text[i:i + 3] == '"""':
+                out.extend((" ", " ", " "))
+                stack.append(("string", 0, True))
+                i += 3
+                continue
+            out.append(" ")
+            stack.append(("string", 0, False))
+            i += 1
+            continue
+        if ch == "/" and _can_start_regex(text, i):
+            regex_end = _scan_bare_regex_end(text, i)
+            if regex_end is not None:
+                out.extend(" " * (regex_end - i))
+                i = regex_end
+                continue
+        if stack and stack[-1][0] == "paren":
+            if ch == "(":
+                stack[-1] = ("paren", stack[-1][1] + 1)
+            elif ch == ")":
+                depth = stack[-1][1]
+                if depth > 0:
+                    stack[-1] = ("paren", depth - 1)
+                else:
+                    stack.pop()
+                    out.append(" ")
+                    i += 1
+                    continue
         out.append(ch)
         i += 1
-    if in_string:
-        strings.append((str_start, n))
-    return "".join(out), strings
+
+    return "".join(out)
 
 
-def _in_spans(offset: int, spans: Sequence[tuple[int, int]]) -> bool:
-    return any(start <= offset < end for start, end in spans)
+def _strip_swift_comments(text: str) -> str:
+    """Backward-compatible wrapper for stripping Swift comments, strings, and regexes."""
+    return _strip_swift_comments_and_strings(text)
+
+
+def _newline_offsets(text: str) -> list[int]:
+    return [idx for idx, ch in enumerate(text) if ch == "\n"]
+
+
+def _line_number(newlines: Sequence[int], offset: int) -> int:
+    return bisect_right(newlines, offset) + 1
 
 
 def discover_previews(paths: Iterable[Path]) -> list[PreviewTarget]:
@@ -161,17 +334,16 @@ def discover_previews(paths: Iterable[Path]) -> list[PreviewTarget]:
     for path in sorted((Path(p) for p in paths), key=lambda p: p.as_posix()):
         if path.suffix not in SWIFT_EXTENSIONS or not path.is_file():
             continue
-        text, string_spans = _strip_swift_comments(path.read_text(encoding="utf-8"))
-        for match in PREVIEW_RE.finditer(text):
-            if _in_spans(match.start(), string_spans):
-                continue
-            title = match.group(2) or path.stem
-            found.append(PreviewTarget(str(path), _line_number(text, match.start()), "#Preview", "", title))
-        for match in PROVIDER_RE.finditer(text):
-            if _in_spans(match.start(), string_spans):
-                continue
+        raw_text = path.read_text(encoding="utf-8")
+        cleaned = _strip_swift_comments_and_strings(raw_text)
+        newlines = _newline_offsets(cleaned)
+        for match in PREVIEW_RE.finditer(cleaned):
+            title_match = PREVIEW_TITLE_RE.match(raw_text, match.end())
+            title = title_match.group(2) if title_match else path.stem
+            found.append(PreviewTarget(str(path), _line_number(newlines, match.start()), "#Preview", "", title))
+        for match in PROVIDER_RE.finditer(cleaned):
             symbol = match.group(1)
-            found.append(PreviewTarget(str(path), _line_number(text, match.start()), "PreviewProvider", symbol, symbol))
+            found.append(PreviewTarget(str(path), _line_number(newlines, match.start()), "PreviewProvider", symbol, symbol))
     return sorted(found, key=lambda p: (p.file, p.line, p.kind, p.symbol, p.title))
 
 
@@ -437,6 +609,8 @@ def verify_png(data: bytes, expected_width: int | None = None, expected_height: 
         if crc_got != crc_want:
             raise ValueError(f"CRC mismatch in PNG chunk {kind!r}")
         if kind == b"IHDR":
+            if length != 13:
+                raise ValueError(f"invalid IHDR chunk length {length}")
             ihdr = struct.unpack(">IIBBBBB", payload)
         elif kind == b"IDAT":
             idat_parts.append(payload)
@@ -450,10 +624,27 @@ def verify_png(data: bytes, expected_width: int | None = None, expected_height: 
         raise ValueError(f"unexpected PNG width {width} != {expected_width}")
     if expected_height is not None and height != expected_height:
         raise ValueError(f"unexpected PNG height {height} != {expected_height}")
+    if width <= 0 or height <= 0 or width > MAX_PNG_DIMENSION or height > MAX_PNG_DIMENSION:
+        raise ValueError(f"PNG dimensions out of bounds: {width}x{height} (max {MAX_PNG_DIMENSION})")
     if bit_depth != 8 or color_type != 6 or comp != 0 or filt != 0 or interlace != 0:
         raise ValueError(f"unexpected PNG format: {ihdr}")
-    decompressed = zlib.decompress(b"".join(idat_parts))
     expected_len = height * (1 + width * 4)
+    if expected_len > MAX_PNG_RAW_BYTES:
+        raise ValueError(f"PNG raw size {expected_len} exceeds limit {MAX_PNG_RAW_BYTES}")
+    decomp = zlib.decompressobj()
+    try:
+        decompressed = decomp.decompress(b"".join(idat_parts), max_length=expected_len + 1)
+    except zlib.error as exc:
+        raise ValueError(f"invalid PNG IDAT stream: {exc}") from exc
+    if decomp.unconsumed_tail or len(decompressed) > expected_len:
+        raise ValueError(f"PNG IDAT exceeds expected decompressed size {expected_len}")
+    try:
+        tail = decomp.flush()
+    except zlib.error as exc:
+        raise ValueError(f"invalid PNG IDAT stream trailer: {exc}") from exc
+    decompressed += tail
+    if not decomp.eof:
+        raise ValueError("truncated PNG IDAT stream")
     if len(decompressed) != expected_len:
         raise ValueError(f"unexpected decompressed PNG size {len(decompressed)} != {expected_len}")
     return {"width": width, "height": height, "bytes": len(data), "raw_bytes": len(decompressed)}
@@ -583,6 +774,56 @@ def self_test() -> None:
         )
         targets = discover_previews([source])
         assert [(t.kind, t.title, t.line) for t in targets] == [("#Preview", "Card", 4), ("PreviewProvider", "Legacy", 5)], targets
+
+        # Swift lexer edge cases: raw strings, multiline """, nested \(...), regex literals
+        complex_src = root / "LexerEdgeCases.swift"
+        complex_src.write_text(
+            'let raw = #"quote " #Preview("FakeRaw")"#\n'
+            'let raw2 = ##"inner "# #Preview("FakeRaw2")"##\n'
+            'let multi = """\n'
+            '  #Preview("FakeMulti")\n'
+            '  line with "quote"\n'
+            '"""\n'
+            'let interp = "prefix \\(format("inner")) suffix"\n'
+            'let rawInterp = #"a \\#("b") c"#\n'
+            'let rx1 = /"unmatched quote #Preview("FakeRx")/\n'
+            'let rx2 = #/line with " and // #Preview("FakeRx2")/#\n'
+            'let ratio = a / b\n'
+            '#Preview("AfterEdgeCases") { Text("ok") }\n'
+            'struct AfterEdge_Previews: PreviewProvider { static var previews: some View { Text("ok") } }\n',
+            encoding="utf-8",
+        )
+        edge_targets = discover_previews([complex_src])
+        assert [(t.kind, t.title, t.line) for t in edge_targets] == [
+            ("#Preview", "AfterEdgeCases", 12),
+            ("PreviewProvider", "AfterEdge_Previews", 13),
+        ], edge_targets
+
+        # PNG dimension & decompression bounds
+        huge_png = (
+            b"\x89PNG\r\n\x1a\n"
+            + _png_chunk(b"IHDR", struct.pack(">IIBBBBB", MAX_PNG_DIMENSION + 1, 1, 8, 6, 0, 0, 0))
+            + _png_chunk(b"IDAT", zlib.compress(b"\x00", 1))
+            + _png_chunk(b"IEND", b"")
+        )
+        try:
+            verify_png(huge_png)
+        except ValueError as exc:
+            assert "out of bounds" in str(exc), exc
+        else:
+            raise AssertionError("verify_png accepted oversized PNG dimensions")
+        bomb_png = (
+            b"\x89PNG\r\n\x1a\n"
+            + _png_chunk(b"IHDR", struct.pack(">IIBBBBB", 4, 4, 8, 6, 0, 0, 0))
+            + _png_chunk(b"IDAT", zlib.compress(b"\x00" * 1024, 9))
+            + _png_chunk(b"IEND", b"")
+        )
+        try:
+            verify_png(bomb_png)
+        except ValueError as exc:
+            assert "exceeds expected" in str(exc), exc
+        else:
+            raise AssertionError("verify_png accepted oversized IDAT decompression")
 
         # Valid & invalid schemes
         assert validate_scheme("Demo App (iOS)") == "Demo App (iOS)"

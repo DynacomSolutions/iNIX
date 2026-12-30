@@ -358,14 +358,14 @@ def cmd_pinch(a, size):
 
 def cmd_button(a, size):
     """a hardware button pressed and released: a name (home, lock, side-button, apple-pay, siri) or a code"""
+    _validate_size(size, "button")
     name = a["pos"][0]
     dur = _parse_float(a["duration"], "button", "--duration") if "duration" in a else (0.30 if a.get("home-indicator") else 0.1)
-    if dur < 0:
+    if not (math.isfinite(dur) and dur >= 0):
         sys.exit("sim-ui ui button: --duration must be non-negative")
     if a.get("home-indicator"):
         if name != "home" or a.get("target"):
             sys.exit("sim-ui ui button: --home-indicator requires home without --target")
-        _validate_size(size, "button")
         width, height = size
         swipe(spool_path(a), width / 2, height - 1, width / 2, height * 0.57,
               dur, 21, size, BOTTOM_EDGE_MASK)
@@ -374,7 +374,10 @@ def cmd_button(a, size):
         code = BUTTONS[name] if name in BUTTONS else int(name, 0)
     except ValueError:
         sys.exit("sim-ui ui button: %r is not a button (%s) or a code" % (name, ", ".join(BUTTONS)))
-    target = int(a["target"], 0) if a.get("target") else BUTTON_TARGET
+    try:
+        target = int(a["target"], 0) if a.get("target") else BUTTON_TARGET
+    except ValueError:
+        sys.exit("sim-ui ui button: --target must be an integer")
     p = spool_path(a)
     send(p, [button_message(code, True, target)])
     if dur > 0:

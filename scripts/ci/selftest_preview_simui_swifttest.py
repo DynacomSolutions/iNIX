@@ -21,6 +21,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 import zlib
 from pathlib import Path
 
@@ -36,6 +37,13 @@ import preview  # noqa: E402
 import sim_input  # noqa: E402
 import sim_ui  # noqa: E402
 import xcuitest_run  # noqa: E402
+
+
+def _make_thin_macho_bytes(*, section: bytes = b"__swift5_tests", size: int = 8) -> bytes:
+    """Return raw bytes for a minimal arm64 MH_BUNDLE 64-bit Mach-O."""
+    cmd = struct.pack("<II16s4Q4I", 0x19, 72 + 80, b"__TEXT", 0, 192, 0, 192, 5, 5, 1, 0)
+    cmd += struct.pack("<16s16sQQ8I", section, b"__TEXT", 184, size, 184, 3, 0, 0, 0, 0, 0, 0)
+    return struct.pack("<8I", 0xfeedfacf, 0x0100000C, 0, 8, 1, len(cmd), 0, 0) + cmd + bytes(size)
 
 
 def _make_macho_bundle(path: Path, *, section: bytes = b"__swift5_tests", size: int = 8, macos: bool = False) -> Path:
@@ -54,11 +62,34 @@ def _make_macho_bundle(path: Path, *, section: bytes = b"__swift5_tests", size: 
         "CFBundlePackageType": "BNDL",
     }
     (info_dir / "Info.plist").write_bytes(plistlib.dumps(info))
-    cmd = struct.pack("<II16s4Q4I", 0x19, 72 + 80, b"__TEXT", 0, 192, 0, 192, 5, 5, 1, 0)
-    cmd += struct.pack("<16s16sQQ8I", section, b"__TEXT", 184, size, 184, 3, 0, 0, 0, 0, 0, 0)
     exe = exe_dir / name
-    exe.write_bytes(struct.pack("<8I", 0xfeedfacf, 0x0100000C, 0, 8, 1, len(cmd), 0, 0) + cmd + bytes(size))
+    exe.write_bytes(_make_thin_macho_bytes(section=section, size=size))
     return exe
+
+
+def _make_fat_macho(slices: list[bytes], *, magic: int = 0xcafebabe) -> bytes:
+    """Build a universal/fat Mach-O containing the given thin slice payloads."""
+    fat_specs = {
+        0xcafebabe: (">", False),
+        0xbebafeca: ("<", False),
+        0xcafebabf: (">", True),
+        0xbfbafeca: ("<", True),
+    }
+    endian, is_fat64 = fat_specs[magic]
+    # Header magic is written big-endian for 0xcafebabe/0xcafebabf and little-endian value for swapped magics.
+    header = struct.pack(">II", magic, len(slices)) if endian == ">" else struct.pack(">I", magic) + struct.pack("<I", len(slices))
+    entry_size = 32 if is_fat64 else 20
+    offset = 8 + len(slices) * entry_size
+    table = bytearray()
+    body = bytearray()
+    for slice_bytes in slices:
+        if is_fat64:
+            table += struct.pack(endian + "2I2Q2I", 0x0100000C, 0, offset, len(slice_bytes), 0, 0)
+        else:
+            table += struct.pack(endian + "5I", 0x0100000C, 0, offset, len(slice_bytes), 0)
+        body += slice_bytes
+        offset += len(slice_bytes)
+    return header + bytes(table) + bytes(body)
 
 
 def test_preview_parity() -> None:
@@ -139,6 +170,41 @@ def test_preview_parity() -> None:
             )
             assert out.read_bytes() == data, f"{platform} wireframe PNG is not deterministic"
 
+        # Swift lexer edge cases: raw strings, multiline """, nested \(...), regex literals
+        lexer_src = root / "LexerEdgeCases.swift"
+        lexer_src.write_text(
+            'let raw = #"quote " #Preview("FakeRaw")"#\n'
+            'let raw2 = ##"inner "# #Preview("FakeRaw2")"##\n'
+            'let multi = """\n'
+            '  #Preview("FakeMulti")\n'
+            '  quote " inside multiline\n'
+            '"""\n'
+            'let interp = "a \\(helper("quoted")) b"\n'
+            'let rawInterp = #"x \\#("y") z"#\n'
+            'let rx1 = /"unmatched quote #Preview("FakeRx")/\n'
+            'let rx2 = #/raw regex " // #Preview("FakeRx2")/#\n'
+            'let div = width / height\n'
+            '#Preview("ValidAfterEdgeCases") { Text("ok") }\n'
+            'struct ValidAfterEdge_Previews: PreviewProvider { static var previews: some View { Text("ok") } }\n',
+            encoding="utf-8",
+        )
+        edge_targets = preview.discover_previews([lexer_src])
+        assert [(t.kind, t.title, t.line) for t in edge_targets] == [
+            ("#Preview", "ValidAfterEdgeCases", 12),
+            ("PreviewProvider", "ValidAfterEdge_Previews", 13),
+        ], edge_targets
+
+        # Performance regression: 256 KB synthetic Swift file must scan in < 1.0s (O(N), not O(N^2))
+        chunk = 'let s = "hello \\(x)" // #Preview("ignored")\n'
+        big_src = root / "Large.swift"
+        repeats = (256 * 1024) // len(chunk) + 1
+        big_src.write_text(chunk * repeats + '#Preview("Tail") { Text("end") }\n', encoding="utf-8")
+        t0 = time.monotonic()
+        big_targets = preview.discover_previews([big_src])
+        elapsed = time.monotonic() - t0
+        assert elapsed < 1.0, f"discover_previews took {elapsed:.3f}s on 256KB Swift file (expected < 1.0s)"
+        assert len(big_targets) == 1 and big_targets[0].title == "Tail" and big_targets[0].line == repeats + 1, big_targets
+
         # Corrupted PNG CRC must fail verification
         bad = bytearray((root / "ios.png").read_bytes())
         bad[-1] ^= 0xFF
@@ -148,6 +214,33 @@ def test_preview_parity() -> None:
             assert "CRC" in str(exc)
         else:
             raise AssertionError("verify_png accepted a corrupted CRC")
+
+        # Oversized IHDR dimensions and IDAT decompression bombs must fail verification
+        huge_ihdr = (
+            b"\x89PNG\r\n\x1a\n"
+            + preview._png_chunk(b"IHDR", struct.pack(">IIBBBBB", preview.MAX_PNG_DIMENSION + 1, 1, 8, 6, 0, 0, 0))
+            + preview._png_chunk(b"IDAT", zlib.compress(b"\x00", 1))
+            + preview._png_chunk(b"IEND", b"")
+        )
+        try:
+            preview.verify_png(huge_ihdr)
+        except ValueError as exc:
+            assert "out of bounds" in str(exc), exc
+        else:
+            raise AssertionError("verify_png accepted oversized IHDR dimensions")
+
+        bomb_png = (
+            b"\x89PNG\r\n\x1a\n"
+            + preview._png_chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 2, 8, 6, 0, 0, 0))
+            + preview._png_chunk(b"IDAT", zlib.compress(b"\x00" * 4096, 9))
+            + preview._png_chunk(b"IEND", b"")
+        )
+        try:
+            preview.verify_png(bomb_png)
+        except ValueError as exc:
+            assert "exceeds expected" in str(exc), exc
+        else:
+            raise AssertionError("verify_png accepted an IDAT decompression bomb")
 
         # --list CLI mode emits stable JSON without creating a PNG
         proc = subprocess.run(
@@ -186,9 +279,14 @@ def test_simui_parity() -> None:
                 off += 4 + length
             return out
 
-        # Button validation must reject negative duration and invalid size before writing spool
+        # Button validation must reject invalid duration, size, and target before writing spool
         for argv, needle in (
             (["button", "home", "--duration=-0.5", "--spool", sp], "non-negative"),
+            (["button", "home", "--duration=nan", "--spool", sp], "finite"),
+            (["button", "home", "--duration=inf", "--spool", sp], "finite"),
+            (["button", "home", "--size", "0x874", "--spool", sp], "positive"),
+            (["button", "home", "--size", "nanx874", "--spool", sp], "finite"),
+            (["button", "home", "--target", "notanint", "--spool", sp], "integer"),
             (["button", "home", "--home-indicator", "--duration=-1", "--spool", sp], "non-negative"),
             (["button", "home", "--home-indicator", "--size", "0x874", "--spool", sp], "positive"),
         ):
@@ -249,6 +347,66 @@ def test_swift_testing_parity() -> None:
         empty_bundle = root / "EmptySwift.xctest"
         empty_exe = _make_macho_bundle(empty_bundle, section=b"__swift5_tests", size=0, macos=False)
         assert xcuitest_run.has_swift_tests(str(empty_exe)) is False
+
+        # Universal/fat Mach-O discovery (32-bit and 64-bit fat headers, BE & LE)
+        slice_plain = _make_thin_macho_bytes(section=b"__text", size=8)
+        slice_swift = _make_thin_macho_bytes(section=b"__swift5_tests", size=16)
+        for magic in (0xcafebabe, 0xbebafeca, 0xcafebabf, 0xbfbafeca):
+            fat_with = root / f"fat_with_{magic:x}"
+            fat_with.write_bytes(_make_fat_macho([slice_plain, slice_swift], magic=magic))
+            assert xcuitest_run.has_swift_tests(str(fat_with)) is True, hex(magic)
+
+            fat_without = root / f"fat_without_{magic:x}"
+            fat_without.write_bytes(_make_fat_macho([slice_plain, slice_plain], magic=magic))
+            assert xcuitest_run.has_swift_tests(str(fat_without)) is False, hex(magic)
+
+        # Corrupt / truncated / unreadable Mach-O must fail closed (raise, never silently return False)
+        for label, payload in (
+            ("empty", b""),
+            ("short", b"\xcf\xfa\xed\xfe\x00\x00"),
+            ("garbage", b"NOT_A_MACHO_FILE" * 4),
+            ("bad_fat_narch", struct.pack(">II", 0xcafebabe, 99)),
+        ):
+            corrupt = root / f"corrupt_{label}"
+            corrupt.write_bytes(payload)
+            try:
+                xcuitest_run.has_swift_tests(str(corrupt))
+            except (ValueError, struct.error):
+                pass
+            else:
+                raise AssertionError(f"has_swift_tests failed open on {label}")
+
+        try:
+            xcuitest_run.has_swift_tests(str(root / "missing-binary"))
+        except OSError:
+            pass
+        else:
+            raise AssertionError("has_swift_tests failed open on missing binary")
+
+        # xctest_executable must reject traversal / path separators / symlinks outside .xctest
+        for bad_name in ("../escape", "sub/bin", "sub\\bin", "..", "."):
+            bad_bundle = root / "BadExe.xctest"
+            bad_bundle.mkdir(exist_ok=True)
+            (bad_bundle / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": bad_name}))
+            try:
+                xcuitest_run.xctest_executable(str(bad_bundle))
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"xctest_executable accepted unsafe CFBundleExecutable={bad_name!r}")
+
+        sym_bundle = root / "SymExe.xctest"
+        sym_bundle.mkdir()
+        outside = root / "outside-bin"
+        outside.write_bytes(slice_plain)
+        (sym_bundle / "SymExe").symlink_to(outside)
+        (sym_bundle / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": "SymExe"}))
+        try:
+            xcuitest_run.xctest_executable(str(sym_bundle))
+        except ValueError as exc:
+            assert "symlink" in str(exc), exc
+        else:
+            raise AssertionError("xctest_executable accepted symlinked executable")
 
         xctest_only = "Executed 2 tests, with 0 failures (0 unexpected)\n"
         swift_pass = "✔ Test run with 3 tests in 1 suite passed after 0.042 seconds.\n"
