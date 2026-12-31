@@ -12,8 +12,10 @@ Precedence:
      and ``INIX_LINK_JOBS`` for link concurrency), validated in ``1..1024``.
   2. Memory cap from cgroup v2 hierarchy (``/proc/self/cgroup`` walked up to
      ``/sys/fs/cgroup``), taking the tightest finite ``memory.high``/``memory.max``
-     (ignoring ``max`` and missing files).
-  3. Fallback to ``/proc/meminfo`` (``MemAvailable``, then ``MemTotal``).
+     (ignoring ``max`` and missing files) and clamping it against ``MemAvailable``
+     from ``/proc/meminfo``.
+  3. Fallback to ``/proc/meminfo`` (``MemAvailable``, then ``MemTotal``) when no
+     finite cgroup memory limit is present.
   4. Reserves 25% headroom against the effective memory budget before dividing
      by per-job budgets (1.5 GiB compile, 2.0 GiB link).
   5. CPU cap from ``os.sched_getaffinity(0)`` (falling back to ``os.cpu_count()``),
