@@ -85,6 +85,7 @@ jobs:
           python3 -I scripts/ci/selftest_linux_host.py
           python3 -I scripts/benchmark/xcode-vs-inix/selftest.py
           python3 -I scripts/ci/selftest_setup_local_root.py
+          python3 -I scripts/ib/selftest_mac_layout.py
           python3 -I scripts/ci/selftest_public_ci.py
 
       - name: Run the OSS hygiene check
