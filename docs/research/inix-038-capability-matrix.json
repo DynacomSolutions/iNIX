@@ -16,7 +16,7 @@
   "docs/research/evidence/inix-258-evidence.json": "aee5e77a2f25c921270aeb1ff60b561bf9933c6237828bc6b3d01d32507e45ea",
   "docs/research/inix-003-api-inventory.csv": "6f471d3d258913771b1698588a1cc8678a5a5ea17075abd102447ee0833d416b",
   "docs/research/inix-201-sdk-availability.json": "7e2cf55dd78103d672c97d813770a8d669ac74b9eeedf53f428f6c96b9fd2524",
-  "scripts/capability-matrix/stages.json": "d15768670310db96f2f638788ac577d1d5e5d863253a84fc65a26774e26ff570"
+  "scripts/capability-matrix/stages.json": "a0ea25c0a1ed9f45c04f5bc62d0932369e3c8fece087755ac049ed7f3c09c777"
  },
  "scope": "iOS, iPadOS, tvOS, macOS, watchOS and visionOS by the nine stages and app extensions (stages.json); inventory API rows with evidence in 5.INIX-024..027 or 7.INIX-035..037, for watchOS and visionOS",
  "rows": [
@@ -2002,12 +2002,13 @@
      "availability_source": "docs/research/inix-201-sdk-availability.json",
      "cells": {
       "compile": {
-       "result": "unsupported",
+       "result": "partial",
        "cites": [
+        "docs/PARITY-INVARIANT.md",
         "docs/research/inix-249-realitytool-oracle.md",
         "docs/research/inix-148-reality-assets.md"
        ],
-       "note": "Negative result: .reality is a private CoreRE archive; realitytool is Apple-only. Fallback is the USDZ packer"
+       "note": "Partial (pending Apple RealityKit hardware oracle verification; see docs/PARITY-INVARIANT.md, PR #63 and PR #68). Linux compiles .rkassets into a deterministic USDZ-backed .reality container; proprietary CoreRE realitytool remains Apple-only."
       },
       "link": {
        "result": "not_applicable",
@@ -3797,7 +3798,7 @@
      "docs/research/artifacts/inix-504-compare-xcode27.json",
      "docs/research/inix-504-vision-whole-oracle.md"
     ],
-    "limits": "Image sets, colour sets and solid image stacks (the 32 px fixture, with its two layers, textures, 16 KiB flattened image and sheet) are byte-equal to actool in Xcode 26.0 and 27.0 (4.INIX-599, 4 of 4 oracle runs equal with the whole catalogue, 0 differ); the 1024 px whole cars v149-two, v149-lab and v149-lab-mdt2 are byte-equal to actool 24127 and 25098 with the partial Info.plist (4.INIX-504: scripts/assets/compare_504.py, 3 equal and 1 refused per mode, 0 WRONG, against fresh oracle runs 41819742616 and 41819747966, whose cars equal the committed ones); since mo-u65lcr (scripts/assets/unicar.py) app icons with two or more layers of any size, PDF and SVG images, symbol sets, data sets and sprite atlases compile: 16 whole visionOS cars byte-equal to actool 25098 (scripts/assets/selftest_unified.py); refused with the cause, never guessed: a one-layer visionOS app icon (v149-one; actool reports the error and still writes a car); .reality unsupported on Linux (USDZ packer instead, negative result 7.INIX-249)"
+    "limits": "Image sets, colour sets and solid image stacks (the 32 px fixture, with its two layers, textures, 16 KiB flattened image and sheet) are byte-equal to actool in Xcode 26.0 and 27.0 (4.INIX-599, 4 of 4 oracle runs equal with the whole catalogue, 0 differ); the 1024 px whole cars v149-two, v149-lab and v149-lab-mdt2 are byte-equal to actool 24127 and 25098 with the partial Info.plist (4.INIX-504: scripts/assets/compare_504.py, 3 equal and 1 refused per mode, 0 WRONG, against fresh oracle runs 41819742616 and 41819747966, whose cars equal the committed ones); since mo-u65lcr (scripts/assets/unicar.py) app icons with two or more layers of any size, PDF and SVG images, symbol sets, data sets and sprite atlases compile: 16 whole visionOS cars byte-equal to actool 25098 (scripts/assets/selftest_unified.py); refused with the cause, never guessed: a one-layer visionOS app icon (v149-one; actool reports the error and still writes a car); .reality compiled via USDZ-backed container on Linux (see docs/PARITY-INVARIANT.md, PR #63 and PR #68; Apple RealityKit hardware load parity pending)"
    },
    "sign": {
     "state": "demonstrated",

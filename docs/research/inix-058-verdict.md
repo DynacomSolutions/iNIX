@@ -1,5 +1,8 @@
 # 11.INIX-058: platform and feature verdict
 
+> **Superseded in part by [`docs/PARITY-INVARIANT.md`](../PARITY-INVARIANT.md) (`mo-5l6mu6`) and `mo-03tg72`.**
+> Historical snapshot (2026-10-28). Earlier labels in this document that mark non-`x86_64` Apple ARM capabilities as `dropped`, `dropped by the owner`, or `unsupported` are **superseded**: only `macOS x86_64` (and Rosetta) is deferred. Every Apple Silicon / ARM capability stays in scope for `Verified` parity at `>= 1:1` native performance, including Developer ID Installer `.pkg` (un-dropped under `mo-03tg72`), visionOS `.reality` / `reality-assets` (partial, PR #63 / PR #68), and physical-device verification (`Needs Hardware` / yellow, never red `Dropped`).
+
 Date 2026-10-28. Base: origin/main after #509, with the board state of branch `board-20261028b` (#487, not yet merged) as the source of truth for row status. Every claim is read from `TASKS.md` notes, `docs/research/*.md`, `docs/research/*results.json` and `docs/research/evidence/*.json` as committed. Nothing was run for this row. A claim with no citation is marked `unverified`. Rows are taken as done or open per `board-20261028b`. Open PRs at push time: #500 (7.INIX-493, last 2 tvOS renditions) and #505 (7.INIX-501, `pauth-lr`); nothing in this report depends on them.
 
 Goal under test: build, sign and run Apple-platform apps from Linux with no macOS present. The Mac (`mac-vm-apple`, Xcode 26.0 on macOS 26.0; `apple-xcode27`, Xcode 27.0 on macOS 26.5) is an oracle only.
@@ -49,9 +52,9 @@ Goal under test: build, sign and run Apple-platform apps from Linux with no macO
 | rcodesign-signed universal MacLab | Exits 137, "Launchd job spawn failed"; the same app signed by `codesign --deep` runs. | 10.INIX-508 (open) |
 | Test bundles run on visionOS | Built, never executed. (tvOS and watchOS 27.0 UI tests pass, see 3.3 and 3.4.) | 2.INIX-196 #237 |
 | iOS 27 simulator cell for visionOS | Parked with 10.INIX-485. | 10.INIX-258 #491 |
-| Developer ID Installer `.pkg` | Dropped. The notarised `.app` in zip and dmg is the shipped form. | 8.INIX-296 (dropped) |
+| Developer ID Installer `.pkg` | **In scope (un-dropped under `mo-03tg72`; see `docs/PARITY-INVARIANT.md`).** Previously listed as dropped when `.app` in zip and dmg was the shipped form. | 8.INIX-296 (superseded by `mo-03tg72`) |
 | App Review, TestFlight install, release | Not done by rule. Every Store check stops at "processing VALID" or `altool --validate-app`. | 8.INIX-273/274, 8.INIX-286 |
-| Real certificate issuance from a CSR, device registration | Dropped by the owner. | 8.INIX-142, 8.INIX-143 (dropped) |
+| Real certificate issuance from a CSR, device registration | **Superseded by `docs/PARITY-INVARIANT.md` (`mo-5l6mu6`).** Previously recorded as dropped by the owner (historical 2026-10-28 snapshot); not a permanent parity drop. | 8.INIX-142, 8.INIX-143 (superseded) |
 | Xcode 27.1 SDK compile | Shown for iOS and the iOS simulator (SDK 27.1, API canaries and the iOS lab, 5.INIX-518). tvOS, watchOS, visionOS and macOS: the 27.1 image ships 27.0 SDKs for them, so they stay 27.0. | `inix-518-sdk-27-1-stable.md` |
 | `att-expanded` | Unmapped. 27.1 `ATTrackingManager.h` has no expanded-prompt API. Re-check weekly for a 27.2 image. | 5.INIX-453 (blocked) |
 | Linux-side watch slots `longLook`, `quickLook`, `notificationCenter` | Negative result: actool 24127 and Xcode 27 actool 25098 place no size for these over a wide sweep; `watchcar.py` keeps refusing them. | 4.INIX-379 #488 (runs 40652111955, 40653315740) |
@@ -109,9 +112,9 @@ The generated capability matrix covers watchOS and visionOS API rows only and ha
 - Platform rejection is tested: wrong SDK, wrong triple, unavailable symbol, extension-unsafe API, missing resource; no silent iOS fallback for tvOS (6.INIX-034 #154).
 - Apple refused: ASC error codes 90513 and 90970 (tvOS and visionOS icons) until the Linux Assets.car writers were fixed; 90236, 90230, 90264, 90270, 90255 and 90229 for the first macOS packages (8.INIX-273/274); `Missing Code Signing Entitlements` and `application-identifier` not allowed for nested bundles until each child had its own ID and profile (8.INIX-286); `altool --validate-app` with "Missing Provisioning Profile" for development and ad hoc IPAs (8.INIX-263/264); `simctl` LaunchdSimError 162 for simulator signatures that carry entitlements (8.INIX-424); the Metal compiler service aborts on each LLVM 22 attribute encoding (4.INIX-439 #388); `performAccessibilityAudit` "Invalid XCUIApplication" (2.INIX-490).
 
-### 2.4 Parked or dropped by the owner
+### 2.4 Historical parked or superseded items
 
-Parked: 10.INIX-485 (visionOS simulator audio, host SIP off), 7.INIX-436 (physical Apple Watch), 8.INIX-434 (owner's iPhone), 5.INIX-453 (27.2 image). Dropped: 10.INIX-257, 7.INIX-180, 7.INIX-287, 8.INIX-265, 8.INIX-142, 8.INIX-143, 8.INIX-296.
+Parked: 10.INIX-485 (visionOS simulator audio, host SIP off), 7.INIX-436 (physical Apple Watch — `Needs Hardware`), 8.INIX-434 (owner's iPhone — `Needs Hardware`), 5.INIX-453 (27.2 image). **Superseded (`docs/PARITY-INVARIANT.md`, `mo-5l6mu6`, `mo-03tg72`):** Historical 2026-10-28 "dropped" labels on 10.INIX-257, 7.INIX-180, 7.INIX-287, 8.INIX-265, 8.INIX-142, 8.INIX-143, and 8.INIX-296 (Developer ID Installer `.pkg`, un-dropped under `mo-03tg72`) are superseded; no non-`x86_64` capability is dropped.
 
 ## 3. Verdict by target and stage
 
