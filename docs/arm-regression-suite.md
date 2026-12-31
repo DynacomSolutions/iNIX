@@ -2,13 +2,13 @@
 
 This document describes the on-demand Apple ARM regression suite (`mo-ao6s0c`) implemented in `.github/workflows/arm-full-regression.yml`.
 
-All work in this suite is bound by the [Zero-Gaps and Performance Parity Invariant](PARITY-INVARIANT.md).
+All work in this suite is bound by the [Zero-Gaps and Performance Parity Invariant](PARITY-INVARIANT.md). This workflow currently covers 5 targets and passes `--skip-visionos`. visionOS (`xrOS arm64`) is in scope under the zero-gaps invariant, and adding the visionOS regression leg is active work (tracked in Momento `mo-5l6mu6`), not deferred.
 
 ## Goals
 
 - Keep PR and push CI (`.github/workflows/ci.yml`) fast with diff-selected checks and a single always-run gate.
 - Provide an exhaustive on-demand (`workflow_dispatch` and `workflow_call`) suite covering:
-  - All 5 Apple ARM targets: `iphone-ios-arm64`, `ipad-ipados-arm64`, `tvos-arm64`, `macos-arm64`, and `watchos-arm64` (`macos-x86_64` is explicitly excluded and deferred).
+  - Currently 5 Apple ARM targets: `iphone-ios-arm64`, `ipad-ipados-arm64`, `tvos-arm64`, `macos-arm64`, and `watchos-arm64` (`macos-x86_64` is explicitly excluded and deferred; visionOS `xrOS arm64` is in scope and adding its regression leg is active work tracked in Momento `mo-5l6mu6`, not deferred).
   - Large multi-modal and heavily modular app graphs (`scripts/ci/test_arm_modular_and_cache.py`), driving real `scripts/xcodeproj-ingest/ingest.py`, `scripts/l10n/l10n.py`, and host `c++` compilation.
   - Real-compiler caching, clean-workspace reuse, cross-module invalidation, and parallel determinism (`scripts/ci/test_arm_cache_parallel.py`), using host `cc` and `ar` plus iNIX `dxrun_cache_test.sh` and `lazy_sdks.py --self-test`.
   - Resource compilers and bundle parity (`actool`, `ibtool`, `momc`, Metal, CoreML, `.xcstrings`, Icon Composer, sticker pack refusal, `pkgbuild`/`productbuild`, DMG).
