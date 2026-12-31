@@ -45,6 +45,7 @@
 @property (strong, nonatomic) NSButton *clearTargetButton;
 @property (strong, nonatomic) NSButton *quarantineCheckbox;
 @property (strong, nonatomic) NSButton *runButton;
+@property (strong, nonatomic) NSButton *copyJSONButton;
 @property (strong, nonatomic) NSButton *exportButton;
 @property (strong, nonatomic) NSTextField *summaryLabel;
 @property (strong, nonatomic) NSStackView *checksStack;
@@ -99,6 +100,14 @@
 - (NSColor *)colorForStatus:(PRCheckStatus)status {
     switch (status) {
         case PRCheckStatusPass: return [NSColor systemGreenColor];
+        case PRCheckStatusNeedsHardware:
+            return [NSColor colorWithName:nil dynamicProvider:^NSColor *(NSAppearance *appearance) {
+                NSAppearanceName match = [appearance bestMatchFromAppearancesWithNames:@[NSAppearanceNameDarkAqua, NSAppearanceNameAqua]];
+                if ([match isEqualToString:NSAppearanceNameDarkAqua]) {
+                    return [NSColor colorWithSRGBRed:0.99 green:0.88 blue:0.28 alpha:1.0];
+                }
+                return [NSColor colorWithSRGBRed:0.70 green:0.49 blue:0.00 alpha:1.0];
+            }];
         case PRCheckStatusWarn: return [NSColor systemOrangeColor];
         case PRCheckStatusFail: return [NSColor systemRedColor];
         case PRCheckStatusRunning: return [NSColor systemBlueColor];
@@ -251,11 +260,13 @@
     self.runButton = [NSButton buttonWithTitle:@"" target:self action:@selector(runAllChecks:)];
     self.runButton.bezelStyle = NSBezelStyleRounded;
     self.runButton.keyEquivalent = @"\r";
+    self.copyJSONButton = [NSButton buttonWithTitle:@"" target:self action:@selector(copyReportJSON:)];
     self.exportButton = [NSButton buttonWithTitle:@"" target:self action:@selector(exportReports:)];
     self.summaryLabel = [NSTextField wrappingLabelWithString:@""];
     self.summaryLabel.font = [NSFont systemFontOfSize:12.5];
     self.summaryLabel.textColor = [NSColor secondaryLabelColor];
     [actionRow addArrangedSubview:self.runButton];
+    [actionRow addArrangedSubview:self.copyJSONButton];
     [actionRow addArrangedSubview:self.exportButton];
     [actionRow addArrangedSubview:self.summaryLabel];
     [mainStack addArrangedSubview:actionRow];
@@ -342,6 +353,7 @@
         ? [PRLocalizer text:@"button.running" language:self.language]
         : [PRLocalizer text:@"button.run_all" language:self.language];
     self.runButton.enabled = !self.isRunning;
+    self.copyJSONButton.title = [PRLocalizer text:@"button.copy_json" language:self.language];
     self.exportButton.title = [PRLocalizer text:@"button.export" language:self.language];
     [self updateFooterLocalization];
     [self updateSummaryLabel];
@@ -455,19 +467,21 @@
         self.summaryLabel.stringValue = [PRLocalizer text:@"summary.running" language:self.language];
         return;
     }
-    NSUInteger passCount = 0, warnCount = 0, failCount = 0, skipCount = 0;
+    NSUInteger passCount = 0, needsHwCount = 0, warnCount = 0, failCount = 0, skipCount = 0;
     for (PRCheckResult *r in self.results) {
         if (r.status == PRCheckStatusPass) passCount++;
+        else if (r.status == PRCheckStatusNeedsHardware) needsHwCount++;
         else if (r.status == PRCheckStatusWarn) warnCount++;
         else if (r.status == PRCheckStatusFail) failCount++;
         else if (r.status == PRCheckStatusSkipped) skipCount++;
     }
-    if (passCount + warnCount + failCount + skipCount == 0) {
+    if (passCount + needsHwCount + warnCount + failCount + skipCount == 0) {
         self.summaryLabel.stringValue = [PRLocalizer text:@"summary.idle" language:self.language];
     } else {
         NSString *fmt = [PRLocalizer text:@"summary.format" language:self.language];
         self.summaryLabel.stringValue = [NSString stringWithFormat:fmt,
                                          (unsigned long)passCount,
+                                         (unsigned long)needsHwCount,
                                          (unsigned long)warnCount,
                                          (unsigned long)failCount,
                                          (unsigned long)skipCount];
@@ -536,7 +550,11 @@
         [inner addArrangedSubview:summary];
 
         if (r.expanded) {
-            NSTextField *diag = [NSTextField wrappingLabelWithString:(r.diagnostics.length > 0 ? r.diagnostics : @"—")];
+            NSString *timingLine = (r.durationMs > 0.0)
+                ? [NSString stringWithFormat:@"duration_ms: %.1f\n\n", r.durationMs]
+                : @"";
+            NSString *diagText = [NSString stringWithFormat:@"%@%@", timingLine, (r.diagnostics.length > 0 ? r.diagnostics : @"—")];
+            NSTextField *diag = [NSTextField wrappingLabelWithString:diagText];
             diag.font = [NSFont monospacedSystemFontOfSize:11.0 weight:NSFontWeightRegular];
             diag.selectable = YES;
             [inner addArrangedSubview:diag];
@@ -629,6 +647,28 @@
             [self applyLocalization];
         });
     });
+}
+
+- (void)copyReportJSON:(id)sender {
+    (void)sender;
+    NSDictionary *report = [PRRunner buildReportDictionary:self.results
+                                                  language:self.language
+                                                targetPath:self.targetPath];
+    NSError *error = nil;
+    NSData *jsonData = [NSJSONSerialization dataWithJSONObject:report
+                                                       options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys
+                                                         error:&error];
+    if (!jsonData) {
+        self.summaryLabel.stringValue = [NSString stringWithFormat:
+                                         [PRLocalizer text:@"export.failed" language:self.language],
+                                         error.localizedDescription ?: @"unknown"];
+        return;
+    }
+    NSString *jsonString = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
+    NSPasteboard *pb = [NSPasteboard generalPasteboard];
+    [pb clearContents];
+    [pb setString:(jsonString ?: @"{}") forType:NSPasteboardTypeString];
+    self.summaryLabel.stringValue = [PRLocalizer text:@"copy.success" language:self.language];
 }
 
 - (void)exportReports:(id)sender {

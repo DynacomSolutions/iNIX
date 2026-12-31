@@ -107,6 +107,8 @@ def test_icns_generator() -> None:
 def test_sources_present() -> None:
     expected = [
         "Sources/ParityRunner.h",
+        "Sources/ParityChecksLogic.h",
+        "Sources/PkgCheckLogic.h",
         "Sources/Localization.m",
         "Sources/Checks.m",
         "Sources/UpdateChecker.m",
@@ -409,6 +411,210 @@ int main(void) {
     print("OK: compiled PkgCheckLogic.h unit tests (10 scenarios) and localization checks passed")
 
 
+def test_parity_checks_logic_c99() -> None:
+    """Compile and execute an adversarial C99 harness against Sources/ParityChecksLogic.h."""
+    import json
+    import shutil
+    import subprocess
+
+    cc = shutil.which("gcc") or shutil.which("clang")
+    assert cc is not None, "gcc or clang is required to run ParityChecksLogic.h unit tests"
+
+    c_source = r"""
+#include <assert.h>
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include "ParityChecksLogic.h"
+
+int main(void) {
+    const char *good_sha = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    const char *bad_sha_short = "0123456789abcdef";
+    const char *bad_sha_char = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdeg";
+
+    /* 1. Monotonic duration conversion & adversarial negative/NaN/zero-timebase handling */
+    assert(fabs(PRLogicDurationMsFromTicks(1000, 2000, 125, 3) - (1000.0 * (125.0 / 3.0) / 1e6)) < 1e-9);
+    assert(PRLogicDurationMsFromTicks(2000, 1000, 125, 3) < 0.0);
+    assert(PRLogicDurationMsFromTicks(1000, 2000, 0, 1) < 0.0);
+    assert(PRLogicDurationMsFromTicks(1000, 2000, 1, 0) < 0.0);
+    assert(PRLogicSanitizeDurationMs(-42.5) == 0.0);
+    assert(PRLogicSanitizeDurationMs(NAN) == 0.0);
+    assert(PRLogicSanitizeDurationMs(INFINITY) == 0.0);
+    assert(fabs(PRLogicSanitizeDurationMs(12.345) - 12.345) < 1e-9);
+
+    /* 2. SHA-256 hex validator */
+    assert(PRLogicIsValidSHA256Hex(good_sha) == 1);
+    assert(PRLogicIsValidSHA256Hex(bad_sha_short) == 0);
+    assert(PRLogicIsValidSHA256Hex(bad_sha_char) == 0);
+    assert(PRLogicIsValidSHA256Hex(NULL) == 0);
+
+    /* 3. Safe identifier validator (prevents JSON/shell injection in tool names) */
+    assert(PRLogicIsSafeIdentifier("scntool") == 1);
+    assert(PRLogicIsSafeIdentifier("needs_hardware") == 1);
+    assert(PRLogicIsSafeIdentifier("metal;rm -rf /") == 0);
+    assert(PRLogicIsSafeIdentifier("bad\"quote") == 0);
+    assert(PRLogicIsSafeIdentifier("") == 0);
+
+    /* 4. Check A: gk_mac_offline target classification */
+    assert(PRLogicClassifyOfflineTarget("/Applications/Foo.app/") == PR_OFFLINE_TARGET_APP);
+    assert(PRLogicClassifyOfflineTarget("/tmp/Test.DMG") == PR_OFFLINE_TARGET_DMG);
+    assert(PRLogicClassifyOfflineTarget("/tmp/Installer.pkg") == PR_OFFLINE_TARGET_PKG);
+    assert(PRLogicClassifyOfflineTarget("/tmp/notes.txt") == PR_OFFLINE_TARGET_NONE);
+    assert(PRLogicClassifyOfflineTarget(NULL) == PR_OFFLINE_TARGET_NONE);
+    assert(strcmp(PRLogicSpctlTypeForOfflineTarget(PR_OFFLINE_TARGET_APP), "execute") == 0);
+    assert(strcmp(PRLogicSpctlTypeForOfflineTarget(PR_OFFLINE_TARGET_DMG), "open") == 0);
+    assert(strcmp(PRLogicSpctlTypeForOfflineTarget(PR_OFFLINE_TARGET_PKG), "install") == 0);
+    assert(PRLogicSpctlTypeForOfflineTarget(PR_OFFLINE_TARGET_NONE) == NULL);
+
+    /* 5. Check A: gk_mac_offline evaluation matrix */
+    /* Missing target -> yellow Needs Hardware (NEVER fail) */
+    PRLogicOfflineEvalResult o = PRLogicEvaluateOfflineTicket(0, 0, 0, 0, 0, "", 0);
+    assert(o.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    assert(o.needs_hardware == 1);
+    assert(o.offline_pass == 0);
+
+    /* Tool missing -> yellow Needs Hardware */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 1, 0, -1, "", -1);
+    assert(o.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    assert(o.needs_hardware == 1);
+
+    /* Timeout -> Warn */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 1, -1, "", -1);
+    assert(o.code == PR_LOGIC_CODE_WARN);
+    assert(o.needs_hardware == 0);
+
+    /* Valid stapled ticket + spctl pass -> Verified (Pass) */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 0, "The validate action worked!\n", 0);
+    assert(o.code == PR_LOGIC_CODE_PASS);
+    assert(o.has_stapled_ticket == 1);
+    assert(o.spctl_ok == 1);
+    assert(o.offline_pass == 1);
+
+    /* Malformed stapler output with exit 0 -> Warn */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 0, "garbled unexpected output", 0);
+    assert(o.code == PR_LOGIC_CODE_WARN);
+    assert(o.has_stapled_ticket == 0);
+    assert(o.offline_pass == 0);
+
+    /* Self-bundle ad-hoc without ticket -> yellow Needs Hardware */
+    o = PRLogicEvaluateOfflineTicket(1, 0, 0, 0, 65, "does not have a ticket stapled", 3);
+    assert(o.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    assert(o.needs_hardware == 1);
+
+    /* Explicit target rejected by stapler/spctl -> Fail */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 65, "does not have a ticket stapled", 3);
+    assert(o.code == PR_LOGIC_CODE_FAIL);
+    assert(o.needs_hardware == 0);
+
+    /* 6. Check B: xcode_resource_oracles tool & aggregate evaluation */
+    PRLogicXcodeToolEval te = PRLogicEvaluateXcodeTool(0, 0, 0, -1, NULL, -5.0);
+    assert(te.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    assert(te.needs_hardware == 1);
+    assert(te.ok == 0);
+    assert(te.duration_ms == 0.0);
+
+    te = PRLogicEvaluateXcodeTool(1, 1, 0, -1, NULL, 1.0);
+    assert(te.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
+
+    te = PRLogicEvaluateXcodeTool(1, 0, 1, -1, NULL, 30000.0);
+    assert(te.code == PR_LOGIC_CODE_WARN);
+
+    te = PRLogicEvaluateXcodeTool(1, 0, 0, 0, bad_sha_short, 42.0);
+    assert(te.code == PR_LOGIC_CODE_FAIL);
+
+    te = PRLogicEvaluateXcodeTool(1, 0, 0, 1, good_sha, 42.0);
+    assert(te.code == PR_LOGIC_CODE_FAIL);
+
+    te = PRLogicEvaluateXcodeTool(1, 0, 0, 0, good_sha, 18.25);
+    assert(te.code == PR_LOGIC_CODE_PASS);
+    assert(te.ok == 1);
+    assert(fabs(te.duration_ms - 18.25) < 1e-9);
+
+    int all_pass[6] = {1, 1, 1, 1, 1, 1};
+    int some_nh[6] = {1, 1, 2, 1, 1, 1};
+    int some_warn[6] = {1, 2, 3, 1, 1, 1};
+    int some_fail[6] = {1, 2, 3, 4, 1, 1};
+    size_t np = 0, nnh = 0, nw = 0, nf = 0;
+    assert(PRLogicAggregateOracleStatuses(all_pass, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_PASS);
+    assert(np == 6 && nnh == 0 && nw == 0 && nf == 0);
+    assert(PRLogicAggregateOracleStatuses(some_nh, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    assert(np == 5 && nnh == 1);
+    assert(PRLogicAggregateOracleStatuses(some_warn, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_WARN);
+    assert(nw == 1);
+    assert(PRLogicAggregateOracleStatuses(some_fail, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_FAIL);
+    assert(nf == 1);
+    assert(PRLogicAggregateOracleStatuses(NULL, 0, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+
+    /* 7. Check B: JSON formatting helper */
+    char json_buf[512];
+    assert(PRLogicFormatOracleToolJSON(json_buf, sizeof(json_buf), "metal", "pass", 0, 12.5, good_sha) == 1);
+    printf("JSON_VALID=%s\n", json_buf);
+    assert(PRLogicFormatOracleToolJSON(json_buf, sizeof(json_buf), "scntool", "needs_hardware", -1, -9.0, "bad") == 1);
+    printf("JSON_NULLSHA=%s\n", json_buf);
+    assert(PRLogicFormatOracleToolJSON(json_buf, sizeof(json_buf), "bad\"tool", "pass", 0, 1.0, good_sha) == 0);
+    assert(PRLogicFormatOracleToolJSON(json_buf, 8, "metal", "pass", 0, 1.0, good_sha) == 0);
+
+    /* 8. Check C: perf_baseline evaluation */
+    assert(PRLogicHostIsAppleSilicon("arm64", "Apple M3 Max") == 1);
+    assert(PRLogicHostIsAppleSilicon("x86_64", "Intel Core i9") == 0);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.2, 9) == PR_LOGIC_CODE_PASS);
+    assert(PRLogicEvaluatePerfBaseline(0, 1, 1, 5.2, 9) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    assert(PRLogicEvaluatePerfBaseline(1, 0, 1, 5.2, 9) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, -1.0, 9) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.2, 0) == PR_LOGIC_CODE_WARN);
+
+    /* 9. Status key mapping */
+    assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_PASS), "pass") == 0);
+    assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_NEEDS_HARDWARE), "needs_hardware") == 0);
+    assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_WARN), "warn") == 0);
+    assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_FAIL), "fail") == 0);
+
+    printf("C harness: ParityChecksLogic.h assertions passed\n");
+    return 0;
+}
+"""
+    sources_dir = os.path.join(APP_DIR, "Sources")
+    with tempfile.TemporaryDirectory() as tmp:
+        c_path = os.path.join(tmp, "test_parity_logic.c")
+        bin_path = os.path.join(tmp, "test_parity_logic")
+        with open(c_path, "w", encoding="utf-8") as fh:
+            fh.write(c_source)
+        subprocess.run(
+            [cc, "-std=c99", "-Wall", "-Wextra", "-Werror", "-I", sources_dir, c_path, "-o", bin_path],
+            check=True,
+        )
+        res = subprocess.run([bin_path], capture_output=True, text=True, check=True)
+        assert "ParityChecksLogic.h assertions passed" in res.stdout
+        for line in res.stdout.splitlines():
+            if line.startswith("JSON_VALID="):
+                parsed = json.loads(line.split("=", 1)[1])
+                assert parsed["tool"] == "metal"
+                assert parsed["status"] == "pass"
+                assert parsed["duration_ms"] == 12.5
+                assert len(parsed["sha256"]) == 64
+            elif line.startswith("JSON_NULLSHA="):
+                parsed = json.loads(line.split("=", 1)[1])
+                assert parsed["tool"] == "scntool"
+                assert parsed["status"] == "needs_hardware"
+                assert parsed["duration_ms"] == 0.0
+                assert parsed["sha256"] is None
+
+    # Verify required v1.1.0 check IDs, localization labels, and zero thick left borders.
+    en = parse_strings(os.path.join(APP_DIR, "Resources", "en-GB.lproj", "Localizable.strings"))
+    assert en["status.pass"] == "Verified"
+    assert en["status.needs_hardware"] == "Needs Hardware"
+    assert en["status.fail"] == "Failed"
+    assert "button.copy_json" in en
+    checks_src = open(os.path.join(APP_DIR, "Sources", "Checks.m"), "r", encoding="utf-8").read()
+    for cid in ("gk_mac_pkg_trust", "gk_mac_offline", "xcode_resource_oracles", "perf_baseline"):
+        assert f'initWithID:@"{cid}"' in checks_src, f"Missing check ID {cid} in Checks.m"
+    assert "border-left:" not in checks_src, "Unexpected thick left accent border in Checks.m HTML report"
+    assert "mach_absolute_time" in checks_src
+    assert "sysctlbyname" in checks_src
+    assert "inix.parity-runner.report.v1.1" in checks_src
+    print("OK: compiled ParityChecksLogic.h C99 unit tests and v1.1.0 report/UI checks passed")
+
+
 def main() -> int:
     test_localization()
     test_info_plist()
@@ -416,6 +622,7 @@ def main() -> int:
     test_sources_present()
     test_self_update_logic()
     test_pkg_gatekeeper_checks()
+    test_parity_checks_logic_c99()
     return 0
 
 

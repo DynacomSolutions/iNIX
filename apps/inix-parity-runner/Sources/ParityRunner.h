@@ -13,6 +13,7 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
     PRCheckStatusRunning,
     PRCheckStatusPass,
     PRCheckStatusWarn,
+    PRCheckStatusNeedsHardware,
     PRCheckStatusFail,
     PRCheckStatusSkipped,
 };
@@ -34,6 +35,9 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
 @property (assign, nonatomic) PRCheckStatus status;
 @property (copy, nonatomic) NSString *diagnostics;
 @property (assign, nonatomic) double durationSeconds;
+@property (assign, nonatomic) double durationMs;
+@property (copy, nonatomic, nullable) NSString *sha256;
+@property (copy, nonatomic, nullable) NSDictionary<NSString *, id> *metadata;
 @property (assign, nonatomic) BOOL expanded;
 
 - (instancetype)initWithID:(NSString *)checkID titleKey:(NSString *)titleKey summaryKey:(NSString *)summaryKey;
@@ -42,6 +46,7 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
 
 @interface PRRunner : NSObject
 + (NSArray<PRCheckResult *> *)defaultChecks;
++ (NSDictionary<NSString *, id> *)collectHostMetadata;
 + (PRCheckResult *)runCheckWithID:(NSString *)checkID
                        targetPath:(nullable NSString *)targetPath
                runQuarantineProbe:(BOOL)runQuarantineProbe
