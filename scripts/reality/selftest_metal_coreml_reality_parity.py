@@ -15,6 +15,7 @@ Standard library plus repository modules only; no network or private binary orac
 from __future__ import annotations
 
 import base64
+import concurrent.futures
 import contextlib
 import hashlib
 import importlib.util
@@ -314,32 +315,42 @@ class RealityRenderParity(unittest.TestCase):
     """ui_reality_render: offscreen render checksums, shader translation determinism, and .reality packing."""
 
     def test_offscreen_unlit_and_pbr_render_checksums_deterministic(self) -> None:
+        unlit_box_sha256 = "ce97fcb747530431a1afbef4738df11bd27d034d4ba3153ac964e044945663e7"
+        unlit_box_fnv1a64 = "d78c25f1ed751905"
+        unlit_box_nonbg = 784
+        pbr_sphere_base_rgb = (0.78, 0.36, 0.22)
+        pbr_sphere_sha256 = "e08fe06255f0cc2c17c50ed9b9ba2f957aa62c14e1a20bc73befde7e2a6346df"
+        pbr_sphere_fnv1a64 = "1b36b9d90cff0f99"
+        pbr_sphere_nonbg = 616
+
         def px(buf: bytes, x: int, y: int) -> tuple[int, int, int, int]:
             i = (y * W + x) * 4
             return (buf[i], buf[i + 1], buf[i + 2], buf[i + 3])
 
         box1 = offscreen_render.render_unlit_box()
         box2 = offscreen_render.render_unlit_box()
+        self.assertEqual(box1, box2)
         box_info = offscreen_render.verify_render_checksum(
             box1,
-            expected_sha256=offscreen_render.sha256_hex(box2),
-            expected_fnv1a64=offscreen_render.fnv1a64(box2),
+            expected_sha256=unlit_box_sha256,
+            expected_fnv1a64=unlit_box_fnv1a64,
         )
         # Geometry and BGRA channel order invariants for unlit box [18, 46) x [18, 46).
         self.assertEqual(box_info["bytes"], W * H * 4)
-        self.assertEqual(box_info["nonbg"], 28 * 28)
+        self.assertEqual(box_info["nonbg"], unlit_box_nonbg)
         self.assertEqual(px(box1, 0, 0), BG_BGRA)
         self.assertEqual(px(box1, 32, 32), (38, 64, 217, 255))
 
-        pbr1 = offscreen_render.render_pbr_sphere()
-        pbr2 = offscreen_render.render_pbr_sphere()
+        pbr1 = offscreen_render.render_pbr_sphere(base_rgb=pbr_sphere_base_rgb)
+        pbr2 = offscreen_render.render_pbr_sphere(base_rgb=pbr_sphere_base_rgb)
+        self.assertEqual(pbr1, pbr2)
         pbr_info = offscreen_render.verify_render_checksum(
             pbr1,
-            expected_sha256=offscreen_render.sha256_hex(pbr2),
-            expected_fnv1a64=offscreen_render.fnv1a64(pbr2),
+            expected_sha256=pbr_sphere_sha256,
+            expected_fnv1a64=pbr_sphere_fnv1a64,
         )
         self.assertEqual(pbr_info["bytes"], W * H * 4)
-        self.assertGreater(pbr_info["nonbg"], 500)
+        self.assertEqual(pbr_info["nonbg"], pbr_sphere_nonbg)
 
         # Symmetry invariant: sphere covers both left/right and top/bottom halves equally.
         bg = bytes(BG_BGRA)
@@ -360,22 +371,36 @@ class RealityRenderParity(unittest.TestCase):
         self.assertEqual([r[0] for r in reality710.compare(rep_a, rep_b, tol=0)], ["EQ", "EQ"])
 
         # Negative mutation 1: removing directional/specular lighting fails verification and diffs.
-        pbr_flat = offscreen_render.render_pbr_sphere(diffuse_strength=0.0, specular_strength=0.0)
+        pbr_flat = offscreen_render.render_pbr_sphere(
+            base_rgb=pbr_sphere_base_rgb, diffuse_strength=0.0, specular_strength=0.0
+        )
         self.assertNotEqual(offscreen_render.sha256_hex(pbr1), offscreen_render.sha256_hex(pbr_flat))
         with self.assertRaises(ValueError):
-            offscreen_render.verify_render_checksum(pbr_flat, expected_sha256=pbr_info["sha256"])
+            offscreen_render.verify_render_checksum(pbr_flat, expected_sha256=pbr_sphere_sha256)
         rep_flat = offscreen_render.encode_r710("box", box1) + offscreen_render.encode_r710("scene", pbr_flat)
         self.assertEqual([r[0] for r in reality710.compare(rep_flat, rep_a, tol=0)], ["EQ", "DIFF"])
 
-        # Negative mutation 2: swapping B and R channels (BGRA -> RGBA) fails verification and diffs.
+        # Negative mutation 2: swapping B/R channels or dropping G fails pinned digest verification.
         box_swapped = bytearray(box1)
         for i in range(0, len(box_swapped), 4):
             box_swapped[i], box_swapped[i + 2] = box_swapped[i + 2], box_swapped[i]
         self.assertNotEqual(px(bytes(box_swapped), 32, 32), (38, 64, 217, 255))
         with self.assertRaises(ValueError):
-            offscreen_render.verify_render_checksum(bytes(box_swapped), expected_sha256=box_info["sha256"])
+            offscreen_render.verify_render_checksum(bytes(box_swapped), expected_sha256=unlit_box_sha256)
         rep_swap = offscreen_render.encode_r710("box", bytes(box_swapped)) + offscreen_render.encode_r710("scene", pbr1)
         self.assertEqual([r[0] for r in reality710.compare(rep_swap, rep_a, tol=0)], ["DIFF", "EQ"])
+
+        pbr_swapped = bytearray(pbr1)
+        for i in range(0, len(pbr_swapped), 4):
+            pbr_swapped[i], pbr_swapped[i + 2] = pbr_swapped[i + 2], pbr_swapped[i]
+        with self.assertRaises(ValueError):
+            offscreen_render.verify_render_checksum(bytes(pbr_swapped), expected_sha256=pbr_sphere_sha256)
+
+        pbr_no_green = bytearray(pbr1)
+        for i in range(0, len(pbr_no_green), 4):
+            pbr_no_green[i + 1] = 0
+        with self.assertRaises(ValueError):
+            offscreen_render.verify_render_checksum(bytes(pbr_no_green), expected_sha256=pbr_sphere_sha256)
 
         # Negative mutation 3: missing half the sphere / altered radius changes nonbg and fails verification.
         pbr_half = bytearray(pbr1)
@@ -383,17 +408,17 @@ class RealityRenderParity(unittest.TestCase):
             for x in range(32):
                 i = (y * W + x) * 4
                 pbr_half[i : i + 4] = bg
-        self.assertLess(offscreen_render.count_nonbg(bytes(pbr_half)), pbr_info["nonbg"])
+        self.assertLess(offscreen_render.count_nonbg(bytes(pbr_half)), pbr_sphere_nonbg)
         with self.assertRaises(ValueError):
-            offscreen_render.verify_render_checksum(bytes(pbr_half), expected_sha256=pbr_info["sha256"])
-        pbr_small = offscreen_render.render_pbr_sphere(radius=8.0)
-        self.assertLess(offscreen_render.count_nonbg(pbr_small), pbr_info["nonbg"])
+            offscreen_render.verify_render_checksum(bytes(pbr_half), expected_sha256=pbr_sphere_sha256)
+        pbr_small = offscreen_render.render_pbr_sphere(base_rgb=pbr_sphere_base_rgb, radius=8.0)
+        self.assertLess(offscreen_render.count_nonbg(pbr_small), pbr_sphere_nonbg)
         rep_geom = offscreen_render.encode_r710("box", box1) + offscreen_render.encode_r710("scene", pbr_small)
         self.assertEqual([r[0] for r in reality710.compare(rep_geom, rep_a, tol=0)], ["EQ", "DIFF"])
 
         # Changing shader material parameters changes checksum deterministically.
         box_alt = offscreen_render.render_unlit_box(tint_rgba=(0.20, 0.70, 0.30, 1.0))
-        pbr_alt = offscreen_render.render_pbr_sphere(base_rgb=(0.72, 0.24, 0.12))
+        pbr_alt = offscreen_render.render_pbr_sphere(base_rgb=(0.14, 0.58, 0.62))
         rep_alt = offscreen_render.encode_r710("box", box_alt) + offscreen_render.encode_r710("scene", pbr_alt)
         self.assertEqual([r[0] for r in reality710.compare(rep_alt, rep_a, tol=0)], ["DIFF", "DIFF"])
 
@@ -615,6 +640,128 @@ class MetalShaderCacheParity(unittest.TestCase):
                         metal_standin.main("metal", ["-mmacosx-version-min=26.0", shader_path, "-o", out_lib]), 0
                     )
                 self.assertEqual(_read_bytes(out_lib), first_lib)
+
+    def test_shader_cache_key_includes_all_compiler_modules(self) -> None:
+        shader_path = os.path.join(REPO, "examples", "appletools-fixtures", "Shader.metal")
+        src = _read_text(shader_path)
+        expected_modules = {"standin_metal", "metal", "msl", "mslparse", "reflect", "bcw", "llir"}
+        actual_modules = {name for name, _ in metal_standin.CACHE_COMPILER_MODULES}
+        self.assertTrue(expected_modules.issubset(actual_modules), actual_modules)
+
+        base_key = metal_standin.shader_cache_key(
+            src, "macosx27", "26.0", src_name="Shader.metal", driver_name="default.metallib"
+        )
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
+            for name, path in metal_standin.CACHE_COMPILER_MODULES:
+                with self.subTest(module=name):
+                    mut_path = os.path.join(td, f"{name}.py")
+                    with open(mut_path, "wb") as out:
+                        out.write(_read_bytes(path) + b"\n# cache-key-mutation\n")
+                    patched = tuple((n, mut_path if n == name else p) for n, p in metal_standin.CACHE_COMPILER_MODULES)
+                    with mock.patch.object(metal_standin, "CACHE_COMPILER_MODULES", patched):
+                        mut_key = metal_standin.shader_cache_key(
+                            src, "macosx27", "26.0", src_name="Shader.metal", driver_name="default.metallib"
+                        )
+                    self.assertNotEqual(base_key, mut_key, name)
+
+    def test_shader_cache_key_includes_src_name_compile_only(self) -> None:
+        shader_path = os.path.join(REPO, "examples", "appletools-fixtures", "Shader.metal")
+        src = _read_text(shader_path)
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
+            src_a = os.path.join(td, "A.metal")
+            src_b = os.path.join(td, "B.metal")
+            with open(src_a, "w", encoding="utf-8") as f:
+                f.write(src)
+            with open(src_b, "w", encoding="utf-8") as f:
+                f.write(src)
+            cache_dir = os.path.join(td, "cache")
+            air_a = os.path.join(td, "A.air")
+            air_b = os.path.join(td, "B.air")
+            air_b_uncached = os.path.join(td, "B_uncached.air")
+            with mock.patch.dict(os.environ, {metal_standin.SHADER_CACHE_ENV: cache_dir}):
+                self.assertEqual(metal_standin.main("metal", ["-c", "-mmacosx-version-min=26.0", src_a, "-o", air_a]), 0)
+                self.assertEqual(metal_standin.main("metal", ["-c", "-mmacosx-version-min=26.0", src_b, "-o", air_b]), 0)
+            with mock.patch.dict(os.environ, {metal_standin.SHADER_CACHE_ENV: ""}):
+                self.assertEqual(
+                    metal_standin.main("metal", ["-c", "-mmacosx-version-min=26.0", src_b, "-o", air_b_uncached]), 0
+                )
+            bytes_b = _read_bytes(air_b)
+            bytes_b_uncached = _read_bytes(air_b_uncached)
+            self.assertEqual(bytes_b, bytes_b_uncached)
+            self.assertIn(b"B.metal", bytes_b)
+            self.assertNotIn(b"A.metal", bytes_b)
+
+    def test_shader_cache_concurrent_compiles(self) -> None:
+        standin = os.path.join(REPO, "scripts", "swiftbuild", "standins", "metal.py")
+        shader_path = os.path.join(REPO, "examples", "appletools-fixtures", "Shader.metal")
+        workers = 10
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
+            cache_dir = os.path.join(td, "shared-cache")
+
+            def run_one(idx: int) -> tuple[int, str, bytes]:
+                wdir = os.path.join(td, f"w{idx}")
+                os.makedirs(wdir, exist_ok=True)
+                out = os.path.join(wdir, "default.metallib")
+                env = dict(os.environ)
+                env[metal_standin.SHADER_CACHE_ENV] = cache_dir
+                proc = subprocess.run(
+                    [sys.executable, "-I", standin, "-mmacosx-version-min=26.0", shader_path, "-o", out],
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                data = _read_bytes(out) if proc.returncode == 0 else b""
+                return proc.returncode, proc.stderr, data
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+                results = list(ex.map(run_one, range(workers)))
+            for idx, (rc, err, _) in enumerate(results):
+                self.assertEqual(rc, 0, f"worker {idx} failed: {err}")
+            first = results[0][2]
+            self.assertGreater(len(first), 0)
+            for idx, (_, _, data) in enumerate(results[1:], start=1):
+                self.assertEqual(data, first, f"worker {idx} produced different metallib")
+
+    def test_shader_cache_unusable_path_falls_back_cleanly(self) -> None:
+        shader_path = os.path.join(REPO, "examples", "appletools-fixtures", "Shader.metal")
+        with tempfile.TemporaryDirectory(dir=os.environ.get("INIX_TEST_TMPDIR")) as td:
+            ref_dir = os.path.join(td, "ref")
+            os.makedirs(ref_dir)
+            ref_lib = os.path.join(ref_dir, "default.metallib")
+            with mock.patch.dict(os.environ, {metal_standin.SHADER_CACHE_ENV: ""}):
+                self.assertEqual(metal_standin.main("metal", ["-mmacosx-version-min=26.0", shader_path, "-o", ref_lib]), 0)
+            ref_bytes = _read_bytes(ref_lib)
+
+            # 1. Cache path points to an existing regular file instead of a directory.
+            not_a_dir = os.path.join(td, "not-a-dir")
+            with open(not_a_dir, "w", encoding="utf-8") as f:
+                f.write("block")
+            file_dir = os.path.join(td, "from-file-cache")
+            os.makedirs(file_dir)
+            out_file = os.path.join(file_dir, "default.metallib")
+            with mock.patch.dict(os.environ, {metal_standin.SHADER_CACHE_ENV: not_a_dir}):
+                self.assertEqual(
+                    metal_standin.main("metal", ["-mmacosx-version-min=26.0", shader_path, "-o", out_file]), 0
+                )
+            self.assertEqual(_read_bytes(out_file), ref_bytes)
+
+            # 2. Cache path points to a read-only directory (skip permission check when root).
+            if os.geteuid() != 0:
+                ro_dir = os.path.join(td, "ro-cache")
+                os.makedirs(ro_dir)
+                os.chmod(ro_dir, 0o555)
+                try:
+                    ro_out_dir = os.path.join(td, "from-ro-cache")
+                    os.makedirs(ro_out_dir)
+                    out_ro = os.path.join(ro_out_dir, "default.metallib")
+                    with mock.patch.dict(os.environ, {metal_standin.SHADER_CACHE_ENV: ro_dir}):
+                        self.assertEqual(
+                            metal_standin.main("metal", ["-mmacosx-version-min=26.0", shader_path, "-o", out_ro]), 0
+                        )
+                    self.assertEqual(_read_bytes(out_ro), ref_bytes)
+                finally:
+                    os.chmod(ro_dir, 0o755)
 
     def test_metal_xctoolchain_cache_script_selftest(self) -> None:
         script = os.path.join(REPO, "scripts", "ci", "metal-xctoolchain-cache.sh")

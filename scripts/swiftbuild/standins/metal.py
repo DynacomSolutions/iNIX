@@ -7,7 +7,7 @@ Supports the invocations Swift Build and inix-xcodebuild emit:
   metal [options] X.metal -o default.metallib
   metal [options] A.air ... -o default.metallib
 """
-import base64, hashlib, json, os, pathlib, re, shutil, stat, subprocess, sys, tempfile
+import base64, errno, hashlib, json, os, pathlib, re, shutil, stat, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 APPLETOOLS = os.path.normpath(os.path.join(HERE, "../../appletools"))
@@ -44,19 +44,43 @@ def _normalize_cache_flags(argv):
     return keep
 
 
-def shader_cache_key(source, platform, osver=None, *, compile_only=False, driver_name=None, flags=()):
+CACHE_COMPILER_MODULES = (
+    ("standin_metal", os.path.realpath(__file__)),
+    ("metal", os.path.join(APPLETOOLS, "metal.py")),
+    ("msl", os.path.join(APPLETOOLS, "msl.py")),
+    ("mslparse", os.path.join(APPLETOOLS, "mslparse.py")),
+    ("reflect", os.path.join(APPLETOOLS, "reflect.py")),
+    ("bcw", os.path.join(APPLETOOLS, "bcw.py")),
+    ("llir", os.path.join(APPLETOOLS, "llir.py")),
+)
+
+
+def _compiler_module_hashes():
+    hashes = {}
+    for name, path in CACHE_COMPILER_MODULES:
+        with open(path, "rb") as fh:
+            hashes[name] = _sha256(fh.read())
+    return hashes
+
+
+def shader_cache_key(
+    source,
+    platform,
+    osver=None,
+    *,
+    src_name="",
+    compile_only=False,
+    driver_name=None,
+    flags=(),
+):
     """Compute a deterministic content-addressed SHA-256 key for a Metal shader compile."""
     src_bytes = source.encode("utf-8") if isinstance(source, str) else source
-    with open(__file__, "rb") as fh:
-        self_sha = _sha256(fh.read())
-    with open(msl.__file__, "rb") as fh:
-        msl_sha = _sha256(fh.read())
     payload = json.dumps(
         {
             "version": VERSION_STRING,
-            "standin_sha256": self_sha,
-            "msl_sha256": msl_sha,
+            "compiler_modules": _compiler_module_hashes(),
             "source_sha256": _sha256(src_bytes),
+            "src_name": src_name or "",
             "platform": platform or "",
             "osver": str(osver) if osver is not None else "",
             "mode": "air" if compile_only else "metallib",
@@ -95,15 +119,24 @@ def compile_source_cached(
     Tampered or corrupt cache entries are treated as misses and cleanly rebuilt.
     """
     mode = "air" if compile_only else "metallib"
-    key = shader_cache_key(source, platform, osver, compile_only=compile_only, driver_name=driver_name, flags=flags)
+    key = shader_cache_key(
+        source,
+        platform,
+        osver,
+        src_name=src_name,
+        compile_only=compile_only,
+        driver_name=driver_name,
+        flags=flags,
+    )
+    corrupt_entry = False
     if cache_dir:
         entry = os.path.join(cache_dir, key)
         meta_path = os.path.join(entry, "manifest.json")
         air_path = os.path.join(entry, "shader.air")
         second_name = "shader.inix.metallib" if compile_only else "default.metallib"
         second_path = os.path.join(entry, second_name)
-        if os.path.exists(meta_path) and os.path.exists(air_path) and os.path.exists(second_path):
-            try:
+        try:
+            if os.path.exists(meta_path) and os.path.exists(air_path) and os.path.exists(second_path):
                 meta = json.loads(_read_regular_bytes(meta_path).decode("utf-8"))
                 air = _read_regular_bytes(air_path)
                 second = _read_regular_bytes(second_path)
@@ -115,8 +148,9 @@ def compile_source_cached(
                     and meta.get(expected_second_key) == _sha256(second)
                 ):
                     return key, True, (air, second)
-            except (OSError, ValueError, KeyError, TypeError):
-                pass
+                corrupt_entry = True
+        except (OSError, ValueError, KeyError, TypeError):
+            corrupt_entry = True
 
     if compile_only:
         air, funcs, refls, ov_maj = msl.compile_unit_native(
@@ -144,10 +178,12 @@ def compile_source_cached(
         air, second = msl.compile_library_native(source, platform, src_name, driver=drv, osver=osver)
 
     if cache_dir:
-        os.makedirs(cache_dir, exist_ok=True)
-        entry = os.path.join(cache_dir, key)
-        tmp = tempfile.mkdtemp(prefix=key + ".", dir=cache_dir)
+        tmp = None
+        stale = None
         try:
+            os.makedirs(cache_dir, exist_ok=True)
+            entry = os.path.join(cache_dir, key)
+            tmp = tempfile.mkdtemp(prefix=key + ".", dir=cache_dir)
             second_name = "shader.inix.metallib" if compile_only else "default.metallib"
             second_key = "sidecar_sha256" if compile_only else "lib_sha256"
             with open(os.path.join(tmp, "shader.air"), "wb") as af:
@@ -162,12 +198,26 @@ def compile_source_cached(
             }
             with open(os.path.join(tmp, "manifest.json"), "w", encoding="utf-8") as mf:
                 json.dump(manifest, mf, sort_keys=True)
-            if os.path.exists(entry):
-                shutil.rmtree(entry, ignore_errors=True)
-            os.replace(tmp, entry)
+            if corrupt_entry:
+                stale = tmp + ".stale"
+                try:
+                    os.replace(entry, stale)
+                except OSError:
+                    stale = None
+            try:
+                os.replace(tmp, entry)
+                tmp = None
+            except OSError as exc:
+                if exc.errno not in (errno.EEXIST, errno.ENOTEMPTY, errno.EISDIR):
+                    raise
+                # Another process installed this content-addressed entry concurrently.
         except OSError:
-            shutil.rmtree(tmp, ignore_errors=True)
-            raise
+            pass
+        finally:
+            if tmp is not None:
+                shutil.rmtree(tmp, ignore_errors=True)
+            if stale is not None:
+                shutil.rmtree(stale, ignore_errors=True)
     return key, False, (air, second)
 
 _VERSION_MIN_FLAGS = (
