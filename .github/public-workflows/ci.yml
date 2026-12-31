@@ -88,6 +88,7 @@ jobs:
           python3 -I scripts/ci/selftest_setup_local_root.py
           python3 -I scripts/ci/selftest_remote_cache.py
           python3 -I scripts/ib/selftest_mac_layout.py
+          python3 -I scripts/darwinuser/selftest_simui_cadence_voiceover.py
           python3 -I scripts/ci/selftest_public_ci.py
 
       - name: Run the OSS hygiene check
