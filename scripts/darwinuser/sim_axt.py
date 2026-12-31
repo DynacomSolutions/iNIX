@@ -302,11 +302,13 @@ def _default_focus_key(result):
     if isinstance(result, dict):
         if not result or _is_error_dict(result):
             return None
+        role = _nonblank_str(result.get("role"))
+        if role == "AXApplication":
+            return None
         uid = _nonblank_str(result.get("AXUniqueId")) or _nonblank_str(result.get("identifier"))
         if uid is not None:
             return ("uid", uid)
         label = _nonblank_str(result.get("AXLabel")) or _nonblank_str(result.get("label"))
-        role = _nonblank_str(result.get("role"))
         frame = _valid_frame_key(result.get("frame"))
         if label is None and role is None and frame is None:
             return None
@@ -314,9 +316,13 @@ def _default_focus_key(result):
     if isinstance(result, (list, tuple)):
         if not result:
             return None
-        if all(isinstance(item, dict) and _nonblank_str(item.get("role")) == "AXApplication" for item in result):
+        non_app = [
+            item for item in result
+            if not (isinstance(item, dict) and _nonblank_str(item.get("role")) == "AXApplication")
+        ]
+        if not non_app:
             return None
-        items = tuple(_default_focus_key(item) for item in result)
+        items = tuple(_default_focus_key(item) for item in non_app)
         if any(item is None for item in items):
             return None
         return ("list", items)
@@ -534,17 +540,64 @@ def retry_move_forward(
     return report["result"], report["attempts"], [d / 1000.0 for d in report["delays_ms"]]
 
 
-def move_forward(reply_loader, *, retries=DEFAULT_MOVE_FORWARD_RETRIES, backoff_s=DEFAULT_MOVE_FORWARD_BACKOFF_S,
-                 max_backoff_s=DEFAULT_MOVE_FORWARD_MAX_BACKOFF_S, max_total_wait_s=MAX_MOVE_FORWARD_TOTAL_WAIT_S,
-                 sleep_fn=None):
-    """Fetch a translator reply with VoiceOver moveForward retry/backoff."""
+def move_forward(
+    reply_loader,
+    *,
+    retries=DEFAULT_MOVE_FORWARD_RETRIES,
+    backoff_s=DEFAULT_MOVE_FORWARD_BACKOFF_S,
+    max_backoff_s=DEFAULT_MOVE_FORWARD_MAX_BACKOFF_S,
+    max_total_wait_s=MAX_MOVE_FORWARD_TOTAL_WAIT_S,
+    max_attempts=None,
+    initial_delay_ms=None,
+    max_delay_ms=None,
+    max_total_ms=None,
+    strategy="exponential",
+    previous_focus=None,
+    clock_fn=None,
+    sleep_fn=None,
+    render_native=None,
+    return_report=False,
+):
+    """Fetch a translator reply with bounded VoiceOver moveForward retry/settlement."""
+    use_report = (
+        return_report
+        or strategy != "exponential"
+        or previous_focus is not None
+        or max_attempts is not None
+        or initial_delay_ms is not None
+        or max_delay_ms is not None
+        or max_total_ms is not None
+    )
+    if use_report:
+        eff_attempts = retries + 1 if max_attempts is None else max_attempts
+        eff_initial_ms = backoff_s * 1000.0 if initial_delay_ms is None else initial_delay_ms
+        eff_max_ms = max_backoff_s * 1000.0 if max_delay_ms is None else max_delay_ms
+        eff_total_ms = max_total_wait_s * 1000.0 if max_total_ms is None else max_total_ms
+        injected_sleep = sleep_fn is not None
+        sleep_ms_fn = (lambda delay_ms: sleep_fn(delay_ms / 1000.0)) if injected_sleep else None
+        effective_clock_fn = clock_fn if clock_fn is not None else ((lambda: 0.0) if injected_sleep else None)
+        report = settle_voiceover_move_forward(
+            lambda _idx: describe_all(reply_loader(), render_native=render_native),
+            previous_focus=previous_focus,
+            max_attempts=eff_attempts,
+            initial_delay_ms=eff_initial_ms,
+            max_delay_ms=eff_max_ms,
+            max_total_ms=eff_total_ms,
+            strategy=strategy,
+            clock_fn=effective_clock_fn,
+            sleep_fn=sleep_ms_fn,
+        )
+        if return_report:
+            return report
+        return report["result"], report["attempts"], [d / 1000.0 for d in report["delays_ms"]]
     return retry_move_forward(
-        lambda _idx: describe_all(reply_loader()),
+        lambda _idx: describe_all(reply_loader(), render_native=render_native),
         retries=retries,
         backoff_s=backoff_s,
         max_backoff_s=max_backoff_s,
         max_total_wait_s=max_total_wait_s,
         sleep_fn=sleep_fn,
+        clock_fn=clock_fn,
     )
 
 

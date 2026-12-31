@@ -61,7 +61,14 @@ def _make_thin_macho_bytes(
     return struct.pack("<8I", 0xfeedfacf, 0x0100000C, 0, 8, ncmds, len(cmd), 0, 0) + cmd + bytes(size)
 
 
-def _make_macho_bundle(path: Path, *, section: bytes = b"__swift5_tests", size: int = 8, macos: bool = False) -> Path:
+def _make_macho_bundle(
+    path: Path,
+    *,
+    section: bytes = b"__swift5_tests",
+    size: int = 8,
+    macos: bool = False,
+    build_platform: int | None = None,
+) -> Path:
     """Create a minimal arm64 MH_BUNDLE .xctest fixture for discovery tests."""
     name = path.stem
     if macos:
@@ -78,7 +85,7 @@ def _make_macho_bundle(path: Path, *, section: bytes = b"__swift5_tests", size: 
     }
     (info_dir / "Info.plist").write_bytes(plistlib.dumps(info))
     exe = exe_dir / name
-    exe.write_bytes(_make_thin_macho_bytes(section=section, size=size))
+    exe.write_bytes(_make_thin_macho_bytes(section=section, size=size, build_platform=build_platform))
     return exe
 
 
@@ -546,18 +553,67 @@ def test_swift_testing_parity() -> None:
             assert xcuitest_run.has_swift_tests(str(exe)) is True
             assert macxctest.has_swift_tests(exe) is True
 
-        # tvOS Swift Testing target detection via production simctl.slices()
-        # (arm64-apple-tvos-simulator=8, arm64-apple-tvos=3) and runner catalogue/defaults wiring.
+        # tvOS Swift Testing flat .xctest bundle discovery via production simctl.slices()
+        # (PLATFORM_TVOSSIMULATOR=8, PLATFORM_TVOS=3), catalogue/environment non-fallback,
+        # and fail-closed fat/universal Mach-O rejection in macxctest.
         for label, plat_id, want_name in (("tvos-sim", 8, "tvOS-simulator"), ("tvos-dev", 3, "tvOS")):
-            tv_exe = root / f"{label}.xctest-bin"
-            tv_exe.write_bytes(_make_thin_macho_bytes(section=b"__swift5_tests", size=16, build_platform=plat_id))
+            tv_bundle = root / f"{label}.xctest"
+            tv_exe = _make_macho_bundle(tv_bundle, section=b"__swift5_tests", size=16, macos=False, build_platform=plat_id)
+            assert xcuitest_run.xctest_executable(str(tv_bundle)) == str(tv_exe), label
             assert simctl.slices(str(tv_exe)) == [(want_name, "arm64")], (label, simctl.slices(str(tv_exe)))
             assert xcuitest_run.has_swift_tests(str(tv_exe)) is True, label
             assert macxctest.has_swift_tests(tv_exe) is True, label
         tv_cat = Path(xcuitest_run.catalogue_for_target("tvos"))
-        assert tv_cat.name == "coresim_catalogue_tvos.json" and tv_cat.is_file(), tv_cat
-        tv_defaults = xcuitest_run.simrun_defaults("tvos", "/unused")
-        assert tv_defaults.get("SIM_VERSION") == "27.0" and tv_defaults.get("SIM_MODEL") == "AppleTV14,1", tv_defaults
+        ios_cat = Path(xcuitest_run.catalogue_for_target("ios"))
+        assert tv_cat != ios_cat and tv_cat.name == "coresim_catalogue_tvos.json" and tv_cat.is_file(), tv_cat
+        tv_cat_data = json.loads(tv_cat.read_text(encoding="utf-8"))
+        assert tv_cat_data["simPlatform"] == "tvOS-simulator", tv_cat_data.get("simPlatform")
+        assert tv_cat_data["platformDir"] == "appletvos", tv_cat_data.get("platformDir")
+        assert tv_cat_data["shellBundleId"] == "com.apple.PineBoard", tv_cat_data.get("shellBundleId")
+        tv_env = xcuitest_run.simrun_env_for_target("tvos", {}, "DYLD_FRAMEWORK_PATH=/tv")
+        assert tv_env["SIM_VERSION"] == "27.0" and tv_env["SIM_BUILD"] == "24J360", tv_env
+        assert tv_env["SIM_MODEL"] == "AppleTV14,1" and tv_env["SIM_PRODUCT_CLASS"] == "J255", tv_env
+        assert tv_env["SIM_DEVICE_NAME"] == "Apple TV 4K (3rd generation)", tv_env
+        assert tv_env["SIM_EXTRA_ENV"] == "DYLD_FRAMEWORK_PATH=/tv", tv_env
+        try:
+            xcuitest_run.catalogue_for_target("unknown-platform")
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("catalogue_for_target silently fell back for unknown platform")
+
+        # simctl.check_platform rejects iOS-simulator and tvOS-device binaries under tvOS catalogue
+        orig_cat = simctl.catalogue
+        orig_fail = simctl.fail
+        orig_staging = simctl.staging_dir
+        rejected_plats: list[str] = []
+        try:
+            simctl.catalogue = lambda _d=None: tv_cat_data
+            simctl.staging_dir = lambda _d: str(root / "staging")
+            def _capture_fail(key, **kw):
+                rejected_plats.append(key)
+                raise ValueError(f"{key}:{kw}")
+            simctl.fail = _capture_fail
+            for wrong_label, wrong_plat in (("ios-sim", 7), ("tvos-dev", 3)):
+                wrong_app = root / f"{wrong_label}.app"
+                wrong_app.mkdir()
+                (wrong_app / "App").write_bytes(_make_thin_macho_bytes(section=b"__text", size=8, build_platform=wrong_plat))
+                try:
+                    simctl.check_platform({}, str(wrong_app), {"CFBundleExecutable": "App"})
+                except ValueError:
+                    pass
+                else:
+                    raise AssertionError(f"simctl.check_platform accepted {wrong_label} for tvOS-simulator")
+            assert rejected_plats == ["install-platform", "install-platform"], rejected_plats
+            # Matching tvOS-simulator slice is accepted without error
+            ok_app = root / "tvos-ok.app"
+            ok_app.mkdir()
+            (ok_app / "App").write_bytes(_make_thin_macho_bytes(section=b"__text", size=8, build_platform=8))
+            simctl.check_platform({}, str(ok_app), {"CFBundleExecutable": "App"})
+        finally:
+            simctl.catalogue = orig_cat
+            simctl.fail = orig_fail
+            simctl.staging_dir = orig_staging
 
         # Empty __swift5_tests section must not trigger Swift Testing requirement
         empty_bundle = root / "EmptySwift.xctest"
@@ -565,12 +621,19 @@ def test_swift_testing_parity() -> None:
         assert xcuitest_run.has_swift_tests(str(empty_exe)) is False
 
         # Universal/fat Mach-O discovery (32-bit and 64-bit fat headers, BE & LE)
-        slice_plain = _make_thin_macho_bytes(section=b"__text", size=8)
-        slice_swift = _make_thin_macho_bytes(section=b"__swift5_tests", size=16)
+        # xcuitest_run inspects all slices; macxctest fails closed on fat/universal bundles.
+        slice_plain = _make_thin_macho_bytes(section=b"__text", size=8, build_platform=8)
+        slice_swift = _make_thin_macho_bytes(section=b"__swift5_tests", size=16, build_platform=8)
         for magic in (0xcafebabe, 0xbebafeca, 0xcafebabf, 0xbfbafeca):
             fat_with = root / f"fat_with_{magic:x}"
             fat_with.write_bytes(_make_fat_macho([slice_plain, slice_swift], magic=magic))
             assert xcuitest_run.has_swift_tests(str(fat_with)) is True, hex(magic)
+            try:
+                macxctest.has_swift_tests(fat_with)
+            except ValueError as exc:
+                assert "64-bit Mach-O" in str(exc), (hex(magic), exc)
+            else:
+                raise AssertionError(f"macxctest.has_swift_tests failed open on fat tvOS Mach-O {hex(magic)}")
 
             fat_without = root / f"fat_without_{magic:x}"
             fat_without.write_bytes(_make_fat_macho([slice_plain, slice_plain], magic=magic))

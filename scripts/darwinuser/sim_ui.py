@@ -370,7 +370,7 @@ def source(opts):
 
 # idb's commands, one table: 14.INIX-812 adds tap, swipe, key, text and button here with the same option reading.
 # A command takes (positional words, options) and returns the value to print as JSON.
-def translator_reply(opts):
+def translator_reply(opts, *, raise_errors=False):
     """14.INIX-923: the accessibility translator's reply (sim_axt.py) for this command, or None when the app's own dump is to be used. `--translator FILE`
     reads a reply file. Without it, the app's own dump wins: when any launch log of the devices in question (all under HOME, or the --udid one) holds a
     complete dump, this returns None, as before. Only when none does (an app that prints none) is the bridge's reply in HOME/UDID/Logs/ctl/ax.dump.done
@@ -385,7 +385,10 @@ def translator_reply(opts):
         if opts.get("translator"):
             reply = sim_axt.load(opts["translator"])
             if expected is not None and str(reply.get("pid")) != expected:
-                die("translator reply PID %s does not match expected PID %s" % (reply.get("pid"), expected))
+                msg = "translator reply PID %s does not match expected PID %s" % (reply.get("pid"), expected)
+                if raise_errors:
+                    raise sim_axt.AxtError(msg)
+                die(msg)
             return reply
         if opts.get("ax-lines"):
             return None
@@ -399,6 +402,8 @@ def translator_reply(opts):
         if replies:
             return sim_axt.load(max(replies, key=os.path.getmtime))
     except sim_axt.AxtError as ex:
+        if raise_errors:
+            raise
         die(str(ex))
     return None
 
@@ -476,6 +481,7 @@ def settle_voiceover_move_forward(attempt_fn, **kwargs):
 
 def move_forward(reply_loader, **kwargs):
     """Fetch a translator reply through the unified bounded VoiceOver retry/settlement helper."""
+    kwargs.setdefault("render_native", element)
     return _load_sim_axt().move_forward(reply_loader, **kwargs)
 
 
@@ -537,8 +543,92 @@ def cmd_cadence(words, opts, out=None):
     return 0
 
 
+def _parse_positive_int_opt(opts, name, default, upper):
+    if name not in opts:
+        return default
+    raw = opts[name].strip()
+    if not re.fullmatch(r"[0-9]+", raw):
+        raise ValueError("--%s must be a positive integer (got %r)" % (name, opts[name]))
+    val = int(raw)
+    if val < 1 or val > upper:
+        raise ValueError("--%s must be in 1..%d (got %d)" % (name, upper, val))
+    return val
+
+
+def _parse_positive_float_opt(opts, name, default, upper):
+    if name not in opts:
+        return default
+    import math
+    val = float(opts[name])
+    if not math.isfinite(val) or val <= 0:
+        raise ValueError("--%s must be a finite positive number (got %r)" % (name, opts[name]))
+    if val > upper:
+        raise ValueError("--%s must be <= %s (got %r)" % (name, upper, val))
+    return val
+
+
+def cmd_move_forward(words, opts, out=None):
+    """`sim-ui move-forward [--max-attempts N] [--initial-delay-ms MS] [--max-delay-ms MS] [--max-total-ms MS] [--backoff exponential|linear] [--udid UDID] [--home DIR] [--translator FILE [--expect-pid N]] [--nested] [--json]`."""
+    usage = (
+        "usage: sim-ui move-forward [--max-attempts N] [--initial-delay-ms MS] [--max-delay-ms MS] "
+        "[--max-total-ms MS] [--backoff exponential|linear] [--udid UDID] [--home DIR] "
+        "[--translator FILE [--expect-pid N]] [--nested] [--json]"
+    )
+    if words:
+        die(usage, 2)
+    for ignored in ("pid", "app-label", "ax-lines"):
+        if ignored in opts:
+            die("move-forward does not support --%s" % ignored, 2)
+    sim_axt = _load_sim_axt()
+    try:
+        max_attempts = _parse_positive_int_opt(
+            opts, "max-attempts", sim_axt.DEFAULT_MOVE_FORWARD_RETRIES + 1, sim_axt.MAX_VOICEOVER_ATTEMPTS
+        )
+        initial_delay_ms = _parse_positive_float_opt(
+            opts, "initial-delay-ms", sim_axt.DEFAULT_MOVE_FORWARD_BACKOFF_S * 1000.0, sim_axt.MAX_VOICEOVER_INITIAL_DELAY_MS
+        )
+        max_delay_ms = _parse_positive_float_opt(
+            opts, "max-delay-ms", sim_axt.DEFAULT_MOVE_FORWARD_MAX_BACKOFF_S * 1000.0, sim_axt.MAX_VOICEOVER_INITIAL_DELAY_MS
+        )
+        if max_delay_ms < initial_delay_ms:
+            raise ValueError("--max-delay-ms (%s) must be >= --initial-delay-ms (%s)" % (max_delay_ms, initial_delay_ms))
+        max_total_ms = _parse_positive_float_opt(
+            opts, "max-total-ms", sim_axt.MAX_VOICEOVER_TOTAL_MS, sim_axt.MAX_VOICEOVER_TOTAL_MS
+        )
+        strategy = opts.get("backoff", "exponential")
+        if strategy not in ("exponential", "linear"):
+            raise ValueError("--backoff must be 'exponential' or 'linear' (got %r)" % (strategy,))
+    except (ValueError, OverflowError) as ex:
+        die("move-forward: %s" % ex, 1)
+
+    def _reply_loader():
+        reply = translator_reply(opts, raise_errors=True)
+        if reply is None:
+            raise sim_axt.AxtError("no translator reply found")
+        return reply
+
+    try:
+        report = move_forward(
+            _reply_loader,
+            max_attempts=max_attempts,
+            initial_delay_ms=initial_delay_ms,
+            max_delay_ms=max_delay_ms,
+            max_total_ms=max_total_ms,
+            strategy=strategy,
+            render_native=element,
+            return_report=True,
+        )
+    except sim_axt.AxtError as ex:
+        die("move-forward: %s" % ex, 1)
+
+    if opts.get("nested") and isinstance(report.get("result"), list) and report["result"]:
+        report = dict(report, result=nested(report["result"]))
+    (out or sys.stdout).write(json.dumps(report, sort_keys=True) + "\n")
+    return 0
+
+
 UI_COMMANDS = {"describe-all": cmd_describe_all, "describe-point": cmd_describe_point}
-VALUE_OPTIONS = ("udid", "home", "ax-lines", "translator", "expect-pid", "app-label", "pid", "spool", "duration", "delta", "size", "target", "at", "units", "dz", "spread", "angle", "timestamps", "timestamps-file", "target-hz", "unit", "jank-multiplier")
+VALUE_OPTIONS = ("udid", "home", "ax-lines", "translator", "expect-pid", "app-label", "pid", "spool", "duration", "delta", "size", "target", "at", "units", "dz", "spread", "angle", "timestamps", "timestamps-file", "target-hz", "unit", "jank-multiplier", "max-attempts", "initial-delay-ms", "max-delay-ms", "max-total-ms", "backoff")
 FLAG_OPTIONS = ("json", "nested", "any-pid", "home-indicator", "fail-on-jank")
 
 
@@ -580,6 +670,8 @@ def run(argv, out=None):
         return cmd_compare(words[1:], opts)
     if words[:1] == ["cadence"]:
         return cmd_cadence(words[1:], opts, out=out)
+    if words[:1] == ["move-forward"]:
+        return cmd_move_forward(words[1:], opts, out=out)
     if len(words) >= 2 and words[0] == "ui" and words[1] in INPUT_COMMANDS():  # 14.INIX-812: tap, swipe, key, key-sequence, text
         import sim_input
         sim_input.run(words[1], words[2:], {k: v for k, v in opts.items() if k in sim_input.OPTS})
