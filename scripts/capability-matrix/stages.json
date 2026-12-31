@@ -888,7 +888,7 @@
     "docs/research/inix-249-realitytool-oracle.md",
     "docs/research/inix-148-reality-assets.md"
    ],
-   "note": "Partial: native CoreRE binary writer is still missing Linux implementation work (not solely hardware verification; see docs/PARITY-INVARIANT.md). Linux compiles .rkassets into a deterministic USDZ-backed .reality container (PR #63) with offscreen render parity (PR #68); proprietary CoreRE realitytool remains Apple-only."
+   "note": "Partial: native CoreRE binary writer is still missing Linux implementation work (not solely hardware verification; see docs/PARITY-INVARIANT.md). Linux compiles .rkassets into a deterministic USDZ-backed .reality container (PR #63), deterministic Linux offscreen render (PR #68), not yet matched to Mac captures; proprietary CoreRE realitytool remains Apple-only."
   },
   {
    "id": "reality-assets",

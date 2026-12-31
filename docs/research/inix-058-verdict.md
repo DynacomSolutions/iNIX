@@ -184,11 +184,11 @@ iPadOS is the same SDK and the same binary; `UIDeviceFamily` and the iPad layout
 |---|---|---|---|
 | compile | demonstrated | `inix-010-evidence.json`, `inix-037-evidence.json`, `inix-216-evidence.json`; sanitizers xros, xrossim (#355) | `reality-assets` compile still `not run` in the generated matrix |
 | link | demonstrated | same; Swift Build route (#274, OS byte 0x8b); Linux ASan, UBSan, coverage binaries run on the visionOS 26.0 simulator (#355, run 39905788087) | Swift sanitizer binaries, TSan, LSan on xros not run |
-| resources and assets | partial | solid image stack icon (7.INIX-149), textures (7.INIX-237), grey sheets (7.INIX-238), `inix-289`, atlas (`inix-311`); normal field exact on 71 layers (#392); `.rkassets` to USDZ packer; `realitytool` run on the Mac (7.INIX-249) | `.reality` unsupported on Linux; one 1008 rendition differs by 147 bytes; 1024 px layers only; Xcode 26 actool for textures |
+| resources and assets | partial | solid image stack icon (7.INIX-149), textures (7.INIX-237), grey sheets (7.INIX-238), `inix-289`, atlas (`inix-311`); normal field exact on 71 layers (#392); `.rkassets` to USDZ packer; `realitytool` run on the Mac (7.INIX-249) | `.reality` is `partial` on Linux (native CoreRE binary writer missing Linux implementation work; see `docs/PARITY-INVARIANT.md`, PR #63, PR #68); one 1008 rendition differs by 147 bytes; 1024 px layers only; Xcode 26 actool for textures |
 | sign | demonstrated | Apple `codesign` valid (#216) | |
 | package | demonstrated | IPA (#182); ASC accepts (#185) | Uses an iOS-type App Store profile |
 | install | simulator demonstrated | install and bundle id (#305, #394) | No device |
-| launch and run | simulator unsupported for apps | SurfBoard crash for every app, including Apple's Preferences (#305, #345, #443); cause is the audio server in the VM (`inix-435-vm-simulator-limits.md`); not fixed (#464) | Parked: 10.INIX-485 (host SIP off). Per-API probes that pass are command-line cells |
+| launch and run | partial | On Linux under `dxrun` (`mo-4zvmmv`), SurfBoard opens a SwiftUI app and captures its window (aligned with `inix-038-capability-matrix.md:79`). On the Mac VM, SurfBoard crashes for every app, including Preferences (#305, #345, #443; audio server in the VM, `inix-435-vm-simulator-limits.md`; not fixed #464) | Mac VM capture awaits 10.INIX-485 (host SIP off). Per-API probes that pass are command-line cells |
 | test | unverified | visionOS test bundles built (`inix-196-evidence.json`) | Never executed |
 | distribute | demonstrated to ASC processing | visionOS IPA VALID, build 417776 (#185); `altool --validate-app` VALID (#344) | |
 
@@ -220,7 +220,7 @@ iPadOS is the same SDK and the same binary; `UIDeviceFamily` and the iPad layout
 
 - Demonstrated from Linux with Apple acceptance on the Mac: compile and link for all six platforms; ad hoc and real-identity signing for all six; packaging for all six; Store-side processing (VALID) for iOS, tvOS, visionOS, macOS and the iPhone and watch companion, nested bundles included; macOS notarisation, stapling and Apple tool checks.
 - Partial: assets and resources (byte-equality is incomplete, texture sets, Icon Composer, whole cars on Xcode 27), test (bundles run on iOS and macOS 26.0 only for XCTest; the Xcode 27 run is partial), watch and macOS launch details.
-- Unsupported or negative: x86 Linux simulators, Linux-only macOS guest, Darling, `.reality`, general MSL front end, watchOS-only IPA validation.
+- Negative results (non-product host limits): x86 Linux simulators, Linux-only macOS guest, Darling. Current status per item (see `docs/PARITY-INVARIANT.md`): `.reality` is `partial` (native CoreRE binary writer missing Linux implementation), general MSL front end is `partial` (Apple's Windows `metal.exe` under Wine used in the interim), and bare watchOS-only IPA validation is `refusal` (Apple StoreConnect refusal rule).
 - Unverified: every physical device stage, visionOS app launch, real macOS 27 host, x86_64 slice runs, tvOS/watchOS/visionOS test execution, old-OS back-deployment, Xcode 27.1 compile.
 - Every Mac result here is evidence for the Linux path, not a build input. No stage in this report needed a Mac to produce its artefact.
 
