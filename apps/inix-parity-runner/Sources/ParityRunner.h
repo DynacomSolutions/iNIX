@@ -13,6 +13,7 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
     PRCheckStatusRunning,
     PRCheckStatusPass,
     PRCheckStatusWarn,
+    PRCheckStatusPartial,
     PRCheckStatusNeedsHardware,
     PRCheckStatusFail,
     PRCheckStatusSkipped,
@@ -65,6 +66,13 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
 + (BOOL)writeReportFromResults:(NSArray<PRCheckResult *> *)results
                       language:(PRLanguage)language
                     targetPath:(nullable NSString *)targetPath
+                   toDirectory:(NSString *)outputDir
+                  writtenPaths:(NSMutableArray<NSString *> * _Nullable)writtenPaths
+                         error:(NSError * _Nullable * _Nullable)error;
++ (BOOL)writeReportFromResults:(NSArray<PRCheckResult *> *)results
+                      language:(PRLanguage)language
+                    targetPath:(nullable NSString *)targetPath
+                  hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata
                    toDirectory:(NSString *)outputDir
                   writtenPaths:(NSMutableArray<NSString *> * _Nullable)writtenPaths
                          error:(NSError * _Nullable * _Nullable)error;

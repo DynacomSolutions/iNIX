@@ -4,33 +4,48 @@
     "actool": {
       "expected_sha256": null,
       "fixture": "Fixture.xcassets",
-      "source": "generated inline; awaiting Linux reference digest"
+      "linux_parity_status": "partial",
+      "source": "missing Linux reference digest"
     },
     "coremlc": {
       "expected_sha256": "c312e5f6234e449044ffc876e900d0579550929300255e94c06311b05bd38fbe",
+      "expected_sha256_by_xcode": {
+        "26": "c312e5f6234e449044ffc876e900d0579550929300255e94c06311b05bd38fbe",
+        "27": "c312e5f6234e449044ffc876e900d0579550929300255e94c06311b05bd38fbe"
+      },
       "fixture": "Tiny.mlmodel",
-      "source": "iNIX scripts/appletools/coreml.py"
+      "linux_parity_status": "verified_generator",
+      "source": "iNIX scripts/appletools/coreml.py (INIX_COREML_XCODE=26,27)"
     },
     "ibtool": {
       "expected_sha256": null,
       "fixture": "fixture.xib",
-      "source": "generated inline; awaiting Linux reference digest"
+      "linux_parity_status": "partial",
+      "source": "missing Linux reference digest"
     },
     "metal": {
       "expected_sha256": null,
       "fixture": "Shader.metal",
-      "source": "requires Apple metal-as reference digest"
+      "linux_parity_status": "partial",
+      "source": "missing Linux reference digest (requires Apple metal-as)"
     },
     "momc": {
       "expected_sha256": "84a18afed24cdb83867c8281b694eaee44e29ea4519b6ed205501cabff1785ae",
+      "expected_sha256_by_xcode": {
+        "26": "84a18afed24cdb83867c8281b694eaee44e29ea4519b6ed205501cabff1785ae",
+        "27": "a46727648c82267ba7244ab28314691dd5afa2ee91e7b21f803b324b1a7e86da",
+        "27.1": "4a94d01aae380d5fa3e848b24c9c8656a81e27dd1079cdfbbe83ebfd904d91f1"
+      },
       "fixture": "Fixture.xcdatamodeld",
-      "source": "iNIX scripts/appletools/coredata.py"
+      "linux_parity_status": "verified_generator",
+      "source": "iNIX scripts/appletools/coredata.py (INIX_COREDATA_XCODE=26,27,27.1)"
     },
     "scntool": {
       "expected_sha256": null,
       "fixture": "fixture.dae",
-      "source": "generated inline; awaiting Linux reference digest"
+      "linux_parity_status": "partial",
+      "source": "missing Linux reference digest"
     }
   },
-  "schema": "inix.parity-runner.oracles.v1"
+  "schema": "inix.parity-runner.oracles.v2"
 }

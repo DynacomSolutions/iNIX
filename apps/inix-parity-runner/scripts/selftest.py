@@ -502,9 +502,43 @@ int main(void) {
     assert(o.code == PR_LOGIC_CODE_PASS);
     assert(o.stapler_offline == 1 && o.has_stapled_ticket == 1 && o.offline_pass == 1);
 
-    /* Stapler exited 68 + local ticket + probe failed -> yellow Needs Hardware (never red!) */
+    /* Stapler exited 65 (explicit rejection) + local ticket + spctl=0 + probe=1 -> NEVER override -> Fail! */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 1, 65, "does not have a ticket stapled", 0, 1);
+    assert(o.code == PR_LOGIC_CODE_FAIL && o.has_stapled_ticket == 0 && o.offline_pass == 0);
+
+    /* Stapler exited 68 (CloudKit offline) + local ticket + spctl=3 (explicit target) -> Fail (never hidden!) */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 1, 68, "no network route", 3, 1);
+    assert(o.code == PR_LOGIC_CODE_FAIL && o.needs_hardware == 0);
+
+    /* Stapler exited 68 + local ticket + probe failed (explicit target) -> Fail (never hidden!) */
     o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 1, 68, "no network route", 0, 0);
+    assert(o.code == PR_LOGIC_CODE_FAIL && o.needs_hardware == 0);
+
+    /* Stapler exited 68 + local ticket + probe failed (self-bundle) -> yellow Needs Hardware */
+    o = PRLogicEvaluateOfflineTicket(1, 0, 0, 0, 1, 68, "no network route", 0, 0);
     assert(o.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
+
+    /* Stapler tool missing + local ticket + spctl=0 + probe=1 -> Verified */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 1, 0, 1, -1, "", 0, 1);
+    assert(o.code == PR_LOGIC_CODE_PASS && o.offline_pass == 1);
+
+    /* Strict header/container validators */
+    const unsigned char ct_ok[] = {'s', '8', 'c', 'h', 0x01};
+    const unsigned char ct_bad[] = {0x00, 's', '8', 'c', 'h'};
+    const unsigned char xar_ok[] = {'x', 'a', 'r', '!', 0x00};
+    const unsigned char xar_bad[] = {'x', 'a', 'r', '?', 0x00};
+    unsigned char udif_ok[512];
+    unsigned char udif_bad[512];
+    memset(udif_ok, 0, sizeof(udif_ok));
+    memset(udif_bad, 0, sizeof(udif_bad));
+    udif_ok[0] = 'k'; udif_ok[1] = 'o'; udif_ok[2] = 'l'; udif_ok[3] = 'y';
+    assert(PRLogicIsCodeTicketHeaderValid(ct_ok, sizeof(ct_ok)) == 1);
+    assert(PRLogicIsCodeTicketHeaderValid(ct_bad, sizeof(ct_bad)) == 0);
+    assert(PRLogicIsXarHeaderValid(xar_ok, sizeof(xar_ok)) == 1);
+    assert(PRLogicIsXarHeaderValid(xar_bad, sizeof(xar_bad)) == 0);
+    assert(PRLogicIsUdifTrailerValid(udif_ok, sizeof(udif_ok)) == 1);
+    assert(PRLogicIsUdifTrailerValid(udif_bad, sizeof(udif_bad)) == 0);
+    assert(PRLogicIsUdifTrailerValid(udif_ok, 100) == 0);
 
     /* Stapler exited 68 + NO local ticket -> yellow Needs Hardware */
     o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 0, 68, "no network route", 0, 1);
@@ -555,20 +589,22 @@ int main(void) {
     te = PRLogicEvaluateXcodeTool("coremlc", 1, 0, 0, 0, "", good_sha_upper, good_sha, 18.25);
     assert(te.code == PR_LOGIC_CODE_PASS && te.digest_matched == 1 && te.ok == 1);
 
-    /* No reference digest yet -> yellow Needs Hardware (baseline captured, not falsely Verified) */
+    /* No reference digest yet -> Partial (missing Linux-side reference, PARITY-INVARIANT.md §3) */
     te = PRLogicEvaluateXcodeTool("scntool", 1, 0, 0, 0, "", good_sha, NULL, 15.0);
-    assert(te.code == PR_LOGIC_CODE_NEEDS_HARDWARE && te.ok == 0);
+    assert(te.code == PR_LOGIC_CODE_PARTIAL && te.needs_hardware == 0 && te.ok == 0);
 
-    int all_pass[6] = {1, 1, 1, 1, 1, 1};
-    int some_nh[6] = {1, 1, 2, 1, 1, 1};
-    int some_warn[6] = {1, 2, 3, 1, 1, 1};
-    int some_fail[6] = {1, 2, 3, 4, 1, 1};
-    size_t np = 0, nnh = 0, nw = 0, nf = 0;
-    assert(PRLogicAggregateOracleStatuses(all_pass, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_PASS);
-    assert(PRLogicAggregateOracleStatuses(some_nh, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    assert(PRLogicAggregateOracleStatuses(some_warn, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_WARN);
-    assert(PRLogicAggregateOracleStatuses(some_fail, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_FAIL);
-    assert(PRLogicAggregateOracleStatuses(NULL, 0, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    int all_pass[6] = {PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_PASS};
+    int some_nh[6] = {PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_NEEDS_HARDWARE, PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_PASS};
+    int some_pa[6] = {PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_NEEDS_HARDWARE, PR_LOGIC_CODE_PARTIAL, PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_PASS};
+    int some_warn[6] = {PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_NEEDS_HARDWARE, PR_LOGIC_CODE_PARTIAL, PR_LOGIC_CODE_WARN, PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_PASS};
+    int some_fail[6] = {PR_LOGIC_CODE_PASS, PR_LOGIC_CODE_NEEDS_HARDWARE, PR_LOGIC_CODE_PARTIAL, PR_LOGIC_CODE_WARN, PR_LOGIC_CODE_FAIL, PR_LOGIC_CODE_PASS};
+    size_t np = 0, nnh = 0, npa = 0, nw = 0, nf = 0;
+    assert(PRLogicAggregateOracleStatuses(all_pass, 6, &np, &nnh, &npa, &nw, &nf) == PR_LOGIC_CODE_PASS);
+    assert(PRLogicAggregateOracleStatuses(some_nh, 6, &np, &nnh, &npa, &nw, &nf) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    assert(PRLogicAggregateOracleStatuses(some_pa, 6, &np, &nnh, &npa, &nw, &nf) == PR_LOGIC_CODE_PARTIAL);
+    assert(PRLogicAggregateOracleStatuses(some_warn, 6, &np, &nnh, &npa, &nw, &nf) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicAggregateOracleStatuses(some_fail, 6, &np, &nnh, &npa, &nw, &nf) == PR_LOGIC_CODE_FAIL);
+    assert(PRLogicAggregateOracleStatuses(NULL, 0, &np, &nnh, &npa, &nw, &nf) == PR_LOGIC_CODE_NEEDS_HARDWARE);
 
     /* 8. Check B: JSON formatting helper */
     char json_buf[512];
@@ -584,18 +620,21 @@ int main(void) {
     assert(PRLogicHostIsAppleSilicon("x86_64", "Intel Core i9") == 0);
     /* Without Linux reference ratio -> yellow Needs Hardware (never Verified!) */
     assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.2, 0.0, 9) == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    /* Ratio >= 1.0 (Linux 10ms vs Mac 5ms = 2.0x) -> Verified */
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.0, 10.0, 9) == PR_LOGIC_CODE_PASS);
-    /* Ratio < 1.0 (Linux 5ms vs Mac 10ms = 0.5x) -> Warn */
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 10.0, 5.0, 9) == PR_LOGIC_CODE_WARN);
-    assert(PRLogicEvaluatePerfBaseline(0, 1, 1, 5.0, 10.0, 9) == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    assert(PRLogicEvaluatePerfBaseline(1, 0, 1, 5.0, 10.0, 9) == PR_LOGIC_CODE_WARN);
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, -1.0, 10.0, 9) == PR_LOGIC_CODE_WARN);
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.0, 10.0, 0) == PR_LOGIC_CODE_WARN);
+    /* Ratio >= 1.0 (mac_ms / linux_ms: Mac 10ms vs Linux 5ms = 2.0x faster) -> Verified */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 10.0, 5.0, 9) == PR_LOGIC_CODE_PASS);
+    /* Ratio == 1.0 (Mac 5ms vs Linux 5ms = 1.0x) -> Verified */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.0, 5.0, 9) == PR_LOGIC_CODE_PASS);
+    /* Ratio < 1.0 (mac_ms / linux_ms: Mac 5ms vs Linux 10ms = 0.5x slower) -> Warn */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.0, 10.0, 9) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicEvaluatePerfBaseline(0, 1, 1, 10.0, 5.0, 9) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    assert(PRLogicEvaluatePerfBaseline(1, 0, 1, 10.0, 5.0, 9) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, -1.0, 5.0, 9) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 10.0, 5.0, 0) == PR_LOGIC_CODE_WARN);
 
     /* 10. Status key mapping */
     assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_PASS), "pass") == 0);
     assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_NEEDS_HARDWARE), "needs_hardware") == 0);
+    assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_PARTIAL), "partial") == 0);
     assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_WARN), "warn") == 0);
     assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_FAIL), "fail") == 0);
 
@@ -629,7 +668,24 @@ int main(void) {
                 assert parsed["duration_ms"] == 0.0
                 assert parsed["sha256"] is None
 
-    # Verify bundled fixtures and iNIX reference digest manifest.
+    # Verify bundled fixtures and regenerate/verify iNIX reference digests (momc 26/27/27.1, coremlc 26).
+    import hashlib
+
+    def _dir_sha256(root: str) -> str:
+        rels: list[str] = []
+        for dirpath, _, filenames in os.walk(root):
+            for fn in filenames:
+                rels.append(os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, "/"))
+        rels.sort()
+        h = hashlib.sha256()
+        for rel in rels:
+            h.update(rel.encode("utf-8"))
+            h.update(b"\x00")
+            with open(os.path.join(root, rel), "rb") as fh:
+                h.update(fh.read())
+        return h.hexdigest()
+
+    repo_root = os.path.dirname(os.path.dirname(APP_DIR))
     fx_dir = os.path.join(APP_DIR, "Resources", "fixtures")
     for rel in ("Tiny.mlmodel", "Shader.metal", "Fixture.xcdatamodeld", "oracle-digests.json"):
         assert os.path.exists(os.path.join(fx_dir, rel)), f"Missing bundled fixture: {rel}"
@@ -637,6 +693,36 @@ int main(void) {
     for tool in ("momc", "coremlc"):
         sha = manifest["oracles"][tool]["expected_sha256"]
         assert isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha), f"Bad expected_sha256 for {tool}: {sha!r}"
+    for tool in ("actool", "ibtool", "metal", "scntool"):
+        assert manifest["oracles"][tool]["linux_parity_status"] == "partial", (
+            f"Tool {tool} without Linux reference digest must have linux_parity_status='partial'"
+        )
+
+    coredata_py = os.path.join(repo_root, "scripts", "appletools", "coredata.py")
+    coreml_py = os.path.join(repo_root, "scripts", "appletools", "coreml.py")
+    with tempfile.TemporaryDirectory() as tmp:
+        for xver in ("26", "27", "27.1"):
+            out_dir = os.path.join(tmp, f"momd-{xver}")
+            env = dict(os.environ, INIX_COREDATA_XCODE=xver)
+            subprocess.run(
+                [sys.executable, "-I", coredata_py, "compile", os.path.join(fx_dir, "Fixture.xcdatamodeld"), out_dir],
+                env=env,
+                stdout=subprocess.DEVNULL,
+                check=True,
+            )
+            got = _dir_sha256(out_dir)
+            exp = manifest["oracles"]["momc"]["expected_sha256_by_xcode"][xver]
+            assert got == exp, f"momc digest mismatch for Xcode {xver}: got {got}, expected {exp}"
+        cml_out = os.path.join(tmp, "coreml-out")
+        env = dict(os.environ, INIX_COREML_XCODE="26")
+        subprocess.run(
+            [sys.executable, "-I", coreml_py, os.path.join(fx_dir, "Tiny.mlmodel"), cml_out],
+            env=env,
+            check=True,
+        )
+        got_cml = _dir_sha256(os.path.join(cml_out, "Tiny.mlmodelc"))
+        exp_cml = manifest["oracles"]["coremlc"]["expected_sha256_by_xcode"]["26"]
+        assert got_cml == exp_cml, f"coremlc digest mismatch for Xcode 26: got {got_cml}, expected {exp_cml}"
 
     # Static Obj-C ARC & safety checks across all Sources/*.{h,m}.
     arc_bad_prop_re = re.compile(r"@property\s*\([^)]*\)\s*[^;]*\*\s*(copy|new|alloc|mutableCopy)[A-Z_]\w*\s*;")
@@ -672,6 +758,14 @@ int main(void) {
     assert "CC_SHA256_Update" in checks_src and "fread(" in checks_src, "Must use streaming 64 KiB SHA-256"
     assert "copyJSONButton" not in app_src, "copyJSONButton violates ARC naming rule"
     assert "jsonCopyButton" in app_src and "cachedHostMetadata" in app_src
+    assert "self.exportButton.enabled = (self.hasCompletedRun && !self.isRunning);" in app_src
+    assert "hostMetadata:(self.cachedHostMetadata" in app_src
+    assert "PRNormalizedPlistData(fullPath)" in checks_src, "R2: must normalise .plist files inside directory hashing"
+    assert "3-byte overlap" in checks_src, "Comment should say 3-byte overlap"
+    assert "probeMs / linuxRefMs" in checks_src, "B1: ratio must be mac_ms / linux_ms"
+    assert "linuxRefMs / probeMs" not in checks_src, "B1: inverted ratio must not remain"
+    assert "expected_sha256_by_xcode" in checks_src, "B3: must select oracle digest by host Xcode version"
+    assert "PRCheckStatusPartial" in checks_src and "PRCheckStatusPartial" in app_src
     print("OK: compiled ParityChecksLogic.h C99 unit tests, fixture manifest, ARC/cast static checks passed")
 
 

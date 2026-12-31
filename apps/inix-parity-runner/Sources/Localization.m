@@ -29,6 +29,7 @@ static NSDictionary<NSString *, NSString *> *PRFallbackStringsEnGB(void) {
             @"status.running": @"Running",
             @"status.pass": @"Verified",
             @"status.warn": @"Warn",
+            @"status.partial": @"Partial",
             @"status.needs_hardware": @"Needs Hardware",
             @"status.fail": @"Failed",
             @"status.skipped": @"Skipped",
@@ -108,6 +109,7 @@ static NSDictionary<NSString *, NSString *> *PRFallbackStringsTh(void) {
             @"status.running": @"กำลังรัน",
             @"status.pass": @"ยืนยันแล้ว",
             @"status.warn": @"คำเตือน",
+            @"status.partial": @"บางส่วน",
             @"status.needs_hardware": @"ต้องใช้ฮาร์ดแวร์",
             @"status.fail": @"ไม่ผ่าน",
             @"status.skipped": @"ข้าม",
@@ -271,6 +273,7 @@ static NSDictionary<NSString *, NSString *> *PRFallbackStringsTh(void) {
         case PRCheckStatusRunning: return @"running";
         case PRCheckStatusPass: return @"pass";
         case PRCheckStatusWarn: return @"warn";
+        case PRCheckStatusPartial: return @"partial";
         case PRCheckStatusNeedsHardware: return @"needs_hardware";
         case PRCheckStatusFail: return @"fail";
         case PRCheckStatusSkipped: return @"skipped";

@@ -23,12 +23,13 @@
 "status.running" = "Running";
 "status.pass" = "Verified";
 "status.warn" = "Warn";
+"status.partial" = "Partial";
 "status.needs_hardware" = "Needs Hardware";
 "status.fail" = "Failed";
 "status.skipped" = "Skipped";
 "summary.idle" = "Ready to run 9 native macOS ARM64 parity checks.";
 "summary.running" = "Running native parity checks…";
-"summary.format" = "Verified: %lu · Needs Hardware: %lu · Warn: %lu · Failed: %lu · Skipped: %lu";
+"summary.format" = "Verified: %lu · Needs Hardware: %lu · Partial: %lu · Warn: %lu · Failed: %lu · Skipped: %lu";
 "export.title" = "Export Parity Report";
 "export.message" = "Choose a folder for the timestamped JSON and standalone HTML reports.";
 "export.success" = "Exported JSON and HTML reports to %@";

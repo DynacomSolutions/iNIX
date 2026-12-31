@@ -112,6 +112,7 @@
                 }
                 return [NSColor colorWithSRGBRed:0.70 green:0.49 blue:0.00 alpha:1.0];
             }];
+        case PRCheckStatusPartial: return [NSColor systemYellowColor];
         case PRCheckStatusWarn: return [NSColor systemOrangeColor];
         case PRCheckStatusFail: return [NSColor systemRedColor];
         case PRCheckStatusRunning: return [NSColor systemBlueColor];
@@ -360,6 +361,7 @@
     self.jsonCopyButton.title = [PRLocalizer text:@"button.copy_json" language:self.language];
     self.jsonCopyButton.enabled = (self.hasCompletedRun && !self.isRunning);
     self.exportButton.title = [PRLocalizer text:@"button.export" language:self.language];
+    self.exportButton.enabled = (self.hasCompletedRun && !self.isRunning);
     [self updateFooterLocalization];
     [self updateSummaryLabel];
     [self rebuildChecksUI];
@@ -472,21 +474,23 @@
         self.summaryLabel.stringValue = [PRLocalizer text:@"summary.running" language:self.language];
         return;
     }
-    NSUInteger passCount = 0, needsHwCount = 0, warnCount = 0, failCount = 0, skipCount = 0;
+    NSUInteger passCount = 0, needsHwCount = 0, partialCount = 0, warnCount = 0, failCount = 0, skipCount = 0;
     for (PRCheckResult *r in self.results) {
         if (r.status == PRCheckStatusPass) passCount++;
         else if (r.status == PRCheckStatusNeedsHardware) needsHwCount++;
+        else if (r.status == PRCheckStatusPartial) partialCount++;
         else if (r.status == PRCheckStatusWarn) warnCount++;
         else if (r.status == PRCheckStatusFail) failCount++;
         else if (r.status == PRCheckStatusSkipped) skipCount++;
     }
-    if (passCount + needsHwCount + warnCount + failCount + skipCount == 0) {
+    if (passCount + needsHwCount + partialCount + warnCount + failCount + skipCount == 0) {
         self.summaryLabel.stringValue = [PRLocalizer text:@"summary.idle" language:self.language];
     } else {
         NSString *fmt = [PRLocalizer text:@"summary.format" language:self.language];
         self.summaryLabel.stringValue = [NSString stringWithFormat:fmt,
                                          (unsigned long)passCount,
                                          (unsigned long)needsHwCount,
+                                         (unsigned long)partialCount,
                                          (unsigned long)warnCount,
                                          (unsigned long)failCount,
                                          (unsigned long)skipCount];
@@ -683,6 +687,7 @@
 
 - (void)exportReports:(id)sender {
     (void)sender;
+    if (!self.hasCompletedRun || self.isRunning) return;
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     panel.canChooseDirectories = YES;
     panel.canChooseFiles = NO;
@@ -701,6 +706,7 @@
         BOOL ok = [PRRunner writeReportFromResults:self.results
                                           language:self.language
                                         targetPath:self.targetPath
+                                      hostMetadata:(self.cachedHostMetadata ?: @{})
                                        toDirectory:panel.URL.path
                                       writtenPaths:written
                                              error:&error];

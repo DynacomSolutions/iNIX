@@ -14,11 +14,12 @@
  * compile and execute these exact functions on Linux and macOS.
  */
 
-/* Distinct result codes for UI / JSON serialization where warn vs needs_hardware matter. */
+/* Distinct result codes for UI / JSON serialization where warn vs needs_hardware vs partial matter. */
 #define PR_LOGIC_CODE_PASS           1
 #define PR_LOGIC_CODE_NEEDS_HARDWARE 2
-#define PR_LOGIC_CODE_WARN           3
-#define PR_LOGIC_CODE_FAIL           4
+#define PR_LOGIC_CODE_PARTIAL        3
+#define PR_LOGIC_CODE_WARN           4
+#define PR_LOGIC_CODE_FAIL           5
 
 /* Status values mirroring PkgCheckLogic.h (kept explicit to avoid raw enum casts). */
 #define PR_LOGIC_PKG_PASS 1
@@ -135,6 +136,25 @@ static inline int PRLogicBufferContainsStaplerMagic(const unsigned char *buf, si
     return 0;
 }
 
+/* Validate strict CodeTicket file header (starts with "s8ch" at offset 0). */
+static inline int PRLogicIsCodeTicketHeaderValid(const unsigned char *buf, size_t len) {
+    if (!buf || len < 4) return 0;
+    return (buf[0] == 's' && buf[1] == '8' && buf[2] == 'c' && buf[3] == 'h') ? 1 : 0;
+}
+
+/* Check XAR container magic ("xar!") at offset 0 for .pkg installers. */
+static inline int PRLogicIsXarHeaderValid(const unsigned char *buf, size_t len) {
+    if (!buf || len < 4) return 0;
+    return (buf[0] == 'x' && buf[1] == 'a' && buf[2] == 'r' && buf[3] == '!') ? 1 : 0;
+}
+
+/* Check UDIF trailer magic ("koly") at end of .dmg images. */
+static inline int PRLogicIsUdifTrailerValid(const unsigned char *buf, size_t len) {
+    if (!buf || len < 512) return 0;
+    const unsigned char *t = buf + (len - 512);
+    return (t[0] == 'k' && t[1] == 'o' && t[2] == 'l' && t[3] == 'y') ? 1 : 0;
+}
+
 /* Detect missing Xcode component / Metal Toolchain errors (Xcode 26+ shim). */
 static inline int PRLogicIsMissingXcodeToolchainError(const char *tool,
                                                       int exit_code,
@@ -217,9 +237,13 @@ typedef struct {
 
 /*
  * Evaluate offline stapled launch / ticket validation for gk_mac_offline.
- * - Missing target or missing xcrun/stapler tool ALWAYS reports yellow Needs Hardware.
- * - Exit 68 from stapler validate (CloudKit offline per inix-698) does NOT fail
- *   a locally stapled ticket; it verifies local ticket + spctl + launch probe.
+ * - Missing target or missing xcrun/stapler tool with no local ticket ALWAYS reports
+ *   yellow Needs Hardware.
+ * - Local-ticket fallback applies ONLY when stapler exited 68 (CloudKit offline per
+ *   inix-698) or the stapler binary is unavailable. It NEVER overrides an explicit
+ *   stapler rejection (e.g. exit 65).
+ * - When hardware ran on an explicit target and spctl or signature/launch probe
+ *   rejected it, ALWAYS return red Fail (PARITY-INVARIANT.md §3).
  */
 static inline PRLogicOfflineEvalResult PRLogicEvaluateOfflineTicket(int has_target,
                                                                     int is_explicit_target,
@@ -242,28 +266,34 @@ static inline PRLogicOfflineEvalResult PRLogicEvaluateOfflineTicket(int has_targ
     if (!has_target) {
         return res;
     }
-    if (stapler_tool_missing && !local_ticket_found) {
-        return res;
-    }
     if (timed_out) {
         res.code = PR_LOGIC_CODE_WARN;
         res.needs_hardware = 0;
         return res;
     }
 
-    int stapler_ok = (!stapler_tool_missing &&
-                      stapler_exit == 0 &&
-                      PRLogicStaplerOutputLooksValid(stapler_output));
-    if (stapler_ok) {
-        res.has_stapled_ticket = 1;
-    }
-
-    /* Offline CloudKit case (exit 68) or missing stapler binary with local ticket present. */
+    /* Offline CloudKit case (exit 68) or missing stapler binary. */
     if (res.stapler_offline || stapler_tool_missing) {
-        if (res.has_stapled_ticket && res.spctl_ok && res.launch_probe_ok) {
+        if (!res.has_stapled_ticket) {
+            if (is_explicit_target && (!res.spctl_ok || !res.launch_probe_ok)) {
+                res.code = PR_LOGIC_CODE_FAIL;
+                res.needs_hardware = 0;
+                return res;
+            }
+            res.code = PR_LOGIC_CODE_NEEDS_HARDWARE;
+            res.needs_hardware = 1;
+            return res;
+        }
+        if (res.spctl_ok && res.launch_probe_ok) {
             res.code = PR_LOGIC_CODE_PASS;
             res.needs_hardware = 0;
             res.offline_pass = 1;
+            return res;
+        }
+        if (is_explicit_target) {
+            /* Hardware ran and rejected the explicit target -> red Fail. */
+            res.code = PR_LOGIC_CODE_FAIL;
+            res.needs_hardware = 0;
             return res;
         }
         res.code = PR_LOGIC_CODE_NEEDS_HARDWARE;
@@ -271,14 +301,18 @@ static inline PRLogicOfflineEvalResult PRLogicEvaluateOfflineTicket(int has_targ
         return res;
     }
 
-    if (res.has_stapled_ticket && res.spctl_ok && res.launch_probe_ok) {
+    /* Online stapler ran: NEVER let local ticket bytes override an explicit rejection. */
+    int stapler_ok = (stapler_exit == 0 && PRLogicStaplerOutputLooksValid(stapler_output));
+    res.has_stapled_ticket = stapler_ok ? 1 : 0;
+
+    if (stapler_ok && res.spctl_ok && res.launch_probe_ok) {
         res.code = PR_LOGIC_CODE_PASS;
         res.needs_hardware = 0;
         res.offline_pass = 1;
         return res;
     }
 
-    if (stapler_exit == 0 && !stapler_ok && !local_ticket_found) {
+    if (stapler_exit == 0 && !stapler_ok) {
         res.code = PR_LOGIC_CODE_WARN;
         res.needs_hardware = 0;
         return res;
@@ -364,9 +398,9 @@ static inline PRLogicXcodeToolEval PRLogicEvaluateXcodeTool(const char *tool,
         return ev;
     }
 
-    /* Compiled cleanly, but no bundled Linux reference digest to compare against yet. */
-    ev.code = PR_LOGIC_CODE_NEEDS_HARDWARE;
-    ev.needs_hardware = 1;
+    /* Compiled cleanly, but no bundled Linux reference digest exists yet -> Partial (PARITY-INVARIANT.md §3). */
+    ev.code = PR_LOGIC_CODE_PARTIAL;
+    ev.needs_hardware = 0;
     return ev;
 }
 
@@ -374,11 +408,13 @@ static inline int PRLogicAggregateOracleStatuses(const int *codes,
                                                  size_t count,
                                                  size_t *out_pass,
                                                  size_t *out_needs_hw,
+                                                 size_t *out_partial,
                                                  size_t *out_warn,
                                                  size_t *out_fail) {
-    size_t p = 0, nh = 0, w = 0, f = 0;
+    size_t p = 0, nh = 0, pa = 0, w = 0, f = 0;
     if (out_pass) *out_pass = 0;
     if (out_needs_hw) *out_needs_hw = 0;
+    if (out_partial) *out_partial = 0;
     if (out_warn) *out_warn = 0;
     if (out_fail) *out_fail = 0;
 
@@ -389,17 +425,20 @@ static inline int PRLogicAggregateOracleStatuses(const int *codes,
     for (size_t i = 0; i < count; i++) {
         if (codes[i] == PR_LOGIC_CODE_PASS) p++;
         else if (codes[i] == PR_LOGIC_CODE_NEEDS_HARDWARE) nh++;
+        else if (codes[i] == PR_LOGIC_CODE_PARTIAL) pa++;
         else if (codes[i] == PR_LOGIC_CODE_WARN) w++;
         else f++;
     }
 
     if (out_pass) *out_pass = p;
     if (out_needs_hw) *out_needs_hw = nh;
+    if (out_partial) *out_partial = pa;
     if (out_warn) *out_warn = w;
     if (out_fail) *out_fail = f;
 
     if (f > 0) return PR_LOGIC_CODE_FAIL;
     if (w > 0) return PR_LOGIC_CODE_WARN;
+    if (pa > 0) return PR_LOGIC_CODE_PARTIAL;
     if (nh > 0) return PR_LOGIC_CODE_NEEDS_HARDWARE;
     return PR_LOGIC_CODE_PASS;
 }
@@ -453,8 +492,9 @@ static inline int PRLogicHostIsAppleSilicon(const char *uname_m, const char *bra
 }
 
 /*
- * Per PARITY-INVARIANT.md §4, Verified requires a measured Linux-vs-Apple-Silicon
- * ratio >= 1.0. Without a Linux reference baseline (linux_ref_ms <= 0), return
+ * Per PARITY-INVARIANT.md §4, Verified requires Linux to be at least as fast as
+ * Apple Silicon on the same workload: ratio = mac_ms / linux_ms >= 1.0.
+ * Without a same-workload Linux reference baseline (linux_ref_ms <= 0), return
  * PR_LOGIC_CODE_NEEDS_HARDWARE (yellow).
  */
 static inline int PRLogicEvaluatePerfBaseline(int is_apple_silicon,
@@ -480,7 +520,7 @@ static inline int PRLogicEvaluatePerfBaseline(int is_apple_silicon,
     if (linux_ref_ms <= 0.0 || raw_mac_duration_ms <= 0.0) {
         return PR_LOGIC_CODE_NEEDS_HARDWARE;
     }
-    double ratio = linux_ref_ms / raw_mac_duration_ms;
+    double ratio = raw_mac_duration_ms / linux_ref_ms;
     return (ratio >= 1.0) ? PR_LOGIC_CODE_PASS : PR_LOGIC_CODE_WARN;
 }
 
@@ -488,6 +528,7 @@ static inline const char *PRLogicCodeToStatusKey(int code) {
     switch (code) {
         case PR_LOGIC_CODE_PASS: return "pass";
         case PR_LOGIC_CODE_NEEDS_HARDWARE: return "needs_hardware";
+        case PR_LOGIC_CODE_PARTIAL: return "partial";
         case PR_LOGIC_CODE_WARN: return "warn";
         case PR_LOGIC_CODE_FAIL: return "fail";
     }

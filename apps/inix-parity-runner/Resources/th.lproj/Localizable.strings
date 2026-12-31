@@ -23,12 +23,13 @@
 "status.running" = "กำลังรัน";
 "status.pass" = "ยืนยันแล้ว";
 "status.warn" = "คำเตือน";
+"status.partial" = "บางส่วน";
 "status.needs_hardware" = "ต้องใช้ฮาร์ดแวร์";
 "status.fail" = "ไม่ผ่าน";
 "status.skipped" = "ข้าม";
 "summary.idle" = "พร้อมรันการทดสอบความเข้ากันได้ macOS ARM64 จำนวน 9 รายการ";
 "summary.running" = "กำลังรันการทดสอบแบบเนทีฟ…";
-"summary.format" = "ยืนยันแล้ว: %lu · ต้องใช้ฮาร์ดแวร์: %lu · คำเตือน: %lu · ไม่ผ่าน: %lu · ข้าม: %lu";
+"summary.format" = "ยืนยันแล้ว: %lu · ต้องใช้ฮาร์ดแวร์: %lu · บางส่วน: %lu · คำเตือน: %lu · ไม่ผ่าน: %lu · ข้าม: %lu";
 "export.title" = "ส่งออกรายงานความเข้ากันได้";
 "export.message" = "เลือกโฟลเดอร์สำหรับบันทึกรายงาน JSON และ HTML แบบสแตนด์อโลน";
 "export.success" = "ส่งออกรายงาน JSON และ HTML ไปที่ %@";
