@@ -41,6 +41,26 @@ class Layout(unittest.TestCase):
     def test_most_runs_are_equal(self):
         self.assertGreaterEqual(sum(r["state"] == "equal" for r in self.runs.values()), 70)
 
+    def test_no_runs_are_refused(self):
+        self.assertEqual([k for k, r in sorted(self.runs.items()) if r["state"] == "refused"], [])
+
+    def test_stack_views_compile_when_still(self):
+        for name in ("StackFill.xib", "StackGaps.xib", "StackShare.xib"):
+            for target in ("15", "26"):
+                with self.subTest(name=name, target=target):
+                    got = compiled(name, target)
+                    self.assertIsNotNone(got)
+                    self.assertIn("Doc.nib", got)
+
+    def test_storyboard_scene_root_views_match_record(self):
+        for name, root_nib in (("CardScene.storyboard", "card-view-root.nib"), ("FormScene.storyboard", "form-view-root.nib")):
+            stem = os.path.splitext(name)[0]
+            for target in TARGETS:
+                with self.subTest(name=name, target=target, nib=root_nib):
+                    got = compiled(name, target)
+                    self.assertIsNotNone(got)
+                    self.assertEqual(got[root_nib], self.runs[f"{stem}-{target}"]["files"][root_nib])
+
     def test_a_changed_constant_is_seen(self):
         def change(root): next(c for c in root.iter("constraint") if c.get("constant")).set("constant", "31")
         self.assertNotEqual(compiled("Form.xib", "14", change), self.runs["Form-14"]["files"])

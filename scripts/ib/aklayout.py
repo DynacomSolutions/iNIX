@@ -263,7 +263,9 @@ def in_stack(lay, v):
     """NSStackView's own constraints."""
     e, en = v.e, lay.en; flat = e.get("orientation", "horizontal") == "horizontal"; kind = e.get("distribution", "gravityAreas"); every = [k for t in ("beginningViews", "middleViews", "subviews", "endViews") for k in e.findall(t + "/*")]
     need(kind != "gravityAreas" or e.find("subviews/*") is None, "a stack view with gravity areas and views in none of them was not measured")
-    kids = [lay.child(k, v) for k in every if rect_of(k) is not None]; shown = [k for k in kids if not (k.e.get("hidden") == "YES" and e.get("detachesHiddenViews") == "YES")]
+    kids = [lay.child(k, v) for k in every if rect_of(k) is not None]
+    if lay.still: return
+    shown = [k for k in kids if not (k.e.get("hidden") == "YES" and e.get("detachesHiddenViews") == "YES")]
     gaps = [exact(num(q, "value")) for q in e.findall("customSpacing/real")]; gap = exact(num(e, "spacing", 8.0)); q = e.find("edgeInsets"); ins = {k: exact(num(q, k)) if q is not None else 0 for k in ("top", "left", "bottom", "right")}
     least = 0 if kind == "gravityAreas" else 50
     for k in shown:  # an arranged view without a size of its own has the one of the document, but at least 50 points outside gravity areas
