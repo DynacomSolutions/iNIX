@@ -13,6 +13,8 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
     PRCheckStatusRunning,
     PRCheckStatusPass,
     PRCheckStatusWarn,
+    PRCheckStatusPartial,
+    PRCheckStatusNeedsHardware,
     PRCheckStatusFail,
     PRCheckStatusSkipped,
 };
@@ -34,6 +36,9 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
 @property (assign, nonatomic) PRCheckStatus status;
 @property (copy, nonatomic) NSString *diagnostics;
 @property (assign, nonatomic) double durationSeconds;
+@property (assign, nonatomic) double durationMs;
+@property (copy, nonatomic, nullable) NSString *sha256;
+@property (copy, nonatomic, nullable) NSDictionary<NSString *, id> *metadata;
 @property (assign, nonatomic) BOOL expanded;
 
 - (instancetype)initWithID:(NSString *)checkID titleKey:(NSString *)titleKey summaryKey:(NSString *)summaryKey;
@@ -42,6 +47,7 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
 
 @interface PRRunner : NSObject
 + (NSArray<PRCheckResult *> *)defaultChecks;
++ (NSDictionary<NSString *, id> *)collectHostMetadata;
 + (PRCheckResult *)runCheckWithID:(NSString *)checkID
                        targetPath:(nullable NSString *)targetPath
                runQuarantineProbe:(BOOL)runQuarantineProbe
@@ -50,12 +56,23 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
 + (NSDictionary<NSString *, id> *)buildReportDictionary:(NSArray<PRCheckResult *> *)results
                                                language:(PRLanguage)language
                                              targetPath:(nullable NSString *)targetPath;
++ (NSDictionary<NSString *, id> *)buildReportDictionary:(NSArray<PRCheckResult *> *)results
+                                               language:(PRLanguage)language
+                                             targetPath:(nullable NSString *)targetPath
+                                           hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata;
 + (NSString *)renderHTMLReport:(NSDictionary<NSString *, id> *)report
                        results:(NSArray<PRCheckResult *> *)results
                       language:(PRLanguage)language;
 + (BOOL)writeReportFromResults:(NSArray<PRCheckResult *> *)results
                       language:(PRLanguage)language
                     targetPath:(nullable NSString *)targetPath
+                   toDirectory:(NSString *)outputDir
+                  writtenPaths:(NSMutableArray<NSString *> * _Nullable)writtenPaths
+                         error:(NSError * _Nullable * _Nullable)error;
++ (BOOL)writeReportFromResults:(NSArray<PRCheckResult *> *)results
+                      language:(PRLanguage)language
+                    targetPath:(nullable NSString *)targetPath
+                  hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata
                    toDirectory:(NSString *)outputDir
                   writtenPaths:(NSMutableArray<NSString *> * _Nullable)writtenPaths
                          error:(NSError * _Nullable * _Nullable)error;
