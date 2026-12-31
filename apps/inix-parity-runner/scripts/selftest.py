@@ -303,12 +303,37 @@ def test_self_update_logic() -> None:
     print("OK: self-update dynamic version, Team ID pin, redirect allowlist, prerelease filter, and SHA-256 checks passed")
 
 
+def test_pkg_gatekeeper_checks() -> None:
+    """Verify .pkg Gatekeeper verification wires pkgutil, spctl --type install, quarantine probe, and auto-discovery."""
+    checks_src = open(os.path.join(APP_DIR, "Sources", "Checks.m"), "r", encoding="utf-8").read()
+    required_snippets = [
+        "/usr/sbin/pkgutil",
+        "--check-signature",
+        '@"--type", @"install"',
+        "PRDiscoverVerificationTargets",
+        "Contents/Resources/Fixtures",
+        'INIX_PKG_TARGET',
+        "runQuarantineProbe && (isApp || isInstaller)",
+        'NSString *qType = isInstaller ? @"install" : @"execute";',
+        "codesign/pkgutil/spctl",
+    ]
+    for snippet in required_snippets:
+        assert snippet in checks_src, f"Checks.m missing required .pkg verification snippet: {snippet!r}"
+
+    en = parse_strings(os.path.join(APP_DIR, "Resources", "en-GB.lproj", "Localizable.strings"))
+    th = parse_strings(os.path.join(APP_DIR, "Resources", "th.lproj", "Localizable.strings"))
+    assert "pkgutil" in en["check.gatekeeper.summary"], "en-GB gatekeeper summary should mention pkgutil"
+    assert "pkgutil" in th["check.gatekeeper.summary"], "th gatekeeper summary should mention pkgutil"
+    print("OK: .pkg pkgutil/spctl verification, quarantine probe, and fixture auto-discovery checks passed")
+
+
 def main() -> int:
     test_localization()
     test_info_plist()
     test_icns_generator()
     test_sources_present()
     test_self_update_logic()
+    test_pkg_gatekeeper_checks()
     return 0
 
 

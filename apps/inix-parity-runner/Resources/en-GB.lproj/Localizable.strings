@@ -35,7 +35,7 @@
 "check.bundle.title" = "Self-Bundle & Resource Parity Check";
 "check.bundle.summary" = "Verifies Mach-O arm64 slice, Info.plist, AppIcon.icns, and en-GB/th resources.";
 "check.gatekeeper.title" = "Gatekeeper & Code Signing Verification";
-"check.gatekeeper.summary" = "Runs codesign and spctl assessments on this app and any selected artifact.";
+"check.gatekeeper.summary" = "Runs codesign, pkgutil, and spctl assessments on this app, fixtures, and any selected artifact.";
 "check.gui.title" = "GUI & Display Launch Check";
 "check.gui.summary" = "Verifies AppKit rendering, Retina scale factor, and English/Thai glyph shaping.";
 "check.simctl.title" = "Simulator Verification (xcrun simctl)";

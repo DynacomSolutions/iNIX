@@ -355,6 +355,45 @@ def write(app, out, product=True, version=None, when=None, location="/Applicatio
     return out
 
 
+# ---------- XAR inspection ----------
+def validate_xar(path):
+    """Check whether PATH is a structurally valid XAR flat package and report signature metadata."""
+    if not path or not os.path.isfile(path):
+        return False, {"error": "file not found"}
+    with open(path, "rb") as f:
+        data = f.read()
+    if len(data) < 28:
+        return False, {"error": "truncated XAR header"}
+    magic, hlen, ver, clen, ulen, cksum_alg = struct.unpack(">4sHHQQI", data[:28])
+    if magic != b"xar!":
+        return False, {"error": "bad XAR magic"}
+    if hlen < 28 or hlen + clen > len(data):
+        return False, {"error": "invalid XAR header or TOC length"}
+    packed = data[hlen:hlen + clen]
+    heap = data[hlen + clen:]
+    if cksum_alg == 1 and len(heap) >= 20 and hashlib.sha1(packed).digest() != heap[:20]:
+        return False, {"error": "TOC SHA-1 checksum mismatch"}
+    try:
+        toc_xml = zlib.decompress(packed)
+        if ulen and len(toc_xml) != ulen:
+            return False, {"error": "TOC uncompressed length mismatch"}
+        root = ET.fromstring(toc_xml)
+    except (zlib.error, ET.ParseError) as exc:
+        return False, {"error": f"corrupt TOC: {exc}"}
+    toc = root.find("toc")
+    if toc is None:
+        return False, {"error": "missing <toc> element"}
+    sig = toc.find("signature")
+    if sig is None:
+        sig = toc.find("x-signature")
+    return True, {
+        "version": ver,
+        "has_signature": sig is not None,
+        "signature_style": sig.get("style") if sig is not None else None,
+        "top_level_files": [el.findtext("name") for el in toc.findall("file")],
+    }
+
+
 # ---------- proof on Apple's packages ----------
 def verify(path):
     """(True, note) when this file, taken apart, is built again to the same bytes. note names what was built from the payload and what was taken from the file."""
@@ -497,6 +536,22 @@ def self_test():
         try: verify(out); ok(False, "hard-linked files refused")
         except ValueError as e: ok("hard-linked" in str(e), f"hard-linked files refused ({e})")
         ok([three(v) for v in ("1.0", "0.1.0-50", "2.1.5.8", "7", "x")] == ["1.0.0", "0.1.0", "2.1.5", "7.0.0", "0.0.0"], "package version forms")
+        # validate_xar checks (mo-03tg72)
+        write(app, out, product=True, when=1700000001)
+        xok, xinfo = validate_xar(out)
+        ok(xok and not xinfo["has_signature"] and xinfo["signature_style"] is None, "validate_xar accepts unsigned product pkg")
+        signed_xar = os.path.join(d, "signed.pkg")
+        with open(signed_xar, "wb") as f:
+            f.write(xar([Node(1, "Distribution", b"<installer-gui-script/>")], "1970-01-01T00:00:00", signature='  <signature style="CMS">\n   <offset>20</offset>\n   <size>0</size>\n  </signature>\n'))
+        xok_s, xinfo_s = validate_xar(signed_xar)
+        ok(xok_s and xinfo_s["has_signature"] and xinfo_s["signature_style"] == "CMS", "validate_xar detects CMS signature in XAR TOC")
+        bad_xar = os.path.join(d, "bad.pkg")
+        with open(bad_xar, "wb") as f:
+            f.write(b"not a xar archive")
+        xok_b, xinfo_b = validate_xar(bad_xar)
+        ok(not xok_b and "error" in xinfo_b, "validate_xar refuses non-XAR/corrupt file")
+        xok_m, _ = validate_xar(os.path.join(d, "does-not-exist.pkg"))
+        ok(not xok_m, "validate_xar refuses missing file")
     finally: shutil.rmtree(d, ignore_errors=True)
     print(f"{n - len(fails)} of {n} checks hold"); return 1 if fails else 0
 

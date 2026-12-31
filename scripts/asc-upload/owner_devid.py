@@ -1,41 +1,50 @@
 #!/usr/bin/env python3
 """Owner-approved, run outside the agent (8.INIX-269): create a Developer ID Application certificate for notarisation.
 
-  python3 -I owner_devid.py              real run (one account write, below)
-  python3 -I owner_devid.py --self-test  offline, fake client, no network, no ~/.secrets
+  python3 -I owner_devid.py [--type application|installer]              real run (one account write, below)
+  python3 -I owner_devid.py --self-test                               offline, fake client, no network, no ~/.secrets
 
-Account write: POST /v1/certificates with certificateType DEVELOPER_ID_APPLICATION (key and CSR generated locally and deleted afterwards).
+Account write: POST /v1/certificates with certificateType DEVELOPER_ID_APPLICATION (default) or DEVELOPER_ID_INSTALLER (key and CSR generated locally and deleted afterwards).
 Every API call uses the Dynacom admin key DYNACOM_APPLE_ASC_KEY_P8_BASE64, _KEY_ID and _ISSUER_ID (creating Developer ID certificates needs the Account Holder or an admin key).
-Before the write, a read-only GET /v1/certificates?filter[certificateType]=DEVELOPER_ID_APPLICATION&limit=5 prints only its HTTP status and the count, so the run shows which team the key reaches.
-Skipped when ~/.secrets already holds DYNACOM_APPLE_DEVELOPER_ID_P12_BASE64 and _P12_PASSWORD. If the API refuses the type, the HTTP status and Apple's error text
+Before the write, a read-only GET /v1/certificates?filter[certificateType]=<TYPE>&limit=5 prints only its HTTP status and the count, so the run shows which team the key reaches.
+Skipped when ~/.secrets already holds the matching P12_BASE64 and P12_PASSWORD keys. If the API refuses the type, the HTTP status and Apple's error text
 (ids removed) are printed and the run stops without touching ~/.secrets.
-Result: ~/.secrets (backed up first, mode 0600) gets DYNACOM_APPLE_DEVELOPER_ID_P12_BASE64, _P12_PASSWORD and _CERT_ID. Prints step names, OK/FAIL and HTTP status only.
+Result: ~/.secrets (backed up first, mode 0600) gets DYNACOM_APPLE_DEVELOPER_ID_{P12_BASE64,P12_PASSWORD,CERT_ID} (or DYNACOM_APPLE_DEVELOPER_ID_INSTALLER_* for --type installer). Prints step names, OK/FAIL and HTTP status only.
 """
-import base64, os, re, subprocess, sys, tempfile
+import argparse, base64, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import ascup as A
 from owner_prepare import new_cert, openssl
 
 PRE = "DYNACOM_APPLE_DEVELOPER_ID_"
+PRE_INSTALLER = "DYNACOM_APPLE_DEVELOPER_ID_INSTALLER_"
+CERT_TYPES = {
+    "application": ("DEVELOPER_ID_APPLICATION", PRE),
+    "installer": ("DEVELOPER_ID_INSTALLER", PRE_INSTALLER),
+}
 KEYDIR = os.environ.get("INIX_SECRETS_DIR", os.path.expanduser("~/.inix/secrets/inix-269"))
 IDS = re.compile(r"[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}|\b[0-9a-f]{32,}\b")
 
 def redact(s): return IDS.sub("<id>", s)
 
-def run(svc, sec, keydir):
-    S = A.read_secrets(sec, (PRE,))
-    if S.get(PRE + "P12_BASE64") and S.get(PRE + "P12_PASSWORD"): A.say("DEVELOPER_ID_APPLICATION", True, "already in secrets, nothing created"); return 0
+def run(svc, sec, keydir, cert_type="DEVELOPER_ID_APPLICATION", prefix=PRE):
+    S = A.read_secrets(sec, (prefix,))
+    if S.get(prefix + "P12_BASE64") and S.get(prefix + "P12_PASSWORD"): A.say(cert_type, True, "already in secrets, nothing created"); return 0
     try:
-        st, j = svc.req("GET", "/certificates?filter[certificateType]=DEVELOPER_ID_APPLICATION&limit=5"); A.say("preflight GET /certificates", True, f"HTTP {st} existing Developer ID Application certificates visible: {len(j.get('data', []))}")
+        st, j = svc.req("GET", f"/certificates?filter[certificateType]={cert_type}&limit=5"); A.say("preflight GET /certificates", True, f"HTTP {st} existing {cert_type} certificates visible: {len(j.get('data', []))}")
     except A.AscError as e: A.say("preflight GET /certificates", False, redact(str(e)) + " (stopped; nothing written)"); return 1
-    try: cid, p12, pw = new_cert(svc, "DEVELOPER_ID_APPLICATION", keydir)
-    except A.AscError as e: A.say("DEVELOPER_ID_APPLICATION", False, redact(str(e)) + " (stopped; nothing written to secrets)"); return 1
-    A.update_secrets(sec, {PRE + "P12_BASE64": base64.b64encode(p12).decode(), PRE + "P12_PASSWORD": pw, PRE + "CERT_ID": cid}, A.backup_name(sec))
-    A.say("DEVELOPER_ID_APPLICATION", True, "created HTTP 201; p12 saved to " + os.path.basename(sec) + " (mode 0600, backup kept)"); return 0
+    try: cid, p12, pw = new_cert(svc, cert_type, keydir)
+    except A.AscError as e: A.say(cert_type, False, redact(str(e)) + " (stopped; nothing written to secrets)"); return 1
+    A.update_secrets(sec, {prefix + "P12_BASE64": base64.b64encode(p12).decode(), prefix + "P12_PASSWORD": pw, prefix + "CERT_ID": cid}, A.backup_name(sec))
+    A.say(cert_type, True, "created HTTP 201; p12 saved to " + os.path.basename(sec) + " (mode 0600, backup kept)"); return 0
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Create a Developer ID Application or Installer certificate.")
+    ap.add_argument("--type", choices=sorted(CERT_TYPES), default="application", help="Developer ID certificate kind")
+    args = ap.parse_args(argv)
+    cert_type, prefix = CERT_TYPES[args.type]
     A.KEYDIR = KEYDIR; os.makedirs(KEYDIR, mode=0o700, exist_ok=True)
-    try: return run(A.open_dynacom_client(), A.SECRETS, KEYDIR)
+    try: return run(A.open_dynacom_client(), A.SECRETS, KEYDIR, cert_type=cert_type, prefix=prefix)
     except Exception as e: A.say("run", False, redact(type(e).__name__ + ": " + str(e).splitlines()[0][:200])); return 1
     finally: A.cleanup("asc-api-key.p8", "mac.key", "mac.csr", "mac.pem", "mac.p12")
 
@@ -46,19 +55,19 @@ def self_test():
         P = lambda n: os.path.join(d, n)
         openssl("req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-keyout", P("ca.key"), "-out", P("ca.pem"), "-subj", "/CN=fakeca", "-days", "2")
         class Fake:
-            def __init__(s, refuse=False): s.writes = []; s.reads = 0; s.refuse = refuse
+            def __init__(s, refuse=False, cert_type="DEVELOPER_ID_APPLICATION"): s.writes = []; s.reads = 0; s.refuse = refuse; s.cert_type = cert_type
             def req(s, method, path, body=None):
-                if method == "GET": assert path == "/certificates?filter[certificateType]=DEVELOPER_ID_APPLICATION&limit=5"; s.reads += 1; return 200, {"data": [{"id": "X1"}, {"id": "X2"}]}
-                assert (method, path) == ("POST", "/certificates"); a = body["data"]["attributes"]; assert a["certificateType"] == "DEVELOPER_ID_APPLICATION" and "BEGIN CERTIFICATE REQUEST" in a["csrContent"]
+                if method == "GET": assert path == f"/certificates?filter[certificateType]={s.cert_type}&limit=5"; s.reads += 1; return 200, {"data": [{"id": "X1"}, {"id": "X2"}]}
+                assert (method, path) == ("POST", "/certificates"); a = body["data"]["attributes"]; assert a["certificateType"] == s.cert_type and "BEGIN CERTIFICATE REQUEST" in a["csrContent"]
                 s.writes.append(path)
                 if s.refuse: raise A.AscError(403, "FORBIDDEN_ERROR Forbidden id 11111111-2222-3333-4444-555555555555 not allowed")
                 open(P("r.csr"), "w").write(a["csrContent"])
                 der = openssl("x509", "-req", "-in", P("r.csr"), "-CA", P("ca.pem"), "-CAkey", P("ca.key"), "-CAcreateserial", "-days", "2", "-outform", "DER").stdout
                 return 201, {"data": {"id": "CERT1", "attributes": {"certificateContent": base64.b64encode(der).decode()}}}
         sec = P("secrets")
-        def go(svc):
+        def go(svc, cert_type="DEVELOPER_ID_APPLICATION", prefix=PRE):
             buf = io.StringIO()
-            with contextlib.redirect_stdout(buf): rc = run(svc, sec, d)
+            with contextlib.redirect_stdout(buf): rc = run(svc, sec, d, cert_type=cert_type, prefix=prefix)
             return rc, buf.getvalue()
         open(sec, "w").write("KEEP=1\n"); os.chmod(sec, 0o644)
         f = Fake(); rc, out = go(f); S = A.read_secrets(sec, (PRE,))
@@ -71,6 +80,16 @@ def self_test():
         f.writes.clear(); f.reads = 0; rc, out = go(f); assert rc == 0 and f.writes == [] and f.reads == 0 and "already in secrets" in out
         open(sec, "w").write("KEEP=1\n"); before = open(sec).read(); rc, out = go(Fake(refuse=True))
         assert rc == 1 and "HTTP 403" in out and "FORBIDDEN_ERROR" in out and "11111111" not in out and open(sec).read() == before
+        # DEVELOPER_ID_INSTALLER scenario (mo-03tg72)
+        open(sec, "w").write("KEEP=1\n"); os.chmod(sec, 0o644)
+        fi = Fake(cert_type="DEVELOPER_ID_INSTALLER"); rc, out = go(fi, cert_type="DEVELOPER_ID_INSTALLER", prefix=PRE_INSTALLER)
+        SI = A.read_secrets(sec, (PRE_INSTALLER,))
+        assert rc == 0 and fi.writes == ["/certificates"] and "DEVELOPER_ID_INSTALLER" in out and SI[PRE_INSTALLER + "CERT_ID"] == "CERT1"
+        assert SI[PRE_INSTALLER + "P12_PASSWORD"] not in out and SI[PRE_INSTALLER + "P12_BASE64"] not in out
+        fi.writes.clear(); fi.reads = 0; rc, out = go(fi, cert_type="DEVELOPER_ID_INSTALLER", prefix=PRE_INSTALLER)
+        assert rc == 0 and fi.writes == [] and fi.reads == 0 and "already in secrets" in out
+        open(sec, "w").write("KEEP=1\n"); before = open(sec).read(); rc, out = go(Fake(refuse=True, cert_type="DEVELOPER_ID_INSTALLER"), cert_type="DEVELOPER_ID_INSTALLER", prefix=PRE_INSTALLER)
+        assert rc == 1 and "HTTP 403" in out and open(sec).read() == before
         # the Dynacom key reaches the client through the INIX_* names without touching the secrets file
         ks = P("ks"); open(ks, "w").write("DYNACOM_APPLE_ASC_KEY_P8_BASE64=" + base64.b64encode(b"PEM").decode() + "\nDYNACOM_APPLE_ASC_KEY_ID=KID\nDYNACOM_APPLE_ASC_ISSUER_ID=ISS\nINIX_APP_STORE_CONNECT_KEY_ID=OLD\n")
         old = A.KEYDIR; A.KEYDIR = d
@@ -79,10 +98,9 @@ def self_test():
         open(ks, "w").write("DYNACOM_APPLE_ASC_KEY_ID=KID\n")
         try: A.open_dynacom_client(ks); raise SystemExit("missing keys accepted")
         except RuntimeError as e: assert "DYNACOM_APPLE_ASC_ISSUER_ID" in str(e)
-        print("self-test owner_devid: 3 scenarios pass (preflight count, fresh with p12 readable, idempotent, refusal reports status and stops; no secrets or ids printed)")
+        print("self-test owner_devid: 4 scenarios pass (application + installer preflight/fresh/idempotent/refusal; no secrets or ids printed)")
     finally: shutil.rmtree(d, ignore_errors=True)
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]: self_test()
-    elif len(sys.argv) == 1: sys.exit(main())
-    else: sys.exit("usage: owner_devid.py [--self-test]")
+    else: sys.exit(main())
