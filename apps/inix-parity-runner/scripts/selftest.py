@@ -304,30 +304,95 @@ def test_self_update_logic() -> None:
 
 
 def test_pkg_gatekeeper_checks() -> None:
-    """Verify .pkg Gatekeeper verification wires pkgutil, spctl --type install, quarantine probe, and auto-discovery."""
-    checks_src = open(os.path.join(APP_DIR, "Sources", "Checks.m"), "r", encoding="utf-8").read()
-    required_snippets = [
-        "/usr/sbin/pkgutil",
-        "--check-signature",
-        '@"--type", @"install"',
-        "PRDiscoverVerificationTargets",
-        "Contents/Resources/Fixtures",
-        'INIX_PKG_TARGET',
-        "runQuarantineProbe && (isApp || isInstaller)",
-        'NSString *qType = isInstaller ? @"install" : @"execute";',
-        "codesign/pkgutil/spctl",
-        "NEEDS HARDWARE (Warn)",
-        "PRWorstStatus(status, PRCheckStatusWarn)",
-        "gk_mac_pkg_trust",
-    ]
-    for snippet in required_snippets:
-        assert snippet in checks_src, f"Checks.m missing required .pkg verification snippet: {snippet!r}"
+    """Compile and execute a C harness against Sources/PkgCheckLogic.h plus check localization."""
+    import shutil
+    import subprocess
+
+    cc = shutil.which("gcc") or shutil.which("clang")
+    assert cc is not None, "gcc or clang is required to run PkgCheckLogic.h unit tests"
+
+    c_source = r"""
+#include <assert.h>
+#include <stdio.h>
+#include "PkgCheckLogic.h"
+
+int main(void) {
+    /* 1. Discovery cap and adjacent .pkg filtering */
+    assert(PR_MAX_DISCOVERED_PKG_TARGETS == 4);
+    assert(PRIsAdjacentPkgCandidate("iNIX-Parity-Runner-1.0.0.pkg") == 1);
+    assert(PRIsAdjacentPkgCandidate("parity-fixture.PKG") == 1);
+    assert(PRIsAdjacentPkgCandidate("unrelated-installer.pkg") == 0);
+    assert(PRIsAdjacentPkgCandidate("iNIX-Parity-Runner.dmg") == 0);
+
+    /* 2. Full pass: pkgutil=0, matching Team ID, spctl=0, ditto=0, xattr=0, qspctl=0 */
+    PRPkgEvalResult r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "ABCD123456", 0, 1, 0, 0, 0);
+    assert(r.status == PR_PKG_STATUS_PASS);
+    assert(r.team_id_ok == 1);
+    assert(r.needs_hardware == 0);
+    assert(r.run_quarantined_spctl == 1);
+    assert(r.quarantine_probe_ok == 1);
+
+    /* 3. pkgutil failure -> Fail */
+    r = PRPkgEvaluateResult(1, "invalid signature", "ABCD123456", 0, 1, 0, 0, 0);
+    assert(r.status == PR_PKG_STATUS_FAIL);
+
+    /* 4. Team ID mismatch -> Warn / Needs Hardware */
+    r = PRPkgEvaluateResult(0, "Developer ID Installer: Other (ZZZZ999999)", "ABCD123456", 0, 1, 0, 0, 0);
+    assert(r.status == PR_PKG_STATUS_WARN);
+    assert(r.team_id_ok == 0);
+    assert(r.needs_hardware == 1);
+
+    /* 5. Missing expected Team ID -> Warn / Needs Hardware */
+    r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "", 0, 1, 0, 0, 0);
+    assert(r.status == PR_PKG_STATUS_WARN);
+    assert(r.needs_hardware == 1);
+
+    /* 6. spctl failure -> Warn */
+    r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "ABCD123456", 3, 1, 0, 0, 0);
+    assert(r.status == PR_PKG_STATUS_WARN);
+
+    /* 7. Quarantine probe fail-closed on ditto error -> Warn and refuses quarantined spctl */
+    r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "ABCD123456", 0, 1, 1, 0, 0);
+    assert(r.status == PR_PKG_STATUS_WARN);
+    assert(r.run_quarantined_spctl == 0);
+    assert(r.quarantine_probe_ok == 0);
+
+    /* 8. Quarantine probe fail-closed on xattr error -> Warn and refuses quarantined spctl */
+    r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "ABCD123456", 0, 1, 0, 1, 0);
+    assert(r.status == PR_PKG_STATUS_WARN);
+    assert(r.run_quarantined_spctl == 0);
+    assert(r.quarantine_probe_ok == 0);
+
+    /* 9. Quarantined spctl failure -> Warn */
+    r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "ABCD123456", 0, 1, 0, 0, 3);
+    assert(r.status == PR_PKG_STATUS_WARN);
+    assert(r.run_quarantined_spctl == 1);
+    assert(r.quarantine_probe_ok == 0);
+
+    /* 10. Melted-in-iron rule: missing .pkg target -> Warn (never Fail) */
+    assert(PRPkgApplyMissingTargetRule(PR_PKG_STATUS_PASS, 0) == PR_PKG_STATUS_WARN);
+    assert(PRPkgApplyMissingTargetRule(PR_PKG_STATUS_PASS, 1) == PR_PKG_STATUS_PASS);
+    assert(PRPkgApplyMissingTargetRule(PR_PKG_STATUS_FAIL, 0) == PR_PKG_STATUS_FAIL);
+
+    printf("C harness: 10 PkgCheckLogic.h assertions passed\n");
+    return 0;
+}
+"""
+    sources_dir = os.path.join(APP_DIR, "Sources")
+    with tempfile.TemporaryDirectory() as tmp:
+        c_path = os.path.join(tmp, "test_pkg_logic.c")
+        bin_path = os.path.join(tmp, "test_pkg_logic")
+        with open(c_path, "w", encoding="utf-8") as fh:
+            fh.write(c_source)
+        subprocess.run([cc, "-std=c99", "-Wall", "-Wextra", "-Werror", "-I", sources_dir, c_path, "-o", bin_path], check=True)
+        res = subprocess.run([bin_path], capture_output=True, text=True, check=True)
+        assert "10 PkgCheckLogic.h assertions passed" in res.stdout
 
     en = parse_strings(os.path.join(APP_DIR, "Resources", "en-GB.lproj", "Localizable.strings"))
     th = parse_strings(os.path.join(APP_DIR, "Resources", "th.lproj", "Localizable.strings"))
     assert "pkgutil" in en["check.gatekeeper.summary"], "en-GB gatekeeper summary should mention pkgutil"
     assert "pkgutil" in th["check.gatekeeper.summary"], "th gatekeeper summary should mention pkgutil"
-    print("OK: .pkg pkgutil/spctl verification, quarantine probe, and fixture auto-discovery checks passed")
+    print("OK: compiled PkgCheckLogic.h unit tests (10 scenarios) and localization checks passed")
 
 
 def main() -> int:

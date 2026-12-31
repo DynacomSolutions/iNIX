@@ -356,42 +356,114 @@ def write(app, out, product=True, version=None, when=None, location="/Applicatio
 
 
 # ---------- XAR inspection ----------
+MAX_XAR_TOC_COMPRESSED = 8 * 1024 * 1024    # 8 MiB hard cap
+MAX_XAR_TOC_UNCOMPRESSED = 16 * 1024 * 1024  # 16 MiB hard cap
+XAR_CKSUM_ALGOS = {
+    1: ("sha1", 20),
+    2: ("sha256", 32),
+    4: ("sha512", 64),
+}
+
+
 def validate_xar(path):
-    """Check whether PATH is a structurally valid XAR flat package and report signature metadata."""
+    """Validate a XAR flat package with bounded reads/decompression, digest check, and CMS bounds/tag check."""
     if not path or not os.path.isfile(path):
         return False, {"error": "file not found"}
-    with open(path, "rb") as f:
-        data = f.read()
-    if len(data) < 28:
-        return False, {"error": "truncated XAR header"}
-    magic, hlen, ver, clen, ulen, cksum_alg = struct.unpack(">4sHHQQI", data[:28])
-    if magic != b"xar!":
-        return False, {"error": "bad XAR magic"}
-    if hlen < 28 or hlen + clen > len(data):
-        return False, {"error": "invalid XAR header or TOC length"}
-    packed = data[hlen:hlen + clen]
-    heap = data[hlen + clen:]
-    if cksum_alg == 1 and len(heap) >= 20 and hashlib.sha1(packed).digest() != heap[:20]:
-        return False, {"error": "TOC SHA-1 checksum mismatch"}
     try:
-        toc_xml = zlib.decompress(packed)
-        if ulen and len(toc_xml) != ulen:
-            return False, {"error": "TOC uncompressed length mismatch"}
-        root = ET.fromstring(toc_xml)
-    except (zlib.error, ET.ParseError) as exc:
-        return False, {"error": f"corrupt TOC: {exc}"}
-    toc = root.find("toc")
-    if toc is None:
-        return False, {"error": "missing <toc> element"}
-    sig = toc.find("signature")
-    if sig is None:
-        sig = toc.find("x-signature")
-    return True, {
-        "version": ver,
-        "has_signature": sig is not None,
-        "signature_style": sig.get("style") if sig is not None else None,
-        "top_level_files": [el.findtext("name") for el in toc.findall("file")],
-    }
+        with open(path, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            file_size = f.tell()
+            if file_size < 28:
+                return False, {"error": "truncated XAR header"}
+            f.seek(0)
+            head = f.read(28)
+            magic, hlen, ver, clen, ulen, cksum_alg = struct.unpack(">4sHHQQI", head)
+            if magic != b"xar!":
+                return False, {"error": "bad XAR magic"}
+            if hlen < 28 or hlen > file_size:
+                return False, {"error": "invalid XAR header length"}
+            if clen == 0 or clen > MAX_XAR_TOC_COMPRESSED:
+                return False, {"error": f"invalid compressed TOC length: {clen}"}
+            if ulen == 0 or ulen > MAX_XAR_TOC_UNCOMPRESSED:
+                return False, {"error": f"invalid uncompressed TOC length: {ulen}"}
+            if hlen + clen > file_size:
+                return False, {"error": "compressed TOC exceeds file bounds"}
+            algo_info = XAR_CKSUM_ALGOS.get(cksum_alg)
+            if algo_info is None:
+                return False, {"error": f"unsupported XAR checksum algorithm: {cksum_alg}"}
+            algo_name, digest_len = algo_info
+            heap_start = hlen + clen
+            heap_size = file_size - heap_start
+            if heap_size < digest_len:
+                return False, {"error": "truncated XAR checksum digest in heap"}
+
+            f.seek(hlen)
+            packed = f.read(clen)
+            if len(packed) != clen:
+                return False, {"error": "short read for compressed TOC"}
+            f.seek(heap_start)
+            digest_bytes = f.read(digest_len)
+            if len(digest_bytes) != digest_len:
+                return False, {"error": "short read for TOC digest"}
+            actual_digest = hashlib.new(algo_name, packed).digest()
+            if actual_digest != digest_bytes:
+                return False, {"error": f"TOC {algo_name.upper()} checksum mismatch"}
+
+            try:
+                decomp = zlib.decompressobj()
+                toc_bytes = decomp.decompress(packed, MAX_XAR_TOC_UNCOMPRESSED + 1)
+                if decomp.unconsumed_tail:
+                    return False, {"error": "uncompressed TOC exceeds maximum allowed size"}
+                tail = decomp.flush(MAX_XAR_TOC_UNCOMPRESSED + 1 - len(toc_bytes))
+                toc_bytes += tail
+                if len(toc_bytes) > MAX_XAR_TOC_UNCOMPRESSED:
+                    return False, {"error": "uncompressed TOC exceeds maximum allowed size"}
+                if not decomp.eof:
+                    return False, {"error": "compressed TOC stream did not reach EOF"}
+                if len(toc_bytes) != ulen:
+                    return False, {"error": f"TOC uncompressed length mismatch: got {len(toc_bytes)}, declared {ulen}"}
+            except zlib.error as exc:
+                return False, {"error": f"corrupt TOC stream: {exc}"}
+
+            try:
+                toc_text = toc_bytes.decode("utf-8")
+                root = ET.fromstring(toc_text)
+            except (UnicodeDecodeError, LookupError, ET.ParseError) as exc:
+                return False, {"error": f"corrupt TOC XML: {exc}"}
+
+            toc = root.find("toc")
+            if toc is None:
+                return False, {"error": "missing <toc> element"}
+            sig = toc.find("signature")
+            if sig is None:
+                sig = toc.find("x-signature")
+            sig_style = None
+            has_signature = False
+            if sig is not None:
+                sig_style = sig.get("style")
+                off_text = (sig.findtext("offset") or "").strip()
+                sz_text = (sig.findtext("size") or "").strip()
+                if not off_text.isdigit() or not sz_text.isdigit():
+                    return False, {"error": "signature element has invalid offset/size"}
+                sig_off = int(off_text)
+                sig_sz = int(sz_text)
+                if sig_off < digest_len or sig_sz <= 0 or sig_off + sig_sz > heap_size:
+                    return False, {"error": "signature offset/size out of heap bounds"}
+                f.seek(heap_start + sig_off)
+                first_byte = f.read(1)
+                if first_byte != b"\x30":
+                    return False, {"error": "signature payload does not begin with ASN.1 DER SEQUENCE (0x30)"}
+                has_signature = True
+
+            return True, {
+                "version": ver,
+                "checksum_algo": algo_name,
+                "has_signature": has_signature,
+                "signature_style": sig_style,
+                "top_level_files": [el.findtext("name") for el in toc.findall("file")],
+            }
+    except OSError as exc:
+        return False, {"error": f"I/O error: {exc}"}
 
 
 # ---------- proof on Apple's packages ----------
@@ -540,11 +612,37 @@ def self_test():
         write(app, out, product=True, when=1700000001)
         xok, xinfo = validate_xar(out)
         ok(xok and not xinfo["has_signature"] and xinfo["signature_style"] is None, "validate_xar accepts unsigned product pkg")
+        cms_der = b"\x30\x03\x02\x01\x00"
         signed_xar = os.path.join(d, "signed.pkg")
         with open(signed_xar, "wb") as f:
-            f.write(xar([Node(1, "Distribution", b"<installer-gui-script/>")], "1970-01-01T00:00:00", signature='  <signature style="CMS">\n   <offset>20</offset>\n   <size>0</size>\n  </signature>\n'))
+            f.write(xar([Node(1, "Distribution", b"<installer-gui-script/>")], "1970-01-01T00:00:00",
+                        signature=f'  <signature style="CMS">\n   <offset>20</offset>\n   <size>{len(cms_der)}</size>\n  </signature>\n',
+                        signed=cms_der))
         xok_s, xinfo_s = validate_xar(signed_xar)
-        ok(xok_s and xinfo_s["has_signature"] and xinfo_s["signature_style"] == "CMS", "validate_xar detects CMS signature in XAR TOC")
+        ok(xok_s and xinfo_s["has_signature"] and xinfo_s["signature_style"] == "CMS", "validate_xar detects valid CMS signature in XAR TOC")
+        # Negative tests: corrupted TOC SHA-1, mismatched uncompressed length, unsupported checksum algo, invalid/non-DER signature
+        raw_good = bytearray(open(out, "rb").read())
+        magic, hlen, ver, clen, ulen, cksum_alg = struct.unpack(">4sHHQQI", raw_good[:28])
+        bad_sha = bytearray(raw_good); bad_sha[hlen + clen] ^= 0xFF
+        bad_sha_p = os.path.join(d, "bad-sha.pkg"); open(bad_sha_p, "wb").write(bad_sha)
+        ok(not validate_xar(bad_sha_p)[0], "validate_xar rejects corrupted TOC SHA-1 digest")
+        bad_ulen = bytearray(raw_good); struct.pack_into(">Q", bad_ulen, 16, ulen + 1)
+        bad_ulen_p = os.path.join(d, "bad-ulen.pkg"); open(bad_ulen_p, "wb").write(bad_ulen)
+        ok(not validate_xar(bad_ulen_p)[0], "validate_xar rejects mismatched uncompressed TOC length")
+        bad_alg = bytearray(raw_good); struct.pack_into(">I", bad_alg, 24, 99)
+        bad_alg_p = os.path.join(d, "bad-alg.pkg"); open(bad_alg_p, "wb").write(bad_alg)
+        ok(not validate_xar(bad_alg_p)[0], "validate_xar rejects unsupported checksum algorithm")
+        zero_sig_p = os.path.join(d, "zero-sig.pkg")
+        with open(zero_sig_p, "wb") as f:
+            f.write(xar([Node(1, "Distribution", b"<installer-gui-script/>")], "1970-01-01T00:00:00",
+                        signature='  <signature style="CMS">\n   <offset>20</offset>\n   <size>0</size>\n  </signature>\n'))
+        ok(not validate_xar(zero_sig_p)[0], "validate_xar rejects zero-size signature element")
+        non_der_p = os.path.join(d, "nonder-sig.pkg")
+        with open(non_der_p, "wb") as f:
+            f.write(xar([Node(1, "Distribution", b"<installer-gui-script/>")], "1970-01-01T00:00:00",
+                        signature='  <signature style="CMS">\n   <offset>20</offset>\n   <size>5</size>\n  </signature>\n',
+                        signed=b"NOTDR"))
+        ok(not validate_xar(non_der_p)[0], "validate_xar rejects non-DER signature payload")
         bad_xar = os.path.join(d, "bad.pkg")
         with open(bad_xar, "wb") as f:
             f.write(b"not a xar archive")

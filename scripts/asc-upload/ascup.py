@@ -38,7 +38,22 @@ def update_secrets(path, values, backup=None):
 def backup_name(path): return f"{path}.bak.{int(time.time())}"
 
 def write_private(path, data):
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600); os.write(fd, data if isinstance(data, bytes) else data.encode()); os.close(fd)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        os.write(fd, data if isinstance(data, bytes) else data.encode())
+    finally:
+        os.close(fd)
+
+def write_private_exclusive(path, data):
+    """Create a brand-new 0600 secret file without following symlinks or reusing an existing file."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        os.write(fd, data if isinstance(data, bytes) else data.encode())
+    finally:
+        os.close(fd)
 
 class AscError(RuntimeError):
     def __init__(self, status, detail): super().__init__(f"HTTP {status}" + (": " + detail if detail else "")); self.status = status

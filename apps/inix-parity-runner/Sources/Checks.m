@@ -1,5 +1,7 @@
 #import "ParityRunner.h"
+#import "PkgCheckLogic.h"
 #import <CoreText/CoreText.h>
+#import <Security/Security.h>
 #import <errno.h>
 #import <signal.h>
 #import <stdlib.h>
@@ -189,13 +191,36 @@ static NSString *PRNowISO8601(void) {
 
 @end
 
+static NSString * _Nullable PRResolveExpectedTeamID(void) {
+    NSString *envTeam = [NSProcessInfo processInfo].environment[@"INIX_EXPECTED_TEAM_ID"];
+    if (envTeam.length > 0) {
+        return [envTeam stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    }
+    SecCodeRef selfCode = NULL;
+    if (SecCodeCopySelf(kSecCSDefaultFlags, &selfCode) != errSecSuccess || selfCode == NULL) {
+        return nil;
+    }
+    CFDictionaryRef info = NULL;
+    OSStatus st = SecCodeCopySigningInformation(selfCode, kSecCSSigningInformation, &info);
+    CFRelease(selfCode);
+    if (st != errSecSuccess || info == NULL) {
+        return nil;
+    }
+    NSDictionary *dict = (__bridge_transfer NSDictionary *)info;
+    id raw = dict[(__bridge NSString *)kSecCodeInfoTeamIdentifier];
+    return [raw isKindOfClass:[NSString class]] ? (NSString *)raw : nil;
+}
+
 static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, NSString * _Nullable explicitTargetPath) {
     NSMutableArray<NSString *> *targets = [NSMutableArray array];
-    void (^addUnique)(NSString *) = ^(NSString *candidate) {
-        if (candidate.length == 0) return;
-        if (![targets containsObject:candidate]) {
-            [targets addObject:candidate];
-        }
+    __block NSUInteger pkgCount = 0;
+    BOOL (^addUnique)(NSString *) = ^BOOL(NSString *candidate) {
+        if (candidate.length == 0 || [targets containsObject:candidate]) return NO;
+        BOOL isPkg = PRPkgHasExtension(candidate.lastPathComponent.UTF8String, "pkg");
+        if (isPkg && pkgCount >= PR_MAX_DISCOVERED_PKG_TARGETS) return NO;
+        [targets addObject:candidate];
+        if (isPkg) pkgCount++;
+        return YES;
     };
 
     if ([selfBundle hasSuffix:@".app"]) {
@@ -211,23 +236,22 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         addUnique(envPkg);
     }
 
-    // Auto-discover bundled fixtures inside Contents/Resources/Fixtures/
+    // Auto-discover bundled fixtures inside Contents/Resources/Fixtures/ (capped)
     if ([selfBundle hasSuffix:@".app"]) {
         NSString *fixturesDir = [selfBundle stringByAppendingPathComponent:@"Contents/Resources/Fixtures"];
         NSArray<NSString *> *entries = [[fm contentsOfDirectoryAtPath:fixturesDir error:nil] sortedArrayUsingSelector:@selector(compare:)];
         for (NSString *name in entries) {
-            NSString *ext = name.pathExtension.lowercaseString;
-            if ([ext isEqualToString:@"pkg"] || [ext isEqualToString:@"dmg"]) {
+            const char *cname = name.UTF8String;
+            if (PRPkgHasExtension(cname, "pkg") || PRPkgHasExtension(cname, "dmg")) {
                 addUnique([fixturesDir stringByAppendingPathComponent:name]);
             }
         }
 
-        // Auto-discover adjacent iNIX/Parity .pkg installers beside the .app bundle
+        // Auto-discover adjacent iNIX/Parity .pkg installers beside the .app bundle (capped)
         NSString *parentDir = [selfBundle stringByDeletingLastPathComponent];
         NSArray<NSString *> *siblings = [[fm contentsOfDirectoryAtPath:parentDir error:nil] sortedArrayUsingSelector:@selector(compare:)];
         for (NSString *name in siblings) {
-            NSString *lower = name.lowercaseString;
-            if ([lower hasSuffix:@".pkg"] && ([lower containsString:@"inix"] || [lower containsString:@"parity"])) {
+            if (PRIsAdjacentPkgCandidate(name.UTF8String)) {
                 addUnique([parentDir stringByAppendingPathComponent:name]);
             }
         }
@@ -368,7 +392,11 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             detail = @"No .app bundle or target artifact available for codesign/pkgutil/spctl.";
             [log addObject:detail];
         } else {
+            NSString *expectedTeamID = PRResolveExpectedTeamID();
             BOOL sawInstaller = NO;
+            BOOL quarantineFailed = NO;
+            BOOL quarantineSucceeded = NO;
+            BOOL teamMismatch = NO;
             for (NSString *path in targets) {
                 [log addObject:[NSString stringWithFormat:@"--- Target: %@ ---", path]];
                 NSString *ext = path.pathExtension.lowercaseString;
@@ -377,6 +405,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                 BOOL isApp = [ext isEqualToString:@"app"];
                 if (isInstaller) sawInstaller = YES;
 
+                PRCommandOutput *pu = nil;
                 if (isApp || isDmg) {
                     PRCommandOutput *cs = PRRunCommand(@"/usr/bin/codesign",
                                                        @[@"--verify", @"--deep", @"--strict", @"--verbose=2", path]);
@@ -385,12 +414,9 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                         status = PRWorstStatus(status, PRCheckStatusFail);
                     }
                 } else if (isInstaller) {
-                    PRCommandOutput *pu = PRRunCommand(@"/usr/sbin/pkgutil",
-                                                       @[@"--check-signature", path]);
+                    pu = PRRunCommand(@"/usr/sbin/pkgutil",
+                                      @[@"--check-signature", path]);
                     [log addObject:[NSString stringWithFormat:@"$ pkgutil --check-signature (exit %d)\n%@", pu.exitCode, pu.combinedText]];
-                    if (pu.exitCode != 0) {
-                        status = PRWorstStatus(status, PRCheckStatusFail);
-                    }
                 }
 
                 NSArray<NSString *> *spctlArgs = nil;
@@ -407,20 +433,22 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                 }
                 PRCommandOutput *sp = PRRunCommand(@"/usr/sbin/spctl", spctlArgs);
                 [log addObject:[NSString stringWithFormat:@"$ spctl --assess %@ (exit %d)\n%@", spctlDesc, sp.exitCode, sp.combinedText]];
-                if (sp.exitCode != 0) {
-                    status = PRWorstStatus(status, PRCheckStatusWarn);
-                }
 
+                int dittoExit = -1;
+                int xattrExit = -1;
+                int qspExit = -1;
                 if (runQuarantineProbe && (isApp || isInstaller)) {
                     NSString *tmplStr = [NSTemporaryDirectory() stringByAppendingPathComponent:@"inix-quarantine-XXXXXX"];
                     char *tmpl = strdup(tmplStr.fileSystemRepresentation);
                     if (!tmpl) {
+                        quarantineFailed = YES;
                         status = PRWorstStatus(status, PRCheckStatusWarn);
                         [log addObject:@"WARN: unable to allocate temporary directory template for quarantine probe."];
                     } else {
                         char *created = mkdtemp(tmpl);
                         if (!created) {
                             int savedErrno = errno;
+                            quarantineFailed = YES;
                             status = PRWorstStatus(status, PRCheckStatusWarn);
                             [log addObject:[NSString stringWithFormat:@"WARN: mkdtemp failed for quarantine probe: %s", strerror(savedErrno)]];
                         } else {
@@ -428,18 +456,34 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                             NSString *tmpCopy = [tmpRoot stringByAppendingPathComponent:path.lastPathComponent];
                             NSFileManager *fm = [NSFileManager defaultManager];
                             PRCommandOutput *ditto = PRRunCommand(@"/usr/bin/ditto", @[path, tmpCopy]);
+                            dittoExit = ditto.exitCode;
                             [log addObject:[NSString stringWithFormat:@"$ ditto copy (exit %d)\n%@", ditto.exitCode, ditto.combinedText]];
-                            if (ditto.exitCode == 0) {
+                            if (ditto.exitCode != 0) {
+                                quarantineFailed = YES;
+                                status = PRWorstStatus(status, PRCheckStatusWarn);
+                                [log addObject:@"WARN: quarantine probe aborted because ditto copy failed."];
+                            } else {
                                 NSString *qval = @"0081;658f0000;Safari;00000000-0000-0000-0000-000000000000";
                                 PRCommandOutput *xa = PRRunCommand(@"/usr/bin/xattr",
                                                                    @[@"-w", @"com.apple.quarantine", qval, tmpCopy]);
+                                xattrExit = xa.exitCode;
                                 [log addObject:[NSString stringWithFormat:@"$ xattr -w com.apple.quarantine (exit %d)\n%@", xa.exitCode, xa.combinedText]];
-                                NSString *qType = isInstaller ? @"install" : @"execute";
-                                PRCommandOutput *qsp = PRRunCommand(@"/usr/sbin/spctl",
-                                                                    @[@"--assess", @"--type", qType, @"-vv", tmpCopy]);
-                                [log addObject:[NSString stringWithFormat:@"$ spctl quarantined copy --type %@ (exit %d)\n%@", qType, qsp.exitCode, qsp.combinedText]];
-                                if (qsp.exitCode != 0 && isInstaller) {
+                                if (xa.exitCode != 0) {
+                                    quarantineFailed = YES;
                                     status = PRWorstStatus(status, PRCheckStatusWarn);
+                                    [log addObject:@"WARN: quarantine probe aborted because xattr failed (refusing to assess unquarantined copy)."];
+                                } else {
+                                    NSString *qType = isInstaller ? @"install" : @"execute";
+                                    PRCommandOutput *qsp = PRRunCommand(@"/usr/sbin/spctl",
+                                                                        @[@"--assess", @"--type", qType, @"-vv", tmpCopy]);
+                                    qspExit = qsp.exitCode;
+                                    [log addObject:[NSString stringWithFormat:@"$ spctl quarantined copy --type %@ (exit %d)\n%@", qType, qsp.exitCode, qsp.combinedText]];
+                                    if (qsp.exitCode == 0) {
+                                        quarantineSucceeded = YES;
+                                    } else {
+                                        quarantineFailed = YES;
+                                        status = PRWorstStatus(status, PRCheckStatusWarn);
+                                    }
                                 }
                             }
                             NSError *rmErr = nil;
@@ -451,17 +495,45 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                         free(tmpl);
                     }
                 }
+
+                if (isInstaller && pu != nil) {
+                    PRPkgEvalResult ev = PRPkgEvaluateResult(pu.exitCode,
+                                                             pu.combinedText.UTF8String ?: "",
+                                                             expectedTeamID.UTF8String,
+                                                             sp.exitCode,
+                                                             runQuarantineProbe ? 1 : 0,
+                                                             dittoExit,
+                                                             xattrExit,
+                                                             qspExit);
+                    status = (PRCheckStatus)PRPkgWorstStatus((int)status, ev.status);
+                    if (ev.needs_hardware) {
+                        teamMismatch = YES;
+                        [log addObject:[NSString stringWithFormat:@"NEEDS HARDWARE (Warn): pkgutil signature did not match expected Team ID (%@) for gk_mac_pkg_trust.",
+                                        expectedTeamID.length > 0 ? expectedTeamID : @"unavailable"]];
+                    }
+                } else if (sp.exitCode != 0) {
+                    status = PRWorstStatus(status, PRCheckStatusWarn);
+                }
             }
             // Melted-in-iron rule: Linux-implemented .pkg trust awaiting physical MacBook verification
             // reports yellow (Warn / Needs Hardware), never red (Fail / Dropped / Gap).
+            status = (PRCheckStatus)PRPkgApplyMissingTargetRule((int)status, sawInstaller ? 1 : 0);
             if (!sawInstaller) {
-                status = PRWorstStatus(status, PRCheckStatusWarn);
                 [log addObject:@"NEEDS HARDWARE (Warn): No .pkg installer target found (gk_mac_pkg_trust awaiting signed .pkg verification on MacBook)."];
             }
+            NSString *probeNote = @"";
+            if (runQuarantineProbe) {
+                if (quarantineFailed) {
+                    probeNote = @" + quarantine probe failed (Warn)";
+                } else if (quarantineSucceeded) {
+                    probeNote = @" + quarantine probe";
+                }
+            }
+            NSString *pkgNote = (!sawInstaller || teamMismatch) ? @" · .pkg Needs Hardware (Warn)" : @"";
             detail = [NSString stringWithFormat:@"Checked %lu target(s) with codesign/pkgutil/spctl%@%@",
                       (unsigned long)targets.count,
-                      runQuarantineProbe ? @" + quarantine probe" : @"",
-                      sawInstaller ? @"" : @" · .pkg Needs Hardware (Warn)"];
+                      probeNote,
+                      pkgNote];
         }
     } else if ([checkID isEqualToString:@"gui_display"]) {
         NSNumber *scaleNum = windowInfo[@"scaleFactor"];

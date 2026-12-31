@@ -38,10 +38,13 @@ def run(svc, sec, keydir, cert_type="DEVELOPER_ID_APPLICATION", prefix=PRE):
     A.update_secrets(sec, {prefix + "P12_BASE64": base64.b64encode(p12).decode(), prefix + "P12_PASSWORD": pw, prefix + "CERT_ID": cid}, A.backup_name(sec))
     A.say(cert_type, True, "created HTTP 201; p12 saved to " + os.path.basename(sec) + " (mode 0600, backup kept)"); return 0
 
-def main(argv=None):
+def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="Create a Developer ID Application or Installer certificate.")
     ap.add_argument("--type", choices=sorted(CERT_TYPES), default="application", help="Developer ID certificate kind")
-    args = ap.parse_args(argv)
+    return ap.parse_args(argv)
+
+def main(argv=None):
+    args = parse_args(argv)
     cert_type, prefix = CERT_TYPES[args.type]
     A.KEYDIR = KEYDIR; os.makedirs(KEYDIR, mode=0o700, exist_ok=True)
     try: return run(A.open_dynacom_client(), A.SECRETS, KEYDIR, cert_type=cert_type, prefix=prefix)
@@ -80,6 +83,13 @@ def self_test():
         f.writes.clear(); f.reads = 0; rc, out = go(f); assert rc == 0 and f.writes == [] and f.reads == 0 and "already in secrets" in out
         open(sec, "w").write("KEEP=1\n"); before = open(sec).read(); rc, out = go(Fake(refuse=True))
         assert rc == 1 and "HTTP 403" in out and "FORBIDDEN_ERROR" in out and "11111111" not in out and open(sec).read() == before
+        # Verify CLI arg parsing and CERT_TYPES mapping (prevents mis-routing installer -> application)
+        assert CERT_TYPES["application"] == ("DEVELOPER_ID_APPLICATION", PRE)
+        assert CERT_TYPES["installer"] == ("DEVELOPER_ID_INSTALLER", PRE_INSTALLER)
+        assert parse_args([]).type == "application"
+        assert parse_args(["--type", "application"]).type == "application"
+        assert parse_args(["--type", "installer"]).type == "installer"
+        assert CERT_TYPES[parse_args(["--type", "installer"]).type] == ("DEVELOPER_ID_INSTALLER", PRE_INSTALLER)
         # DEVELOPER_ID_INSTALLER scenario (mo-03tg72)
         open(sec, "w").write("KEEP=1\n"); os.chmod(sec, 0o644)
         fi = Fake(cert_type="DEVELOPER_ID_INSTALLER"); rc, out = go(fi, cert_type="DEVELOPER_ID_INSTALLER", prefix=PRE_INSTALLER)
