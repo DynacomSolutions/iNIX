@@ -255,9 +255,10 @@ RULES2 = {**_LPROJ, ".*\\.dSYM($|/)": {"weight": 11.0}, "^(.*/)?\\.DS_Store$": {
 
 
 MACOS_RULES = {
-    "^Resources/.*": True,
+    "^Resources/": True,
     "^Resources/.*\\.lproj/": {"optional": True, "weight": 1000.0},
     "^Resources/.*\\.lproj/locversion.plist$": {"omit": True, "weight": 1100.0},
+    "^Resources/Base\\.lproj/": {"weight": 1010.0},
     "^version.plist$": True,
 }
 MACOS_RULES2 = {

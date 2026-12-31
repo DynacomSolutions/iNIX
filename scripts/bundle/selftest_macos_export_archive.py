@@ -128,9 +128,11 @@ def make_mac_archive(work, team, name="MacDemo", bid="dev.inix.macdemo"):
     arc = A.make_xcarchive(spec, os.path.join(work, "archives"), team=team)
     app_dir = os.path.join(arc, "Products/Applications", f"{name}.app")
     # Add a regular resource for hash2 verification
-    os.makedirs(os.path.join(app_dir, "Contents/Resources"), exist_ok=True)
+    os.makedirs(os.path.join(app_dir, "Contents/Resources/Base.lproj"), exist_ok=True)
     with open(os.path.join(app_dir, "Contents/Resources/hello.txt"), "wb") as f:
         f.write(b"inix-macos-export-resource\n")
+    with open(os.path.join(app_dir, "Contents/Resources/Base.lproj/Main.nib"), "wb") as f:
+        f.write(b"inix-base-lproj-main-nib\n")
     # Add nested-inside-nested dylib inside Core.framework/Versions/A/Libraries/
     fw_libs = os.path.join(app_dir, "Contents/Frameworks/Core.framework/Versions/A/Libraries")
     os.makedirs(fw_libs, exist_ok=True)
@@ -426,9 +428,10 @@ class MacOSExportArchiveTest(unittest.TestCase):
             "^version\\.plist$": {"weight": 20.0},
         }
         expected_rules = {
-            "^Resources/.*": True,
+            "^Resources/": True,
             "^Resources/.*\\.lproj/": {"optional": True, "weight": 1000.0},
             "^Resources/.*\\.lproj/locversion.plist$": {"omit": True, "weight": 1100.0},
+            "^Resources/Base\\.lproj/": {"weight": 1010.0},
             "^version.plist$": True,
         }
         for cr_rel in all_cr_rels:
@@ -448,6 +451,13 @@ class MacOSExportArchiveTest(unittest.TestCase):
         self.assertEqual(app_cr["files2"]["Resources/hello.txt"]["hash2"], hashlib.sha256(b"inix-macos-export-resource\n").digest())
         self.assertIn("Resources/hello.txt", app_cr["files"])
         self.assertNotIn("Info.plist", app_cr["files"])
+        # Base.lproj overrides *.lproj optional=True via weight 1010.0 in both files and files2
+        base_f1 = app_cr["files"].get("Resources/Base.lproj/Main.nib")
+        self.assertEqual(base_f1, hashlib.sha1(b"inix-base-lproj-main-nib\n").digest())
+        base_f2 = app_cr["files2"].get("Resources/Base.lproj/Main.nib")
+        self.assertIsNotNone(base_f2)
+        self.assertEqual(base_f2["hash2"], hashlib.sha256(b"inix-base-lproj-main-nib\n").digest())
+        self.assertNotIn("optional", base_f2)
         for nested_rel, nested_exe in (
             ("Frameworks/Core.framework", "Contents/Frameworks/Core.framework/Versions/A/Core"),
             ("XPCServices/Worker.xpc", "Contents/XPCServices/Worker.xpc/Contents/MacOS/Worker"),
