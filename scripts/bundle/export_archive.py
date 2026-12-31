@@ -64,21 +64,31 @@ import xcode_plist
 
 RC_FAILED = 70
 # Xcode 15.3 renamed the methods; both spellings are accepted, the new one is canonical.
-METHOD_ALIAS = {"app-store": "app-store-connect", "ad-hoc": "release-testing", "development": "debugging"}
-METHODS = ("app-store-connect", "release-testing", "debugging", "enterprise", "validation")
+METHOD_ALIAS = {"app-store": "app-store-connect", "ad-hoc": "release-testing", "development": "debugging", "mac-app-store": "mac-application"}
+METHODS = ("app-store-connect", "release-testing", "debugging", "enterprise", "validation", "developer-id", "mac-application")
 STORE = ("app-store-connect", "validation")  # the methods whose IPA goes to App Store Connect
+MACOS_METHODS = ("developer-id", "mac-application", "debugging")
+MACOS_ONLY_METHODS = ("developer-id", "mac-application")
 # Profile kind each method needs, and the name Xcode gives it in messages ("iOS App Store", "iOS Ad Hoc" and "iOS App Development" are ORACLE, 9.INIX-702;
-# "In House" is INIX).
-PROFILE_KIND = {"app-store-connect": "App Store", "validation": "App Store", "release-testing": "Ad Hoc", "debugging": "App Development", "enterprise": "In House"}
+# "In House", "Developer ID" and macOS kinds are INIX).
+PROFILE_KIND = {"app-store-connect": "App Store", "validation": "App Store", "release-testing": "Ad Hoc", "debugging": "App Development", "enterprise": "In House",
+                "developer-id": "Developer ID", "mac-application": "App Store"}
 # Certificate selector by method. "iOS Distribution" for an empty signingCertificate under app-store-connect is ORACLE; Xcode treats the legacy names as
 # classes that also match the current "Apple Distribution" / "Apple Development" certificates.
-DEFAULT_CERT = {"app-store-connect": "iOS Distribution", "validation": "iOS Distribution", "release-testing": "iOS Distribution", "enterprise": "iOS Distribution", "debugging": "iOS Development"}
-CERT_CLASS = {"distribution": ("iOS Distribution", "iPhone Distribution", "Apple Distribution"), "development": ("iOS Development", "iPhone Developer", "Apple Development")}
+DEFAULT_CERT = {"app-store-connect": "iOS Distribution", "validation": "iOS Distribution", "release-testing": "iOS Distribution", "enterprise": "iOS Distribution",
+                "debugging": "iOS Development", "developer-id": "Developer ID Application", "mac-application": "Apple Distribution"}
+MACOS_DEFAULT_CERT = {"developer-id": "Developer ID Application", "mac-application": "Apple Distribution", "debugging": "Apple Development"}
+CERT_CLASS = {
+    "distribution": ("iOS Distribution", "iPhone Distribution", "Apple Distribution"),
+    "development": ("iOS Development", "iPhone Developer", "Apple Development", "Mac Developer"),
+    "developer-id": ("Developer ID Application",),
+    "mac-distribution": ("3rd Party Mac Developer Application", "Mac App Distribution", "Apple Distribution"),
+}
 ICLOUD = "com.apple.developer.icloud-container-environment"
 MANIFEST = (("software-package", "appURL"), ("display-image", "displayImageURL"), ("full-size-image", "fullSizeImageURL"))  # kind of the asset, its key in the options
-PLATFORM = {"iPhoneOS": "iOS", "AppleTVOS": "tvOS", "WatchOS": "iOS", "XROS": "visionOS"}  # a watch app ships in an iOS profile
-PROFILE_PLATFORM = {"iOS": ("iOS",), "tvOS": ("tvOS", "iOS"), "visionOS": ("xrOS", "visionOS", "iOS")}
-EXT = (".app", ".appex")
+PLATFORM = {"iPhoneOS": "iOS", "AppleTVOS": "tvOS", "WatchOS": "iOS", "XROS": "visionOS", "MacOSX": "macOS"}  # a watch app ships in an iOS profile
+PROFILE_PLATFORM = {"iOS": ("iOS",), "tvOS": ("tvOS", "iOS"), "visionOS": ("xrOS", "visionOS", "iOS"), "macOS": ("OSX", "macOS")}
+EXT = (".app", ".appex", ".xpc")
 
 
 class Refusal(Exception):
@@ -108,7 +118,8 @@ def not_installed(plat, kind, team, spec):
                    "Install a profile (by dragging and dropping it onto Xcode's dock item) or specify a different profile in your Export Options property list.", "ORACLE")
 
 
-def cert_class(sel):
+def cert_class(sel, plat=None):
+    if plat == "macOS" and sel in CERT_CLASS["mac-distribution"]: return "mac-distribution"
     for k, names in CERT_CLASS.items():
         if sel in names: return k
     return None
@@ -124,12 +135,21 @@ class Identity:
         if self.has_key: S.key_matches(cert, key)
         self._key = key  # kept in memory only; written to a 0600 file in the 0700 staging directory while signing
         self.pem = cert; self.chain = chain; self.info = S.cert_info(cert); self.sha1 = self.info["sha1"]; self.cn = self.info["cn"]; self.team = self.info["team"]
-        self.kind = "distribution" if "1.2.840.113635.100.6.1.4" in self.info["apple_oids"] else "development" if "1.2.840.113635.100.6.1.2" in self.info["apple_oids"] else None
+        oids = set(self.info["apple_oids"])
+        self.kinds = set()
+        if "1.2.840.113635.100.6.1.4" in oids: self.kinds.update(("distribution", "mac-distribution"))
+        if "1.2.840.113635.100.6.1.7" in oids: self.kinds.add("mac-distribution")
+        if "1.2.840.113635.100.6.1.2" in oids or "1.2.840.113635.100.6.1.12" in oids: self.kinds.add("development")
+        if "1.2.840.113635.100.6.1.13" in oids: self.kinds.add("developer-id")
+        self.kind = ("developer-id" if "developer-id" in self.kinds else
+                     "distribution" if "distribution" in self.kinds else
+                     "mac-distribution" if "mac-distribution" in self.kinds else
+                     "development" if "development" in self.kinds else None)
 
-    def matches(self, sel, team, now):
+    def matches(self, sel, team, now, plat=None):
         if not self.has_key or self.team != team or not S.certificate_valid_at(self.info["not_before"], self.info["not_after"], now): return False
-        c = cert_class(sel)
-        if c: return self.kind == c and self.cn.startswith(CERT_CLASS[c])
+        c = cert_class(sel, plat)
+        if c: return c in self.kinds and self.cn.startswith(CERT_CLASS[c])
         return sel.upper() == self.sha1 or self.cn == sel or self.cn.startswith(sel + ":")
 
 
@@ -139,7 +159,9 @@ class Profile:
         self.name, self.uuid = p.get("Name", ""), p.get("UUID", ""); self.teams = p.get("TeamIdentifier") or []; self.ent = p.get("Entitlements") or {}
         self.certs = {hashlib.sha1(c).hexdigest().upper() for c in p.get("DeveloperCertificates", [])}
         self.platforms = p.get("Platform") or []; self.expires = p.get("ExpirationDate")
-        self.kind = ("In House" if p.get("ProvisionsAllDevices") else "App Development" if self.ent.get("get-task-allow") else
+        is_mac = bool(set(self.platforms) & {"OSX", "macOS"})
+        self.kind = (("Developer ID" if is_mac else "In House") if p.get("ProvisionsAllDevices") else
+                     "App Development" if self.ent.get("get-task-allow") else
                      "Ad Hoc" if p.get("ProvisionedDevices") is not None else "App Store")
 
     def covers(self, bid, team, plat, kind, now):
@@ -150,8 +172,50 @@ class Profile:
         return True
 
 
+def is_macos_framework(b):
+    return b.endswith(".framework") and os.path.isdir(os.path.join(b, "Versions"))
+
+
+def is_macos_bundle(b):
+    return os.path.isdir(os.path.join(b, "Contents")) or is_macos_framework(b)
+
+
+def framework_version_dir(b):
+    cur = os.path.join(b, "Versions", "Current")
+    if os.path.islink(cur):
+        target = os.readlink(cur)
+        ver_dir = os.path.normpath(os.path.join(b, "Versions", target))
+        if safe_extract.inside(b, os.path.relpath(ver_dir, b)) and os.path.isdir(ver_dir):
+            return ver_dir
+    elif os.path.isdir(cur):
+        return cur
+    a_dir = os.path.join(b, "Versions", "A")
+    if os.path.isdir(a_dir): return a_dir
+    return b
+
+
+def bundle_root(b):
+    if is_macos_framework(b): return framework_version_dir(b)
+    if os.path.isdir(os.path.join(b, "Contents")): return os.path.join(b, "Contents")
+    return b
+
+
+def info_path(b):
+    if is_macos_framework(b): return os.path.join(framework_version_dir(b), "Resources", "Info.plist")
+    if os.path.isdir(os.path.join(b, "Contents")): return os.path.join(b, "Contents", "Info.plist")
+    return os.path.join(b, "Info.plist")
+
+
+def profile_rel(b):
+    return os.path.join("Contents", "embedded.provisionprofile") if os.path.isdir(os.path.join(b, "Contents")) else "embedded.mobileprovision"
+
+
+def codesig_dir(b):
+    return os.path.join(bundle_root(b), "_CodeSignature")
+
+
 def bundles(app):
-    """The app and every nested .app/.appex, deepest first (the order they must be signed in). A link to one is no bundle: its parent seals the link."""
+    """The app and every nested .app/.appex/.xpc, deepest first (the order they must be signed in). A link to one is no bundle: its parent seals the link."""
     out = [app]
     for dp, dn, _ in os.walk(app):
         out += [os.path.join(dp, d) for d in dn if d.endswith(EXT) and not os.path.islink(os.path.join(dp, d))]
@@ -161,8 +225,15 @@ def bundles(app):
 def executable(b):
     """The path of the executable of the bundle B, or None for a framework without one."""
     name = info_of(b).get("CFBundleExecutable")
-    if b.endswith(".framework") and (not name or not os.path.lexists(os.path.join(b, str(name)))): return None
-    try: return C.own_file(b, name)
+    if is_macos_framework(b):
+        exe_dir = framework_version_dir(b)
+        if not name or not os.path.lexists(os.path.join(exe_dir, str(name))): return None
+    elif os.path.isdir(os.path.join(b, "Contents")):
+        exe_dir = os.path.join(b, "Contents", "MacOS")
+    else:
+        exe_dir = b
+        if b.endswith(".framework") and (not name or not os.path.lexists(os.path.join(b, str(name)))): return None
+    try: return C.own_file(exe_dir, name)
     except C.Refuse as why: raise Refusal(f"The executable of {os.path.basename(b)} cannot be signed: {why}")
 
 
@@ -176,7 +247,7 @@ def code_items(app):
 
 
 def info_of(b):
-    with open(os.path.join(b, "Info.plist"), "rb") as f: return plistlib.load(f)
+    with open(info_path(b), "rb") as f: return plistlib.load(f)
 
 
 def links_stay(root):
@@ -190,7 +261,16 @@ def guard(app):
     """Refuse an app that would lead a write out of it, before the first write. This is a Refusal, not a C.Refuse: rcodesign must not get such an app either."""
     links_stay(app)
     for b in code_items(app):
-        for n in ("Info.plist", "embedded.mobileprovision", "_CodeSignature") if os.path.isdir(b) and executable(b) else ():
+        if not (os.path.isdir(b) and executable(b)): continue
+        if is_macos_framework(b):
+            ver_rel = os.path.relpath(framework_version_dir(b), b)
+            checks = (os.path.join(ver_rel, "Resources", "Info.plist"), os.path.join(ver_rel, "_CodeSignature"), os.path.join(ver_rel, "_CodeSignature", "CodeResources"))
+        elif os.path.isdir(os.path.join(b, "Contents")):
+            checks = ("Contents/Info.plist", "Contents/embedded.provisionprofile", "Contents/_CodeSignature", "Contents/_CodeSignature/CodeResources",
+                      "Info.plist", "embedded.provisionprofile", "_CodeSignature")
+        else:
+            checks = ("Info.plist", "embedded.mobileprovision", "_CodeSignature")
+        for n in checks:
             if os.path.islink(os.path.join(b, n)): raise Refusal(f"{n} of {os.path.basename(b)} is a symbolic link, and the export writes there")
 
 
@@ -233,13 +313,20 @@ def resolve(archive, opts, ids, profs, now, log, xcode="27.0"):
     team = opts.get("teamID") or props.get("Team") or ""
     if not team: raise no_team()
     plat = PLATFORM.get((info_of(app).get("CFBundleSupportedPlatforms") or ["iPhoneOS"])[0])
-    if plat is None: raise Refusal("Only iOS-family archives are exported to an .ipa")
-    kind = PROFILE_KIND[method]; style = opts.get("signingStyle", "automatic"); sel = opts.get("signingCertificate") or DEFAULT_CERT[method]
+    if plat is None: raise Refusal("Only iOS-family and macOS archives are supported")
+    if plat == "macOS" and method not in MACOS_METHODS:
+        raise Refusal(f"Export method '{method}' is not supported for macOS archives")
+    if plat != "macOS" and method in MACOS_ONLY_METHODS:
+        raise Refusal(f"Export method '{method}' is only supported for macOS archives")
+    kind = PROFILE_KIND[method]; style = opts.get("signingStyle", "automatic")
+    default_sel = MACOS_DEFAULT_CERT[method] if plat == "macOS" and method in MACOS_DEFAULT_CERT else DEFAULT_CERT[method]
+    sel = opts.get("signingCertificate") or default_sel
+    profiles_optional = plat == "macOS" and method == "developer-id"
     bs = bundles(app); bid_of = {b: info_of(b)["CFBundleIdentifier"] for b in bs}
     log.append(f"method={method} team={team} style={style} certificate={sel} platform={plat} profile-kind={kind} bundles={[os.path.relpath(b, archive) for b in bs]}")
 
     def pick_identity(allowed=None):
-        c = [i for i in ids if i.matches(sel, team, now) and (allowed is None or i.sha1 in allowed)]
+        c = [i for i in ids if i.matches(sel, team, now, plat) and (allowed is None or i.sha1 in allowed)]
         if not c: raise no_cert(sel, team)
         return max(c, key=lambda i: i.info["not_after"])
 
@@ -256,13 +343,15 @@ def resolve(archive, opts, ids, profs, now, log, xcode="27.0"):
         if missing:
             if xcode != "26.0": missing.reverse()
             # Xcode 26.6 (mo-ogshjc): embedded frameworks and dylibs without a profile also report a missing signing certificate when none matches.
-            if not [i for i in ids if i.matches(sel, team, now)]:
+            if not [i for i in ids if i.matches(sel, team, now, plat)]:
                 missing.extend(no_cert(sel, team) for x in code_items(app) if x not in bs)
             raise Refusal(missing[0].line, missing[0].hint, "ORACLE", missing[1:])
         ident = pick_identity(); plan = {}
         for b in bs:
             bid = bid_of[b]; spec = want.get(bid)
-            if not spec: raise Refusal(f'"{os.path.basename(b)}" requires a provisioning profile.', 'Add a profile to the "provisioningProfiles" dictionary in your Export Options property list.')
+            if not spec:
+                if profiles_optional: continue
+                raise Refusal(f'"{os.path.basename(b)}" requires a provisioning profile.', 'Add a profile to the "provisioningProfiles" dictionary in your Export Options property list.')
             p = found[b]
             if not p.covers(bid, team, plat, kind, now): raise Refusal(f"Provisioning profile \"{p.name}\" is not an {plat} {kind} profile for '{bid}'")
             if ident.sha1 not in p.certs: raise Refusal(f'Provisioning profile "{p.name}" doesn\'t include signing certificate "{ident.cn}".')
@@ -272,14 +361,16 @@ def resolve(archive, opts, ids, profs, now, log, xcode="27.0"):
         plan = {}
         for b in bs:
             c = [x for x in profs if x.covers(bid_of[b], team, plat, kind, now)]
-            if not c: raise no_profiles(bid_of[b], plat, kind)
+            if not c:
+                if profiles_optional: continue
+                raise no_profiles(bid_of[b], plat, kind)
             plan[b] = c
-        common = set.intersection(*[set().union(*[x.certs for x in c]) for c in plan.values()])
+        common = set.intersection(*[set().union(*[x.certs for x in c]) for c in plan.values()]) if plan else None
         ident = pick_identity(common)
         plan = {b: max([x for x in c if ident.sha1 in x.certs], key=lambda x: x.pl.get("CreationDate") or now) for b, c in plan.items()}
     else: raise Refusal(f"Unknown signingStyle '{style}'")
     # after the profiles and the certificate: the Mac named a missing profile first (examples/export-702, adhoc-thin)
-    if method not in STORE and opts.get("thinning", "<none>") != "<none>":
+    if plat != "macOS" and method not in STORE and opts.get("thinning", "<none>") != "<none>":
         raise Refusal(f"App thinning '{opts['thinning']}' is not available on Linux", 'Set "thinning" to "<none>" in your Export Options property list to export one universal .ipa.')
     if opts.get("destination", "export") != "export": raise Refusal(f"The destination '{opts['destination']}' needs App Store Connect", 'Set "destination" to "export" in your Export Options property list, and upload the .ipa yourself.')
     for k in ("distributionBundleIdentifier", "testFlightInternalTestingOnly"):
@@ -430,61 +521,114 @@ def export(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir=None
     finally: shutil.rmtree(work, ignore_errors=True)
 
 
+def sign_item(path, signer, when, team, ents=None):
+    """Sign a bundle (flat or macOS deep/versioned) or a single Mach-O file using apple_codesign."""
+    if not os.path.isdir(path) or not is_macos_bundle(path):
+        return C.sign_path(path, signer, when, team, ents)
+    root = bundle_root(path)
+    ip = info_path(path)
+    info_rel = os.path.relpath(ip, root)
+    if os.path.islink(ip): raise C.Refuse(f"{info_rel} is a link")
+    with open(ip, "rb") as f: info = f.read()
+    pl = plistlib.loads(info)
+    exe = executable(path)
+    if exe is None: raise C.Refuse(f"{os.path.basename(path)} has no executable")
+    exe_rel = os.path.relpath(exe, root)
+    identifier = pl["CFBundleIdentifier"]
+    seal = os.path.join(root, "_CodeSignature")
+    if os.path.islink(seal) or os.path.islink(os.path.join(seal, "CodeResources")):
+        raise C.Refuse("_CodeSignature is a link or has one for CodeResources")
+    with open(exe, "rb") as f: data = f.read()
+    ims = C.images(data); im = ims[0]; data0 = (C.slices(data) or [(0, 0, 0, data)])[0][3]; flags = 0
+    if im.sig:
+        import struct
+        at = im.sig[0] + struct.unpack_from(">I", data0, im.sig[0] + 16)[0]
+        old = data0[at:at + struct.unpack_from(">I", data0, at + 4)[0]]
+        flags |= struct.unpack_from(">I", old, 12)[0] & ~0x20002
+    res = C.code_resources(C.bundle_files(root), exe_rel, any(i.dual() for i in ims))
+    out = C.sign(data, identifier, signer, when, team, info, res, ents, flags, page=14)
+    os.makedirs(seal, exist_ok=True)
+    cr = os.path.join(seal, "CodeResources")
+    C.put(cr, res)
+    C.put(exe, out)
+    return [exe, cr]
+
+
 def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir, ts, apple_root, xcode, when, stamp, log):
     top, app, method, team, ident, plan, bid_of = resolve(archive, opts, ids, profs, now, log, xcode)
+    plat = PLATFORM.get((info_of(app).get("CFBundleSupportedPlatforms") or ["iPhoneOS"])[0])
+    is_mac = plat == "macOS"
     if not S.certificate_valid_at(ident.info["not_before"], ident.info["not_after"], when): raise Refusal(f'The signing time {when:%Y-%m-%d} is outside the validity of "{ident.cn}"')
     chain = chain_of(ident.info["der"], certificates(ident.chain, wwdr_dir, apple_root) + list(C.APPLE_CA)); whole = bool(chain) and C.names(chain[-1])[0] == C.names(chain[-1])[1]
     if not whole and rcodesign is None: log.append("gap: the signatures do not hold the certificate chain up to the root (--wwdr, --apple-root)")
     os.makedirs(export_path, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="inix-681-")
     try:
-        stage = os.path.join(tmp, "Payload"); os.makedirs(stage); out_app = os.path.join(stage, os.path.basename(app))
-        extra = {"SwiftSupport": os.path.join(archive, "SwiftSupport")} if method in STORE and os.path.isdir(os.path.join(archive, "SwiftSupport")) else {}  # an ad hoc, development or enterprise IPA has none
+        if is_mac:
+            stage = tmp; out_app = os.path.join(stage, os.path.basename(app)); extra = {}
+        else:
+            stage = os.path.join(tmp, "Payload"); os.makedirs(stage); out_app = os.path.join(stage, os.path.basename(app))
+            extra = {"SwiftSupport": os.path.join(archive, "SwiftSupport")} if method in STORE and os.path.isdir(os.path.join(archive, "SwiftSupport")) else {}  # an ad hoc, development or enterprise IPA has none
         for d in extra.values():
             if os.path.islink(d): raise Refusal(f"{os.path.basename(d)} of the archive is a symbolic link")
             links_stay(d)
         shutil.copytree(app, out_app, symlinks=True); guard(out_app); keys = os.path.join(tmp, "keys"); os.makedirs(keys, mode=0o700)
         try: signer, no_signer = C.Signer(chain + [ident.info["der"]], C.key_signer(key_file(ident, keys))), None
         except C.Refuse as why: signer, no_signer = None, str(why)
-        signed = {}; touched = [stage]; kept = {}; team_name = next((p.pl.get("TeamName", "") for p in plan.values()), "")
+        signed = {}; touched = [] if is_mac else [stage]; kept = {}; team_name = next((p.pl.get("TeamName", "") for p in plan.values()), "")
         options = resolved_options(opts, method, team, {bid_of[b]: p.name for b, p in sorted(plan.items())})
         if method in STORE: touched += filter(None, [store_plist(out_app, options, log)])
         for b in code_items(out_app):  # deepest first; each parent's CodeResources then seals the final child bytes
             src = os.path.normpath(os.path.join(app, os.path.relpath(b, out_app))); rel = os.path.relpath(b, tmp); p = plan.get(src); ents = None; exe = b
+            seal = None
             if os.path.isdir(b):
-                exe = executable(b); seal = os.path.join(b, "_CodeSignature")
+                exe = executable(b); seal = codesig_dir(b)
                 if os.path.isdir(seal): kept[seal] = os.stat(seal); shutil.rmtree(seal)  # codesign writes into the folder that is there, so the folder keeps its time
             if p:
-                with open(p.path, "rb") as f: C.put(os.path.join(b, "embedded.mobileprovision"), f.read())
-                touched.append(os.path.join(b, "embedded.mobileprovision")); ents = signed_entitlements(archived_entitlements(exe), p, bid_of[src], team, method, opts.get("iCloudContainerEnvironment")); signed[b] = (p, ents); ents = plistlib.dumps(ents, fmt=plistlib.FMT_XML)
+                prof_dest = os.path.join(b, profile_rel(b))
+                with open(p.path, "rb") as f: C.put(prof_dest, f.read())
+                touched.append(prof_dest); ents = signed_entitlements(archived_entitlements(exe), p, bid_of[src], team, method, opts.get("iCloudContainerEnvironment")); signed[b] = (p, ents); ents = plistlib.dumps(ents, fmt=plistlib.FMT_XML)
+            elif is_mac and os.path.isdir(b) and b in bundles(out_app):
+                arch_ents = archived_entitlements(exe)
+                if arch_ents: ents = plistlib.dumps(arch_ents, fmt=plistlib.FMT_XML)
             if any(x[0] == "arm64e" for x in slices(exe)): log.append(f"gap: {rel} has an arm64e slice, which Xcode removes")
             try:
                 if no_signer or ts != "none": raise C.Refuse(no_signer or "--timestamp-url is given")
                 if not whole and rcodesign: raise C.Refuse("an issuer of the certificate is not known (--wwdr, --apple-root)")  # rcodesign knows more of Apple's certificates
-                C.sign_path(b, signer, when, team, ents)
+                sign_item(b, signer, when, team, ents)
             except C.Refuse as why:
                 if rcodesign is None: raise Refusal(f"Code signing failed for {os.path.basename(b)}: {why}, and no rcodesign is given (--rcodesign or INIX_RCODESIGN)")
                 fallback_sign(rcodesign, ident, pick_wwdr(ident, wwdr_dir), ts, b, ents, keys, team, when); log.append(f"gap: {rel} is signed by rcodesign, not in the byte layout of Apple's codesign: {why}")
             # codesign writes a new file beside the old one, so the folder of a dylib gets the time too, as Frameworks/ has it in Xcode's exports
-            touched += [exe] + ([os.path.join(b, "_CodeSignature", "CodeResources"), os.path.join(b, "_CodeSignature"), b] if os.path.isdir(b) else [os.path.dirname(b)])
+            touched += [exe] + ([os.path.join(seal, "CodeResources"), seal, b] if os.path.isdir(b) else [os.path.dirname(b)])
             log.append(f"signed {rel} " + (f"bundle={bid_of[src]} profile={p.name} ({p.uuid}) " if p else "") + f"certificate={ident.cn} ({ident.sha1})")
-        if method in STORE and info_of(out_app).get("ITSWatchOnlyContainer") is True:
+        if not is_mac and method in STORE and info_of(out_app).get("ITSWatchOnlyContainer") is True:
             try: W.require_store_app(out_app, signed=True, now=now)
             except (OSError, ValueError) as e: raise Refusal(f"Watch-only signing: {e}")
         for t in touched: os.utime(t, (stamp, stamp))
         for t, was in kept.items(): os.utime(t, ns=(was.st_atime_ns, was.st_mtime_ns))
-        name = ipa_name(info_of(out_app), app) + ".ipa"; ipa = make_ipa(out_app, os.path.join(export_path, name), extra, times="disk", log=log)
-        if not deflate_is_reference(): log.append("gap: this Python has another zlib than Apple's ditto, so the compressed bytes differ")
+        if is_mac:
+            name = os.path.basename(app)
+            artifact = os.path.join(export_path, name)
+            if os.path.lexists(artifact):
+                if os.path.isdir(artifact) and not os.path.islink(artifact): shutil.rmtree(artifact)
+                else: os.unlink(artifact)
+            summary = {name: [summary_of(out_app, out_app, ident, team, team_name, signed)]}
+            shutil.move(out_app, artifact)
+        else:
+            name = ipa_name(info_of(out_app), app) + ".ipa"; artifact = make_ipa(out_app, os.path.join(export_path, name), extra, times="disk", log=log)
+            if not deflate_is_reference(): log.append("gap: this Python has another zlib than Apple's ditto, so the compressed bytes differ")
+            summary = {name: [summary_of(out_app, out_app, ident, team, team_name, signed)]}
         if options.get("uploadSymbols") and os.path.isdir(os.path.join(archive, "dSYMs")):
             log.append("gap: uploadSymbols is on and the archive has dSYMs, but Symbols/ is not produced (Apple's symbols tool has no Linux build)")
         if options.get("generateAppStoreInformation"): log.append("gap: generateAppStoreInformation is on, but AppStoreInfo.plist is not written")
         with open(os.path.join(export_path, "ExportOptions.plist"), "wb") as f: plistlib.dump(options, f, fmt=plistlib.FMT_XML)
-        if "manifest" in options:
+        if "manifest" in options and not is_mac:
             with open(os.path.join(export_path, "manifest.plist"), "wb") as f: plistlib.dump(web_manifest(options["manifest"], info_of(out_app)), f, fmt=plistlib.FMT_XML)
-        with open(os.path.join(export_path, "DistributionSummary.plist"), "wb") as f: plistlib.dump({name: [summary_of(out_app, out_app, ident, team, team_name, signed)]}, f, fmt=plistlib.FMT_XML)
-        log.append(f"wrote {ipa}")
+        with open(os.path.join(export_path, "DistributionSummary.plist"), "wb") as f: plistlib.dump(summary, f, fmt=plistlib.FMT_XML)
+        log.append(f"wrote {artifact}")
         with open(os.path.join(export_path, "Packaging.log"), "w") as f: f.write("\n".join(log) + "\n")
-        return ipa, top.get("Name") or os.path.splitext(name)[0]
+        return artifact, top.get("Name") or os.path.splitext(name)[0]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
