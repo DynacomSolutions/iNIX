@@ -23,6 +23,7 @@ IndigoHIDRegistrationPort and hands each record of the spool (a 32-bit length, t
 import json
 import math
 import os
+import signal
 import struct
 import sys
 import time
@@ -387,12 +388,32 @@ def cmd_button(a, size):
     if not (0 <= target <= MAX_UINT32):
         sys.exit("sim-ui ui button: --target must be in 0..0xffffffff")
     p = spool_path(a)
+    prev_handlers = {}
+
+    def _raise_term(signum, _frame):
+        raise SystemExit(128 + signum)
+
+    for sig_name in ("SIGTERM", "SIGHUP"):
+        sig = getattr(signal, sig_name, None)
+        if sig is None:
+            continue
+        try:
+            prev_handlers[sig] = signal.signal(sig, _raise_term)
+        except ValueError:
+            pass
     send(p, [button_message(code, True, target)])
     try:
         if dur > 0:
             time.sleep(dur)
     finally:
-        send(p, [button_message(code, False, target)])
+        try:
+            send(p, [button_message(code, False, target)])
+        finally:
+            for sig, handler in prev_handlers.items():
+                try:
+                    signal.signal(sig, handler)
+                except ValueError:
+                    pass
 
 
 def cmd_scroll(a, size):

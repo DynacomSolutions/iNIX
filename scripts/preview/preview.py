@@ -32,7 +32,7 @@ PLATFORMS = {"ios", "tvos", "watchos", "visionos", "macos", "maccatalyst"}
 PREVIEW_RE = re.compile(r"#Preview\b")
 PREVIEW_TITLE_RE = re.compile(r"\s*\(\s*([\"'])(.*?)\1")
 PROVIDER_RE = re.compile(
-    r"(?:struct|class|enum)\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(?:[^\n{]*,\s*)?PreviewProvider\b",
+    r"\b(?:struct|class|enum)\s+([A-Za-z_][A-Za-z0-9_]*)\s*:(?:[^\n{,]*,)*\s*PreviewProvider\b",
 )
 SWIFT_EXTENSIONS = {".swift", ".m", ".mm"}
 SCHEME_RE = re.compile(r"^[A-Za-z0-9._+\- /()]+$")
@@ -94,11 +94,25 @@ _REGEX_PREFIX_KEYWORDS = frozenset({
 })
 
 
+def _is_word_before(text: str, idx: int, word: str) -> bool:
+    """Return True if ``word`` ends immediately before ``idx`` as a standalone identifier."""
+    start = idx - len(word)
+    if start < 0 or text[start:idx] != word:
+        return False
+    return start == 0 or not (text[start - 1].isalnum() or text[start - 1] == "_")
+
+
 def _can_start_regex(text: str, slash_idx: int) -> bool:
     """Return True if a bare '/' at slash_idx can start a Swift SE-0354 regex literal.
 
-    Postfix operators (`!`, `?`), closing delimiters (`)`, `]`, `}`), identifiers,
-    and numbers are value tokens, so `/` after them is division, never a bare regex.
+    Allows bare regex after:
+    - start of file or prefix/operator/delimiter chars in ``_REGEX_PREFIX_CHARS``
+    - ``try?`` and ``try!``
+    - ternary ``?`` (preceded by whitespace) and nil-coalescing ``??``
+    - prefix ``!`` (not preceded by a value-ending character)
+    - prefix keywords in ``_REGEX_PREFIX_KEYWORDS``
+
+    Keeps postfix ``w! / 2`` and ``x? / 2`` as division.
     """
     j = slash_idx - 1
     while j >= 0 and text[j] in (" ", "\t", "\r", "\n"):
@@ -108,6 +122,20 @@ def _can_start_regex(text: str, slash_idx: int) -> bool:
     ch = text[j]
     if ch in _REGEX_PREFIX_CHARS:
         return True
+    if ch == "?":
+        if j == 0:
+            return False
+        prev = text[j - 1]
+        if prev in (" ", "\t", "\r", "\n", "?"):
+            return True
+        return _is_word_before(text, j, "try")
+    if ch == "!":
+        if j == 0:
+            return True
+        prev = text[j - 1]
+        if _is_word_before(text, j, "try"):
+            return True
+        return prev in (" ", "\t", "\r", "\n", "?", "!", "/") or prev in _REGEX_PREFIX_CHARS
     if ch.isalnum() or ch == "_":
         k = j
         while k >= 0 and (text[k].isalnum() or text[k] == "_"):
@@ -806,14 +834,19 @@ def self_test() -> None:
             'let ratio = a / b\n'
             'let optDiv = x? / 2 /* #Preview("FakeInBlockAfterOpt") */\n'
             'let forceDiv = w! / 2 /* #Preview("FakeInBlockAfterBang") */\n'
+            'let m1 = try? /^\\/*foo/.firstMatch(in: p)\n'
+            'let m2 = try! /^\\/*foo/.wholeMatch(in: p)\n'
+            'let r1 = abs ? /^\\/*foo/ : /bar/\n'
+            'let r2 = a ?? /^\\/*foo/\n'
+            'if !/"""/.matches(x) {}\n'
             '#Preview("AfterEdgeCases") { Text("ok") }\n'
             'struct AfterEdge_Previews: PreviewProvider { static var previews: some View { Text("ok") } }\n',
             encoding="utf-8",
         )
         edge_targets = discover_previews([complex_src])
         assert [(t.kind, t.title, t.line) for t in edge_targets] == [
-            ("#Preview", "AfterEdgeCases", 15),
-            ("PreviewProvider", "AfterEdge_Previews", 16),
+            ("#Preview", "AfterEdgeCases", 20),
+            ("PreviewProvider", "AfterEdge_Previews", 21),
         ], edge_targets
 
         # Backtracking regression: 16 KB of repeated =/[ on one line must stay O(N) (< 0.5s)
@@ -824,6 +857,15 @@ def self_test() -> None:
         bt_elapsed = time.monotonic() - t0
         assert bt_elapsed < 0.5, f"discover_previews took {bt_elapsed:.3f}s on 16KB =/[ line (expected < 0.5s)"
         assert [(t.kind, t.title, t.line) for t in bt_targets] == [("#Preview", "AfterBacktrack", 2)], bt_targets
+
+        # PROVIDER_RE backtracking regression: 64 KB of `struct A :` + spaces must complete in < 0.1s
+        provider_bt_src = root / "ProviderBacktrack.swift"
+        provider_bt_src.write_text("struct A :" + " " * (64 * 1024) + '\nstruct Real_Previews: PreviewProvider {}\n', encoding="utf-8")
+        t0 = time.monotonic()
+        pbt_targets = discover_previews([provider_bt_src])
+        pbt_elapsed = time.monotonic() - t0
+        assert pbt_elapsed < 0.1, f"discover_previews took {pbt_elapsed:.3f}s on 64KB PROVIDER_RE input (expected < 0.1s)"
+        assert [(t.kind, t.title, t.line) for t in pbt_targets] == [("PreviewProvider", "Real_Previews", 2)], pbt_targets
 
         # PNG dimension & decompression bounds
         huge_png = (

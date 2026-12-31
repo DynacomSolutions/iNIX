@@ -187,14 +187,19 @@ def test_preview_parity() -> None:
             'let div = width / height\n'
             'let optDiv = x? / 2 /* #Preview("FakeInBlockAfterOpt") */\n'
             'let forceDiv = w! / 2 /* #Preview("FakeInBlockAfterBang") */\n'
+            'let m1 = try? /^\\/*foo/.firstMatch(in: p)\n'
+            'let m2 = try! /^\\/*foo/.wholeMatch(in: p)\n'
+            'let r1 = abs ? /^\\/*foo/ : /bar/\n'
+            'let r2 = a ?? /^\\/*foo/\n'
+            'if !/"""/.matches(x) {}\n'
             '#Preview("ValidAfterEdgeCases") { Text("ok") }\n'
             'struct ValidAfterEdge_Previews: PreviewProvider { static var previews: some View { Text("ok") } }\n',
             encoding="utf-8",
         )
         edge_targets = preview.discover_previews([lexer_src])
         assert [(t.kind, t.title, t.line) for t in edge_targets] == [
-            ("#Preview", "ValidAfterEdgeCases", 15),
-            ("PreviewProvider", "ValidAfterEdge_Previews", 16),
+            ("#Preview", "ValidAfterEdgeCases", 20),
+            ("PreviewProvider", "ValidAfterEdge_Previews", 21),
         ], edge_targets
 
         # Backtracking regression: 16 KB of repeated =/[ on one line must stay O(N) (< 0.5s)
@@ -205,6 +210,15 @@ def test_preview_parity() -> None:
         bt_elapsed = time.monotonic() - t0
         assert bt_elapsed < 0.5, f"discover_previews took {bt_elapsed:.3f}s on 16KB =/[ line (expected < 0.5s)"
         assert [(t.kind, t.title, t.line) for t in bt_targets] == [("#Preview", "AfterBacktrack", 2)], bt_targets
+
+        # PROVIDER_RE backtracking regression: 64 KB of `struct A :` + spaces must complete in < 0.1s
+        pbt_src = root / "ProviderBacktrack.swift"
+        pbt_src.write_text("struct A :" + " " * (64 * 1024) + '\nstruct Real_Previews: PreviewProvider {}\n', encoding="utf-8")
+        t0 = time.monotonic()
+        pbt_targets = preview.discover_previews([pbt_src])
+        pbt_elapsed = time.monotonic() - t0
+        assert pbt_elapsed < 0.1, f"discover_previews took {pbt_elapsed:.3f}s on 64KB PROVIDER_RE input (expected < 0.1s)"
+        assert [(t.kind, t.title, t.line) for t in pbt_targets] == [("PreviewProvider", "Real_Previews", 2)], pbt_targets
 
         # Performance regression: 256 KB synthetic Swift file must scan in < 1.0s (O(N), not O(N^2))
         chunk = 'let s = "hello \\(x)" // #Preview("ignored")\n'
