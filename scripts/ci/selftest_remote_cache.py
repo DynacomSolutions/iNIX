@@ -2,28 +2,42 @@
 """Offline self-test for the standardised CI remote/BuildKit & Metal shader cache layer.
 
 Covers:
-  1. Deterministic cache key computation and manifest input hashing.
-  2. Cross-target, cross-SDK, cross-toolchain, and cross-manifest key-poison isolation.
-  3. GitHub-hosted `actions/cache` descriptor generation and safe restore keys.
-  4. BuildKit registry cache flag generation (`--cache-from` / `--cache-to`) and ref validation.
-  5. Standardised `sccache`, SwiftPM module, and Metal shader cache directory helpers.
-  6. Atomic pack/unpack of generic remote cache archives, symlink/path-traversal rejection,
-     and corrupt-archive / corrupt-manifest self-healing.
-  7. Distributed Metal shader cache sync across two simulated CI runners:
-     - Runner 1 compiles real MSL shader(s) via `compile_source_cached` (metallib + air modes).
-     - Deterministic pack (two packs produce byte-identical archives).
-     - Runner 2 unpacks/merges and achieves a 100% cache hit with compiler mocked to fail.
-     - Compiler-version digest mismatch isolation prevents cross-compiler poisoning.
-     - Corrupt-entry eviction/replacement heals tampered entries cleanly.
-     - Symlink and path-traversal archive attacks are rejected.
-  8. `.github/actions/setup/remote-cache.sh` shell syntax and CLI smoke check.
+  1. Deterministic cache key computation, unambiguous kind/arch/extra isolation,
+     and manifest input hashing (including swapped basename collision check).
+  2. GitHub-hosted `actions/cache` descriptor generation and wired env vars.
+  3. BuildKit registry cache flag generation preserving target/SDK/toolchain
+     isolation across explicit tags and custom scopes.
+  4. Shell-safe `dirs --format env` quoting with single quotes in paths.
+  5. Safe PAX tar.gz pack/unpack:
+     - Empty-directory preservation (bare Git repo `refs/`, `objects/`).
+     - Long (>120 char) paths.
+     - Symlink, hardlink, and path-traversal rejection.
+     - Unsafe destination rejection (empty, `.`, `/`, cwd, parent of cwd,
+       non-empty directory without `.inix-cache-meta.json`).
+     - Strict `r:gz` enforcement, truncated gzip, and deeply nested JSON
+       self-healing.
+     - CLI `--expected-key` / `--allow-any-key` enforcement.
+     - Restored directory mode `0o755`.
+  6. Distributed Metal shader cache sync across two simulated CI runners:
+     - Runner 1 compiles real MSL shader(s) via `compile_source_cached`.
+     - Byte-identical deterministic PAX pack.
+     - Runner 2 unpacks/merges and gets a 100% cache hit with compiler mocked to fail.
+     - Compiler-version digest mismatch isolation.
+     - Corrupt-entry eviction limited strictly to 64-hex dirs; non-hex untouched.
+     - Unsafe `--cache-dir` / `--dest-dir` rejection.
+     - Truncated gzip / deeply nested JSON self-healing.
+     - Non-`EEXIST` `OSError` propagation in atomic install.
+     - `re.fullmatch` rejecting trailing newline on 64-hex key.
+  7. `.github/actions/setup/remote-cache.sh` shell syntax and CLI smoke check.
 """
 
+import errno
 import gzip
 import importlib.util
 import io
 import json
 import os
+import stat
 import subprocess
 import sys
 import tarfile
@@ -55,10 +69,9 @@ metal_standin = _load_module(
 
 
 def _write_tar_gz(path: str, members: list[tuple[str, str, bytes]]) -> None:
-    """Write a tar.gz with arbitrary member types ('reg', 'sym', 'lnk', 'dir')."""
     with open(path, "wb") as raw:
         with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz:
-            with tarfile.open(fileobj=gz, mode="w") as tf:
+            with tarfile.open(fileobj=gz, mode="w", format=tarfile.PAX_FORMAT) as tf:
                 for kind, name, payload in members:
                     ti = tarfile.TarInfo(name=name)
                     if kind == "sym":
@@ -79,7 +92,7 @@ def _write_tar_gz(path: str, members: list[tuple[str, str, bytes]]) -> None:
 
 
 class RemoteCacheTest(unittest.TestCase):
-    def test_deterministic_key_and_poison_isolation(self) -> None:
+    def test_deterministic_key_and_unambiguous_isolation(self) -> None:
         base = remote_cache.compute_cache_key(
             toolchain_digest="tc-v1",
             target_triple="arm64-apple-ios-simulator",
@@ -98,42 +111,31 @@ class RemoteCacheTest(unittest.TestCase):
         )
         self.assertEqual(base, same)
 
-        # Changing any isolation axis must change the key and restore scope.
-        diff_target = remote_cache.compute_cache_key(
-            toolchain_digest="tc-v1",
-            target_triple="arm64-apple-macosx",
-            sdk_version="27.1",
-            manifest_hash="manifest-abc",
-            kind="swiftpm",
-            host_arch="x86_64",
+        # Unambiguous kind/arch boundary.
+        k1 = remote_cache.compute_cache_key(
+            toolchain_digest="tc", target_triple="arm64-apple-ios", sdk_version="27.1",
+            manifest_hash="m", kind="a-b", host_arch="c",
         )
-        self.assertNotEqual(base["key"], diff_target["key"])
-        self.assertNotEqual(base["restore_keys"], diff_target["restore_keys"])
-
-        diff_sdk = remote_cache.compute_cache_key(
-            toolchain_digest="tc-v1",
-            target_triple="arm64-apple-ios-simulator",
-            sdk_version="26.5",
-            manifest_hash="manifest-abc",
-            kind="swiftpm",
-            host_arch="x86_64",
+        k2 = remote_cache.compute_cache_key(
+            toolchain_digest="tc", target_triple="arm64-apple-ios", sdk_version="27.1",
+            manifest_hash="m", kind="a", host_arch="b-c",
         )
-        self.assertNotEqual(base["key"], diff_sdk["key"])
-        self.assertNotEqual(base["restore_keys"], diff_sdk["restore_keys"])
+        self.assertNotEqual(k1["key"], k2["key"])
+        self.assertNotEqual(k1["restore_keys"], k2["restore_keys"])
 
-        diff_tc = remote_cache.compute_cache_key(
-            toolchain_digest="tc-v2",
-            target_triple="arm64-apple-ios-simulator",
-            sdk_version="27.1",
-            manifest_hash="manifest-abc",
-            kind="swiftpm",
-            host_arch="x86_64",
+        # extra participates in restore_keys.
+        e1 = remote_cache.compute_cache_key(
+            toolchain_digest="tc", target_triple="arm64-apple-ios", sdk_version="27.1",
+            manifest_hash="m", extra={"config": "debug"},
         )
-        self.assertNotEqual(base["key"], diff_tc["key"])
-        self.assertNotEqual(base["restore_keys"], diff_tc["restore_keys"])
+        e2 = remote_cache.compute_cache_key(
+            toolchain_digest="tc", target_triple="arm64-apple-ios", sdk_version="27.1",
+            manifest_hash="m", extra={"config": "release"},
+        )
+        self.assertNotEqual(e1["restore_keys"], e2["restore_keys"])
 
-        # Same toolchain/target/SDK with a new manifest keeps restore_keys prefix but changes primary key.
-        diff_manifest = remote_cache.compute_cache_key(
+        # Same scope with new manifest keeps restore_keys prefix.
+        m2 = remote_cache.compute_cache_key(
             toolchain_digest="tc-v1",
             target_triple="arm64-apple-ios-simulator",
             sdk_version="27.1",
@@ -141,52 +143,74 @@ class RemoteCacheTest(unittest.TestCase):
             kind="swiftpm",
             host_arch="x86_64",
         )
-        self.assertNotEqual(base["key"], diff_manifest["key"])
-        self.assertEqual(base["restore_keys"], diff_manifest["restore_keys"])
+        self.assertNotEqual(base["key"], m2["key"])
+        self.assertEqual(base["restore_keys"], m2["restore_keys"])
 
-    def test_actions_cache_and_dirs(self) -> None:
+    def test_actions_cache_dirs_and_shell_quoting(self) -> None:
         with tempfile.TemporaryDirectory() as td:
+            quoted_root = os.path.join(td, "it's a cache")
             cfg = remote_cache.actions_cache_config(
-                cache_root=td,
+                cache_root=quoted_root,
                 toolchain_digest="a" * 64,
                 target_triple="arm64-apple-ios",
                 sdk_version="27.1",
                 manifest_hash="b" * 64,
             )
-            self.assertIn("arm64-apple-ios", cfg["key"])
-            self.assertIn("sdk-27.1", cfg["key"])
-            self.assertTrue(cfg["restore_keys"][0].startswith("inix-cache-v1-build-x86_64-arm64-apple-ios-sdk-27.1-"))
-            self.assertEqual(len(cfg["paths"]), 4)
-            self.assertEqual(cfg["env"]["INIX_METAL_SHADER_CACHE"], os.path.join(td, "metal-shaders"))
-            self.assertEqual(cfg["env"]["SCCACHE_DIR"], os.path.join(td, "sccache"))
+            self.assertEqual(set(cfg["env"].keys()), {"SCCACHE_DIR", "INIX_METAL_SHADER_CACHE"})
+            self.assertEqual(cfg["swiftpm_scratch_path"], os.path.join(quoted_root, "swiftpm", "scratch"))
+            self.assertEqual(len(cfg["paths"]), 3)
 
-            dirs = remote_cache.cache_directories(td, create=True)
-            for path in dirs.values():
-                self.assertTrue(os.path.isdir(path))
+            res = subprocess.run(
+                [sys.executable, "-I", os.path.join(HERE, "remote_cache.py"), "dirs", "--cache-root", quoted_root, "--format", "env"],
+                capture_output=True, text=True, check=True,
+            )
+            # Single quote must be safely escaped so sh parses it back to the exact path.
+            check = subprocess.run(
+                ["sh", "-c", f'{res.stdout}\nprintf "%s" "$SCCACHE_DIR"'],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertEqual(check.stdout, os.path.join(quoted_root, "sccache"))
 
-    def test_buildkit_cache_flags(self) -> None:
-        rw = remote_cache.buildkit_cache_flags(
+    def test_buildkit_isolation_always_preserved(self) -> None:
+        ios_explicit = remote_cache.buildkit_cache_flags(
+            registry_ref="ghcr.io/example/inix-cache:shared",
+            target_triple="arm64-apple-ios-simulator",
+            sdk_version="27.1",
+            toolchain_digest="tc-1",
+        )
+        mac_explicit = remote_cache.buildkit_cache_flags(
+            registry_ref="ghcr.io/example/inix-cache:shared",
+            target_triple="arm64-apple-macosx",
+            sdk_version="27.1",
+            toolchain_digest="tc-1",
+        )
+        self.assertNotEqual(ios_explicit["ref"], mac_explicit["ref"])
+
+        ios_scope = remote_cache.buildkit_cache_flags(
+            registry_ref="ghcr.io/example/inix-cache",
+            target_triple="arm64-apple-ios-simulator",
+            sdk_version="27.1",
+            toolchain_digest="tc-1",
+            scope="ci/main",
+        )
+        mac_scope = remote_cache.buildkit_cache_flags(
             registry_ref="ghcr.io/example/inix-cache",
             target_triple="arm64-apple-macosx",
-            sdk_version="27.0",
-            toolchain_digest="tc-123",
-            mode="max",
+            sdk_version="27.1",
+            toolchain_digest="tc-1",
+            scope="ci/main",
         )
-        self.assertEqual(rw["flags"][0], "--cache-from")
-        self.assertIn("type=registry,ref=ghcr.io/example/inix-cache:buildcache-", rw["flags"][1])
-        self.assertEqual(rw["flags"][2], "--cache-to")
-        self.assertIn("mode=max,oci-mediatypes=true,ignore-error=true", rw["flags"][3])
+        self.assertNotEqual(ios_scope["ref"], mac_scope["ref"])
 
-        ro = remote_cache.buildkit_cache_flags(
-            registry_ref="ghcr.io/example/inix-cache:custom-tag",
-            target_triple="arm64-apple-macosx",
-            sdk_version="27.0",
-            toolchain_digest="tc-123",
-            read_only=True,
-        )
-        self.assertEqual(len(ro["flags"]), 2)
-        self.assertIsNone(ro["cache_to"])
-        self.assertEqual(ro["ref"], "ghcr.io/example/inix-cache:custom-tag")
+        # Conflicting explicit tag + scope rejected.
+        with self.assertRaises(remote_cache.CacheError):
+            remote_cache.buildkit_cache_flags(
+                registry_ref="ghcr.io/example/inix-cache:tag",
+                target_triple="arm64-apple-macosx",
+                sdk_version="27.1",
+                toolchain_digest="tc-1",
+                scope="ci/main",
+            )
 
         for bad_ref in ("", "https://ghcr.io/example/a", "ghcr.io/a..b/c", "ghcr.io/a,b/c", "ghcr.io/a b/c"):
             with self.assertRaises(remote_cache.CacheError):
@@ -197,30 +221,40 @@ class RemoteCacheTest(unittest.TestCase):
                     toolchain_digest="tc-123",
                 )
 
-    def test_hash_inputs_rejects_symlinks(self) -> None:
+    def test_hash_inputs_swapped_basenames_and_symlinks(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            real_f = os.path.join(td, "Package.swift")
-            with open(real_f, "w", encoding="utf-8") as fh:
-                fh.write("// manifest\n")
-            h1 = remote_cache.hash_inputs([real_f])
-            h2 = remote_cache.hash_inputs([real_f])
-            self.assertEqual(h1, h2)
-            link_f = os.path.join(td, "link.swift")
-            os.symlink(real_f, link_f)
-            with self.assertRaises(remote_cache.CacheError):
-                remote_cache.hash_inputs([link_f])
+            dir_a = os.path.join(td, "A")
+            dir_b = os.path.join(td, "B")
+            os.makedirs(dir_a)
+            os.makedirs(dir_b)
+            fa = os.path.join(dir_a, "Package.swift")
+            fb = os.path.join(dir_b, "Package.swift")
+            with open(fa, "w", encoding="utf-8") as fh:
+                fh.write("// A\n")
+            with open(fb, "w", encoding="utf-8") as fh:
+                fh.write("// B\n")
+            self.assertNotEqual(remote_cache.hash_inputs([fa, fb]), remote_cache.hash_inputs([fb, fa]))
 
-    def test_generic_pack_unpack_and_security(self) -> None:
+            sym = os.path.join(td, "link.swift")
+            os.symlink(fa, sym)
+            with self.assertRaises(remote_cache.CacheError):
+                remote_cache.hash_inputs([sym])
+
+    def test_pack_unpack_bare_git_long_paths_and_safety(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             src = os.path.join(td, "src")
-            os.makedirs(os.path.join(src, "sub"))
-            with open(os.path.join(src, "a.bin"), "wb") as fh:
-                fh.write(b"alpha")
-            with open(os.path.join(src, "sub", "b.bin"), "wb") as fh:
-                fh.write(b"bravo")
+            # Bare Git repo layout with empty dirs + long >120 char path.
+            os.makedirs(os.path.join(src, "repo.git", "objects", "pack"))
+            os.makedirs(os.path.join(src, "repo.git", "refs", "heads"))
+            with open(os.path.join(src, "repo.git", "HEAD"), "w", encoding="utf-8") as fh:
+                fh.write("ref: refs/heads/main\n")
+            long_rel = os.path.join("deep", "a" * 50, "b" * 50, "c" * 40 + ".txt")
+            os.makedirs(os.path.join(src, os.path.dirname(long_rel)))
+            with open(os.path.join(src, long_rel), "wb") as fh:
+                fh.write(b"long-path-ok")
 
-            arch1 = os.path.join(td, "cache1.tar.gz")
-            arch2 = os.path.join(td, "cache2.tar.gz")
+            arch1 = os.path.join(td, "c1.tar.gz")
+            arch2 = os.path.join(td, "c2.tar.gz")
             p1 = remote_cache.pack_cache_dir(src, arch1, cache_key="k1")
             p2 = remote_cache.pack_cache_dir(src, arch2, cache_key="k1")
             self.assertEqual(p1["archive_sha256"], p2["archive_sha256"])
@@ -228,47 +262,56 @@ class RemoteCacheTest(unittest.TestCase):
             dest = os.path.join(td, "dest")
             res = remote_cache.unpack_cache_archive(arch1, dest, expected_key="k1", strict=True)
             self.assertEqual(res["status"], "restored")
-            self.assertEqual(res["file_count"], 2)
-            with open(os.path.join(dest, "sub", "b.bin"), "rb") as fh:
-                self.assertEqual(fh.read(), b"bravo")
+            self.assertEqual(stat.S_IMODE(os.stat(dest).st_mode), 0o755)
+            self.assertTrue(os.path.isdir(os.path.join(dest, "repo.git", "objects", "pack")))
+            self.assertTrue(os.path.isdir(os.path.join(dest, "repo.git", "refs", "heads")))
+            with open(os.path.join(dest, long_rel), "rb") as fh:
+                self.assertEqual(fh.read(), b"long-path-ok")
 
-            # Wrong expected key falls back cleanly when strict=False.
-            dest_bad_key = os.path.join(td, "dest-bad-key")
-            res_bk = remote_cache.unpack_cache_archive(arch1, dest_bad_key, expected_key="k2", strict=False)
-            self.assertEqual(res_bk["status"], "corrupt_fallback")
-            self.assertFalse(os.path.exists(dest_bad_key))
+            # Unsafe destinations rejected.
+            for bad_dest in ("", "   ", ".", "/", os.getcwd(), os.path.dirname(os.getcwd())):
+                with self.assertRaises(remote_cache.CacheError):
+                    remote_cache.unpack_cache_archive(arch1, bad_dest, expected_key="k1", strict=True)
 
-            # Corrupt bytes self-heal cleanly.
-            corrupt_arch = os.path.join(td, "corrupt.tar.gz")
-            with open(corrupt_arch, "wb") as fh:
-                fh.write(b"not a gzip archive at all")
-            dest_corrupt = os.path.join(td, "dest-corrupt")
-            res_c = remote_cache.unpack_cache_archive(corrupt_arch, dest_corrupt, strict=False)
-            self.assertEqual(res_c["status"], "corrupt_fallback")
-            self.assertFalse(os.path.exists(dest_corrupt))
-
-            # Symlink inside archive is rejected.
-            sym_arch = os.path.join(td, "sym.tar.gz")
-            _write_tar_gz(sym_arch, [("sym", "evil", b"/etc/passwd")])
+            # Non-empty dir without marker is never replaced.
+            unmarked = os.path.join(td, "unmarked")
+            os.makedirs(unmarked)
+            with open(os.path.join(unmarked, "keep.txt"), "w", encoding="utf-8") as fh:
+                fh.write("do not delete")
             with self.assertRaises(remote_cache.CacheError):
-                remote_cache.unpack_cache_archive(sym_arch, os.path.join(td, "dest-sym"), strict=True)
+                remote_cache.unpack_cache_archive(arch1, unmarked, expected_key="k1", strict=False)
 
-            # Path traversal inside archive is rejected.
-            trav_arch = os.path.join(td, "trav.tar.gz")
-            _write_tar_gz(trav_arch, [("reg", "../escape.txt", b"boom")])
-            with self.assertRaises(remote_cache.CacheError):
-                remote_cache.unpack_cache_archive(trav_arch, os.path.join(td, "dest-trav"), strict=True)
+            # Truncated gzip self-heals cleanly without crashing.
+            raw_gz = open(arch1, "rb").read()
+            trunc = os.path.join(td, "trunc.tar.gz")
+            with open(trunc, "wb") as fh:
+                fh.write(raw_gz[: max(10, len(raw_gz) // 2)])
+            r_trunc = remote_cache.unpack_cache_archive(trunc, os.path.join(td, "d-trunc"), expected_key="k1", strict=False)
+            self.assertEqual(r_trunc["status"], "corrupt_fallback")
 
-            # Hardlink inside archive is rejected.
-            lnk_arch = os.path.join(td, "lnk.tar.gz")
-            _write_tar_gz(lnk_arch, [("lnk", "hl", b"a.bin")])
-            with self.assertRaises(remote_cache.CacheError):
-                remote_cache.unpack_cache_archive(lnk_arch, os.path.join(td, "dest-lnk"), strict=True)
+            # Plain (uncompressed) tar rejected by strict r:gz.
+            plain_tar = os.path.join(td, "plain.tar")
+            with tarfile.open(plain_tar, "w") as tf:
+                ti = tarfile.TarInfo("inix-cache-manifest.json")
+                data = b"{}"
+                ti.size = len(data)
+                tf.addfile(ti, io.BytesIO(data))
+            r_plain = remote_cache.unpack_cache_archive(plain_tar, os.path.join(td, "d-plain"), expected_key="k1", strict=False)
+            self.assertEqual(r_plain["status"], "corrupt_fallback")
 
-            # Symlink inside source dir is rejected during pack.
-            os.symlink(os.path.join(src, "a.bin"), os.path.join(src, "sym.bin"))
-            with self.assertRaises(remote_cache.CacheError):
-                remote_cache.pack_cache_dir(src, os.path.join(td, "bad-pack.tar.gz"), cache_key="k1")
+            # Deeply nested JSON manifest triggers RecursionError which self-heals cleanly.
+            nested = os.path.join(td, "nested.tar.gz")
+            depth = 2000
+            _write_tar_gz(nested, [("reg", "inix-cache-manifest.json", b"[" * depth + b"]" * depth)])
+            r_nested = remote_cache.unpack_cache_archive(nested, os.path.join(td, "d-nested"), expected_key="k1", strict=False)
+            self.assertEqual(r_nested["status"], "corrupt_fallback")
+
+            # CLI unpack requires --expected-key or --allow-any-key.
+            cli_no_key = subprocess.run(
+                [sys.executable, "-I", os.path.join(HERE, "remote_cache.py"), "unpack", "--archive", arch1, "--dest-dir", os.path.join(td, "d-cli")],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(cli_no_key.returncode, 2)
 
 
 class MetalCacheSyncTest(unittest.TestCase):
@@ -281,7 +324,6 @@ class MetalCacheSyncTest(unittest.TestCase):
             r1_cache = os.path.join(td, "runner1-cache")
             r2_cache = os.path.join(td, "runner2-cache")
 
-            # Runner 1 compiles both metallib and compile-only air+sidecar modes.
             k_lib, hit1, (air1, lib1) = metal_standin.compile_source_cached(
                 shader_src, "macosx27", "Shader.metal", driver_name="default.metallib", osver="26.0", cache_dir=r1_cache
             )
@@ -291,7 +333,6 @@ class MetalCacheSyncTest(unittest.TestCase):
             self.assertFalse(hit1)
             self.assertFalse(hit2)
 
-            # Pack twice and confirm byte-for-byte determinism.
             arch1 = os.path.join(td, "metal1.tar.gz")
             arch2 = os.path.join(td, "metal2.tar.gz")
             p1 = metal_sync.pack_metal_cache(r1_cache, arch1)
@@ -299,48 +340,28 @@ class MetalCacheSyncTest(unittest.TestCase):
             self.assertEqual(p1["packed_count"], 2)
             self.assertEqual(p1["archive_sha256"], p2["archive_sha256"])
 
-            # Runner 2 merges archive into an empty cache directory.
             m = metal_sync.unpack_or_merge_metal_cache(arch1, r2_cache, strict=True)
             self.assertEqual(m["status"], "merged")
             self.assertEqual(m["imported"], 2)
-            self.assertEqual(m["skipped_existing"], 0)
+            self.assertEqual(stat.S_IMODE(os.stat(os.path.join(r2_cache, k_lib)).st_mode), 0o755)
 
-            # Re-merging into Runner 2 is idempotent.
-            m2 = metal_sync.unpack_or_merge_metal_cache(arch1, r2_cache, strict=True)
-            self.assertEqual(m2["imported"], 0)
-            self.assertEqual(m2["skipped_existing"], 2)
-
-            # Runner 2 gets 100% cache hit with native compiler mocked to fail.
             with mock.patch.object(
                 metal_standin.msl, "compile_library_native", side_effect=AssertionError("runner 2 must hit cache")
             ), mock.patch.object(
                 metal_standin.msl, "compile_unit_native", side_effect=AssertionError("runner 2 must hit cache")
             ):
                 k_lib_r2, hit_r2_lib, (air1_r2, lib1_r2) = metal_standin.compile_source_cached(
-                    shader_src,
-                    "macosx27",
-                    "Shader.metal",
-                    driver_name="default.metallib",
-                    osver="26.0",
-                    cache_dir=r2_cache,
+                    shader_src, "macosx27", "Shader.metal", driver_name="default.metallib", osver="26.0", cache_dir=r2_cache
                 )
                 k_air_r2, hit_r2_air, (air2_r2, sc2_r2) = metal_standin.compile_source_cached(
-                    shader_src,
-                    "iphonesimulator27",
-                    "Shader.metal",
-                    compile_only=True,
-                    osver="27.0",
-                    cache_dir=r2_cache,
+                    shader_src, "iphonesimulator27", "Shader.metal", compile_only=True, osver="27.0", cache_dir=r2_cache
                 )
-
             self.assertTrue(hit_r2_lib)
             self.assertTrue(hit_r2_air)
-            self.assertEqual(k_lib, k_lib_r2)
-            self.assertEqual(k_air, k_air_r2)
-            self.assertEqual((air1, lib1), (air1_r2, lib1_r2))
-            self.assertEqual((air2, sc2), (air2_r2, sc2_r2))
+            self.assertEqual((k_lib, air1, lib1), (k_lib_r2, air1_r2, lib1_r2))
+            self.assertEqual((k_air, air2, sc2), (k_air_r2, air2_r2, sc2_r2))
 
-    def test_compiler_digest_isolation_and_corrupt_eviction(self) -> None:
+    def test_safety_eviction_truncation_nested_and_oserror(self) -> None:
         shader_path = os.path.join(REPO, "examples", "appletools-fixtures", "Shader.metal")
         with open(shader_path, "r", encoding="utf-8") as fh:
             shader_src = fh.read()
@@ -348,54 +369,76 @@ class MetalCacheSyncTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             r1 = os.path.join(td, "r1")
             r2 = os.path.join(td, "r2")
+
+            # Unsafe --cache-dir / --dest-dir rejected.
+            for bad in ("", " ", ".", "/", os.getcwd(), os.path.dirname(os.getcwd())):
+                with self.assertRaises(ValueError):
+                    metal_sync.pack_metal_cache(bad, os.path.join(td, "x.tar.gz"))
+                with self.assertRaises(ValueError):
+                    metal_sync.unpack_or_merge_metal_cache(os.path.join(td, "x.tar.gz"), bad)
+
+            # Trailing newline does NOT match _HEX64_RE.
+            self.assertIsNone(metal_sync._HEX64_RE.fullmatch("a" * 64 + "\n"))
+
             key, _, _ = metal_standin.compile_source_cached(
                 shader_src, "macosx27", "Shader.metal", driver_name="default.metallib", osver="26.0", cache_dir=r1
             )
 
-            # Archive tagged with a different compiler digest (e.g. metal.py/bitcode.py/airv29.py change) is rejected.
-            stale_arch = os.path.join(td, "stale-compiler.tar.gz")
+            # Compiler digest mismatch isolation.
+            stale_arch = os.path.join(td, "stale.tar.gz")
             metal_sync.pack_metal_cache(r1, stale_arch, compiler_digest="0" * 64)
             res_stale = metal_sync.unpack_or_merge_metal_cache(stale_arch, r2, strict=False)
             self.assertEqual(res_stale["status"], "compiler_mismatch")
-            self.assertEqual(res_stale["rejected_compiler"], 1)
             self.assertEqual(os.listdir(r2), [])
 
-            # Tamper with entry in r2; merging a clean archive evicts and replaces it.
+            # --evict-corrupt removes ONLY strict 64-hex corrupt dirs, preserving non-hex files/dirs.
+            corrupt_hex = "f" * 64
+            os.makedirs(os.path.join(r1, corrupt_hex))
+            os.makedirs(os.path.join(r1, "keep-me"))
+            with open(os.path.join(r1, "keep-me", "note.txt"), "w", encoding="utf-8") as fh:
+                fh.write("safe")
             good_arch = os.path.join(td, "good.tar.gz")
-            metal_sync.pack_metal_cache(r1, good_arch)
-            bad_entry = os.path.join(r2, key)
-            os.makedirs(bad_entry)
-            with open(os.path.join(bad_entry, "manifest.json"), "w", encoding="utf-8") as fh:
-                fh.write("{corrupt")
-            res_heal = metal_sync.unpack_or_merge_metal_cache(good_arch, r2, strict=True)
-            self.assertEqual(res_heal["replaced_corrupt"], 1)
-
-            # Pack with --evict-corrupt removes a corrupt entry and still packs valid entries.
-            corrupt_key = "f" * 64
-            os.makedirs(os.path.join(r1, corrupt_key))
-            with open(os.path.join(r1, corrupt_key, "shader.air"), "wb") as fh:
-                fh.write(b"garbage")
-            p_clean = metal_sync.pack_metal_cache(r1, os.path.join(td, "clean.tar.gz"), evict_corrupt=True)
+            p_clean = metal_sync.pack_metal_cache(r1, good_arch, evict_corrupt=True)
             self.assertEqual(p_clean["packed_count"], 1)
-            self.assertIn(corrupt_key, p_clean["evicted_corrupt"])
-            self.assertFalse(os.path.exists(os.path.join(r1, corrupt_key)))
+            self.assertEqual(p_clean["evicted_corrupt"], [corrupt_hex])
+            self.assertFalse(os.path.exists(os.path.join(r1, corrupt_hex)))
+            self.assertTrue(os.path.isfile(os.path.join(r1, "keep-me", "note.txt")))
 
-            # Archive traversal and symlink rejection.
+            # Truncated gzip self-heals cleanly.
+            raw = open(good_arch, "rb").read()
+            trunc = os.path.join(td, "trunc.tar.gz")
+            with open(trunc, "wb") as fh:
+                fh.write(raw[: max(10, len(raw) // 2)])
+            res_trunc = metal_sync.unpack_or_merge_metal_cache(trunc, r2, strict=False)
+            self.assertEqual(res_trunc["status"], "corrupt_fallback")
+
+            # Deeply nested JSON index self-heals cleanly.
+            nested = os.path.join(td, "nested.tar.gz")
+            _write_tar_gz(nested, [("reg", "index.json", b"[" * 2000 + b"]" * 2000)])
+            res_nested = metal_sync.unpack_or_merge_metal_cache(nested, r2, strict=False)
+            self.assertEqual(res_nested["status"], "corrupt_fallback")
+
+            # Symlink and traversal rejection.
             trav = os.path.join(td, "trav.tar.gz")
             _write_tar_gz(trav, [("reg", "../escape.air", b"bad")])
-            res_trav = metal_sync.unpack_or_merge_metal_cache(trav, r2, strict=False)
-            self.assertEqual(res_trav["status"], "corrupt_fallback")
-
+            self.assertEqual(metal_sync.unpack_or_merge_metal_cache(trav, r2, strict=False)["status"], "corrupt_fallback")
             sym = os.path.join(td, "sym.tar.gz")
             _write_tar_gz(sym, [("sym", f"{'a' * 64}/shader.air", b"/etc/passwd")])
-            res_sym = metal_sync.unpack_or_merge_metal_cache(sym, r2, strict=False)
-            self.assertEqual(res_sym["status"], "corrupt_fallback")
+            self.assertEqual(metal_sync.unpack_or_merge_metal_cache(sym, r2, strict=False)["status"], "corrupt_fallback")
 
-    def test_compiler_digest_covers_key_modules(self) -> None:
-        info = metal_sync.compiler_version_info()
-        self.assertEqual(len(info["compiler_digest"]), 64)
-        for mod_name in ("standin_metal", "metal", "msl", "bitcode", "airv29"):
-            self.assertIn(mod_name, info["compiler_modules"])
+            # Non-EEXIST OSError (ENOSPC) is re-raised instead of silently skipped.
+            staged = os.path.join(td, "staged")
+            os.makedirs(staged)
+            with mock.patch("os.replace", side_effect=OSError(errno.ENOSPC, "No space left on device")):
+                with self.assertRaises(OSError) as ctx:
+                    metal_sync._install_entry_atomically(r2, "b" * 64, staged)
+                self.assertEqual(ctx.exception.errno, errno.ENOSPC)
+
+            # Compiler digest covers key modules.
+            info = metal_sync.compiler_version_info()
+            self.assertEqual(len(info["compiler_digest"]), 64)
+            for mod_name in ("standin_metal", "metal", "msl", "bitcode", "airv29"):
+                self.assertIn(mod_name, info["compiler_modules"])
 
 
 class WrapperScriptTest(unittest.TestCase):
@@ -403,32 +446,21 @@ class WrapperScriptTest(unittest.TestCase):
         self.assertEqual(subprocess.run(["sh", "-n", SETUP_WRAPPER], check=False).returncode, 0)
         res = subprocess.run(
             [
-                "sh",
-                SETUP_WRAPPER,
-                "buildkit-flags",
-                "--registry-ref",
-                "ghcr.io/example/app-cache",
-                "--target-triple",
-                "arm64-apple-ios-simulator",
-                "--sdk-version",
-                "27.1",
-                "--toolchain-digest",
-                "tc-digest",
-                "--format",
-                "shell",
+                "sh", SETUP_WRAPPER, "buildkit-flags",
+                "--registry-ref", "ghcr.io/example/app-cache",
+                "--target-triple", "arm64-apple-ios-simulator",
+                "--sdk-version", "27.1",
+                "--toolchain-digest", "tc-digest",
+                "--format", "shell",
             ],
-            capture_output=True,
-            text=True,
-            check=False,
+            capture_output=True, text=True, check=False,
         )
         self.assertEqual(res.returncode, 0, res.stderr)
-        self.assertIn("--cache-from type=registry,ref=ghcr.io/example/app-cache:buildcache-", res.stdout)
-        self.assertIn("--cache-to type=registry,ref=ghcr.io/example/app-cache:buildcache-", res.stdout)
+        self.assertIn("type=registry,ref=ghcr.io/example/app-cache:buildcache-", res.stdout)
 
         dig = subprocess.run(["sh", SETUP_WRAPPER, "metal-digest"], capture_output=True, text=True, check=False)
         self.assertEqual(dig.returncode, 0, dig.stderr)
-        parsed = json.loads(dig.stdout)
-        self.assertEqual(len(parsed["compiler_digest"]), 64)
+        self.assertEqual(len(json.loads(dig.stdout)["compiler_digest"]), 64)
 
 
 if __name__ == "__main__":

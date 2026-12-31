@@ -4,7 +4,7 @@
 Synchronises content-addressed entries produced by
 `scripts/swiftbuild/standins/metal.py` (`compile_source_cached`) across CI
 runners with:
-  - Deterministic tar.gz packing (sorted entries, mtime=0, uid/gid=0).
+  - Deterministic PAX tar.gz packing (sorted entries, mtime=0, uid/gid=0).
   - SHA-256 verification of both the archive `index.json` and each entry's
     `manifest.json`.
   - Compiler-version key isolation using the exact module hash set from
@@ -12,13 +12,19 @@ runners with:
     `bcw`, `llir`, `bitcode`, `airv29` plus `VERSION_STRING`), preventing
     poisoning across compiler updates.
   - Strict symlink/hardlink/special-file and path-traversal rejection.
+  - Incremental streaming extraction (`r:gz`) with strict total byte budget.
   - Atomic installation and corrupt-entry eviction so bad cache state never
     breaks a build.
+
+Security note: SHA-256 manifests prove integrity, not origin. Trusted branches
+and release jobs must NEVER merge Metal cache archives produced by untrusted
+fork or pull-request jobs.
 
 Uses only the Python standard library and works offline under `python3 -I`.
 """
 
 import argparse
+import errno
 import gzip
 import hashlib
 import importlib.util
@@ -32,6 +38,7 @@ import sys
 import tarfile
 import tempfile
 import typing as t
+import zlib
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 METAL_STANDIN_PATH = os.path.normpath(os.path.join(HERE, "../swiftbuild/standins/metal.py"))
@@ -43,11 +50,41 @@ ALLOWED_ENTRY_FILES = frozenset(
 )
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 MAX_ENTRY_BYTES = 128 * 1024 * 1024  # 128 MiB per shader file
+MAX_TOTAL_BYTES = 512 * 1024 * 1024  # 512 MiB total extracted budget
 MAX_ENTRIES = 50000
+STREAM_CHUNK_BYTES = 64 * 1024
 
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _sha256_file(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(STREAM_CHUNK_BYTES), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _validate_cache_dir(path: str, label: str = "cache_dir") -> str:
+    """Reject empty/whitespace paths, `.`, `/`, cwd, and any parent of cwd."""
+    if not isinstance(path, str) or not path.strip() or "\x00" in path:
+        raise ValueError(f"invalid {label}: {path!r}")
+    if path.strip() == ".":
+        raise ValueError(f"unsafe {label}: {path!r}")
+    abs_path = os.path.abspath(path)
+    real_path = os.path.realpath(abs_path)
+    cwd_real = os.path.realpath(os.getcwd())
+    if real_path == os.sep:
+        raise ValueError(f"refusing to use filesystem root as {label}: {path!r}")
+    try:
+        common = os.path.commonpath([real_path, cwd_real])
+    except ValueError:
+        common = ""
+    if common == real_path:
+        raise ValueError(f"refusing to use cwd or parent of cwd as {label}: {path!r}")
+    return abs_path
 
 
 def _load_metal_standin():
@@ -89,13 +126,13 @@ def _read_regular_bytes(path: str) -> bytes:
         return fh.read()
 
 
-def _validate_entry_dir(entry_dir: str, key: str) -> tuple[dict[str, t.Any], dict[str, bytes]]:
+def _validate_entry_dir(entry_dir: str, key: str) -> tuple[dict[str, t.Any], dict[str, tuple[str, int, str]]]:
     """Validate a single `compile_source_cached` entry directory.
 
-    Returns `(manifest, files_map)` where `files_map` holds exact raw bytes for
-    `manifest.json`, `shader.air`, and the mode-specific second artifact.
+    Returns `(manifest, files_meta)` where `files_meta` maps filename to
+    `(sha256, size, full_path)`.
     """
-    if not _HEX64_RE.match(key):
+    if not _HEX64_RE.fullmatch(key):
         raise ValueError(f"invalid cache key directory name: {key!r}")
     st = os.lstat(entry_dir)
     if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode):
@@ -108,7 +145,8 @@ def _validate_entry_dir(entry_dir: str, key: str) -> tuple[dict[str, t.Any], dic
     if "manifest.json" not in names or "shader.air" not in names:
         raise ValueError(f"cache entry {key!r} missing manifest.json or shader.air")
 
-    meta_raw = _read_regular_bytes(os.path.join(entry_dir, "manifest.json"))
+    meta_path = os.path.join(entry_dir, "manifest.json")
+    meta_raw = _read_regular_bytes(meta_path)
     meta = json.loads(meta_raw.decode("utf-8"))
     if not isinstance(meta, dict):
         raise ValueError(f"cache entry {key!r} manifest is not a JSON object")
@@ -126,23 +164,31 @@ def _validate_entry_dir(entry_dir: str, key: str) -> tuple[dict[str, t.Any], dic
 
     if second_name not in names:
         raise ValueError(f"cache entry {key!r} missing {second_name}")
-    extra_expected = {"manifest.json", "shader.air", second_name}
-    if set(names) != extra_expected:
+    if set(names) != {"manifest.json", "shader.air", second_name}:
         raise ValueError(f"cache entry {key!r} has unexpected extra files")
 
-    air_raw = _read_regular_bytes(os.path.join(entry_dir, "shader.air"))
-    second_raw = _read_regular_bytes(os.path.join(entry_dir, second_name))
-    if meta.get("air_sha256") != _sha256(air_raw):
+    air_path = os.path.join(entry_dir, "shader.air")
+    second_path = os.path.join(entry_dir, second_name)
+    for fp in (air_path, second_path):
+        fst = os.lstat(fp)
+        if stat.S_ISLNK(fst.st_mode) or not stat.S_ISREG(fst.st_mode):
+            raise ValueError(f"non-regular file in cache entry {key!r}: {fp}")
+        if fst.st_size > MAX_ENTRY_BYTES:
+            raise ValueError(f"file exceeds max size in cache entry {key!r}: {fp}")
+
+    air_sha = _sha256_file(air_path)
+    second_sha = _sha256_file(second_path)
+    if meta.get("air_sha256") != air_sha:
         raise ValueError(f"cache entry {key!r} shader.air SHA-256 mismatch")
-    if meta.get(second_key) != _sha256(second_raw):
+    if meta.get(second_key) != second_sha:
         raise ValueError(f"cache entry {key!r} {second_name} SHA-256 mismatch")
 
-    files_map = {
-        "manifest.json": meta_raw,
-        "shader.air": air_raw,
-        second_name: second_raw,
+    files_meta = {
+        "manifest.json": (_sha256(meta_raw), len(meta_raw), meta_path),
+        "shader.air": (air_sha, os.lstat(air_path).st_size, air_path),
+        second_name: (second_sha, os.lstat(second_path).st_size, second_path),
     }
-    return meta, files_map
+    return meta, files_meta
 
 
 def _validate_archive_member_name(name: str) -> str:
@@ -156,7 +202,7 @@ def _validate_archive_member_name(name: str) -> str:
     if len(parts) != 2:
         raise ValueError(f"unexpected archive layout: {name!r}")
     key, fname = parts
-    if not _HEX64_RE.match(key):
+    if not _HEX64_RE.fullmatch(key):
         raise ValueError(f"invalid cache key in archive: {key!r}")
     if fname not in ALLOWED_ENTRY_FILES:
         raise ValueError(f"unexpected filename in archive entry: {name!r}")
@@ -171,6 +217,20 @@ def _remove_path_safely(path: str) -> None:
         os.unlink(path)
 
 
+def _new_pax_info(name: str, size: int) -> tarfile.TarInfo:
+    ti = tarfile.TarInfo(name=name)
+    ti.type = tarfile.REGTYPE
+    ti.size = size
+    ti.mtime = 0
+    ti.uid = 0
+    ti.gid = 0
+    ti.uname = ""
+    ti.gname = ""
+    ti.mode = 0o644
+    ti.pax_headers = {}
+    return ti
+
+
 def pack_metal_cache(
     cache_dir: str,
     archive_path: str,
@@ -183,31 +243,32 @@ def pack_metal_cache(
     evicted: list[str] = []
     info = compiler_version_info()
     active_digest = compiler_digest or info["compiler_digest"]
-    if not _HEX64_RE.match(active_digest):
+    if not _HEX64_RE.fullmatch(active_digest):
         raise ValueError(f"invalid compiler_digest: {active_digest!r}")
 
-    cache_abs = os.path.abspath(cache_dir)
+    cache_abs = _validate_cache_dir(cache_dir, "cache_dir")
     if not os.path.isdir(cache_abs):
         os.makedirs(cache_abs, exist_ok=True)
     out_abs = os.path.abspath(archive_path)
     out_dir = os.path.dirname(out_abs)
     os.makedirs(out_dir, exist_ok=True)
 
-    packed_entries: list[tuple[str, dict[str, t.Any], dict[str, bytes]]] = []
+    packed_entries: list[tuple[str, dict[str, t.Any], dict[str, tuple[str, int, str]]]] = []
     index_entries: dict[str, dict[str, t.Any]] = {}
+    total_bytes = 0
 
     for name in sorted(os.listdir(cache_abs)):
         entry_path = os.path.join(cache_abs, name)
-        # Skip transient temp dirs created by concurrent writers.
-        if "." in name:
+        # Skip transient temp dirs created by concurrent writers and non-64-hex entries.
+        if not _HEX64_RE.fullmatch(name):
             continue
         try:
-            meta, files_map = _validate_entry_dir(entry_path, name)
-        except (OSError, ValueError, UnicodeDecodeError) as exc:
+            meta, files_meta = _validate_entry_dir(entry_path, name)
+        except (OSError, ValueError, UnicodeDecodeError, RecursionError) as exc:
             msg = f"metal-cache-sync: skipping corrupt entry {name!r}: {exc}"
             print(msg, file=sys.stderr)
             warnings.append(msg)
-            if evict_corrupt:
+            if evict_corrupt and _HEX64_RE.fullmatch(name):
                 try:
                     _remove_path_safely(entry_path)
                     evicted.append(name)
@@ -215,10 +276,14 @@ def pack_metal_cache(
                     pass
             continue
 
-        packed_entries.append((name, meta, files_map))
+        entry_bytes = sum(sz for _sha, sz, _fp in files_meta.values())
+        total_bytes += entry_bytes
+        if total_bytes > MAX_TOTAL_BYTES:
+            raise ValueError(f"metal cache exceeds max total byte budget ({MAX_TOTAL_BYTES} bytes)")
+        packed_entries.append((name, meta, files_meta))
         index_entries[name] = {
             "mode": meta["mode"],
-            "files": {fname: _sha256(raw) for fname, raw in sorted(files_map.items())},
+            "files": {fname: sha for fname, (sha, _sz, _fp) in sorted(files_meta.items())},
         }
         if len(packed_entries) > MAX_ENTRIES:
             raise ValueError(f"metal cache exceeds max entry count ({MAX_ENTRIES})")
@@ -236,41 +301,23 @@ def pack_metal_cache(
     try:
         with open(tmp_path, "wb") as raw_fh:
             with gzip.GzipFile(filename="", mode="wb", fileobj=raw_fh, mtime=0) as gz_fh:
-                with tarfile.open(fileobj=gz_fh, mode="w", format=tarfile.USTAR_FORMAT) as tf:
-                    ti = tarfile.TarInfo(name=INDEX_NAME)
-                    ti.size = len(index_bytes)
-                    ti.mtime = 0
-                    ti.uid = 0
-                    ti.gid = 0
-                    ti.uname = ""
-                    ti.gname = ""
-                    ti.mode = 0o644
-                    tf.addfile(ti, io.BytesIO(index_bytes))
-
-                    for key, _meta, files_map in packed_entries:
-                        for fname in sorted(files_map.keys()):
-                            data = files_map[fname]
-                            mti = tarfile.TarInfo(name=f"{key}/{fname}")
-                            mti.size = len(data)
-                            mti.mtime = 0
-                            mti.uid = 0
-                            mti.gid = 0
-                            mti.uname = ""
-                            mti.gname = ""
-                            mti.mode = 0o644
-                            tf.addfile(mti, io.BytesIO(data))
+                with tarfile.open(fileobj=gz_fh, mode="w", format=tarfile.PAX_FORMAT) as tf:
+                    tf.addfile(_new_pax_info(INDEX_NAME, len(index_bytes)), io.BytesIO(index_bytes))
+                    for key, _meta, files_meta in packed_entries:
+                        for fname in sorted(files_meta.keys()):
+                            _sha, size, full_path = files_meta[fname]
+                            with open(full_path, "rb") as src_fh:
+                                tf.addfile(_new_pax_info(f"{key}/{fname}", size), src_fh)
         os.replace(tmp_path, out_abs)
         tmp_path = ""
     finally:
         if tmp_path and os.path.exists(tmp_path):
             os.unlink(tmp_path)
 
-    with open(out_abs, "rb") as fh:
-        archive_sha = _sha256(fh.read())
     return {
         "status": "packed",
         "archive": out_abs,
-        "archive_sha256": archive_sha,
+        "archive_sha256": _sha256_file(out_abs),
         "compiler_digest": active_digest,
         "packed_count": len(packed_entries),
         "evicted_corrupt": evicted,
@@ -278,8 +325,8 @@ def pack_metal_cache(
     }
 
 
-def _install_entry_atomically(dest_dir: str, key: str, files_map: dict[str, bytes]) -> str:
-    """Atomically install a verified shader entry into `dest_dir`.
+def _install_entry_atomically(dest_dir: str, key: str, staged_entry_dir: str) -> str:
+    """Atomically install a verified staged shader entry into `dest_dir`.
 
     Returns:
       - `"skipped_existing"` if a valid entry already exists for `key`
@@ -292,33 +339,28 @@ def _install_entry_atomically(dest_dir: str, key: str, files_map: dict[str, byte
         try:
             _validate_entry_dir(entry_path, key)
             return "skipped_existing"
-        except (OSError, ValueError, UnicodeDecodeError):
+        except (OSError, ValueError, UnicodeDecodeError, RecursionError):
             replaced_corrupt = True
 
-    tmp_dir = tempfile.mkdtemp(prefix=f"{key}.sync.", dir=dest_dir)
+    os.chmod(staged_entry_dir, 0o755)
     stale_dir = None
     try:
-        for fname, data in sorted(files_map.items()):
-            fpath = os.path.join(tmp_dir, fname)
-            with open(fpath, "wb") as fh:
-                fh.write(data)
-            os.chmod(fpath, 0o644)
         if replaced_corrupt:
-            stale_dir = tmp_dir + ".stale"
+            stale_dir = tempfile.mkdtemp(prefix=f"{key}.stale.", dir=dest_dir)
             try:
                 os.replace(entry_path, stale_dir)
             except OSError:
+                shutil.rmtree(stale_dir, ignore_errors=True)
                 stale_dir = None
         try:
-            os.replace(tmp_dir, entry_path)
-            tmp_dir = ""
-        except OSError:
-            # Concurrent writer installed the same content-addressed entry.
-            return "skipped_existing"
+            os.replace(staged_entry_dir, entry_path)
+        except OSError as exc:
+            if isinstance(exc, FileExistsError) or exc.errno == errno.EEXIST:
+                # Concurrent writer installed the same content-addressed entry.
+                return "skipped_existing"
+            raise
         return "replaced_corrupt" if replaced_corrupt else "imported"
     finally:
-        if tmp_dir and os.path.exists(tmp_dir):
-            shutil.rmtree(tmp_dir, ignore_errors=True)
         if stale_dir and os.path.lexists(stale_dir):
             _remove_path_safely(stale_dir)
 
@@ -332,17 +374,18 @@ def unpack_or_merge_metal_cache(
 ) -> dict[str, t.Any]:
     """Verify and atomically unpack/merge a Metal shader cache archive into `dest_dir`.
 
-    Never breaks a build when `strict=False`: corrupt archives or compiler-digest
-    mismatches emit a warning to stderr and return cleanly.
+    Streams members directly to a staging directory with strict byte budgets.
+    Never breaks a build when `strict=False`: corrupt archives, truncations,
+    deeply nested JSON, or compiler-digest mismatches emit a warning to stderr
+    and return cleanly.
     """
     warnings: list[str] = []
-    dest_abs = os.path.abspath(dest_dir)
+    dest_abs = _validate_cache_dir(dest_dir, "dest_dir")
     os.makedirs(dest_abs, exist_ok=True)
     active_digest = expected_compiler_digest or compiler_version_info()["compiler_digest"]
 
     def _reject(reason: str, status: str) -> dict[str, t.Any]:
-        msg = f"metal-cache-sync: warning: {reason}"
-        print(msg, file=sys.stderr)
+        print(f"metal-cache-sync: warning: {reason}", file=sys.stderr)
         warnings.append(reason)
         if strict:
             raise ValueError(reason)
@@ -360,16 +403,19 @@ def unpack_or_merge_metal_cache(
     if not os.path.isfile(archive_path):
         return _reject(f"archive not found: {archive_path}", status="miss")
 
+    staging_root = tempfile.mkdtemp(prefix=".inix-metal-stage.", dir=dest_abs)
     try:
         index_obj: t.Optional[dict[str, t.Any]] = None
-        grouped: dict[str, dict[str, bytes]] = {}
+        grouped_sha: dict[str, dict[str, str]] = {}
         seen_members: set[str] = set()
+        total_bytes = 0
+        member_count = 0
 
-        with tarfile.open(archive_path, mode="r:*") as tf:
-            members = tf.getmembers()
-            if len(members) > (MAX_ENTRIES * 3) + 1:
-                raise ValueError(f"archive exceeds max member count ({len(members)})")
-            for member in members:
+        with tarfile.open(archive_path, mode="r:gz") as tf:
+            for member in tf:
+                member_count += 1
+                if member_count > (MAX_ENTRIES * 3) + 1:
+                    raise ValueError(f"archive exceeds max member count ({member_count})")
                 if member.issym() or member.islnk():
                     raise ValueError(f"symlink/hardlink rejected in archive: {member.name!r}")
                 if not member.isreg():
@@ -380,21 +426,45 @@ def unpack_or_merge_metal_cache(
                 seen_members.add(rel)
                 if member.size < 0 or member.size > MAX_ENTRY_BYTES:
                     raise ValueError(f"member exceeds max size: {rel!r}")
+                total_bytes += member.size
+                if total_bytes > MAX_TOTAL_BYTES:
+                    raise ValueError(f"archive exceeds total extracted byte budget ({MAX_TOTAL_BYTES} bytes)")
+
                 fh = tf.extractfile(member)
                 if fh is None:
                     raise ValueError(f"cannot read member: {rel!r}")
-                data = fh.read()
-                if len(data) != member.size:
-                    raise ValueError(f"truncated member: {rel!r}")
 
                 if rel == INDEX_NAME:
-                    parsed = json.loads(data.decode("utf-8"))
+                    if member.size > 16 * 1024 * 1024:
+                        raise ValueError("index.json exceeds 16 MiB limit")
+                    raw_idx = fh.read(member.size + 1)
+                    if len(raw_idx) != member.size:
+                        raise ValueError("truncated index.json member")
+                    parsed = json.loads(raw_idx.decode("utf-8"))
                     if not isinstance(parsed, dict):
                         raise ValueError("index.json must be a JSON object")
                     index_obj = parsed
                 else:
                     key, fname = rel.split("/")
-                    grouped.setdefault(key, {})[fname] = data
+                    entry_stage = os.path.join(staging_root, key)
+                    os.makedirs(entry_stage, mode=0o755, exist_ok=True)
+                    target = os.path.join(entry_stage, fname)
+                    file_h = hashlib.sha256()
+                    written = 0
+                    with open(target, "wb") as out_fh:
+                        while True:
+                            chunk = fh.read(STREAM_CHUNK_BYTES)
+                            if not chunk:
+                                break
+                            written += len(chunk)
+                            if written > member.size or written > MAX_ENTRY_BYTES:
+                                raise ValueError(f"member exceeded declared size: {rel!r}")
+                            file_h.update(chunk)
+                            out_fh.write(chunk)
+                    if written != member.size:
+                        raise ValueError(f"truncated member: {rel!r}")
+                    os.chmod(target, 0o644)
+                    grouped_sha.setdefault(key, {})[fname] = file_h.hexdigest()
 
         if index_obj is None:
             raise ValueError("missing index.json in archive")
@@ -412,50 +482,35 @@ def unpack_or_merge_metal_cache(
         index_entries = index_obj.get("entries")
         if not isinstance(index_entries, dict):
             raise ValueError("index.json entries must be a JSON object")
-        if set(index_entries.keys()) != set(grouped.keys()):
+        if set(index_entries.keys()) != set(grouped_sha.keys()):
             raise ValueError("archive entry set does not match index.json")
 
-        # Validate every entry BEFORE installing any of them.
-        validated: list[tuple[str, dict[str, bytes]]] = []
+        # Validate every staged entry against BOTH index.json and entry manifest.json before installing.
+        validated_keys: list[str] = []
         for key in sorted(index_entries.keys()):
             meta_idx = index_entries[key]
-            files_map = grouped[key]
+            actual_shas = grouped_sha[key]
             if not isinstance(meta_idx, dict):
                 raise ValueError(f"invalid index entry for {key!r}")
             idx_files = meta_idx.get("files")
-            if not isinstance(idx_files, dict) or set(idx_files.keys()) != set(files_map.keys()):
+            if not isinstance(idx_files, dict) or set(idx_files.keys()) != set(actual_shas.keys()):
                 raise ValueError(f"file list mismatch for entry {key!r}")
             for fname, expected_sha in idx_files.items():
-                if _sha256(files_map[fname]) != expected_sha:
+                if actual_shas[fname] != expected_sha:
                     raise ValueError(f"SHA-256 mismatch for {key}/{fname}")
 
-            if "manifest.json" not in files_map or "shader.air" not in files_map:
-                raise ValueError(f"entry {key!r} missing manifest.json or shader.air")
-            entry_meta = json.loads(files_map["manifest.json"].decode("utf-8"))
-            if not isinstance(entry_meta, dict) or entry_meta.get("key") != key:
-                raise ValueError(f"entry {key!r} manifest key mismatch")
-            mode = entry_meta.get("mode")
-            if mode != meta_idx.get("mode"):
+            entry_stage = os.path.join(staging_root, key)
+            entry_meta, _files_meta = _validate_entry_dir(entry_stage, key)
+            if entry_meta.get("mode") != meta_idx.get("mode"):
                 raise ValueError(f"entry {key!r} mode mismatch against index.json")
-            if mode == "air":
-                second_name, second_key = "shader.inix.metallib", "sidecar_sha256"
-            elif mode == "metallib":
-                second_name, second_key = "default.metallib", "lib_sha256"
-            else:
-                raise ValueError(f"entry {key!r} invalid mode {mode!r}")
-            if set(files_map.keys()) != {"manifest.json", "shader.air", second_name}:
-                raise ValueError(f"entry {key!r} invalid file set")
-            if entry_meta.get("air_sha256") != _sha256(files_map["shader.air"]):
-                raise ValueError(f"entry {key!r} manifest air_sha256 mismatch")
-            if entry_meta.get(second_key) != _sha256(files_map[second_name]):
-                raise ValueError(f"entry {key!r} manifest {second_key} mismatch")
-            validated.append((key, files_map))
+            validated_keys.append(key)
 
         imported = 0
         skipped = 0
         replaced = 0
-        for key, files_map in validated:
-            outcome = _install_entry_atomically(dest_abs, key, files_map)
+        for key in validated_keys:
+            entry_stage = os.path.join(staging_root, key)
+            outcome = _install_entry_atomically(dest_abs, key, entry_stage)
             if outcome == "imported":
                 imported += 1
             elif outcome == "replaced_corrupt":
@@ -473,8 +528,20 @@ def unpack_or_merge_metal_cache(
             "rejected_compiler": 0,
             "warnings": warnings,
         }
-    except (ValueError, tarfile.TarError, gzip.BadGzipFile, OSError, UnicodeDecodeError) as exc:
+    except (
+        ValueError,
+        tarfile.TarError,
+        gzip.BadGzipFile,
+        EOFError,
+        zlib.error,
+        OSError,
+        UnicodeDecodeError,
+        RecursionError,
+    ) as exc:
         return _reject(f"corrupt or unsafe archive: {exc}", status="corrupt_fallback")
+    finally:
+        if os.path.exists(staging_root):
+            shutil.rmtree(staging_root, ignore_errors=True)
 
 
 def main(argv: t.Optional[t.Sequence[str]] = None) -> int:

@@ -616,7 +616,7 @@ sh .github/actions/setup/remote-cache.sh actions-cache \
   --input Package.swift
 ```
 
-Use `remote-cache.sh dirs --cache-root DIR --create --format env` to create and export the standard directories: `SCCACHE_DIR`, `INIX_SWIFTPM_CACHE`, `INIX_SWIFTPM_MODULE_CACHE`, and `INIX_METAL_SHADER_CACHE`.
+Use `remote-cache.sh dirs --cache-root DIR --create --format env` to create and export the wired environment variables (`SCCACHE_DIR` and `INIX_METAL_SHADER_CACHE`). Pass the returned `swiftpm_scratch` directory directly to `swift build --scratch-path`.
 
 ### BuildKit registry cache flags
 
@@ -632,18 +632,20 @@ FLAGS=$(sh .github/actions/setup/remote-cache.sh buildkit-flags \
   --format shell)
 ```
 
-Pass `--read-only` on pull request jobs that should consume cache layers without pushing.
+Target triple, SDK version, host architecture, and toolchain digest are always bound into the generated tag digest, even when a custom `--scope` or explicit tag is provided. Pass `--read-only` on pull request jobs that should consume cache layers without pushing.
 
 ### Generic archive pack and unpack
 
-`remote-cache.sh pack` builds a deterministic `tar.gz` archive with a SHA-256 manifest (`inix-cache-manifest.json`). `remote-cache.sh unpack` rejects symlinks, hardlinks, special files, and path traversal, extracts into a staging directory, verifies every file digest, and swaps atomically into place. In default non-strict mode, corrupt archives or key mismatches log a warning and fall back cleanly so builds never fail due to cache corruption.
+`remote-cache.sh pack` builds a deterministic PAX `tar.gz` archive with a SHA-256 manifest (`inix-cache-manifest.json`), preserving empty directories (such as bare Git repositories in SwiftPM caches). `remote-cache.sh unpack` requires `--expected-key KEY` (or explicit `--allow-any-key`), rejects symlinks, hardlinks, special files, path traversal, and unsafe destinations (empty, `.`, `/`, cwd, or parents of cwd), streams strictly via `r:gz` under a total byte budget, verifies every file digest, and swaps atomically into place. It refuses to replace a non-empty directory that does not already carry `.inix-cache-meta.json`. In default non-strict mode, corrupt, truncated, or deeply nested archives log a warning and fall back cleanly so builds never fail due to cache corruption.
+
+> **Trust boundary:** SHA-256 manifests verify archive integrity, not origin. Trusted branches and release jobs must never restore or merge cache archives produced by untrusted fork or pull-request jobs.
 
 ### Distributed Metal shader cache sync
 
 `scripts/ci/metal_cache_sync.py` packs, unpacks, and merges `compile_source_cached` entries across CI runners:
 
 ```sh
-# Runner 1: pack valid entries deterministically (optionally evict corrupt entries)
+# Runner 1: pack valid entries deterministically (optionally evict corrupt 64-hex entries)
 sh .github/actions/setup/remote-cache.sh metal-pack \
   --cache-dir "$INIX_METAL_SHADER_CACHE" \
   --archive metal-cache.tar.gz \
@@ -655,6 +657,8 @@ sh .github/actions/setup/remote-cache.sh metal-merge \
   --dest-dir "$INIX_METAL_SHADER_CACHE"
 ```
 
-Archives carry `index.json` tagged with the SHA-256 digest of `VERSION_STRING` and every compiler module in `scripts/swiftbuild/standins/metal.py` (`metal.py`, `msl.py`, `mslparse.py`, `reflect.py`, `bcw.py`, `llir.py`, `bitcode.py`, `airv29.py`). If an archive's compiler digest does not match the local runner, `metal-merge` rejects it with a warning to prevent cross-compiler poisoning.
+Archives carry `index.json` tagged with the SHA-256 digest of `VERSION_STRING` and every compiler module in `scripts/swiftbuild/standins/metal.py` (`metal.py`, `msl.py`, `mslparse.py`, `reflect.py`, `bcw.py`, `llir.py`, `bitcode.py`, `airv29.py`). If an archive's compiler digest does not match the local runner, `metal-merge` rejects it with a warning to prevent cross-compiler poisoning. As above, never merge Metal cache archives from untrusted fork or pull-request jobs into trusted branches.
 
 Test: `python3 -I scripts/ci/selftest_remote_cache.py`.
+
+Status note: these helpers and offline self-tests are verified in CI. Live multi-runner CI throughput benchmarks (`>= 1:1` against native macOS) remain pending before `actions_buildkit` and `metal_cache` move from `Partial` to `Verified`.
