@@ -40,9 +40,10 @@ one() {  # runs inside the namespace, with WORK/b$i mounted at $BM
   # The Swift module hash covers input mtimes (as the clang module cache does, see offline-rebuild/cells.sh): pin every source and checkout to the epoch.
   (cd "$B/swift-package-manager" && swift package resolve $FRV) > "$WORK/resolve-$i.log" 2>&1
   find "$B" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
-  # -j 8: the host is shared; the scope limits memory, not CPUs.
+  # Memory-aware job cap (respects INIX_JOBS override, cgroup v2 limits, and /proc/meminfo).
   # DRIVER_SWIFT_FLAGS (10.INIX-742): extra `swift build` flags, e.g. the SQLite header folder in a CI pod (swiftpm-driver-inputs.sh); empty on the host
-  BUILD=(swift build -c release -j 8 --build-system native $FRV $DRIVER_SWIFT_FLAGS --product swift-build)
+  JOBS=${INIX_JOBS:-${SWIFT_BUILD_JOBS:-$(python3 -I "$H/../ci/parallel_jobs.py" --mode build 2>/dev/null || echo 8)}}
+  BUILD=(swift build -c release -j "$JOBS" --build-system native $FRV $DRIVER_SWIFT_FLAGS --product swift-build)
   (cd "$B/swift-package-manager" && "${BUILD[@]}") > "$WORK/build-$i.log" 2>&1
   # Pass 2: SwiftPM writes the module.modulemap of C targets during planning with the current time; Clang records that mtime in each .pcm, and the DWO ids and
   # .swift_modhash follow. Keep the generated modulemaps with the epoch as mtime, wipe the build products and the build database, and build again
@@ -56,7 +57,7 @@ one() {  # runs inside the namespace, with WORK/b$i mounted at $BM
   (cd "$OUT" && sha256sum "swift-build-$i" >> SHA256SUMS)
 }
 DRIVER_SWIFT_FLAGS=${DRIVER_SWIFT_FLAGS:-}
-export -f one; export linux_arch DRIVER_SWIFT_FLAGS TAG FRV WORK OUT H D BM PATCH_MAX DRIVER_PATCHES SWB_COMMIT SPM_COMMIT PATH SWIFT_DETERMINISTIC_HASHING SOURCE_DATE_EPOCH
+export -f one; export linux_arch DRIVER_SWIFT_FLAGS TAG FRV WORK OUT H D BM PATCH_MAX DRIVER_PATCHES SWB_COMMIT SPM_COMMIT PATH SWIFT_DETERMINISTIC_HASHING SOURCE_DATE_EPOCH INIX_JOBS INIX_LINK_JOBS SWIFT_BUILD_JOBS
 for i in $(seq "$BUILDS"); do
   rm -rf "$WORK/b$i"; mkdir -p "$WORK/b$i"
   # root in the first namespace only to mount; the second unshare maps back to the caller's uid, and the mount stays.
