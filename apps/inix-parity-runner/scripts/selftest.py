@@ -316,6 +316,9 @@ def test_pkg_gatekeeper_checks() -> None:
         "runQuarantineProbe && (isApp || isInstaller)",
         'NSString *qType = isInstaller ? @"install" : @"execute";',
         "codesign/pkgutil/spctl",
+        "NEEDS HARDWARE (Warn)",
+        "PRWorstStatus(status, PRCheckStatusWarn)",
+        "gk_mac_pkg_trust",
     ]
     for snippet in required_snippets:
         assert snippet in checks_src, f"Checks.m missing required .pkg verification snippet: {snippet!r}"

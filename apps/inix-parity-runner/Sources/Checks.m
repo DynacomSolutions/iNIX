@@ -368,12 +368,14 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             detail = @"No .app bundle or target artifact available for codesign/pkgutil/spctl.";
             [log addObject:detail];
         } else {
+            BOOL sawInstaller = NO;
             for (NSString *path in targets) {
                 [log addObject:[NSString stringWithFormat:@"--- Target: %@ ---", path]];
                 NSString *ext = path.pathExtension.lowercaseString;
                 BOOL isInstaller = [ext isEqualToString:@"pkg"];
                 BOOL isDmg = [ext isEqualToString:@"dmg"];
                 BOOL isApp = [ext isEqualToString:@"app"];
+                if (isInstaller) sawInstaller = YES;
 
                 if (isApp || isDmg) {
                     PRCommandOutput *cs = PRRunCommand(@"/usr/bin/codesign",
@@ -450,9 +452,16 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                     }
                 }
             }
-            detail = [NSString stringWithFormat:@"Checked %lu target(s) with codesign/pkgutil/spctl%@",
+            // Melted-in-iron rule: Linux-implemented .pkg trust awaiting physical MacBook verification
+            // reports yellow (Warn / Needs Hardware), never red (Fail / Dropped / Gap).
+            if (!sawInstaller) {
+                status = PRWorstStatus(status, PRCheckStatusWarn);
+                [log addObject:@"NEEDS HARDWARE (Warn): No .pkg installer target found (gk_mac_pkg_trust awaiting signed .pkg verification on MacBook)."];
+            }
+            detail = [NSString stringWithFormat:@"Checked %lu target(s) with codesign/pkgutil/spctl%@%@",
                       (unsigned long)targets.count,
-                      runQuarantineProbe ? @" + quarantine probe" : @""];
+                      runQuarantineProbe ? @" + quarantine probe" : @"",
+                      sawInstaller ? @"" : @" · .pkg Needs Hardware (Warn)"];
         }
     } else if ([checkID isEqualToString:@"gui_display"]) {
         NSNumber *scaleNum = windowInfo[@"scaleFactor"];
