@@ -555,6 +555,7 @@ def move_forward(
     previous_focus=None,
     clock_fn=None,
     sleep_fn=None,
+    render_native=None,
     return_report=False,
 ):
     """Fetch a translator reply with bounded VoiceOver moveForward retry/settlement."""
@@ -576,7 +577,7 @@ def move_forward(
         sleep_ms_fn = (lambda delay_ms: sleep_fn(delay_ms / 1000.0)) if injected_sleep else None
         effective_clock_fn = clock_fn if clock_fn is not None else ((lambda: 0.0) if injected_sleep else None)
         report = settle_voiceover_move_forward(
-            lambda _idx: describe_all(reply_loader()),
+            lambda _idx: describe_all(reply_loader(), render_native=render_native),
             previous_focus=previous_focus,
             max_attempts=eff_attempts,
             initial_delay_ms=eff_initial_ms,
@@ -590,7 +591,7 @@ def move_forward(
             return report
         return report["result"], report["attempts"], [d / 1000.0 for d in report["delays_ms"]]
     return retry_move_forward(
-        lambda _idx: describe_all(reply_loader()),
+        lambda _idx: describe_all(reply_loader(), render_native=render_native),
         retries=retries,
         backoff_s=backoff_s,
         max_backoff_s=max_backoff_s,

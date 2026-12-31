@@ -11,6 +11,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -662,6 +663,15 @@ def test_move_forward_cli() -> None:
     # Extra positional arg is a usage error (exit 2)
     run_expect_exit(["move-forward", "extra"], 2)
 
+    # Unsupported legacy flags are rejected cleanly (exit 2) instead of silently ignored
+    for unsupported_argv in (
+        ["move-forward", "--pid", "88"],
+        ["move-forward", "--app-label", "App"],
+        ["move-forward", "--ax-lines", "ax.txt"],
+    ):
+        err = run_expect_exit(unsupported_argv, 2)
+        assert "does not support" in err, (unsupported_argv, err)
+
     # Mocked transport: recovers from AXApplication-only reply to a tree with a child
     app_only_reply = {
         "version": 1,
@@ -696,6 +706,7 @@ def test_move_forward_cli() -> None:
         assert rc == 0, rc
         rep = json.loads(out_buf.getvalue())
         assert rep["status"] == "transient_empty_recovered", rep
+        assert rep["max_attempts"] == 3, rep
         assert rep["attempts"] == 2 and rep["strategy"] == "linear", rep
         assert rep["history"][0]["outcome"] == "invalid_focus", rep["history"]
         assert rep["history"][1]["outcome"] == "advanced", rep["history"]
@@ -744,6 +755,98 @@ def test_move_forward_cli() -> None:
         assert proc.returncode == 0, (proc.returncode, proc.stderr)
         parsed = json.loads(proc.stdout)
         assert parsed["status"] == "settled" and parsed["attempts"] == 1, parsed
+        assert parsed["max_attempts"] == 2, parsed
+
+
+def test_move_forward_installed_bin_native_ios() -> None:
+    """Installed bin/sim-ui (no sim_ui importable on sys.path) handles native iOS replies."""
+    native_ios_reply = {
+        "version": 1,
+        "platform": "ios",
+        "pid": 91,
+        "application": {"role": "AXApplication", "label": "App", "frame": [0, 0, 390, 844]},
+        "elements": [
+            {
+                "label": "Play",
+                "identifier": "btn.play",
+                "frame": [10, 20, 100, 44],
+                "traitsMask": 0x1,  # UIAccessibilityTraitButton; role omitted for native iOS
+            }
+        ],
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        bin_dir = os.path.join(tmp, "bin")
+        os.makedirs(bin_dir, exist_ok=True)
+        installed_bin = os.path.join(bin_dir, "sim-ui")
+        shutil.copy2(HERE / "sim_ui.py", installed_bin)
+        shutil.copy2(HERE / "sim_axt.py", os.path.join(bin_dir, "sim_axt.py"))
+        reply_path = os.path.join(tmp, "ios_reply.json")
+        with open(reply_path, "w", encoding="utf-8") as fh:
+            json.dump(native_ios_reply, fh)
+        proc = subprocess.run(
+            [
+                sys.executable, "-I", installed_bin,
+                "move-forward",
+                "--translator", reply_path,
+                "--expect-pid", "91",
+                "--max-attempts", "2",
+                "--initial-delay-ms", "1",
+                "--max-delay-ms", "2",
+                "--max-total-ms", "500",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode == 0, (proc.returncode, proc.stderr)
+        parsed = json.loads(proc.stdout)
+        assert parsed["status"] == "settled", parsed
+        assert parsed["max_attempts"] == 2 and parsed["attempts"] == 1, parsed
+        assert parsed["result"][1]["type"] == "Button", parsed["result"]
+        assert parsed["result"][1]["role"] == "AXButton", parsed["result"]
+        assert parsed["result"][1]["AXLabel"] == "Play", parsed["result"]
+
+
+def test_translator_reply_raise_errors_recovery() -> None:
+    """Exercise the real sim_ui.translator_reply(..., raise_errors=True) path for both error and PID mismatch."""
+    valid_reply = {
+        "version": 1,
+        "pid": 88,
+        "application": {"role": "AXApplication", "label": "App", "frame": [0, 0, 390, 844]},
+        "elements": [{"role": "AXButton", "label": "Continue", "frame": [10, 20, 100, 44]}],
+    }
+    cases = [
+        ("error_reply", {"version": 1, "error": "accessibilityd attaching"}),
+        ("pid_mismatch", dict(valid_reply, pid=11)),
+    ]
+    for name, initial_payload in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            reply_path = os.path.join(tmp, f"{name}.json")
+            with open(reply_path, "w", encoding="utf-8") as fh:
+                json.dump(initial_payload, fh)
+            opts = {"translator": reply_path, "expect-pid": "88"}
+            sleeps: list[float] = []
+
+            def _swap_to_valid(delay_s: float, _path: str = reply_path) -> None:
+                sleeps.append(delay_s)
+                with open(_path, "w", encoding="utf-8") as out_fh:
+                    json.dump(valid_reply, out_fh)
+
+            report = sim_ui.move_forward(
+                lambda _opts=opts: sim_ui.translator_reply(_opts, raise_errors=True),
+                max_attempts=3,
+                initial_delay_ms=10.0,
+                max_delay_ms=20.0,
+                max_total_ms=500.0,
+                sleep_fn=_swap_to_valid,
+                return_report=True,
+            )
+            assert report["status"] == "transient_empty_recovered", (name, report)
+            assert report["attempts"] == 2 and report["retries"] == 1, (name, report)
+            assert report["max_attempts"] == 3, (name, report)
+            assert report["history"][0]["outcome"] == "error", (name, report["history"])
+            assert report["history"][1]["outcome"] == "advanced", (name, report["history"])
+            assert len(sleeps) == 1, (name, sleeps)
+            assert any(e["AXLabel"] == "Continue" for e in report["result"]), (name, report["result"])
 
 
 def main() -> int:
@@ -754,6 +857,8 @@ def main() -> int:
     test_cadence_cli()
     test_cadence_cli_overflow_and_recursion_errors()
     test_move_forward_cli()
+    test_move_forward_installed_bin_native_ios()
+    test_translator_reply_raise_errors_recovery()
     test_voiceover_settled_first_attempt()
     test_voiceover_transient_empty_and_stale_recovery()
     test_voiceover_linear_strategy()

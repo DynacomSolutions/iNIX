@@ -481,6 +481,7 @@ def settle_voiceover_move_forward(attempt_fn, **kwargs):
 
 def move_forward(reply_loader, **kwargs):
     """Fetch a translator reply through the unified bounded VoiceOver retry/settlement helper."""
+    kwargs.setdefault("render_native", element)
     return _load_sim_axt().move_forward(reply_loader, **kwargs)
 
 
@@ -567,14 +568,17 @@ def _parse_positive_float_opt(opts, name, default, upper):
 
 
 def cmd_move_forward(words, opts, out=None):
-    """`sim-ui move-forward [--max-attempts N] [--initial-delay-ms MS] [--max-delay-ms MS] [--max-total-ms MS] [--backoff exponential|linear] [--udid UDID] [--home DIR] [--translator FILE [--expect-pid N]] [--app-label NAME] [--pid N] [--nested] [--json]`."""
+    """`sim-ui move-forward [--max-attempts N] [--initial-delay-ms MS] [--max-delay-ms MS] [--max-total-ms MS] [--backoff exponential|linear] [--udid UDID] [--home DIR] [--translator FILE [--expect-pid N]] [--nested] [--json]`."""
+    usage = (
+        "usage: sim-ui move-forward [--max-attempts N] [--initial-delay-ms MS] [--max-delay-ms MS] "
+        "[--max-total-ms MS] [--backoff exponential|linear] [--udid UDID] [--home DIR] "
+        "[--translator FILE [--expect-pid N]] [--nested] [--json]"
+    )
     if words:
-        die(
-            "usage: sim-ui move-forward [--max-attempts N] [--initial-delay-ms MS] [--max-delay-ms MS] "
-            "[--max-total-ms MS] [--backoff exponential|linear] [--udid UDID] [--home DIR] "
-            "[--translator FILE [--expect-pid N]] [--app-label NAME] [--pid N] [--nested] [--json]",
-            2,
-        )
+        die(usage, 2)
+    for ignored in ("pid", "app-label", "ax-lines"):
+        if ignored in opts:
+            die("move-forward does not support --%s" % ignored, 2)
     sim_axt = _load_sim_axt()
     try:
         max_attempts = _parse_positive_int_opt(
@@ -611,6 +615,7 @@ def cmd_move_forward(words, opts, out=None):
             max_delay_ms=max_delay_ms,
             max_total_ms=max_total_ms,
             strategy=strategy,
+            render_native=element,
             return_report=True,
         )
     except sim_axt.AxtError as ex:
