@@ -213,6 +213,9 @@ jobs:
           "$RUNNER_TEMP/inix" doctor --mode native --component dxrun --json | tee "$RUNNER_TEMP/doctor.json"
           jq -e '.ok and (.checks | map(.name) | sort == ["DXROOT", "dxrun"])' "$RUNNER_TEMP/doctor.json"
           python3 -I scripts/darwinuser/arm64_benchmark.py --launcher "$INIX_DARWIN_RUN" | tee "$RUNNER_TEMP/clock.json"
+          sh scripts/darwinuser/dxrun_lseek_test.sh
+          sh scripts/darwinuser/dxrun_madv_rusage_test.sh
+          python3 -I scripts/darwinuser/dxrun_lseek_test.py --launcher "$INIX_DARWIN_RUN"
           cat "$RUNNER_TEMP/clock.json" >> "$GITHUB_STEP_SUMMARY"
         shell: bash
 
@@ -328,6 +331,8 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -O2 scripts/darwinuser/timebase_test.c -o "$RUNNER_TEMP/timebase"
           "$RUNNER_TEMP/timebase"
           sh scripts/darwinuser/dxrun_cache_test.sh
+          sh scripts/darwinuser/dxrun_lseek_test.sh
+          sh scripts/darwinuser/dxrun_madv_rusage_test.sh
           sh scripts/darwinuser/mktimer949_test.sh
         shell: bash
 
@@ -427,6 +432,29 @@ jobs:
             --output "$RUNNER_TEMP/bench-linux-x86_64.json"
         shell: bash
 
+      - name: Run dxrun lseek regression test under QEMU
+        id: dxrun-lseek-qemu
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          export PATH="/usr/lib/llvm-18/bin:$PATH"
+          if ! command -v clang >/dev/null 2>&1 || [ ! -x /usr/lib/llvm-18/bin/ld.lld ]; then
+            sudo -n apt-get update -qq
+            sudo -n apt-get install --no-install-recommends -y clang-18 lld-18
+          fi
+          tools=$(mktemp -d "$RUNNER_TEMP/inix-qemu.XXXXXXXX")
+          trap 'rm -rf "$tools"' EXIT
+          # Reuse the pinned Debian static qemu-user binary from scripts/benchmark/xcode-vs-inix/linux.sh.
+          curl --proto '=https' --fail --location --silent --show-error --retry 3 \
+            --output "$tools/qemu.deb" \
+            'https://deb.debian.org/debian/pool/main/q/qemu/qemu-user_10.0.13+ds-0+deb13u1_amd64.deb'
+          echo "ca6ede739327a20ae5a3498230c8a3a9a072c586e131bc6bcc1201eb1725e336  $tools/qemu.deb" | sha256sum --check -
+          ar p "$tools/qemu.deb" data.tar.xz | tar -xJf - -C "$tools" ./usr/bin/qemu-aarch64
+          python3 -I scripts/darwinuser/dxrun_lseek_test.py \
+            --launcher scripts/darwinuser/run.sh \
+            --qemu "$tools/usr/bin/qemu-aarch64"
+        shell: bash
+
       - name: Write Linux x86-64 parity manifest
         if: ${{ !cancelled() }}
         env:
@@ -435,6 +463,7 @@ jobs:
           OUT_PY: ${{ steps.python-selftests.outcome }}
           OUT_HEAVY: ${{ steps.heavy-byte-parity.outcome }}
           OUT_WORKLOAD: ${{ steps.workload.outcome }}
+          OUT_DXRUN_LSEEK_QEMU: ${{ steps.dxrun-lseek-qemu.outcome }}
           BENCH_JSON: ${{ runner.temp }}/bench-linux-x86_64.json
           MANIFEST_PATH: parity-linux-x86_64.json
         run: |
@@ -453,6 +482,7 @@ jobs:
               "offline_python_selftests": check_entry(os.environ["OUT_PY"]),
               "heavy_byte_parity_selftests": check_entry(os.environ["OUT_HEAVY"]),
               "shared_workload": check_entry(os.environ["OUT_WORKLOAD"]),
+              "dxrun_lseek_qemu": check_entry(os.environ["OUT_DXRUN_LSEEK_QEMU"]),
           }
 
           tools = {
