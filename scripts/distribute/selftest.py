@@ -485,12 +485,28 @@ def main():
         r, out, calls = go(["release-macos", "--app", app, "--name", "A", "--out", P("rel")], mkdmg=mk); res = json.load(open(P("rel/results.json")))
         names = [c[0] for c in calls]; assert names.count("sign") == 2 and "staple" not in names and os.path.exists(P("rel/A.zip")) and os.path.exists(P("rel/A.dmg")), (out, names)
         assert [s.get("artefact") for s in res["steps"] if "artefact" in s] == ["A.app", "A.zip", "A.dmg"] and "hdiutil=pass" in out, out
-        # 8b. real: the shipped zip holds the stapled app (re-zipped after the staple), not the pre-staple bytes sent to the notary service
+        # 8b. real: staple the app strictly before building the dmg (so the dragged .app carries its ticket) and re-zip the stapled app
+        dmg_seen = []
+        def mk_rec(a, out, tools, vol, link=False, layout=None):
+            seen_calls = [c[0] for c in json.load(open(state))["calls"]]
+            ticket_p = os.path.join(a, "Contents", "CodeResources")
+            dmg_seen.append((list(seen_calls), os.path.isfile(ticket_p), open(ticket_p).read() if os.path.isfile(ticket_p) else None))
+            shutil.copy(dm, out)
         keep = owner_notarise.check_signed; owner_notarise.check_signed = lambda *a: None
-        try: r, out, calls = go(["release-macos", "--mode", "real", "--app", app, "--name", "A", "--out", P("rel3")], ticket=True, mkdmg=mk, transport=tr)
+        try:
+            r, out, calls = go(["release-macos", "--mode", "real", "--app", app, "--name", "A", "--out", P("rel3")], ticket=True, mkdmg=mk_rec, transport=tr)
+            names = [c[0] for c in calls]
+            assert "staple" in names and "re-zipped the stapled app" in out and any(n.endswith(".app/Contents/CodeResources") for n in zipfile.ZipFile(P("rel3/A.zip")).namelist()), (out, names)
+            assert len(dmg_seen) == 1 and "staple" in dmg_seen[0][0] and dmg_seen[0][1] and dmg_seen[0][2] == "ticket", ("dmg built before app was stapled", dmg_seen)
+            # 8c. fail-closed: if stapling the app fails, release-macos returns 1 and never builds the dmg
+            dmg_seen.clear()
+            r, out, calls = go(["release-macos", "--mode", "real", "--app", app, "--name", "A", "--out", P("rel3_fail_staple")], ticket=False, mkdmg=mk_rec, transport=tr)
+            assert r == 1 and "staple" in [c[0] for c in calls] and dmg_seen == [] and not os.path.exists(P("rel3_fail_staple/A.dmg")), (r, out, calls, dmg_seen)
+            # 8d. fail-closed: if zip notarisation fails, release-macos returns 1 before stapling or building the dmg
+            dmg_seen.clear()
+            r, out, calls = go(["release-macos", "--mode", "real", "--app", app, "--name", "A", "--out", P("rel3_fail_zip")], status="Invalid", ticket=True, mkdmg=mk_rec, transport=tr)
+            assert r == 1 and "staple" not in [c[0] for c in calls] and dmg_seen == [] and not os.path.exists(P("rel3_fail_zip/A.dmg")), (r, out, calls, dmg_seen)
         finally: owner_notarise.check_signed = keep
-        names = [c[0] for c in calls]
-        assert "staple" in names and "re-zipped the stapled app" in out and any(n.endswith(".app/Contents/CodeResources") for n in zipfile.ZipFile(P("rel3/A.zip")).namelist()), (out, names)
         seen.clear(); r, out, calls = go(["release-macos", "--mode", "validate", "--app", app, "--name", "A", "--out", P("rel2")], transport=tr); assert r == 0 and calls == [] and seen == [("GET", D.NOTARY + "/submissions")], out
 
         src = open(os.path.join(REPO, "scripts/hfsdmg/run.py")).read(); assert all(u in src and h in src for u, h in D.HFS_SRC.values()), "HFS_SRC differs from hfsdmg/run.py"
