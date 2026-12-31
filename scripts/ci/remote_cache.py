@@ -42,8 +42,26 @@ DEFAULT_KEY_PREFIX = "inix-cache-v1"
 CACHE_MARKER_NAME = ".inix-cache-meta.json"
 DEFAULT_MAX_FILE_BYTES = 256 * 1024 * 1024  # 256 MiB per archive entry
 DEFAULT_MAX_TOTAL_BYTES = 512 * 1024 * 1024  # 512 MiB total extracted budget
+STREAM_HEADER_SLACK_BYTES = 16 * 1024 * 1024  # 16 MiB slack for tar/PAX headers
 DEFAULT_MAX_ENTRIES = 20000
 STREAM_CHUNK_BYTES = 64 * 1024
+
+
+class _BoundedReader:
+    """Wraps a readable binary stream and caps total decompressed bytes read."""
+
+    def __init__(self, stream: t.BinaryIO, max_bytes: int) -> None:
+        self._stream = stream
+        self._max_bytes = max_bytes
+        self._read = 0
+
+    def read(self, size: int = -1) -> bytes:
+        chunk = self._stream.read(size)
+        if chunk:
+            self._read += len(chunk)
+            if self._read > self._max_bytes:
+                raise ValueError(f"decompressed archive exceeds byte budget ({self._max_bytes} bytes)")
+        return chunk
 
 _SAFE_TOKEN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 _SAFE_SCOPE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
@@ -587,76 +605,80 @@ def unpack_cache_archive(
         total_bytes = 0
         member_count = 0
 
-        with tarfile.open(archive_path, mode="r:gz") as tf:
-            for member in tf:
-                member_count += 1
-                if member_count > DEFAULT_MAX_ENTRIES + 1:
-                    raise CacheError(f"archive exceeds max member count ({member_count})")
-                if member.issym() or member.islnk():
-                    raise CacheError(f"symlink/hardlink rejected in archive: {member.name!r}")
-                if member.isdir():
-                    rel_d = _validate_relpath(member.name)
-                    if rel_d in seen_names:
-                        raise CacheError(f"duplicate archive member rejected: {rel_d!r}")
-                    seen_names.add(rel_d)
-                    target_d = os.path.join(stage_real, *rel_d.split("/"))
-                    os.makedirs(target_d, mode=0o755, exist_ok=True)
-                    if os.path.commonpath([stage_real, os.path.realpath(target_d)]) != stage_real:
-                        raise CacheError(f"archive directory escapes staging dir: {rel_d!r}")
-                    os.chmod(target_d, 0o755)
-                    extracted_dirs.add(rel_d)
-                    continue
-                if not member.isreg():
-                    raise CacheError(f"non-regular member rejected in archive: {member.name!r}")
+        stream_budget = DEFAULT_MAX_TOTAL_BYTES + STREAM_HEADER_SLACK_BYTES
+        with open(archive_path, "rb") as raw_fh:
+            with gzip.GzipFile(filename="", mode="rb", fileobj=raw_fh) as gz_fh:
+                bounded = _BoundedReader(gz_fh, stream_budget)
+                with tarfile.open(fileobj=bounded, mode="r|") as tf:
+                    for member in tf:
+                        member_count += 1
+                        if member_count > DEFAULT_MAX_ENTRIES + 1:
+                            raise CacheError(f"archive exceeds max member count ({member_count})")
+                        if member.issym() or member.islnk():
+                            raise CacheError(f"symlink/hardlink rejected in archive: {member.name!r}")
+                        if member.isdir():
+                            rel_d = _validate_relpath(member.name)
+                            if rel_d in seen_names:
+                                raise CacheError(f"duplicate archive member rejected: {rel_d!r}")
+                            seen_names.add(rel_d)
+                            target_d = os.path.join(stage_real, *rel_d.split("/"))
+                            os.makedirs(target_d, mode=0o755, exist_ok=True)
+                            if os.path.commonpath([stage_real, os.path.realpath(target_d)]) != stage_real:
+                                raise CacheError(f"archive directory escapes staging dir: {rel_d!r}")
+                            os.chmod(target_d, 0o755)
+                            extracted_dirs.add(rel_d)
+                            continue
+                        if not member.isreg():
+                            raise CacheError(f"non-regular member rejected in archive: {member.name!r}")
 
-                rel = _validate_relpath(member.name)
-                if rel in seen_names:
-                    raise CacheError(f"duplicate archive member rejected: {rel!r}")
-                seen_names.add(rel)
-                if member.size < 0 or member.size > DEFAULT_MAX_FILE_BYTES:
-                    raise CacheError(f"archive member exceeds size limit: {rel!r} ({member.size})")
-                total_bytes += member.size
-                if total_bytes > DEFAULT_MAX_TOTAL_BYTES:
-                    raise CacheError(
-                        f"archive exceeds total extracted byte budget ({DEFAULT_MAX_TOTAL_BYTES} bytes)"
-                    )
-                fh = tf.extractfile(member)
-                if fh is None:
-                    raise CacheError(f"unreadable archive member: {rel!r}")
+                        rel = _validate_relpath(member.name)
+                        if rel in seen_names:
+                            raise CacheError(f"duplicate archive member rejected: {rel!r}")
+                        seen_names.add(rel)
+                        if member.size < 0 or member.size > DEFAULT_MAX_FILE_BYTES:
+                            raise CacheError(f"archive member exceeds size limit: {rel!r} ({member.size})")
+                        total_bytes += member.size
+                        if total_bytes > DEFAULT_MAX_TOTAL_BYTES:
+                            raise CacheError(
+                                f"archive exceeds total extracted byte budget ({DEFAULT_MAX_TOTAL_BYTES} bytes)"
+                            )
+                        fh = tf.extractfile(member)
+                        if fh is None:
+                            raise CacheError(f"unreadable archive member: {rel!r}")
 
-                if rel == "inix-cache-manifest.json":
-                    if member.size > 16 * 1024 * 1024:
-                        raise CacheError("manifest exceeds 16 MiB limit")
-                    raw_manifest = fh.read(member.size + 1)
-                    if len(raw_manifest) != member.size:
-                        raise CacheError("truncated manifest member")
-                    parsed = json.loads(raw_manifest.decode("utf-8"))
-                    if not isinstance(parsed, dict):
-                        raise CacheError("manifest must be a JSON object")
-                    manifest = parsed
-                    continue
+                        if rel == "inix-cache-manifest.json":
+                            if member.size > 16 * 1024 * 1024:
+                                raise CacheError("manifest exceeds 16 MiB limit")
+                            raw_manifest = fh.read(member.size + 1)
+                            if len(raw_manifest) != member.size:
+                                raise CacheError("truncated manifest member")
+                            parsed = json.loads(raw_manifest.decode("utf-8"))
+                            if not isinstance(parsed, dict):
+                                raise CacheError("manifest must be a JSON object")
+                            manifest = parsed
+                            continue
 
-                target = os.path.join(stage_real, *rel.split("/"))
-                target_parent = os.path.dirname(target)
-                os.makedirs(target_parent, mode=0o755, exist_ok=True)
-                if os.path.commonpath([stage_real, os.path.realpath(target_parent)]) != stage_real:
-                    raise CacheError(f"archive member escapes staging dir: {rel!r}")
-                file_h = hashlib.sha256()
-                written = 0
-                with open(target, "wb") as out_fh:
-                    while True:
-                        chunk = fh.read(STREAM_CHUNK_BYTES)
-                        if not chunk:
-                            break
-                        written += len(chunk)
-                        if written > member.size or written > DEFAULT_MAX_FILE_BYTES:
-                            raise CacheError(f"archive member exceeded declared size: {rel!r}")
-                        file_h.update(chunk)
-                        out_fh.write(chunk)
-                if written != member.size:
-                    raise CacheError(f"truncated archive member: {rel!r}")
-                os.chmod(target, 0o755 if (member.mode & 0o111) else 0o644)
-                extracted_files[rel] = (file_h.hexdigest(), written)
+                        target = os.path.join(stage_real, *rel.split("/"))
+                        target_parent = os.path.dirname(target)
+                        os.makedirs(target_parent, mode=0o755, exist_ok=True)
+                        if os.path.commonpath([stage_real, os.path.realpath(target_parent)]) != stage_real:
+                            raise CacheError(f"archive member escapes staging dir: {rel!r}")
+                        file_h = hashlib.sha256()
+                        written = 0
+                        with open(target, "wb") as out_fh:
+                            while True:
+                                chunk = fh.read(STREAM_CHUNK_BYTES)
+                                if not chunk:
+                                    break
+                                written += len(chunk)
+                                if written > member.size or written > DEFAULT_MAX_FILE_BYTES:
+                                    raise CacheError(f"archive member exceeded declared size: {rel!r}")
+                                file_h.update(chunk)
+                                out_fh.write(chunk)
+                        if written != member.size:
+                            raise CacheError(f"truncated archive member: {rel!r}")
+                        os.chmod(target, 0o755 if (member.mode & 0o111) else 0o644)
+                        extracted_files[rel] = (file_h.hexdigest(), written)
 
         if manifest is None:
             raise CacheError("missing inix-cache-manifest.json in archive")
@@ -680,8 +702,8 @@ def unpack_cache_archive(
 
         manifest_dirs = manifest.get("dirs")
         if manifest_dirs is not None:
-            if not isinstance(manifest_dirs, list):
-                raise CacheError("manifest dirs field must be a JSON array")
+            if not isinstance(manifest_dirs, list) or not all(isinstance(d, str) for d in manifest_dirs):
+                raise CacheError("manifest dirs field must be a JSON array of strings")
             if set(manifest_dirs) != extracted_dirs:
                 raise CacheError("archive directories do not match manifest dir list")
 
@@ -721,6 +743,7 @@ def unpack_cache_archive(
         OSError,
         UnicodeDecodeError,
         ValueError,
+        TypeError,
         RecursionError,
     ) as exc:
         if staging is not None and os.path.exists(staging):

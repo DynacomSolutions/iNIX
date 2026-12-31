@@ -111,6 +111,40 @@ class RemoteCacheTest(unittest.TestCase):
         )
         self.assertEqual(base, same)
 
+        # Key isolation by target triple, SDK version, and toolchain digest.
+        diff_target = remote_cache.compute_cache_key(
+            toolchain_digest="tc-v1",
+            target_triple="arm64-apple-macosx",
+            sdk_version="27.1",
+            manifest_hash="manifest-abc",
+            kind="swiftpm",
+            host_arch="x86_64",
+        )
+        self.assertNotEqual(base["key"], diff_target["key"])
+        self.assertNotEqual(base["restore_keys"], diff_target["restore_keys"])
+
+        diff_sdk = remote_cache.compute_cache_key(
+            toolchain_digest="tc-v1",
+            target_triple="arm64-apple-ios-simulator",
+            sdk_version="26.5",
+            manifest_hash="manifest-abc",
+            kind="swiftpm",
+            host_arch="x86_64",
+        )
+        self.assertNotEqual(base["key"], diff_sdk["key"])
+        self.assertNotEqual(base["restore_keys"], diff_sdk["restore_keys"])
+
+        diff_tc = remote_cache.compute_cache_key(
+            toolchain_digest="tc-v2",
+            target_triple="arm64-apple-ios-simulator",
+            sdk_version="27.1",
+            manifest_hash="manifest-abc",
+            kind="swiftpm",
+            host_arch="x86_64",
+        )
+        self.assertNotEqual(base["key"], diff_tc["key"])
+        self.assertNotEqual(base["restore_keys"], diff_tc["restore_keys"])
+
         # Unambiguous kind/arch boundary.
         k1 = remote_cache.compute_cache_key(
             toolchain_digest="tc", target_triple="arm64-apple-ios", sdk_version="27.1",
@@ -281,15 +315,79 @@ class RemoteCacheTest(unittest.TestCase):
             with self.assertRaises(remote_cache.CacheError):
                 remote_cache.unpack_cache_archive(arch1, unmarked, expected_key="k1", strict=False)
 
+            # Wrong expected key is rejected (both strict and non-strict fallback).
+            with self.assertRaises(remote_cache.CacheError):
+                remote_cache.unpack_cache_archive(arch1, os.path.join(td, "d-wrong-strict"), expected_key="wrong", strict=True)
+            res_wrong = remote_cache.unpack_cache_archive(arch1, os.path.join(td, "d-wrong"), expected_key="wrong", strict=False)
+            self.assertEqual(res_wrong["status"], "corrupt_fallback")
+            self.assertFalse(os.path.exists(os.path.join(td, "d-wrong")))
+
+            # Symlink, path traversal, and hardlink rejection in unpack.
+            sym_arch = os.path.join(td, "sym.tar.gz")
+            _write_tar_gz(sym_arch, [("sym", "evil", b"/etc/passwd")])
+            with self.assertRaises(remote_cache.CacheError):
+                remote_cache.unpack_cache_archive(sym_arch, os.path.join(td, "d-sym"), expected_key="k1", strict=True)
+
+            trav_arch = os.path.join(td, "trav.tar.gz")
+            _write_tar_gz(trav_arch, [("reg", "../escape.txt", b"boom")])
+            with self.assertRaises(remote_cache.CacheError):
+                remote_cache.unpack_cache_archive(trav_arch, os.path.join(td, "d-trav"), expected_key="k1", strict=True)
+
+            lnk_arch = os.path.join(td, "lnk.tar.gz")
+            _write_tar_gz(lnk_arch, [("lnk", "hl", b"repo.git/HEAD")])
+            with self.assertRaises(remote_cache.CacheError):
+                remote_cache.unpack_cache_archive(lnk_arch, os.path.join(td, "d-lnk"), expected_key="k1", strict=True)
+
+            # Symlink rejection in pack.
+            os.symlink(os.path.join(src, "repo.git", "HEAD"), os.path.join(src, "bad-link"))
+            with self.assertRaises(remote_cache.CacheError):
+                remote_cache.pack_cache_dir(src, os.path.join(td, "bad-pack.tar.gz"), cache_key="k1")
+            os.unlink(os.path.join(src, "bad-link"))
+
+            # SHA-256 mismatch in manifest is rejected.
+            bad_sha_arch = os.path.join(td, "bad-sha.tar.gz")
+            bad_manifest = json.dumps({
+                "schema_version": remote_cache.SCHEMA_VERSION,
+                "key": "k1",
+                "dirs": [],
+                "files": {"a.bin": {"sha256": "0" * 64, "size": 5, "mode": "0o644"}},
+            }).encode("utf-8")
+            _write_tar_gz(bad_sha_arch, [
+                ("reg", "inix-cache-manifest.json", bad_manifest),
+                ("reg", "a.bin", b"hello"),
+            ])
+            with self.assertRaises(remote_cache.CacheError):
+                remote_cache.unpack_cache_archive(bad_sha_arch, os.path.join(td, "d-bad-sha"), expected_key="k1", strict=True)
+
+            # Malformed manifest dirs ([[]]) returns corrupt_fallback cleanly (no TypeError crash).
+            bad_dirs_arch = os.path.join(td, "bad-dirs.tar.gz")
+            bad_dirs_manifest = json.dumps({
+                "schema_version": remote_cache.SCHEMA_VERSION,
+                "key": "k1",
+                "dirs": [[]],
+                "files": {},
+            }).encode("utf-8")
+            _write_tar_gz(bad_dirs_arch, [("reg", "inix-cache-manifest.json", bad_dirs_manifest)])
+            r_bad_dirs = remote_cache.unpack_cache_archive(bad_dirs_arch, os.path.join(td, "d-bad-dirs"), expected_key="k1", strict=False)
+            self.assertEqual(r_bad_dirs["status"], "corrupt_fallback")
+
+            # Byte-budget enforcement (bounded decompressed stream).
+            with mock.patch.object(remote_cache, "DEFAULT_MAX_TOTAL_BYTES", 10), \
+                 mock.patch.object(remote_cache, "STREAM_HEADER_SLACK_BYTES", 0):
+                r_budget = remote_cache.unpack_cache_archive(arch1, os.path.join(td, "d-budget"), expected_key="k1", strict=False)
+                self.assertEqual(r_budget["status"], "corrupt_fallback")
+                self.assertTrue(any("byte budget" in w for w in r_budget["warnings"]))
+
             # Truncated gzip self-heals cleanly without crashing.
-            raw_gz = open(arch1, "rb").read()
+            with open(arch1, "rb") as fh:
+                raw_gz = fh.read()
             trunc = os.path.join(td, "trunc.tar.gz")
             with open(trunc, "wb") as fh:
                 fh.write(raw_gz[: max(10, len(raw_gz) // 2)])
             r_trunc = remote_cache.unpack_cache_archive(trunc, os.path.join(td, "d-trunc"), expected_key="k1", strict=False)
             self.assertEqual(r_trunc["status"], "corrupt_fallback")
 
-            # Plain (uncompressed) tar rejected by strict r:gz.
+            # Plain (uncompressed) tar rejected by strict gzip reader.
             plain_tar = os.path.join(td, "plain.tar")
             with tarfile.open(plain_tar, "w") as tf:
                 ti = tarfile.TarInfo("inix-cache-manifest.json")
@@ -299,12 +397,11 @@ class RemoteCacheTest(unittest.TestCase):
             r_plain = remote_cache.unpack_cache_archive(plain_tar, os.path.join(td, "d-plain"), expected_key="k1", strict=False)
             self.assertEqual(r_plain["status"], "corrupt_fallback")
 
-            # Deeply nested JSON manifest triggers RecursionError which self-heals cleanly.
-            nested = os.path.join(td, "nested.tar.gz")
-            depth = 2000
-            _write_tar_gz(nested, [("reg", "inix-cache-manifest.json", b"[" * depth + b"]" * depth)])
-            r_nested = remote_cache.unpack_cache_archive(nested, os.path.join(td, "d-nested"), expected_key="k1", strict=False)
-            self.assertEqual(r_nested["status"], "corrupt_fallback")
+            # Real RecursionError handler test (mocked to be Python-version independent).
+            with mock.patch.object(remote_cache.json, "loads", side_effect=RecursionError("maximum recursion depth exceeded")):
+                r_nested = remote_cache.unpack_cache_archive(arch1, os.path.join(td, "d-nested"), expected_key="k1", strict=False)
+                self.assertEqual(r_nested["status"], "corrupt_fallback")
+                self.assertTrue(any("recursion" in w.lower() for w in r_nested["warnings"]))
 
             # CLI unpack requires --expected-key or --allow-any-key.
             cli_no_key = subprocess.run(
@@ -404,21 +501,54 @@ class MetalCacheSyncTest(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(r1, corrupt_hex)))
             self.assertTrue(os.path.isfile(os.path.join(r1, "keep-me", "note.txt")))
 
+            # Corrupt entry directory replacement.
+            bad_entry_dir = os.path.join(r2, key)
+            os.makedirs(bad_entry_dir)
+            with open(os.path.join(bad_entry_dir, "manifest.json"), "w", encoding="utf-8") as fh:
+                fh.write("{corrupt")
+            res_heal_dir = metal_sync.unpack_or_merge_metal_cache(good_arch, r2, strict=True)
+            self.assertEqual(res_heal_dir["replaced_corrupt"], 1)
+
+            # Corrupt regular file at 64-hex entry path replaced cleanly (no ENOTDIR).
+            r3 = os.path.join(td, "r3")
+            os.makedirs(r3)
+            with open(os.path.join(r3, key), "w", encoding="utf-8") as fh:
+                fh.write("not a dir")
+            res_heal_file = metal_sync.unpack_or_merge_metal_cache(good_arch, r3, strict=True)
+            self.assertEqual(res_heal_file["replaced_corrupt"], 1)
+            self.assertTrue(os.path.isdir(os.path.join(r3, key)))
+
+            # Corrupt symlink at 64-hex entry path replaced cleanly (no ENOTDIR).
+            r4 = os.path.join(td, "r4")
+            os.makedirs(r4)
+            os.symlink("/nonexistent/target", os.path.join(r4, key))
+            res_heal_sym = metal_sync.unpack_or_merge_metal_cache(good_arch, r4, strict=True)
+            self.assertEqual(res_heal_sym["replaced_corrupt"], 1)
+            self.assertTrue(os.path.isdir(os.path.join(r4, key)) and not os.path.islink(os.path.join(r4, key)))
+
+            # Byte-budget enforcement (bounded decompressed stream).
+            with mock.patch.object(metal_sync, "MAX_TOTAL_BYTES", 10), \
+                 mock.patch.object(metal_sync, "STREAM_HEADER_SLACK_BYTES", 0):
+                res_budget = metal_sync.unpack_or_merge_metal_cache(good_arch, r2, strict=False)
+                self.assertEqual(res_budget["status"], "corrupt_fallback")
+                self.assertTrue(any("byte budget" in w for w in res_budget["warnings"]))
+
             # Truncated gzip self-heals cleanly.
-            raw = open(good_arch, "rb").read()
+            with open(good_arch, "rb") as fh:
+                raw = fh.read()
             trunc = os.path.join(td, "trunc.tar.gz")
             with open(trunc, "wb") as fh:
                 fh.write(raw[: max(10, len(raw) // 2)])
             res_trunc = metal_sync.unpack_or_merge_metal_cache(trunc, r2, strict=False)
             self.assertEqual(res_trunc["status"], "corrupt_fallback")
 
-            # Deeply nested JSON index self-heals cleanly.
-            nested = os.path.join(td, "nested.tar.gz")
-            _write_tar_gz(nested, [("reg", "index.json", b"[" * 2000 + b"]" * 2000)])
-            res_nested = metal_sync.unpack_or_merge_metal_cache(nested, r2, strict=False)
-            self.assertEqual(res_nested["status"], "corrupt_fallback")
+            # Real RecursionError handler test (mocked to be Python-version independent).
+            with mock.patch.object(metal_sync.json, "loads", side_effect=RecursionError("maximum recursion depth exceeded")):
+                res_nested = metal_sync.unpack_or_merge_metal_cache(good_arch, r2, strict=False)
+                self.assertEqual(res_nested["status"], "corrupt_fallback")
+                self.assertTrue(any("recursion" in w.lower() for w in res_nested["warnings"]))
 
-            # Symlink and traversal rejection.
+            # Symlink and traversal rejection in Metal archive.
             trav = os.path.join(td, "trav.tar.gz")
             _write_tar_gz(trav, [("reg", "../escape.air", b"bad")])
             self.assertEqual(metal_sync.unpack_or_merge_metal_cache(trav, r2, strict=False)["status"], "corrupt_fallback")
@@ -426,9 +556,11 @@ class MetalCacheSyncTest(unittest.TestCase):
             _write_tar_gz(sym, [("sym", f"{'a' * 64}/shader.air", b"/etc/passwd")])
             self.assertEqual(metal_sync.unpack_or_merge_metal_cache(sym, r2, strict=False)["status"], "corrupt_fallback")
 
-            # Non-EEXIST OSError (ENOSPC) is re-raised instead of silently skipped.
+            # ENOTEMPTY race treated as skipped_existing; ENOSPC still re-raised.
             staged = os.path.join(td, "staged")
             os.makedirs(staged)
+            with mock.patch("os.replace", side_effect=OSError(errno.ENOTEMPTY, "Directory not empty")):
+                self.assertEqual(metal_sync._install_entry_atomically(r2, "c" * 64, staged), "skipped_existing")
             with mock.patch("os.replace", side_effect=OSError(errno.ENOSPC, "No space left on device")):
                 with self.assertRaises(OSError) as ctx:
                     metal_sync._install_entry_atomically(r2, "b" * 64, staged)

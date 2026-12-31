@@ -616,7 +616,7 @@ sh .github/actions/setup/remote-cache.sh actions-cache \
   --input Package.swift
 ```
 
-Use `remote-cache.sh dirs --cache-root DIR --create --format env` to create and export the wired environment variables (`SCCACHE_DIR` and `INIX_METAL_SHADER_CACHE`). Pass the returned `swiftpm_scratch` directory directly to `swift build --scratch-path`.
+Use `remote-cache.sh dirs --cache-root DIR --create --format env` to create and export the wired environment variables (`SCCACHE_DIR` and `INIX_METAL_SHADER_CACHE`). Read `swiftpm_scratch` from `remote-cache.sh dirs --cache-root DIR --format json` (or `swiftpm_scratch_path` from `actions-cache`) and pass it directly to `swift build --scratch-path`.
 
 ### BuildKit registry cache flags
 

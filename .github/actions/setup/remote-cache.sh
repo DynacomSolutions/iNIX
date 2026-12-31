@@ -8,7 +8,7 @@
 #   remote-cache.sh buildkit-flags --registry-ref REF --target-triple T --sdk-version S --toolchain-digest D [...]
 #   remote-cache.sh dirs --cache-root DIR [--create] [--format json|env]
 #   remote-cache.sh pack --source-dir DIR --archive FILE.tar.gz --key KEY
-#   remote-cache.sh unpack --archive FILE.tar.gz --dest-dir DIR [--expected-key KEY] [--strict]
+#   remote-cache.sh unpack --archive FILE.tar.gz --dest-dir DIR (--expected-key KEY | --allow-any-key) [--strict]
 #   remote-cache.sh metal-pack --cache-dir DIR --archive FILE.tar.gz [--evict-corrupt]
 #   remote-cache.sh metal-unpack --archive FILE.tar.gz --dest-dir DIR [--strict]
 #   remote-cache.sh metal-merge --dest-dir DIR --archive FILE.tar.gz [--strict]

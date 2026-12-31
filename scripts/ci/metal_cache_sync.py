@@ -51,8 +51,26 @@ ALLOWED_ENTRY_FILES = frozenset(
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 MAX_ENTRY_BYTES = 128 * 1024 * 1024  # 128 MiB per shader file
 MAX_TOTAL_BYTES = 512 * 1024 * 1024  # 512 MiB total extracted budget
+STREAM_HEADER_SLACK_BYTES = 16 * 1024 * 1024  # 16 MiB slack for tar/PAX headers
 MAX_ENTRIES = 50000
 STREAM_CHUNK_BYTES = 64 * 1024
+
+
+class _BoundedReader:
+    """Wraps a readable binary stream and caps total decompressed bytes read."""
+
+    def __init__(self, stream: t.BinaryIO, max_bytes: int) -> None:
+        self._stream = stream
+        self._max_bytes = max_bytes
+        self._read = 0
+
+    def read(self, size: int = -1) -> bytes:
+        chunk = self._stream.read(size)
+        if chunk:
+            self._read += len(chunk)
+            if self._read > self._max_bytes:
+                raise ValueError(f"decompressed archive exceeds byte budget ({self._max_bytes} bytes)")
+        return chunk
 
 
 def _sha256(data: bytes) -> str:
@@ -343,26 +361,32 @@ def _install_entry_atomically(dest_dir: str, key: str, staged_entry_dir: str) ->
             replaced_corrupt = True
 
     os.chmod(staged_entry_dir, 0o755)
-    stale_dir = None
+    stale_path = None
     try:
         if replaced_corrupt:
-            stale_dir = tempfile.mkdtemp(prefix=f"{key}.stale.", dir=dest_dir)
             try:
-                os.replace(entry_path, stale_dir)
+                est = os.lstat(entry_path)
+                if stat.S_ISDIR(est.st_mode) and not stat.S_ISLNK(est.st_mode):
+                    stale_path = tempfile.mkdtemp(prefix=f"{key}.stale.", dir=dest_dir)
+                else:
+                    fd, stale_path = tempfile.mkstemp(prefix=f"{key}.stale.", dir=dest_dir)
+                    os.close(fd)
+                os.replace(entry_path, stale_path)
             except OSError:
-                shutil.rmtree(stale_dir, ignore_errors=True)
-                stale_dir = None
+                if stale_path and os.path.lexists(stale_path):
+                    _remove_path_safely(stale_path)
+                stale_path = None
         try:
             os.replace(staged_entry_dir, entry_path)
         except OSError as exc:
-            if isinstance(exc, FileExistsError) or exc.errno == errno.EEXIST:
+            if isinstance(exc, FileExistsError) or exc.errno in (errno.EEXIST, errno.ENOTEMPTY):
                 # Concurrent writer installed the same content-addressed entry.
                 return "skipped_existing"
             raise
         return "replaced_corrupt" if replaced_corrupt else "imported"
     finally:
-        if stale_dir and os.path.lexists(stale_dir):
-            _remove_path_safely(stale_dir)
+        if stale_path and os.path.lexists(stale_path):
+            _remove_path_safely(stale_path)
 
 
 def unpack_or_merge_metal_cache(
@@ -411,60 +435,66 @@ def unpack_or_merge_metal_cache(
         total_bytes = 0
         member_count = 0
 
-        with tarfile.open(archive_path, mode="r:gz") as tf:
-            for member in tf:
-                member_count += 1
-                if member_count > (MAX_ENTRIES * 3) + 1:
-                    raise ValueError(f"archive exceeds max member count ({member_count})")
-                if member.issym() or member.islnk():
-                    raise ValueError(f"symlink/hardlink rejected in archive: {member.name!r}")
-                if not member.isreg():
-                    raise ValueError(f"non-regular member rejected in archive: {member.name!r}")
-                rel = _validate_archive_member_name(member.name)
-                if rel in seen_members:
-                    raise ValueError(f"duplicate member rejected in archive: {rel!r}")
-                seen_members.add(rel)
-                if member.size < 0 or member.size > MAX_ENTRY_BYTES:
-                    raise ValueError(f"member exceeds max size: {rel!r}")
-                total_bytes += member.size
-                if total_bytes > MAX_TOTAL_BYTES:
-                    raise ValueError(f"archive exceeds total extracted byte budget ({MAX_TOTAL_BYTES} bytes)")
+        stream_budget = MAX_TOTAL_BYTES + STREAM_HEADER_SLACK_BYTES
+        with open(archive_path, "rb") as raw_fh:
+            with gzip.GzipFile(filename="", mode="rb", fileobj=raw_fh) as gz_fh:
+                bounded = _BoundedReader(gz_fh, stream_budget)
+                with tarfile.open(fileobj=bounded, mode="r|") as tf:
+                    for member in tf:
+                        member_count += 1
+                        if member_count > (MAX_ENTRIES * 3) + 1:
+                            raise ValueError(f"archive exceeds max member count ({member_count})")
+                        if member.issym() or member.islnk():
+                            raise ValueError(f"symlink/hardlink rejected in archive: {member.name!r}")
+                        if not member.isreg():
+                            raise ValueError(f"non-regular member rejected in archive: {member.name!r}")
+                        rel = _validate_archive_member_name(member.name)
+                        if rel in seen_members:
+                            raise ValueError(f"duplicate member rejected in archive: {rel!r}")
+                        seen_members.add(rel)
+                        if member.size < 0 or member.size > MAX_ENTRY_BYTES:
+                            raise ValueError(f"member exceeds max size: {rel!r}")
+                        total_bytes += member.size
+                        if total_bytes > MAX_TOTAL_BYTES:
+                            raise ValueError(
+                                f"archive exceeds total extracted byte budget ({MAX_TOTAL_BYTES} bytes)"
+                            )
 
-                fh = tf.extractfile(member)
-                if fh is None:
-                    raise ValueError(f"cannot read member: {rel!r}")
+                        fh = tf.extractfile(member)
+                        if fh is None:
+                            raise ValueError(f"cannot read member: {rel!r}")
 
-                if rel == INDEX_NAME:
-                    if member.size > 16 * 1024 * 1024:
-                        raise ValueError("index.json exceeds 16 MiB limit")
-                    raw_idx = fh.read(member.size + 1)
-                    if len(raw_idx) != member.size:
-                        raise ValueError("truncated index.json member")
-                    parsed = json.loads(raw_idx.decode("utf-8"))
-                    if not isinstance(parsed, dict):
-                        raise ValueError("index.json must be a JSON object")
-                    index_obj = parsed
-                else:
-                    key, fname = rel.split("/")
-                    entry_stage = os.path.join(staging_root, key)
-                    os.makedirs(entry_stage, mode=0o755, exist_ok=True)
-                    target = os.path.join(entry_stage, fname)
-                    file_h = hashlib.sha256()
-                    written = 0
-                    with open(target, "wb") as out_fh:
-                        while True:
-                            chunk = fh.read(STREAM_CHUNK_BYTES)
-                            if not chunk:
-                                break
-                            written += len(chunk)
-                            if written > member.size or written > MAX_ENTRY_BYTES:
-                                raise ValueError(f"member exceeded declared size: {rel!r}")
-                            file_h.update(chunk)
-                            out_fh.write(chunk)
-                    if written != member.size:
-                        raise ValueError(f"truncated member: {rel!r}")
-                    os.chmod(target, 0o644)
-                    grouped_sha.setdefault(key, {})[fname] = file_h.hexdigest()
+                        if rel == INDEX_NAME:
+                            if member.size > 16 * 1024 * 1024:
+                                raise ValueError("index.json exceeds 16 MiB limit")
+                            raw_idx = fh.read(member.size + 1)
+                            if len(raw_idx) != member.size:
+                                raise ValueError("truncated index.json member")
+                            parsed = json.loads(raw_idx.decode("utf-8"))
+                            if not isinstance(parsed, dict):
+                                raise ValueError("index.json must be a JSON object")
+                            index_obj = parsed
+                        else:
+                            key, fname = rel.split("/")
+                            entry_stage = os.path.join(staging_root, key)
+                            os.makedirs(entry_stage, mode=0o755, exist_ok=True)
+                            target = os.path.join(entry_stage, fname)
+                            file_h = hashlib.sha256()
+                            written = 0
+                            with open(target, "wb") as out_fh:
+                                while True:
+                                    chunk = fh.read(STREAM_CHUNK_BYTES)
+                                    if not chunk:
+                                        break
+                                    written += len(chunk)
+                                    if written > member.size or written > MAX_ENTRY_BYTES:
+                                        raise ValueError(f"member exceeded declared size: {rel!r}")
+                                    file_h.update(chunk)
+                                    out_fh.write(chunk)
+                            if written != member.size:
+                                raise ValueError(f"truncated member: {rel!r}")
+                            os.chmod(target, 0o644)
+                            grouped_sha.setdefault(key, {})[fname] = file_h.hexdigest()
 
         if index_obj is None:
             raise ValueError("missing index.json in archive")
