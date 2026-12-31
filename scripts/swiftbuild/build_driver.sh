@@ -40,9 +40,9 @@ one() {  # runs inside the namespace, with WORK/b$i mounted at $BM
   # The Swift module hash covers input mtimes (as the clang module cache does, see offline-rebuild/cells.sh): pin every source and checkout to the epoch.
   (cd "$B/swift-package-manager" && swift package resolve $FRV) > "$WORK/resolve-$i.log" 2>&1
   find "$B" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
-  # Memory-aware job cap (respects INIX_JOBS override, cgroup v2 limits, and /proc/meminfo).
+  # Memory-aware job cap (precedence: INIX_JOBS > SWIFT_BUILD_JOBS > cgroup v2 / /proc/meminfo).
   # DRIVER_SWIFT_FLAGS (10.INIX-742): extra `swift build` flags, e.g. the SQLite header folder in a CI pod (swiftpm-driver-inputs.sh); empty on the host
-  JOBS=${INIX_JOBS:-${SWIFT_BUILD_JOBS:-$(python3 -I "$H/../ci/parallel_jobs.py" --mode build 2>/dev/null || echo 8)}}
+  JOBS="$(python3 -I "$H/../ci/parallel_jobs.py" --mode build)"
   BUILD=(swift build -c release -j "$JOBS" --build-system native $FRV $DRIVER_SWIFT_FLAGS --product swift-build)
   (cd "$B/swift-package-manager" && "${BUILD[@]}") > "$WORK/build-$i.log" 2>&1
   # Pass 2: SwiftPM writes the module.modulemap of C targets during planning with the current time; Clang records that mtime in each .pcm, and the DWO ids and

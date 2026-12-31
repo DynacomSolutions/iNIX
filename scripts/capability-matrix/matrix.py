@@ -7,7 +7,7 @@
 
 Offline, stdlib only. The nine stages per platform (and app extensions) live in stages.json beside this file; every cell cites a run id
 ("run:N", must appear in a committed doc), a PR ("pr:N", must appear in TASKS.md or a doc) or an evidence path ("path#stages.X" is also checked
-against that file's stage status). States: demonstrated, partial, unsupported, unverified; negative results sit in their own list, never as support.
+against that file's stage status). States: demonstrated, partial, unverified; negative results sit in their own list, never as support.
 API rows (watchOS, visionOS) still derive from evidence JSON; stages.json "api_overrides" may replace a non-pass cell once a later row closed it. Inputs: the 5.INIX-024..027 and 7.INIX-035..037 evidence files, the INIX-003 inventory CSV,
 the INIX-146 SDK availability JSON and TASKS.md (owner rows must exist). No cell is ever defaulted to pass.
 """
@@ -25,7 +25,7 @@ OUT_JSON = "docs/research/inix-038-capability-matrix.json"
 OUT_MD = "docs/research/inix-038-capability-matrix.md"
 PLATFORMS = ("watchOS", "visionOS")
 STAGES = ("compile", "link", "resources", "sign", "package", "install", "run", "test", "distribute")
-STATES = ("demonstrated", "partial", "unsupported", "unverified")
+STATES = ("demonstrated", "partial", "unverified")
 ASSERTIONS = ("compile", "link", "package", "runtime")
 # worst first; not_applicable only wins when nothing else reports
 RANK = ["fail", "unsupported", "gap", "not_run", "unverified", "partial", "pass", "unavailable", "not_applicable"]
@@ -122,6 +122,7 @@ def build():
         "sources": {p: sha(p) for p in [*EVIDENCE.values(), INVENTORY, SDK146, STAGES_JSON]},
         "scope": "iOS, iPadOS, tvOS, macOS, watchOS and visionOS by the nine stages and app extensions (stages.json); inventory API rows with evidence in 5.INIX-024..027 or 7.INIX-035..037, for watchOS and visionOS",
         "rows": rows, "stages": {k: v for k, v in S["platforms"].items()}, "extensions": S["extensions"],
+        "stage_states": S.get("states", []),
         "negative_results": S["negative_results"],
     }
 
@@ -250,6 +251,10 @@ def validate(m):
                 cell("%s/%s/%s" % (r["id"], plat, a), c)
                 if c["result"] in ("partial", "unsupported"):
                     owner("%s/%s/%s" % (r["id"], plat, a), c, False)
+    if "unsupported" in m.get("stage_states", ()):
+        errs.append("stages.json states list forbids 'unsupported' (see docs/PARITY-INVARIANT.md)")
+    elif m.get("stage_states") and list(m["stage_states"]) != list(STATES):
+        errs.append("stages.json states %r does not match %s" % (m["stage_states"], list(STATES)))
     groups = [(plat, cells) for plat, cells in m["stages"].items()] + list(m["extensions"].items())
     for name, cells in groups:
         if "same_as" in cells:
@@ -385,6 +390,8 @@ def self_test():
         assert any("without an owner" in e for e in stages_edit(lambda d: d["platforms"]["macOS"]["test"].pop("owner")))
         assert any("no citation" in e for e in stages_edit(lambda d: d["platforms"]["tvOS"]["sign"].update(cites=[])))
         assert any("not one of" in e for e in stages_edit(lambda d: d["platforms"]["tvOS"]["sign"].update(state="pass")))
+        assert any("not one of" in e for e in stages_edit(lambda d: d["platforms"]["tvOS"]["sign"].update(state="unsupported")))
+        assert any("forbids 'unsupported'" in e for e in stages_edit(lambda d: d["states"].append("unsupported")))
         assert any("unverified but" in e for e in stages_edit(lambda d: d["platforms"]["tvOS"]["compile"].update(state="unverified", no_owner="x")))
         assert any("differs from the evidence" in e for e in stages_edit(lambda d: d["platforms"]["tvOS"]["sign"].update(limits="edited")))  # not regenerated
         assert any("evidence already says pass" in str(e) for e in [_raises(lambda: stages_edit(lambda d: d["api_overrides"].append(dict(d["api_overrides"][0], id="asset-catalog", assertion="compile", platform="watchOS"))))])

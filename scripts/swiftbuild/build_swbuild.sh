@@ -26,7 +26,7 @@ one() {  # runs inside the namespace, with WORK/b$i mounted at $BM
   (cd "$B/swift-build" && swift package resolve $FRV) > "$WORK/resolve-$i.log" 2>&1
   find "$B" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
   # SWB_SWIFT_FLAGS (10.INIX-839): extra `swift build` flags, e.g. the SQLite header folder in a CI pod (swbuild-inputs.sh); empty on the host
-  JOBS=${INIX_JOBS:-${SWIFT_BUILD_JOBS:-$(python3 -I "$H/../ci/parallel_jobs.py" --mode build 2>/dev/null || echo 8)}}
+  JOBS="$(python3 -I "$H/../ci/parallel_jobs.py" --mode build)"
   BUILD() { (cd "$B/swift-build" && swift build -c release -j "$JOBS" --build-system native $FRV $SWB_SWIFT_FLAGS --product "$1"); }
   BUILD swbuild > "$WORK/build-$i.log" 2>&1; BUILD SWBBuildServiceBundle >> "$WORK/build-$i.log" 2>&1
   # Pass 2 as in build_driver.sh: keep the generated modulemaps with the epoch as mtime, wipe products and database, build again.

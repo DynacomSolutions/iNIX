@@ -74,10 +74,11 @@ Mandatory means the stages of iOS, iPadOS, macOS and tvOS in 058 sections 3.1 to
 | G10 | Metal Wine route not compared with Xcode 27's Metal compiler, and not shown inside an unprivileged Docker build container. The Metal compiler service aborts on LLVM 22 attribute encodings (4.INIX-439 #388), so Apple-side version drift matters. | R1, R2 | `inix-168-metal-wine.md` (host-level `unshare`); 4.INIX-414 (Xcode 26.0 only) |
 | G11 | Mac Catalyst: link only (macabi); no `.app`, signing or run. Catalyst is not named in the requirements, so this needs an owner scope decision before work. **Update 2026-10-29: the owner put Catalyst in scope; 10.INIX-526 builds, signs, notarises and launches the Catalyst `.app` (partial: no UI, `Assets.car` and icon template not Xcode's), `docs/research/inix-526-catalyst-app.md`.** | wider scope | 058 section 3.2 compile row |
 
-### 2.3 Owner-dropped or negative (not tasks)
+### 2.3 Needs Hardware, partial, refusal, and non-product host limits
 
-- Device-signed development and ad hoc IPAs, device install and run, Developer ID Installer `.pkg`, certificate issuance from a CSR, device registration: dropped or parked by the owner (058 section 2.4; 8.INIX-142, 8.INIX-143, 8.INIX-296, 8.INIX-434, 7.INIX-436).
-- Simulator on x86 Linux, Linux-only macOS guest, Darling, standalone watchOS-only IPA validation: negative results, binding (058 section 1.1).
+- Device-signed development and ad hoc IPAs, device install and run, Developer ID Installer `.pkg`, certificate issuance from a CSR, and device registration: `partial` / `Needs Hardware` (active scope under `docs/PARITY-INVARIANT.md` and `docs/research/inix-058-verdict.md`, never dropped; see 8.INIX-142, 8.INIX-143, 8.INIX-296, 8.INIX-434, 7.INIX-436).
+- Simulator on x86 Linux, Linux-only macOS guest, and Darling: non-product host limits (058 section 1.1).
+- Standalone watchOS-only IPA validation without an upload: `refusal` (Apple StoreConnect refusal rule; 058 section 5).
 - `.reality` compilation and a general MSL front end: `partial`, active work with zero non-`x86_64` parity gaps (see `docs/PARITY-INVARIANT.md` and `docs/research/inix-058-verdict.md`).
 - A real macOS 27 host is not available on the runner pool (macOS 26.5 is the newest; 8.INIX-297 #512). It is an external dependency, not a build task.
 - Third-party SDK provenance: the SDKs come from the public Cirrus tart image (manifest sha256 `71d9dc1d...` for 27.0, `2e0dce09...` for 27.1), not from Apple. The requirements permit owner-authorised vendor SDK copies from a MacBook; use that only as a fallback if Cirrus stops publishing (see 3.1).

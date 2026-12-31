@@ -19,8 +19,8 @@ if [ ! -d src ]; then
   git -C src checkout -q $C
   git -C src apply "$HERE/x1.patch"
 fi
-JOBS=${INIX_JOBS:-$(python3 -I "$HERE/../ci/parallel_jobs.py" --mode build)}
-LINK_JOBS=${INIX_LINK_JOBS:-$(python3 -I "$HERE/../ci/parallel_jobs.py" --mode link)}
+JOBS="$(python3 -I "$HERE/../ci/parallel_jobs.py" --mode build)"
+LINK_JOBS="$(python3 -I "$HERE/../ci/parallel_jobs.py" --mode link)"
 cmake -G Ninja -S src/llvm -B build -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS=clang -DLLVM_TARGETS_TO_BUILD=AArch64 -DLLVM_ENABLE_ASSERTIONS=OFF \
   -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_EXAMPLES=OFF -DCLANG_INCLUDE_TESTS=OFF -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_LIBXML2=OFF \
   -DCMAKE_C_COMPILER="$L/bin/clang" -DCMAKE_CXX_COMPILER="$L/bin/clang++" -DLLVM_USE_LINKER=lld -DLLVM_PARALLEL_LINK_JOBS="$LINK_JOBS" >/dev/null
