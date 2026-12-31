@@ -7,7 +7,7 @@ Supports the invocations Swift Build and inix-xcodebuild emit:
   metal [options] X.metal -o default.metallib
   metal [options] A.air ... -o default.metallib
 """
-import base64, json, os, pathlib, re, subprocess, sys, tempfile
+import base64, errno, hashlib, json, os, pathlib, re, shutil, stat, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 APPLETOOLS = os.path.normpath(os.path.join(HERE, "../../appletools"))
@@ -18,6 +18,212 @@ import metal as M, msl, mslparse, reflect
 
 VERSION_STRING = "Apple metal version 32023.921 (metalfe-32023.921.6)"
 SIDECAR_SUFFIX = ".inix.metallib"
+SHADER_CACHE_ENV = "INIX_METAL_SHADER_CACHE"
+
+
+def _sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _normalize_cache_flags(argv):
+    """Extract compiler flags that affect compilation output (excluding paths/depfiles)."""
+    drop_with_val = {"-o", "-MF", "-MT", "-MQ"}
+    keep = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a in drop_with_val:
+            i += 2
+            continue
+        if a.startswith("-o") and len(a) > 2:
+            i += 1
+            continue
+        if a.startswith("-"):
+            keep.append(a)
+        i += 1
+    return keep
+
+
+CACHE_COMPILER_MODULES = (
+    ("standin_metal", os.path.realpath(__file__)),
+    ("metal", os.path.join(APPLETOOLS, "metal.py")),
+    ("msl", os.path.join(APPLETOOLS, "msl.py")),
+    ("mslparse", os.path.join(APPLETOOLS, "mslparse.py")),
+    ("reflect", os.path.join(APPLETOOLS, "reflect.py")),
+    ("bcw", os.path.join(APPLETOOLS, "bcw.py")),
+    ("llir", os.path.join(APPLETOOLS, "llir.py")),
+    ("bitcode", os.path.join(APPLETOOLS, "bitcode.py")),
+    ("airv29", os.path.join(APPLETOOLS, "airv29.py")),
+)
+
+
+def _compiler_module_hashes():
+    hashes = {}
+    for name, path in CACHE_COMPILER_MODULES:
+        with open(path, "rb") as fh:
+            hashes[name] = _sha256(fh.read())
+    return hashes
+
+
+def shader_cache_key(
+    source,
+    platform,
+    osver=None,
+    *,
+    src_name="",
+    compile_only=False,
+    driver_name=None,
+    flags=(),
+):
+    """Compute a deterministic content-addressed SHA-256 key for a Metal shader compile."""
+    src_bytes = source.encode("utf-8") if isinstance(source, str) else source
+    payload = json.dumps(
+        {
+            "version": VERSION_STRING,
+            "compiler_modules": _compiler_module_hashes(),
+            "source_sha256": _sha256(src_bytes),
+            "src_name": src_name or "",
+            "platform": platform or "",
+            "osver": str(osver) if osver is not None else "",
+            "mode": "air" if compile_only else "metallib",
+            "driver": driver_name or "",
+            "flags": list(flags),
+        },
+        sort_keys=True,
+    ).encode("utf-8")
+    return _sha256(payload)
+
+
+def _read_regular_bytes(path):
+    st = os.lstat(path)
+    if not stat.S_ISREG(st.st_mode):
+        raise OSError(f"not a regular file: {path}")
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
+def compile_source_cached(
+    source,
+    platform,
+    src_name,
+    *,
+    compile_only=False,
+    driver_name=None,
+    osver=None,
+    flags=(),
+    cache_dir=None,
+):
+    """Compile MSL source using `cache_dir` (content-addressed) when provided.
+
+    Returns `(cache_key, hit, result)` where:
+      - `result` for `compile_only=True` is `(air_bytes, sidecar_bytes)`.
+      - `result` for `compile_only=False` is `(air_bytes, lib_bytes)`.
+    Tampered or corrupt cache entries are treated as misses and cleanly rebuilt.
+    """
+    mode = "air" if compile_only else "metallib"
+    key = shader_cache_key(
+        source,
+        platform,
+        osver,
+        src_name=src_name,
+        compile_only=compile_only,
+        driver_name=driver_name,
+        flags=flags,
+    )
+    corrupt_entry = False
+    if cache_dir:
+        entry = os.path.join(cache_dir, key)
+        meta_path = os.path.join(entry, "manifest.json")
+        air_path = os.path.join(entry, "shader.air")
+        second_name = "shader.inix.metallib" if compile_only else "default.metallib"
+        second_path = os.path.join(entry, second_name)
+        try:
+            if os.path.exists(meta_path) and os.path.exists(air_path) and os.path.exists(second_path):
+                meta = json.loads(_read_regular_bytes(meta_path).decode("utf-8"))
+                air = _read_regular_bytes(air_path)
+                second = _read_regular_bytes(second_path)
+                expected_second_key = "sidecar_sha256" if compile_only else "lib_sha256"
+                if (
+                    isinstance(meta, dict)
+                    and meta.get("key") == key
+                    and meta.get("mode") == mode
+                    and meta.get("air_sha256") == _sha256(air)
+                    and meta.get(expected_second_key) == _sha256(second)
+                ):
+                    return key, True, (air, second)
+                corrupt_entry = True
+            elif os.path.lexists(entry):
+                corrupt_entry = True
+        except (OSError, ValueError, KeyError, TypeError):
+            corrupt_entry = True
+
+    if compile_only:
+        air, funcs, refls, ov_maj = msl.compile_unit_native(
+            source, platform, src_name, driver=False, osver=osver, include_reflection=True
+        )
+        sidecar_data = {
+            "platform": platform,
+            "osver": ov_maj,
+            "funcs": [
+                {
+                    "name": f["name"],
+                    "type": f["type"],
+                    "bitcode": base64.b64encode(f["bitcode"]).decode("ascii"),
+                    "consts": f.get("consts"),
+                    "stage_in": f.get("stage_in"),
+                    "layer": f.get("layer"),
+                    "reflection": base64.b64encode(r).decode("ascii") if r is not None else None,
+                }
+                for f, r in zip(funcs, refls)
+            ],
+        }
+        second = json.dumps(sidecar_data).encode("utf-8")
+    else:
+        drv = (driver_name, None) if driver_name else None
+        air, second = msl.compile_library_native(source, platform, src_name, driver=drv, osver=osver)
+
+    if cache_dir:
+        tmp = None
+        stale = None
+        try:
+            os.makedirs(cache_dir, exist_ok=True)
+            entry = os.path.join(cache_dir, key)
+            tmp = tempfile.mkdtemp(prefix=key + ".", dir=cache_dir)
+            second_name = "shader.inix.metallib" if compile_only else "default.metallib"
+            second_key = "sidecar_sha256" if compile_only else "lib_sha256"
+            with open(os.path.join(tmp, "shader.air"), "wb") as af:
+                af.write(air)
+            with open(os.path.join(tmp, second_name), "wb") as sf:
+                sf.write(second)
+            manifest = {
+                "key": key,
+                "mode": mode,
+                "air_sha256": _sha256(air),
+                second_key: _sha256(second),
+            }
+            with open(os.path.join(tmp, "manifest.json"), "w", encoding="utf-8") as mf:
+                json.dump(manifest, mf, sort_keys=True)
+            if corrupt_entry:
+                stale = tmp + ".stale"
+                try:
+                    os.replace(entry, stale)
+                except OSError:
+                    stale = None
+            try:
+                os.replace(tmp, entry)
+                tmp = None
+            except OSError as exc:
+                if exc.errno not in (errno.EEXIST, errno.ENOTEMPTY, errno.EISDIR):
+                    raise
+                # Another process installed this content-addressed entry concurrently.
+        except OSError:
+            pass
+        finally:
+            if tmp is not None:
+                shutil.rmtree(tmp, ignore_errors=True)
+            if stale is not None:
+                shutil.rmtree(stale, ignore_errors=True)
+    return key, False, (air, second)
 
 _VERSION_MIN_FLAGS = (
     ("-miphonesimulator-version-min=", "iphonesimulator27"),
@@ -123,7 +329,8 @@ def _link_airs(tool, air_paths, out_path, platform, osver, driver=False):
         if not os.path.isfile(sidecar):
             print(f"{tool}: error: cannot link {p} natively without compile metadata ({SIDECAR_SUFFIX})", file=sys.stderr)
             return 1
-        sc = json.load(open(sidecar, "r", encoding="utf-8"))
+        with open(sidecar, "r", encoding="utf-8") as sf:
+            sc = json.load(sf)
         if inferred_plat is None:
             inferred_plat = sc.get("platform")
         if inferred_osver is None:
@@ -151,7 +358,8 @@ def _link_airs(tool, air_paths, out_path, platform, osver, driver=False):
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     drv = (os.path.basename(out_path), refls, None) if driver else None
     lib = M.pack_multi(funcs, plat, driver=drv, osver=ov_maj)
-    open(out_path, "wb").write(lib)
+    with open(out_path, "wb") as of:
+        of.write(lib)
     return 0
 
 
@@ -175,41 +383,36 @@ def main(tool, argv):
         return 1
     src_path = metal_inputs[0]
     plat = platform or "macosx27"
+    cache_dir = os.environ.get(SHADER_CACHE_ENV, "") or None
+    cache_flags = _normalize_cache_flags(argv)
+    driver_name = None if compile_only else os.path.basename(out_path)
     try:
-        source = open(src_path, "r").read()
-        if compile_only:
-            air, funcs, refls, ov_maj = msl.compile_unit_native(source, plat, os.path.basename(src_path), driver=False, osver=osver, include_reflection=True)
-        else:
-            drv = (os.path.basename(out_path), None)
-            air, lib = msl.compile_library_native(source, plat, os.path.basename(src_path), driver=drv, osver=osver)
+        with open(src_path, "r", encoding="utf-8") as sf:
+            source = sf.read()
+        _, _, (air, second) = compile_source_cached(
+            source,
+            plat,
+            os.path.basename(src_path),
+            compile_only=compile_only,
+            driver_name=driver_name,
+            osver=osver,
+            flags=cache_flags,
+            cache_dir=cache_dir,
+        )
     except (OSError, msl.Unsupported, mslparse.ParseError, reflect.Unsupported) as e:
         print(f"{tool}: error: {e}", file=sys.stderr)
         return 1
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     if compile_only:
-        open(out_path, "wb").write(air)
-        sidecar_data = {
-            "platform": plat,
-            "osver": ov_maj,
-            "funcs": [
-                {
-                    "name": f["name"],
-                    "type": f["type"],
-                    "bitcode": base64.b64encode(f["bitcode"]).decode("ascii"),
-                    "consts": f.get("consts"),
-                    "stage_in": f.get("stage_in"),
-                    "layer": f.get("layer"),
-                    "reflection": base64.b64encode(r).decode("ascii") if r is not None else None,
-                }
-                for f, r in zip(funcs, refls)
-            ],
-        }
-        with open(out_path + SIDECAR_SUFFIX, "w", encoding="utf-8") as sf:
-            json.dump(sidecar_data, sf)
+        with open(out_path, "wb") as of:
+            of.write(air)
+        with open(out_path + SIDECAR_SUFFIX, "wb") as sf:
+            sf.write(second)
         if dep_path:
             _write_depfile(dep_path, out_path, [src_path])
     else:
-        open(out_path, "wb").write(lib)
+        with open(out_path, "wb") as of:
+            of.write(second)
     return 0
 
 
