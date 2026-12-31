@@ -254,10 +254,16 @@ RULES2 = {**_LPROJ, ".*\\.dSYM($|/)": {"weight": 11.0}, "^(.*/)?\\.DS_Store$": {
           "^PkgInfo$": {"omit": True, "weight": 20.0}, "^embedded\\.provisionprofile$": {"weight": 20.0}, "^version\\.plist$": {"weight": 20.0}}
 
 
+MACOS_RULES = {
+    "^Resources/.*": True,
+    "^Resources/.*\\.lproj/": {"optional": True, "weight": 1000.0},
+    "^Resources/.*\\.lproj/locversion.plist$": {"omit": True, "weight": 1100.0},
+    "^version.plist$": True,
+}
 MACOS_RULES2 = {
     ".*\\.dSYM($|/)": {"weight": 11.0},
     "^(.*/)?\\.DS_Store$": {"omit": True, "weight": 2000.0},
-    "^(Frameworks|SharedFrameworks|PlugIns|Plug-ins|XPCServices|Helpers|MacOS|Library/(Automator|Spotlight|LoginItems|SystemExtensions))/": {"nested": True, "weight": 10.0},
+    "^(Frameworks|SharedFrameworks|PlugIns|Plug-ins|XPCServices|Helpers|MacOS|Library/(Automator|Spotlight|LoginItems))/": {"nested": True, "weight": 10.0},
     "^.*": True,
     "^Info\\.plist$": {"omit": True, "weight": 20.0},
     "^PkgInfo$": {"omit": True, "weight": 20.0},
@@ -370,18 +376,18 @@ def macos_code_resources(root, exe_rel, dual=False):
                 b = rule(MACOS_RULES2, rel)
                 if not b.get("omit"): two[rel] = {"symlink": os.readlink(full)}
                 continue
-            if _is_macho_file(full) and not rel.startswith("Resources/"):
+            if _is_macho_file(full) and rule(MACOS_RULES2, rel).get("nested"):
                 two[rel] = _cdhash_entry(_cdhashes_of_file(full))
                 continue
             with open(full, "rb") as f: body = f.read()
-            a, b = rule(RULES, rel), rule(MACOS_RULES2, rel)
+            a, b = rule(MACOS_RULES, rel), rule(MACOS_RULES2, rel)
             if not a.get("omit"):
                 h = hashlib.sha1(body).digest()
                 one[rel] = {"hash": h, "optional": True} if a.get("optional") else h
             if not b.get("omit"):
                 two[rel] = {**({"hash": hashlib.sha1(body).digest()} if dual else {}), "hash2": hashlib.sha256(body).digest()}
                 if b.get("optional"): two[rel]["optional"] = True
-    out = plistlib.dumps({"files": one, "files2": two, "rules": RULES, "rules2": MACOS_RULES2}, fmt=plistlib.FMT_XML)
+    out = plistlib.dumps({"files": one, "files2": two, "rules": MACOS_RULES, "rules2": MACOS_RULES2}, fmt=plistlib.FMT_XML)
     return re.sub(rb"<real>(\d+)\.0</real>", rb"<real>\1</real>", out)
 
 
@@ -699,9 +705,13 @@ def self_test():
         sign_path(mac, S, T, "TEAM000001")
         with open(P("MacSeal.app/Contents/_CodeSignature/CodeResources"), "rb") as f: mac_cr = plistlib.load(f)
         with open(mac_fw + "/_CodeSignature/CodeResources", "rb") as f: fw_cr = plistlib.load(f)
-        ok("macOS CodeResources seals nested framework and nested dylib by cdhash",
-           "cdhash" in mac_cr["files2"].get("Frameworks/F.framework", {}) and "cdhash" in fw_cr["files2"].get("Libraries/libnested.dylib", {})
-           and mac_cr["files2"].get("Resources/data.txt", {}).get("hash2") == hashlib.sha256(b"hello").digest(), (mac_cr["files2"], fw_cr["files2"]))
+        ok("macOS CodeResources seals nested framework by cdhash and nested dylib by hash2",
+           "cdhash" in mac_cr["files2"].get("Frameworks/F.framework", {})
+           and "hash2" in fw_cr["files2"].get("Libraries/libnested.dylib", {})
+           and "cdhash" not in fw_cr["files2"].get("Libraries/libnested.dylib", {})
+           and mac_cr["files2"].get("Resources/data.txt", {}).get("hash2") == hashlib.sha256(b"hello").digest()
+           and mac_cr["rules"] == MACOS_RULES and mac_cr["rules2"] == MACOS_RULES2,
+           (mac_cr["files2"], fw_cr["files2"]))
         mac_adhoc = P("MacAdhoc.app"); os.makedirs(mac_adhoc + "/Contents/MacOS")
         with open(mac_adhoc + "/Contents/Info.plist", "wb") as f: f.write(plistlib.dumps({"CFBundleExecutable": "MacAdhoc", "CFBundleIdentifier": "dev.inix.macadhoc"}))
         with open(mac_adhoc + "/Contents/MacOS/MacAdhoc", "wb") as f: f.write(linked_image(minos=(14, 0), platform=1))

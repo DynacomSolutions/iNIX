@@ -627,17 +627,20 @@ def export(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir=None
 
 def _has_hardened_runtime(path):
     """True when every slice of the signed Mach-O at path has CS_RUNTIME (0x10000) set."""
-    with open(path, "rb") as f: data = f.read()
-    parts = [x[3] for x in C.slices(data)] if C.slices(data) else [data]
-    if not parts: return False
-    for sl in parts:
-        im = C.Image(sl)
-        if not im.sig: return False
-        sb = sl[im.sig[0]:]
-        cd_off = struct.unpack_from(">I", sb, 16)[0]
-        if not (struct.unpack_from(">I", sb, cd_off + 12)[0] & C.RUNTIME):
-            return False
-    return True
+    try:
+        with open(path, "rb") as f: data = f.read()
+        parts = [x[3] for x in C.slices(data)] if C.slices(data) else [data]
+        if not parts: return False
+        for sl in parts:
+            im = C.Image(sl)
+            if not im.sig: return False
+            sb = sl[im.sig[0]:]
+            cd_off = struct.unpack_from(">I", sb, 16)[0]
+            if not (struct.unpack_from(">I", sb, cd_off + 12)[0] & C.RUNTIME):
+                return False
+        return True
+    except (C.Refuse, struct.error):
+        return False
 
 
 def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir, ts, apple_root, xcode, when, stamp, log):
@@ -727,6 +730,9 @@ def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir,
                             os.rename(backup, artifact)
                         except BaseException:
                             keep_stage = True
+                            msg = f"error: failed to swap {artifact} and rollback failed; previous app backup preserved at {backup}"
+                            log.append(msg)
+                            print(msg, file=sys.stderr)
                             raise
                     raise
             finally:

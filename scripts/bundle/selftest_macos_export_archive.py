@@ -403,15 +403,38 @@ class MacOSExportArchiveTest(unittest.TestCase):
         for cr_rel in all_cr_rels:
             self.assertTrue(os.path.isfile(os.path.join(app, cr_rel)), f"missing {cr_rel}")
 
-        # B1: strict rules2 allowed-omission check on every exported bundle's CodeResources
+        # B1: strict full MACOS_RULES2 / MACOS_RULES check on every exported bundle's CodeResources
         allowed_omits = {
             r"^(.*/)?\.DS_Store$",
             r"^Info\.plist$",
             r"^PkgInfo$",
             r"^Resources/.*\.lproj/locversion.plist$",
         }
+        expected_rules2 = {
+            ".*\\.dSYM($|/)": {"weight": 11.0},
+            "^(.*/)?\\.DS_Store$": {"omit": True, "weight": 2000.0},
+            "^(Frameworks|SharedFrameworks|PlugIns|Plug-ins|XPCServices|Helpers|MacOS|Library/(Automator|Spotlight|LoginItems))/": {"nested": True, "weight": 10.0},
+            "^.*": True,
+            "^Info\\.plist$": {"omit": True, "weight": 20.0},
+            "^PkgInfo$": {"omit": True, "weight": 20.0},
+            "^Resources/": {"weight": 20.0},
+            "^Resources/.*\\.lproj/": {"optional": True, "weight": 1000.0},
+            "^Resources/.*\\.lproj/locversion.plist$": {"omit": True, "weight": 1100.0},
+            "^Resources/Base\\.lproj/": {"weight": 1010.0},
+            "^[^/]+$": {"nested": True, "weight": 10.0},
+            "^embedded\\.provisionprofile$": {"weight": 20.0},
+            "^version\\.plist$": {"weight": 20.0},
+        }
+        expected_rules = {
+            "^Resources/.*": True,
+            "^Resources/.*\\.lproj/": {"optional": True, "weight": 1000.0},
+            "^Resources/.*\\.lproj/locversion.plist$": {"omit": True, "weight": 1100.0},
+            "^version.plist$": True,
+        }
         for cr_rel in all_cr_rels:
             cr = plistlib.load(open(os.path.join(app, cr_rel), "rb"))
+            self.assertEqual(cr.get("rules"), expected_rules, f"unexpected legacy rules in {cr_rel}")
+            self.assertEqual(cr.get("rules2"), expected_rules2, f"unexpected rules2 in {cr_rel}")
             omits = {k for k, v in cr.get("rules2", {}).items() if isinstance(v, dict) and v.get("omit")}
             disallowed = omits - allowed_omits
             self.assertEqual(disallowed, set(), f"disallowed omit rules in {cr_rel}: {disallowed}")
@@ -423,12 +446,13 @@ class MacOSExportArchiveTest(unittest.TestCase):
         fw_cr = plistlib.load(open(os.path.join(app, "Contents/Frameworks/Core.framework/Versions/A/_CodeSignature/CodeResources"), "rb"))
         self.assertTrue(bool(app_cr["files2"]), "app CodeResources files2 must not be empty")
         self.assertEqual(app_cr["files2"]["Resources/hello.txt"]["hash2"], hashlib.sha256(b"inix-macos-export-resource\n").digest())
+        self.assertIn("Resources/hello.txt", app_cr["files"])
+        self.assertNotIn("Info.plist", app_cr["files"])
         for nested_rel, nested_exe in (
             ("Frameworks/Core.framework", "Contents/Frameworks/Core.framework/Versions/A/Core"),
             ("XPCServices/Worker.xpc", "Contents/XPCServices/Worker.xpc/Contents/MacOS/Worker"),
             ("Library/LoginItems/Helper.app", "Contents/Library/LoginItems/Helper.app/Contents/MacOS/Helper"),
             ("PlugIns/Extra.bundle", "Contents/PlugIns/Extra.bundle/Contents/MacOS/Extra"),
-            ("Library/SystemExtensions/NetExt.systemextension", "Contents/Library/SystemExtensions/NetExt.systemextension/Contents/MacOS/NetExt"),
             ("MacOS/extra-tool", "Contents/MacOS/extra-tool"),
             ("Helpers/bg-helper", "Contents/Helpers/bg-helper"),
         ):
@@ -438,10 +462,21 @@ class MacOSExportArchiveTest(unittest.TestCase):
             self.assertEqual(entry["cdhash"].hex(), expected_cds[0], f"cdhash mismatch for {nested_rel}")
             self.assertIn(f'cdhash H"{expected_cds[0]}"', entry["requirement"])
 
+        # B1: Library/SystemExtensions is NOT in Apple's default macOS nested rules2; NetExt.systemextension is sealed per-file with hash2
+        self.assertNotIn("Library/SystemExtensions/NetExt.systemextension", app_cr["files2"])
+        sysext_plist = app_cr["files2"].get("Library/SystemExtensions/NetExt.systemextension/Contents/Info.plist")
+        self.assertIsNotNone(sysext_plist)
+        self.assertIn("hash2", sysext_plist)
+        sysext_exe = app_cr["files2"].get("Library/SystemExtensions/NetExt.systemextension/Contents/MacOS/NetExt")
+        self.assertIsNotNone(sysext_exe)
+        self.assertIn("hash2", sysext_exe)
+        self.assertNotIn("cdhash", sysext_exe)
+
+        # B2: Libraries/libnested.dylib is NOT under a nested rule in Core.framework/Versions/A, so it is sealed with hash2 (not cdhash)
         nested_dylib_entry = fw_cr["files2"].get("Libraries/libnested.dylib")
-        self.assertIsNotNone(nested_dylib_entry, "missing cdhash seal for framework nested dylib")
-        expected_dylib_cds = C._cdhashes_of_file(os.path.join(app, "Contents/Frameworks/Core.framework/Versions/A/Libraries/libnested.dylib"))
-        self.assertEqual(nested_dylib_entry["cdhash"].hex(), expected_dylib_cds[0])
+        self.assertIsNotNone(nested_dylib_entry, "missing hash2 seal for framework nested dylib")
+        self.assertNotIn("cdhash", nested_dylib_entry)
+        self.assertEqual(nested_dylib_entry["hash2"], hashlib.sha256(open(os.path.join(app, "Contents/Frameworks/Core.framework/Versions/A/Libraries/libnested.dylib"), "rb").read()).digest())
 
         self.assertFalse(os.path.exists(os.path.join(app, "Contents", "embedded.provisionprofile")))
         self.assertFalse(os.path.exists(os.path.join(app, "Contents", "embedded.mobileprovision")))
@@ -732,7 +767,10 @@ class MacOSExportArchiveTest(unittest.TestCase):
         opts = {"method": "developer-id", "teamID": self.team, "signingStyle": "automatic"}
         no_prof_args = ["--identity", f"{self.p12_devid}={self.pw}", "--apple-root", self.F.root, "--wwdr", self.wwdr, "--signing-time", self.sign_time]
         old_rename = E.os.rename
+        err_buf = io.StringIO()
+        old_stderr = sys.stderr
         E.os.rename = failing_rename
+        sys.stderr = err_buf
         try:
             with self.assertRaises(OSError):
                 E.export(
@@ -749,11 +787,20 @@ class MacOSExportArchiveTest(unittest.TestCase):
                 )
         finally:
             E.os.rename = old_rename
+            sys.stderr = old_stderr
 
         stages = [d for d in os.listdir(ep) if d.startswith(".inix-stage-")]
         self.assertEqual(len(stages), 1, f"expected backup stage to be preserved, got {os.listdir(ep)}")
-        backup_sentinel = os.path.join(ep, stages[0], "backup-MacDemo.app", "sentinel.txt")
+        backup_dir = os.path.join(ep, stages[0], "backup-MacDemo.app")
+        backup_sentinel = os.path.join(backup_dir, "sentinel.txt")
         self.assertTrue(os.path.isfile(backup_sentinel), f"backup sentinel missing in {stages[0]}")
+        self.assertIn(backup_dir, err_buf.getvalue(), f"expected preserved backup path in stderr, got: {err_buf.getvalue()}")
+
+    def test_has_hardened_runtime_handles_refuse(self):
+        bad_fat = os.path.join(self.work, "bad-fat-64")
+        with open(bad_fat, "wb") as f:
+            f.write(b"\xca\xfe\xba\xbf" + b"\x00" * 16)
+        self.assertIs(E._has_hardened_runtime(bad_fat), False)
 
     def test_refusal_export_path_inside_archive(self):
         op = os.path.join(self.work, "opts-inside.plist")
