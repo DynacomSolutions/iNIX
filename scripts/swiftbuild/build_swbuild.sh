@@ -26,7 +26,8 @@ one() {  # runs inside the namespace, with WORK/b$i mounted at $BM
   (cd "$B/swift-build" && swift package resolve $FRV) > "$WORK/resolve-$i.log" 2>&1
   find "$B" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
   # SWB_SWIFT_FLAGS (10.INIX-839): extra `swift build` flags, e.g. the SQLite header folder in a CI pod (swbuild-inputs.sh); empty on the host
-  BUILD() { (cd "$B/swift-build" && swift build -c release -j 8 --build-system native $FRV $SWB_SWIFT_FLAGS --product "$1"); }
+  JOBS="$(python3 -I "$H/../ci/parallel_jobs.py" --mode build)"
+  BUILD() { (cd "$B/swift-build" && swift build -c release -j "$JOBS" --build-system native $FRV $SWB_SWIFT_FLAGS --product "$1"); }
   BUILD swbuild > "$WORK/build-$i.log" 2>&1; BUILD SWBBuildServiceBundle >> "$WORK/build-$i.log" 2>&1
   # Pass 2 as in build_driver.sh: keep the generated modulemaps with the epoch as mtime, wipe products and database, build again.
   X=$B/swift-build/.build
@@ -40,7 +41,7 @@ one() {  # runs inside the namespace, with WORK/b$i mounted at $BM
   (cd "$OUT" && sha256sum "swbuild-$i" "SWBBuildServiceBundle-$i" "bundles-$i.sums" >> SHA256SUMS)
 }
 SWB_SWIFT_FLAGS=${SWB_SWIFT_FLAGS:-}
-export -f one; export linux_arch SWB_SWIFT_FLAGS TAG FRV WORK OUT H D BM SWB_PATCHES SWB_COMMIT PATH SWIFT_DETERMINISTIC_HASHING SOURCE_DATE_EPOCH
+export -f one; export linux_arch SWB_SWIFT_FLAGS TAG FRV WORK OUT H D BM SWB_PATCHES SWB_COMMIT PATH SWIFT_DETERMINISTIC_HASHING SOURCE_DATE_EPOCH INIX_JOBS INIX_LINK_JOBS SWIFT_BUILD_JOBS
 for i in $(seq "$BUILDS"); do
   rm -rf "$WORK/b$i"; mkdir -p "$WORK/b$i"
   # NO_NS=1 (10.INIX-839, a CI pod, which has no user namespaces): build in WORK/b$i itself; the binaries then embed that path instead of $BM

@@ -27,8 +27,9 @@ build)
   ${PIPRUN:-python3 -m pip} install --quiet --break-system-packages --target "$ROOT/pydeps" --require-hashes -r "$HERE/pip-build.txt"
   export PATH="$ROOT/pydeps/bin:$PATH" PYTHONPATH="$ROOT/pydeps"
   [ -d "$ROOT/host/$llvm_tree" ] || { get "$LLVM_URL" "$LLVM_SHA" "$ROOT/dl/llvm.tar.xz"; untar "$ROOT/dl/llvm.tar.xz" "$ROOT/host"; rm -f "$ROOT/dl/llvm.tar.xz"; }
-  J=$(nproc); [ "$J" -le 16 ] || J=16   # a pod has the memory of its limit, not of the node
-  INIX_JOBS=$J sh "$REPO/scripts/llvm-x1/build.sh" "$ROOT/work" "$ROOT/host/$llvm_tree" "$INST"
+  cap_env="$(python3 -I "$HERE/parallel_jobs.py" --env)"
+  eval "$cap_env"
+  sh "$REPO/scripts/llvm-x1/build.sh" "$ROOT/work" "$ROOT/host/$llvm_tree" "$INST"
   rm -rf "$ROOT/work" "$ROOT/host" "$ROOT/dl" "$ROOT/pydeps" ;;
 push) pack_push application/vnd.inix.x1-inputs.v1.tar+gzip llvm-x1 ;;
 pull)
