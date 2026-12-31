@@ -52,7 +52,7 @@ The compilers in `scripts/ib` write what `ibtool` of Xcode 27.0 writes for iOS, 
 | `selftest_mac_story.py` | 92 storyboards | 1 refused, 1 known difference |
 | `selftest_mac_tile.py` | 54 XIBs with scroll views | equal |
 | `selftest_mac_color.py` | 1,250 colours | equal |
-| `selftest_mac_layout.py` | 32 documents at 3 targets, 96 runs | 70 equal, 6 refused, 20 open |
+| `selftest_mac_layout.py` | 32 documents at 3 targets, 96 runs | 70 equal, 0 refused, 26 open (6 byte-exact up to connector order, 7 random-only, 13 Partial) |
 | `selftest_watch.py` | 635 storyboards | 593 equal, 19 with a random order, 23 refused |
 
 The documents of `selftest_mac_layout.py` are hard on purpose: every frame in them is wrong. The test holds the state of each run, so a gap can not turn into a silent pass.
@@ -71,12 +71,12 @@ macOS, written wrongly and without a message. No public document of our sets sho
 | `CellTables-15`, `-26` | the scroll amounts of a table with a row height of 24 and a line scroll of 19 |
 | `Fields-14` | the two buttons in the cell of a search field |
 | `Masks-14` | views with autoresizing masks that get a fraction of a point: `ibtool` writes whole points |
-| `StackGaps-14` | stack views with custom spacing after a view |
+| `StackGaps-14`, `-15`, `-26` | stack views with custom spacing after a view (`NSStackViewContainerViewToCustomAfterSpaceMap` is written as `nil` in `appkit.py`) |
 | `TableScene-14`, `-15`, `-26` | a table that fills the view of a controller and changes its size |
 | `Texts-14` | the largest size of a text view in a scroll view that changes its size |
 | `Wrapping-14` | the width of labels with several lines and `preferredMaxLayoutWidth` |
 
-The other open runs (`CardScene`, `Controls-14`, `FormScene`, `StackFill-14`, `StackShare-14`) differ only in what is random in `ibtool`.
+`StackFill-14`, `-15`, `-26` and `StackShare-14`, `-15`, `-26` match the recorded `ibtool 27.0` digests byte-for-byte up to the order of same-priority `NSStackView` connectors (all six are verified in `selftest_mac_layout.py`). The other open runs (`CardScene`, `Controls-14`, `FormScene`) differ only in what is random in `ibtool`.
 
 Refused because the rule was not found: more than two storyboard references as items of one tab or split view controller, a baseline constraint on a bezelled single line field in a storyboard, and a constraint with only one of `secondItem` and `secondAttribute`.
 

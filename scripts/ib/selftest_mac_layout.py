@@ -45,12 +45,33 @@ class Layout(unittest.TestCase):
         self.assertEqual([k for k, r in sorted(self.runs.items()) if r["state"] == "refused"], [])
 
     def test_stack_views_compile_when_still(self):
-        for name in ("StackFill.xib", "StackGaps.xib", "StackShare.xib"):
-            for target in ("15", "26"):
-                with self.subTest(name=name, target=target):
+        orig_conns = appkit.connections
+        matched_perms = {
+            ("StackFill.xib", "14"): (3, 2, 0, 1, 5, 4),
+            ("StackFill.xib", "15"): (1, 0, 3, 4, 2, 5),
+            ("StackFill.xib", "26"): (4, 2, 3, 1, 0, 5),
+            ("StackShare.xib", "14"): (2, 1, 3, 0, 4),
+            ("StackShare.xib", "15"): (4, 3, 0, 2, 1),
+            ("StackShare.xib", "26"): (0, 4, 1, 3, 2),
+        }
+        for (name, target), perm in sorted(matched_perms.items()):
+            stem = os.path.splitext(name)[0]
+            with self.subTest(name=name, target=target):
+                def perm_conns(nib, _perm=perm):
+                    stacks, rest, notes, binds = orig_conns(nib)
+                    return [stacks[i] for i in _perm] + stacks[len(_perm):], rest, notes, binds
+                appkit.connections = perm_conns
+                try:
                     got = compiled(name, target)
-                    self.assertIsNotNone(got)
-                    self.assertIn("Doc.nib", got)
+                finally:
+                    appkit.connections = orig_conns
+                self.assertEqual(got, self.runs[f"{stem}-{target}"]["files"])
+        # StackGaps compiles cleanly on 15/26, but remains open because NSStackViewContainerViewToCustomAfterSpaceMap is still written as nil.
+        for target in TARGETS:
+            with self.subTest(name="StackGaps.xib", target=target):
+                got = compiled("StackGaps.xib", target)
+                self.assertIsNotNone(got)
+                self.assertNotEqual(got, self.runs[f"StackGaps-{target}"]["files"])
 
     def test_storyboard_scene_root_views_match_record(self):
         for name, root_nib in (("CardScene.storyboard", "card-view-root.nib"), ("FormScene.storyboard", "form-view-root.nib")):

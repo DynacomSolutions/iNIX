@@ -1015,7 +1015,7 @@ def stack_view(nib, r, o, put):
         first = sum(len(p) for p in kids[:i]); low = [(v, p) for v, p in zip(vs, pri[first:first + len(vs)]) if p != 1000]; need(len(low) < 2, "several views with a visibility priority were not measured")
         table = [f("NSStackViewContainerVisibilityPriorities", "nil")] if not low else [f("NSStackViewContainerVisibilityPriorities", "object", O("NSMapTable", ival("$0", 517), ival("$1", 0), f("$2", "object", low[0][0]), f("$3", "object", nib.b.num(low[0][1])), f("$4", "nil"), ival("NS.count", 1)))]
         put(f(f"NSStackView{k}Container", "object", O("NSStackViewContainer", f("NSNextResponder", "nil"), f("NSNibTouchBar", "nil"), ival("NSvFlags", 256), f("NSFrameSize", "object", nib.s("{0, 0}")), yn("NSViewWantsBestResolutionOpenGLSurface", True), yn("NSDoNotTranslateAutoresizingMask", True), f("IBNSSafeAreaLayoutGuide", "nil"),
-            f("IBNSLayoutMarginsGuide", "nil"), f("IBNSClipsToBounds", "int8", 0), f("NSStackViewContainerStackView", "object", o), f("NSStackViewContainerViewToCustomAfterSpaceMap", "nil"), *table, f("NSStackViewContainerNonDroppedViews", "object", nib.arr(vs, "NSMutableArray")))))
+            f("IBNSLayoutMarginsGuide", "nil"), f("IBNSClipsToBounds", "int8", 0), f("NSStackViewContainerStackView", "object", o), f("NSStackViewContainerViewToCustomAfterSpaceMap", "nil"), *table, f("NSStackViewContainerNonDroppedViews", "object", nib.arr(vs, "NSMutableArray")))))  # mo-s8imtt: customSpacing map encoding needs ibtool 27.0 measurement (StackGaps-14/15/26)
 
 
 GRID_X = {"none": 1, "leading": 2, "trailing": 3, "center": 4, "fill": 5}
