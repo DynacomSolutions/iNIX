@@ -272,11 +272,11 @@ def _is_error_dict(value):
 
 def _valid_frame_key(frame):
     if isinstance(frame, (list, tuple)) and len(frame) == 4 and all(valid_coordinate(v) for v in frame):
-        return ("list", tuple(float(v) for v in frame))
+        return tuple(float(v) for v in frame)
     if isinstance(frame, dict):
         coords = (frame.get("x"), frame.get("y"), frame.get("width"), frame.get("height"))
         if all(valid_coordinate(v) for v in coords):
-            return ("dict", tuple(float(v) for v in coords))
+            return tuple(float(v) for v in coords)
     return None
 
 
@@ -286,8 +286,13 @@ def _default_focus_key(result):
     Returns ``None`` for empty/falsy values, booleans, blank/whitespace strings,
     error dicts (``{"error": ...}`` or ``{"ok": False}``), dicts lacking any valid
     focus identity (``AXUniqueId``/``identifier``, ``AXLabel``/``label``, ``role``,
-    or valid 4-coordinate ``frame``), lists containing any invalid item, or
-    unstructured objects.
+    or valid 4-coordinate ``frame``), lists containing any invalid item,
+    ``AXApplication``-only element lists, or unstructured objects.
+
+    Elements with a non-empty UID (``AXUniqueId`` or ``identifier``) are keyed
+    solely on ``("uid", uid)`` so layout shifts, frame format differences, or a
+    missing frame on one side do not count as focus movement. ``frame`` is used
+    only to distinguish elements that have no UID.
     """
     if result is None or isinstance(result, bool):
         return None
@@ -298,14 +303,18 @@ def _default_focus_key(result):
         if not result or _is_error_dict(result):
             return None
         uid = _nonblank_str(result.get("AXUniqueId")) or _nonblank_str(result.get("identifier"))
+        if uid is not None:
+            return ("uid", uid)
         label = _nonblank_str(result.get("AXLabel")) or _nonblank_str(result.get("label"))
         role = _nonblank_str(result.get("role"))
         frame = _valid_frame_key(result.get("frame"))
-        if uid is None and label is None and role is None and frame is None:
+        if label is None and role is None and frame is None:
             return None
-        return ("element", uid, label, role, frame)
+        return ("element", label, role, frame)
     if isinstance(result, (list, tuple)):
         if not result:
+            return None
+        if all(isinstance(item, dict) and _nonblank_str(item.get("role")) == "AXApplication" for item in result):
             return None
         items = tuple(_default_focus_key(item) for item in result)
         if any(item is None for item in items):
@@ -485,12 +494,20 @@ def retry_move_forward(
     max_backoff_s=DEFAULT_MOVE_FORWARD_MAX_BACKOFF_S,
     max_total_wait_s=MAX_MOVE_FORWARD_TOTAL_WAIT_S,
     sleep_fn=None,
+    clock_fn=None,
 ):
     """Retry VoiceOver moveForward on a newly foregrounded app with capped exponential backoff.
 
     Delegates to ``settle_voiceover_move_forward`` so there is a single bounded retry
     and focus-settlement implementation. Preserves the ``(result, attempts, delays_s)``
     return tuple and seconds-based ``sleep_fn`` contract.
+
+    When ``clock_fn`` is provided, it is passed through to
+    ``settle_voiceover_move_forward`` (expected to return monotonic ms). When
+    ``sleep_fn`` is injected without ``clock_fn``, a virtual clock returning
+    ``0.0`` is used so ``max_total_wait_s`` is enforced against accumulated
+    virtual ``waited_ms`` rather than wall-clock time. When neither is provided,
+    ``time.monotonic`` is used via ``settle_voiceover_move_forward``.
     """
     if type(retries) is not int or retries < 0 or retries > MAX_MOVE_FORWARD_RETRIES:
         raise AxtError("retries must be an integer in 0..%d" % MAX_MOVE_FORWARD_RETRIES)
@@ -503,7 +520,7 @@ def retry_move_forward(
 
     injected_sleep = sleep_fn is not None
     sleep_ms_fn = (lambda delay_ms: sleep_fn(delay_ms / 1000.0)) if injected_sleep else None
-    clock_fn = (lambda: 0.0) if injected_sleep else None
+    effective_clock_fn = clock_fn if clock_fn is not None else ((lambda: 0.0) if injected_sleep else None)
     report = settle_voiceover_move_forward(
         attempt_fn,
         max_attempts=retries + 1,
@@ -511,7 +528,7 @@ def retry_move_forward(
         max_delay_ms=max_backoff_s * 1000.0,
         max_total_ms=max_total_wait_s * 1000.0,
         strategy="exponential",
-        clock_fn=clock_fn,
+        clock_fn=effective_clock_fn,
         sleep_fn=sleep_ms_fn,
     )
     return report["result"], report["attempts"], [d / 1000.0 for d in report["delays_ms"]]

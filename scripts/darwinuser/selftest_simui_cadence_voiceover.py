@@ -459,18 +459,155 @@ def test_voiceover_enforces_hard_caps() -> None:
             raise AssertionError(f"settle_voiceover_move_forward accepted invalid args: {kwargs!r}")
 
 
+def test_cadence_cli_overflow_and_recursion_errors() -> None:
+    sim_ui_path = str(HERE / "sim_ui.py")
+    # 401-digit integer causes OverflowError when converted to float / validated
+    huge_int_json = "[0," + ("9" * 401) + "]"
+    p_overflow = subprocess.run(
+        [sys.executable, "-I", sim_ui_path, "cadence", "--timestamps", huge_int_json],
+        capture_output=True,
+        text=True,
+    )
+    assert p_overflow.returncode == 1, (p_overflow.returncode, p_overflow.stderr)
+    assert "cadence:" in p_overflow.stderr and "Traceback" not in p_overflow.stderr, p_overflow.stderr
+
+    # Deeply nested JSON triggers RecursionError in json.loads
+    deep_json = "[" * 2000 + "0" + "]" * 2000
+    p_recurse = subprocess.run(
+        [sys.executable, "-I", sim_ui_path, "cadence", "--timestamps", deep_json],
+        capture_output=True,
+        text=True,
+    )
+    assert p_recurse.returncode == 1, (p_recurse.returncode, p_recurse.stderr)
+    assert "cadence:" in p_recurse.stderr and "Traceback" not in p_recurse.stderr, p_recurse.stderr
+
+
+def test_voiceover_uid_ignores_frame_and_normalises_uidless_frames() -> None:
+    prev = {"AXUniqueId": "btn.a", "frame": [10, 20, 100, 44]}
+    stale_variants = [
+        # (a) 1 pt layout shift with same UID
+        {"AXUniqueId": "btn.a", "frame": [11, 20, 100, 44]},
+        # (b) list vs dict frame representation with same UID
+        {"AXUniqueId": "btn.a", "frame": {"x": 10, "y": 20, "width": 100, "height": 44}},
+        # (c) frame absent on one side with same UID
+        {"AXUniqueId": "btn.a"},
+    ]
+    for candidate in stale_variants:
+        clk = FakeClock()
+        try:
+            sim_axt.settle_voiceover_move_forward(
+                lambda _i, _c=candidate: _c,
+                previous_focus=prev,
+                max_attempts=2,
+                initial_delay_ms=10.0,
+                max_delay_ms=20.0,
+                max_total_ms=100.0,
+                clock_fn=clk.clock,
+                sleep_fn=clk.sleep,
+            )
+        except sim_axt.AxtError as exc:
+            assert exc.report["status"] == "exhausted", (candidate, exc.report)
+            assert exc.report["attempts"] == 2, (candidate, exc.report)
+            assert all(h["outcome"] == "stale" for h in exc.report["history"]), (candidate, exc.report)
+        else:
+            raise AssertionError(f"same UID should be treated as stale: {candidate!r}")
+
+    # UID-less elements: [x, y, w, h] and {x, y, width, height} normalise equal
+    list_frame_el = {"role": "AXButton", "label": "Save", "frame": [10, 20, 100, 44]}
+    dict_frame_el = {"role": "AXButton", "label": "Save", "frame": {"x": 10, "y": 20, "width": 100, "height": 44}}
+    assert sim_axt._default_focus_key(list_frame_el) == sim_axt._default_focus_key(dict_frame_el)
+    assert sim_axt._valid_frame_key([10, 20, 100, 44]) == (10.0, 20.0, 100.0, 44.0)
+    assert sim_axt._valid_frame_key({"x": 10, "y": 20, "width": 100, "height": 44}) == (10.0, 20.0, 100.0, 44.0)
+
+    # UID-less elements: different frames distinguish elements
+    moved_el = {"role": "AXButton", "label": "Save", "frame": [11, 20, 100, 44]}
+    assert sim_axt._default_focus_key(list_frame_el) != sim_axt._default_focus_key(moved_el)
+
+
+def test_voiceover_application_only_tree_retries_and_does_not_settle() -> None:
+    app_only = [{"role": "AXApplication", "AXLabel": "SampleApp", "frame": [0, 0, 390, 844]}]
+    with_child = app_only + [{"role": "AXButton", "AXLabel": "Continue", "frame": [10, 20, 100, 44]}]
+
+    # Recovers when a non-application child appears on a later attempt
+    clk = FakeClock()
+    seq = [app_only, with_child]
+    rep = sim_axt.settle_voiceover_move_forward(
+        lambda idx: seq[idx],
+        max_attempts=3,
+        initial_delay_ms=25.0,
+        max_delay_ms=50.0,
+        max_total_ms=200.0,
+        clock_fn=clk.clock,
+        sleep_fn=clk.sleep,
+    )
+    assert rep["status"] == "transient_empty_recovered", rep
+    assert rep["attempts"] == 2, rep
+    assert rep["history"][0]["outcome"] == "invalid_focus", rep["history"]
+    assert rep["history"][1]["outcome"] == "advanced", rep["history"]
+
+    # Exhausts cleanly when the tree stays AXApplication-only
+    clk2 = FakeClock()
+    try:
+        sim_axt.settle_voiceover_move_forward(
+            lambda _idx: app_only,
+            max_attempts=2,
+            initial_delay_ms=10.0,
+            max_delay_ms=20.0,
+            max_total_ms=100.0,
+            clock_fn=clk2.clock,
+            sleep_fn=clk2.sleep,
+        )
+    except sim_axt.AxtError as exc:
+        assert exc.report["status"] == "exhausted", exc.report
+        assert exc.report["attempts"] == 2, exc.report
+    else:
+        raise AssertionError("settle_voiceover_move_forward settled on AXApplication-only tree")
+
+
+def test_voiceover_pre_attempt_budget_exhausted_without_calling_attempt() -> None:
+    ticks = iter([0.0, 250.0, 250.0])  # start_ms=0.0, elapsed_before_ms=250.0 > max_total_ms=200.0
+    called = 0
+
+    def move_fn(_idx: int):
+        nonlocal called
+        called += 1
+        return {"AXUniqueId": "btn.b"}
+
+    try:
+        sim_axt.settle_voiceover_move_forward(
+            move_fn,
+            max_attempts=3,
+            initial_delay_ms=10.0,
+            max_delay_ms=50.0,
+            max_total_ms=200.0,
+            clock_fn=lambda: next(ticks, 250.0),
+            sleep_fn=lambda _d: None,
+        )
+    except sim_axt.AxtError as exc:
+        assert called == 0, f"expected move_fn not to be called, got {called}"
+        assert exc.report["status"] == "exhausted", exc.report
+        assert exc.report["attempts"] == 0, exc.report
+        assert "before attempt 1" in exc.report["last_reason"], exc.report
+    else:
+        raise AssertionError("settle_voiceover_move_forward executed attempt despite pre-attempt budget overrun")
+
+
 def main() -> int:
     test_cadence_steady_60hz_and_120hz()
     test_cadence_jank_and_dropped_frames()
     test_cadence_percentiles_skewed_distribution()
     test_cadence_rejects_invalid_inputs()
     test_cadence_cli()
+    test_cadence_cli_overflow_and_recursion_errors()
     test_voiceover_settled_first_attempt()
     test_voiceover_transient_empty_and_stale_recovery()
     test_voiceover_linear_strategy()
     test_voiceover_exhausted_fails_loudly_and_respects_budget()
     test_voiceover_rejects_invalid_and_error_results()
     test_voiceover_post_attempt_budget_overrun()
+    test_voiceover_uid_ignores_frame_and_normalises_uidless_frames()
+    test_voiceover_application_only_tree_retries_and_does_not_settle()
+    test_voiceover_pre_attempt_budget_exhausted_without_calling_attempt()
     test_sim_ui_voiceover_uses_unified_settlement()
     test_voiceover_enforces_hard_caps()
     print("selftest_simui_cadence_voiceover: ok (cadence 60Hz/120Hz, jank, percentiles, VoiceOver retry/settlement, budget, hard caps)")

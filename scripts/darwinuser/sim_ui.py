@@ -529,7 +529,7 @@ def cmd_cadence(words, opts, out=None):
             unit=unit,
             jank_multiplier=jank_mult,
         )
-    except (OSError, ValueError, TypeError) as ex:
+    except (OSError, ValueError, json.JSONDecodeError, TypeError, OverflowError, RecursionError) as ex:
         die("cadence: %s" % ex, 1)
     (out or sys.stdout).write(json.dumps(report, sort_keys=True) + "\n")
     if opts.get("fail-on-jank") and report["dropped_frames"] > 0:
