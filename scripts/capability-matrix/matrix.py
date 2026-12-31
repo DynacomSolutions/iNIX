@@ -251,10 +251,13 @@ def validate(m):
                 cell("%s/%s/%s" % (r["id"], plat, a), c)
                 if c["result"] in ("partial", "unsupported"):
                     owner("%s/%s/%s" % (r["id"], plat, a), c, False)
-    if "unsupported" in m.get("stage_states", ()):
+    stage_states = m.get("stage_states")
+    if not isinstance(stage_states, list) or not stage_states:
+        errs.append("stages.json must include a non-empty states list matching %s" % (list(STATES),))
+    elif "unsupported" in stage_states:
         errs.append("stages.json states list forbids 'unsupported' (see docs/PARITY-INVARIANT.md)")
-    elif m.get("stage_states") and list(m["stage_states"]) != list(STATES):
-        errs.append("stages.json states %r does not match %s" % (m["stage_states"], list(STATES)))
+    elif stage_states != list(STATES):
+        errs.append("stages.json states %r does not match %s" % (stage_states, list(STATES)))
     groups = [(plat, cells) for plat, cells in m["stages"].items()] + list(m["extensions"].items())
     for name, cells in groups:
         if "same_as" in cells:
@@ -392,6 +395,8 @@ def self_test():
         assert any("not one of" in e for e in stages_edit(lambda d: d["platforms"]["tvOS"]["sign"].update(state="pass")))
         assert any("not one of" in e for e in stages_edit(lambda d: d["platforms"]["tvOS"]["sign"].update(state="unsupported")))
         assert any("forbids 'unsupported'" in e for e in stages_edit(lambda d: d["states"].append("unsupported")))
+        assert any("non-empty states list" in e for e in stages_edit(lambda d: d.pop("states", None)))
+        assert any("non-empty states list" in e for e in stages_edit(lambda d: d.update(states=[])))
         assert any("unverified but" in e for e in stages_edit(lambda d: d["platforms"]["tvOS"]["compile"].update(state="unverified", no_owner="x")))
         assert any("differs from the evidence" in e for e in stages_edit(lambda d: d["platforms"]["tvOS"]["sign"].update(limits="edited")))  # not regenerated
         assert any("evidence already says pass" in str(e) for e in [_raises(lambda: stages_edit(lambda d: d["api_overrides"].append(dict(d["api_overrides"][0], id="asset-catalog", assertion="compile", platform="watchOS"))))])

@@ -76,7 +76,11 @@ Mandatory means the stages of iOS, iPadOS, macOS and tvOS in 058 sections 3.1 to
 
 ### 2.3 Needs Hardware, partial, refusal, and non-product host limits
 
-- Device-signed development and ad hoc IPAs, device install and run, Developer ID Installer `.pkg`, certificate issuance from a CSR, and device registration: `partial` / `Needs Hardware` (active scope under `docs/PARITY-INVARIANT.md` and `docs/research/inix-058-verdict.md`, never dropped; see 8.INIX-142, 8.INIX-143, 8.INIX-296, 8.INIX-434, 7.INIX-436).
+- Device-signed development and ad hoc IPAs: `Needs Hardware`. Linux signing, entitlement embedding, and IPA assembly are implemented; awaiting physical iOS/iPadOS/tvOS device acceptance (8.INIX-142, 8.INIX-143, `docs/PARITY-INVARIANT.md` section 3).
+- Device install and run: `Needs Hardware`. Awaiting physical Apple hardware verification for on-device installation and launch (8.INIX-142, 8.INIX-143, 7.INIX-436, `docs/PARITY-INVARIANT.md` section 3).
+- Developer ID Installer `.pkg`: `partial`. Awaiting Linux product-archive signing parity verification and macOS Gatekeeper/Installer acceptance check (8.INIX-296, `docs/PARITY-INVARIANT.md` section 5).
+- Certificate issuance from a CSR: `partial`. CSR generation runs on Linux; missing automated App Store Connect API issuance integration and credentialed live test (8.INIX-434, `docs/PARITY-INVARIANT.md` section 5).
+- Device registration: `partial`. Missing automated App Store Connect API UDID registration flow and credentialed live test (8.INIX-434, `docs/PARITY-INVARIANT.md` section 5).
 - Simulator on x86 Linux, Linux-only macOS guest, and Darling: non-product host limits (058 section 1.1).
 - Standalone watchOS-only IPA validation without an upload: `refusal` (Apple StoreConnect refusal rule; 058 section 5).
 - `.reality` compilation and a general MSL front end: `partial`, active work with zero non-`x86_64` parity gaps (see `docs/PARITY-INVARIANT.md` and `docs/research/inix-058-verdict.md`).
