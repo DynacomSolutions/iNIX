@@ -598,3 +598,67 @@ No repository or organisation secret holds a registry account that writes. The i
 - A pull request job, and a manual run on another branch, has only the pod account of the owner. The workflow sets `INIX_CI_PR_PREFIX=dynacomsolutions/inix-pr`. The oras shim (`scripts/ci/oras-replica.sh`) then writes `PRIMARY/ci/NAME` to `PRIMARY/dynacomsolutions/inix-pr/NAME`. It reads `ci/NAME` first and the prefix second. `blob-fetch.sh` and `setup-rate.sh` do the same. Main never reads the prefix, so a pull request cannot change what main or a consumer uses.
 - The shim, `blob-fetch.sh` and `setup-rate.sh` are in no `key()` hash, so this change rebuilds no bundle.
 - Tests: `scripts/ci/selftest_oras_pr.py`, the cases `pr-only`, `pr-main` and `pr-off` of `selftest_blob_fetch.py`, and `pr-prefix` of `selftest_setup_rate.py`.
+
+## Remote, BuildKit and distributed Metal shader caches
+
+Use `.github/actions/setup/remote-cache.sh` (backed by `scripts/ci/remote_cache.py` and `scripts/ci/metal_cache_sync.py`) for deterministic, isolated CI caching across both GitHub-hosted `ubuntu-latest` runners and self-hosted BuildKit pipelines.
+
+### Deterministic cache keys and `actions/cache`
+
+Every cache key binds together the toolchain or compiler digest, target triple, SDK version, host architecture, and source/manifest hash. `restore_keys` retain the full toolchain, target, SDK, and host prefix so fallback restores never poison across targets or compiler versions.
+
+```sh
+sh .github/actions/setup/remote-cache.sh actions-cache \
+  --cache-root "$RUNNER_TEMP/inix-cache" \
+  --toolchain-digest "$TOOLCHAIN_DIGEST" \
+  --target-triple arm64-apple-ios-simulator \
+  --sdk-version 27.1 \
+  --input Package.swift
+```
+
+Use `remote-cache.sh dirs --cache-root DIR --create --format env` to create and export the wired environment variables (`SCCACHE_DIR` and `INIX_METAL_SHADER_CACHE`). Read `swiftpm_scratch` from `remote-cache.sh dirs --cache-root DIR --format json` (or `swiftpm_scratch_path` from `actions-cache`) and pass it directly to `swift build --scratch-path`.
+
+### BuildKit registry cache flags
+
+Generate safe `--cache-from` and `--cache-to` flags for `docker buildx build` or `buildctl`:
+
+```sh
+FLAGS=$(sh .github/actions/setup/remote-cache.sh buildkit-flags \
+  --registry-ref ghcr.io/org/repo-cache \
+  --target-triple arm64-apple-ios-simulator \
+  --sdk-version 27.1 \
+  --toolchain-digest "$TOOLCHAIN_DIGEST" \
+  --mode max \
+  --format shell)
+```
+
+Target triple, SDK version, host architecture, and toolchain digest are always bound into the generated tag digest, even when a custom `--scope` or explicit tag is provided. Pass `--read-only` on pull request jobs that should consume cache layers without pushing.
+
+### Generic archive pack and unpack
+
+`remote-cache.sh pack` builds a deterministic PAX `tar.gz` archive with a SHA-256 manifest (`inix-cache-manifest.json`), preserving empty directories (such as bare Git repositories in SwiftPM caches). `remote-cache.sh unpack` requires `--expected-key KEY` (or explicit `--allow-any-key`), rejects symlinks, hardlinks, special files, path traversal, and unsafe destinations (empty, `.`, `/`, cwd, or parents of cwd), streams via `r|` over a bounded gzip stream under a total byte budget, verifies every file digest, and swaps atomically into place. It refuses to replace a non-empty directory that does not already carry `.inix-cache-meta.json`. In default non-strict mode, corrupt, truncated, or deeply nested archives log a warning and fall back cleanly so builds never fail due to cache corruption.
+
+> **Trust boundary:** SHA-256 manifests verify archive integrity, not origin. Trusted branches and release jobs must never restore or merge cache archives produced by untrusted fork or pull-request jobs.
+
+### Distributed Metal shader cache sync
+
+`scripts/ci/metal_cache_sync.py` packs, unpacks, and merges `compile_source_cached` entries across CI runners:
+
+```sh
+# Runner 1: pack valid entries deterministically (optionally evict corrupt 64-hex entries)
+sh .github/actions/setup/remote-cache.sh metal-pack \
+  --cache-dir "$INIX_METAL_SHADER_CACHE" \
+  --archive metal-cache.tar.gz \
+  --evict-corrupt
+
+# Runner 2: verify compiler digest and SHA-256 manifests, then merge atomically
+sh .github/actions/setup/remote-cache.sh metal-merge \
+  --archive metal-cache.tar.gz \
+  --dest-dir "$INIX_METAL_SHADER_CACHE"
+```
+
+Archives carry `index.json` tagged with the SHA-256 digest of `VERSION_STRING` and every compiler module in `scripts/swiftbuild/standins/metal.py` (`metal.py`, `msl.py`, `mslparse.py`, `reflect.py`, `bcw.py`, `llir.py`, `bitcode.py`, `airv29.py`). If an archive's compiler digest does not match the local runner, `metal-merge` rejects it with a warning to prevent cross-compiler poisoning. As above, never merge Metal cache archives from untrusted fork or pull-request jobs into trusted branches.
+
+Test: `python3 -I scripts/ci/selftest_remote_cache.py`.
+
+Status note: these helpers and offline self-tests are verified in CI. Live multi-runner CI throughput benchmarks (`>= 1:1` against native macOS) remain pending before `actions_buildkit` and `metal_cache` move from `Partial` to `Verified`.

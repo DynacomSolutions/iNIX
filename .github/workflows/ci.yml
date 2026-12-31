@@ -75,6 +75,7 @@ jobs:
         run: |
           sh -n scripts/install.sh
           sh -n .github/actions/setup/setup.sh
+          sh -n .github/actions/setup/remote-cache.sh
           sh -n scripts/darwinuser/run.sh
           sh -n scripts/release/build-cli.sh
           sh -n scripts/ci/switch-to-public-ci.sh
@@ -156,6 +157,7 @@ jobs:
           python3 -I scripts/ci/selftest_linux_host.py
           python3 -I scripts/benchmark/xcode-vs-inix/selftest.py
           python3 -I scripts/ci/selftest_setup_local_root.py
+          python3 -I scripts/ci/selftest_remote_cache.py
           python3 -I scripts/ci/selftest_public_ci.py
           python3 -I scripts/ci/selftest_setup_pod.py
           python3 -I scripts/ci/selftest_ext_polyglot_parity.py
