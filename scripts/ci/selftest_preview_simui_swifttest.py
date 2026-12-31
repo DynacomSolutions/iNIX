@@ -34,16 +34,31 @@ sys.path[:0] = [
 
 import macxctest  # noqa: E402
 import preview  # noqa: E402
+import sim_axt  # noqa: E402
 import sim_input  # noqa: E402
 import sim_ui  # noqa: E402
+import simctl  # noqa: E402
 import xcuitest_run  # noqa: E402
 
 
-def _make_thin_macho_bytes(*, section: bytes = b"__swift5_tests", size: int = 8) -> bytes:
+def _make_thin_macho_bytes(
+    *,
+    section: bytes = b"__swift5_tests",
+    size: int = 8,
+    build_platform: int | None = None,
+) -> bytes:
     """Return raw bytes for a minimal arm64 MH_BUNDLE 64-bit Mach-O."""
-    cmd = struct.pack("<II16s4Q4I", 0x19, 72 + 80, b"__TEXT", 0, 192, 0, 192, 5, 5, 1, 0)
-    cmd += struct.pack("<16s16sQQ8I", section, b"__TEXT", 184, size, 184, 3, 0, 0, 0, 0, 0, 0)
-    return struct.pack("<8I", 0xfeedfacf, 0x0100000C, 0, 8, 1, len(cmd), 0, 0) + cmd + bytes(size)
+    ncmds = 2 if build_platform is not None else 1
+    sizeofcmds = (72 + 80) + (24 if build_platform is not None else 0)
+    sec_offset = 32 + sizeofcmds
+    seg_end = sec_offset + size
+    cmd = struct.pack("<II16s4Q4I", 0x19, 72 + 80, b"__TEXT", 0, seg_end, 0, seg_end, 5, 5, 1, 0)
+    cmd += struct.pack("<16s16sQQ8I", section, b"__TEXT", sec_offset, size, sec_offset, 3, 0, 0, 0, 0, 0, 0)
+    if build_platform is not None:
+        # LC_BUILD_VERSION (0x32), cmdsize 24, platform, minos 27.0.0, sdk 27.0.0, ntools 0
+        cmd += struct.pack("<6I", 0x32, 24, build_platform, 27 << 16, 27 << 16, 0)
+    assert len(cmd) == sizeofcmds
+    return struct.pack("<8I", 0xfeedfacf, 0x0100000C, 0, 8, ncmds, len(cmd), 0, 0) + cmd + bytes(size)
 
 
 def _make_macho_bundle(path: Path, *, section: bytes = b"__swift5_tests", size: int = 8, macos: bool = False) -> Path:
@@ -373,6 +388,153 @@ def test_simui_parity() -> None:
         got = sim_ui.describe_all(recs, "ScreenProbe", 3097)
         assert sim_ui.same(got, golden)
 
+        # VoiceOver fresh-boot moveForward retry/backoff handling (inix-506: 8 total attempts)
+        assert sim_axt.DEFAULT_MOVE_FORWARD_RETRIES == 7
+        sleeps: list[float] = []
+        calls: list[int] = []
+
+        def flaky_move(idx: int):
+            calls.append(idx)
+            if idx == 0:
+                raise sim_axt.AxtError("app AX code still loading")
+            if idx == 1:
+                return None
+            return {"label": "Continue"}
+
+        focused, attempts, delays = sim_axt.retry_move_forward(
+            flaky_move,
+            retries=3,
+            backoff_s=0.1,
+            max_backoff_s=0.25,
+            sleep_fn=sleeps.append,
+        )
+        assert focused == {"label": "Continue"} and attempts == 3, (focused, attempts)
+        assert calls == [0, 1, 2] and delays == [0.1, 0.2] and sleeps == delays, (calls, delays, sleeps)
+
+        # Verify exponential backoff, max_backoff_s cap, and exact attempt count on exhaustion
+        cap_sleeps: list[float] = []
+        cap_calls: list[int] = []
+        try:
+            sim_axt.retry_move_forward(
+                lambda i: cap_calls.append(i) or None,
+                retries=4,
+                backoff_s=0.1,
+                max_backoff_s=0.25,
+                sleep_fn=cap_sleeps.append,
+            )
+        except sim_axt.AxtError as exc:
+            assert "5 attempt(s)" in str(exc), exc
+        else:
+            raise AssertionError("retry_move_forward should fail when retries are exhausted")
+        assert cap_calls == [0, 1, 2, 3, 4], cap_calls
+        assert cap_sleeps == [0.1, 0.2, 0.25, 0.25], cap_sleeps
+
+        # Total wait budget stops retrying early before exceeding max_total_wait_s
+        budget_sleeps: list[float] = []
+        try:
+            sim_axt.retry_move_forward(
+                lambda _i: None,
+                retries=5,
+                backoff_s=0.2,
+                max_backoff_s=1.0,
+                max_total_wait_s=0.5,
+                sleep_fn=budget_sleeps.append,
+            )
+        except sim_axt.AxtError as exc:
+            assert "2 attempt(s)" in str(exc), exc
+        else:
+            raise AssertionError("retry_move_forward should stop when max_total_wait_s is exceeded")
+        assert budget_sleeps == [0.2], budget_sleeps
+
+        # Non-AxtError exceptions must propagate immediately without retrying
+        boom_calls = 0
+
+        def boom(_idx: int):
+            nonlocal boom_calls
+            boom_calls += 1
+            raise RuntimeError("unexpected programming error")
+
+        try:
+            sim_axt.retry_move_forward(boom, retries=3, backoff_s=0.1, max_backoff_s=0.2, sleep_fn=lambda _d: None)
+        except RuntimeError as exc:
+            assert "unexpected" in str(exc), exc
+        else:
+            raise AssertionError("retry_move_forward swallowed a non-AxtError exception")
+        assert boom_calls == 1, boom_calls
+
+        # move_forward wires retry_move_forward into describe_all()
+        mf_calls = 0
+
+        def fake_reply():
+            nonlocal mf_calls
+            mf_calls += 1
+            if mf_calls == 1:
+                raise sim_axt.AxtError("translator not ready")
+            return {
+                "version": 1,
+                "pid": 42,
+                "application": {"role": "AXApplication", "frame": [0, 0, 390, 844]},
+                "elements": [{"role": "AXButton", "label": "Next", "frame": [10, 20, 100, 44]}],
+            }
+
+        els, mf_attempts, mf_delays = sim_axt.move_forward(
+            fake_reply,
+            retries=2,
+            backoff_s=0.05,
+            max_backoff_s=0.1,
+            sleep_fn=lambda _d: None,
+        )
+        assert mf_attempts == 2 and mf_delays == [0.05] and any(e["AXLabel"] == "Next" for e in els), (mf_attempts, mf_delays, els)
+
+        for bad_kwargs in (
+            {"retries": -1},
+            {"retries": sim_axt.MAX_MOVE_FORWARD_RETRIES + 1},
+            {"backoff_s": -0.1},
+            {"backoff_s": float("nan")},
+            {"backoff_s": sim_axt.MAX_MOVE_FORWARD_BACKOFF_S + 1.0},
+            {"backoff_s": 0.5, "max_backoff_s": 0.1},
+            {"backoff_s": 0.1, "max_backoff_s": sim_axt.MAX_MOVE_FORWARD_BACKOFF_S + 1.0},
+            {"max_total_wait_s": -1.0},
+            {"max_total_wait_s": sim_axt.MAX_MOVE_FORWARD_TOTAL_WAIT_S + 1.0},
+        ):
+            try:
+                sim_axt.retry_move_forward(lambda _i: True, **bad_kwargs)
+            except sim_axt.AxtError:
+                pass
+            else:
+                raise AssertionError(f"retry_move_forward accepted invalid args: {bad_kwargs}")
+
+        # Frame-cadence budget validation (60 Hz = 16.67 ms)
+        good_cadence = sim_axt.validate_cadence_budget([8.2, 12.1, 16.5, 17.2, 9.0, 11.4, 14.0, 13.5, 15.1, 12.0])
+        assert good_cadence["ok"] and good_cadence["overruns"] == 1 and good_cadence["samples"] == 10, good_cadence
+
+        bad_cadence = sim_axt.validate_cadence_budget([18.0, 22.0, 12.0, 14.0, 19.5], max_overrun_ratio=0.2)
+        assert not bad_cadence["ok"] and bad_cadence["overruns"] == 3 and bad_cadence["max_ms"] == 22.0, bad_cadence
+
+        for bad_samples in ([], [-1.0], [float("nan")], [float("inf")], [sim_axt.MAX_FRAME_DURATION_MS + 1.0]):
+            try:
+                sim_axt.validate_cadence_budget(bad_samples)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"validate_cadence_budget accepted invalid samples: {bad_samples}")
+
+        for bad_opts in (
+            {"budget_ms": 0},
+            {"budget_ms": -5.0},
+            {"budget_ms": float("nan")},
+            {"budget_ms": sim_axt.MAX_FRAME_DURATION_MS + 1.0},
+            {"max_overrun_ratio": -0.01},
+            {"max_overrun_ratio": 1.01},
+            {"max_overrun_ratio": float("nan")},
+        ):
+            try:
+                sim_axt.validate_cadence_budget([10.0], **bad_opts)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"validate_cadence_budget accepted invalid options: {bad_opts}")
+
 
 def test_swift_testing_parity() -> None:
     with tempfile.TemporaryDirectory(prefix="inix-swifttest-parity-") as tmp:
@@ -383,6 +545,19 @@ def test_swift_testing_parity() -> None:
             assert xcuitest_run.xctest_executable(str(bundle)) == str(exe)
             assert xcuitest_run.has_swift_tests(str(exe)) is True
             assert macxctest.has_swift_tests(exe) is True
+
+        # tvOS Swift Testing target detection via production simctl.slices()
+        # (arm64-apple-tvos-simulator=8, arm64-apple-tvos=3) and runner catalogue/defaults wiring.
+        for label, plat_id, want_name in (("tvos-sim", 8, "tvOS-simulator"), ("tvos-dev", 3, "tvOS")):
+            tv_exe = root / f"{label}.xctest-bin"
+            tv_exe.write_bytes(_make_thin_macho_bytes(section=b"__swift5_tests", size=16, build_platform=plat_id))
+            assert simctl.slices(str(tv_exe)) == [(want_name, "arm64")], (label, simctl.slices(str(tv_exe)))
+            assert xcuitest_run.has_swift_tests(str(tv_exe)) is True, label
+            assert macxctest.has_swift_tests(tv_exe) is True, label
+        tv_cat = Path(xcuitest_run.catalogue_for_target("tvos"))
+        assert tv_cat.name == "coresim_catalogue_tvos.json" and tv_cat.is_file(), tv_cat
+        tv_defaults = xcuitest_run.simrun_defaults("tvos", "/unused")
+        assert tv_defaults.get("SIM_VERSION") == "27.0" and tv_defaults.get("SIM_MODEL") == "AppleTV14,1", tv_defaults
 
         # Empty __swift5_tests section must not trigger Swift Testing requirement
         empty_bundle = root / "EmptySwift.xctest"

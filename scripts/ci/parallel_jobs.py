@@ -12,8 +12,10 @@ Precedence:
      and ``INIX_LINK_JOBS`` for link concurrency), validated in ``1..1024``.
   2. Memory cap from cgroup v2 hierarchy (``/proc/self/cgroup`` walked up to
      ``/sys/fs/cgroup``), taking the tightest finite ``memory.high``/``memory.max``
-     (ignoring ``max`` and missing files).
-  3. Fallback to ``/proc/meminfo`` (``MemAvailable``, then ``MemTotal``).
+     (ignoring ``max`` and missing files) and clamping it against ``MemAvailable``
+     from ``/proc/meminfo``.
+  3. Fallback to ``/proc/meminfo`` (``MemAvailable``, then ``MemTotal``) when no
+     finite cgroup memory limit is present.
   4. Reserves 25% headroom against the effective memory budget before dividing
      by per-job budgets (1.5 GiB compile, 2.0 GiB link).
   5. CPU cap from ``os.sched_getaffinity(0)`` (falling back to ``os.cpu_count()``),
@@ -114,24 +116,27 @@ def read_memory_bytes(
             val = _read_cgroup_int(d / fname)
             if val is not None:
                 limits.append((val, f"cgroup:{fname}"))
-    if limits:
-        return min(limits, key=lambda item: item[0])
-
+    meminfo_fields: dict[str, int] = {}
     try:
         text = meminfo_path.read_text(encoding="utf-8")
     except OSError:
-        return None, "unavailable"
-
-    fields: dict[str, int] = {}
+        text = ""
     for line in text.splitlines():
         m = re.match(r"^(MemAvailable|MemTotal):\s+(\d+)\s+kB$", line.strip())
         if m:
-            fields[m.group(1)] = int(m.group(2)) * 1024
+            meminfo_fields[m.group(1)] = int(m.group(2)) * 1024
 
-    if "MemAvailable" in fields and fields["MemAvailable"] > 0:
-        return fields["MemAvailable"], "proc:MemAvailable"
-    if "MemTotal" in fields and fields["MemTotal"] > 0:
-        return fields["MemTotal"], "proc:MemTotal"
+    if limits:
+        best_val, best_src = min(limits, key=lambda item: item[0])
+        mem_avail = meminfo_fields.get("MemAvailable", 0)
+        if mem_avail > 0 and mem_avail < best_val:
+            return mem_avail, "proc:MemAvailable"
+        return best_val, best_src
+
+    if "MemAvailable" in meminfo_fields and meminfo_fields["MemAvailable"] > 0:
+        return meminfo_fields["MemAvailable"], "proc:MemAvailable"
+    if "MemTotal" in meminfo_fields and meminfo_fields["MemTotal"] > 0:
+        return meminfo_fields["MemTotal"], "proc:MemTotal"
     return None, "unavailable"
 
 
@@ -273,6 +278,8 @@ def _assert_raises_value_error(fn, msg: str) -> None:
 
 def _run_cli(args: list[str], *, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     run_env = os.environ.copy()
+    for key in ("INIX_JOBS", "INIX_LINK_JOBS", "SWIFT_BUILD_JOBS"):
+        run_env.pop(key, None)
     if env is not None:
         run_env.update(env)
     return subprocess.run(
@@ -333,8 +340,24 @@ def self_test() -> int:
         assert plan["link_jobs"] == 2, plan
         assert plan["mem_source"] == "cgroup:memory.max", plan
 
-        # 3. Unlimited cgroups ("max") fall back to /proc/meminfo MemAvailable (unconstrained keeps full CPUs)
+        # 2b. Large cgroup limit on a nearly full host is clamped against MemAvailable
         (parent / "memory.max").unlink()
+        (scope / "memory.high").write_text("max\n", encoding="utf-8")
+        (scope / "memory.max").write_text(str(64 * 1024 * MIB) + "\n", encoding="utf-8")
+        meminfo.write_text("MemTotal: 268435456 kB\nMemAvailable: 6291456 kB\n", encoding="utf-8")  # 6 GiB
+        plan = compute_job_plan(
+            env={},
+            cgroup_root=cg,
+            proc_cgroup_path=proc_cg,
+            meminfo_path=meminfo,
+            host_cpus=128,
+        )
+        # 6 GiB * 0.75 = 4.5 GiB usable -> 4.5/1.5 = 3 compile, 4.5/2.0 = 2 link
+        assert plan["mem_bytes"] == 6 * 1024 * MIB, plan
+        assert plan["jobs"] == 3 and plan["link_jobs"] == 2, plan
+        assert plan["mem_source"] == "proc:MemAvailable", plan
+
+        # 3. Unlimited cgroups ("max") fall back to /proc/meminfo MemAvailable (unconstrained keeps full CPUs)
         (scope / "memory.max").write_text("max\n", encoding="utf-8")
         meminfo.write_text("MemTotal: 268435456 kB\nMemAvailable: 134217728 kB\n", encoding="utf-8")
         plan = compute_job_plan(
@@ -384,11 +407,20 @@ def self_test() -> int:
         )
         assert plan["cpus"] == 3 and plan["jobs"] == 3 and plan["link_jobs"] == 3, plan
 
-        # 7. CPU affinity helper matches sched_getaffinity when available
-        aff_cpus = read_affinity_cpus()
-        assert aff_cpus >= 1, aff_cpus
+        # 7. CPU affinity helper matches sched_getaffinity (mocked so unconstrained hosts catch regressions)
         if hasattr(os, "sched_getaffinity"):
+            orig_getaffinity = os.sched_getaffinity
+            try:
+                fake_cpus = {0, 2, 4}
+                os.sched_getaffinity = lambda pid: fake_cpus
+                assert read_affinity_cpus() == 3, read_affinity_cpus()
+            finally:
+                os.sched_getaffinity = orig_getaffinity
+            aff_cpus = read_affinity_cpus()
             assert aff_cpus == len(os.sched_getaffinity(0)), aff_cpus
+        else:
+            aff_cpus = read_affinity_cpus()
+            assert aff_cpus >= 1, aff_cpus
 
         # 8. Explicit override precedence (--override > INIX_JOBS > SWIFT_BUILD_JOBS), plus link_jobs cap
         (scope / "memory.high").write_text(str(8 * 1024 * MIB) + "\n", encoding="utf-8")
