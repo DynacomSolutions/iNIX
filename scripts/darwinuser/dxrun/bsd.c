@@ -5,6 +5,8 @@
 #include "sysvsem.h"
 #include "setattrlist.h"
 #include "lseek.h"
+#include "madvise.h"
+#include "rusage.h"
 #include "sysnums.h"
 
 #define R(x) ({ long _r = (long)(x); _r < 0 && _r >= -4095 ? -dx_errno(_r) : _r; })
@@ -2148,8 +2150,9 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r)
     case DS_mmap: return do_mmap(a);
     case DS_munmap: { u64 addr = a[0], sz = (a[1] + 0xfff) & ~0xffful; long rr = lsys2(L_munmap, addr, sz); if (!rr) dx_va_unmapped(addr, sz); return R(rr); }
     case DS_mprotect: { u64 addr = a[0], sz = ((addr & 0xfff) + a[1] + 0xfff) & ~0xffful; return R(lsys3(L_mprotect, addr & ~0xffful, sz, a[2] & 7)); }
-    case DS_madvise: { int adv = (int)a[2]; /* MADV_FREE 5, FREE_REUSABLE 7, ZERO 11 */
-        if (adv == 4 || adv == 7 || adv == 5) return R(lsys3(L_madvise, a[0], (a[1] + 0xfff) & ~0xffful, 4 /* DONTNEED */));
+    case DS_madvise: { int adv = (int)a[2]; /* MADV_DONTNEED 4, FREE 5, FREE_REUSABLE 7, ZERO 11 */
+        int ladv = dx_madvise_linux_advice(adv);
+        if (ladv) return R(lsys3(L_madvise, a[0], (a[1] + 0xfff) & ~0xffful, ladv));
         /* 14.INIX-814: MADV_ZERO zeroes the range (macOS 26 libmalloc zeroes reused memory with it and trusts it for calloc; CFBasicHash read stale
            words). xnu (vm_map_zero via madvise): ENOMEM for a range not mapped, EINVAL for one not writable (not checked against the xnu
            source here). Anonymous memory: MADV_DONTNEED on the whole host pages inside, memset on the edges; a file mapping: memset only. */
@@ -2277,7 +2280,7 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r)
         if (a[2]) *(u64 *)a[2] = tick;
         return 0;
     }
-    case DS_getrusage: { u8 lb[144]; long rr = lsys2(L_getrusage, a[0], lb); if (rr < 0) return -dx_errno(rr); memcpy((void *)a[1], lb, 144); return 0; }
+    case DS_getrusage: { u8 lb[144]; long rr = lsys2(L_getrusage, a[0], lb); if (rr < 0) return -dx_errno(rr); dx_rusage_linux_to_darwin(lb); memcpy((void *)a[1], lb, 144); return 0; }
     case DS_getrlimit: return do_rlimit(a, 0);
     case DS_setrlimit: return do_rlimit(a, 1);
     case DS_sysctl: return dx_sysctl(a);
