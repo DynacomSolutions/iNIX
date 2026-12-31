@@ -935,10 +935,10 @@ def _asset_features() -> list[dict[str, Any]]:
         ),
         _feature(
             "assets-refusal-symbol-validation",
-            "Refusal of invalid SF Symbol templates",
-            "refusal",
+            "SF Symbol validation and unimplemented symbol features",
+            "partial",
             ALL_PLATFORMS,
-            "Intentional invalid-input refusal: refuses symbol templates missing Regular-M or guides, v8.0+ format, non-group glyphs, transform styles, mismatched points or stroked variable layers.",
+            "Refuses invalid symbol templates (missing Regular-M or guides, mismatched points) and still refuses Apple-supported stroked variable layers (see scripts/assets/symbolcar.py:317), v8.0+ format, non-group glyphs and transform styles pending Linux implementation.",
             "scripts/assets/symbolcar.py; scripts/assets/selftest_unified.py (REFUSED)",
         ),
         _feature(
