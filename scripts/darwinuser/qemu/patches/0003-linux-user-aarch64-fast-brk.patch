@@ -2,7 +2,7 @@ diff --git a/linux-user/aarch64/cpu_loop.c b/linux-user/aarch64/cpu_loop.c
 index e7f643d..5483f9d 100644
 --- a/linux-user/aarch64/cpu_loop.c
 +++ b/linux-user/aarch64/cpu_loop.c
-@@ -26,6 +26,641 @@
+@@ -26,6 +26,654 @@
  #include "semihosting/common-semi.h"
  #include "target/arm/syndrome.h"
  #include "target/arm/cpu-features.h"
@@ -283,7 +283,11 @@ index e7f643d..5483f9d 100644
 +                        if (len < size) {
 +                            return inix_bsd_err(env, 22); /* EINVAL */
 +                        }
-+                        abi_long rc = do_syscall(env, TARGET_NR_madvise, addr, len, 4 /* MADV_DONTNEED */, 0, 0, 0, 0, 0);
++                        int ladv = (adv == 4) ? 20 /* MADV_COLD */ : 4 /* MADV_DONTNEED */;
++                        abi_long rc = do_syscall(env, TARGET_NR_madvise, addr, len, ladv, 0, 0, 0, 0, 0);
++                        if (adv == 4 && rc == -QEMU_EINVAL) {
++                            return inix_bsd_ok(env, 0);
++                        }
 +                        if (rc < 0) {
 +                            return inix_bsd_err(env, inix_errno_to_darwin((int)-rc));
 +                        }
@@ -339,10 +343,19 @@ index e7f643d..5483f9d 100644
 +                                                                 (abi_ulong)bargs[1],
 +                                                                 (abi_ulong)bargs[2],
 +                                                                 (abi_long)bargs[3], 0, 0, 0, 0));
-+                    case 117: /* DS_getrusage */
-+                        return inix_bsd_linux_rc(env, do_syscall(env, TARGET_NR_getrusage,
-+                                                                 (abi_long)(int32_t)bargs[0],
-+                                                                 (abi_ulong)bargs[1], 0, 0, 0, 0, 0, 0));
++                    case 117: /* DS_getrusage */ {
++                        abi_long rc = do_syscall(env, TARGET_NR_getrusage,
++                                                 (abi_long)(int32_t)bargs[0],
++                                                 (abi_ulong)bargs[1], 0, 0, 0, 0, 0, 0);
++                        if (rc == 0 && bargs[1]) {
++                            int64_t maxrss = 0;
++                            if (get_user_s64(maxrss, (abi_ulong)bargs[1] + 32) == 0 && maxrss > 0) {
++                                maxrss = (maxrss > INT64_MAX / 1024) ? INT64_MAX : maxrss * 1024;
++                                put_user_s64(maxrss, (abi_ulong)bargs[1] + 32);
++                            }
++                        }
++                        return inix_bsd_linux_rc(env, rc);
++                    }
 +                    case 500: /* DS_getentropy */ {
 +                        if (bargs[1] <= 256) {
 +                            abi_long rc = do_syscall(env, TARGET_NR_getrandom,
