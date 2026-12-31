@@ -324,8 +324,21 @@ int main(void) {
     assert(PRIsAdjacentPkgCandidate("unrelated-installer.pkg") == 0);
     assert(PRIsAdjacentPkgCandidate("iNIX-Parity-Runner.dmg") == 0);
 
-    /* 2. Full pass: pkgutil=0, matching Team ID, spctl=0, ditto=0, xattr=0, qspctl=0 */
-    PRPkgEvalResult r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "ABCD123456", 0, 1, 0, 0, 0);
+    const char *good_pkgutil =
+        "Package \"iNIX-Parity-Runner.pkg\":\n"
+        "   Status: signed by a developer certificate issued by Apple for distribution\n"
+        "   Certificate Chain:\n"
+        "    1. Developer ID Installer: Dynacom (ABCD123456)\n"
+        "    2. Developer ID Certification Authority\n";
+    const char *other_pkgutil =
+        "Package \"iNIX-ABCD123456.pkg\":\n"
+        "   Status: signed by a developer certificate issued by Apple for distribution\n"
+        "   Certificate Chain:\n"
+        "    1. Developer ID Installer: Other Vendor (ZZZZ999999)\n"
+        "    2. Developer ID Certification Authority\n";
+
+    /* 2. Full pass: pkgutil=0, matching Team ID on chain line 1, spctl=0, ditto=0, xattr=0, qspctl=0 */
+    PRPkgEvalResult r = PRPkgEvaluateResult(0, good_pkgutil, "ABCD123456", 0, 1, 0, 0, 0);
     assert(r.status == PR_PKG_STATUS_PASS);
     assert(r.team_id_ok == 1);
     assert(r.needs_hardware == 0);
@@ -336,35 +349,36 @@ int main(void) {
     r = PRPkgEvaluateResult(1, "invalid signature", "ABCD123456", 0, 1, 0, 0, 0);
     assert(r.status == PR_PKG_STATUS_FAIL);
 
-    /* 4. Team ID mismatch -> Warn / Needs Hardware */
-    r = PRPkgEvaluateResult(0, "Developer ID Installer: Other (ZZZZ999999)", "ABCD123456", 0, 1, 0, 0, 0);
+    /* 4. Team ID bypass attempt (filename has expected Team ID, chain line 1 differs) -> Warn / Needs Hardware */
+    assert(PRPkgSignatureMatchesTeamID(other_pkgutil, "ABCD123456") == 0);
+    r = PRPkgEvaluateResult(0, other_pkgutil, "ABCD123456", 0, 1, 0, 0, 0);
     assert(r.status == PR_PKG_STATUS_WARN);
     assert(r.team_id_ok == 0);
     assert(r.needs_hardware == 1);
 
     /* 5. Missing expected Team ID -> Warn / Needs Hardware */
-    r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "", 0, 1, 0, 0, 0);
+    r = PRPkgEvaluateResult(0, good_pkgutil, "", 0, 1, 0, 0, 0);
     assert(r.status == PR_PKG_STATUS_WARN);
     assert(r.needs_hardware == 1);
 
     /* 6. spctl failure -> Warn */
-    r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "ABCD123456", 3, 1, 0, 0, 0);
+    r = PRPkgEvaluateResult(0, good_pkgutil, "ABCD123456", 3, 1, 0, 0, 0);
     assert(r.status == PR_PKG_STATUS_WARN);
 
     /* 7. Quarantine probe fail-closed on ditto error -> Warn and refuses quarantined spctl */
-    r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "ABCD123456", 0, 1, 1, 0, 0);
+    r = PRPkgEvaluateResult(0, good_pkgutil, "ABCD123456", 0, 1, 1, 0, 0);
     assert(r.status == PR_PKG_STATUS_WARN);
     assert(r.run_quarantined_spctl == 0);
     assert(r.quarantine_probe_ok == 0);
 
     /* 8. Quarantine probe fail-closed on xattr error -> Warn and refuses quarantined spctl */
-    r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "ABCD123456", 0, 1, 0, 1, 0);
+    r = PRPkgEvaluateResult(0, good_pkgutil, "ABCD123456", 0, 1, 0, 1, 0);
     assert(r.status == PR_PKG_STATUS_WARN);
     assert(r.run_quarantined_spctl == 0);
     assert(r.quarantine_probe_ok == 0);
 
     /* 9. Quarantined spctl failure -> Warn */
-    r = PRPkgEvaluateResult(0, "Developer ID Installer: Dynacom (ABCD123456)", "ABCD123456", 0, 1, 0, 0, 3);
+    r = PRPkgEvaluateResult(0, good_pkgutil, "ABCD123456", 0, 1, 0, 0, 3);
     assert(r.status == PR_PKG_STATUS_WARN);
     assert(r.run_quarantined_spctl == 1);
     assert(r.quarantine_probe_ok == 0);

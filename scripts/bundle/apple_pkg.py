@@ -358,11 +358,20 @@ def write(app, out, product=True, version=None, when=None, location="/Applicatio
 # ---------- XAR inspection ----------
 MAX_XAR_TOC_COMPRESSED = 8 * 1024 * 1024    # 8 MiB hard cap
 MAX_XAR_TOC_UNCOMPRESSED = 16 * 1024 * 1024  # 16 MiB hard cap
+# Apple xar.h: XAR_CKSUM_NONE=0, XAR_CKSUM_SHA1=1, XAR_CKSUM_MD5=2, XAR_CKSUM_SHA256=3, XAR_CKSUM_SHA512=4
 XAR_CKSUM_ALGOS = {
     1: ("sha1", 20),
-    2: ("sha256", 32),
+    3: ("sha256", 32),
     4: ("sha512", 64),
 }
+
+
+def _parse_u64_field(text):
+    """Parse a bounded ASCII non-negative integer field without risking ValueError on huge/Unicode digits."""
+    s = (text or "").strip()
+    if not s or not s.isascii() or not s.isdigit() or len(s) > 20:
+        return None
+    return int(s)
 
 
 def validate_xar(path):
@@ -434,32 +443,37 @@ def validate_xar(path):
             toc = root.find("toc")
             if toc is None:
                 return False, {"error": "missing <toc> element"}
-            sig = toc.find("signature")
-            if sig is None:
-                sig = toc.find("x-signature")
-            sig_style = None
+            sig_els = toc.findall("signature") + toc.findall("x-signature")
+            sig_styles = []
             has_signature = False
-            if sig is not None:
-                sig_style = sig.get("style")
-                off_text = (sig.findtext("offset") or "").strip()
-                sz_text = (sig.findtext("size") or "").strip()
-                if not off_text.isdigit() or not sz_text.isdigit():
+            for sig in sig_els:
+                style = (sig.get("style") or ("CMS" if sig.tag == "x-signature" else "")).upper()
+                sig_off = _parse_u64_field(sig.findtext("offset"))
+                sig_sz = _parse_u64_field(sig.findtext("size"))
+                if sig_off is None or sig_sz is None:
                     return False, {"error": "signature element has invalid offset/size"}
-                sig_off = int(off_text)
-                sig_sz = int(sz_text)
                 if sig_off < digest_len or sig_sz <= 0 or sig_off + sig_sz > heap_size:
                     return False, {"error": "signature offset/size out of heap bounds"}
-                f.seek(heap_start + sig_off)
-                first_byte = f.read(1)
-                if first_byte != b"\x30":
-                    return False, {"error": "signature payload does not begin with ASN.1 DER SEQUENCE (0x30)"}
+                if style == "CMS":
+                    f.seek(heap_start + sig_off)
+                    first_byte = f.read(1)
+                    if first_byte != b"\x30":
+                        return False, {"error": "CMS signature payload does not begin with ASN.1 DER SEQUENCE (0x30)"}
+                elif style == "RSA":
+                    # Raw RSA signature bytes are non-DER; verified to be non-empty and within heap bounds above.
+                    pass
+                else:
+                    return False, {"error": f"unsupported signature style: {style or '(missing)'}"}
+                sig_styles.append(style)
                 has_signature = True
 
+            sig_style = "CMS" if "CMS" in sig_styles else (sig_styles[0] if sig_styles else None)
             return True, {
                 "version": ver,
                 "checksum_algo": algo_name,
                 "has_signature": has_signature,
                 "signature_style": sig_style,
+                "signature_styles": sig_styles,
                 "top_level_files": [el.findtext("name") for el in toc.findall("file")],
             }
     except OSError as exc:
@@ -642,7 +656,47 @@ def self_test():
             f.write(xar([Node(1, "Distribution", b"<installer-gui-script/>")], "1970-01-01T00:00:00",
                         signature='  <signature style="CMS">\n   <offset>20</offset>\n   <size>5</size>\n  </signature>\n',
                         signed=b"NOTDR"))
-        ok(not validate_xar(non_der_p)[0], "validate_xar rejects non-DER signature payload")
+        ok(not validate_xar(non_der_p)[0], "validate_xar rejects non-DER CMS signature payload")
+        # Dual-signature package (rcodesign 0.29.0 / Apple productsign): <signature style="RSA"> + <x-signature style="CMS">
+        rsa_raw = b"\xAB\xCD\xEF\x01\x02\x03\x04\x05"  # non-0x30 raw RSA bytes
+        dual_sig_xml = (
+            f'  <signature style="RSA">\n   <offset>20</offset>\n   <size>{len(rsa_raw)}</size>\n  </signature>\n'
+            f'  <x-signature style="CMS">\n   <offset>{20 + len(rsa_raw)}</offset>\n   <size>{len(cms_der)}</size>\n  </x-signature>\n'
+        )
+        dual_p = os.path.join(d, "dual-sig.pkg")
+        with open(dual_p, "wb") as f:
+            f.write(xar([Node(1, "Distribution", b"<installer-gui-script/>")], "1970-01-01T00:00:00",
+                        signature=dual_sig_xml, signed=rsa_raw + cms_der))
+        xok_d, xinfo_d = validate_xar(dual_p)
+        ok(xok_d and xinfo_d["has_signature"] and xinfo_d["signature_style"] == "CMS" and xinfo_d["signature_styles"] == ["RSA", "CMS"],
+           "validate_xar accepts dual RSA + CMS signature package")
+        # SHA-256 (Apple xar.h XAR_CKSUM_SHA256 = 3) accepted, MD5 (= 2) rejected
+        sha256_toc = b'<?xml version="1.0" encoding="UTF-8"?><xar><toc></toc></xar>'
+        sha256_packed = zlib.compress(sha256_toc)
+        sha256_digest = hashlib.sha256(sha256_packed).digest()
+        sha256_p = os.path.join(d, "sha256.pkg")
+        with open(sha256_p, "wb") as f:
+            f.write(struct.pack(">4sHHQQI", b"xar!", 28, 1, len(sha256_packed), len(sha256_toc), 3) + sha256_packed + sha256_digest)
+        xok_256, xinfo_256 = validate_xar(sha256_p)
+        ok(xok_256 and xinfo_256["checksum_algo"] == "sha256", "validate_xar accepts SHA-256 (cksum_alg=3)")
+        md5_alg = bytearray(raw_good); struct.pack_into(">I", md5_alg, 24, 2)
+        md5_alg_p = os.path.join(d, "md5-alg.pkg"); open(md5_alg_p, "wb").write(md5_alg)
+        ok(not validate_xar(md5_alg_p)[0], "validate_xar rejects MD5 (cksum_alg=2)")
+        # Non-ASCII / oversized digit strings in signature offset/size must not raise ValueError
+        for label, bad_off in (("superscript digit", "\u00b2"), ("6000-digit offset", "9" * 6000)):
+            bad_num_p = os.path.join(d, f"bad-{label.replace(' ', '-')}.pkg")
+            with open(bad_num_p, "wb") as f:
+                f.write(xar([Node(1, "Distribution", b"<installer-gui-script/>")], "1970-01-01T00:00:00",
+                            signature=f'  <signature style="CMS">\n   <offset>{bad_off}</offset>\n   <size>5</size>\n  </signature>\n',
+                            signed=cms_der))
+            ok(not validate_xar(bad_num_p)[0], f"validate_xar rejects {label} without ValueError")
+        # Declared TOC size caps (compressed > 8 MiB, uncompressed > 16 MiB)
+        big_clen = bytearray(raw_good); struct.pack_into(">Q", big_clen, 8, MAX_XAR_TOC_COMPRESSED + 1)
+        big_clen_p = os.path.join(d, "big-clen.pkg"); open(big_clen_p, "wb").write(big_clen)
+        ok(not validate_xar(big_clen_p)[0], "validate_xar rejects declared compressed TOC > 8 MiB")
+        big_ulen = bytearray(raw_good); struct.pack_into(">Q", big_ulen, 16, MAX_XAR_TOC_UNCOMPRESSED + 1)
+        big_ulen_p = os.path.join(d, "big-ulen.pkg"); open(big_ulen_p, "wb").write(big_ulen)
+        ok(not validate_xar(big_ulen_p)[0], "validate_xar rejects declared uncompressed TOC > 16 MiB")
         bad_xar = os.path.join(d, "bad.pkg")
         with open(bad_xar, "wb") as f:
             f.write(b"not a xar archive")

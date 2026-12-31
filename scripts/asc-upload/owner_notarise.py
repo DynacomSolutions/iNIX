@@ -283,8 +283,19 @@ save()
         json.dump({"status": "Accepted", "calls": []}, open(state, "w"))
         assert staple_pkg(fake, good_pkg).returncode == 0
         assert json.load(open(state))["calls"][-1] == ["staple", good_pkg]
+        # write_private_exclusive must reject existing files and symlinks (O_EXCL | O_NOFOLLOW)
+        ex_file = P("excl.secret")
+        A.write_private_exclusive(ex_file, b"one")
+        assert stat.S_IMODE(os.stat(ex_file).st_mode) == 0o600
+        try: A.write_private_exclusive(ex_file, b"two"); raise SystemExit("write_private_exclusive overwrote existing file")
+        except FileExistsError: pass
+        sym_target = P("sym-target"); open(sym_target, "w").write("keep"); os.chmod(sym_target, 0o644)
+        sym_path = P("excl.sym"); os.symlink(sym_target, sym_path)
+        try: A.write_private_exclusive(sym_path, b"bad"); raise SystemExit("write_private_exclusive followed symlink")
+        except OSError: pass
+        assert open(sym_target).read() == "keep" and stat.S_IMODE(os.stat(sym_target).st_mode) == 0o644
         assert redact("a 11111111-2222-3333-4444-555555555555 b " + "ab" * 20) == "a <id> b <id>"
-        print("self-test owner_notarise: 12 scenarios pass (app+dmg+pkg accepted, post-sign CMS verified, 0600 secret files, traversal/overlap refused, sign failure/unsigned fail-closed, corrupt SHA/non-XAR refused, missing installer secret refused, invalid stops before staple)")
+        print("self-test owner_notarise: 13 scenarios pass (app+dmg+pkg accepted, post-sign CMS verified, 0600 exclusive secret files, symlink/overwrite/traversal/overlap refused, sign failure/unsigned fail-closed, corrupt SHA/non-XAR refused, missing installer secret refused, invalid stops before staple)")
     finally: shutil.rmtree(d, ignore_errors=True)
 
 if __name__ == "__main__":

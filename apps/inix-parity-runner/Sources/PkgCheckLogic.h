@@ -51,7 +51,42 @@ static inline int PRIsAdjacentPkgCandidate(const char *filename) {
 
 static inline int PRPkgSignatureMatchesTeamID(const char *pkgutil_output, const char *expected_team_id) {
     if (!pkgutil_output || !expected_team_id || !*expected_team_id) return 0;
-    return strstr(pkgutil_output, expected_team_id) != NULL;
+    size_t tid_len = strlen(expected_team_id);
+    const char *line = pkgutil_output;
+    int in_chain = 0;
+
+    while (*line) {
+        const char *end = strchr(line, '\n');
+        size_t len = end ? (size_t)(end - line) : strlen(line);
+        const char *start = line;
+        size_t tlen = len;
+
+        while (tlen > 0 && (*start == ' ' || *start == '\t')) {
+            start++;
+            tlen--;
+        }
+        while (tlen > 0 && (start[tlen - 1] == '\r' || start[tlen - 1] == ' ' || start[tlen - 1] == '\t')) {
+            tlen--;
+        }
+
+        if (!in_chain) {
+            if (tlen == strlen("Certificate Chain:") && strncmp(start, "Certificate Chain:", tlen) == 0) {
+                in_chain = 1;
+            }
+        } else if (tlen > 0) {
+            /* Strictly match "(TEAMID)" at end of the first certificate chain line ("1. ..."). */
+            if (tlen >= 3 + tid_len + 2 && strncmp(start, "1. ", 3) == 0 &&
+                start[tlen - 1] == ')' &&
+                start[tlen - 2 - tid_len] == '(' &&
+                strncmp(start + tlen - 1 - tid_len, expected_team_id, tid_len) == 0) {
+                return 1;
+            }
+            return 0;
+        }
+
+        line = end ? end + 1 : line + len;
+    }
+    return 0;
 }
 
 typedef struct {
