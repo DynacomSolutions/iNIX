@@ -627,6 +627,26 @@ class MetalShaderCacheParity(unittest.TestCase):
             self.assertEqual(k1, k_rebuilt)
             self.assertEqual((a1, l1), (a_rebuilt, l_rebuilt))
 
+            # 4b. Non-dict manifest.json (e.g. `[]`) and missing manifest.json heal cleanly.
+            manifest_path = os.path.join(cache_dir, k1, "manifest.json")
+            with open(manifest_path, "w", encoding="utf-8") as f:
+                f.write("[]")
+            k_list, hit_list, (a_list, l_list) = metal_standin.compile_source_cached(
+                src, "macosx27", "Shader.metal", driver_name="default.metallib", osver="26.0", cache_dir=cache_dir
+            )
+            self.assertFalse(hit_list)
+            self.assertEqual(k1, k_list)
+            self.assertEqual((a1, l1), (a_list, l_list))
+
+            os.remove(manifest_path)
+            k_miss, hit_miss, (a_miss, l_miss) = metal_standin.compile_source_cached(
+                src, "macosx27", "Shader.metal", driver_name="default.metallib", osver="26.0", cache_dir=cache_dir
+            )
+            self.assertFalse(hit_miss)
+            self.assertEqual(k1, k_miss)
+            self.assertEqual((a1, l1), (a_miss, l_miss))
+            self.assertTrue(os.path.isfile(manifest_path))
+
             # 5. CLI entrypoint respects INIX_METAL_SHADER_CACHE end-to-end.
             cli_cache = os.path.join(td, "cli-cache")
             out_lib = os.path.join(td, "default.metallib")
@@ -644,7 +664,44 @@ class MetalShaderCacheParity(unittest.TestCase):
     def test_shader_cache_key_includes_all_compiler_modules(self) -> None:
         shader_path = os.path.join(REPO, "examples", "appletools-fixtures", "Shader.metal")
         src = _read_text(shader_path)
-        expected_modules = {"standin_metal", "metal", "msl", "mslparse", "reflect", "bcw", "llir"}
+        standin_path = os.path.realpath(os.path.join(REPO, "scripts", "swiftbuild", "standins", "metal.py"))
+        appletools_dir = os.path.realpath(os.path.join(REPO, "scripts", "appletools"))
+
+        # Verify in a clean subprocess that EVERY module loaded from scripts/appletools/
+        # (and the stand-in itself) during a native compile is covered by CACHE_COMPILER_MODULES.
+        probe = (
+            "import importlib.util, json, os, sys\n"
+            "standin, shader, appletools = sys.argv[1], sys.argv[2], sys.argv[3]\n"
+            "spec = importlib.util.spec_from_file_location('inix_metal_standin', standin)\n"
+            "mod = importlib.util.module_from_spec(spec)\n"
+            "sys.modules['inix_metal_standin'] = mod\n"
+            "spec.loader.exec_module(mod)\n"
+            "src = open(shader, encoding='utf-8').read()\n"
+            "mod.compile_source_cached(src, 'macosx27', 'Shader.metal', driver_name='default.metallib', osver='26.0')\n"
+            "mod.compile_source_cached(src, 'macosx27', 'Shader.metal', compile_only=True, osver='26.0')\n"
+            "loaded = sorted({\n"
+            "    os.path.realpath(m.__file__)\n"
+            "    for m in list(sys.modules.values())\n"
+            "    if getattr(m, '__file__', None) and (\n"
+            "        os.path.realpath(m.__file__).startswith(appletools + os.sep)\n"
+            "        or os.path.realpath(m.__file__) == standin\n"
+            "    )\n"
+            "})\n"
+            "print(json.dumps(loaded))\n"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-I", "-c", probe, standin_path, shader_path, appletools_dir],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        loaded_paths = set(json.loads(proc.stdout))
+        covered_paths = {os.path.realpath(p) for _, p in metal_standin.CACHE_COMPILER_MODULES}
+        self.assertTrue(
+            loaded_paths.issubset(covered_paths),
+            f"missing compiler modules in CACHE_COMPILER_MODULES: {sorted(loaded_paths - covered_paths)}",
+        )
+        expected_modules = {"standin_metal", "metal", "msl", "mslparse", "reflect", "bcw", "llir", "bitcode", "airv29"}
         actual_modules = {name for name, _ in metal_standin.CACHE_COMPILER_MODULES}
         self.assertTrue(expected_modules.issubset(actual_modules), actual_modules)
 

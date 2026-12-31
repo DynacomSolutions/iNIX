@@ -52,6 +52,8 @@ CACHE_COMPILER_MODULES = (
     ("reflect", os.path.join(APPLETOOLS, "reflect.py")),
     ("bcw", os.path.join(APPLETOOLS, "bcw.py")),
     ("llir", os.path.join(APPLETOOLS, "llir.py")),
+    ("bitcode", os.path.join(APPLETOOLS, "bitcode.py")),
+    ("airv29", os.path.join(APPLETOOLS, "airv29.py")),
 )
 
 
@@ -142,12 +144,15 @@ def compile_source_cached(
                 second = _read_regular_bytes(second_path)
                 expected_second_key = "sidecar_sha256" if compile_only else "lib_sha256"
                 if (
-                    meta.get("key") == key
+                    isinstance(meta, dict)
+                    and meta.get("key") == key
                     and meta.get("mode") == mode
                     and meta.get("air_sha256") == _sha256(air)
                     and meta.get(expected_second_key) == _sha256(second)
                 ):
                     return key, True, (air, second)
+                corrupt_entry = True
+            elif os.path.lexists(entry):
                 corrupt_entry = True
         except (OSError, ValueError, KeyError, TypeError):
             corrupt_entry = True
