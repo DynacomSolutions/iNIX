@@ -648,6 +648,42 @@ int main(void) {
     assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_WARN), "warn") == 0);
     assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_FAIL), "fail") == 0);
 
+    /* 11. Xcode DEVELOPER_DIR bundle name filter, descending sort, and priority selection */
+    assert(PRLogicIsXcodeAppBundleName("Xcode.app") == 1);
+    assert(PRLogicIsXcodeAppBundleName("Xcode-26.5.app") == 1);
+    assert(PRLogicIsXcodeAppBundleName("Xcode-beta.app") == 1);
+    assert(PRLogicIsXcodeAppBundleName("Safari.app") == 0);
+    assert(PRLogicIsXcodeAppBundleName("Xcode") == 0);
+    assert(PRLogicIsXcodeAppBundleName("xcode.app") == 0);
+    assert(PRLogicIsXcodeAppBundleName("") == 0);
+    assert(PRLogicIsXcodeAppBundleName(NULL) == 0);
+
+    assert(PRLogicCompareXcodeAppNamesDesc("Xcode.app", "Xcode-26.5.app") < 0);
+    assert(PRLogicCompareXcodeAppNamesDesc("Xcode-26.5.app", "Xcode.app") > 0);
+    assert(PRLogicCompareXcodeAppNamesDesc("Xcode-26.5.app", "Xcode-16.4.app") < 0);
+    assert(PRLogicCompareXcodeAppNamesDesc("Xcode-16.10.app", "Xcode-16.2.app") < 0);
+    assert(PRLogicCompareXcodeAppNamesDesc("Xcode.app", "Xcode.app") == 0);
+
+    const char *env_dev = "/custom/Xcode.app/Contents/Developer";
+    const char *clt_dev = "/Library/Developer/CommandLineTools";
+    const char *xs_xcode = "/Volumes/Dev/Xcode.app/Contents/Developer";
+    const char *apps_dev = "/Applications/Xcode.app/Contents/Developer";
+    const char *apps_ver = "/Applications/Xcode-26.5.app/Contents/Developer";
+    const char *md_dev = "/Users/dev/Downloads/Xcode-26.app/Contents/Developer";
+
+    /* env wins over everything when valid */
+    assert(strcmp(PRLogicSelectXcodeDeveloperDir(env_dev, 1, xs_xcode, 1, apps_dev, 1, md_dev, 1), env_dev) == 0);
+    /* invalid env falls through to valid xcode-select */
+    assert(strcmp(PRLogicSelectXcodeDeveloperDir(clt_dev, 0, xs_xcode, 1, apps_dev, 1, md_dev, 1), xs_xcode) == 0);
+    /* CommandLineTools (xcode_select_valid=0) rejected; falls through to /Applications/Xcode.app */
+    assert(strcmp(PRLogicSelectXcodeDeveloperDir(NULL, 0, clt_dev, 0, apps_dev, 1, md_dev, 1), apps_dev) == 0);
+    /* versioned /Applications/Xcode-*.app used when Xcode.app absent */
+    assert(strcmp(PRLogicSelectXcodeDeveloperDir(NULL, 0, clt_dev, 0, apps_ver, 1, md_dev, 1), apps_ver) == 0);
+    /* mdfind fallback used when env, xcode-select, and /Applications are all invalid */
+    assert(strcmp(PRLogicSelectXcodeDeveloperDir(NULL, 0, clt_dev, 0, NULL, 0, md_dev, 1), md_dev) == 0);
+    /* returns NULL when no full Xcode installation is found */
+    assert(PRLogicSelectXcodeDeveloperDir(clt_dev, 0, clt_dev, 0, NULL, 0, NULL, 0) == NULL);
+
     printf("C harness: ParityChecksLogic.h assertions passed\n");
     return 0;
 }
@@ -790,6 +826,18 @@ int main(void) {
     assert "linuxRefMs / probeMs" not in checks_src, "B1: inverted ratio must not remain"
     assert "expected_sha256_by_xcode" in checks_src, "B3: must select oracle digest by host Xcode version"
     assert "PRCheckStatusPartial" in checks_src and "PRCheckStatusPartial" in app_src
+    # Wave 4D (mo-jtlhfd): Xcode DEVELOPER_DIR auto-detection wiring checks.
+    assert "PRRunCommandWithTimeoutAndEnv(" in checks_src
+    assert "PRResolveXcodeDeveloperDir(" in checks_src
+    assert "PRXcodeDeveloperDirEnv(" in checks_src
+    assert 'kMDItemCFBundleIdentifier == \'com.apple.dt.Xcode\'' in checks_src
+    assert "Resolved Xcode DEVELOPER_DIR:" in checks_src
+    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcodebuild", @[@"-version"], 10.0, extraEnv)' in checks_src
+    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", tool], 10.0, xcodeEnv)' in checks_src
+    assert 'PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv)' in checks_src
+    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"simctl", @"list", @"runtimes", @"-j"], kPRCommandTimeoutSeconds, xcodeEnv)' in checks_src
+    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"simctl", @"list", @"devices", @"available", @"-j"], kPRCommandTimeoutSeconds, xcodeEnv)' in checks_src
+    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"stapler", @"validate", @"-v", candidate], 30.0, staplerEnv)' in checks_src
     print("OK: compiled ParityChecksLogic.h C99 unit tests, fixture manifest, ARC/cast static checks passed")
 
 

@@ -46,16 +46,23 @@ static NSString *PRRedactHomePath(NSString *text) {
     return result;
 }
 
-static PRCommandOutput *PRRunCommandWithTimeoutInDir(NSString *launchPath,
-                                                     NSArray<NSString *> *arguments,
-                                                     NSString * _Nullable workingDirectory,
-                                                     NSTimeInterval timeoutSeconds) {
+static PRCommandOutput *PRRunCommandWithTimeoutInDirAndEnv(NSString *launchPath,
+                                                           NSArray<NSString *> *arguments,
+                                                           NSString * _Nullable workingDirectory,
+                                                           NSTimeInterval timeoutSeconds,
+                                                           NSDictionary<NSString *, NSString *> * _Nullable extraEnv) {
     PRCommandOutput *result = [[PRCommandOutput alloc] init];
     NSTask *task = [[NSTask alloc] init];
     task.executableURL = [NSURL fileURLWithPath:launchPath];
     task.arguments = arguments;
     if (workingDirectory.length > 0) {
         task.currentDirectoryURL = [NSURL fileURLWithPath:workingDirectory];
+    }
+    if (extraEnv.count > 0) {
+        NSMutableDictionary<NSString *, NSString *> *merged =
+            [[NSProcessInfo processInfo].environment mutableCopy];
+        [merged addEntriesFromDictionary:extraEnv];
+        task.environment = merged;
     }
 
     NSPipe *outPipe = [NSPipe pipe];
@@ -134,14 +141,28 @@ static PRCommandOutput *PRRunCommandWithTimeoutInDir(NSString *launchPath,
     return result;
 }
 
+static PRCommandOutput *PRRunCommandWithTimeoutInDir(NSString *launchPath,
+                                                     NSArray<NSString *> *arguments,
+                                                     NSString * _Nullable workingDirectory,
+                                                     NSTimeInterval timeoutSeconds) {
+    return PRRunCommandWithTimeoutInDirAndEnv(launchPath, arguments, workingDirectory, timeoutSeconds, nil);
+}
+
+static PRCommandOutput *PRRunCommandWithTimeoutAndEnv(NSString *launchPath,
+                                                      NSArray<NSString *> *arguments,
+                                                      NSTimeInterval timeoutSeconds,
+                                                      NSDictionary<NSString *, NSString *> * _Nullable extraEnv) {
+    return PRRunCommandWithTimeoutInDirAndEnv(launchPath, arguments, nil, timeoutSeconds, extraEnv);
+}
+
 static PRCommandOutput *PRRunCommandWithTimeout(NSString *launchPath,
                                                 NSArray<NSString *> *arguments,
                                                 NSTimeInterval timeoutSeconds) {
-    return PRRunCommandWithTimeoutInDir(launchPath, arguments, nil, timeoutSeconds);
+    return PRRunCommandWithTimeoutInDirAndEnv(launchPath, arguments, nil, timeoutSeconds, nil);
 }
 
 static PRCommandOutput *PRRunCommand(NSString *launchPath, NSArray<NSString *> *arguments) {
-    return PRRunCommandWithTimeoutInDir(launchPath, arguments, nil, kPRCommandTimeoutSeconds);
+    return PRRunCommandWithTimeoutInDirAndEnv(launchPath, arguments, nil, kPRCommandTimeoutSeconds, nil);
 }
 
 static NSString *PRHtmlEscape(NSString *value) {
@@ -451,8 +472,113 @@ static NSString *PRHostChipModel(void) {
     return @"";
 }
 
+static BOOL PRIsFullXcodeDeveloperDir(NSString * _Nullable devDir) {
+    if (devDir.length == 0) return NO;
+    NSString *xcodebuildPath = [devDir stringByAppendingPathComponent:@"usr/bin/xcodebuild"];
+    return [[NSFileManager defaultManager] isExecutableFileAtPath:xcodebuildPath];
+}
+
+static NSString * _Nullable PRResolveXcodeDeveloperDir(void) {
+    static NSString *cachedDevDir = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSFileManager *fm = [NSFileManager defaultManager];
+
+        // a. DEVELOPER_DIR environment variable
+        NSString *envDir = [[NSProcessInfo processInfo].environment[@"DEVELOPER_DIR"]
+            stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        BOOL envValid = PRIsFullXcodeDeveloperDir(envDir);
+
+        // b. xcode-select -p (rejects /Library/Developer/CommandLineTools lacking xcodebuild)
+        PRCommandOutput *xs = PRRunCommandWithTimeout(@"/usr/bin/xcode-select", @[@"-p"], 5.0);
+        NSString *xsDir = (!xs.failedToLaunch && !xs.timedOut && xs.exitCode == 0) ? xs.stdoutText : nil;
+        BOOL xsValid = PRIsFullXcodeDeveloperDir(xsDir);
+
+        // c. Scan /Applications for Xcode.app first, then Xcode*.app sorted descending
+        NSString *appsBestDevDir = nil;
+        NSArray<NSString *> *appEntries = [fm contentsOfDirectoryAtPath:@"/Applications" error:nil];
+        if (appEntries.count > 0) {
+            NSMutableArray<NSString *> *candidates = [NSMutableArray array];
+            for (NSString *entry in appEntries) {
+                if (PRLogicIsXcodeAppBundleName(entry.UTF8String)) {
+                    [candidates addObject:entry];
+                }
+            }
+            [candidates sortUsingComparator:^NSComparisonResult(NSString *a, NSString *b) {
+                int cmp = PRLogicCompareXcodeAppNamesDesc(a.UTF8String, b.UTF8String);
+                if (cmp < 0) return NSOrderedAscending;
+                if (cmp > 0) return NSOrderedDescending;
+                return NSOrderedSame;
+            }];
+            for (NSString *entry in candidates) {
+                NSString *devDir = [[@"/Applications" stringByAppendingPathComponent:entry]
+                    stringByAppendingPathComponent:@"Contents/Developer"];
+                if (PRIsFullXcodeDeveloperDir(devDir)) {
+                    appsBestDevDir = devDir;
+                    break;
+                }
+            }
+        }
+
+        // d. Fallback: mdfind for com.apple.dt.Xcode (only if nothing in /Applications matched)
+        NSString *mdfindBestDevDir = nil;
+        if (!envValid && !xsValid && appsBestDevDir.length == 0) {
+            PRCommandOutput *md = PRRunCommandWithTimeout(
+                @"/usr/bin/mdfind",
+                @[@"kMDItemCFBundleIdentifier == 'com.apple.dt.Xcode'"],
+                5.0);
+            if (!md.failedToLaunch && !md.timedOut && md.exitCode == 0 && md.stdoutText.length > 0) {
+                NSArray<NSString *> *lines = [md.stdoutText componentsSeparatedByCharactersInSet:
+                                              [NSCharacterSet newlineCharacterSet]];
+                NSMutableArray<NSString *> *mdApps = [NSMutableArray array];
+                for (NSString *line in lines) {
+                    NSString *trimmed = [line stringByTrimmingCharactersInSet:
+                                         [NSCharacterSet whitespaceAndNewlineCharacterSet]];
+                    if (trimmed.length > 0 && [trimmed hasSuffix:@".app"]) {
+                        [mdApps addObject:trimmed];
+                    }
+                }
+                [mdApps sortUsingComparator:^NSComparisonResult(NSString *a, NSString *b) {
+                    int cmp = PRLogicCompareXcodeAppNamesDesc(a.lastPathComponent.UTF8String,
+                                                              b.lastPathComponent.UTF8String);
+                    if (cmp < 0) return NSOrderedAscending;
+                    if (cmp > 0) return NSOrderedDescending;
+                    return NSOrderedSame;
+                }];
+                for (NSString *appPath in mdApps) {
+                    NSString *devDir = [appPath stringByAppendingPathComponent:@"Contents/Developer"];
+                    if (PRIsFullXcodeDeveloperDir(devDir)) {
+                        mdfindBestDevDir = devDir;
+                        break;
+                    }
+                }
+            }
+        }
+
+        const char *selected = PRLogicSelectXcodeDeveloperDir(
+            envDir.length > 0 ? envDir.UTF8String : NULL,
+            envValid ? 1 : 0,
+            xsDir.length > 0 ? xsDir.UTF8String : NULL,
+            xsValid ? 1 : 0,
+            appsBestDevDir.length > 0 ? appsBestDevDir.UTF8String : NULL,
+            appsBestDevDir.length > 0 ? 1 : 0,
+            mdfindBestDevDir.length > 0 ? mdfindBestDevDir.UTF8String : NULL,
+            mdfindBestDevDir.length > 0 ? 1 : 0);
+        if (selected != NULL) {
+            cachedDevDir = [NSString stringWithUTF8String:selected];
+        }
+    });
+    return cachedDevDir;
+}
+
+static NSDictionary<NSString *, NSString *> * _Nullable PRXcodeDeveloperDirEnv(void) {
+    NSString *devDir = PRResolveXcodeDeveloperDir();
+    return devDir.length > 0 ? @{@"DEVELOPER_DIR": devDir} : nil;
+}
+
 static NSString *PRXcodeVersionString(void) {
-    PRCommandOutput *out = PRRunCommandWithTimeout(@"/usr/bin/xcodebuild", @[@"-version"], 10.0);
+    NSDictionary<NSString *, NSString *> *extraEnv = PRXcodeDeveloperDirEnv();
+    PRCommandOutput *out = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcodebuild", @[@"-version"], 10.0, extraEnv);
     if (out.failedToLaunch || out.timedOut || out.exitCode != 0 || out.stdoutText.length == 0) {
         return @"unavailable";
     }
@@ -677,7 +803,11 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
 
         PRCommandOutput *xcodeSelect = PRRunCommand(@"/usr/bin/xcode-select", @[@"-p"]);
         [log addObject:[NSString stringWithFormat:@"$ xcode-select -p (exit %d)\n%@", xcodeSelect.exitCode, xcodeSelect.combinedText]];
-        if (xcodeSelect.exitCode != 0) {
+        NSString *resolvedDevDir = PRResolveXcodeDeveloperDir();
+        if (resolvedDevDir.length > 0 && ![resolvedDevDir isEqualToString:xcodeSelect.stdoutText]) {
+            [log addObject:[NSString stringWithFormat:@"Resolved Xcode DEVELOPER_DIR: %@", resolvedDevDir]];
+        }
+        if (xcodeSelect.exitCode != 0 && resolvedDevDir.length == 0) {
             status = PRWorstStatus(status, PRCheckStatusWarn);
         }
 
@@ -967,15 +1097,29 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             [log addObject:[NSString stringWithFormat:@"Local ticket check: %@ (%@)",
                             localTicketFound ? @"present" : @"absent", localReason ?: @""]];
 
-            // 2. Check whether `xcrun --find stapler` exists before invoking it.
-            PRCommandOutput *staplerFind = PRRunCommandWithTimeout(@"/usr/bin/xcrun", @[@"--find", @"stapler"], 10.0);
+            // 2. Check whether `xcrun --find stapler` exists before invoking it (fallback to resolved DEVELOPER_DIR).
+            NSDictionary<NSString *, NSString *> *staplerEnv = nil;
+            PRCommandOutput *staplerFind = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", @"stapler"], 10.0, nil);
             BOOL staplerToolMissing = (staplerFind.failedToLaunch || staplerFind.timedOut ||
                                        staplerFind.exitCode != 0 || staplerFind.stdoutText.length == 0);
+            if (staplerToolMissing) {
+                NSDictionary<NSString *, NSString *> *xcodeEnv = PRXcodeDeveloperDirEnv();
+                if (xcodeEnv.count > 0) {
+                    PRCommandOutput *fallbackFind = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", @"stapler"], 10.0, xcodeEnv);
+                    if (!fallbackFind.failedToLaunch && !fallbackFind.timedOut &&
+                        fallbackFind.exitCode == 0 && fallbackFind.stdoutText.length > 0) {
+                        staplerFind = fallbackFind;
+                        staplerEnv = xcodeEnv;
+                        staplerToolMissing = NO;
+                        [log addObject:[NSString stringWithFormat:@"xcrun --find stapler resolved via DEVELOPER_DIR=%@", xcodeEnv[@"DEVELOPER_DIR"]]];
+                    }
+                }
+            }
             PRCommandOutput *stapler = nil;
             if (staplerToolMissing) {
                 [log addObject:@"xcrun --find stapler: unavailable (Xcode/CLT required for online CloudKit check)."];
             } else {
-                stapler = PRRunCommandWithTimeout(@"/usr/bin/xcrun", @[@"stapler", @"validate", @"-v", candidate], 30.0);
+                stapler = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"stapler", @"validate", @"-v", candidate], 30.0, staplerEnv);
                 [log addObject:[NSString stringWithFormat:@"$ xcrun stapler validate -v %@ (exit %d)\n%@",
                                 candidate.lastPathComponent, stapler.exitCode, stapler.combinedText]];
                 if (stapler.exitCode == PR_STAPLER_OFFLINE_EXIT_CODE) {
@@ -1081,6 +1225,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         }
         NSMutableString *digestAccumulator = [NSMutableString string];
 
+        NSDictionary<NSString *, NSString *> *xcodeEnv = PRXcodeDeveloperDirEnv();
         NSString *hostXcodeRaw = PRXcodeVersionString();
         NSString *hostXcodeKey = nil;
         NSRegularExpression *xcodeRe = [NSRegularExpression regularExpressionWithPattern:@"Xcode\\s+(\\d+(?:\\.\\d+)?)"
@@ -1117,7 +1262,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                 expectedSha = [entry[@"expected_sha256"] isKindOfClass:[NSString class]] ? entry[@"expected_sha256"] : nil;
             }
 
-            PRCommandOutput *finder = PRRunCommandWithTimeout(@"/usr/bin/xcrun", @[@"--find", tool], 10.0);
+            PRCommandOutput *finder = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", tool], 10.0, xcodeEnv);
             if (finder.failedToLaunch || finder.timedOut || finder.exitCode != 0 || finder.stdoutText.length == 0 || !workDir) {
                 toolCodes[idx] = PR_LOGIC_CODE_NEEDS_HARDWARE;
                 char jbuf[512];
@@ -1236,7 +1381,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             }
 
             uint64_t tStart = PRMonotonicNowTicks();
-            PRCommandOutput *run = PRRunCommandWithTimeoutInDir(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS);
+            PRCommandOutput *run = PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv);
             double elapsedMs = PRMonotonicElapsedMs(tStart);
             NSString *shaHex = nil;
             if (run.exitCode == 0 && outRel) {
@@ -1395,7 +1540,8 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         detail = [NSString stringWithFormat:@"scale=%.1fx · EN/TH glyphs=%ld · width=%.0fpt",
                   scale, (long)glyphCount, lineWidth];
     } else if ([checkID isEqualToString:@"simulator_simctl"]) {
-        PRCommandOutput *rt = PRRunCommand(@"/usr/bin/xcrun", @[@"simctl", @"list", @"runtimes", @"-j"]);
+        NSDictionary<NSString *, NSString *> *xcodeEnv = PRXcodeDeveloperDirEnv();
+        PRCommandOutput *rt = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"simctl", @"list", @"runtimes", @"-j"], kPRCommandTimeoutSeconds, xcodeEnv);
         if (rt.exitCode != 0) {
             status = PRCheckStatusWarn;
             [log addObject:[NSString stringWithFormat:@"$ xcrun simctl list runtimes -j (exit %d)\n%@", rt.exitCode, rt.combinedText]];
@@ -1415,7 +1561,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                             (unsigned long)availableNames.count,
                             availableNames.count > 0 ? [availableNames componentsJoinedByString:@", "] : @"none"]];
 
-            PRCommandOutput *dev = PRRunCommand(@"/usr/bin/xcrun", @[@"simctl", @"list", @"devices", @"available", @"-j"]);
+            PRCommandOutput *dev = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"simctl", @"list", @"devices", @"available", @"-j"], kPRCommandTimeoutSeconds, xcodeEnv);
             [log addObject:[NSString stringWithFormat:@"$ xcrun simctl list devices available -j (exit %d)", dev.exitCode]];
             NSUInteger deviceCount = 0;
             if (dev.exitCode == 0) {

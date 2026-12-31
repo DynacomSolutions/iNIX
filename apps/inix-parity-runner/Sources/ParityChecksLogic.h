@@ -558,4 +558,88 @@ static inline const char *PRLogicCodeToStatusKey(int code) {
     return "warn";
 }
 
+/* ------------------------------------------------------------------------- */
+/* Xcode DEVELOPER_DIR auto-detection helpers (mo-jtlhfd)                    */
+/* ------------------------------------------------------------------------- */
+
+/* Return 1 if entry name matches Xcode.app or Xcode*.app (case-sensitive prefix). */
+static inline int PRLogicIsXcodeAppBundleName(const char *name) {
+    if (!name || !*name) return 0;
+    size_t len = strlen(name);
+    if (len < 9) return 0; /* minimum "Xcode.app" */
+    if (strncmp(name, "Xcode", 5) != 0) return 0;
+    return (strcmp(name + len - 4, ".app") == 0) ? 1 : 0;
+}
+
+/*
+ * Compare two Xcode bundle names descending, prioritizing exact "Xcode.app"
+ * first, then sorting versioned "Xcode*.app" bundles descending by natural
+ * numeric order (e.g. Xcode-26.5.app before Xcode-16.4.app, Xcode-16.10.app
+ * before Xcode-16.2.app).
+ */
+static inline int PRLogicCompareXcodeAppNamesDesc(const char *a, const char *b) {
+    if (!a && !b) return 0;
+    if (!a) return 1;
+    if (!b) return -1;
+    int a_exact = (strcmp(a, "Xcode.app") == 0) ? 1 : 0;
+    int b_exact = (strcmp(b, "Xcode.app") == 0) ? 1 : 0;
+    if (a_exact != b_exact) return b_exact - a_exact;
+
+    const unsigned char *pa = (const unsigned char *)a;
+    const unsigned char *pb = (const unsigned char *)b;
+    while (*pa && *pb) {
+        if (isdigit(*pa) && isdigit(*pb)) {
+            /* Skip leading zeros to compare numeric magnitude. */
+            const unsigned char *sa = pa;
+            const unsigned char *sb = pb;
+            while (*sa == '0' && isdigit(sa[1])) sa++;
+            while (*sb == '0' && isdigit(sb[1])) sb++;
+            const unsigned char *ea = sa;
+            const unsigned char *eb = sb;
+            while (isdigit(*ea)) ea++;
+            while (isdigit(*eb)) eb++;
+            size_t la = (size_t)(ea - sa);
+            size_t lb = (size_t)(eb - sb);
+            if (la != lb) return (lb > la) ? 1 : -1;
+            int cmp = memcmp(sa, sb, la);
+            if (cmp != 0) return -cmp; /* descending */
+            /* Advance past both digit runs. */
+            while (isdigit(*pa)) pa++;
+            while (isdigit(*pb)) pb++;
+            continue;
+        }
+        int ca = tolower(*pa);
+        int cb = tolower(*pb);
+        if (ca != cb) return cb - ca; /* descending */
+        pa++;
+        pb++;
+    }
+    if (*pa == *pb) return 0;
+    return (*pb != '\0') ? 1 : -1;
+}
+
+/*
+ * Return index of the highest-priority valid Xcode DEVELOPER_DIR candidate.
+ * Priority:
+ *   0: env_dir (DEVELOPER_DIR) if valid
+ *   1: xcode_select_dir (`xcode-select -p`) if valid
+ *   2: applications_dir (pre-sorted best Xcode*.app/Contents/Developer) if valid
+ *   3: mdfind_dir (mdfind fallback Xcode*.app/Contents/Developer) if valid
+ * Returns NULL if no candidate has an executable usr/bin/xcodebuild.
+ */
+static inline const char *PRLogicSelectXcodeDeveloperDir(const char *env_dir,
+                                                         int env_valid,
+                                                         const char *xcode_select_dir,
+                                                         int xcode_select_valid,
+                                                         const char *applications_dir,
+                                                         int applications_valid,
+                                                         const char *mdfind_dir,
+                                                         int mdfind_valid) {
+    if (env_dir && *env_dir && env_valid) return env_dir;
+    if (xcode_select_dir && *xcode_select_dir && xcode_select_valid) return xcode_select_dir;
+    if (applications_dir && *applications_dir && applications_valid) return applications_dir;
+    if (mdfind_dir && *mdfind_dir && mdfind_valid) return mdfind_dir;
+    return NULL;
+}
+
 #endif /* INIX_PARITY_CHECKS_LOGIC_H */
