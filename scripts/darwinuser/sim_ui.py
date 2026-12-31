@@ -452,9 +452,73 @@ def cmd_compare(words, opts):
     return 0
 
 
+def _load_sim_axt():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import sim_axt
+    sim_axt.TRAIT_NAMES = TRAIT_NAMES
+    return sim_axt
+
+
+def profile_frame_cadence(timestamps, *, target_hz=60.0, unit="ms", jank_multiplier=1.5):
+    """Delegate deterministic frame cadence profiling to sim_axt."""
+    return _load_sim_axt().profile_frame_cadence(
+        timestamps, target_hz=target_hz, unit=unit, jank_multiplier=jank_multiplier
+    )
+
+
+def settle_voiceover_move_forward(attempt_fn, **kwargs):
+    """Delegate bounded fresh-boot VoiceOver moveForward settlement to sim_axt."""
+    return _load_sim_axt().settle_voiceover_move_forward(attempt_fn, **kwargs)
+
+
+def _parse_timestamps_arg(raw_text):
+    stripped = raw_text.strip()
+    if not stripped:
+        raise ValueError("timestamps input is empty")
+    if stripped.startswith("["):
+        data = json.loads(stripped)
+        if not isinstance(data, list):
+            raise ValueError("JSON timestamps input must be a list of numbers")
+        return data
+    parts = [p.strip() for p in re.split(r"[\s,]+", stripped) if p.strip()]
+    return [float(p) for p in parts]
+
+
+def cmd_cadence(words, opts, out=None):
+    """`sim-ui cadence [--target-hz HZ] [--unit ms|ns] [--jank-multiplier M] [--fail-on-jank] (--timestamps VAL | --timestamps-file FILE)`."""
+    if words:
+        die("usage: sim-ui cadence [--target-hz HZ] [--unit ms|ns] [--jank-multiplier M] [--fail-on-jank] (--timestamps VAL | --timestamps-file FILE)", 2)
+    has_inline = "timestamps" in opts
+    has_file = "timestamps-file" in opts
+    if has_inline == has_file:
+        die("cadence requires exactly one of --timestamps or --timestamps-file", 2)
+    try:
+        if has_file:
+            with open(opts["timestamps-file"], encoding="utf-8") as stream:
+                raw_text = stream.read()
+        else:
+            raw_text = opts["timestamps"]
+        timestamps = _parse_timestamps_arg(raw_text)
+        target_hz = float(opts["target-hz"]) if "target-hz" in opts else 60.0
+        jank_mult = float(opts["jank-multiplier"]) if "jank-multiplier" in opts else 1.5
+        unit = opts.get("unit", "ms")
+        report = profile_frame_cadence(
+            timestamps,
+            target_hz=target_hz,
+            unit=unit,
+            jank_multiplier=jank_mult,
+        )
+    except (OSError, ValueError, TypeError) as ex:
+        die("cadence: %s" % ex, 1)
+    (out or sys.stdout).write(json.dumps(report, sort_keys=True) + "\n")
+    if opts.get("fail-on-jank") and report["dropped_frames"] > 0:
+        return 1
+    return 0
+
+
 UI_COMMANDS = {"describe-all": cmd_describe_all, "describe-point": cmd_describe_point}
-VALUE_OPTIONS = ("udid", "home", "ax-lines", "translator", "expect-pid", "app-label", "pid", "spool", "duration", "delta", "size", "target", "at", "units", "dz", "spread", "angle")
-FLAG_OPTIONS = ("json", "nested", "any-pid", "home-indicator")
+VALUE_OPTIONS = ("udid", "home", "ax-lines", "translator", "expect-pid", "app-label", "pid", "spool", "duration", "delta", "size", "target", "at", "units", "dz", "spread", "angle", "timestamps", "timestamps-file", "target-hz", "unit", "jank-multiplier")
+FLAG_OPTIONS = ("json", "nested", "any-pid", "home-indicator", "fail-on-jank")
 
 
 def INPUT_COMMANDS():
@@ -493,6 +557,8 @@ def run(argv, out=None):
         i += 1
     if words[:1] == ["compare"]:
         return cmd_compare(words[1:], opts)
+    if words[:1] == ["cadence"]:
+        return cmd_cadence(words[1:], opts, out=out)
     if len(words) >= 2 and words[0] == "ui" and words[1] in INPUT_COMMANDS():  # 14.INIX-812: tap, swipe, key, key-sequence, text
         import sim_input
         sim_input.run(words[1], words[2:], {k: v for k, v in opts.items() if k in sim_input.OPTS})

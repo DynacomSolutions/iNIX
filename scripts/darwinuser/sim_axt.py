@@ -146,6 +146,251 @@ MAX_MOVE_FORWARD_RETRIES = 32
 MAX_MOVE_FORWARD_BACKOFF_S = 30.0
 MAX_MOVE_FORWARD_TOTAL_WAIT_S = 60.0
 MAX_FRAME_DURATION_MS = 1_000_000.0
+MAX_VOICEOVER_ATTEMPTS = MAX_MOVE_FORWARD_RETRIES + 1
+MAX_VOICEOVER_INITIAL_DELAY_MS = MAX_MOVE_FORWARD_BACKOFF_S * 1000.0
+MAX_VOICEOVER_TOTAL_MS = MAX_MOVE_FORWARD_TOTAL_WAIT_S * 1000.0
+MAX_CADENCE_TIMESTAMPS = 100_000
+MAX_TARGET_HZ = 1000.0
+
+
+def _validate_positive_finite(value, name, *, upper=None):
+    if type(value) not in (int, float) or isinstance(value, bool) or not math.isfinite(value) or value <= 0:
+        raise ValueError("%s must be a finite positive number" % name)
+    if upper is not None and value > upper:
+        raise ValueError("%s must be <= %s" % (name, upper))
+    return float(value)
+
+
+def _validate_nonneg_finite(value, name, *, upper=None):
+    if type(value) not in (int, float) or isinstance(value, bool) or not math.isfinite(value) or value < 0:
+        raise ValueError("%s must be a finite non-negative number" % name)
+    if upper is not None and value > upper:
+        raise ValueError("%s must be <= %s" % (name, upper))
+    return float(value)
+
+
+def _nearest_rank_percentile(sorted_values, pct):
+    """Return deterministic nearest-rank percentile for a non-empty sorted list."""
+    rank = max(1, math.ceil((pct / 100.0) * len(sorted_values)))
+    return sorted_values[rank - 1]
+
+
+def profile_frame_cadence(timestamps, *, target_hz=60.0, unit="ms", jank_multiplier=1.5):
+    """Compute deterministic frame cadence metrics from monotonic frame timestamps.
+
+    Parameters
+    ----------
+    timestamps:
+        Sequence of at least 2 finite, strictly non-decreasing monotonic timestamps.
+    target_hz:
+        Display refresh rate in Hz (default 60.0; e.g. 120.0 for ProMotion).
+    unit:
+        Timestamp unit: ``"ms"`` (milliseconds) or ``"ns"`` (nanoseconds).
+    jank_multiplier:
+        Threshold multiple of the target frame budget above which a frame interval
+        counts as dropped (default 1.5x).
+
+    Returns a JSON-serializable dict with ``status``, ``target_hz``, ``target_budget_ms``,
+    ``jank_threshold_ms``, ``unit``, ``frame_count``, ``interval_count``, ``duration_ms``,
+    ``avg_fps``, ``p50_ms``, ``p95_ms``, ``p99_ms``, ``max_ms``, ``dropped_frames``,
+    ``jank_ratio``, and ``verification_scope`` (offline calculation only).
+    """
+    hz = _validate_positive_finite(target_hz, "target_hz", upper=MAX_TARGET_HZ)
+    mult = _validate_positive_finite(jank_multiplier, "jank_multiplier", upper=100.0)
+    if unit not in ("ms", "ns"):
+        raise ValueError("unit must be 'ms' or 'ns', got %r" % (unit,))
+    scale = 1.0 if unit == "ms" else 1e-6
+
+    raw = list(timestamps)
+    if len(raw) < 2:
+        raise ValueError("timestamps must contain at least 2 values")
+    if len(raw) > MAX_CADENCE_TIMESTAMPS:
+        raise ValueError("timestamps count exceeds cap %d" % MAX_CADENCE_TIMESTAMPS)
+
+    prev = None
+    intervals = []
+    for idx, val in enumerate(raw):
+        if type(val) not in (int, float) or isinstance(val, bool) or not math.isfinite(val):
+            raise ValueError("timestamp at index %d must be a finite number" % idx)
+        if prev is not None and val < prev:
+            raise ValueError("timestamps must be monotonic non-decreasing (index %d: %r < %r)" % (idx, val, prev))
+        if prev is not None:
+            dt_ms = (val - prev) * scale
+            if not math.isfinite(dt_ms) or dt_ms > MAX_FRAME_DURATION_MS:
+                raise ValueError("frame interval at index %d exceeds cap %s ms" % (idx, MAX_FRAME_DURATION_MS))
+            intervals.append(dt_ms)
+        prev = val
+
+    duration_ms = math.fsum(intervals)
+    if duration_ms <= 0.0:
+        raise ValueError("total cadence duration must be > 0 ms")
+
+    target_budget_ms = 1000.0 / hz
+    jank_threshold_ms = target_budget_ms * mult
+    sorted_iv = sorted(intervals)
+    dropped = sum(1 for dt in intervals if dt > jank_threshold_ms)
+    interval_count = len(intervals)
+    avg_fps = interval_count * 1000.0 / duration_ms
+
+    return {
+        "schema_version": 1,
+        "status": "ok" if dropped == 0 else "jank_detected",
+        "verification_scope": "offline_timestamp_analysis",
+        "unit": unit,
+        "target_hz": hz,
+        "target_budget_ms": round(target_budget_ms, 6),
+        "jank_multiplier": mult,
+        "jank_threshold_ms": round(jank_threshold_ms, 6),
+        "frame_count": len(raw),
+        "interval_count": interval_count,
+        "duration_ms": round(duration_ms, 6),
+        "avg_fps": round(avg_fps, 6),
+        "p50_ms": round(_nearest_rank_percentile(sorted_iv, 50), 6),
+        "p95_ms": round(_nearest_rank_percentile(sorted_iv, 95), 6),
+        "p99_ms": round(_nearest_rank_percentile(sorted_iv, 99), 6),
+        "max_ms": round(sorted_iv[-1], 6),
+        "dropped_frames": dropped,
+        "jank_ratio": round(dropped / interval_count, 6),
+    }
+
+
+def _default_focus_key(result):
+    """Extract a stable comparable focus signature from a VoiceOver attempt result."""
+    if not result:
+        return None
+    if isinstance(result, dict):
+        return (result.get("AXUniqueId") or result.get("identifier"), result.get("AXLabel") or result.get("label"), result.get("role"))
+    if isinstance(result, (list, tuple)):
+        return tuple(_default_focus_key(item) for item in result)
+    return result
+
+
+def settle_voiceover_move_forward(
+    attempt_fn,
+    *,
+    previous_focus=None,
+    focus_key_fn=None,
+    max_attempts=DEFAULT_MOVE_FORWARD_RETRIES + 1,
+    initial_delay_ms=DEFAULT_MOVE_FORWARD_BACKOFF_S * 1000.0,
+    max_delay_ms=DEFAULT_MOVE_FORWARD_MAX_BACKOFF_S * 1000.0,
+    max_total_ms=MAX_VOICEOVER_TOTAL_MS,
+    strategy="exponential",
+    clock_fn=None,
+    sleep_fn=None,
+):
+    """Bounded fresh-boot VoiceOver ``moveForward`` retry with focus-settlement status.
+
+    Distinguishes three explicit outcomes (never silently claiming success):
+    - ``settled``: focus advanced on the first attempt.
+    - ``transient_empty_recovered``: focus was temporarily empty/stale/erroring on early
+      attempts before accessibilityd attached, then advanced within budget.
+    - ``exhausted``: failed loudly (raises ``AxtError`` with ``report`` attached) after
+      hitting ``max_attempts`` or ``max_total_ms``.
+
+    Supports deterministic ``clock_fn`` (returns monotonic ms) and ``sleep_fn(delay_ms)``
+    injection for zero-sleep offline tests.
+    """
+    if type(max_attempts) is not int or max_attempts < 1 or max_attempts > MAX_VOICEOVER_ATTEMPTS:
+        raise AxtError("max_attempts must be an integer in 1..%d" % MAX_VOICEOVER_ATTEMPTS)
+    try:
+        initial_ms = _validate_nonneg_finite(initial_delay_ms, "initial_delay_ms", upper=MAX_VOICEOVER_INITIAL_DELAY_MS)
+        cap_ms = _validate_nonneg_finite(max_delay_ms, "max_delay_ms", upper=MAX_VOICEOVER_INITIAL_DELAY_MS)
+        if cap_ms < initial_ms:
+            raise ValueError("max_delay_ms must be >= initial_delay_ms")
+        total_ms = _validate_nonneg_finite(max_total_ms, "max_total_ms", upper=MAX_VOICEOVER_TOTAL_MS)
+    except ValueError as ex:
+        raise AxtError(str(ex)) from ex
+    if strategy not in ("exponential", "linear"):
+        raise AxtError("strategy must be 'exponential' or 'linear', got %r" % (strategy,))
+
+    if clock_fn is None:
+        import time
+        clock_fn = lambda: time.monotonic() * 1000.0
+    if sleep_fn is None:
+        import time
+        sleep_fn = lambda delay_ms: time.sleep(delay_ms / 1000.0)
+    if focus_key_fn is None:
+        focus_key_fn = _default_focus_key
+
+    prev_key = focus_key_fn(previous_focus) if previous_focus is not None else None
+    start_ms = float(clock_fn())
+    delays_ms = []
+    waited_ms = 0.0
+    last_reason = "no attempt executed"
+    attempts_used = 0
+    history = []
+
+    for idx in range(max_attempts):
+        attempts_used = idx + 1
+        try:
+            result = attempt_fn(idx)
+            cur_key = focus_key_fn(result)
+            if not result or cur_key is None:
+                last_reason = "empty VoiceOver response"
+                history.append({"attempt": attempts_used, "outcome": "empty"})
+            elif prev_key is not None and cur_key == prev_key:
+                last_reason = "stale VoiceOver focus (unchanged)"
+                history.append({"attempt": attempts_used, "outcome": "stale"})
+            else:
+                elapsed_ms = max(0.0, float(clock_fn()) - start_ms, waited_ms)
+                status = "settled" if idx == 0 else "transient_empty_recovered"
+                history.append({"attempt": attempts_used, "outcome": "advanced"})
+                return {
+                    "status": status,
+                    "attempts": attempts_used,
+                    "retries": idx,
+                    "delays_ms": delays_ms,
+                    "waited_ms": round(waited_ms, 6),
+                    "elapsed_ms": round(elapsed_ms, 6),
+                    "strategy": strategy,
+                    "max_attempts": max_attempts,
+                    "max_total_ms": total_ms,
+                    "history": history,
+                    "result": result,
+                    "verification_scope": "offline_or_injected_driver",
+                }
+        except AxtError as ex:
+            last_reason = str(ex)
+            history.append({"attempt": attempts_used, "outcome": "error", "reason": last_reason})
+
+        if idx + 1 < max_attempts:
+            if strategy == "linear":
+                raw_delay = initial_ms * (idx + 1)
+            else:
+                try:
+                    raw_delay = initial_ms * (2 ** idx)
+                except OverflowError:
+                    raw_delay = cap_ms
+            delay_ms = min(cap_ms, raw_delay)
+            elapsed_ms = max(0.0, float(clock_fn()) - start_ms, waited_ms)
+            if elapsed_ms + delay_ms > total_ms:
+                last_reason = "%s (total budget %.3f ms reached)" % (last_reason, total_ms)
+                break
+            delays_ms.append(round(delay_ms, 6))
+            waited_ms += delay_ms
+            if delay_ms > 0:
+                sleep_fn(delay_ms)
+
+    elapsed_ms = max(0.0, float(clock_fn()) - start_ms, waited_ms)
+    err = AxtError(
+        "VoiceOver moveForward exhausted after %d attempt(s) (%.3f ms): %s"
+        % (attempts_used, elapsed_ms, last_reason)
+    )
+    err.report = {
+        "status": "exhausted",
+        "attempts": attempts_used,
+        "retries": max(0, attempts_used - 1),
+        "delays_ms": delays_ms,
+        "waited_ms": round(waited_ms, 6),
+        "elapsed_ms": round(elapsed_ms, 6),
+        "strategy": strategy,
+        "max_attempts": max_attempts,
+        "max_total_ms": total_ms,
+        "history": history,
+        "last_reason": last_reason,
+        "verification_scope": "offline_or_injected_driver",
+    }
+    raise err
 
 
 def retry_move_forward(
