@@ -141,13 +141,6 @@ static PRCommandOutput *PRRunCommandWithTimeoutInDirAndEnv(NSString *launchPath,
     return result;
 }
 
-static PRCommandOutput *PRRunCommandWithTimeoutInDir(NSString *launchPath,
-                                                     NSArray<NSString *> *arguments,
-                                                     NSString * _Nullable workingDirectory,
-                                                     NSTimeInterval timeoutSeconds) {
-    return PRRunCommandWithTimeoutInDirAndEnv(launchPath, arguments, workingDirectory, timeoutSeconds, nil);
-}
-
 static PRCommandOutput *PRRunCommandWithTimeoutAndEnv(NSString *launchPath,
                                                       NSArray<NSString *> *arguments,
                                                       NSTimeInterval timeoutSeconds,
@@ -480,14 +473,37 @@ static BOOL PRIsFullXcodeDeveloperDir(NSString * _Nullable devDir) {
 
 static NSString * _Nullable PRResolveXcodeDeveloperDir(void) {
     static NSString *cachedDevDir = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
+    @synchronized ([PRRunner class]) {
+        if (cachedDevDir.length > 0) {
+            return cachedDevDir;
+        }
+
         NSFileManager *fm = [NSFileManager defaultManager];
 
-        // a. DEVELOPER_DIR environment variable
-        NSString *envDir = [[NSProcessInfo processInfo].environment[@"DEVELOPER_DIR"]
+        // a. DEVELOPER_DIR environment variable (also accepts an .app bundle root)
+        NSString *rawEnvDir = [[NSProcessInfo processInfo].environment[@"DEVELOPER_DIR"]
             stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-        BOOL envValid = PRIsFullXcodeDeveloperDir(envDir);
+        NSString *envDir = rawEnvDir;
+        BOOL envDirectValid = PRIsFullXcodeDeveloperDir(rawEnvDir);
+        NSString *envBundleDevDir = nil;
+        BOOL envBundleValid = NO;
+        if (!envDirectValid && rawEnvDir.length > 0) {
+            NSString *trimmedPath = rawEnvDir;
+            while (trimmedPath.length > 1 && [trimmedPath hasSuffix:@"/"]) {
+                trimmedPath = [trimmedPath substringToIndex:trimmedPath.length - 1];
+            }
+            if ([trimmedPath hasSuffix:@".app"]) {
+                envBundleDevDir = [trimmedPath stringByAppendingPathComponent:@"Contents/Developer"];
+                envBundleValid = PRIsFullXcodeDeveloperDir(envBundleDevDir);
+            }
+        }
+        int envKind = PRLogicClassifyEnvDeveloperDir(rawEnvDir.length > 0 ? rawEnvDir.UTF8String : NULL,
+                                                     envDirectValid ? 1 : 0,
+                                                     envBundleValid ? 1 : 0);
+        BOOL envValid = (envKind != 0);
+        if (envKind == 2) {
+            envDir = envBundleDevDir;
+        }
 
         // b. xcode-select -p (rejects /Library/Developer/CommandLineTools lacking xcodebuild)
         PRCommandOutput *xs = PRRunCommandWithTimeout(@"/usr/bin/xcode-select", @[@"-p"], 5.0);
@@ -520,55 +536,18 @@ static NSString * _Nullable PRResolveXcodeDeveloperDir(void) {
             }
         }
 
-        // d. Fallback: mdfind for com.apple.dt.Xcode (only if nothing in /Applications matched)
-        NSString *mdfindBestDevDir = nil;
-        if (!envValid && !xsValid && appsBestDevDir.length == 0) {
-            PRCommandOutput *md = PRRunCommandWithTimeout(
-                @"/usr/bin/mdfind",
-                @[@"kMDItemCFBundleIdentifier == 'com.apple.dt.Xcode'"],
-                5.0);
-            if (!md.failedToLaunch && !md.timedOut && md.exitCode == 0 && md.stdoutText.length > 0) {
-                NSArray<NSString *> *lines = [md.stdoutText componentsSeparatedByCharactersInSet:
-                                              [NSCharacterSet newlineCharacterSet]];
-                NSMutableArray<NSString *> *mdApps = [NSMutableArray array];
-                for (NSString *line in lines) {
-                    NSString *trimmed = [line stringByTrimmingCharactersInSet:
-                                         [NSCharacterSet whitespaceAndNewlineCharacterSet]];
-                    if (trimmed.length > 0 && [trimmed hasSuffix:@".app"]) {
-                        [mdApps addObject:trimmed];
-                    }
-                }
-                [mdApps sortUsingComparator:^NSComparisonResult(NSString *a, NSString *b) {
-                    int cmp = PRLogicCompareXcodeAppNamesDesc(a.lastPathComponent.UTF8String,
-                                                              b.lastPathComponent.UTF8String);
-                    if (cmp < 0) return NSOrderedAscending;
-                    if (cmp > 0) return NSOrderedDescending;
-                    return NSOrderedSame;
-                }];
-                for (NSString *appPath in mdApps) {
-                    NSString *devDir = [appPath stringByAppendingPathComponent:@"Contents/Developer"];
-                    if (PRIsFullXcodeDeveloperDir(devDir)) {
-                        mdfindBestDevDir = devDir;
-                        break;
-                    }
-                }
-            }
-        }
-
         const char *selected = PRLogicSelectXcodeDeveloperDir(
             envDir.length > 0 ? envDir.UTF8String : NULL,
             envValid ? 1 : 0,
             xsDir.length > 0 ? xsDir.UTF8String : NULL,
             xsValid ? 1 : 0,
             appsBestDevDir.length > 0 ? appsBestDevDir.UTF8String : NULL,
-            appsBestDevDir.length > 0 ? 1 : 0,
-            mdfindBestDevDir.length > 0 ? mdfindBestDevDir.UTF8String : NULL,
-            mdfindBestDevDir.length > 0 ? 1 : 0);
+            appsBestDevDir.length > 0 ? 1 : 0);
         if (selected != NULL) {
             cachedDevDir = [NSString stringWithUTF8String:selected];
         }
-    });
-    return cachedDevDir;
+        return cachedDevDir;
+    }
 }
 
 static NSDictionary<NSString *, NSString *> * _Nullable PRXcodeDeveloperDirEnv(void) {

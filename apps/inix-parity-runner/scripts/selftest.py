@@ -662,27 +662,37 @@ int main(void) {
     assert(PRLogicCompareXcodeAppNamesDesc("Xcode-26.5.app", "Xcode.app") > 0);
     assert(PRLogicCompareXcodeAppNamesDesc("Xcode-26.5.app", "Xcode-16.4.app") < 0);
     assert(PRLogicCompareXcodeAppNamesDesc("Xcode-16.10.app", "Xcode-16.2.app") < 0);
+    assert(PRLogicCompareXcodeAppNamesDesc("Xcode-26.5.1.app", "Xcode-26.5.app") < 0);
+    assert(PRLogicCompareXcodeAppNamesDesc("Xcode-26.5.app", "Xcode-26.5.1.app") > 0);
+    assert(PRLogicCompareXcodeAppNamesDesc("Xcode-27.0.app", "Xcode-26.5.1.app") < 0);
     assert(PRLogicCompareXcodeAppNamesDesc("Xcode.app", "Xcode.app") == 0);
+
+    /* DEVELOPER_DIR env classification (direct Developer dir vs .app bundle root) */
+    assert(PRLogicClassifyEnvDeveloperDir("/Applications/Xcode.app/Contents/Developer", 1, 0) == 1);
+    assert(PRLogicClassifyEnvDeveloperDir("/Applications/Xcode.app", 0, 1) == 2);
+    assert(PRLogicClassifyEnvDeveloperDir("/Applications/Xcode.app/", 0, 1) == 2);
+    assert(PRLogicClassifyEnvDeveloperDir("/Applications/Xcode.app", 0, 0) == 0);
+    assert(PRLogicClassifyEnvDeveloperDir("/Library/Developer/CommandLineTools", 0, 0) == 0);
+    assert(PRLogicClassifyEnvDeveloperDir("/some/dir", 0, 1) == 0);
+    assert(PRLogicClassifyEnvDeveloperDir("", 1, 1) == 0);
+    assert(PRLogicClassifyEnvDeveloperDir(NULL, 1, 1) == 0);
 
     const char *env_dev = "/custom/Xcode.app/Contents/Developer";
     const char *clt_dev = "/Library/Developer/CommandLineTools";
     const char *xs_xcode = "/Volumes/Dev/Xcode.app/Contents/Developer";
     const char *apps_dev = "/Applications/Xcode.app/Contents/Developer";
     const char *apps_ver = "/Applications/Xcode-26.5.app/Contents/Developer";
-    const char *md_dev = "/Users/dev/Downloads/Xcode-26.app/Contents/Developer";
 
     /* env wins over everything when valid */
-    assert(strcmp(PRLogicSelectXcodeDeveloperDir(env_dev, 1, xs_xcode, 1, apps_dev, 1, md_dev, 1), env_dev) == 0);
+    assert(strcmp(PRLogicSelectXcodeDeveloperDir(env_dev, 1, xs_xcode, 1, apps_dev, 1), env_dev) == 0);
     /* invalid env falls through to valid xcode-select */
-    assert(strcmp(PRLogicSelectXcodeDeveloperDir(clt_dev, 0, xs_xcode, 1, apps_dev, 1, md_dev, 1), xs_xcode) == 0);
+    assert(strcmp(PRLogicSelectXcodeDeveloperDir(clt_dev, 0, xs_xcode, 1, apps_dev, 1), xs_xcode) == 0);
     /* CommandLineTools (xcode_select_valid=0) rejected; falls through to /Applications/Xcode.app */
-    assert(strcmp(PRLogicSelectXcodeDeveloperDir(NULL, 0, clt_dev, 0, apps_dev, 1, md_dev, 1), apps_dev) == 0);
+    assert(strcmp(PRLogicSelectXcodeDeveloperDir(NULL, 0, clt_dev, 0, apps_dev, 1), apps_dev) == 0);
     /* versioned /Applications/Xcode-*.app used when Xcode.app absent */
-    assert(strcmp(PRLogicSelectXcodeDeveloperDir(NULL, 0, clt_dev, 0, apps_ver, 1, md_dev, 1), apps_ver) == 0);
-    /* mdfind fallback used when env, xcode-select, and /Applications are all invalid */
-    assert(strcmp(PRLogicSelectXcodeDeveloperDir(NULL, 0, clt_dev, 0, NULL, 0, md_dev, 1), md_dev) == 0);
-    /* returns NULL when no full Xcode installation is found */
-    assert(PRLogicSelectXcodeDeveloperDir(clt_dev, 0, clt_dev, 0, NULL, 0, NULL, 0) == NULL);
+    assert(strcmp(PRLogicSelectXcodeDeveloperDir(NULL, 0, clt_dev, 0, apps_ver, 1), apps_ver) == 0);
+    /* returns NULL when no trusted Xcode installation is found */
+    assert(PRLogicSelectXcodeDeveloperDir(clt_dev, 0, clt_dev, 0, NULL, 0) == NULL);
 
     printf("C harness: ParityChecksLogic.h assertions passed\n");
     return 0;
@@ -826,18 +836,59 @@ int main(void) {
     assert "linuxRefMs / probeMs" not in checks_src, "B1: inverted ratio must not remain"
     assert "expected_sha256_by_xcode" in checks_src, "B3: must select oracle digest by host Xcode version"
     assert "PRCheckStatusPartial" in checks_src and "PRCheckStatusPartial" in app_src
-    # Wave 4D (mo-jtlhfd): Xcode DEVELOPER_DIR auto-detection wiring checks.
-    assert "PRRunCommandWithTimeoutAndEnv(" in checks_src
-    assert "PRResolveXcodeDeveloperDir(" in checks_src
-    assert "PRXcodeDeveloperDirEnv(" in checks_src
-    assert 'kMDItemCFBundleIdentifier == \'com.apple.dt.Xcode\'' in checks_src
-    assert "Resolved Xcode DEVELOPER_DIR:" in checks_src
-    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcodebuild", @[@"-version"], 10.0, extraEnv)' in checks_src
-    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", tool], 10.0, xcodeEnv)' in checks_src
-    assert 'PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv)' in checks_src
-    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"simctl", @"list", @"runtimes", @"-j"], kPRCommandTimeoutSeconds, xcodeEnv)' in checks_src
-    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"simctl", @"list", @"devices", @"available", @"-j"], kPRCommandTimeoutSeconds, xcodeEnv)' in checks_src
-    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"stapler", @"validate", @"-v", candidate], 30.0, staplerEnv)' in checks_src
+    # Wave 4D (mo-jtlhfd): scoped Objective-C function-body wiring checks.
+    def _extract_brace_block(src: str, marker: str) -> str:
+        idx = src.find(marker)
+        assert idx != -1, f"Missing marker in Checks.m: {marker!r}"
+        open_idx = src.find("{", idx)
+        assert open_idx != -1, f"Missing opening brace after {marker!r}"
+        depth = 0
+        for pos in range(open_idx, len(src)):
+            ch = src[pos]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    return src[open_idx:pos + 1]
+        raise AssertionError(f"Unbalanced braces after {marker!r}")
+
+    assert "PRRunCommandWithTimeoutInDir(" not in checks_src, "Unused PRRunCommandWithTimeoutInDir wrapper must be removed"
+    assert "mdfind" not in checks_src, "Unverified Spotlight mdfind fallback must not exist in Checks.m"
+
+    run_env_body = _extract_brace_block(checks_src, "static PRCommandOutput *PRRunCommandWithTimeoutInDirAndEnv(")
+    assert "[NSProcessInfo processInfo].environment" in run_env_body
+    assert "addEntriesFromDictionary:extraEnv" in run_env_body
+    assert "task.environment = merged;" in run_env_body
+
+    resolve_body = _extract_brace_block(checks_src, "static NSString * _Nullable PRResolveXcodeDeveloperDir(void)")
+    assert "mdfind" not in resolve_body, "PRResolveXcodeDeveloperDir must not use mdfind"
+    assert "dispatch_once" not in resolve_body, "PRResolveXcodeDeveloperDir must not permanently cache nil via dispatch_once"
+    assert "@synchronized" in resolve_body, "PRResolveXcodeDeveloperDir must guard cache with @synchronized"
+    assert "PRLogicClassifyEnvDeveloperDir(" in resolve_body, "PRResolveXcodeDeveloperDir must handle .app bundle DEVELOPER_DIR"
+
+    xcode_ver_body = _extract_brace_block(checks_src, "static NSString *PRXcodeVersionString(void)")
+    assert "PRXcodeDeveloperDirEnv()" in xcode_ver_body
+    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcodebuild", @[@"-version"], 10.0, extraEnv)' in xcode_ver_body
+
+    env_hw_body = _extract_brace_block(checks_src, 'if ([checkID isEqualToString:@"env_hardware"])')
+    assert "PRResolveXcodeDeveloperDir()" in env_hw_body
+    assert "Resolved Xcode DEVELOPER_DIR:" in env_hw_body
+
+    offline_body = _extract_brace_block(checks_src, 'else if ([checkID isEqualToString:@"gk_mac_offline"])')
+    assert "PRXcodeDeveloperDirEnv()" in offline_body
+    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", @"stapler"], 10.0, xcodeEnv)' in offline_body
+    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"stapler", @"validate", @"-v", candidate], 30.0, staplerEnv)' in offline_body
+
+    oracles_body = _extract_brace_block(checks_src, 'else if ([checkID isEqualToString:@"xcode_resource_oracles"])')
+    assert "PRXcodeDeveloperDirEnv()" in oracles_body
+    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", tool], 10.0, xcodeEnv)' in oracles_body
+    assert 'PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv)' in oracles_body
+
+    simctl_body = _extract_brace_block(checks_src, 'else if ([checkID isEqualToString:@"simulator_simctl"])')
+    assert "PRXcodeDeveloperDirEnv()" in simctl_body
+    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"simctl", @"list", @"runtimes", @"-j"], kPRCommandTimeoutSeconds, xcodeEnv)' in simctl_body
+    assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"simctl", @"list", @"devices", @"available", @"-j"], kPRCommandTimeoutSeconds, xcodeEnv)' in simctl_body
     print("OK: compiled ParityChecksLogic.h C99 unit tests, fixture manifest, ARC/cast static checks passed")
 
 
