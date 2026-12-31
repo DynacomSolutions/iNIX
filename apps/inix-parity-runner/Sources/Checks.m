@@ -244,15 +244,21 @@ static NSData * _Nullable PRNormalizedPlistData(NSString *path) {
                                                          error:nil];
     if (![obj isKindOfClass:[NSMutableDictionary class]]) return nil;
     NSMutableDictionary *dict = (NSMutableDictionary *)obj;
+    BOOL modified = NO;
     for (NSString *k in @[@"BuildDate", @"CreationDate", @"com.apple.actool.compilation-results"]) {
         if ([k isEqualToString:@"com.apple.actool.compilation-results"] &&
             [dict[k] isKindOfClass:[NSMutableDictionary class]]) {
-            [(NSMutableDictionary *)dict[k] removeObjectForKey:@"timestamp"];
-            [(NSMutableDictionary *)dict[k] removeObjectForKey:@"output-files"];
-        } else {
+            NSMutableDictionary *sub = (NSMutableDictionary *)dict[k];
+            if (sub[@"timestamp"] != nil) { [sub removeObjectForKey:@"timestamp"]; modified = YES; }
+            if (sub[@"output-files"] != nil) { [sub removeObjectForKey:@"output-files"]; modified = YES; }
+        } else if (dict[k] != nil) {
             [dict removeObjectForKey:k];
+            modified = YES;
         }
     }
+    /* Return nil if no volatile key was present so deterministic binary plists (e.g. VersionInfo.plist)
+     * hash raw bytes identically on both Linux and macOS. */
+    if (!modified) return nil;
     return [NSPropertyListSerialization dataWithPropertyList:dict
                                                       format:NSPropertyListXMLFormat_v1_0
                                                      options:0
@@ -379,16 +385,16 @@ static BOOL PRFileHasUdifTrailer(NSString *path) {
 static BOOL PRInspectLocalStapledTicket(NSString *targetPath, PRLogicOfflineTargetKind kind, NSString **reasonOut) {
     NSFileManager *fm = [NSFileManager defaultManager];
     if (kind == PR_OFFLINE_TARGET_APP) {
-        NSString *ticketPath = [targetPath stringByAppendingPathComponent:@"Contents/CodeTicket"];
-        if ([fm fileExistsAtPath:ticketPath]) {
-            if (PRFileHasHeaderMagic(ticketPath, PRLogicIsCodeTicketHeaderValid)) {
-                if (reasonOut) *reasonOut = @"Contents/CodeTicket has valid s8ch header at offset 0";
+        NSString *codeResourcesPath = [targetPath stringByAppendingPathComponent:@"Contents/CodeResources"];
+        if ([fm fileExistsAtPath:codeResourcesPath]) {
+            if (PRFileContainsStaplerMagic(codeResourcesPath)) {
+                if (reasonOut) *reasonOut = @"Contents/CodeResources contains stapled s8ch ticket marker";
                 return YES;
             }
-            if (reasonOut) *reasonOut = @"Contents/CodeTicket present without s8ch header at offset 0";
+            if (reasonOut) *reasonOut = @"Contents/CodeResources present without stapled s8ch ticket marker";
             return NO;
         }
-        if (reasonOut) *reasonOut = @"no Contents/CodeTicket in .app bundle";
+        if (reasonOut) *reasonOut = @"no Contents/CodeResources in .app bundle";
         return NO;
     }
     if (kind == PR_OFFLINE_TARGET_PKG) {
@@ -854,12 +860,13 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                                                              dittoExit,
                                                              xattrExit,
                                                              qspExit);
-                    status = PRWorstStatus(status, PRPkgStatusToCheckStatus(ev.status));
-                    if (ev.needs_hardware) {
+                    if (ev.needs_hardware && ev.status != PR_PKG_STATUS_FAIL) {
                         teamMismatch = YES;
                         status = PRWorstStatus(status, PRCheckStatusNeedsHardware);
                         [log addObject:[NSString stringWithFormat:@"NEEDS HARDWARE: pkgutil signature did not match expected Team ID (%@) for gk_mac_pkg_trust.",
                                         expectedTeamID.length > 0 ? expectedTeamID : @"unavailable"]];
+                    } else {
+                        status = PRWorstStatus(status, PRPkgStatusToCheckStatus(ev.status));
                     }
                 } else if (sp.exitCode != 0) {
                     status = PRWorstStatus(status, PRCheckStatusWarn);
@@ -879,7 +886,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                     probeNote = @" + quarantine probe";
                 }
             }
-            NSString *pkgNote = (!sawInstaller || teamMismatch) ? @" · .pkg Needs Hardware (Warn)" : @"";
+            NSString *pkgNote = (!sawInstaller || teamMismatch) ? @" · .pkg Needs Hardware" : @"";
             detail = [NSString stringWithFormat:@"Checked %lu target(s) with codesign/pkgutil/spctl%@%@",
                       (unsigned long)targets.count,
                       probeNote,
@@ -1076,7 +1083,6 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
 
         NSString *hostXcodeRaw = PRXcodeVersionString();
         NSString *hostXcodeKey = nil;
-        NSString *hostXcodeMajor = nil;
         NSRegularExpression *xcodeRe = [NSRegularExpression regularExpressionWithPattern:@"Xcode\\s+(\\d+(?:\\.\\d+)?)"
                                                                                options:0
                                                                                  error:nil];
@@ -1084,8 +1090,6 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             NSTextCheckingResult *m = [xcodeRe firstMatchInString:hostXcodeRaw options:0 range:NSMakeRange(0, hostXcodeRaw.length)];
             if (m && m.numberOfRanges > 1) {
                 hostXcodeKey = [hostXcodeRaw substringWithRange:[m rangeAtIndex:1]];
-                NSRange dot = [hostXcodeKey rangeOfString:@"."];
-                hostXcodeMajor = (dot.location != NSNotFound) ? [hostXcodeKey substringToIndex:dot.location] : hostXcodeKey;
             }
         }
 
@@ -1097,11 +1101,16 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             NSString *expectedSha = nil;
             BOOL missingXcodeMapping = NO;
             if (byXcode.count > 0) {
-                if (hostXcodeKey.length > 0 && [byXcode[hostXcodeKey] isKindOfClass:[NSString class]]) {
-                    expectedSha = byXcode[hostXcodeKey];
-                } else if (hostXcodeMajor.length > 0 && [byXcode[hostXcodeMajor] isKindOfClass:[NSString class]]) {
-                    expectedSha = byXcode[hostXcodeMajor];
-                } else {
+                if (hostXcodeKey.length > 0) {
+                    for (NSString *k in byXcode) {
+                        if ([byXcode[k] isKindOfClass:[NSString class]] &&
+                            PRLogicXcodeVersionMatchesKey(hostXcodeKey.UTF8String, k.UTF8String)) {
+                            expectedSha = byXcode[k];
+                            break;
+                        }
+                    }
+                }
+                if (expectedSha.length == 0) {
                     missingXcodeMapping = YES;
                 }
             } else {
@@ -1316,15 +1325,13 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         NSString *xcodeVer = hostMeta[@"xcodeVersion"] ?: @"unavailable";
         NSString *arch = hostMeta[@"arch"] ?: @"unknown";
         double probeMs = PRMonotonicElapsedMs(startTicks);
-        // Optional same-workload Linux CI baseline reference (ms) for >= 1:1 ratio comparison (PARITY-INVARIANT.md §4).
-        // Ratio = mac_ms / linux_ms >= 1.0 (Linux at least as fast as Apple Silicon).
-        NSString *linuxRefEnv = [NSProcessInfo processInfo].environment[@"INIX_LINUX_BASELINE_MS"];
-        double linuxRefMs = linuxRefEnv.length > 0 ? linuxRefEnv.doubleValue : 0.0;
+        // Never compare host metadata probeMs against INIX_LINUX_BASELINE_MS (it is not a parity workload).
+        // Keep perf_baseline at yellow Needs Hardware until a matching same-workload oracle baseline is supplied.
         int pCode = PRLogicEvaluatePerfBaseline(isAppleSilicon ? 1 : 0,
                                                 (chip.length > 0 && ![chip isEqualToString:@"unknown"]) ? 1 : 0,
                                                 (osVer.length > 0 && ![osVer isEqualToString:@"unknown"]) ? 1 : 0,
-                                                probeMs,
-                                                linuxRefMs,
+                                                0.0,
+                                                0.0,
                                                 1);
         status = PRLogicCodeToCheckStatus(pCode);
         [log addObject:[NSString stringWithFormat:@"Architecture: %@", arch]];
@@ -1332,21 +1339,13 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         [log addObject:[NSString stringWithFormat:@"macOS version: %@", osVer]];
         [log addObject:[NSString stringWithFormat:@"Xcode version: %@", xcodeVer]];
         [log addObject:[NSString stringWithFormat:@"Host metadata probe (not a parity workload): %.3f ms", probeMs]];
-        NSNumber *ratioVal = (linuxRefMs > 0.0 && probeMs > 0.0) ? @(probeMs / linuxRefMs) : nil;
-        if (ratioVal) {
-            [log addObject:[NSString stringWithFormat:@"Linux baseline: %.3f ms (ratio mac/linux %.2fx; >= 1.00x passes)",
-                            linuxRefMs, ratioVal.doubleValue]];
-            detail = [NSString stringWithFormat:@"%@ · %@ · ratio %.2fx (mac/linux)",
-                      chip.length > 0 ? chip : arch, osVer, ratioVal.doubleValue];
-        } else {
-            [log addObject:@"NEEDS HARDWARE: Baseline captured; supply a same-workload INIX_LINUX_BASELINE_MS to verify mac/linux >= 1:1 ratio."];
-            detail = [NSString stringWithFormat:@"%@ · %@ · Xcode: %@ (awaiting Linux ratio)",
-                      chip.length > 0 ? chip : arch, osVer, xcodeVer];
-        }
+        [log addObject:@"NEEDS HARDWARE: Baseline captured; perf_baseline is never marked Verified from probeMs. Compare same-workload oracle duration_ms in CI to verify mac/linux >= 1:1 ratio."];
+        detail = [NSString stringWithFormat:@"%@ · %@ · Xcode: %@ (awaiting same-workload Linux ratio)",
+                  chip.length > 0 ? chip : arch, osVer, xcodeVer];
         NSMutableDictionary<NSString *, id> *perfMeta = [hostMeta mutableCopy];
         perfMeta[@"probeDurationMs"] = @(probeMs);
-        perfMeta[@"linuxReferenceMs"] = (linuxRefMs > 0.0) ? @(linuxRefMs) : [NSNull null];
-        perfMeta[@"ratio"] = ratioVal ?: [NSNull null];
+        perfMeta[@"linuxReferenceMs"] = [NSNull null];
+        perfMeta[@"ratio"] = [NSNull null];
         checkMeta = perfMeta;
     } else if ([checkID isEqualToString:@"gui_display"]) {
         NSNumber *scaleNum = windowInfo[@"scaleFactor"];

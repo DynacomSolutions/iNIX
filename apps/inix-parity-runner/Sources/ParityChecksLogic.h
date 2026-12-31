@@ -492,6 +492,29 @@ static inline int PRLogicHostIsAppleSilicon(const char *uname_m, const char *bra
 }
 
 /*
+ * Match a host Xcode version (e.g. "26.0", "26.1", "27.1") against a manifest key
+ * (e.g. "26", "27", "27.1"). Allows exact match, or treating "<major>.0" as equal
+ * to "<major>". NEVER falls back "26.1" -> "26" or "27.2" -> "27".
+ */
+static inline int PRLogicXcodeVersionMatchesKey(const char *host_version, const char *manifest_key) {
+    if (!host_version || !*host_version || !manifest_key || !*manifest_key) return 0;
+    if (strcmp(host_version, manifest_key) == 0) return 1;
+    size_t hlen = strlen(host_version);
+    size_t klen = strlen(manifest_key);
+    /* host_version == "<manifest_key>.0" */
+    if (hlen == klen + 2 && strncmp(host_version, manifest_key, klen) == 0 &&
+        host_version[klen] == '.' && host_version[klen + 1] == '0') {
+        return 1;
+    }
+    /* manifest_key == "<host_version>.0" */
+    if (klen == hlen + 2 && strncmp(manifest_key, host_version, hlen) == 0 &&
+        manifest_key[hlen] == '.' && manifest_key[hlen + 1] == '0') {
+        return 1;
+    }
+    return 0;
+}
+
+/*
  * Per PARITY-INVARIANT.md §4, Verified requires Linux to be at least as fast as
  * Apple Silicon on the same workload: ratio = mac_ms / linux_ms >= 1.0.
  * Without a same-workload Linux reference baseline (linux_ref_ms <= 0), return

@@ -618,7 +618,17 @@ int main(void) {
     /* 9. Check C: perf_baseline evaluation (PARITY-INVARIANT.md §4) */
     assert(PRLogicHostIsAppleSilicon("arm64", "Apple M3 Max") == 1);
     assert(PRLogicHostIsAppleSilicon("x86_64", "Intel Core i9") == 0);
-    /* Without Linux reference ratio -> yellow Needs Hardware (never Verified!) */
+    /* Xcode version matching: exact or .0 only (never 26.1 -> 26 or 27.2 -> 27) */
+    assert(PRLogicXcodeVersionMatchesKey("26", "26") == 1);
+    assert(PRLogicXcodeVersionMatchesKey("26.0", "26") == 1);
+    assert(PRLogicXcodeVersionMatchesKey("26", "26.0") == 1);
+    assert(PRLogicXcodeVersionMatchesKey("27.1", "27.1") == 1);
+    assert(PRLogicXcodeVersionMatchesKey("26.1", "26") == 0);
+    assert(PRLogicXcodeVersionMatchesKey("27.2", "27") == 0);
+    assert(PRLogicXcodeVersionMatchesKey("27.2", "27.1") == 0);
+    assert(PRLogicXcodeVersionMatchesKey(NULL, "26") == 0);
+    /* Without Linux reference ratio or parity workload -> yellow Needs Hardware (never Verified!) */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 0.0, 0.0, 1) == PR_LOGIC_CODE_NEEDS_HARDWARE);
     assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.2, 0.0, 9) == PR_LOGIC_CODE_NEEDS_HARDWARE);
     /* Ratio >= 1.0 (mac_ms / linux_ms: Mac 10ms vs Linux 5ms = 2.0x faster) -> Verified */
     assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 10.0, 5.0, 9) == PR_LOGIC_CODE_PASS);
@@ -762,7 +772,21 @@ int main(void) {
     assert "hostMetadata:(self.cachedHostMetadata" in app_src
     assert "PRNormalizedPlistData(fullPath)" in checks_src, "R2: must normalise .plist files inside directory hashing"
     assert "3-byte overlap" in checks_src, "Comment should say 3-byte overlap"
-    assert "probeMs / linuxRefMs" in checks_src, "B1: ratio must be mac_ms / linux_ms"
+    assert "Contents/CodeResources" in checks_src and "Contents/CodeTicket" not in checks_src, (
+        "Blocker 3: .app stapled tickets live at Contents/CodeResources, not Contents/CodeTicket"
+    )
+    assert "PRLogicXcodeVersionMatchesKey(" in checks_src, (
+        "Blocker 2: must match exact Xcode version (or .0), never 26.1 -> 26 or 27.2 -> 27"
+    )
+    assert "if (!modified) return nil;" in checks_src, (
+        "Blocker 1: deterministic plists without volatile keys must hash raw bytes identically on Linux and macOS"
+    )
+    assert "if (ev.needs_hardware && ev.status != PR_PKG_STATUS_FAIL)" in checks_src, (
+        "Fix 5: missing/mismatched Team ID must map to Needs Hardware, not Warn"
+    )
+    assert "probeMs / linuxRefMs" not in checks_src, (
+        "Fix 4: probeMs must never be compared against INIX_LINUX_BASELINE_MS"
+    )
     assert "linuxRefMs / probeMs" not in checks_src, "B1: inverted ratio must not remain"
     assert "expected_sha256_by_xcode" in checks_src, "B3: must select oracle digest by host Xcode version"
     assert "PRCheckStatusPartial" in checks_src and "PRCheckStatusPartial" in app_src
