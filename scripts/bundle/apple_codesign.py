@@ -30,6 +30,10 @@ THIN = (b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe")  # 64-bit and 32-bit (armv7, a
 LC_VERSION_MIN = {0x24: 1, 0x25: 2, 0x2F: 3, 0x30: 4}  # load command -> platform number of LC_BUILD_VERSION: macOS, iOS, tvOS, watchOS
 RUNTIME = 0x10000
 WWDR_OID = bytes.fromhex("2a864886f763640602") + b"\1"
+DEVID_CA_OID = bytes.fromhex("2a864886f763640602") + b"\6"
+ADHOC = 0x2
+FAT_MAGICS = (b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf")
+MACOS_NESTED_EXT = (".app", ".appex", ".xpc", ".framework", ".bundle", ".systemextension")
 # entitlement -> executable segment flag (CS_EXECSEG_*); 1 is "main binary"
 EXEC_FLAGS = {"get-task-allow": 0x10, "run-unsigned-code": 0x10, "com.apple.private.cs.debugger": 0x20, "dynamic-codesigning": 0x40,
               "com.apple.private.skip-library-validation": 0x80, "com.apple.private.amfi.can-load-cdhash": 0x100, "com.apple.private.amfi.can-execute-cdhash": 0x200}
@@ -136,9 +140,10 @@ def images(data): return [Image(x[3]) for x in slices(data) or [(0, 0, 0, data)]
 def blob(magic, body): return be(magic, 8 + len(body)) + body
 
 
-def requirements(identifier, cn):
+def requirements(identifier, cn, ca_oid=None):
+    if ca_oid is None: ca_oid = DEVID_CA_OID if cn.startswith(b"Developer ID ") else WWDR_OID
     word = lambda s: be(len(s)) + s + bytes(-len(s) % 4)
-    expr = be(6, 2) + word(identifier) + be(6, 15, 6, 11, 0) + word(b"subject.CN") + be(1) + word(cn) + be(14, 1) + word(WWDR_OID) + be(0)
+    expr = be(6, 2) + word(identifier) + be(6, 15, 6, 11, 0) + word(b"subject.CN") + be(1) + word(cn) + be(14, 1) + word(ca_oid) + be(0)
     return blob(0xFADE0C01, be(1, 3, 20) + blob(0xFADE0C00, be(1) + expr))
 
 
@@ -249,6 +254,122 @@ RULES2 = {**_LPROJ, ".*\\.dSYM($|/)": {"weight": 11.0}, "^(.*/)?\\.DS_Store$": {
           "^PkgInfo$": {"omit": True, "weight": 20.0}, "^embedded\\.provisionprofile$": {"weight": 20.0}, "^version\\.plist$": {"weight": 20.0}}
 
 
+MACOS_RULES2 = {**RULES2, "^(Frameworks|Helpers|XPCServices|PlugIns|Library/LoginItems|Library/SystemExtensions)/": {"nested": True, "weight": 10.0}}
+
+
+def _is_macho_file(path):
+    if os.path.islink(path) or not os.path.isfile(path): return False
+    try:
+        with open(path, "rb") as f: head = f.read(4)
+    except OSError: return False
+    return head in (*THIN, *FAT_MAGICS)
+
+
+def _is_macos_framework(b):
+    return b.endswith(".framework") and os.path.isdir(os.path.join(b, "Versions"))
+
+
+def _framework_version_dir(b):
+    cur = os.path.join(b, "Versions", "Current")
+    if os.path.islink(cur):
+        target = os.readlink(cur)
+        if target in ("", ".", "..") or "/" in target: raise Refuse(f"{os.path.basename(b)}: Versions/Current -> {target} is not a version directory name")
+        ver_dir = os.path.join(b, "Versions", target)
+        if os.path.isdir(ver_dir): return ver_dir
+    elif os.path.isdir(cur):
+        return cur
+    a_dir = os.path.join(b, "Versions", "A")
+    if os.path.isdir(a_dir): return a_dir
+    return b
+
+
+def _macos_bundle_root(b):
+    if _is_macos_framework(b): return _framework_version_dir(b)
+    if os.path.isdir(os.path.join(b, "Contents")): return os.path.join(b, "Contents")
+    return b
+
+
+def _macos_bundle_exe(b):
+    if _is_macos_framework(b):
+        root = _framework_version_dir(b); ip = os.path.join(root, "Resources", "Info.plist"); exe_dir = root
+    elif os.path.isdir(os.path.join(b, "Contents")):
+        root = os.path.join(b, "Contents"); ip = os.path.join(root, "Info.plist"); exe_dir = os.path.join(root, "MacOS")
+    else:
+        return None
+    if not os.path.isfile(ip) or os.path.islink(ip): return None
+    try:
+        with open(ip, "rb") as f: name = plistlib.load(f).get("CFBundleExecutable")
+    except Exception: return None
+    if not isinstance(name, str) or name in ("", ".", "..") or "/" in name or "\0" in name: return None
+    exe = os.path.join(exe_dir, name)
+    return exe if os.path.isfile(exe) and not os.path.islink(exe) else None
+
+
+def _cdhashes_of_file(exe_path):
+    """Per-slice SHA-256 cdhashes (first 20 bytes, lowercase hex) of a signed Mach-O (thin or universal)."""
+    with open(exe_path, "rb") as f: data = f.read()
+    parts = [x[3] for x in slices(data)] if slices(data) else [data]
+    out = []
+    for sl in parts:
+        im = Image(sl)
+        if not im.sig: raise Refuse(f"{os.path.basename(exe_path)}: nested code is not signed")
+        s = sl[im.sig[0]:]; n = struct.unpack_from(">I", s, 8)[0]
+        bl = {struct.unpack_from(">I", s, 12 + 8 * i)[0]: s[struct.unpack_from(">I", s, 16 + 8 * i)[0]:struct.unpack_from(">I", s, 16 + 8 * i)[0] + struct.unpack_from(">I", s, struct.unpack_from(">I", s, 16 + 8 * i)[0] + 4)[0]] for i in range(n)}
+        cd = bl.get(0x1000) if 0x1000 in bl and bl[0x1000][37] == 2 else bl.get(0)
+        if cd is None: raise Refuse(f"{os.path.basename(exe_path)}: nested code has no CodeDirectory")
+        out.append(hashlib.sha256(cd).hexdigest()[:40])
+    return out
+
+
+def _cdhash_entry(cds):
+    return {"cdhash": bytes.fromhex(cds[0]), "requirement": " or ".join(f'(cdhash H"{h}")' for h in cds)}
+
+
+def macos_code_resources(root, exe_rel, dual=False):
+    """Build macOS _CodeSignature/CodeResources with cdhash sealing for nested bundles and bare Mach-O binaries."""
+    def rule(rules, path):
+        found = [v if isinstance(v, dict) else {} for k, v in rules.items() if re.match(k, path)]
+        return max(found, key=lambda v: v.get("weight", 1.0)) if found else {"omit": True}
+    one, two = {}, {}
+    for dp, dn, fn in os.walk(root):
+        dn.sort(); fn.sort()
+        skip_dirs = []
+        for d in list(dn):
+            full = os.path.join(dp, d); rel = os.path.relpath(full, root)
+            if rel.startswith("_CodeSignature"): skip_dirs.append(d); continue
+            if os.path.islink(full):
+                target = os.readlink(full)
+                b = rule(MACOS_RULES2, rel)
+                if not b.get("omit"): two[rel] = {"symlink": target}
+                skip_dirs.append(d); continue
+            if d.endswith(MACOS_NESTED_EXT) and not (d.endswith(".bundle") and os.path.basename(dp) == "Resources"):
+                nested_exe = _macos_bundle_exe(full)
+                if nested_exe:
+                    two[rel] = _cdhash_entry(_cdhashes_of_file(nested_exe))
+                    skip_dirs.append(d); continue
+        for d in skip_dirs: dn.remove(d)
+        for n in fn:
+            full = os.path.join(dp, n); rel = os.path.relpath(full, root)
+            if rel == exe_rel or rel.startswith("_CodeSignature/") or rel == "CodeResources": continue
+            if os.path.islink(full):
+                b = rule(MACOS_RULES2, rel)
+                if not b.get("omit"): two[rel] = {"symlink": os.readlink(full)}
+                continue
+            if _is_macho_file(full):
+                two[rel] = _cdhash_entry(_cdhashes_of_file(full))
+                continue
+            with open(full, "rb") as f: body = f.read()
+            a, b = rule(RULES, rel), rule(MACOS_RULES2, rel)
+            if not a.get("omit"):
+                h = hashlib.sha1(body).digest()
+                one[rel] = {"hash": h, "optional": True} if a.get("optional") else h
+            if not b.get("omit"):
+                two[rel] = {**({"hash": hashlib.sha1(body).digest()} if dual else {}), "hash2": hashlib.sha256(body).digest()}
+                if b.get("optional"): two[rel]["optional"] = True
+    out = plistlib.dumps({"files": one, "files2": two, "rules": RULES, "rules2": MACOS_RULES2}, fmt=plistlib.FMT_XML)
+    return re.sub(rb"<real>(\d+)\.0</real>", rb"<real>\1</real>", out)
+
+
 def code_resources(files, executable, dual=False):
     """The bytes of _CodeSignature/CodeResources of a flat bundle. files: {path in the bundle: content (bytes) or the target of a symlink (str)}."""
     def rule(rules, path):
@@ -278,7 +399,7 @@ def bundle_files(d):
 
 # ---------- sign ----------
 def sign(data, identifier, signer, when, team=None, info=None, resources=None, entitlements=None, flags=0, page=14, dual=None, with_der=True):
-    """The signed file. info, resources, entitlements: the bytes of Info.plist, _CodeSignature/CodeResources and the entitlements plist, or None."""
+    """The signed file. info, resources, entitlements: the bytes of Info.plist, _CodeSignature/CodeResources and the entitlements plist, or None. signer=None signs ad hoc."""
     if slices(data): return universal([(*x[:3], sign(x[3], identifier, signer, when, team, info, resources, entitlements, flags, page, dual, with_der)) for x in slices(data)])
     im = Image(data); old = im.sig; data = bytearray(data)
     if old: limit = old[0]
@@ -286,7 +407,14 @@ def sign(data, identifier, signer, when, team=None, info=None, resources=None, e
         if im.first - im.end < 16: raise Refuse("no room for LC_CODE_SIGNATURE")
         limit = align(len(data), 16); data += bytes(limit - len(data)); im.sig_at = im.end; struct.pack_into("<II", data, im.end, LC_CODE_SIGNATURE, 16); struct.pack_into("<II", data, 16, im.ncmds + 1, im.cmdsize + 16)
     if limit % 16: raise Refuse("the old signature does not start at a multiple of 16")
-    ident = identifier.encode(); reqs = requirements(ident, signer.cn); blobs = []; special = [info if info is not None else im.info, reqs]; ents = {}
+    ident = identifier.encode()
+    if signer is None:
+        flags |= ADHOC
+        reqs = blob(0xFADE0C01, be(0))
+    else:
+        ca_oid = DEVID_CA_OID if any(DEVID_CA_OID in c for c in signer.certs[:-1]) or signer.cn.startswith(b"Developer ID ") else WWDR_OID
+        reqs = requirements(ident, signer.cn, ca_oid)
+    blobs = []; special = [info if info is not None else im.info, reqs]; ents = {}
     if resources is not None or entitlements is not None: special.append(resources)
     if entitlements is not None:
         ents = plistlib.loads(entitlements); x = blob(0xFADE7171, entitlements); special += [None, x]; blobs.append((5, x))
@@ -298,15 +426,22 @@ def sign(data, identifier, signer, when, team=None, info=None, resources=None, e
     algos = ["sha1", "sha256"] if (im.dual() if dual is None else dual) else ["sha256"]; runtime = im.sdk if flags & RUNTIME else None
     make = lambda a: code_directory(bytes(data[:limit]), a, ident, team and team.encode(), special, flags, page, im.text, exec_flags, runtime)
     def assemble(directories, cms):
-        parts = [(0, directories[0])] + [(2, reqs)] + blobs + [(0x1000 + i, d) for i, d in enumerate(directories[1:])] + ([(0x10000, blob(0xFADE0B01, cms))] if cms is not None else [])
+        cms_part = ([(0x10000, blob(0xFADE0B01, cms))] if cms is not None else [])
+        parts = [(0, directories[0])] + [(2, reqs)] + blobs + [(0x1000 + i, d) for i, d in enumerate(directories[1:])] + cms_part
         at = 12 + 8 * (len(parts) + (cms is None)); index = b""; body = b""
         for t, b in parts: index += be(t, at + len(body)); body += b
         return index, body, at
     # the header names the reserved size and is hashed itself, so the size comes first: a CodeDirectory has the same length before and after
     # (codesign measures it as version 0x20400, without the 8 bytes of the runtime fields)
-    index, body, at = assemble([make(a) for a in algos], None); reserved = align(at + len(body) - 8 * len(algos) * (runtime is not None) + 18008 + 8 * (len(algos) > 1), 16)
+    index, body, at = assemble([make(a) for a in algos], None)
+    if signer is None:
+        reserved = align(at + len(body) + 8, 16)
+    else:
+        reserved = align(at + len(body) - 8 * len(algos) * (runtime is not None) + 18008 + 8 * (len(algos) > 1), 16)
     struct.pack_into("<II", data, im.sig_at + 8, limit, reserved); _, vms, off, _ = im.linkedit; size = limit + reserved - off; im.resize(data, max(vms, align(size, 0x4000)), size)
-    made = [make(a) for a in algos]; index, body, _ = assemble(made, signer.cms(list(zip(algos, made)), when))
+    made = [make(a) for a in algos]
+    cms_bytes = b"" if signer is None else signer.cms(list(zip(algos, made)), when)
+    index, body, _ = assemble(made, cms_bytes)
     sig = be(0xFADE0CC0, 12 + len(index) + len(body), len(index) // 8) + index + body
     if len(sig) > reserved: raise Refuse("the signature does not fit the space codesign reserves")
     return bytes(data[:limit]) + sig + (bytes(data[limit + len(sig):]) if old == (limit, reserved) else bytes(reserved - len(sig)))
@@ -331,13 +466,27 @@ def put(path, data):
 
 
 def sign_path(path, signer, when, team=None, entitlements=None, identifier=None, page=14, flags=0):
-    """Sign a flat bundle or a single Mach-O file in place. An existing signature gives the identifier and the flags, as --preserve-metadata=identifier,flags,runtime does.
-    Returns the files that were written."""
-    bundle = os.path.isdir(path); info = res = None
+    """Sign a flat bundle, a macOS deep/versioned bundle (with cdhash sealing of nested code), or a single Mach-O file in place.
+    An existing signature gives the identifier and the flags, as --preserve-metadata=identifier,flags,runtime does. Returns the files that were written."""
+    bundle = os.path.isdir(path); info = res = None; macos_deep = False
     if bundle:
-        if os.path.isdir(os.path.join(path, "Contents")) or os.path.islink(os.path.join(path, "Versions", "Current")): raise Refuse("a macOS bundle layout")
-        with open(own_file(path, "Info.plist"), "rb") as f: info = f.read()
-        pl = plistlib.loads(info); exe = own_file(path, pl["CFBundleExecutable"]); identifier = identifier or pl["CFBundleIdentifier"]; seal = os.path.join(path, "_CodeSignature")
+        macos_deep = os.path.isdir(os.path.join(path, "Contents")) or _is_macos_framework(path)
+        if macos_deep:
+            root = _macos_bundle_root(path)
+            if _is_macos_framework(path):
+                info_dir, exe_dir = os.path.join(root, "Resources"), root
+            else:
+                info_dir, exe_dir = root, os.path.join(root, "MacOS")
+            if not os.path.isdir(info_dir): raise Refuse(f"{os.path.basename(path)}: no {os.path.relpath(info_dir, path)}/Info.plist")
+            if not os.path.lexists(os.path.join(info_dir, "Info.plist")): raise Refuse(f"{os.path.basename(path)}: no {os.path.relpath(os.path.join(info_dir, 'Info.plist'), path)}")
+            with open(own_file(info_dir, "Info.plist"), "rb") as f: info = f.read()
+            pl = plistlib.loads(info); exe = own_file(exe_dir, pl["CFBundleExecutable"]); exe_rel = os.path.relpath(exe, root)
+            identifier = identifier or pl["CFBundleIdentifier"]; seal = os.path.join(root, "_CodeSignature")
+        else:
+            root = path
+            with open(own_file(path, "Info.plist"), "rb") as f: info = f.read()
+            pl = plistlib.loads(info); exe = own_file(path, pl["CFBundleExecutable"]); exe_rel = pl["CFBundleExecutable"]
+            identifier = identifier or pl["CFBundleIdentifier"]; seal = os.path.join(path, "_CodeSignature")
         if os.path.islink(seal) or os.path.islink(os.path.join(seal, "CodeResources")): raise Refuse("_CodeSignature is a link or has one for CodeResources")
     else: exe = own_file(*os.path.split(path))
     with open(exe, "rb") as f: data = f.read()
@@ -348,7 +497,9 @@ def sign_path(path, signer, when, team=None, entitlements=None, identifier=None,
         if not bundle and not struct.unpack_from(">I", old, 12)[0] & 0x20000: identifier = identifier or old[ident:old.index(b"\0", ident)].decode()
     # an unsigned library: the file name without its extension (rcodesign's choice too; no Mac output seen)
     identifier = identifier or os.path.splitext(os.path.basename(path))[0]; written = [exe]
-    if bundle: res = code_resources(bundle_files(path), pl["CFBundleExecutable"], any(i.dual() for i in ims))
+    if bundle:
+        dual = any(i.dual() for i in ims)
+        res = macos_code_resources(root, exe_rel, dual) if macos_deep else code_resources(bundle_files(path), exe_rel, dual)
     out = sign(data, identifier, signer, when, team, info, res, entitlements, flags, page)  # it can refuse, so nothing is written before
     if bundle: os.makedirs(seal, exist_ok=True); written.append(os.path.join(seal, "CodeResources")); put(written[1], res)
     put(exe, out); return written
@@ -513,7 +664,38 @@ def self_test():
            "Frameworks/F.framework/F" in seal["files2"] and seal["files2"]["en.lproj/a.strings"].get("optional") is True and "hash" not in seal["files2"]["en.lproj/a.strings"], sorted(seal["files2"]))
         with open(P("A.app/en.lproj/a.strings"), "wb") as f: f.write(b"t")
         ok("verify finds a changed resource", [x[1] for x in verify(b) if x[0] == "_CodeSignature/CodeResources"] == [False])
-        os.makedirs(P("M.app/Contents")); refused("a macOS bundle", lambda: sign_path(P("M.app"), S, T), "macOS")
+        os.makedirs(P("M.app/Contents")); refused("a macOS bundle without Info.plist", lambda: sign_path(P("M.app"), S, T), "Info.plist")
+        r_devid = requirements(b"dev.inix.mac", b"Developer ID Application: A (TEAM000001)")
+        ok("Developer ID designated requirement uses OID_DEVID_CA (1.2.840.113635.100.6.2.6)", DEVID_CA_OID in r_devid and WWDR_OID not in r_devid, r_devid.hex())
+        mac = P("MacSeal.app"); mac_fw = P("MacSeal.app/Contents/Frameworks/F.framework/Versions/A")
+        os.makedirs(P("MacSeal.app/Contents/MacOS")); os.makedirs(P("MacSeal.app/Contents/Resources")); os.makedirs(mac_fw + "/Resources"); os.makedirs(mac_fw + "/Libraries")
+        os.symlink("A", P("MacSeal.app/Contents/Frameworks/F.framework/Versions/Current"))
+        os.symlink("Versions/Current/F", P("MacSeal.app/Contents/Frameworks/F.framework/F"))
+        os.symlink("Versions/Current/Resources", P("MacSeal.app/Contents/Frameworks/F.framework/Resources"))
+        for p_, v in ((P("MacSeal.app/Contents/Info.plist"), plistlib.dumps({"CFBundleExecutable": "MacSeal", "CFBundleIdentifier": "dev.inix.macseal"})),
+                      (P("MacSeal.app/Contents/MacOS/MacSeal"), linked_image(minos=(14, 0), platform=1)),
+                      (P("MacSeal.app/Contents/Resources/data.txt"), b"hello"),
+                      (mac_fw + "/Resources/Info.plist", plistlib.dumps({"CFBundleExecutable": "F", "CFBundleIdentifier": "dev.inix.f"})),
+                      (mac_fw + "/F", linked_image(minos=(14, 0), platform=1, filetype=6)),
+                      (mac_fw + "/Libraries/libnested.dylib", linked_image(minos=(14, 0), platform=1, filetype=6))):
+            with open(p_, "wb") as f: f.write(v)
+        sign_path(mac_fw + "/Libraries/libnested.dylib", S, T, "TEAM000001")
+        sign_path(P("MacSeal.app/Contents/Frameworks/F.framework"), S, T, "TEAM000001")
+        sign_path(mac, S, T, "TEAM000001")
+        with open(P("MacSeal.app/Contents/_CodeSignature/CodeResources"), "rb") as f: mac_cr = plistlib.load(f)
+        with open(mac_fw + "/_CodeSignature/CodeResources", "rb") as f: fw_cr = plistlib.load(f)
+        ok("macOS CodeResources seals nested framework and nested dylib by cdhash",
+           "cdhash" in mac_cr["files2"].get("Frameworks/F.framework", {}) and "cdhash" in fw_cr["files2"].get("Libraries/libnested.dylib", {})
+           and mac_cr["files2"].get("Resources/data.txt", {}).get("hash2") == hashlib.sha256(b"hello").digest(), (mac_cr["files2"], fw_cr["files2"]))
+        mac_adhoc = P("MacAdhoc.app"); os.makedirs(mac_adhoc + "/Contents/MacOS")
+        with open(mac_adhoc + "/Contents/Info.plist", "wb") as f: f.write(plistlib.dumps({"CFBundleExecutable": "MacAdhoc", "CFBundleIdentifier": "dev.inix.macadhoc"}))
+        with open(mac_adhoc + "/Contents/MacOS/MacAdhoc", "wb") as f: f.write(linked_image(minos=(14, 0), platform=1))
+        sign_path(mac_adhoc, None, T)
+        adhoc_bytes = open(mac_adhoc + "/Contents/MacOS/MacAdhoc", "rb").read()
+        adhoc_im = Image(adhoc_bytes)
+        adhoc_sb = adhoc_bytes[adhoc_im.sig[0]:]
+        adhoc_cd_off = struct.unpack_from(">I", adhoc_sb, 16)[0]
+        ok("macOS ad hoc sign_path sets CS_ADHOC", struct.unpack_from(">I", adhoc_sb, adhoc_cd_off + 12)[0] & ADHOC != 0)
         # a bundle of somebody else: no name and no link in it may lead the signer to a file outside
         def write(path, data):
             os.makedirs(os.path.dirname(path), exist_ok=True)
