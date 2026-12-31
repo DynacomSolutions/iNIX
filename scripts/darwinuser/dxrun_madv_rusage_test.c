@@ -34,10 +34,7 @@ static int darwin_madvise_dontneed_compat(void *addr, size_t len)
 {
     int ladv = dx_madvise_linux_advice(D_MADV_DONTNEED);
     assert(ladv == DX_LINUX_MADV_COLD);
-    int rc = madvise(addr, len, ladv);
-    if (rc < 0 && errno == EINVAL)
-        return 0; /* MADV_COLD unavailable on older kernels: safe no-op */
-    return rc;
+    return madvise(addr, len, ladv);
 }
 
 static void test_madvise_mapping_and_preserve(void)
@@ -69,6 +66,10 @@ static void test_madvise_mapping_and_preserve(void)
         unsigned char expected = (unsigned char)((i * 131u + 0x5au) & 0xffu);
         assert(buf[i] == expected);
     }
+
+    /* Unaligned address must still return EINVAL rather than being swallowed. */
+    errno = 0;
+    assert(darwin_madvise_dontneed_compat(buf + 1, page) == -1 && errno == EINVAL);
 
     assert(munmap(buf, len) == 0);
 }

@@ -2152,12 +2152,7 @@ long dx_bsd(int n, u64 *a, u64 *ret1, struct dx_regs *r)
     case DS_mprotect: { u64 addr = a[0], sz = ((addr & 0xfff) + a[1] + 0xfff) & ~0xffful; return R(lsys3(L_mprotect, addr & ~0xffful, sz, a[2] & 7)); }
     case DS_madvise: { int adv = (int)a[2]; /* MADV_DONTNEED 4, FREE 5, FREE_REUSABLE 7, ZERO 11 */
         int ladv = dx_madvise_linux_advice(adv);
-        if (ladv) {
-            long rr = lsys3(L_madvise, a[0], (a[1] + 0xfff) & ~0xffful, ladv);
-            /* Darwin MADV_DONTNEED keeps page contents; fall back to no-op if MADV_COLD returns EINVAL. */
-            if (ladv == DX_LINUX_MADV_COLD && rr == -22) return 0;
-            return R(rr);
-        }
+        if (ladv) return R(lsys3(L_madvise, a[0], (a[1] + 0xfff) & ~0xffful, ladv));
         /* 14.INIX-814: MADV_ZERO zeroes the range (macOS 26 libmalloc zeroes reused memory with it and trusts it for calloc; CFBasicHash read stale
            words). xnu (vm_map_zero via madvise): ENOMEM for a range not mapped, EINVAL for one not writable (not checked against the xnu
            source here). Anonymous memory: MADV_DONTNEED on the whole host pages inside, memset on the edges; a file mapping: memset only. */

@@ -2,7 +2,7 @@ diff --git a/linux-user/aarch64/cpu_loop.c b/linux-user/aarch64/cpu_loop.c
 index e7f643d..5483f9d 100644
 --- a/linux-user/aarch64/cpu_loop.c
 +++ b/linux-user/aarch64/cpu_loop.c
-@@ -26,6 +26,654 @@
+@@ -26,6 +26,651 @@
  #include "semihosting/common-semi.h"
  #include "target/arm/syndrome.h"
  #include "target/arm/cpu-features.h"
@@ -285,9 +285,6 @@ index e7f643d..5483f9d 100644
 +                        }
 +                        int ladv = (adv == 4) ? 20 /* MADV_COLD */ : 4 /* MADV_DONTNEED */;
 +                        abi_long rc = do_syscall(env, TARGET_NR_madvise, addr, len, ladv, 0, 0, 0, 0, 0);
-+                        if (adv == 4 && rc == -QEMU_EINVAL) {
-+                            return inix_bsd_ok(env, 0);
-+                        }
 +                        if (rc < 0) {
 +                            return inix_bsd_err(env, inix_errno_to_darwin((int)-rc));
 +                        }
