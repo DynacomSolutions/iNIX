@@ -32,7 +32,7 @@ environment, so a workflow passes repository secrets in and nothing is read from
                     [--ios-min V] [--name N]                                export does the same itself for a watch-only archive (export_archive.py)
   dist.py watch-check --path IPA|XCARCHIVE|APP                             mo-4zvmmv: each known App Store rule for that shape, one line per rule with
                                                                            its source and, where recorded, Apple's error code; offline
-  dist.py release-macos --app APP --name N --hfs-tools DIR --out DIR       sign, zip, dmg, sign dmg, notarise both, staple, re-zip, verify all; OUT/results.json
+  dist.py release-macos --app APP --name N --hfs-tools DIR --out DIR       sign, zip, notarise zip, staple & re-zip (real), dmg, sign & notarise dmg, verify all; OUT/results.json
                     [--applications-link] [layout options as dmg]         as dmg; the dmg is verified with the layout
   dist.py batch     --file STEPS [--mode M] [--hfs-tools DIR]               one step per line (shlex words, no shell); a line's own --mode wins;
                                                                            stops at the first failing line (the consumer workflow's entry point)
@@ -919,8 +919,8 @@ def cmd_upload(a):
 
 
 def cmd_release_macos(a):
-    """The macOS direct-distribution release (consumer release.yml, consumer app macos-release.yml): sign app -> zip + dmg -> sign dmg -> notarise zip and dmg
-    (--staple) -> staple app -> re-zip the stapled app (real) -> verify app, zip and dmg. OUT holds NAME.app, NAME.zip, NAME.dmg and results.json."""
+    """The macOS direct-distribution release (consumer release.yml, consumer app macos-release.yml): sign app -> zip -> notarise zip -> staple app & re-zip
+    (real) -> dmg (from the stapled app) -> sign dmg -> notarise dmg (--staple) -> verify app, zip and dmg. OUT holds NAME.app, NAME.zip, NAME.dmg and results.json."""
     out = os.path.abspath(a.out); shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
     app = os.path.join(out, os.path.basename(a.app.rstrip("/"))); shutil.copytree(a.app, app, symlinks=True)
     z, dm = os.path.join(out, a.name + ".zip"), os.path.join(out, a.name + ".dmg"); res = {"mode": a.mode, "steps": []}; rc = 0
@@ -930,17 +930,18 @@ def cmd_release_macos(a):
             if a.mode == "validate":
                 identity(keys, "devid"); say("secret devid", True); res["steps"].append(do_notarise(a, keys, app, False)); return 0
             do_sign(a, keys, app); layout = make_zip(app, z); say("zip " + os.path.basename(z), True, layout)
+            r = do_notarise(a, keys, z, False); res["steps"].append(r)
+            if not r["ok"]: rc = 1; return 1
+            if a.mode == "real":
+                s = do_staple(a, keys, app); res["steps"].append({"staple": os.path.basename(app), **s})
+                if not s["ok"]: rc = 1; return 1
+                # a zip cannot carry a ticket: ship the stapled app re-zipped (the notarised zip only held the same cdhashes)
+                os.remove(z); layout = make_zip(app, z); say("zip " + os.path.basename(z), True, "re-zipped the stapled app, " + layout)
             dmg_kw = {"volume_icon": vicon} if vicon else {}
             (a.mkdmg or build_dmg)(app, dm, a.hfs_tools, a.volname or a.name, a.applications_link or bool(lay), lay, **dmg_kw); say("dmg " + os.path.basename(dm), True)
             do_sign(a, keys, dm)
-            for art, st in ((z, False), (dm, True)):
-                r = do_notarise(a, keys, art, st); res["steps"].append(r)
-                if not r["ok"]: rc = 1; return 1
-            if a.mode == "real":
-                s = do_staple(a, keys, app); res["steps"].append({"staple": os.path.basename(app), **s})
-                if not s["ok"]: rc = 1
-                else:  # a zip cannot carry a ticket: ship the stapled app re-zipped (the notarised zip only held the same cdhashes)
-                    os.remove(z); layout = make_zip(app, z); say("zip " + os.path.basename(z), True, "re-zipped the stapled app, " + layout)
+            r = do_notarise(a, keys, dm, True); res["steps"].append(r)
+            if not r["ok"]: rc = 1; return 1
             exp = "pass" if a.mode == "real" else None
             for p in (app, z, dm):
                 v = do_verify(a.rcodesign, p, exp, ("Applications=/Applications",) if p == dm and (a.applications_link or lay) else (), lay if p == dm else None, vicon if p == dm else None); res["steps"].append(v); rc |= 0 if v["ok"] else 1
