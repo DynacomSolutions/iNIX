@@ -466,9 +466,31 @@ def profile_frame_cadence(timestamps, *, target_hz=60.0, unit="ms", jank_multipl
     )
 
 
+MAX_TIMESTAMPS_FILE_BYTES = 4 * 1024 * 1024  # 4 MiB cap before reading --timestamps-file
+
+
 def settle_voiceover_move_forward(attempt_fn, **kwargs):
     """Delegate bounded fresh-boot VoiceOver moveForward settlement to sim_axt."""
     return _load_sim_axt().settle_voiceover_move_forward(attempt_fn, **kwargs)
+
+
+def move_forward(reply_loader, **kwargs):
+    """Fetch a translator reply through the unified bounded VoiceOver retry/settlement helper."""
+    return _load_sim_axt().move_forward(reply_loader, **kwargs)
+
+
+def _read_bounded_timestamps_file(path):
+    st = os.stat(path)
+    if st.st_size > MAX_TIMESTAMPS_FILE_BYTES:
+        raise ValueError(
+            "timestamps file exceeds cap %d bytes (%d bytes)"
+            % (MAX_TIMESTAMPS_FILE_BYTES, st.st_size)
+        )
+    with open(path, "rb") as stream:
+        raw_bytes = stream.read(MAX_TIMESTAMPS_FILE_BYTES + 1)
+    if len(raw_bytes) > MAX_TIMESTAMPS_FILE_BYTES:
+        raise ValueError("timestamps file exceeds cap %d bytes" % MAX_TIMESTAMPS_FILE_BYTES)
+    return raw_bytes.decode("utf-8")
 
 
 def _parse_timestamps_arg(raw_text):
@@ -494,8 +516,7 @@ def cmd_cadence(words, opts, out=None):
         die("cadence requires exactly one of --timestamps or --timestamps-file", 2)
     try:
         if has_file:
-            with open(opts["timestamps-file"], encoding="utf-8") as stream:
-                raw_text = stream.read()
+            raw_text = _read_bounded_timestamps_file(opts["timestamps-file"])
         else:
             raw_text = opts["timestamps"]
         timestamps = _parse_timestamps_arg(raw_text)

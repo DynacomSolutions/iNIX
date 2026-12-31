@@ -88,6 +88,24 @@ def test_cadence_jank_and_dropped_frames() -> None:
     assert rep120["dropped_frames"] == 8 and rep120["jank_ratio"] == 1.0, rep120
 
 
+def test_cadence_percentiles_skewed_distribution() -> None:
+    # 100 intervals with exact nearest-rank percentiles:
+    # ranks 1..94 = 10 ms, 95 = 20 ms, 96 = 30 ms, 97 = 40 ms, 98 = 50 ms, 99 = 80 ms, 100 = 120 ms
+    intervals = [10.0] * 94 + [20.0, 30.0, 40.0, 50.0, 80.0, 120.0]
+    ts = [0.0]
+    for dt in intervals:
+        ts.append(ts[-1] + dt)
+    rep = sim_ui.profile_frame_cadence(ts, target_hz=60.0, unit="ms", jank_multiplier=1.5)
+    assert rep["interval_count"] == 100 and rep["frame_count"] == 101, rep
+    assert rep["p50_ms"] == 10.0, rep
+    assert rep["p95_ms"] == 20.0, rep
+    assert rep["p99_ms"] == 80.0, rep
+    assert rep["max_ms"] == 120.0, rep
+    # Threshold = 25.0 ms -> ranks 96..100 (30, 40, 50, 80, 120) are dropped (5 intervals)
+    assert rep["dropped_frames"] == 5 and rep["jank_ratio"] == 0.05, rep
+    assert rep["status"] == "jank_detected", rep
+
+
 def test_cadence_rejects_invalid_inputs() -> None:
     bad_cases = [
         ([], {"target_hz": 60.0}),
@@ -107,6 +125,7 @@ def test_cadence_rejects_invalid_inputs() -> None:
         ([0.0, float("inf"), 16.0], {}),
         ([0.0, True], {}),
         ([0.0, sim_axt.MAX_FRAME_DURATION_MS + 1.0], {}),
+        (range(sim_axt.MAX_CADENCE_TIMESTAMPS + 1), {}),  # timestamp count cap
     ]
     for timestamps, kwargs in bad_cases:
         try:
@@ -118,11 +137,45 @@ def test_cadence_rejects_invalid_inputs() -> None:
 
 
 def test_cadence_cli() -> None:
+    # --target-hz, --unit, --jank-multiplier, and --fail-on-jank all affect output/exit code
     buf = io.StringIO()
-    rc = sim_ui.run(["cadence", "--target-hz", "60", "--unit", "ms", "--timestamps", "0,16.6,33.2,49.8"], buf)
+    rc = sim_ui.run(
+        ["cadence", "--target-hz", "60", "--unit", "ms", "--jank-multiplier", "1.5", "--timestamps", "0,16.6,33.2,49.8", "--fail-on-jank"],
+        buf,
+    )
     assert rc == 0
     rep = json.loads(buf.getvalue())
     assert rep["status"] == "ok" and rep["frame_count"] == 4 and rep["dropped_frames"] == 0, rep
+    assert rep["target_hz"] == 60.0 and rep["unit"] == "ms" and rep["jank_multiplier"] == 1.5, rep
+
+    # Same intervals under --target-hz 120 trigger jank; --jank-multiplier 3.0 suppresses it
+    buf_120 = io.StringIO()
+    rc_120 = sim_ui.run(
+        ["cadence", "--target-hz", "120", "--unit", "ms", "--jank-multiplier", "1.5", "--timestamps", "0,16.6,33.2,49.8", "--fail-on-jank"],
+        buf_120,
+    )
+    assert rc_120 == 1
+    rep_120 = json.loads(buf_120.getvalue())
+    assert rep_120["target_hz"] == 120.0 and rep_120["dropped_frames"] == 3, rep_120
+
+    buf_relaxed = io.StringIO()
+    rc_relaxed = sim_ui.run(
+        ["cadence", "--target-hz", "120", "--unit", "ms", "--jank-multiplier", "3.0", "--timestamps", "0,16.6,33.2,49.8", "--fail-on-jank"],
+        buf_relaxed,
+    )
+    assert rc_relaxed == 0
+    rep_relaxed = json.loads(buf_relaxed.getvalue())
+    assert rep_relaxed["jank_multiplier"] == 3.0 and rep_relaxed["dropped_frames"] == 0, rep_relaxed
+
+    # --unit ns converts nanoseconds to milliseconds
+    buf_ns = io.StringIO()
+    rc_ns = sim_ui.run(
+        ["cadence", "--target-hz", "60", "--unit", "ns", "--timestamps", "0,16000000,32000000,48000000"],
+        buf_ns,
+    )
+    assert rc_ns == 0
+    rep_ns = json.loads(buf_ns.getvalue())
+    assert rep_ns["unit"] == "ns" and abs(rep_ns["p50_ms"] - 16.0) < 1e-6, rep_ns
 
     with tempfile.TemporaryDirectory() as tmp:
         tf = os.path.join(tmp, "ts.json")
@@ -133,6 +186,25 @@ def test_cadence_cli() -> None:
         assert rc2 == 1
         rep2 = json.loads(buf2.getvalue())
         assert rep2["status"] == "jank_detected" and rep2["dropped_frames"] == 1, rep2
+
+        # --timestamps-file byte-size cap must reject oversized files cleanly
+        big_tf = os.path.join(tmp, "too-big.json")
+        with open(big_tf, "wb") as fh:
+            fh.seek(sim_ui.MAX_TIMESTAMPS_FILE_BYTES)
+            fh.write(b"0")
+        err_buf = io.StringIO()
+        old_stderr = sys.stderr
+        sys.stderr = err_buf
+        try:
+            try:
+                sim_ui.run(["cadence", "--timestamps-file", big_tf], io.StringIO())
+            except SystemExit as exc:
+                assert exc.code == 1, exc.code
+            else:
+                raise AssertionError("cmd_cadence accepted oversized --timestamps-file")
+        finally:
+            sys.stderr = old_stderr
+        assert "exceeds cap" in err_buf.getvalue(), err_buf.getvalue()
 
     # Ensure installed script invocation via python3 -I works cleanly
     sim_ui_path = str(HERE / "sim_ui.py")
@@ -258,6 +330,111 @@ def test_voiceover_exhausted_fails_loudly_and_respects_budget() -> None:
         raise AssertionError("settle_voiceover_move_forward exceeded max_total_ms budget")
 
 
+def test_voiceover_rejects_invalid_and_error_results() -> None:
+    invalid_results = [
+        None,
+        "",
+        "   \t\n  ",
+        True,
+        False,
+        {},
+        {"error": "accessibilityd not ready"},
+        {"ok": False},
+        {"ok": False, "AXUniqueId": "btn.b"},
+        {"error": "stale", "AXLabel": "Next"},
+        {"AXUniqueId": "   ", "AXLabel": "", "role": "  "},
+        {"foo": "bar"},
+        [],
+        [{}],
+        [{"AXUniqueId": "btn.a"}, {"error": "bad"}],
+        [{"AXUniqueId": "btn.a"}, "   "],
+    ]
+    for bad in invalid_results:
+        clk = FakeClock()
+        try:
+            sim_axt.settle_voiceover_move_forward(
+                lambda _i, _b=bad: _b,
+                max_attempts=2,
+                initial_delay_ms=10.0,
+                max_delay_ms=20.0,
+                max_total_ms=100.0,
+                clock_fn=clk.clock,
+                sleep_fn=clk.sleep,
+            )
+        except sim_axt.AxtError as exc:
+            assert exc.report["status"] == "exhausted", (bad, exc.report)
+            assert exc.report["attempts"] == 2, (bad, exc.report)
+        else:
+            raise AssertionError(f"settle_voiceover_move_forward settled on invalid result: {bad!r}")
+
+
+def test_voiceover_post_attempt_budget_overrun() -> None:
+    clk = FakeClock()
+
+    def slow_valid_attempt(_idx: int):
+        clk.now_ms = 250.0  # exceeds max_total_ms=200.0 during the attempt itself
+        return {"AXUniqueId": "btn.b", "AXLabel": "Next", "role": "AXButton"}
+
+    try:
+        sim_axt.settle_voiceover_move_forward(
+            slow_valid_attempt,
+            max_attempts=3,
+            initial_delay_ms=10.0,
+            max_delay_ms=50.0,
+            max_total_ms=200.0,
+            clock_fn=clk.clock,
+            sleep_fn=clk.sleep,
+        )
+    except sim_axt.AxtError as exc:
+        assert exc.report["status"] == "exhausted", exc.report
+        assert exc.report["attempts"] == 1, exc.report
+        assert exc.report["elapsed_ms"] == 250.0, exc.report
+        assert exc.report["history"][0]["outcome"] == "budget_exceeded", exc.report
+    else:
+        raise AssertionError("settle_voiceover_move_forward settled despite post-attempt budget overrun")
+
+
+def test_sim_ui_voiceover_uses_unified_settlement() -> None:
+    # Verify retry_move_forward and sim_ui.move_forward execute settle_voiceover_move_forward
+    calls: list[dict] = []
+    orig = sim_axt.settle_voiceover_move_forward
+
+    def spy(attempt_fn, **kwargs):
+        calls.append(kwargs)
+        return orig(attempt_fn, **kwargs)
+
+    sim_axt.settle_voiceover_move_forward = spy
+    try:
+        reply_calls = 0
+
+        def fake_reply():
+            nonlocal reply_calls
+            reply_calls += 1
+            if reply_calls == 1:
+                return {"version": 1, "error": "accessibilityd busy"}
+            return {
+                "version": 1,
+                "pid": 77,
+                "application": {"role": "AXApplication", "frame": [0, 0, 390, 844]},
+                "elements": [{"role": "AXButton", "label": "Continue", "frame": [10, 20, 100, 44]}],
+            }
+
+        sleeps: list[float] = []
+        els, attempts, delays = sim_ui.move_forward(
+            fake_reply,
+            retries=3,
+            backoff_s=0.05,
+            max_backoff_s=0.1,
+            sleep_fn=sleeps.append,
+        )
+        assert attempts == 2 and delays == [0.05] and sleeps == [0.05], (attempts, delays, sleeps)
+        assert any(e["AXLabel"] == "Continue" for e in els), els
+        assert len(calls) == 1, f"expected sim_ui.move_forward to call settle_voiceover_move_forward once, got {len(calls)}"
+        assert calls[0]["max_attempts"] == 4, calls[0]
+    finally:
+        sim_axt.settle_voiceover_move_forward = orig
+
+
 def test_voiceover_enforces_hard_caps() -> None:
     bad_kwargs = [
         {"max_attempts": 0},
@@ -285,14 +462,18 @@ def test_voiceover_enforces_hard_caps() -> None:
 def main() -> int:
     test_cadence_steady_60hz_and_120hz()
     test_cadence_jank_and_dropped_frames()
+    test_cadence_percentiles_skewed_distribution()
     test_cadence_rejects_invalid_inputs()
     test_cadence_cli()
     test_voiceover_settled_first_attempt()
     test_voiceover_transient_empty_and_stale_recovery()
     test_voiceover_linear_strategy()
     test_voiceover_exhausted_fails_loudly_and_respects_budget()
+    test_voiceover_rejects_invalid_and_error_results()
+    test_voiceover_post_attempt_budget_overrun()
+    test_sim_ui_voiceover_uses_unified_settlement()
     test_voiceover_enforces_hard_caps()
-    print("selftest_simui_cadence_voiceover: ok (cadence 60Hz/120Hz, jank, VoiceOver retry/settlement, hard caps)")
+    print("selftest_simui_cadence_voiceover: ok (cadence 60Hz/120Hz, jank, percentiles, VoiceOver retry/settlement, budget, hard caps)")
     return 0
 
 

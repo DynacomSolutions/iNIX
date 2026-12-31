@@ -254,15 +254,64 @@ def profile_frame_cadence(timestamps, *, target_hz=60.0, unit="ms", jank_multipl
     }
 
 
+def _nonblank_str(value):
+    if isinstance(value, str):
+        stripped = value.strip()
+        return stripped if stripped else None
+    return None
+
+
+def _is_error_dict(value):
+    if not isinstance(value, dict):
+        return False
+    if value.get("ok") is False:
+        return True
+    err = value.get("error")
+    return err not in (None, False, "")
+
+
+def _valid_frame_key(frame):
+    if isinstance(frame, (list, tuple)) and len(frame) == 4 and all(valid_coordinate(v) for v in frame):
+        return ("list", tuple(float(v) for v in frame))
+    if isinstance(frame, dict):
+        coords = (frame.get("x"), frame.get("y"), frame.get("width"), frame.get("height"))
+        if all(valid_coordinate(v) for v in coords):
+            return ("dict", tuple(float(v) for v in coords))
+    return None
+
+
 def _default_focus_key(result):
-    """Extract a stable comparable focus signature from a VoiceOver attempt result."""
-    if not result:
+    """Extract a strict, comparable focus identity from a VoiceOver attempt result.
+
+    Returns ``None`` for empty/falsy values, booleans, blank/whitespace strings,
+    error dicts (``{"error": ...}`` or ``{"ok": False}``), dicts lacking any valid
+    focus identity (``AXUniqueId``/``identifier``, ``AXLabel``/``label``, ``role``,
+    or valid 4-coordinate ``frame``), lists containing any invalid item, or
+    unstructured objects.
+    """
+    if result is None or isinstance(result, bool):
         return None
+    if isinstance(result, str):
+        text = _nonblank_str(result)
+        return ("text", text) if text is not None else None
     if isinstance(result, dict):
-        return (result.get("AXUniqueId") or result.get("identifier"), result.get("AXLabel") or result.get("label"), result.get("role"))
+        if not result or _is_error_dict(result):
+            return None
+        uid = _nonblank_str(result.get("AXUniqueId")) or _nonblank_str(result.get("identifier"))
+        label = _nonblank_str(result.get("AXLabel")) or _nonblank_str(result.get("label"))
+        role = _nonblank_str(result.get("role"))
+        frame = _valid_frame_key(result.get("frame"))
+        if uid is None and label is None and role is None and frame is None:
+            return None
+        return ("element", uid, label, role, frame)
     if isinstance(result, (list, tuple)):
-        return tuple(_default_focus_key(item) for item in result)
-    return result
+        if not result:
+            return None
+        items = tuple(_default_focus_key(item) for item in result)
+        if any(item is None for item in items):
+            return None
+        return ("list", items)
+    return None
 
 
 def settle_voiceover_move_forward(
@@ -280,12 +329,23 @@ def settle_voiceover_move_forward(
 ):
     """Bounded fresh-boot VoiceOver ``moveForward`` retry with focus-settlement status.
 
-    Distinguishes three explicit outcomes (never silently claiming success):
-    - ``settled``: focus advanced on the first attempt.
-    - ``transient_empty_recovered``: focus was temporarily empty/stale/erroring on early
-      attempts before accessibilityd attached, then advanced within budget.
-    - ``exhausted``: failed loudly (raises ``AxtError`` with ``report`` attached) after
-      hitting ``max_attempts`` or ``max_total_ms``.
+    Focus-settlement contract:
+    - An attempt result must produce a non-``None`` focus key via ``focus_key_fn``
+      (defaulting to ``_default_focus_key``). Error dicts (``{"error": ...}`` or
+      ``{"ok": False}``), empty/blank values, booleans, and dicts without any focus
+      identity never count as settled, even when ``previous_focus`` is ``None``.
+    - When ``previous_focus`` is provided with a valid focus key, the new focus key
+      must differ from ``previous_focus`` (stuck focus is retried until exhausted).
+    - ``max_total_ms`` is enforced strictly both before sleeping for a retry and
+      after each attempt completes; an attempt that finishes with
+      ``elapsed_ms > max_total_ms`` fails loudly as ``exhausted``.
+
+    Outcomes:
+    - ``settled``: valid focus settled on the first attempt within budget.
+    - ``transient_empty_recovered``: early attempts were empty/invalid/stale/erroring,
+      then valid focus settled within attempt and time budgets.
+    - ``exhausted``: raises ``AxtError`` with ``report`` attached after hitting
+      ``max_attempts`` or ``max_total_ms``.
 
     Supports deterministic ``clock_fn`` (returns monotonic ms) and ``sleep_fn(delay_ms)``
     injection for zero-sleep offline tests.
@@ -322,17 +382,37 @@ def settle_voiceover_move_forward(
 
     for idx in range(max_attempts):
         attempts_used = idx + 1
+        elapsed_before_ms = max(0.0, float(clock_fn()) - start_ms, waited_ms)
+        if elapsed_before_ms > total_ms:
+            attempts_used = idx
+            last_reason = "total budget %.3f ms reached before attempt %d (elapsed %.3f ms)" % (
+                total_ms, idx + 1, elapsed_before_ms
+            )
+            break
         try:
             result = attempt_fn(idx)
+            elapsed_ms = max(0.0, float(clock_fn()) - start_ms, waited_ms)
+            if elapsed_ms > total_ms:
+                last_reason = "VoiceOver attempt exceeded total budget %.3f ms (elapsed %.3f ms)" % (
+                    total_ms, elapsed_ms
+                )
+                history.append({"attempt": attempts_used, "outcome": "budget_exceeded", "elapsed_ms": round(elapsed_ms, 6)})
+                break
             cur_key = focus_key_fn(result)
-            if not result or cur_key is None:
+            if _is_error_dict(result):
+                err_detail = result.get("error") if result.get("error") not in (None, False, "") else "ok=False"
+                last_reason = "VoiceOver error response: %s" % (err_detail,)
+                history.append({"attempt": attempts_used, "outcome": "error", "reason": last_reason})
+            elif not result:
                 last_reason = "empty VoiceOver response"
                 history.append({"attempt": attempts_used, "outcome": "empty"})
+            elif cur_key is None:
+                last_reason = "VoiceOver response lacks valid focus identity"
+                history.append({"attempt": attempts_used, "outcome": "invalid_focus"})
             elif prev_key is not None and cur_key == prev_key:
                 last_reason = "stale VoiceOver focus (unchanged)"
                 history.append({"attempt": attempts_used, "outcome": "stale"})
             else:
-                elapsed_ms = max(0.0, float(clock_fn()) - start_ms, waited_ms)
                 status = "settled" if idx == 0 else "transient_empty_recovered"
                 history.append({"attempt": attempts_used, "outcome": "advanced"})
                 return {
@@ -350,8 +430,12 @@ def settle_voiceover_move_forward(
                     "verification_scope": "offline_or_injected_driver",
                 }
         except AxtError as ex:
+            elapsed_ms = max(0.0, float(clock_fn()) - start_ms, waited_ms)
             last_reason = str(ex)
             history.append({"attempt": attempts_used, "outcome": "error", "reason": last_reason})
+            if elapsed_ms > total_ms:
+                last_reason = "%s (total budget %.3f ms exceeded)" % (last_reason, total_ms)
+                break
 
         if idx + 1 < max_attempts:
             if strategy == "linear":
@@ -404,12 +488,9 @@ def retry_move_forward(
 ):
     """Retry VoiceOver moveForward on a newly foregrounded app with capped exponential backoff.
 
-    On fresh boot, VoiceOver queries a newly foregrounded app for accessibility elements for only
-    a few seconds and stays silent until the screen updates (see inix-506-voiceover-groups.md:
-    8 total attempts, 2 s apart). ``attempt_fn(attempt_index)`` should return a truthy value
-    once focus advances or a falsy value / raise ``AxtError`` to retry.
-    Returns ``(result, attempts, delays)`` on success or raises ``AxtError`` after exhausting
-    ``retries + 1`` total attempts or ``max_total_wait_s``.
+    Delegates to ``settle_voiceover_move_forward`` so there is a single bounded retry
+    and focus-settlement implementation. Preserves the ``(result, attempts, delays_s)``
+    return tuple and seconds-based ``sleep_fn`` contract.
     """
     if type(retries) is not int or retries < 0 or retries > MAX_MOVE_FORWARD_RETRIES:
         raise AxtError("retries must be an integer in 0..%d" % MAX_MOVE_FORWARD_RETRIES)
@@ -419,33 +500,21 @@ def retry_move_forward(
         raise AxtError("max_backoff_s must be a finite number in %s..%s" % (backoff_s, MAX_MOVE_FORWARD_BACKOFF_S))
     if not valid_coordinate(max_total_wait_s) or max_total_wait_s < 0 or max_total_wait_s > MAX_MOVE_FORWARD_TOTAL_WAIT_S:
         raise AxtError("max_total_wait_s must be a finite number in 0..%s" % MAX_MOVE_FORWARD_TOTAL_WAIT_S)
-    if sleep_fn is None:
-        import time
-        sleep_fn = time.sleep
-    delays = []
-    waited = 0.0
-    last_error = None
-    for idx in range(retries + 1):
-        try:
-            result = attempt_fn(idx)
-            if result:
-                return result, idx + 1, delays
-            last_error = "empty VoiceOver response"
-        except AxtError as ex:
-            last_error = str(ex)
-        if idx < retries:
-            try:
-                raw_delay = backoff_s * (2 ** idx)
-            except OverflowError:
-                raw_delay = max_backoff_s
-            delay = min(max_backoff_s, raw_delay)
-            if waited + delay > max_total_wait_s:
-                break
-            delays.append(delay)
-            waited += delay
-            if delay > 0:
-                sleep_fn(delay)
-    raise AxtError("VoiceOver moveForward failed after %d attempt(s): %s" % (idx + 1, last_error))
+
+    injected_sleep = sleep_fn is not None
+    sleep_ms_fn = (lambda delay_ms: sleep_fn(delay_ms / 1000.0)) if injected_sleep else None
+    clock_fn = (lambda: 0.0) if injected_sleep else None
+    report = settle_voiceover_move_forward(
+        attempt_fn,
+        max_attempts=retries + 1,
+        initial_delay_ms=backoff_s * 1000.0,
+        max_delay_ms=max_backoff_s * 1000.0,
+        max_total_ms=max_total_wait_s * 1000.0,
+        strategy="exponential",
+        clock_fn=clock_fn,
+        sleep_fn=sleep_ms_fn,
+    )
+    return report["result"], report["attempts"], [d / 1000.0 for d in report["delays_ms"]]
 
 
 def move_forward(reply_loader, *, retries=DEFAULT_MOVE_FORWARD_RETRIES, backoff_s=DEFAULT_MOVE_FORWARD_BACKOFF_S,
