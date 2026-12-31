@@ -18,7 +18,7 @@ This harness does four steps:
    `coresim_catalogue_watchos.json` (`jobSets.carousel`, `com.apple.Carousel`), on visionOS `coresim_catalogue_xros.json` (`jobSets.surfboard`, `com.apple.SurfBoard`).
 4. Checks the test output with the 2.INIX-539 rule: at least one test executed, zero failures, and no uncaught exception or UI-testing init error.
 """
-import argparse, json, os, plistlib, re, shutil, subprocess, sys, tempfile
+import argparse, json, os, plistlib, re, shutil, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -116,11 +116,135 @@ def passed_xctest_cases(text):
     return OBJC_CASE_PASS_RE.findall(text)
 
 
-def verify_output(text, check_voiceover=False, check_sharesheet=False, required_tests=()):
-    """Return (passed, summary) combining the 2.INIX-539 XCTest verdict with optional 14.INIX-815 VoiceOver/ShareSheet checks."""
+def xctest_executable(bundle):
+    """Return the Mach-O executable path for either a flat (.xctest/) or macOS (.xctest/Contents/MacOS/) test bundle."""
+    contents = os.path.join(bundle, "Contents")
+    if os.path.isdir(contents):
+        info_path = os.path.join(contents, "Info.plist")
+        exe_dir = os.path.join(contents, "MacOS")
+    else:
+        info_path = os.path.join(bundle, "Info.plist")
+        exe_dir = bundle
+    if os.path.islink(info_path):
+        raise ValueError("Info.plist must not be a symlink in %s" % bundle)
+    with open(info_path, "rb") as fh:
+        name = plistlib.load(fh).get("CFBundleExecutable")
+    if (
+        not isinstance(name, str)
+        or not name
+        or name in (".", "..")
+        or os.path.basename(name) != name
+        or "/" in name
+        or "\\" in name
+        or "\x00" in name
+    ):
+        raise ValueError("invalid CFBundleExecutable in %s" % bundle)
+    exe_path = os.path.join(exe_dir, name)
+    if os.path.islink(exe_path):
+        raise ValueError("CFBundleExecutable must not be a symlink in %s" % bundle)
+    bundle_real = os.path.realpath(bundle)
+    exe_real = os.path.realpath(exe_path)
+    if os.path.commonpath([bundle_real, exe_real]) != bundle_real:
+        raise ValueError("CFBundleExecutable escapes bundle in %s" % bundle)
+    return exe_path
+
+
+def _has_swift_tests_thin64(f, slice_offset, slice_size, binary):
+    """Parse a thin 64-bit little-endian Mach-O slice for a non-empty __swift5_tests section."""
+    if slice_size < 32:
+        raise ValueError("truncated Mach-O 64-bit header in %s" % binary)
+    f.seek(slice_offset)
+    header = f.read(32)
+    if len(header) < 32:
+        raise ValueError("truncated Mach-O 64-bit header in %s" % binary)
+    magic, _, _, _, ncmds, size, _, _ = struct.unpack("<8I", header)
+    if magic != 0xfeedfacf:
+        raise ValueError("unsupported Mach-O magic 0x%08x in %s" % (magic, binary))
+    if size > slice_size - 32:
+        raise ValueError("invalid Mach-O load command size in %s" % binary)
+    end = slice_offset + 32 + size
+    for _ in range(ncmds):
+        start = f.tell()
+        cmd_hdr = f.read(8)
+        if len(cmd_hdr) < 8:
+            raise ValueError("truncated load command in %s" % binary)
+        cmd, length = struct.unpack("<II", cmd_hdr)
+        if length < 8 or start + length > end:
+            raise ValueError("invalid load command in %s" % binary)
+        if cmd == 0x19:  # LC_SEGMENT_64
+            if length < 72:
+                raise ValueError("truncated LC_SEGMENT_64 command in %s" % binary)
+            f.seek(start + 64)
+            count, = struct.unpack("<I", f.read(4))
+            if length != 72 + 80 * count:
+                raise ValueError("invalid section count in %s" % binary)
+            for i in range(count):
+                f.seek(start + 72 + i * 80)
+                name, nbytes = struct.unpack("<16s24xQ", f.read(48))
+                if name.rstrip(b"\0") == b"__swift5_tests" and nbytes:
+                    return True
+        f.seek(start + length)
+    return False
+
+
+def has_swift_tests(binary):
+    """Return True if a thin or universal/fat 64-bit Mach-O contains a non-empty __swift5_tests section.
+
+    Raises ValueError or OSError on unreadable, truncated, or unsupported Mach-O files so callers fail closed.
+    """
+    with open(binary, "rb") as f:
+        file_size = os.fstat(f.fileno()).st_size
+        raw4 = f.read(4)
+        if len(raw4) < 4:
+            raise ValueError("truncated Mach-O header in %s" % binary)
+        magic_le, = struct.unpack("<I", raw4)
+        magic_be, = struct.unpack(">I", raw4)
+        if magic_le == 0xfeedfacf:
+            return _has_swift_tests_thin64(f, 0, file_size, binary)
+        fat_specs = {
+            0xcafebabe: (">", False),
+            0xbebafeca: ("<", False),
+            0xcafebabf: (">", True),
+            0xbfbafeca: ("<", True),
+        }
+        spec = fat_specs.get(magic_be)
+        if spec is None:
+            raise ValueError("unsupported or corrupt Mach-O magic 0x%08x in %s" % (magic_le, binary))
+        endian, is_fat64 = spec
+        raw_n = f.read(4)
+        if len(raw_n) < 4:
+            raise ValueError("truncated fat Mach-O header in %s" % binary)
+        nfat_arch, = struct.unpack(endian + "I", raw_n)
+        entry_size = 32 if is_fat64 else 20
+        table_end = 8 + nfat_arch * entry_size
+        if nfat_arch <= 0 or table_end > file_size:
+            raise ValueError("invalid fat Mach-O arch table in %s" % binary)
+        slices = []
+        for idx in range(nfat_arch):
+            entry = f.read(entry_size)
+            if len(entry) < entry_size:
+                raise ValueError("truncated fat Mach-O arch entry %d in %s" % (idx, binary))
+            if is_fat64:
+                _, _, offset, size, _, _ = struct.unpack(endian + "2I2Q2I", entry)
+            else:
+                _, _, offset, size, _ = struct.unpack(endian + "5I", entry)
+            if offset < table_end or size < 32 or offset + size > file_size:
+                raise ValueError("invalid fat Mach-O slice %d bounds in %s" % (idx, binary))
+            slices.append((offset, size))
+        found = False
+        for offset, size in slices:
+            if _has_swift_tests_thin64(f, offset, size, binary):
+                found = True
+        return found
+
+
+def verify_output(text, check_voiceover=False, check_sharesheet=False, required_tests=(), expects_swift=False):
+    """Return (passed, summary) combining the 2.INIX-539 XCTest verdict with optional Swift Testing and 14.INIX-815 VoiceOver/ShareSheet checks."""
     ok, summary = parse_verdict(text)
     if not ok:
         return False, summary
+    if expects_swift and not any(int(n) and result == "passed" for n, result in SWIFT_RE.findall(text)):
+        return False, "Swift Testing discovery records present but no passing Swift Testing summary"
     if required_tests:
         passed = {method for _, method in passed_xctest_cases(text)}
         missing = [method for method in required_tests if method not in passed]
@@ -292,11 +416,17 @@ def run_xcuitest(args):
     proc = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     sys.stdout.write(proc.stdout)
     sys.stdout.flush()
+    try:
+        expects_swift = has_swift_tests(xctest_executable(staged_xctest))
+    except (OSError, ValueError, struct.error) as exc:
+        sys.stderr.write("xcuitest_run: FAIL (could not inspect test executable for Swift Testing: %s, sim-launch rc %d)\n" % (exc, proc.returncode))
+        return 1
     ok, summary = verify_output(
         proc.stdout,
         check_voiceover=args.check_voiceover,
         check_sharesheet=args.check_sharesheet,
         required_tests=args.require_test,
+        expects_swift=expects_swift,
     )
     passed = ok and proc.returncode == 0
     sys.stderr.write("xcuitest_run: %s (%s, sim-launch rc %d)\n" % ("PASS" if passed else "FAIL", summary, proc.returncode))
@@ -497,7 +627,7 @@ def self_test():
         tv_xt = os.path.join(tv_base, "LaunchUITests.xctest")
         os.makedirs(tv_xt)
         plistlib.dump({"CFBundleIdentifier": "uk.co.dynacom.inix.launchuitests", "CFBundleExecutable": "LaunchUITests"}, open(os.path.join(tv_xt, "Info.plist"), "wb"))
-        open(os.path.join(tv_xt, "LaunchUITests"), "wb").write(b"\xcf\xfa\xed\xfe" + b"\x00" * 16)
+        open(os.path.join(tv_xt, "LaunchUITests"), "wb").write(struct.pack("<8I", 0xfeedfacf, 0x0100000C, 0, 8, 0, 0, 0, 0))
         tv_out = os.path.join(tv_base, "products")
         rc_path = U.assemble_products(tv_app, tv_xt, None, tv_out, target="tvos", platform_dev=tv_dev)
         assert os.path.isfile(rc_path)
@@ -561,7 +691,7 @@ def self_test():
             with open(os.path.join(bundle, "Info.plist"), "wb") as fh:
                 plistlib.dump({"CFBundleIdentifier": "com.example.test." + name, "CFBundleExecutable": name}, fh)
             with open(os.path.join(bundle, name), "wb") as fh:
-                fh.write(b"\xcf\xfa\xed\xfe" + b"\x00" * 16)
+                fh.write(struct.pack("<8I", 0xfeedfacf, 0x0100000C, 0, 8, 0, 0, 0, 0))
 
         def share_dispatch(cmd, **kwargs):
             if cmd[0] == "/test/sim-run":
