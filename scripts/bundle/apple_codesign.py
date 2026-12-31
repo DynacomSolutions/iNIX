@@ -254,7 +254,21 @@ RULES2 = {**_LPROJ, ".*\\.dSYM($|/)": {"weight": 11.0}, "^(.*/)?\\.DS_Store$": {
           "^PkgInfo$": {"omit": True, "weight": 20.0}, "^embedded\\.provisionprofile$": {"weight": 20.0}, "^version\\.plist$": {"weight": 20.0}}
 
 
-MACOS_RULES2 = {**RULES2, "^(Frameworks|Helpers|XPCServices|PlugIns|Library/LoginItems|Library/SystemExtensions)/": {"nested": True, "weight": 10.0}}
+MACOS_RULES2 = {
+    ".*\\.dSYM($|/)": {"weight": 11.0},
+    "^(.*/)?\\.DS_Store$": {"omit": True, "weight": 2000.0},
+    "^(Frameworks|SharedFrameworks|PlugIns|Plug-ins|XPCServices|Helpers|MacOS|Library/(Automator|Spotlight|LoginItems|SystemExtensions))/": {"nested": True, "weight": 10.0},
+    "^.*": True,
+    "^Info\\.plist$": {"omit": True, "weight": 20.0},
+    "^PkgInfo$": {"omit": True, "weight": 20.0},
+    "^Resources/": {"weight": 20.0},
+    "^Resources/.*\\.lproj/": {"optional": True, "weight": 1000.0},
+    "^Resources/.*\\.lproj/locversion.plist$": {"omit": True, "weight": 1100.0},
+    "^Resources/Base\\.lproj/": {"weight": 1010.0},
+    "^[^/]+$": {"nested": True, "weight": 10.0},
+    "^embedded\\.provisionprofile$": {"weight": 20.0},
+    "^version\\.plist$": {"weight": 20.0},
+}
 
 
 def _is_macho_file(path):
@@ -342,7 +356,8 @@ def macos_code_resources(root, exe_rel, dual=False):
                 b = rule(MACOS_RULES2, rel)
                 if not b.get("omit"): two[rel] = {"symlink": target}
                 skip_dirs.append(d); continue
-            if d.endswith(MACOS_NESTED_EXT) and not (d.endswith(".bundle") and os.path.basename(dp) == "Resources"):
+            b = rule(MACOS_RULES2, rel)
+            if b.get("nested"):
                 nested_exe = _macos_bundle_exe(full)
                 if nested_exe:
                     two[rel] = _cdhash_entry(_cdhashes_of_file(nested_exe))
@@ -355,7 +370,7 @@ def macos_code_resources(root, exe_rel, dual=False):
                 b = rule(MACOS_RULES2, rel)
                 if not b.get("omit"): two[rel] = {"symlink": os.readlink(full)}
                 continue
-            if _is_macho_file(full):
+            if _is_macho_file(full) and not rel.startswith("Resources/"):
                 two[rel] = _cdhash_entry(_cdhashes_of_file(full))
                 continue
             with open(full, "rb") as f: body = f.read()

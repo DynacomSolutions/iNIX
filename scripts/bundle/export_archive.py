@@ -49,7 +49,7 @@ Gaps, said in Packaging.log when they apply: the build number that Xcode gets fr
 removes it). stripSwiftSymbols has nothing to do in Xcode 26 and 27: they embed no Swift libraries, and the last exports with some (Xcode 16) left their symbol
 tables whole. The times in an IPA come from the Mac's clock and disk, so a Mac and a Linux export of one archive differ there; the layout does not.
 """
-import argparse, base64, datetime, glob, hashlib, os, plistlib, re, shutil, subprocess, sys, tempfile
+import argparse, base64, datetime, glob, hashlib, os, plistlib, re, shutil, struct, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, "..", "signing")); sys.path.append(os.path.join(HERE, "..", "lib"))
 from assemble import make_ipa
@@ -341,6 +341,8 @@ def profileless_mac_entitlements(base, team, method):
             aid = e.get(id_key)
             if aid is not None and not (isinstance(aid, str) and aid.startswith(f"{team}.")):
                 raise Refusal(f"Archived entitlement {id_key} '{aid}' does not match team '{team}'")
+    else:
+        e.pop("com.apple.developer.team-identifier", None)
     for k in list(e):
         if k == "com.apple.developer.team-identifier": continue
         if k in PROFILE_GATED_EXACT or k.startswith("com.apple.developer."):
@@ -358,7 +360,7 @@ def signed_entitlements(base, prof, bid, team, method="debugging", cloud=None, i
     e[app_id_key] = f"{prefix}.{bid}"; e["com.apple.developer.team-identifier"] = team
     if method == "debugging":
         e[gta_key] = bool(prof.ent.get(gta_key, prof.ent.get("get-task-allow", False)))
-    else:
+    elif not is_mac:
         e[gta_key] = False
     if prof.ent.get("beta-reports-active"): e["beta-reports-active"] = True
     if method != "debugging" and prof.ent.get(ICLOUD) and any(k in e for k in ("com.apple.developer.icloud-services", "com.apple.developer.icloud-container-identifiers")):
@@ -623,6 +625,21 @@ def export(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir=None
     finally: shutil.rmtree(work, ignore_errors=True)
 
 
+def _has_hardened_runtime(path):
+    """True when every slice of the signed Mach-O at path has CS_RUNTIME (0x10000) set."""
+    with open(path, "rb") as f: data = f.read()
+    parts = [x[3] for x in C.slices(data)] if C.slices(data) else [data]
+    if not parts: return False
+    for sl in parts:
+        im = C.Image(sl)
+        if not im.sig: return False
+        sb = sl[im.sig[0]:]
+        cd_off = struct.unpack_from(">I", sb, 16)[0]
+        if not (struct.unpack_from(">I", sb, cd_off + 12)[0] & C.RUNTIME):
+            return False
+    return True
+
+
 def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir, ts, apple_root, xcode, when, stamp, log):
     top, app, method, team, ident, plan, bid_of = resolve(archive, opts, ids, profs, now, log, xcode)
     plat = PLATFORM.get((info_of(app).get("CFBundleSupportedPlatforms") or ["iPhoneOS"])[0])
@@ -634,7 +651,6 @@ def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir,
     else:
         chain, whole = [], True
     if is_mac:
-        log.append("gap: hardened runtime flag (CS_RUNTIME) is not applied")
         if ts == "none": log.append("gap: secure timestamp is not embedded (--timestamp-url none)")
         if method in ("app-store-connect", "mac-application", "validation"):
             log.append("gap: Mac App Store .pkg wrapping is not performed by exportArchive (outputs signed .app only)")
@@ -679,6 +695,8 @@ def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir,
             except C.Refuse as why:
                 if rcodesign is None or ident is None: raise Refusal(f"Code signing failed for {os.path.basename(b)}: {why}, and no rcodesign is given (--rcodesign or INIX_RCODESIGN)")
                 fallback_sign(rcodesign, ident, pick_wwdr(ident, wwdr_dir), ts, b, ents, keys, team, when); log.append(f"gap: {rel} is signed by rcodesign, not in the byte layout of Apple's codesign: {why}")
+            if is_mac and not _has_hardened_runtime(exe):
+                log.append(f"gap: {rel} does not have hardened runtime flag (CS_RUNTIME)")
             # codesign writes a new file beside the old one, so the folder of a dylib gets the time too, as Frameworks/ has it in Xcode's exports
             touched += [exe] + ([os.path.join(seal, "CodeResources"), seal, b] if os.path.isdir(b) else [os.path.dirname(b)])
             cert_desc = "-" if ident is None else f"{ident.cn} ({ident.sha1})"
@@ -695,6 +713,7 @@ def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir,
             stage_parent = tempfile.mkdtemp(prefix=".inix-stage-", dir=export_path)
             stage_app = os.path.join(stage_parent, name)
             backup = None
+            keep_stage = False
             try:
                 shutil.move(out_app, stage_app)
                 if os.path.lexists(artifact):
@@ -703,10 +722,16 @@ def export_app(archive, export_path, opts, ids, profs, rcodesign, now, wwdr_dir,
                 try:
                     os.rename(stage_app, artifact)
                 except BaseException:
-                    if backup is not None: os.rename(backup, artifact)
+                    if backup is not None:
+                        try:
+                            os.rename(backup, artifact)
+                        except BaseException:
+                            keep_stage = True
+                            raise
                     raise
             finally:
-                shutil.rmtree(stage_parent, ignore_errors=True)
+                if not keep_stage:
+                    shutil.rmtree(stage_parent, ignore_errors=True)
         else:
             name = ipa_name(info_of(out_app), app) + ".ipa"; artifact = make_ipa(out_app, os.path.join(export_path, name), extra, times="disk", log=log)
             if not deflate_is_reference(): log.append("gap: this Python has another zlib than Apple's ditto, so the compressed bytes differ")

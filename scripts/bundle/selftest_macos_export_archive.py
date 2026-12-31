@@ -179,6 +179,51 @@ def make_mac_archive(work, team, name="MacDemo", bid="dev.inix.macdemo"):
     return arc
 
 
+def make_b2_mac_archive(work, team, name="MacB2", bid="dev.inix.macb2"):
+    arc = make_mac_archive(work, team, name=name, bid=bid)
+    app_dir = os.path.join(arc, "Products/Applications", f"{name}.app")
+
+    def exe(fname, filetype=2):
+        p = os.path.join(work, fname)
+        with open(p, "wb") as f:
+            f.write(C.linked_image(minos=(14, 0), sdk=(27, 0), platform=1, filetype=filetype, seed=fname.encode()))
+        os.chmod(p, 0o755)
+        return p
+
+    def add_nested_bundle(rel_dir, exe_name, sub_bid, pkg_type, exe_fname, filetype=2, extra_info=None):
+        b_contents = os.path.join(app_dir, rel_dir, "Contents")
+        os.makedirs(os.path.join(b_contents, "MacOS"), exist_ok=True)
+        shutil.copy2(exe(exe_fname, filetype=filetype), os.path.join(b_contents, "MacOS", exe_name))
+        if pkg_type == "APPL":
+            with open(os.path.join(b_contents, "PkgInfo"), "w") as f:
+                f.write("APPL????")
+        info = {
+            "CFBundleExecutable": exe_name,
+            "CFBundleIdentifier": sub_bid,
+            "CFBundleInfoDictionaryVersion": "6.0",
+            "CFBundlePackageType": pkg_type,
+            "CFBundleSupportedPlatforms": ["MacOSX"],
+            "CFBundleVersion": "1",
+            "CFBundleShortVersionString": "1.0",
+            "DTPlatformName": "macosx",
+            "DTPlatformVersion": "27.0",
+            "DTSDKName": "macosx27.0",
+            "LSMinimumSystemVersion": "14.0",
+        }
+        if extra_info:
+            info.update(extra_info)
+        with open(os.path.join(b_contents, "Info.plist"), "wb") as f:
+            plistlib.dump(info, f)
+
+    # 5 nested-code layouts for Apple rules2 precedence (B2)
+    add_nested_bundle("Contents/Frameworks/Core.framework/Versions/A/Updater.app", "Updater", f"{bid}.updater", "APPL", "mac-updater-exe")
+    add_nested_bundle("Contents/Resources/Helper.app", "Helper", f"{bid}.reshelper", "APPL", "mac-reshelper-exe")
+    add_nested_bundle("Contents/SharedFrameworks/S.xpc", "S", f"{bid}.sharedxpc", "XPC!", "mac-sharedxpc-exe", extra_info={"XPCService": {"ServiceType": "Application"}})
+    add_nested_bundle("Contents/MacOS/Sub.app", "Sub", f"{bid}.subapp", "APPL", "mac-subapp-exe")
+    add_nested_bundle("Contents/Library/Spotlight/X.bundle", "X", f"{bid}.spotlight", "BNDL", "mac-spotlight-exe", filetype=8)
+    return arc
+
+
 def make_ios_archive(work, team, name="IOSDemo", bid="dev.inix.iosdemo"):
     os.makedirs(work, exist_ok=True)
     exe_p = os.path.join(work, "ios-exe")
@@ -284,6 +329,11 @@ class MacOSExportArchiveTest(unittest.TestCase):
             ("dev.inix.macdemo.helper", "MacDemo Helper Store"),
             ("dev.inix.macdemo.extra", "MacDemo Extra Store"),
             ("dev.inix.macdemo.netext", "MacDemo NetExt Store"),
+            ("dev.inix.macdemo.updater", "MacDemo Updater Store"),
+            ("dev.inix.macdemo.reshelper", "MacDemo ResHelper Store"),
+            ("dev.inix.macdemo.sharedxpc", "MacDemo SharedXPC Store"),
+            ("dev.inix.macdemo.subapp", "MacDemo SubApp Store"),
+            ("dev.inix.macdemo.spotlight", "MacDemo Spotlight Store"),
         ):
             write_mac_profile(cls.F, cls.profs, bid, cls.dist_pem, nm, platform="OSX", kind="app-store")
         for bid, nm in (
@@ -292,6 +342,11 @@ class MacOSExportArchiveTest(unittest.TestCase):
             ("dev.inix.macdemo.helper", "MacDemo Helper Dev"),
             ("dev.inix.macdemo.extra", "MacDemo Extra Dev"),
             ("dev.inix.macdemo.netext", "MacDemo NetExt Dev"),
+            ("dev.inix.macdemo.updater", "MacDemo Updater Dev"),
+            ("dev.inix.macdemo.reshelper", "MacDemo ResHelper Dev"),
+            ("dev.inix.macdemo.sharedxpc", "MacDemo SharedXPC Dev"),
+            ("dev.inix.macdemo.subapp", "MacDemo SubApp Dev"),
+            ("dev.inix.macdemo.spotlight", "MacDemo Spotlight Dev"),
         ):
             write_mac_profile(cls.F, cls.profs, bid, cls.dev_pem, nm, platform="macOS", kind="development")
 
@@ -337,15 +392,31 @@ class MacOSExportArchiveTest(unittest.TestCase):
         self.assertEqual(bad, [], f"check.py failures: {bad}")
 
         # Verify CodeResources and CMS signatures on app, xpc, helper, plugin bundle, sysext, framework, and nested dylib/mach-os
-        for cr_rel in (
+        all_cr_rels = (
             "Contents/_CodeSignature/CodeResources",
             "Contents/Frameworks/Core.framework/Versions/A/_CodeSignature/CodeResources",
             "Contents/XPCServices/Worker.xpc/Contents/_CodeSignature/CodeResources",
             "Contents/Library/LoginItems/Helper.app/Contents/_CodeSignature/CodeResources",
             "Contents/PlugIns/Extra.bundle/Contents/_CodeSignature/CodeResources",
             "Contents/Library/SystemExtensions/NetExt.systemextension/Contents/_CodeSignature/CodeResources",
-        ):
+        )
+        for cr_rel in all_cr_rels:
             self.assertTrue(os.path.isfile(os.path.join(app, cr_rel)), f"missing {cr_rel}")
+
+        # B1: strict rules2 allowed-omission check on every exported bundle's CodeResources
+        allowed_omits = {
+            r"^(.*/)?\.DS_Store$",
+            r"^Info\.plist$",
+            r"^PkgInfo$",
+            r"^Resources/.*\.lproj/locversion.plist$",
+        }
+        for cr_rel in all_cr_rels:
+            cr = plistlib.load(open(os.path.join(app, cr_rel), "rb"))
+            omits = {k for k, v in cr.get("rules2", {}).items() if isinstance(v, dict) and v.get("omit")}
+            disallowed = omits - allowed_omits
+            self.assertEqual(disallowed, set(), f"disallowed omit rules in {cr_rel}: {disallowed}")
+            self.assertNotIn(r"^.*\.lproj/locversion.plist$", omits, f"iOS locversion omit rule leaked into {cr_rel}")
+            self.assertIn(r"^Resources/.*\.lproj/locversion.plist$", omits, f"missing macOS locversion omit rule in {cr_rel}")
 
         # Verify CodeResources contents: non-empty files2 with exact cdhash seals and resource hash2
         app_cr = plistlib.load(open(os.path.join(app, "Contents/_CodeSignature/CodeResources"), "rb"))
@@ -366,6 +437,7 @@ class MacOSExportArchiveTest(unittest.TestCase):
             expected_cds = C._cdhashes_of_file(os.path.join(app, nested_exe))
             self.assertEqual(entry["cdhash"].hex(), expected_cds[0], f"cdhash mismatch for {nested_rel}")
             self.assertIn(f'cdhash H"{expected_cds[0]}"', entry["requirement"])
+
         nested_dylib_entry = fw_cr["files2"].get("Libraries/libnested.dylib")
         self.assertIsNotNone(nested_dylib_entry, "missing cdhash seal for framework nested dylib")
         expected_dylib_cds = C._cdhashes_of_file(os.path.join(app, "Contents/Frameworks/Core.framework/Versions/A/Libraries/libnested.dylib"))
@@ -457,7 +529,7 @@ class MacOSExportArchiveTest(unittest.TestCase):
         ents = plistlib.loads(info["entitlements"])
         self.assertEqual(ents["com.apple.application-identifier"], f"{self.team}.dev.inix.macdemo")
         self.assertEqual(ents["com.apple.developer.team-identifier"], self.team)
-        self.assertIs(ents["com.apple.security.get-task-allow"], False)
+        self.assertNotIn("com.apple.security.get-task-allow", ents)
         self.assertNotIn("get-task-allow", ents)
 
         # DistributionSummary.plist uses <App>.app key and nests embeddedBinaries
@@ -478,7 +550,7 @@ class MacOSExportArchiveTest(unittest.TestCase):
         info, _ = signature_info(os.path.join(app, "Contents/MacOS/MacDemo"))
         ents = plistlib.loads(info["entitlements"])
         self.assertEqual(ents["com.apple.application-identifier"], f"{self.team}.dev.inix.macdemo")
-        self.assertIs(ents["com.apple.security.get-task-allow"], False)
+        self.assertNotIn("com.apple.security.get-task-allow", ents)
         with open(os.path.join(ep, "Packaging.log")) as f:
             log_text = f.read()
         self.assertIn("gap: Mac App Store .pkg wrapping", log_text)
@@ -518,6 +590,13 @@ class MacOSExportArchiveTest(unittest.TestCase):
             self.team, "developer-id",
         )
         self.assertEqual(clean, {"com.apple.security.app-sandbox": True})
+        # Strips foreign com.apple.developer.team-identifier on ad-hoc exports without a team (N2)
+        adhoc_clean = E.profileless_mac_entitlements(
+            {"com.apple.developer.team-identifier": "OTHERTEAM1", "com.apple.security.app-sandbox": True},
+            "",
+            "mac-application",
+        )
+        self.assertEqual(adhoc_clean, {"com.apple.security.app-sandbox": True})
         # Refuses foreign team / app IDs and profile-gated entitlements
         for bad_ent in (
             {"com.apple.developer.team-identifier": "OTHERTEAM1"},
@@ -529,6 +608,152 @@ class MacOSExportArchiveTest(unittest.TestCase):
         ):
             with self.assertRaises(E.Refusal, msg=f"should refuse {bad_ent}"):
                 E.profileless_mac_entitlements(bad_ent, self.team, "developer-id")
+
+    def test_macos_rules2_nested_code_layouts(self):
+        # B1 + B2: verify Apple macOS rules2 precedence across all 5 nested-code layouts
+        b2_work = os.path.join(self.work, "b2-arc")
+        b2_arc = make_b2_mac_archive(b2_work, self.team)
+        opts = {"method": "developer-id", "teamID": self.team, "signingStyle": "automatic"}
+        no_prof_args = ["--identity", f"{self.p12_devid}={self.pw}", "--apple-root", self.F.root, "--wwdr", self.wwdr, "--signing-time", self.sign_time]
+        rc, out, ep = run_export(b2_arc, opts, self.work, no_prof_args)
+        self.assertEqual(rc, 0, "\n".join(out))
+        app = os.path.join(ep, "MacB2.app")
+
+        all_cr_rels = (
+            "Contents/_CodeSignature/CodeResources",
+            "Contents/Frameworks/Core.framework/Versions/A/_CodeSignature/CodeResources",
+            "Contents/Frameworks/Core.framework/Versions/A/Updater.app/Contents/_CodeSignature/CodeResources",
+            "Contents/XPCServices/Worker.xpc/Contents/_CodeSignature/CodeResources",
+            "Contents/Library/LoginItems/Helper.app/Contents/_CodeSignature/CodeResources",
+            "Contents/PlugIns/Extra.bundle/Contents/_CodeSignature/CodeResources",
+            "Contents/Library/SystemExtensions/NetExt.systemextension/Contents/_CodeSignature/CodeResources",
+            "Contents/Resources/Helper.app/Contents/_CodeSignature/CodeResources",
+            "Contents/SharedFrameworks/S.xpc/Contents/_CodeSignature/CodeResources",
+            "Contents/MacOS/Sub.app/Contents/_CodeSignature/CodeResources",
+            "Contents/Library/Spotlight/X.bundle/Contents/_CodeSignature/CodeResources",
+        )
+        allowed_omits = {
+            r"^(.*/)?\.DS_Store$",
+            r"^Info\.plist$",
+            r"^PkgInfo$",
+            r"^Resources/.*\.lproj/locversion.plist$",
+        }
+        for cr_rel in all_cr_rels:
+            full = os.path.join(app, cr_rel)
+            self.assertTrue(os.path.isfile(full), f"missing {cr_rel}")
+            cr = plistlib.load(open(full, "rb"))
+            omits = {k for k, v in cr.get("rules2", {}).items() if isinstance(v, dict) and v.get("omit")}
+            self.assertEqual(omits - allowed_omits, set(), f"disallowed omit rules in {cr_rel}: {omits - allowed_omits}")
+            self.assertNotIn(r"^.*\.lproj/locversion.plist$", omits)
+            self.assertIn(r"^Resources/.*\.lproj/locversion.plist$", omits)
+
+        app_cr = plistlib.load(open(os.path.join(app, "Contents/_CodeSignature/CodeResources"), "rb"))
+        fw_cr = plistlib.load(open(os.path.join(app, "Contents/Frameworks/Core.framework/Versions/A/_CodeSignature/CodeResources"), "rb"))
+
+        # Sparkle 2 layout: Core.framework/Versions/A/Updater.app sealed as cdhash via ^[^/]+$
+        updater_entry = fw_cr["files2"].get("Updater.app")
+        self.assertIsNotNone(updater_entry, "missing cdhash seal for Core.framework/Versions/A/Updater.app")
+        self.assertEqual(updater_entry["cdhash"].hex(), C._cdhashes_of_file(os.path.join(app, "Contents/Frameworks/Core.framework/Versions/A/Updater.app/Contents/MacOS/Updater"))[0])
+
+        # Contents/SharedFrameworks/S.xpc, Contents/MacOS/Sub.app, Contents/Library/Spotlight/X.bundle sealed as cdhash
+        for nested_rel, nested_exe in (
+            ("SharedFrameworks/S.xpc", "Contents/SharedFrameworks/S.xpc/Contents/MacOS/S"),
+            ("MacOS/Sub.app", "Contents/MacOS/Sub.app/Contents/MacOS/Sub"),
+            ("Library/Spotlight/X.bundle", "Contents/Library/Spotlight/X.bundle/Contents/MacOS/X"),
+        ):
+            entry = app_cr["files2"].get(nested_rel)
+            self.assertIsNotNone(entry, f"missing cdhash seal for {nested_rel}")
+            self.assertEqual(entry["cdhash"].hex(), C._cdhashes_of_file(os.path.join(app, nested_exe))[0])
+
+        # Contents/Resources/Helper.app MUST be hashed per-file, NOT a cdhash nested-code entry
+        self.assertNotIn("Resources/Helper.app", app_cr["files2"], "Resources/Helper.app must not be a cdhash nested-code entry")
+        res_helper_plist = app_cr["files2"].get("Resources/Helper.app/Contents/Info.plist")
+        self.assertIsNotNone(res_helper_plist)
+        self.assertIn("hash2", res_helper_plist)
+        res_helper_exe = app_cr["files2"].get("Resources/Helper.app/Contents/MacOS/Helper")
+        self.assertIsNotNone(res_helper_exe)
+        self.assertIn("hash2", res_helper_exe)
+        self.assertNotIn("cdhash", res_helper_exe)
+
+    def test_hardened_runtime_gap_logged_only_when_absent(self):
+        # Archive with CS_RUNTIME (0x10000) pre-applied to every signed binary should NOT emit a hardened-runtime gap line
+        rt_work = os.path.join(self.work, "rt-arc")
+        rt_arc = make_mac_archive(rt_work, self.team)
+        rt_app = os.path.join(rt_arc, "Products/Applications/MacDemo.app")
+        when_dt = datetime.datetime.fromisoformat(self.sign_time).astimezone(datetime.timezone.utc).replace(microsecond=0, tzinfo=None)
+        for item in E.code_items(rt_app):
+            exe = E.executable(item) if os.path.isdir(item) else item
+            with open(exe, "rb") as f:
+                raw = f.read()
+            signed = C.sign(raw, "dev.inix.rt", None, when_dt, flags=C.RUNTIME)
+            with open(exe, "wb") as f:
+                f.write(signed)
+        opts = {"method": "developer-id", "teamID": self.team, "signingStyle": "automatic"}
+        no_prof_args = ["--identity", f"{self.p12_devid}={self.pw}", "--apple-root", self.F.root, "--wwdr", self.wwdr, "--signing-time", self.sign_time]
+        rc, out, ep = run_export(rt_arc, opts, self.work, no_prof_args)
+        self.assertEqual(rc, 0, "\n".join(out))
+        with open(os.path.join(ep, "Packaging.log")) as f:
+            log_lines = f.read().splitlines()
+        self.assertFalse(any("hardened runtime" in l for l in log_lines if l.startswith("gap: ")), log_lines)
+
+        # Now leave MacDemo.app without CS_RUNTIME: only MacDemo.app should emit a gap line
+        app_exe = os.path.join(rt_app, "Contents/MacOS/MacDemo")
+        with open(app_exe, "wb") as f:
+            f.write(C.linked_image(minos=(14, 0), sdk=(27, 0), platform=1, filetype=2, seed=b"no-rt"))
+        os.chmod(app_exe, 0o755)
+        rc2, out2, ep2 = run_export(rt_arc, opts, self.work, no_prof_args)
+        self.assertEqual(rc2, 0, "\n".join(out2))
+        with open(os.path.join(ep2, "Packaging.log")) as f:
+            log_lines2 = f.read().splitlines()
+        rt_gaps = [l for l in log_lines2 if l.startswith("gap: ") and "hardened runtime" in l]
+        self.assertEqual(rt_gaps, ["gap: MacDemo.app does not have hardened runtime flag (CS_RUNTIME)"], rt_gaps)
+
+    def test_swap_rollback_failure_keeps_backup_stage(self):
+        # N3: if both swap os.rename(stage_app, artifact) and rollback os.rename(backup, artifact) fail,
+        # stage_parent (holding backup-<App>.app) must NOT be deleted.
+        ep = os.path.join(self.work, "n3-export")
+        os.makedirs(ep, exist_ok=True)
+        existing = os.path.join(ep, "MacDemo.app")
+        os.makedirs(existing, exist_ok=True)
+        with open(os.path.join(existing, "sentinel.txt"), "wb") as f:
+            f.write(b"previous-app")
+
+        real_rename = os.rename
+        calls = []
+
+        def failing_rename(src, dst):
+            calls.append((src, dst))
+            if src == existing and os.path.basename(dst).startswith("backup-"):
+                return real_rename(src, dst)  # move existing -> backup succeeds
+            if os.path.basename(src).startswith("backup-") or dst == existing:
+                raise OSError("simulated rename failure")  # both swap and rollback fail
+            return real_rename(src, dst)
+
+        opts = {"method": "developer-id", "teamID": self.team, "signingStyle": "automatic"}
+        no_prof_args = ["--identity", f"{self.p12_devid}={self.pw}", "--apple-root", self.F.root, "--wwdr", self.wwdr, "--signing-time", self.sign_time]
+        old_rename = E.os.rename
+        E.os.rename = failing_rename
+        try:
+            with self.assertRaises(OSError):
+                E.export(
+                    self.mac_arc,
+                    ep,
+                    opts,
+                    E.load_identities([f"{self.p12_devid}={self.pw}"]),
+                    [],
+                    None,
+                    datetime.datetime.fromisoformat(self.sign_time),
+                    wwdr_dir=self.wwdr,
+                    apple_root=self.F.root,
+                    when=datetime.datetime.fromisoformat(self.sign_time),
+                )
+        finally:
+            E.os.rename = old_rename
+
+        stages = [d for d in os.listdir(ep) if d.startswith(".inix-stage-")]
+        self.assertEqual(len(stages), 1, f"expected backup stage to be preserved, got {os.listdir(ep)}")
+        backup_sentinel = os.path.join(ep, stages[0], "backup-MacDemo.app", "sentinel.txt")
+        self.assertTrue(os.path.isfile(backup_sentinel), f"backup sentinel missing in {stages[0]}")
 
     def test_refusal_export_path_inside_archive(self):
         op = os.path.join(self.work, "opts-inside.plist")
