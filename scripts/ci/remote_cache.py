@@ -42,8 +42,9 @@ DEFAULT_KEY_PREFIX = "inix-cache-v1"
 CACHE_MARKER_NAME = ".inix-cache-meta.json"
 DEFAULT_MAX_FILE_BYTES = 256 * 1024 * 1024  # 256 MiB per archive entry
 DEFAULT_MAX_TOTAL_BYTES = 512 * 1024 * 1024  # 512 MiB total extracted budget
-STREAM_HEADER_SLACK_BYTES = 16 * 1024 * 1024  # 16 MiB slack for tar/PAX headers
 DEFAULT_MAX_ENTRIES = 20000
+MAX_ARCHIVE_MEMBERS = DEFAULT_MAX_ENTRIES + 1
+STREAM_HEADER_SLACK_BYTES = MAX_ARCHIVE_MEMBERS * 4096  # tar/PAX header + padding slack per member
 STREAM_CHUNK_BYTES = 64 * 1024
 
 
@@ -503,6 +504,12 @@ def pack_cache_dir(
         "files": dict(sorted(manifest_files.items())),
     }
     manifest_bytes = json.dumps(manifest, sort_keys=True, indent=2).encode("utf-8")
+    if len(manifest_bytes) > 16 * 1024 * 1024:
+        raise CacheError("manifest exceeds 16 MiB limit")
+    if total_bytes + len(manifest_bytes) > DEFAULT_MAX_TOTAL_BYTES:
+        raise CacheError(
+            f"cache (including manifest) exceeds max total size ({DEFAULT_MAX_TOTAL_BYTES} bytes)"
+        )
 
     fd, tmp_path = tempfile.mkstemp(prefix=".inix-cache-pack.", suffix=".tmp", dir=out_dir)
     os.close(fd)
@@ -553,7 +560,7 @@ def unpack_cache_archive(
 
     - Rejects empty/`.`/cwd/parent-of-cwd destination paths.
     - Refuses to replace a non-empty destination lacking `.inix-cache-meta.json`.
-    - Streams members strictly via `r:gz` with hard per-file and total byte caps.
+    - Streams members via `r|` over a bounded gzip stream with hard per-file and total byte caps.
     - Rejects symlinks, hardlinks, special files, and path traversal.
     - Preserves empty directories and sets restored directory mode to `0o755`.
     - On `strict=False`, catches corruption/truncation/deep-nesting errors cleanly.

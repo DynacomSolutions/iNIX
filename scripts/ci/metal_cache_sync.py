@@ -12,7 +12,7 @@ runners with:
     `bcw`, `llir`, `bitcode`, `airv29` plus `VERSION_STRING`), preventing
     poisoning across compiler updates.
   - Strict symlink/hardlink/special-file and path-traversal rejection.
-  - Incremental streaming extraction (`r:gz`) with strict total byte budget.
+  - Incremental streaming extraction (`r|`) over a bounded gzip stream with strict total byte budget.
   - Atomic installation and corrupt-entry eviction so bad cache state never
     breaks a build.
 
@@ -51,8 +51,9 @@ ALLOWED_ENTRY_FILES = frozenset(
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 MAX_ENTRY_BYTES = 128 * 1024 * 1024  # 128 MiB per shader file
 MAX_TOTAL_BYTES = 512 * 1024 * 1024  # 512 MiB total extracted budget
-STREAM_HEADER_SLACK_BYTES = 16 * 1024 * 1024  # 16 MiB slack for tar/PAX headers
 MAX_ENTRIES = 50000
+MAX_ARCHIVE_MEMBERS = (MAX_ENTRIES * 3) + 1
+STREAM_HEADER_SLACK_BYTES = MAX_ARCHIVE_MEMBERS * 4096  # tar/PAX header + padding slack per member
 STREAM_CHUNK_BYTES = 64 * 1024
 
 
@@ -313,6 +314,12 @@ def pack_metal_cache(
         "entries": dict(sorted(index_entries.items())),
     }
     index_bytes = json.dumps(index_obj, sort_keys=True, indent=2).encode("utf-8")
+    if len(index_bytes) > 16 * 1024 * 1024:
+        raise ValueError("index.json exceeds 16 MiB limit")
+    if total_bytes + len(index_bytes) > MAX_TOTAL_BYTES:
+        raise ValueError(
+            f"metal cache (including index.json) exceeds max total byte budget ({MAX_TOTAL_BYTES} bytes)"
+        )
 
     fd, tmp_path = tempfile.mkstemp(prefix=".inix-metal-cache.", suffix=".tmp", dir=out_dir)
     os.close(fd)
@@ -366,22 +373,31 @@ def _install_entry_atomically(dest_dir: str, key: str, staged_entry_dir: str) ->
         if replaced_corrupt:
             try:
                 est = os.lstat(entry_path)
-                if stat.S_ISDIR(est.st_mode) and not stat.S_ISLNK(est.st_mode):
-                    stale_path = tempfile.mkdtemp(prefix=f"{key}.stale.", dir=dest_dir)
-                else:
-                    fd, stale_path = tempfile.mkstemp(prefix=f"{key}.stale.", dir=dest_dir)
-                    os.close(fd)
-                os.replace(entry_path, stale_path)
-            except OSError:
-                if stale_path and os.path.lexists(stale_path):
-                    _remove_path_safely(stale_path)
-                stale_path = None
+            except FileNotFoundError:
+                replaced_corrupt = False
+            else:
+                try:
+                    if stat.S_ISDIR(est.st_mode) and not stat.S_ISLNK(est.st_mode):
+                        stale_path = tempfile.mkdtemp(prefix=f"{key}.stale.", dir=dest_dir)
+                    else:
+                        fd, stale_path = tempfile.mkstemp(prefix=f"{key}.stale.", dir=dest_dir)
+                        os.close(fd)
+                    os.replace(entry_path, stale_path)
+                except FileNotFoundError:
+                    if stale_path and os.path.lexists(stale_path):
+                        _remove_path_safely(stale_path)
+                    stale_path = None
+                    replaced_corrupt = False
         try:
             os.replace(staged_entry_dir, entry_path)
         except OSError as exc:
             if isinstance(exc, FileExistsError) or exc.errno in (errno.EEXIST, errno.ENOTEMPTY):
-                # Concurrent writer installed the same content-addressed entry.
-                return "skipped_existing"
+                # Only treat as skipped_existing if a valid entry now exists on disk.
+                try:
+                    _validate_entry_dir(entry_path, key)
+                    return "skipped_existing"
+                except (OSError, ValueError, UnicodeDecodeError, RecursionError):
+                    pass
             raise
         return "replaced_corrupt" if replaced_corrupt else "imported"
     finally:
