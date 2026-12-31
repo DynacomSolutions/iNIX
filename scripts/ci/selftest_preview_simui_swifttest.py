@@ -34,16 +34,45 @@ sys.path[:0] = [
 
 import macxctest  # noqa: E402
 import preview  # noqa: E402
+import sim_axt  # noqa: E402
 import sim_input  # noqa: E402
 import sim_ui  # noqa: E402
 import xcuitest_run  # noqa: E402
 
 
-def _make_thin_macho_bytes(*, section: bytes = b"__swift5_tests", size: int = 8) -> bytes:
+def _make_thin_macho_bytes(
+    *,
+    section: bytes = b"__swift5_tests",
+    size: int = 8,
+    build_platform: int | None = None,
+) -> bytes:
     """Return raw bytes for a minimal arm64 MH_BUNDLE 64-bit Mach-O."""
     cmd = struct.pack("<II16s4Q4I", 0x19, 72 + 80, b"__TEXT", 0, 192, 0, 192, 5, 5, 1, 0)
     cmd += struct.pack("<16s16sQQ8I", section, b"__TEXT", 184, size, 184, 3, 0, 0, 0, 0, 0, 0)
-    return struct.pack("<8I", 0xfeedfacf, 0x0100000C, 0, 8, 1, len(cmd), 0, 0) + cmd + bytes(size)
+    ncmds = 1
+    if build_platform is not None:
+        # LC_BUILD_VERSION (0x32), cmdsize 24, platform, minos 27.0.0, sdk 27.0.0, ntools 0
+        cmd += struct.pack("<6I", 0x32, 24, build_platform, 27 << 16, 27 << 16, 0)
+        ncmds += 1
+    return struct.pack("<8I", 0xfeedfacf, 0x0100000C, 0, 8, ncmds, len(cmd), 0, 0) + cmd + bytes(size)
+
+
+def _read_macho_build_platform(path: Path) -> int | None:
+    """Return LC_BUILD_VERSION platform id from a thin 64-bit Mach-O, or None."""
+    data = path.read_bytes()
+    magic, _, _, _, ncmds, sizeofcmds, _, _ = struct.unpack_from("<8I", data, 0)
+    if magic != 0xfeedfacf:
+        raise ValueError(f"unexpected Mach-O magic {magic:#x}")
+    off = 32
+    end = min(len(data), off + sizeofcmds)
+    for _ in range(ncmds):
+        if off + 8 > end:
+            break
+        cmd, cmdsize = struct.unpack_from("<2I", data, off)
+        if cmd == 0x32 and cmdsize >= 24:
+            return struct.unpack_from("<I", data, off + 8)[0]
+        off += cmdsize
+    return None
 
 
 def _make_macho_bundle(path: Path, *, section: bytes = b"__swift5_tests", size: int = 8, macos: bool = False) -> Path:
@@ -373,6 +402,63 @@ def test_simui_parity() -> None:
         got = sim_ui.describe_all(recs, "ScreenProbe", 3097)
         assert sim_ui.same(got, golden)
 
+        # VoiceOver fresh-boot moveForward retry/backoff handling
+        sleeps: list[float] = []
+        calls: list[int] = []
+
+        def flaky_move(idx: int):
+            calls.append(idx)
+            if idx == 0:
+                raise sim_axt.AxtError("app AX code still loading")
+            if idx == 1:
+                return None
+            return {"label": "Continue"}
+
+        focused, attempts, delays = sim_axt.retry_move_forward(
+            flaky_move,
+            retries=3,
+            backoff_s=0.1,
+            max_backoff_s=0.25,
+            sleep_fn=sleeps.append,
+        )
+        assert focused == {"label": "Continue"} and attempts == 3, (focused, attempts)
+        assert calls == [0, 1, 2] and delays == [0.1, 0.2] and sleeps == delays, (calls, delays, sleeps)
+
+        try:
+            sim_axt.retry_move_forward(lambda _i: None, retries=2, backoff_s=0.1, max_backoff_s=0.15, sleep_fn=lambda _d: None)
+        except sim_axt.AxtError as exc:
+            assert "3 attempt(s)" in str(exc), exc
+        else:
+            raise AssertionError("retry_move_forward should fail when retries are exhausted")
+
+        for bad_kwargs in (
+            {"retries": -1},
+            {"backoff_s": -0.1},
+            {"backoff_s": float("nan")},
+            {"backoff_s": 0.5, "max_backoff_s": 0.1},
+        ):
+            try:
+                sim_axt.retry_move_forward(lambda _i: True, **bad_kwargs)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"retry_move_forward accepted invalid args: {bad_kwargs}")
+
+        # Frame-cadence budget validation (60 Hz = 16.67 ms)
+        good_cadence = sim_axt.validate_cadence_budget([8.2, 12.1, 16.5, 17.2, 9.0, 11.4, 14.0, 13.5, 15.1, 12.0])
+        assert good_cadence["ok"] and good_cadence["overruns"] == 1 and good_cadence["samples"] == 10, good_cadence
+
+        bad_cadence = sim_axt.validate_cadence_budget([18.0, 22.0, 12.0, 14.0, 19.5], max_overrun_ratio=0.2)
+        assert not bad_cadence["ok"] and bad_cadence["overruns"] == 3 and bad_cadence["max_ms"] == 22.0, bad_cadence
+
+        for bad_samples in ([], [-1.0], [float("nan")], [float("inf")]):
+            try:
+                sim_axt.validate_cadence_budget(bad_samples)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"validate_cadence_budget accepted invalid samples: {bad_samples}")
+
 
 def test_swift_testing_parity() -> None:
     with tempfile.TemporaryDirectory(prefix="inix-swifttest-parity-") as tmp:
@@ -383,6 +469,19 @@ def test_swift_testing_parity() -> None:
             assert xcuitest_run.xctest_executable(str(bundle)) == str(exe)
             assert xcuitest_run.has_swift_tests(str(exe)) is True
             assert macxctest.has_swift_tests(exe) is True
+
+        # tvOS Swift Testing target detection (arm64-apple-tvos-simulator=8, arm64-apple-tvos=3)
+        # and runner catalogue/defaults wiring.
+        for label, plat_id in (("tvos-sim", 8), ("tvos-dev", 3)):
+            tv_exe = root / f"{label}.xctest-bin"
+            tv_exe.write_bytes(_make_thin_macho_bytes(section=b"__swift5_tests", size=16, build_platform=plat_id))
+            assert _read_macho_build_platform(tv_exe) == plat_id, label
+            assert xcuitest_run.has_swift_tests(str(tv_exe)) is True, label
+            assert macxctest.has_swift_tests(tv_exe) is True, label
+        tv_cat = Path(xcuitest_run.catalogue_for_target("tvos"))
+        assert tv_cat.name == "coresim_catalogue_tvos.json" and tv_cat.is_file(), tv_cat
+        tv_defaults = xcuitest_run.simrun_defaults("tvos", "/unused")
+        assert tv_defaults.get("SIM_VERSION") == "27.0" and tv_defaults.get("SIM_MODEL") == "AppleTV14,1", tv_defaults
 
         # Empty __swift5_tests section must not trigger Swift Testing requirement
         empty_bundle = root / "EmptySwift.xctest"

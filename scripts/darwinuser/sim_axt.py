@@ -137,3 +137,80 @@ def load(path):
             return check(json.load(stream))
     except (OSError, ValueError) as ex:
         raise AxtError("cannot read the translator reply %s: %s" % (path, ex))
+
+
+DEFAULT_MOVE_FORWARD_RETRIES = 4
+DEFAULT_MOVE_FORWARD_BACKOFF_S = 0.25
+DEFAULT_MOVE_FORWARD_MAX_BACKOFF_S = 2.0
+
+
+def retry_move_forward(
+    attempt_fn,
+    *,
+    retries=DEFAULT_MOVE_FORWARD_RETRIES,
+    backoff_s=DEFAULT_MOVE_FORWARD_BACKOFF_S,
+    max_backoff_s=DEFAULT_MOVE_FORWARD_MAX_BACKOFF_S,
+    sleep_fn=None,
+):
+    """Retry VoiceOver moveForward on a newly foregrounded app with capped exponential backoff.
+
+    On fresh boot, VoiceOver queries a newly foregrounded app for accessibility elements for only
+    a few seconds and stays silent until the screen updates. ``attempt_fn(attempt_index)`` should
+    return a truthy value once focus advances or a falsy value / raise ``AxtError`` to retry.
+    Returns ``(result, attempts, delays)`` on success or raises ``AxtError`` after exhausting
+    ``retries + 1`` total attempts.
+    """
+    if type(retries) is not int or retries < 0:
+        raise ValueError("retries must be a non-negative integer")
+    if not valid_coordinate(backoff_s) or backoff_s < 0:
+        raise ValueError("backoff_s must be a finite non-negative number")
+    if not valid_coordinate(max_backoff_s) or max_backoff_s < backoff_s:
+        raise ValueError("max_backoff_s must be a finite number >= backoff_s")
+    if sleep_fn is None:
+        import time
+        sleep_fn = time.sleep
+    delays = []
+    last_error = None
+    for idx in range(retries + 1):
+        try:
+            result = attempt_fn(idx)
+            if result:
+                return result, idx + 1, delays
+            last_error = "empty VoiceOver response"
+        except AxtError as ex:
+            last_error = str(ex)
+        if idx < retries:
+            delay = min(max_backoff_s, backoff_s * (2 ** idx))
+            delays.append(delay)
+            if delay > 0:
+                sleep_fn(delay)
+    raise AxtError("VoiceOver moveForward failed after %d attempt(s): %s" % (retries + 1, last_error))
+
+
+def validate_cadence_budget(durations_ms, *, budget_ms=16.67, max_overrun_ratio=0.10):
+    """Validate frame render durations (ms) against a cadence budget.
+
+    Returns ``{"ok", "samples", "overruns", "overrun_ratio", "mean_ms", "max_ms", "budget_ms"}``.
+    Raises ``ValueError`` for empty samples or invalid/non-finite durations or thresholds.
+    """
+    if not valid_coordinate(budget_ms) or budget_ms <= 0:
+        raise ValueError("budget_ms must be a finite positive number")
+    if not valid_coordinate(max_overrun_ratio) or not (0.0 <= max_overrun_ratio <= 1.0):
+        raise ValueError("max_overrun_ratio must be in [0.0, 1.0]")
+    samples = list(durations_ms)
+    if not samples:
+        raise ValueError("durations_ms must not be empty")
+    for val in samples:
+        if not valid_coordinate(val) or val < 0:
+            raise ValueError("frame duration must be a finite non-negative number: %r" % (val,))
+    overruns = sum(1 for val in samples if val > budget_ms)
+    ratio = overruns / len(samples)
+    return {
+        "ok": ratio <= max_overrun_ratio,
+        "samples": len(samples),
+        "overruns": overruns,
+        "overrun_ratio": ratio,
+        "mean_ms": sum(samples) / len(samples),
+        "max_ms": max(samples),
+        "budget_ms": budget_ms,
+    }
