@@ -32,7 +32,7 @@ PLATFORMS = {"ios", "tvos", "watchos", "visionos", "macos", "maccatalyst"}
 PREVIEW_RE = re.compile(r"#Preview\b")
 PREVIEW_TITLE_RE = re.compile(r"\s*\(\s*([\"'])(.*?)\1")
 PROVIDER_RE = re.compile(
-    r"\b(?:struct|class|enum)\s+([A-Za-z_][A-Za-z0-9_]*)\s*:(?:[^\n{,]*,)*\s*PreviewProvider\b",
+    r"\b(?:struct|class|enum)\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*(?:[^\s{,][^\n{,]*,(?:[^\n{,]*,)*\s*)?PreviewProvider\b",
 )
 SWIFT_EXTENSIONS = {".swift", ".m", ".mm"}
 SCHEME_RE = re.compile(r"^[A-Za-z0-9._+\- /()]+$")
@@ -858,14 +858,24 @@ def self_test() -> None:
         assert bt_elapsed < 0.5, f"discover_previews took {bt_elapsed:.3f}s on 16KB =/[ line (expected < 0.5s)"
         assert [(t.kind, t.title, t.line) for t in bt_targets] == [("#Preview", "AfterBacktrack", 2)], bt_targets
 
-        # PROVIDER_RE backtracking regression: 64 KB of `struct A :` + spaces must complete in < 0.1s
+        # PROVIDER_RE backtracking regression & multi-line conformance lists
         provider_bt_src = root / "ProviderBacktrack.swift"
-        provider_bt_src.write_text("struct A :" + " " * (64 * 1024) + '\nstruct Real_Previews: PreviewProvider {}\n', encoding="utf-8")
+        provider_bt_src.write_text(
+            "struct A :" + " " * (64 * 1024) + "\n"
+            "struct Real_Previews: PreviewProvider {}\n"
+            "struct Card_Previews:\n    View,\n    PreviewProvider {}\n"
+            "struct MultiA:\n  View, PreviewProvider {}\n",
+            encoding="utf-8",
+        )
         t0 = time.monotonic()
         pbt_targets = discover_previews([provider_bt_src])
         pbt_elapsed = time.monotonic() - t0
         assert pbt_elapsed < 0.1, f"discover_previews took {pbt_elapsed:.3f}s on 64KB PROVIDER_RE input (expected < 0.1s)"
-        assert [(t.kind, t.title, t.line) for t in pbt_targets] == [("PreviewProvider", "Real_Previews", 2)], pbt_targets
+        assert [(t.kind, t.title, t.line) for t in pbt_targets] == [
+            ("PreviewProvider", "Real_Previews", 2),
+            ("PreviewProvider", "Card_Previews", 3),
+            ("PreviewProvider", "MultiA", 6),
+        ], pbt_targets
 
         # PNG dimension & decompression bounds
         huge_png = (

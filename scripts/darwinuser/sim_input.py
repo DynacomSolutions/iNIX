@@ -398,16 +398,22 @@ def cmd_button(a, size):
         if sig is None:
             continue
         try:
+            current = signal.getsignal(sig)
+            if current == signal.SIG_IGN:
+                continue
             prev_handlers[sig] = signal.signal(sig, _raise_term)
         except ValueError:
             pass
-    send(p, [button_message(code, True, target)])
+    sent_down = False
     try:
+        send(p, [button_message(code, True, target)])
+        sent_down = True
         if dur > 0:
             time.sleep(dur)
     finally:
         try:
-            send(p, [button_message(code, False, target)])
+            if sent_down:
+                send(p, [button_message(code, False, target)])
         finally:
             for sig, handler in prev_handlers.items():
                 try:

@@ -211,14 +211,24 @@ def test_preview_parity() -> None:
         assert bt_elapsed < 0.5, f"discover_previews took {bt_elapsed:.3f}s on 16KB =/[ line (expected < 0.5s)"
         assert [(t.kind, t.title, t.line) for t in bt_targets] == [("#Preview", "AfterBacktrack", 2)], bt_targets
 
-        # PROVIDER_RE backtracking regression: 64 KB of `struct A :` + spaces must complete in < 0.1s
+        # PROVIDER_RE backtracking regression & multi-line conformance lists
         pbt_src = root / "ProviderBacktrack.swift"
-        pbt_src.write_text("struct A :" + " " * (64 * 1024) + '\nstruct Real_Previews: PreviewProvider {}\n', encoding="utf-8")
+        pbt_src.write_text(
+            "struct A :" + " " * (64 * 1024) + "\n"
+            "struct Real_Previews: PreviewProvider {}\n"
+            "struct Card_Previews:\n    View,\n    PreviewProvider {}\n"
+            "struct MultiA:\n  View, PreviewProvider {}\n",
+            encoding="utf-8",
+        )
         t0 = time.monotonic()
         pbt_targets = preview.discover_previews([pbt_src])
         pbt_elapsed = time.monotonic() - t0
         assert pbt_elapsed < 0.1, f"discover_previews took {pbt_elapsed:.3f}s on 64KB PROVIDER_RE input (expected < 0.1s)"
-        assert [(t.kind, t.title, t.line) for t in pbt_targets] == [("PreviewProvider", "Real_Previews", 2)], pbt_targets
+        assert [(t.kind, t.title, t.line) for t in pbt_targets] == [
+            ("PreviewProvider", "Real_Previews", 2),
+            ("PreviewProvider", "Card_Previews", 3),
+            ("PreviewProvider", "MultiA", 6),
+        ], pbt_targets
 
         # Performance regression: 256 KB synthetic Swift file must scan in < 1.0s (O(N), not O(N^2))
         chunk = 'let s = "hello \\(x)" // #Preview("ignored")\n'
