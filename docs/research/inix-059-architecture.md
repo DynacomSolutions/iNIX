@@ -77,7 +77,8 @@ Mandatory means the stages of iOS, iPadOS, macOS and tvOS in 058 sections 3.1 to
 ### 2.3 Owner-dropped or negative (not tasks)
 
 - Device-signed development and ad hoc IPAs, device install and run, Developer ID Installer `.pkg`, certificate issuance from a CSR, device registration: dropped or parked by the owner (058 section 2.4; 8.INIX-142, 8.INIX-143, 8.INIX-296, 8.INIX-434, 7.INIX-436).
-- Simulator on x86 Linux, Linux-only macOS guest, Darling, `.reality` on Linux, general MSL front end, standalone watchOS-only IPA validation: negative results, binding (058 section 1.1).
+- Simulator on x86 Linux, Linux-only macOS guest, Darling, standalone watchOS-only IPA validation: negative results, binding (058 section 1.1).
+- `.reality` compilation and a general MSL front end: `partial`, active work with zero non-`x86_64` parity gaps (see `docs/PARITY-INVARIANT.md` and `docs/research/inix-058-verdict.md`).
 - A real macOS 27 host is not available on the runner pool (macOS 26.5 is the newest; 8.INIX-297 #512). It is an external dependency, not a build task.
 - Third-party SDK provenance: the SDKs come from the public Cirrus tart image (manifest sha256 `71d9dc1d...` for 27.0, `2e0dce09...` for 27.1), not from Apple. The requirements permit owner-authorised vendor SDK copies from a MacBook; use that only as a fallback if Cirrus stops publishing (see 3.1).
 

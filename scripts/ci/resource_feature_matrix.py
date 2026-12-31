@@ -20,6 +20,7 @@ from the repository source files so that drift causes ``--check`` and ``--self-t
 from __future__ import annotations
 
 import ast
+import copy
 import json
 import os
 import re
@@ -39,6 +40,14 @@ STATUS_LABELS = {
 }
 
 ALL_PLATFORMS = ["iOS", "macOS", "tvOS", "watchOS", "visionOS"]
+
+# Explicit allowlists for non-gap terminal labels so no `partial` row can be
+# silently relabelled without an explicit allowlist update (docs/PARITY-INVARIANT.md).
+REFUSAL_ALLOWLIST: frozenset[str] = frozenset({
+    "ib-refusal-uikit-macos-cross-compile",
+    "assets-refusal-json-and-device-validation",
+})
+NEEDS_HARDWARE_ALLOWLIST: frozenset[str] = frozenset()
 
 
 def _read_text(rel: str) -> str:
@@ -638,7 +647,7 @@ def _interface_features() -> list[dict[str, Any]]:
             "refusal",
             ["iOS", "macOS"],
             "Intentional invalid-input refusal (internal module split): xib2nib.py CLI dispatches Cocoa files to macnib, while inner UIKit/AppKit helpers refuse cross-toolkit inputs.",
-            "scripts/ib/selftest.py (test_unsupported_input_is_rejected)",
+            "scripts/ib/selftest.py (test_unsupported_input_is_rejected); scripts/ib/macnib.py",
         ),
         _feature(
             "ib-refusal-unmeasured-macos-elements",
@@ -1290,6 +1299,10 @@ def validate_matrix(doc: dict[str, Any]) -> list[str]:
                 errors.append(f"{fid}: status_label {f.get('status_label')!r} != {STATUS_LABELS[status]!r}")
             elif status == "unsupported":
                 errors.append(f"{fid}: banned status 'unsupported' for non-x86_64 capability (see docs/PARITY-INVARIANT.md)")
+            elif status == "refusal" and fid not in REFUSAL_ALLOWLIST:
+                errors.append(f"{fid}: unlisted 'refusal' status; add to REFUSAL_ALLOWLIST only for intentional invalid-input refusal")
+            elif status == "needs-hardware" and fid not in NEEDS_HARDWARE_ALLOWLIST:
+                errors.append(f"{fid}: unlisted 'needs-hardware' status; add to NEEDS_HARDWARE_ALLOWLIST only when awaiting physical Apple hardware")
             plats = f.get("platforms")
             if not isinstance(plats, list) or not plats or not set(plats) <= valid_platforms:
                 errors.append(f"{fid}: invalid platforms {plats!r}")
@@ -1346,6 +1359,18 @@ def self_test() -> int:
     if json.dumps(doc, sort_keys=True) != json.dumps(again, sort_keys=True):
         print("FAIL: non-deterministic output", file=sys.stderr)
         return 1
+    # Verify unlisted refusal, needs-hardware, and unsupported relabellings are rejected
+    for forbidden_status in ("refusal", "needs-hardware", "unsupported"):
+        mutated = copy.deepcopy(doc)
+        target = next(
+            f for c in mutated["categories"] for f in c["features"] if f["status"] == "partial"
+        )
+        target["status"] = forbidden_status
+        target["status_label"] = STATUS_LABELS[forbidden_status]
+        mut_errors = validate_matrix(mutated)
+        if not mut_errors:
+            print(f"FAIL: unlisted {forbidden_status!r} relabelling was accepted", file=sys.stderr)
+            return 1
     # Print compact summary
     for cat in doc["categories"]:
         fc = cat["summary"]["feature_counts"]
