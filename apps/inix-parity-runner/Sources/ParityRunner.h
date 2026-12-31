@@ -55,6 +55,10 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
 + (NSDictionary<NSString *, id> *)buildReportDictionary:(NSArray<PRCheckResult *> *)results
                                                language:(PRLanguage)language
                                              targetPath:(nullable NSString *)targetPath;
++ (NSDictionary<NSString *, id> *)buildReportDictionary:(NSArray<PRCheckResult *> *)results
+                                               language:(PRLanguage)language
+                                             targetPath:(nullable NSString *)targetPath
+                                           hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata;
 + (NSString *)renderHTMLReport:(NSDictionary<NSString *, id> *)report
                        results:(NSArray<PRCheckResult *> *)results
                       language:(PRLanguage)language;

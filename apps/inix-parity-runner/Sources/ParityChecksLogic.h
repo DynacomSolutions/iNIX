@@ -14,23 +14,25 @@
  * compile and execute these exact functions on Linux and macOS.
  */
 
-/* Status levels matching PRCheckStatus ordering (higher = worse). */
-#define PR_LOGIC_STATUS_PASS           1
-#define PR_LOGIC_STATUS_WARN           3
-#define PR_LOGIC_STATUS_NEEDS_HARDWARE 3
-#define PR_LOGIC_STATUS_FAIL           4
-
 /* Distinct result codes for UI / JSON serialization where warn vs needs_hardware matter. */
 #define PR_LOGIC_CODE_PASS           1
 #define PR_LOGIC_CODE_NEEDS_HARDWARE 2
 #define PR_LOGIC_CODE_WARN           3
 #define PR_LOGIC_CODE_FAIL           4
 
+/* Status values mirroring PkgCheckLogic.h (kept explicit to avoid raw enum casts). */
+#define PR_LOGIC_PKG_PASS 1
+#define PR_LOGIC_PKG_WARN 3
+#define PR_LOGIC_PKG_FAIL 4
+
 /* Per-tool timeout (seconds) for bounded Xcode resource compiler oracle runs. */
 #define PR_XCODE_ORACLE_TIMEOUT_SECONDS 30.0
 
 /* Canonical list of Xcode resource compiler tools probed by xcode_resource_oracles. */
 #define PR_XCODE_ORACLE_TOOL_COUNT 6
+
+/* CloudKit network unreachable exit code returned by xcrun stapler validate when offline. */
+#define PR_STAPLER_OFFLINE_EXIT_CODE 68
 
 static inline int PRLogicContainsCaseInsensitive(const char *haystack, const char *needle) {
     if (!haystack || !needle || !*needle) return 0;
@@ -48,6 +50,16 @@ static inline int PRLogicContainsCaseInsensitive(const char *haystack, const cha
 
 static inline int PRLogicWorstCode(int a, int b) {
     return b > a ? b : a;
+}
+
+/* Explicitly map PkgCheckLogic.h status integers to PR_LOGIC_CODE_* (never raw enum cast). */
+static inline int PRPkgStatusToLogicCode(int pkg_status) {
+    switch (pkg_status) {
+        case PR_LOGIC_PKG_PASS: return PR_LOGIC_CODE_PASS;
+        case PR_LOGIC_PKG_WARN: return PR_LOGIC_CODE_WARN;
+        case PR_LOGIC_PKG_FAIL: return PR_LOGIC_CODE_FAIL;
+    }
+    return PR_LOGIC_CODE_WARN;
 }
 
 /* Convert monotonic tick delta to non-negative milliseconds; returns -1.0 if invalid. */
@@ -86,6 +98,17 @@ static inline int PRLogicIsValidSHA256Hex(const char *hex) {
     return 1;
 }
 
+/* Case-insensitive comparison of two validated SHA-256 hex digests. */
+static inline int PRLogicSHA256EqualsIgnoreCase(const char *a, const char *b) {
+    if (!PRLogicIsValidSHA256Hex(a) || !PRLogicIsValidSHA256Hex(b)) return 0;
+    for (size_t i = 0; i < 64; i++) {
+        if (tolower((unsigned char)a[i]) != tolower((unsigned char)b[i])) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 /* Validate an identifier (ASCII alphanumeric, underscore, hyphen). */
 static inline int PRLogicIsSafeIdentifier(const char *name) {
     if (!name || !*name) return 0;
@@ -99,6 +122,32 @@ static inline int PRLogicIsSafeIdentifier(const char *name) {
         }
     }
     return 1;
+}
+
+/* Scan binary buffer for Apple Gatekeeper stapled ticket header magic "s8ch". */
+static inline int PRLogicBufferContainsStaplerMagic(const unsigned char *buf, size_t len) {
+    if (!buf || len < 4) return 0;
+    for (size_t i = 0; i + 4 <= len; i++) {
+        if (buf[i] == 's' && buf[i + 1] == '8' && buf[i + 2] == 'c' && buf[i + 3] == 'h') {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Detect missing Xcode component / Metal Toolchain errors (Xcode 26+ shim). */
+static inline int PRLogicIsMissingXcodeToolchainError(const char *tool,
+                                                      int exit_code,
+                                                      const char *stderr_text) {
+    (void)tool;
+    if (exit_code == 0 || !stderr_text || !*stderr_text) return 0;
+    return PRLogicContainsCaseInsensitive(stderr_text, "missing metal toolchain") ||
+           PRLogicContainsCaseInsensitive(stderr_text, "cannot execute tool 'metal'") ||
+           PRLogicContainsCaseInsensitive(stderr_text, "no metal toolchain") ||
+           PRLogicContainsCaseInsensitive(stderr_text, "metal toolchain is not installed") ||
+           PRLogicContainsCaseInsensitive(stderr_text, "unable to find utility") ||
+           PRLogicContainsCaseInsensitive(stderr_text, "downloadPlatform") ||
+           PRLogicContainsCaseInsensitive(stderr_text, "xcode-select: error");
 }
 
 /* ------------------------------------------------------------------------- */
@@ -115,7 +164,6 @@ typedef enum {
 static inline PRLogicOfflineTargetKind PRLogicClassifyOfflineTarget(const char *path) {
     if (!path || !*path) return PR_OFFLINE_TARGET_NONE;
     size_t len = strlen(path);
-    /* Trim trailing slashes (e.g. "Foo.app/"). */
     while (len > 0 && path[len - 1] == '/') {
         len--;
     }
@@ -160,31 +208,41 @@ static inline int PRLogicStaplerOutputLooksValid(const char *output) {
 typedef struct {
     int code;                 /* PR_LOGIC_CODE_* */
     int needs_hardware;       /* 1 if yellow Needs Hardware */
-    int has_stapled_ticket;   /* 1 if stapler validate succeeded with valid output */
+    int has_stapled_ticket;   /* 1 if local ticket magic or stapler validate succeeded */
+    int stapler_offline;      /* 1 if stapler exited 68 (CloudKit unreachable) */
     int spctl_ok;             /* 1 if spctl --assess exited 0 */
-    int offline_pass;         /* 1 if both stapled ticket and spctl passed */
+    int launch_probe_ok;      /* 1 if isolated launch/signature probe succeeded */
+    int offline_pass;         /* 1 if offline ticket + spctl + probe all passed */
 } PRLogicOfflineEvalResult;
 
 /*
  * Evaluate offline stapled launch / ticket validation for gk_mac_offline.
- * Missing target or unavailable xcrun/stapler/spctl tools ALWAYS report yellow
- * Needs Hardware (PR_LOGIC_CODE_NEEDS_HARDWARE), never red Fail.
+ * - Missing target or missing xcrun/stapler tool ALWAYS reports yellow Needs Hardware.
+ * - Exit 68 from stapler validate (CloudKit offline per inix-698) does NOT fail
+ *   a locally stapled ticket; it verifies local ticket + spctl + launch probe.
  */
 static inline PRLogicOfflineEvalResult PRLogicEvaluateOfflineTicket(int has_target,
                                                                     int is_explicit_target,
-                                                                    int tool_unavailable,
+                                                                    int stapler_tool_missing,
                                                                     int timed_out,
+                                                                    int local_ticket_found,
                                                                     int stapler_exit,
                                                                     const char *stapler_output,
-                                                                    int spctl_exit) {
+                                                                    int spctl_exit,
+                                                                    int launch_probe_ok) {
     PRLogicOfflineEvalResult res;
     res.code = PR_LOGIC_CODE_NEEDS_HARDWARE;
     res.needs_hardware = 1;
-    res.has_stapled_ticket = 0;
-    res.spctl_ok = 0;
+    res.has_stapled_ticket = local_ticket_found ? 1 : 0;
+    res.stapler_offline = (stapler_exit == PR_STAPLER_OFFLINE_EXIT_CODE) ? 1 : 0;
+    res.spctl_ok = (spctl_exit == 0) ? 1 : 0;
+    res.launch_probe_ok = launch_probe_ok ? 1 : 0;
     res.offline_pass = 0;
 
-    if (!has_target || tool_unavailable) {
+    if (!has_target) {
+        return res;
+    }
+    if (stapler_tool_missing && !local_ticket_found) {
         return res;
     }
     if (timed_out) {
@@ -193,27 +251,40 @@ static inline PRLogicOfflineEvalResult PRLogicEvaluateOfflineTicket(int has_targ
         return res;
     }
 
-    int ticket_ok = (stapler_exit == 0 && PRLogicStaplerOutputLooksValid(stapler_output));
-    int spctl_ok = (spctl_exit == 0);
-    res.has_stapled_ticket = ticket_ok;
-    res.spctl_ok = spctl_ok;
+    int stapler_ok = (!stapler_tool_missing &&
+                      stapler_exit == 0 &&
+                      PRLogicStaplerOutputLooksValid(stapler_output));
+    if (stapler_ok) {
+        res.has_stapled_ticket = 1;
+    }
 
-    if (ticket_ok && spctl_ok) {
+    /* Offline CloudKit case (exit 68) or missing stapler binary with local ticket present. */
+    if (res.stapler_offline || stapler_tool_missing) {
+        if (res.has_stapled_ticket && res.spctl_ok && res.launch_probe_ok) {
+            res.code = PR_LOGIC_CODE_PASS;
+            res.needs_hardware = 0;
+            res.offline_pass = 1;
+            return res;
+        }
+        res.code = PR_LOGIC_CODE_NEEDS_HARDWARE;
+        res.needs_hardware = 1;
+        return res;
+    }
+
+    if (res.has_stapled_ticket && res.spctl_ok && res.launch_probe_ok) {
         res.code = PR_LOGIC_CODE_PASS;
         res.needs_hardware = 0;
         res.offline_pass = 1;
         return res;
     }
 
-    if (stapler_exit == 0 && !ticket_ok) {
-        /* Malformed or unexpected stapler stdout/stderr when exit code was 0. */
+    if (stapler_exit == 0 && !stapler_ok && !local_ticket_found) {
         res.code = PR_LOGIC_CODE_WARN;
         res.needs_hardware = 0;
         return res;
     }
 
     if (!is_explicit_target) {
-        /* Self-bundle only (e.g. ad-hoc local build with no notarised ticket stapled yet). */
         res.code = PR_LOGIC_CODE_NEEDS_HARDWARE;
         res.needs_hardware = 1;
         return res;
@@ -230,22 +301,34 @@ static inline PRLogicOfflineEvalResult PRLogicEvaluateOfflineTicket(int has_targ
 
 typedef struct {
     int code;                 /* PR_LOGIC_CODE_* */
-    int needs_hardware;       /* 1 if tool unavailable on host */
-    int ok;                   /* 1 if compile exited 0 and produced valid digest */
+    int needs_hardware;       /* 1 if tool/toolchain/reference digest missing */
+    int ok;                   /* 1 if exit == 0 AND actual matched expected digest */
+    int digest_matched;       /* 1 if expected_sha256 was provided and matched */
+    int digest_mismatch;      /* 1 if expected_sha256 was provided and did NOT match */
     double duration_ms;       /* sanitized non-negative ms */
 } PRLogicXcodeToolEval;
 
-static inline PRLogicXcodeToolEval PRLogicEvaluateXcodeTool(int tool_found,
+static inline PRLogicXcodeToolEval PRLogicEvaluateXcodeTool(const char *tool,
+                                                            int tool_found,
                                                             int failed_to_launch,
                                                             int timed_out,
                                                             int exit_code,
+                                                            const char *stderr_text,
                                                             const char *output_sha256,
+                                                            const char *expected_sha256,
                                                             double raw_duration_ms) {
     PRLogicXcodeToolEval ev;
     ev.duration_ms = PRLogicSanitizeDurationMs(raw_duration_ms);
     ev.ok = 0;
+    ev.digest_matched = 0;
+    ev.digest_mismatch = 0;
 
     if (!tool_found || failed_to_launch) {
+        ev.code = PR_LOGIC_CODE_NEEDS_HARDWARE;
+        ev.needs_hardware = 1;
+        return ev;
+    }
+    if (PRLogicIsMissingXcodeToolchainError(tool, exit_code, stderr_text)) {
         ev.code = PR_LOGIC_CODE_NEEDS_HARDWARE;
         ev.needs_hardware = 1;
         return ev;
@@ -260,9 +343,30 @@ static inline PRLogicXcodeToolEval PRLogicEvaluateXcodeTool(int tool_found,
         ev.needs_hardware = 0;
         return ev;
     }
-    ev.code = PR_LOGIC_CODE_PASS;
-    ev.needs_hardware = 0;
-    ev.ok = 1;
+
+    if (expected_sha256 && *expected_sha256) {
+        if (!PRLogicIsValidSHA256Hex(expected_sha256)) {
+            ev.code = PR_LOGIC_CODE_FAIL;
+            ev.needs_hardware = 0;
+            ev.digest_mismatch = 1;
+            return ev;
+        }
+        if (PRLogicSHA256EqualsIgnoreCase(output_sha256, expected_sha256)) {
+            ev.code = PR_LOGIC_CODE_PASS;
+            ev.needs_hardware = 0;
+            ev.ok = 1;
+            ev.digest_matched = 1;
+            return ev;
+        }
+        ev.code = PR_LOGIC_CODE_FAIL;
+        ev.needs_hardware = 0;
+        ev.digest_mismatch = 1;
+        return ev;
+    }
+
+    /* Compiled cleanly, but no bundled Linux reference digest to compare against yet. */
+    ev.code = PR_LOGIC_CODE_NEEDS_HARDWARE;
+    ev.needs_hardware = 1;
     return ev;
 }
 
@@ -348,14 +452,20 @@ static inline int PRLogicHostIsAppleSilicon(const char *uname_m, const char *bra
     return 0;
 }
 
+/*
+ * Per PARITY-INVARIANT.md §4, Verified requires a measured Linux-vs-Apple-Silicon
+ * ratio >= 1.0. Without a Linux reference baseline (linux_ref_ms <= 0), return
+ * PR_LOGIC_CODE_NEEDS_HARDWARE (yellow).
+ */
 static inline int PRLogicEvaluatePerfBaseline(int is_apple_silicon,
                                               int has_brand,
                                               int has_os_version,
-                                              double raw_total_duration_ms,
+                                              double raw_mac_duration_ms,
+                                              double linux_ref_ms,
                                               size_t recorded_checks) {
-    if (raw_total_duration_ms != raw_total_duration_ms ||
-        raw_total_duration_ms < 0.0 ||
-        raw_total_duration_ms > 1e15) {
+    if (raw_mac_duration_ms != raw_mac_duration_ms ||
+        raw_mac_duration_ms < 0.0 ||
+        raw_mac_duration_ms > 1e15) {
         return PR_LOGIC_CODE_WARN;
     }
     if (recorded_checks == 0 || !has_os_version) {
@@ -367,7 +477,11 @@ static inline int PRLogicEvaluatePerfBaseline(int is_apple_silicon,
     if (!has_brand) {
         return PR_LOGIC_CODE_WARN;
     }
-    return PR_LOGIC_CODE_PASS;
+    if (linux_ref_ms <= 0.0 || raw_mac_duration_ms <= 0.0) {
+        return PR_LOGIC_CODE_NEEDS_HARDWARE;
+    }
+    double ratio = linux_ref_ms / raw_mac_duration_ms;
+    return (ratio >= 1.0) ? PR_LOGIC_CODE_PASS : PR_LOGIC_CODE_WARN;
 }
 
 static inline const char *PRLogicCodeToStatusKey(int code) {

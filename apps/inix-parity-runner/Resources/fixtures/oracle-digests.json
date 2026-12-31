@@ -1,0 +1,36 @@
+{
+  "generator": "scripts/appletools/{coredata,coreml}.py",
+  "oracles": {
+    "actool": {
+      "expected_sha256": null,
+      "fixture": "Fixture.xcassets",
+      "source": "generated inline; awaiting Linux reference digest"
+    },
+    "coremlc": {
+      "expected_sha256": "c312e5f6234e449044ffc876e900d0579550929300255e94c06311b05bd38fbe",
+      "fixture": "Tiny.mlmodel",
+      "source": "iNIX scripts/appletools/coreml.py"
+    },
+    "ibtool": {
+      "expected_sha256": null,
+      "fixture": "fixture.xib",
+      "source": "generated inline; awaiting Linux reference digest"
+    },
+    "metal": {
+      "expected_sha256": null,
+      "fixture": "Shader.metal",
+      "source": "requires Apple metal-as reference digest"
+    },
+    "momc": {
+      "expected_sha256": "84a18afed24cdb83867c8281b694eaee44e29ea4519b6ed205501cabff1785ae",
+      "fixture": "Fixture.xcdatamodeld",
+      "source": "iNIX scripts/appletools/coredata.py"
+    },
+    "scntool": {
+      "expected_sha256": null,
+      "fixture": "fixture.dae",
+      "source": "generated inline; awaiting Linux reference digest"
+    }
+  },
+  "schema": "inix.parity-runner.oracles.v1"
+}

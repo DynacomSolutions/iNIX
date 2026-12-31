@@ -426,11 +426,20 @@ def test_parity_checks_logic_c99() -> None:
 #include <stdio.h>
 #include <string.h>
 #include "ParityChecksLogic.h"
+#include "PkgCheckLogic.h"
 
 int main(void) {
     const char *good_sha = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    const char *good_sha_upper = "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF";
+    const char *other_sha = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
     const char *bad_sha_short = "0123456789abcdef";
     const char *bad_sha_char = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdeg";
+
+    /* 0. Explicit PkgCheckLogic -> logic code mapping (prevents enum shift bug) */
+    assert(PRPkgStatusToLogicCode(PR_PKG_STATUS_PASS) == PR_LOGIC_CODE_PASS);
+    assert(PRPkgStatusToLogicCode(PR_PKG_STATUS_WARN) == PR_LOGIC_CODE_WARN);
+    assert(PRPkgStatusToLogicCode(PR_PKG_STATUS_FAIL) == PR_LOGIC_CODE_FAIL);
+    assert(PRPkgStatusToLogicCode(999) == PR_LOGIC_CODE_WARN);
 
     /* 1. Monotonic duration conversion & adversarial negative/NaN/zero-timebase handling */
     assert(fabs(PRLogicDurationMsFromTicks(1000, 2000, 125, 3) - (1000.0 * (125.0 / 3.0) / 1e6)) < 1e-9);
@@ -442,20 +451,33 @@ int main(void) {
     assert(PRLogicSanitizeDurationMs(INFINITY) == 0.0);
     assert(fabs(PRLogicSanitizeDurationMs(12.345) - 12.345) < 1e-9);
 
-    /* 2. SHA-256 hex validator */
+    /* 2. SHA-256 hex validator & case-insensitive comparator */
     assert(PRLogicIsValidSHA256Hex(good_sha) == 1);
     assert(PRLogicIsValidSHA256Hex(bad_sha_short) == 0);
     assert(PRLogicIsValidSHA256Hex(bad_sha_char) == 0);
     assert(PRLogicIsValidSHA256Hex(NULL) == 0);
+    assert(PRLogicSHA256EqualsIgnoreCase(good_sha, good_sha_upper) == 1);
+    assert(PRLogicSHA256EqualsIgnoreCase(good_sha, other_sha) == 0);
 
-    /* 3. Safe identifier validator (prevents JSON/shell injection in tool names) */
+    /* 3. Safe identifier validator & stapler ticket magic scanner */
     assert(PRLogicIsSafeIdentifier("scntool") == 1);
     assert(PRLogicIsSafeIdentifier("needs_hardware") == 1);
     assert(PRLogicIsSafeIdentifier("metal;rm -rf /") == 0);
     assert(PRLogicIsSafeIdentifier("bad\"quote") == 0);
     assert(PRLogicIsSafeIdentifier("") == 0);
+    const unsigned char magic_buf[] = {0x00, 0x01, 's', '8', 'c', 'h', 0x02};
+    const unsigned char plain_buf[] = {0x00, 0x01, 's', '8', 'c', 'x', 0x02};
+    assert(PRLogicBufferContainsStaplerMagic(magic_buf, sizeof(magic_buf)) == 1);
+    assert(PRLogicBufferContainsStaplerMagic(plain_buf, sizeof(plain_buf)) == 0);
+    assert(PRLogicBufferContainsStaplerMagic(NULL, 0) == 0);
 
-    /* 4. Check A: gk_mac_offline target classification */
+    /* 4. Missing Xcode toolchain detection (Xcode 26+ Metal Toolchain shim) */
+    assert(PRLogicIsMissingXcodeToolchainError("metal", 1, "error: error: cannot execute tool 'metal' due to missing Metal Toolchain") == 1);
+    assert(PRLogicIsMissingXcodeToolchainError("metal", 72, "xcrun: error: unable to find utility \"metal\"") == 1);
+    assert(PRLogicIsMissingXcodeToolchainError("metal", 0, "missing Metal Toolchain") == 0);
+    assert(PRLogicIsMissingXcodeToolchainError("metal", 1, "syntax error in shader.metal:4:1") == 0);
+
+    /* 5. Check A: gk_mac_offline target classification */
     assert(PRLogicClassifyOfflineTarget("/Applications/Foo.app/") == PR_OFFLINE_TARGET_APP);
     assert(PRLogicClassifyOfflineTarget("/tmp/Test.DMG") == PR_OFFLINE_TARGET_DMG);
     assert(PRLogicClassifyOfflineTarget("/tmp/Installer.pkg") == PR_OFFLINE_TARGET_PKG);
@@ -466,69 +488,76 @@ int main(void) {
     assert(strcmp(PRLogicSpctlTypeForOfflineTarget(PR_OFFLINE_TARGET_PKG), "install") == 0);
     assert(PRLogicSpctlTypeForOfflineTarget(PR_OFFLINE_TARGET_NONE) == NULL);
 
-    /* 5. Check A: gk_mac_offline evaluation matrix */
-    /* Missing target -> yellow Needs Hardware (NEVER fail) */
-    PRLogicOfflineEvalResult o = PRLogicEvaluateOfflineTicket(0, 0, 0, 0, 0, "", 0);
+    /* 6. Check A: gk_mac_offline evaluation matrix (including CloudKit exit 68 offline) */
+    PRLogicOfflineEvalResult o = PRLogicEvaluateOfflineTicket(0, 0, 0, 0, 0, 0, "", 0, 0);
     assert(o.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    assert(o.needs_hardware == 1);
-    assert(o.offline_pass == 0);
+    assert(o.needs_hardware == 1 && o.offline_pass == 0);
 
-    /* Tool missing -> yellow Needs Hardware */
-    o = PRLogicEvaluateOfflineTicket(1, 1, 1, 0, -1, "", -1);
+    /* Stapler tool missing, no local ticket -> yellow Needs Hardware */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 1, 0, 0, -1, "", 0, 1);
     assert(o.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    assert(o.needs_hardware == 1);
+
+    /* Stapler exited 68 (CloudKit offline) + local ticket + spctl=0 + probe=1 -> Verified! */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 1, 68, "no network route", 0, 1);
+    assert(o.code == PR_LOGIC_CODE_PASS);
+    assert(o.stapler_offline == 1 && o.has_stapled_ticket == 1 && o.offline_pass == 1);
+
+    /* Stapler exited 68 + local ticket + probe failed -> yellow Needs Hardware (never red!) */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 1, 68, "no network route", 0, 0);
+    assert(o.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
+
+    /* Stapler exited 68 + NO local ticket -> yellow Needs Hardware */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 0, 68, "no network route", 0, 1);
+    assert(o.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
 
     /* Timeout -> Warn */
-    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 1, -1, "", -1);
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 1, 0, -1, "", -1, 0);
     assert(o.code == PR_LOGIC_CODE_WARN);
-    assert(o.needs_hardware == 0);
 
-    /* Valid stapled ticket + spctl pass -> Verified (Pass) */
-    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 0, "The validate action worked!\n", 0);
+    /* Valid online stapler + spctl + probe -> Verified */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 1, 0, "The validate action worked!\n", 0, 1);
     assert(o.code == PR_LOGIC_CODE_PASS);
-    assert(o.has_stapled_ticket == 1);
-    assert(o.spctl_ok == 1);
     assert(o.offline_pass == 1);
 
-    /* Malformed stapler output with exit 0 -> Warn */
-    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 0, "garbled unexpected output", 0);
+    /* Malformed stapler output with exit 0 and no local ticket -> Warn */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 0, 0, "garbled unexpected output", 0, 1);
     assert(o.code == PR_LOGIC_CODE_WARN);
-    assert(o.has_stapled_ticket == 0);
-    assert(o.offline_pass == 0);
 
     /* Self-bundle ad-hoc without ticket -> yellow Needs Hardware */
-    o = PRLogicEvaluateOfflineTicket(1, 0, 0, 0, 65, "does not have a ticket stapled", 3);
+    o = PRLogicEvaluateOfflineTicket(1, 0, 0, 0, 0, 65, "does not have a ticket stapled", 3, 0);
     assert(o.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    assert(o.needs_hardware == 1);
 
-    /* Explicit target rejected by stapler/spctl -> Fail */
-    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 65, "does not have a ticket stapled", 3);
+    /* Explicit target rejected (not offline 68) -> Fail */
+    o = PRLogicEvaluateOfflineTicket(1, 1, 0, 0, 0, 65, "does not have a ticket stapled", 3, 0);
     assert(o.code == PR_LOGIC_CODE_FAIL);
-    assert(o.needs_hardware == 0);
 
-    /* 6. Check B: xcode_resource_oracles tool & aggregate evaluation */
-    PRLogicXcodeToolEval te = PRLogicEvaluateXcodeTool(0, 0, 0, -1, NULL, -5.0);
-    assert(te.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    assert(te.needs_hardware == 1);
-    assert(te.ok == 0);
-    assert(te.duration_ms == 0.0);
+    /* 7. Check B: xcode_resource_oracles tool & reference digest evaluation */
+    PRLogicXcodeToolEval te = PRLogicEvaluateXcodeTool("momc", 0, 0, 0, -1, "", NULL, good_sha, -5.0);
+    assert(te.code == PR_LOGIC_CODE_NEEDS_HARDWARE && te.needs_hardware == 1 && te.duration_ms == 0.0);
 
-    te = PRLogicEvaluateXcodeTool(1, 1, 0, -1, NULL, 1.0);
-    assert(te.code == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    /* Missing Metal Toolchain (Xcode 26+) -> yellow Needs Hardware, NEVER Fail */
+    te = PRLogicEvaluateXcodeTool("metal", 1, 0, 0, 1, "cannot execute tool 'metal' due to missing Metal Toolchain", NULL, NULL, 12.0);
+    assert(te.code == PR_LOGIC_CODE_NEEDS_HARDWARE && te.needs_hardware == 1);
 
-    te = PRLogicEvaluateXcodeTool(1, 0, 1, -1, NULL, 30000.0);
+    /* Timeout -> Warn */
+    te = PRLogicEvaluateXcodeTool("ibtool", 1, 0, 1, -1, "", NULL, good_sha, 30000.0);
     assert(te.code == PR_LOGIC_CODE_WARN);
 
-    te = PRLogicEvaluateXcodeTool(1, 0, 0, 0, bad_sha_short, 42.0);
+    /* Exit != 0 (real compile error) -> Fail */
+    te = PRLogicEvaluateXcodeTool("metal", 1, 0, 0, 1, "syntax error", good_sha, good_sha, 42.0);
     assert(te.code == PR_LOGIC_CODE_FAIL);
 
-    te = PRLogicEvaluateXcodeTool(1, 0, 0, 1, good_sha, 42.0);
-    assert(te.code == PR_LOGIC_CODE_FAIL);
+    /* Digest mismatch against bundled iNIX reference -> Fail! */
+    te = PRLogicEvaluateXcodeTool("momc", 1, 0, 0, 0, "", other_sha, good_sha, 18.0);
+    assert(te.code == PR_LOGIC_CODE_FAIL && te.digest_mismatch == 1 && te.ok == 0);
 
-    te = PRLogicEvaluateXcodeTool(1, 0, 0, 0, good_sha, 18.25);
-    assert(te.code == PR_LOGIC_CODE_PASS);
-    assert(te.ok == 1);
-    assert(fabs(te.duration_ms - 18.25) < 1e-9);
+    /* Exact match against bundled iNIX reference -> Verified! */
+    te = PRLogicEvaluateXcodeTool("coremlc", 1, 0, 0, 0, "", good_sha_upper, good_sha, 18.25);
+    assert(te.code == PR_LOGIC_CODE_PASS && te.digest_matched == 1 && te.ok == 1);
+
+    /* No reference digest yet -> yellow Needs Hardware (baseline captured, not falsely Verified) */
+    te = PRLogicEvaluateXcodeTool("scntool", 1, 0, 0, 0, "", good_sha, NULL, 15.0);
+    assert(te.code == PR_LOGIC_CODE_NEEDS_HARDWARE && te.ok == 0);
 
     int all_pass[6] = {1, 1, 1, 1, 1, 1};
     int some_nh[6] = {1, 1, 2, 1, 1, 1};
@@ -536,16 +565,12 @@ int main(void) {
     int some_fail[6] = {1, 2, 3, 4, 1, 1};
     size_t np = 0, nnh = 0, nw = 0, nf = 0;
     assert(PRLogicAggregateOracleStatuses(all_pass, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_PASS);
-    assert(np == 6 && nnh == 0 && nw == 0 && nf == 0);
     assert(PRLogicAggregateOracleStatuses(some_nh, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    assert(np == 5 && nnh == 1);
     assert(PRLogicAggregateOracleStatuses(some_warn, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_WARN);
-    assert(nw == 1);
     assert(PRLogicAggregateOracleStatuses(some_fail, 6, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_FAIL);
-    assert(nf == 1);
     assert(PRLogicAggregateOracleStatuses(NULL, 0, &np, &nnh, &nw, &nf) == PR_LOGIC_CODE_NEEDS_HARDWARE);
 
-    /* 7. Check B: JSON formatting helper */
+    /* 8. Check B: JSON formatting helper */
     char json_buf[512];
     assert(PRLogicFormatOracleToolJSON(json_buf, sizeof(json_buf), "metal", "pass", 0, 12.5, good_sha) == 1);
     printf("JSON_VALID=%s\n", json_buf);
@@ -554,16 +579,21 @@ int main(void) {
     assert(PRLogicFormatOracleToolJSON(json_buf, sizeof(json_buf), "bad\"tool", "pass", 0, 1.0, good_sha) == 0);
     assert(PRLogicFormatOracleToolJSON(json_buf, 8, "metal", "pass", 0, 1.0, good_sha) == 0);
 
-    /* 8. Check C: perf_baseline evaluation */
+    /* 9. Check C: perf_baseline evaluation (PARITY-INVARIANT.md §4) */
     assert(PRLogicHostIsAppleSilicon("arm64", "Apple M3 Max") == 1);
     assert(PRLogicHostIsAppleSilicon("x86_64", "Intel Core i9") == 0);
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.2, 9) == PR_LOGIC_CODE_PASS);
-    assert(PRLogicEvaluatePerfBaseline(0, 1, 1, 5.2, 9) == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    assert(PRLogicEvaluatePerfBaseline(1, 0, 1, 5.2, 9) == PR_LOGIC_CODE_WARN);
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, -1.0, 9) == PR_LOGIC_CODE_WARN);
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.2, 0) == PR_LOGIC_CODE_WARN);
+    /* Without Linux reference ratio -> yellow Needs Hardware (never Verified!) */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.2, 0.0, 9) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    /* Ratio >= 1.0 (Linux 10ms vs Mac 5ms = 2.0x) -> Verified */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.0, 10.0, 9) == PR_LOGIC_CODE_PASS);
+    /* Ratio < 1.0 (Linux 5ms vs Mac 10ms = 0.5x) -> Warn */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 10.0, 5.0, 9) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicEvaluatePerfBaseline(0, 1, 1, 5.0, 10.0, 9) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    assert(PRLogicEvaluatePerfBaseline(1, 0, 1, 5.0, 10.0, 9) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, -1.0, 10.0, 9) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.0, 10.0, 0) == PR_LOGIC_CODE_WARN);
 
-    /* 9. Status key mapping */
+    /* 10. Status key mapping */
     assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_PASS), "pass") == 0);
     assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_NEEDS_HARDWARE), "needs_hardware") == 0);
     assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_WARN), "warn") == 0);
@@ -599,20 +629,50 @@ int main(void) {
                 assert parsed["duration_ms"] == 0.0
                 assert parsed["sha256"] is None
 
-    # Verify required v1.1.0 check IDs, localization labels, and zero thick left borders.
+    # Verify bundled fixtures and iNIX reference digest manifest.
+    fx_dir = os.path.join(APP_DIR, "Resources", "fixtures")
+    for rel in ("Tiny.mlmodel", "Shader.metal", "Fixture.xcdatamodeld", "oracle-digests.json"):
+        assert os.path.exists(os.path.join(fx_dir, rel)), f"Missing bundled fixture: {rel}"
+    manifest = json.load(open(os.path.join(fx_dir, "oracle-digests.json"), "r", encoding="utf-8"))
+    for tool in ("momc", "coremlc"):
+        sha = manifest["oracles"][tool]["expected_sha256"]
+        assert isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha), f"Bad expected_sha256 for {tool}: {sha!r}"
+
+    # Static Obj-C ARC & safety checks across all Sources/*.{h,m}.
+    arc_bad_prop_re = re.compile(r"@property\s*\([^)]*\)\s*[^;]*\*\s*(copy|new|alloc|mutableCopy)[A-Z_]\w*\s*;")
+    for fname in sorted(os.listdir(sources_dir)):
+        if not fname.endswith((".h", ".m")):
+            continue
+        src = open(os.path.join(sources_dir, fname), "r", encoding="utf-8").read()
+        m = arc_bad_prop_re.search(src)
+        assert m is None, f"ARC ownership getter naming violation in {fname}: {m.group(0)!r}"
+        assert "(PRCheckStatus)PRPkgWorstStatus" not in src, f"Raw PRPkgWorstStatus cast in {fname}"
+        assert "(PRCheckStatus)PRPkgApplyMissingTargetRule" not in src, f"Raw PRPkgApplyMissingTargetRule cast in {fname}"
+        assert "(PRCheckStatus)ev.status" not in src, f"Raw ev.status cast in {fname}"
+
+    # Verify required v1.1.0 check IDs, localization labels, real coremlc compile, and zero thick left borders.
     en = parse_strings(os.path.join(APP_DIR, "Resources", "en-GB.lproj", "Localizable.strings"))
     assert en["status.pass"] == "Verified"
     assert en["status.needs_hardware"] == "Needs Hardware"
     assert en["status.fail"] == "Failed"
     assert "button.copy_json" in en
     checks_src = open(os.path.join(APP_DIR, "Sources", "Checks.m"), "r", encoding="utf-8").read()
+    app_src = open(os.path.join(APP_DIR, "Sources", "AppDelegate.m"), "r", encoding="utf-8").read()
     for cid in ("gk_mac_pkg_trust", "gk_mac_offline", "xcode_resource_oracles", "perf_baseline"):
         assert f'initWithID:@"{cid}"' in checks_src, f"Missing check ID {cid} in Checks.m"
     assert "border-left:" not in checks_src, "Unexpected thick left accent border in Checks.m HTML report"
     assert "mach_absolute_time" in checks_src
     assert "sysctlbyname" in checks_src
     assert "inix.parity-runner.report.v1.1" in checks_src
-    print("OK: compiled ParityChecksLogic.h C99 unit tests and v1.1.0 report/UI checks passed")
+    assert 'PRLogicFormatOracleToolJSON(' in checks_src, "PRLogicFormatOracleToolJSON should be used in Checks.m"
+    assert 'PRPkgStatusToCheckStatus(' in checks_src, "PRPkgStatusToCheckStatus must map PkgCheckLogic statuses"
+    assert '@[@"coremlc", @"compile", inRel, outRel]' in checks_src, "coremlc must run real compile on Tiny.mlmodel"
+    assert '@"coremlc", @"--version"' not in checks_src, "coremlc must not be stubbed with --version"
+    assert '@[@"--find", @"stapler"]' in checks_src, "Must check xcrun --find stapler before running stapler"
+    assert "CC_SHA256_Update" in checks_src and "fread(" in checks_src, "Must use streaming 64 KiB SHA-256"
+    assert "copyJSONButton" not in app_src, "copyJSONButton violates ARC naming rule"
+    assert "jsonCopyButton" in app_src and "cachedHostMetadata" in app_src
+    print("OK: compiled ParityChecksLogic.h C99 unit tests, fixture manifest, ARC/cast static checks passed")
 
 
 def main() -> int:

@@ -46,13 +46,17 @@ static NSString *PRRedactHomePath(NSString *text) {
     return result;
 }
 
-static PRCommandOutput *PRRunCommandWithTimeout(NSString *launchPath,
-                                                NSArray<NSString *> *arguments,
-                                                NSTimeInterval timeoutSeconds) {
+static PRCommandOutput *PRRunCommandWithTimeoutInDir(NSString *launchPath,
+                                                     NSArray<NSString *> *arguments,
+                                                     NSString * _Nullable workingDirectory,
+                                                     NSTimeInterval timeoutSeconds) {
     PRCommandOutput *result = [[PRCommandOutput alloc] init];
     NSTask *task = [[NSTask alloc] init];
     task.executableURL = [NSURL fileURLWithPath:launchPath];
     task.arguments = arguments;
+    if (workingDirectory.length > 0) {
+        task.currentDirectoryURL = [NSURL fileURLWithPath:workingDirectory];
+    }
 
     NSPipe *outPipe = [NSPipe pipe];
     NSPipe *errPipe = [NSPipe pipe];
@@ -130,8 +134,14 @@ static PRCommandOutput *PRRunCommandWithTimeout(NSString *launchPath,
     return result;
 }
 
+static PRCommandOutput *PRRunCommandWithTimeout(NSString *launchPath,
+                                                NSArray<NSString *> *arguments,
+                                                NSTimeInterval timeoutSeconds) {
+    return PRRunCommandWithTimeoutInDir(launchPath, arguments, nil, timeoutSeconds);
+}
+
 static PRCommandOutput *PRRunCommand(NSString *launchPath, NSArray<NSString *> *arguments) {
-    return PRRunCommandWithTimeout(launchPath, arguments, kPRCommandTimeoutSeconds);
+    return PRRunCommandWithTimeoutInDir(launchPath, arguments, nil, kPRCommandTimeoutSeconds);
 }
 
 static NSString *PRHtmlEscape(NSString *value) {
@@ -175,6 +185,11 @@ static PRCheckStatus PRLogicCodeToCheckStatus(int code) {
     return PRCheckStatusWarn;
 }
 
+/* Explicitly map PkgCheckLogic.h status integers to PRCheckStatus (never raw cast). */
+static PRCheckStatus PRPkgStatusToCheckStatus(int pkgStatus) {
+    return PRLogicCodeToCheckStatus(PRPkgStatusToLogicCode(pkgStatus));
+}
+
 static uint64_t PRMonotonicNowTicks(void) {
     return mach_absolute_time();
 }
@@ -200,6 +215,48 @@ static NSString *PRSHA256HexForData(NSData *data) {
     return hex;
 }
 
+/* Streaming 64 KiB SHA-256 update (no full-file RAM load or 32-bit length truncation). */
+static BOOL PRSHA256UpdateFile(CC_SHA256_CTX *ctx, NSString *path) {
+    FILE *fp = fopen(path.fileSystemRepresentation, "rb");
+    if (!fp) return NO;
+    unsigned char buf[65536];
+    size_t n = 0;
+    BOOL ok = YES;
+    while ((n = fread(buf, 1, sizeof(buf), fp)) > 0) {
+        CC_SHA256_Update(ctx, buf, (CC_LONG)n);
+    }
+    if (ferror(fp)) {
+        ok = NO;
+    }
+    fclose(fp);
+    return ok;
+}
+
+static NSString * _Nullable PRNormalizedPlistBytes(NSString *path) {
+    NSData *raw = [NSData dataWithContentsOfFile:path];
+    if (!raw) return nil;
+    id obj = [NSPropertyListSerialization propertyListWithData:raw
+                                                       options:NSPropertyListMutableContainersAndLeaves
+                                                        format:NULL
+                                                         error:nil];
+    if (![obj isKindOfClass:[NSMutableDictionary class]]) return nil;
+    NSMutableDictionary *dict = (NSMutableDictionary *)obj;
+    for (NSString *k in @[@"BuildDate", @"CreationDate", @"com.apple.actool.compilation-results"]) {
+        if ([k isEqualToString:@"com.apple.actool.compilation-results"] &&
+            [dict[k] isKindOfClass:[NSMutableDictionary class]]) {
+            [(NSMutableDictionary *)dict[k] removeObjectForKey:@"timestamp"];
+            [(NSMutableDictionary *)dict[k] removeObjectForKey:@"output-files"];
+        } else {
+            [dict removeObjectForKey:k];
+        }
+    }
+    NSData *norm = [NSPropertyListSerialization dataWithPropertyList:dict
+                                                              format:NSPropertyListXMLFormat_v1_0
+                                                             options:0
+                                                               error:nil];
+    return norm ? PRSHA256HexForData(norm) : nil;
+}
+
 static NSString * _Nullable PRSHA256HexForPath(NSString *path) {
     NSFileManager *fm = [NSFileManager defaultManager];
     BOOL isDir = NO;
@@ -207,8 +264,22 @@ static NSString * _Nullable PRSHA256HexForPath(NSString *path) {
         return nil;
     }
     if (!isDir) {
-        NSData *data = [NSData dataWithContentsOfFile:path];
-        return data ? PRSHA256HexForData(data) : nil;
+        if ([[path.pathExtension lowercaseString] isEqualToString:@"plist"]) {
+            NSString *normHex = PRNormalizedPlistBytes(path);
+            if (normHex.length > 0) return normHex;
+        }
+        CC_SHA256_CTX ctx;
+        CC_SHA256_Init(&ctx);
+        if (!PRSHA256UpdateFile(&ctx, path)) {
+            return nil;
+        }
+        unsigned char digest[CC_SHA256_DIGEST_LENGTH];
+        CC_SHA256_Final(digest, &ctx);
+        NSMutableString *hex = [NSMutableString stringWithCapacity:CC_SHA256_DIGEST_LENGTH * 2];
+        for (int i = 0; i < CC_SHA256_DIGEST_LENGTH; i++) {
+            [hex appendFormat:@"%02x", digest[i]];
+        }
+        return hex;
     }
 
     NSDirectoryEnumerator *enumerator = [fm enumeratorAtPath:path];
@@ -235,9 +306,9 @@ static NSString * _Nullable PRSHA256HexForPath(NSString *path) {
         }
         unsigned char sep = 0;
         CC_SHA256_Update(&ctx, &sep, 1);
-        NSData *content = [NSData dataWithContentsOfFile:[path stringByAppendingPathComponent:relPath]];
-        if (content.length > 0) {
-            CC_SHA256_Update(&ctx, content.bytes, (CC_LONG)content.length);
+        NSString *fullPath = [path stringByAppendingPathComponent:relPath];
+        if (!PRSHA256UpdateFile(&ctx, fullPath)) {
+            return nil;
         }
     }
     unsigned char digest[CC_SHA256_DIGEST_LENGTH];
@@ -247,6 +318,75 @@ static NSString * _Nullable PRSHA256HexForPath(NSString *path) {
         [hex appendFormat:@"%02x", digest[i]];
     }
     return hex;
+}
+
+/* Stream a file in 64 KiB chunks (with 4-byte overlap) scanning for "s8ch" ticket magic. */
+static BOOL PRFileContainsStaplerMagic(NSString *path) {
+    FILE *fp = fopen(path.fileSystemRepresentation, "rb");
+    if (!fp) return NO;
+    unsigned char buf[65540];
+    size_t carry = 0;
+    size_t n = 0;
+    BOOL found = NO;
+    while ((n = fread(buf + carry, 1, 65536, fp)) > 0) {
+        size_t total = carry + n;
+        if (PRLogicBufferContainsStaplerMagic(buf, total)) {
+            found = YES;
+            break;
+        }
+        if (total >= 3) {
+            memmove(buf, buf + total - 3, 3);
+            carry = 3;
+        } else {
+            carry = total;
+        }
+    }
+    fclose(fp);
+    return found;
+}
+
+static BOOL PRInspectLocalStapledTicket(NSString *targetPath, PRLogicOfflineTargetKind kind, NSString **reasonOut) {
+    NSFileManager *fm = [NSFileManager defaultManager];
+    if (kind == PR_OFFLINE_TARGET_APP) {
+        NSString *ticketPath = [targetPath stringByAppendingPathComponent:@"Contents/CodeTicket"];
+        if ([fm fileExistsAtPath:ticketPath]) {
+            if (PRFileContainsStaplerMagic(ticketPath)) {
+                if (reasonOut) *reasonOut = @"found Contents/CodeTicket with s8ch magic";
+                return YES;
+            }
+            if (reasonOut) *reasonOut = @"Contents/CodeTicket present (no s8ch magic)";
+            return NO;
+        }
+        NSString *codeResources = [targetPath stringByAppendingPathComponent:@"Contents/CodeResources"];
+        if ([fm fileExistsAtPath:codeResources] && PRFileContainsStaplerMagic(codeResources)) {
+            if (reasonOut) *reasonOut = @"found s8ch ticket marker in Contents/CodeResources";
+            return YES;
+        }
+        if (reasonOut) *reasonOut = @"no local stapled ticket in .app bundle";
+        return NO;
+    }
+    if (kind == PR_OFFLINE_TARGET_PKG || kind == PR_OFFLINE_TARGET_DMG) {
+        if (PRFileContainsStaplerMagic(targetPath)) {
+            if (reasonOut) *reasonOut = @"found embedded s8ch ticket magic";
+            return YES;
+        }
+        if (reasonOut) *reasonOut = @"no embedded s8ch ticket magic found";
+        return NO;
+    }
+    if (reasonOut) *reasonOut = @"unsupported target type";
+    return NO;
+}
+
+static NSDictionary<NSString *, id> *PRLoadBundledOracleManifest(void) {
+    NSString *resPath = [NSBundle mainBundle].resourcePath;
+    if (resPath.length == 0) return @{};
+    NSString *manifestPath = [resPath stringByAppendingPathComponent:@"fixtures/oracle-digests.json"];
+    NSData *data = [NSData dataWithContentsOfFile:manifestPath];
+    if (!data) return @{};
+    NSDictionary *parsed = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+    if (![parsed isKindOfClass:[NSDictionary class]]) return @{};
+    NSDictionary *oracles = parsed[@"oracles"];
+    return [oracles isKindOfClass:[NSDictionary class]] ? oracles : @{};
 }
 
 static NSString *PRHostChipModel(void) {
@@ -672,10 +812,11 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                                                              dittoExit,
                                                              xattrExit,
                                                              qspExit);
-                    status = (PRCheckStatus)PRPkgWorstStatus((int)status, ev.status);
+                    status = PRWorstStatus(status, PRPkgStatusToCheckStatus(ev.status));
                     if (ev.needs_hardware) {
                         teamMismatch = YES;
-                        [log addObject:[NSString stringWithFormat:@"NEEDS HARDWARE (Warn): pkgutil signature did not match expected Team ID (%@) for gk_mac_pkg_trust.",
+                        status = PRWorstStatus(status, PRCheckStatusNeedsHardware);
+                        [log addObject:[NSString stringWithFormat:@"NEEDS HARDWARE: pkgutil signature did not match expected Team ID (%@) for gk_mac_pkg_trust.",
                                         expectedTeamID.length > 0 ? expectedTeamID : @"unavailable"]];
                     }
                 } else if (sp.exitCode != 0) {
@@ -683,10 +824,10 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                 }
             }
             // Melted-in-iron rule: Linux-implemented .pkg trust awaiting physical MacBook verification
-            // reports yellow (Warn / Needs Hardware), never red (Fail / Dropped / Gap).
-            status = (PRCheckStatus)PRPkgApplyMissingTargetRule((int)status, sawInstaller ? 1 : 0);
+            // reports yellow (Needs Hardware), never red (Fail / Dropped / Gap).
             if (!sawInstaller) {
-                [log addObject:@"NEEDS HARDWARE (Warn): No .pkg installer target found (gk_mac_pkg_trust awaiting signed .pkg verification on MacBook)."];
+                status = PRWorstStatus(status, PRCheckStatusNeedsHardware);
+                [log addObject:@"NEEDS HARDWARE: No .pkg installer target found (gk_mac_pkg_trust awaiting signed .pkg verification on MacBook)."];
             }
             NSString *probeNote = @"";
             if (runQuarantineProbe) {
@@ -735,7 +876,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                     anyNeedsHw = YES;
                     status = PRWorstStatus(status, PRCheckStatusNeedsHardware);
                 } else {
-                    status = PRWorstStatus(status, (PRCheckStatus)ev.status);
+                    status = PRWorstStatus(status, PRPkgStatusToCheckStatus(ev.status));
                 }
                 NSString *pkgSha = PRSHA256HexForPath(pkgPath);
                 if (pkgSha.length > 0 && checkSHA256 == nil) {
@@ -770,58 +911,117 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         } else {
             NSString *spctlType = [NSString stringWithUTF8String:spctlTypeC];
             uint64_t tStart = PRMonotonicNowTicks();
-            PRCommandOutput *stapler = PRRunCommandWithTimeout(@"/usr/bin/xcrun", @[@"stapler", @"validate", @"-v", candidate], 30.0);
-            [log addObject:[NSString stringWithFormat:@"$ xcrun stapler validate -v %@ (exit %d)\n%@",
-                            candidate.lastPathComponent, stapler.exitCode, stapler.combinedText]];
 
+            // 1. Local ticket inspection (zero network; checks s8ch magic per inix-698).
+            NSString *localReason = nil;
+            BOOL localTicketFound = PRInspectLocalStapledTicket(candidate, kind, &localReason);
+            [log addObject:[NSString stringWithFormat:@"Local ticket check: %@ (%@)",
+                            localTicketFound ? @"present" : @"absent", localReason ?: @""]];
+
+            // 2. Check whether `xcrun --find stapler` exists before invoking it.
+            PRCommandOutput *staplerFind = PRRunCommandWithTimeout(@"/usr/bin/xcrun", @[@"--find", @"stapler"], 10.0);
+            BOOL staplerToolMissing = (staplerFind.failedToLaunch || staplerFind.timedOut ||
+                                       staplerFind.exitCode != 0 || staplerFind.stdoutText.length == 0);
+            PRCommandOutput *stapler = nil;
+            if (staplerToolMissing) {
+                [log addObject:@"xcrun --find stapler: unavailable (Xcode/CLT required for online CloudKit check)."];
+            } else {
+                stapler = PRRunCommandWithTimeout(@"/usr/bin/xcrun", @[@"stapler", @"validate", @"-v", candidate], 30.0);
+                [log addObject:[NSString stringWithFormat:@"$ xcrun stapler validate -v %@ (exit %d)\n%@",
+                                candidate.lastPathComponent, stapler.exitCode, stapler.combinedText]];
+                if (stapler.exitCode == PR_STAPLER_OFFLINE_EXIT_CODE) {
+                    [log addObject:@"NOTE: stapler exited 68 (CloudKit unreachable offline per inix-698); relying on local ticket + spctl + launch probe."];
+                }
+            }
+
+            // 3. Gatekeeper assessment.
             NSArray<NSString *> *spctlArgs = (kind == PR_OFFLINE_TARGET_DMG)
                 ? @[@"--assess", @"--type", spctlType, @"--context", @"context:primary-signature", @"-vv", candidate]
                 : @[@"--assess", @"--type", spctlType, @"-vv", candidate];
             PRCommandOutput *spctl = PRRunCommandWithTimeout(@"/usr/sbin/spctl", spctlArgs, 30.0);
             [log addObject:[NSString stringWithFormat:@"$ spctl --assess --type %@ -vv %@ (exit %d)\n%@",
                             spctlType, candidate.lastPathComponent, spctl.exitCode, spctl.combinedText]];
-            double elapsedMs = PRMonotonicElapsedMs(tStart);
 
-            int toolMissing = (stapler.failedToLaunch || spctl.failedToLaunch) ? 1 : 0;
-            int timedOut = (stapler.timedOut || spctl.timedOut) ? 1 : 0;
+            // 4. Isolated launch/signature probe (no GUI popup risk).
+            BOOL launchProbeOk = NO;
+            if (kind == PR_OFFLINE_TARGET_APP) {
+                PRCommandOutput *cs = PRRunCommandWithTimeout(@"/usr/bin/codesign",
+                                                              @[@"--verify", @"--deep", @"--strict", candidate], 15.0);
+                [log addObject:[NSString stringWithFormat:@"$ codesign --verify (offline probe, exit %d)\n%@",
+                                cs.exitCode, cs.combinedText]];
+                launchProbeOk = (!cs.failedToLaunch && !cs.timedOut && cs.exitCode == 0);
+            } else if (kind == PR_OFFLINE_TARGET_PKG) {
+                PRCommandOutput *pu = PRRunCommandWithTimeout(@"/usr/sbin/pkgutil",
+                                                              @[@"--check-signature", candidate], 15.0);
+                [log addObject:[NSString stringWithFormat:@"$ pkgutil --check-signature (offline probe, exit %d)\n%@",
+                                pu.exitCode, pu.combinedText]];
+                launchProbeOk = (!pu.failedToLaunch && !pu.timedOut && pu.exitCode == 0);
+            } else {
+                PRCommandOutput *cs = PRRunCommandWithTimeout(@"/usr/bin/codesign",
+                                                              @[@"--verify", @"--strict", candidate], 15.0);
+                [log addObject:[NSString stringWithFormat:@"$ codesign --verify .dmg (offline probe, exit %d)\n%@",
+                                cs.exitCode, cs.combinedText]];
+                launchProbeOk = (!cs.failedToLaunch && !cs.timedOut && cs.exitCode == 0);
+            }
+
+            double elapsedMs = PRMonotonicElapsedMs(tStart);
+            int timedOut = ((stapler && stapler.timedOut) || spctl.timedOut) ? 1 : 0;
+            int staplerExit = stapler ? stapler.exitCode : -1;
+            const char *staplerOutC = (stapler && stapler.combinedText) ? stapler.combinedText.UTF8String : "";
+
             PRLogicOfflineEvalResult ev = PRLogicEvaluateOfflineTicket(1,
                                                                        isExplicit ? 1 : 0,
-                                                                       toolMissing,
+                                                                       staplerToolMissing ? 1 : 0,
                                                                        timedOut,
-                                                                       stapler.exitCode,
-                                                                       stapler.combinedText.UTF8String ?: "",
-                                                                       spctl.exitCode);
+                                                                       localTicketFound ? 1 : 0,
+                                                                       staplerExit,
+                                                                       staplerOutC,
+                                                                       spctl.exitCode,
+                                                                       launchProbeOk ? 1 : 0);
             status = PRLogicCodeToCheckStatus(ev.code);
             if (ev.offline_pass) {
-                detail = [NSString stringWithFormat:@"Stapled ticket and spctl (%@) passed offline for %@.",
-                          spctlType, candidate.lastPathComponent];
+                detail = ev.stapler_offline
+                    ? [NSString stringWithFormat:@"Local stapled ticket, spctl (%@), and offline probe passed for %@ (CloudKit offline, exit 68).",
+                       spctlType, candidate.lastPathComponent]
+                    : [NSString stringWithFormat:@"Stapled ticket, spctl (%@), and offline probe passed for %@.",
+                       spctlType, candidate.lastPathComponent];
             } else if (ev.needs_hardware) {
-                detail = @"No valid offline stapled ticket present on this target; notarised release required on Mac.";
+                detail = staplerToolMissing
+                    ? @"Xcode stapler tool unavailable and no verified offline ticket found; Needs Hardware."
+                    : @"No valid offline stapled ticket present on this target; notarised release required on Mac.";
             } else if (timedOut) {
                 detail = @"Offline stapler/spctl validation timed out.";
             } else {
-                detail = [NSString stringWithFormat:@"Offline ticket validation failed for %@ (stapler=%d, spctl=%d).",
-                          candidate.lastPathComponent, stapler.exitCode, spctl.exitCode];
+                detail = [NSString stringWithFormat:@"Offline ticket validation failed for %@ (localTicket=%d, stapler=%d, spctl=%d, probe=%d).",
+                          candidate.lastPathComponent, localTicketFound ? 1 : 0, staplerExit, spctl.exitCode, launchProbeOk ? 1 : 0];
             }
             checkMeta = @{
                 @"target": candidate.lastPathComponent ?: @"",
                 @"targetKind": spctlType,
                 @"isExplicitTarget": @(isExplicit),
+                @"localTicketFound": @(localTicketFound),
+                @"staplerToolAvailable": @(!staplerToolMissing),
+                @"staplerOfflineExit68": @(ev.stapler_offline ? YES : NO),
                 @"hasStapledTicket": @(ev.has_stapled_ticket ? YES : NO),
                 @"spctlOk": @(ev.spctl_ok ? YES : NO),
+                @"launchProbeOk": @(launchProbeOk),
                 @"offlinePass": @(ev.offline_pass ? YES : NO),
-                @"staplerExit": @(stapler.exitCode),
+                @"staplerExit": @(staplerExit),
                 @"spctlExit": @(spctl.exitCode),
                 @"duration_ms": @(elapsedMs),
             };
         }
     } else if ([checkID isEqualToString:@"xcode_resource_oracles"]) {
         NSArray<NSString *> *tools = @[@"scntool", @"ibtool", @"actool", @"momc", @"metal", @"coremlc"];
+        NSDictionary<NSString *, id> *manifest = PRLoadBundledOracleManifest();
+        NSString *fixturesRoot = [[NSBundle mainBundle].resourcePath stringByAppendingPathComponent:@"fixtures"];
+        NSFileManager *fm = [NSFileManager defaultManager];
+
         NSString *tmplStr = [NSTemporaryDirectory() stringByAppendingPathComponent:@"inix-oracles-XXXXXX"];
         char *tmpl = strdup(tmplStr.fileSystemRepresentation);
         NSString *workDir = nil;
         if (tmpl && mkdtemp(tmpl) != NULL) {
-            workDir = [[NSFileManager defaultManager] stringWithFileSystemRepresentation:tmpl length:strlen(tmpl)];
+            workDir = [fm stringWithFileSystemRepresentation:tmpl length:strlen(tmpl)];
         }
         if (tmpl) free(tmpl);
 
@@ -834,131 +1034,166 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
 
         for (NSUInteger idx = 0; idx < tools.count; idx++) {
             NSString *tool = tools[idx];
+            NSDictionary *entry = [manifest[tool] isKindOfClass:[NSDictionary class]] ? manifest[tool] : nil;
+            NSString *expectedSha = [entry[@"expected_sha256"] isKindOfClass:[NSString class]] ? entry[@"expected_sha256"] : nil;
+
             PRCommandOutput *finder = PRRunCommandWithTimeout(@"/usr/bin/xcrun", @[@"--find", tool], 10.0);
             if (finder.failedToLaunch || finder.timedOut || finder.exitCode != 0 || finder.stdoutText.length == 0 || !workDir) {
                 toolCodes[idx] = PR_LOGIC_CODE_NEEDS_HARDWARE;
-                [log addObject:[NSString stringWithFormat:@"[%@] Needs Hardware: Xcode command-line tools required for byte-oracle comparison.", tool]];
+                char jbuf[512];
+                if (PRLogicFormatOracleToolJSON(jbuf, sizeof(jbuf), tool.UTF8String, "needs_hardware", finder.exitCode, 0.0, NULL)) {
+                    [log addObject:[NSString stringWithFormat:@"%s (Xcode command-line tools required)", jbuf]];
+                } else {
+                    [log addObject:[NSString stringWithFormat:@"[%@] Needs Hardware: Xcode command-line tools required for byte-oracle comparison.", tool]];
+                }
                 [oracleResults addObject:@{
                     @"tool": tool,
                     @"status": @"needs_hardware",
                     @"exitCode": @(finder.exitCode),
                     @"duration_ms": @0.0,
                     @"sha256": [NSNull null],
+                    @"expected_sha256": expectedSha ?: [NSNull null],
+                    @"digestMatched": @NO,
                     @"note": @"Xcode command-line tools required for byte-oracle comparison",
                 }];
                 continue;
             }
 
             NSError *fixErr = nil;
-            NSString *inPath = nil;
-            NSString *outPath = nil;
+            NSString *outRel = nil;
             NSArray<NSString *> *args = nil;
             NSString *mode = @"compile";
 
+            // Use relative paths with workingDirectory = workDir so temp dir paths never leak into digests.
             if ([tool isEqualToString:@"scntool"]) {
-                inPath = [workDir stringByAppendingPathComponent:@"fixture.dae"];
-                outPath = [workDir stringByAppendingPathComponent:@"fixture.scn"];
+                NSString *inRel = @"fixture.dae";
+                outRel = @"fixture.scn";
                 NSString *dae = @"<?xml version=\"1.0\" encoding=\"utf-8\"?>"
                                  @"<COLLADA xmlns=\"http://www.collada.org/2005/11/COLLADASchema\" version=\"1.4.1\">"
                                  @"<asset><up_axis>Y_UP</up_axis></asset>"
                                  @"<library_visual_scenes><visual_scene id=\"Scene\" name=\"Scene\"/></library_visual_scenes>"
                                  @"<scene><instance_visual_scene url=\"#Scene\"/></scene></COLLADA>\n";
-                PRWriteTextFile(inPath, dae, &fixErr);
-                args = @[@"scntool", @"--convert", inPath, @"--format", @"scn", @"--output", outPath];
+                PRWriteTextFile([workDir stringByAppendingPathComponent:inRel], dae, &fixErr);
+                args = @[@"scntool", @"--convert", inRel, @"--format", @"scn", @"--output", outRel];
             } else if ([tool isEqualToString:@"ibtool"]) {
-                inPath = [workDir stringByAppendingPathComponent:@"fixture.xib"];
-                outPath = [workDir stringByAppendingPathComponent:@"fixture.nib"];
+                NSString *inRel = @"fixture.xib";
+                outRel = @"fixture.nib";
                 NSString *xib = @"<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
                                  @"<document type=\"com.apple.InterfaceBuilder3.Cocoa.XIB\" version=\"3.0\" toolsVersion=\"21701\" targetRuntime=\"MacOSX.Cocoa\">"
                                  @"<objects><customObject id=\"-2\" userLabel=\"File's Owner\"/>"
                                  @"<customObject id=\"-1\" userLabel=\"First Responder\"/>"
                                  @"<customObject id=\"-3\" userLabel=\"Application\"/></objects></document>\n";
-                PRWriteTextFile(inPath, xib, &fixErr);
-                args = @[@"ibtool", @"--compile", outPath, inPath];
+                PRWriteTextFile([workDir stringByAppendingPathComponent:inRel], xib, &fixErr);
+                args = @[@"ibtool", @"--compile", outRel, inRel];
             } else if ([tool isEqualToString:@"actool"]) {
-                inPath = [workDir stringByAppendingPathComponent:@"Fixture.xcassets"];
-                outPath = [workDir stringByAppendingPathComponent:@"actool-out"];
-                NSString *plistOut = [workDir stringByAppendingPathComponent:@"assetcatalog-info.plist"];
-                [[NSFileManager defaultManager] createDirectoryAtPath:outPath withIntermediateDirectories:YES attributes:nil error:nil];
-                PRWriteTextFile([inPath stringByAppendingPathComponent:@"Contents.json"],
+                NSString *inRel = @"Fixture.xcassets";
+                outRel = @"actool-out";
+                NSString *plistOut = @"assetcatalog-info.plist";
+                NSString *inFull = [workDir stringByAppendingPathComponent:inRel];
+                [fm createDirectoryAtPath:[workDir stringByAppendingPathComponent:outRel] withIntermediateDirectories:YES attributes:nil error:nil];
+                PRWriteTextFile([inFull stringByAppendingPathComponent:@"Contents.json"],
                                 @"{\"info\":{\"author\":\"xcode\",\"version\":1}}\n", &fixErr);
-                PRWriteTextFile([inPath stringByAppendingPathComponent:@"Colors.colorset/Contents.json"],
+                PRWriteTextFile([inFull stringByAppendingPathComponent:@"Colors.colorset/Contents.json"],
                                 @"{\"colors\":[{\"idiom\":\"universal\",\"color\":{\"color-space\":\"srgb\",\"components\":{\"alpha\":\"1.0\",\"blue\":\"0.5\",\"green\":\"0.5\",\"red\":\"0.5\"}}}],\"info\":{\"author\":\"xcode\",\"version\":1}}\n",
                                 &fixErr);
-                args = @[@"actool", @"--compile", outPath, @"--platform", @"macosx",
+                args = @[@"actool", @"--compile", outRel, @"--platform", @"macosx",
                          @"--minimum-deployment-target", @"14.0",
-                         @"--output-partial-info-plist", plistOut, inPath];
+                         @"--output-partial-info-plist", plistOut, inRel];
             } else if ([tool isEqualToString:@"momc"]) {
-                inPath = [workDir stringByAppendingPathComponent:@"Fixture.xcdatamodeld"];
-                outPath = [workDir stringByAppendingPathComponent:@"Fixture.momd"];
-                NSString *modelContents = @"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
-                                           @"<model type=\"com.apple.IDECoreDataModeler.DataModel\" documentVersion=\"1.0\" lastSavedToolsVersion=\"21754\" systemVersion=\"23A344\" minimumToolsVersion=\"Automatic\" sourceLanguage=\"Swift\" userDefinedModelVersionIdentifier=\"\">"
-                                           @"<entity name=\"Item\" representedClassName=\"Item\" syncable=\"YES\">"
-                                           @"<attribute name=\"name\" optional=\"YES\" attributeType=\"String\"/>"
-                                           @"</entity></model>\n";
-                PRWriteTextFile([inPath stringByAppendingPathComponent:@"Fixture.xcdatamodel/contents"],
-                                modelContents, &fixErr);
-                args = @[@"momc", inPath, outPath];
-            } else if ([tool isEqualToString:@"metal"]) {
-                inPath = [workDir stringByAppendingPathComponent:@"fixture.metal"];
-                outPath = [workDir stringByAppendingPathComponent:@"fixture.air"];
-                NSString *shader = @"#include <metal_stdlib>\nusing namespace metal;\n"
-                                    @"kernel void inix_parity_noop(device float *out [[buffer(0)]], uint id [[thread_position_in_grid]]) { out[id] = 1.0f; }\n";
-                PRWriteTextFile(inPath, shader, &fixErr);
-                args = @[@"-sdk", @"macosx", @"metal", @"-c", inPath, @"-o", outPath];
-            } else {
-                // coremlc: compile bundled fixture when present, else run deterministic version probe.
-                NSString *bundledModel = [[NSBundle mainBundle].resourcePath stringByAppendingPathComponent:@"Fixtures/oracle.mlmodel"];
-                if (bundledModel && [[NSFileManager defaultManager] fileExistsAtPath:bundledModel]) {
-                    outPath = [workDir stringByAppendingPathComponent:@"coreml-out"];
-                    [[NSFileManager defaultManager] createDirectoryAtPath:outPath withIntermediateDirectories:YES attributes:nil error:nil];
-                    args = @[@"coremlc", @"compile", bundledModel, outPath];
+                NSString *inRel = @"Fixture.xcdatamodeld";
+                outRel = @"Fixture.momd";
+                NSString *bundled = fixturesRoot ? [fixturesRoot stringByAppendingPathComponent:@"Fixture.xcdatamodeld"] : nil;
+                NSString *dest = [workDir stringByAppendingPathComponent:inRel];
+                [fm removeItemAtPath:dest error:nil];
+                if (bundled && [fm fileExistsAtPath:bundled]) {
+                    [fm copyItemAtPath:bundled toPath:dest error:&fixErr];
                 } else {
-                    mode = @"version_probe";
-                    args = @[@"coremlc", @"--version"];
+                    fixErr = [NSError errorWithDomain:@"dev.inix.parity-runner" code:2 userInfo:@{NSLocalizedDescriptionKey: @"Bundled Fixture.xcdatamodeld missing"}];
                 }
+                args = @[@"momc", inRel, outRel];
+            } else if ([tool isEqualToString:@"metal"]) {
+                NSString *inRel = @"Shader.metal";
+                outRel = @"shader.air";
+                NSString *bundled = fixturesRoot ? [fixturesRoot stringByAppendingPathComponent:@"Shader.metal"] : nil;
+                NSString *dest = [workDir stringByAppendingPathComponent:inRel];
+                [fm removeItemAtPath:dest error:nil];
+                if (bundled && [fm fileExistsAtPath:bundled]) {
+                    [fm copyItemAtPath:bundled toPath:dest error:&fixErr];
+                } else {
+                    fixErr = [NSError errorWithDomain:@"dev.inix.parity-runner" code:2 userInfo:@{NSLocalizedDescriptionKey: @"Bundled Shader.metal missing"}];
+                }
+                args = @[@"-sdk", @"macosx", @"metal", @"-c", inRel, @"-o", outRel];
+            } else {
+                // coremlc: ALWAYS compile bundled Tiny.mlmodel (never stub with --version).
+                NSString *inRel = @"Tiny.mlmodel";
+                outRel = @"coreml-out";
+                NSString *bundled = fixturesRoot ? [fixturesRoot stringByAppendingPathComponent:@"Tiny.mlmodel"] : nil;
+                NSString *dest = [workDir stringByAppendingPathComponent:inRel];
+                [fm removeItemAtPath:dest error:nil];
+                [fm createDirectoryAtPath:[workDir stringByAppendingPathComponent:outRel] withIntermediateDirectories:YES attributes:nil error:nil];
+                if (bundled && [fm fileExistsAtPath:bundled]) {
+                    [fm copyItemAtPath:bundled toPath:dest error:&fixErr];
+                } else {
+                    fixErr = [NSError errorWithDomain:@"dev.inix.parity-runner" code:2 userInfo:@{NSLocalizedDescriptionKey: @"Bundled Tiny.mlmodel missing"}];
+                }
+                args = @[@"coremlc", @"compile", inRel, outRel];
             }
 
             if (fixErr) {
                 toolCodes[idx] = PR_LOGIC_CODE_FAIL;
-                [log addObject:[NSString stringWithFormat:@"[%@] Failed to write fixture: %@", tool, fixErr.localizedDescription ?: @"unknown"]];
+                [log addObject:[NSString stringWithFormat:@"[%@] Failed to prepare fixture: %@", tool, fixErr.localizedDescription ?: @"unknown"]];
                 [oracleResults addObject:@{
                     @"tool": tool,
                     @"status": @"fail",
                     @"exitCode": @(-1),
                     @"duration_ms": @0.0,
                     @"sha256": [NSNull null],
+                    @"expected_sha256": expectedSha ?: [NSNull null],
+                    @"digestMatched": @NO,
                     @"mode": mode,
                 }];
                 continue;
             }
 
             uint64_t tStart = PRMonotonicNowTicks();
-            PRCommandOutput *run = PRRunCommandWithTimeout(@"/usr/bin/xcrun", args, PR_XCODE_ORACLE_TIMEOUT_SECONDS);
+            PRCommandOutput *run = PRRunCommandWithTimeoutInDir(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS);
             double elapsedMs = PRMonotonicElapsedMs(tStart);
             NSString *shaHex = nil;
-            if (run.exitCode == 0) {
-                if ([mode isEqualToString:@"version_probe"]) {
-                    shaHex = PRSHA256HexForData([run.combinedText dataUsingEncoding:NSUTF8StringEncoding]);
-                } else if (outPath) {
-                    shaHex = PRSHA256HexForPath(outPath);
+            if (run.exitCode == 0 && outRel) {
+                NSString *outFull = [workDir stringByAppendingPathComponent:outRel];
+                if ([tool isEqualToString:@"coremlc"]) {
+                    // coremlc compile creates Tiny.mlmodelc inside coreml-out.
+                    NSString *nested = [outFull stringByAppendingPathComponent:@"Tiny.mlmodelc"];
+                    if ([fm fileExistsAtPath:nested]) {
+                        outFull = nested;
+                    }
                 }
+                shaHex = PRSHA256HexForPath(outFull);
             }
 
-            PRLogicXcodeToolEval ev = PRLogicEvaluateXcodeTool(1,
+            PRLogicXcodeToolEval ev = PRLogicEvaluateXcodeTool(tool.UTF8String,
+                                                               1,
                                                                run.failedToLaunch ? 1 : 0,
                                                                run.timedOut ? 1 : 0,
                                                                run.exitCode,
+                                                               run.stderrText.UTF8String ?: "",
                                                                shaHex.UTF8String,
+                                                               expectedSha.UTF8String,
                                                                elapsedMs);
             toolCodes[idx] = ev.code;
             NSString *statusKey = [NSString stringWithUTF8String:PRLogicCodeToStatusKey(ev.code)];
             if (shaHex.length > 0) {
                 [digestAccumulator appendFormat:@"%@=%@\n", tool, shaHex];
             }
-            [log addObject:[NSString stringWithFormat:@"[%@] %@ (mode=%@, exit=%d, %.1f ms, sha256=%@)\n%@",
-                            tool, statusKey, mode, run.exitCode, ev.duration_ms,
-                            shaHex ?: @"none", run.combinedText]];
+            char jbuf[512];
+            if (PRLogicFormatOracleToolJSON(jbuf, sizeof(jbuf), tool.UTF8String, statusKey.UTF8String, run.exitCode, ev.duration_ms, shaHex.UTF8String)) {
+                [log addObject:[NSString stringWithFormat:@"%s (expected=%@)\n%@",
+                                jbuf, expectedSha ?: @"none", run.combinedText]];
+            } else {
+                [log addObject:[NSString stringWithFormat:@"[%@] %@ (exit=%d, %.1f ms, sha256=%@, expected=%@)\n%@",
+                                tool, statusKey, run.exitCode, ev.duration_ms,
+                                shaHex ?: @"none", expectedSha ?: @"none", run.combinedText]];
+            }
             [oracleResults addObject:@{
                 @"tool": tool,
                 @"status": statusKey,
@@ -966,11 +1201,14 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                 @"exitCode": @(run.exitCode),
                 @"duration_ms": @(ev.duration_ms),
                 @"sha256": (shaHex.length > 0) ? shaHex : [NSNull null],
+                @"expected_sha256": expectedSha ?: [NSNull null],
+                @"digestMatched": @(ev.digest_matched ? YES : NO),
+                @"digestMismatch": @(ev.digest_mismatch ? YES : NO),
             }];
         }
 
         if (workDir) {
-            [[NSFileManager defaultManager] removeItemAtPath:workDir error:nil];
+            [fm removeItemAtPath:workDir error:nil];
         }
 
         size_t nPass = 0, nNeedsHw = 0, nWarn = 0, nFail = 0;
@@ -980,7 +1218,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             checkSHA256 = PRSHA256HexForData([digestAccumulator dataUsingEncoding:NSUTF8StringEncoding]);
         }
         if (nNeedsHw == tools.count) {
-            detail = @"Xcode command-line tools required for byte-oracle comparison.";
+            detail = @"Xcode command-line tools or Linux reference digests required for byte-oracle comparison.";
         } else {
             detail = [NSString stringWithFormat:@"%lu/%lu verified · %lu needs hardware · %lu warn · %lu failed",
                       (unsigned long)nPass, (unsigned long)tools.count,
@@ -995,10 +1233,14 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         NSString *xcodeVer = hostMeta[@"xcodeVersion"] ?: @"unavailable";
         NSString *arch = hostMeta[@"arch"] ?: @"unknown";
         double probeMs = PRMonotonicElapsedMs(startTicks);
+        // Optional Linux CI baseline reference (ms) for >= 1:1 ratio comparison (PARITY-INVARIANT.md §4).
+        NSString *linuxRefEnv = [NSProcessInfo processInfo].environment[@"INIX_LINUX_BASELINE_MS"];
+        double linuxRefMs = linuxRefEnv.length > 0 ? linuxRefEnv.doubleValue : 0.0;
         int pCode = PRLogicEvaluatePerfBaseline(isAppleSilicon ? 1 : 0,
                                                 (chip.length > 0 && ![chip isEqualToString:@"unknown"]) ? 1 : 0,
                                                 (osVer.length > 0 && ![osVer isEqualToString:@"unknown"]) ? 1 : 0,
                                                 probeMs,
+                                                linuxRefMs,
                                                 1);
         status = PRLogicCodeToCheckStatus(pCode);
         [log addObject:[NSString stringWithFormat:@"Architecture: %@", arch]];
@@ -1006,11 +1248,20 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         [log addObject:[NSString stringWithFormat:@"macOS version: %@", osVer]];
         [log addObject:[NSString stringWithFormat:@"Xcode version: %@", xcodeVer]];
         [log addObject:[NSString stringWithFormat:@"Monotonic clock probe: %.3f ms", probeMs]];
-        detail = [NSString stringWithFormat:@"%@ · %@ · Xcode: %@",
-                  chip.length > 0 ? chip : arch,
-                  osVer,
-                  xcodeVer];
-        checkMeta = hostMeta;
+        if (linuxRefMs > 0.0 && probeMs > 0.0) {
+            [log addObject:[NSString stringWithFormat:@"Linux baseline: %.3f ms (ratio %.2fx)", linuxRefMs, linuxRefMs / probeMs]];
+            detail = [NSString stringWithFormat:@"%@ · %@ · ratio %.2fx vs Linux baseline",
+                      chip.length > 0 ? chip : arch, osVer, linuxRefMs / probeMs];
+        } else {
+            [log addObject:@"NEEDS HARDWARE: Baseline captured; set INIX_LINUX_BASELINE_MS or compare in CI to verify >= 1:1 ratio."];
+            detail = [NSString stringWithFormat:@"%@ · %@ · Xcode: %@ (awaiting Linux ratio)",
+                      chip.length > 0 ? chip : arch, osVer, xcodeVer];
+        }
+        NSMutableDictionary<NSString *, id> *perfMeta = [hostMeta mutableCopy];
+        perfMeta[@"probeDurationMs"] = @(probeMs);
+        perfMeta[@"linuxReferenceMs"] = (linuxRefMs > 0.0) ? @(linuxRefMs) : [NSNull null];
+        perfMeta[@"ratio"] = (linuxRefMs > 0.0 && probeMs > 0.0) ? @(linuxRefMs / probeMs) : [NSNull null];
+        checkMeta = perfMeta;
     } else if ([checkID isEqualToString:@"gui_display"]) {
         NSNumber *scaleNum = windowInfo[@"scaleFactor"];
         double scale = scaleNum ? scaleNum.doubleValue : 0.0;
@@ -1120,6 +1371,13 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
 + (NSDictionary<NSString *, id> *)buildReportDictionary:(NSArray<PRCheckResult *> *)results
                                                language:(PRLanguage)language
                                              targetPath:(nullable NSString *)targetPath {
+    return [self buildReportDictionary:results language:language targetPath:targetPath hostMetadata:nil];
+}
+
++ (NSDictionary<NSString *, id> *)buildReportDictionary:(NSArray<PRCheckResult *> *)results
+                                               language:(PRLanguage)language
+                                             targetPath:(nullable NSString *)targetPath
+                                           hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata {
     NSUInteger passCount = 0, needsHwCount = 0, warnCount = 0, failCount = 0, skipCount = 0;
     NSMutableArray<NSDictionary<NSString *, id> *> *items = [NSMutableArray arrayWithCapacity:results.count];
     for (PRCheckResult *r in results) {
@@ -1134,7 +1392,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
     NSProcessInfo *pi = [NSProcessInfo processInfo];
     BOOL includeHostName = [pi.environment[@"INIX_INCLUDE_HOSTNAME"] isEqualToString:@"1"];
     id reportTarget = targetPath.length > 0 ? targetPath.lastPathComponent : [NSNull null];
-    NSDictionary<NSString *, id> *hostMeta = [self collectHostMetadata];
+    NSDictionary<NSString *, id> *hostMeta = hostMetadata ?: [self collectHostMetadata];
     NSMutableDictionary<NSString *, id> *report = [@{
         @"schema": @"inix.parity-runner.report.v1.1",
         @"generatedAt": PRNowISO8601(),

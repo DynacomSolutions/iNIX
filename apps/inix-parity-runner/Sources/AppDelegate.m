@@ -45,8 +45,10 @@
 @property (strong, nonatomic) NSButton *clearTargetButton;
 @property (strong, nonatomic) NSButton *quarantineCheckbox;
 @property (strong, nonatomic) NSButton *runButton;
-@property (strong, nonatomic) NSButton *copyJSONButton;
+@property (strong, nonatomic) NSButton *jsonCopyButton;
 @property (strong, nonatomic) NSButton *exportButton;
+@property (copy, nonatomic, nullable) NSDictionary<NSString *, id> *cachedHostMetadata;
+@property (assign, nonatomic) BOOL hasCompletedRun;
 @property (strong, nonatomic) NSTextField *summaryLabel;
 @property (strong, nonatomic) NSStackView *checksStack;
 @property (strong, nonatomic) NSScrollView *checksScroll;
@@ -68,6 +70,8 @@
         _results = [[PRRunner defaultChecks] mutableCopy];
         _runQuarantineProbe = YES;
         _isRunning = NO;
+        _hasCompletedRun = NO;
+        _cachedHostMetadata = nil;
         _updateState = PRUpdateStateIdle;
         _currentVersion = [PRAppVersion currentBundleVersion];
     }
@@ -260,13 +264,13 @@
     self.runButton = [NSButton buttonWithTitle:@"" target:self action:@selector(runAllChecks:)];
     self.runButton.bezelStyle = NSBezelStyleRounded;
     self.runButton.keyEquivalent = @"\r";
-    self.copyJSONButton = [NSButton buttonWithTitle:@"" target:self action:@selector(copyReportJSON:)];
+    self.jsonCopyButton = [NSButton buttonWithTitle:@"" target:self action:@selector(copyReportJSON:)];
     self.exportButton = [NSButton buttonWithTitle:@"" target:self action:@selector(exportReports:)];
     self.summaryLabel = [NSTextField wrappingLabelWithString:@""];
     self.summaryLabel.font = [NSFont systemFontOfSize:12.5];
     self.summaryLabel.textColor = [NSColor secondaryLabelColor];
     [actionRow addArrangedSubview:self.runButton];
-    [actionRow addArrangedSubview:self.copyJSONButton];
+    [actionRow addArrangedSubview:self.jsonCopyButton];
     [actionRow addArrangedSubview:self.exportButton];
     [actionRow addArrangedSubview:self.summaryLabel];
     [mainStack addArrangedSubview:actionRow];
@@ -353,7 +357,8 @@
         ? [PRLocalizer text:@"button.running" language:self.language]
         : [PRLocalizer text:@"button.run_all" language:self.language];
     self.runButton.enabled = !self.isRunning;
-    self.copyJSONButton.title = [PRLocalizer text:@"button.copy_json" language:self.language];
+    self.jsonCopyButton.title = [PRLocalizer text:@"button.copy_json" language:self.language];
+    self.jsonCopyButton.enabled = (self.hasCompletedRun && !self.isRunning);
     self.exportButton.title = [PRLocalizer text:@"button.export" language:self.language];
     [self updateFooterLocalization];
     [self updateSummaryLabel];
@@ -628,6 +633,7 @@
     [self applyLocalization];
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSDictionary<NSString *, id> *hostMeta = [PRRunner collectHostMetadata];
         for (NSUInteger idx = 0; idx < snapshot.count; idx++) {
             NSString *cid = snapshot[idx].checkID;
             PRCheckResult *updated = [PRRunner runCheckWithID:cid
@@ -643,6 +649,8 @@
             });
         }
         dispatch_async(dispatch_get_main_queue(), ^{
+            self.cachedHostMetadata = hostMeta;
+            self.hasCompletedRun = YES;
             self.isRunning = NO;
             [self applyLocalization];
         });
@@ -651,9 +659,11 @@
 
 - (void)copyReportJSON:(id)sender {
     (void)sender;
+    if (!self.hasCompletedRun || self.isRunning) return;
     NSDictionary *report = [PRRunner buildReportDictionary:self.results
                                                   language:self.language
-                                                targetPath:self.targetPath];
+                                                targetPath:self.targetPath
+                                              hostMetadata:(self.cachedHostMetadata ?: @{})];
     NSError *error = nil;
     NSData *jsonData = [NSJSONSerialization dataWithJSONObject:report
                                                        options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys

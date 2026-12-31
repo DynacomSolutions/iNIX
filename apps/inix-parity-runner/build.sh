@@ -70,9 +70,12 @@ with open(dst, "wb") as fh:
     plistlib.dump(data, fh, sort_keys=True)
 PY
 
-# Copy localizations.
+# Copy localizations and bundled oracle fixtures.
 cp -R "$APP_DIR/Resources/en-GB.lproj" "$CONTENTS/Resources/en-GB.lproj"
 cp -R "$APP_DIR/Resources/th.lproj" "$CONTENTS/Resources/th.lproj"
+if [[ -d "$APP_DIR/Resources/fixtures" ]]; then
+  cp -R "$APP_DIR/Resources/fixtures" "$CONTENTS/Resources/fixtures"
+fi
 
 # Generate deterministic multi-resolution AppIcon.icns.
 python3 -I "$APP_DIR/scripts/generate_icns.py" --out "$CONTENTS/Resources/AppIcon.icns"
