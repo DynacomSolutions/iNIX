@@ -2,6 +2,8 @@
 
 This document describes the on-demand Apple ARM regression suite (`mo-ao6s0c`) implemented in `.github/workflows/arm-full-regression.yml`.
 
+All work in this suite is bound by the [Zero-Gaps and Performance Parity Invariant](PARITY-INVARIANT.md).
+
 ## Goals
 
 - Keep PR and push CI (`.github/workflows/ci.yml`) fast with diff-selected checks and a single always-run gate.
