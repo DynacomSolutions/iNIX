@@ -1,5 +1,8 @@
 # 11.INIX-058: platform and feature verdict
 
+> **Superseded in part by [`docs/PARITY-INVARIANT.md`](../PARITY-INVARIANT.md) (`mo-5l6mu6`) and `mo-03tg72`.**
+> Historical snapshot (2026-10-28). Earlier labels in this document that mark non-`x86_64` Apple ARM capabilities as `dropped`, `dropped by the owner`, or `unsupported` are **superseded**: only `macOS x86_64` (and Rosetta) is deferred. Every Apple Silicon / ARM capability stays in scope for `Verified` parity at `>= 1:1` native performance, including Developer ID Installer `.pkg` (un-dropped under `mo-03tg72`), visionOS `.reality` / `reality-assets` (partial, PR #63 / PR #68), and physical-device verification (`Needs Hardware` / yellow, never red `Dropped`).
+
 Date 2026-10-28. Base: origin/main after #509, with the board state of branch `board-20261028b` (#487, not yet merged) as the source of truth for row status. Every claim is read from `TASKS.md` notes, `docs/research/*.md`, `docs/research/*results.json` and `docs/research/evidence/*.json` as committed. Nothing was run for this row. A claim with no citation is marked `unverified`. Rows are taken as done or open per `board-20261028b`. Open PRs at push time: #500 (7.INIX-493, last 2 tvOS renditions) and #505 (7.INIX-501, `pauth-lr`); nothing in this report depends on them.
 
 Goal under test: build, sign and run Apple-platform apps from Linux with no macOS present. The Mac (`mac-vm-apple`, Xcode 26.0 on macOS 26.0; `apple-xcode27`, Xcode 27.0 on macOS 26.5) is an oracle only.
@@ -40,7 +43,7 @@ Goal under test: build, sign and run Apple-platform apps from Linux with no macO
 
 | Missing | Effect | Row |
 |---|---|---|
-| Any physical Apple device | Device install, launch and run are unverified for every target. | 8.INIX-434 (blocked, owner), 7.INIX-436 (parked), dropped: 10.INIX-257, 7.INIX-180, 7.INIX-287, 8.INIX-265 |
+| Any physical Apple device | Device install, launch and run are unverified for every target. | 8.INIX-434 (blocked, owner), 7.INIX-436 (parked), Needs Hardware / superseded (`docs/PARITY-INVARIANT.md`): 10.INIX-257, 7.INIX-180, 7.INIX-287, 8.INIX-265 |
 | visionOS apps do not launch on the VM (SurfBoard crash from a `backboardd` abort in PHASE audio) | visionOS launch and run of apps is unverified. Command-line binaries do run. | 10.INIX-466 #464 (run 40248517446) did not fix audio; 10.INIX-485 `blocked_on_owner` (parked; the fix needs host SIP off, .cluster row 75.359) |
 | Real macOS 27 host; x86_64 slice run | The Linux-built MacLab, notarised and stapled, passes Gatekeeper with assessments enabled on both Mac VM images (macOS 26.5 arm64); the unnotarised copy is rejected. The x86_64 slice was never run and no real macOS 27 host exists. | 8.INIX-297 #512 |
 | Old-OS back-deployment (OS below the Swift 5.5 threshold) | Unverified. The VM host refuses the legacy runtimes. | 4.INIX-427 (blocked) |
@@ -49,9 +52,9 @@ Goal under test: build, sign and run Apple-platform apps from Linux with no macO
 | rcodesign-signed universal MacLab | Exits 137, "Launchd job spawn failed"; the same app signed by `codesign --deep` runs. | 10.INIX-508 (open) |
 | Test bundles run on visionOS | Built, never executed. (tvOS and watchOS 27.0 UI tests pass, see 3.3 and 3.4.) | 2.INIX-196 #237 |
 | iOS 27 simulator cell for visionOS | Parked with 10.INIX-485. | 10.INIX-258 #491 |
-| Developer ID Installer `.pkg` | Dropped. The notarised `.app` in zip and dmg is the shipped form. | 8.INIX-296 (dropped) |
+| Developer ID Installer `.pkg` | **In scope (un-dropped under `mo-03tg72`; see `docs/PARITY-INVARIANT.md`).** Previously listed as dropped when `.app` in zip and dmg was the shipped form. | 8.INIX-296 (superseded by `mo-03tg72`) |
 | App Review, TestFlight install, release | Not done by rule. Every Store check stops at "processing VALID" or `altool --validate-app`. | 8.INIX-273/274, 8.INIX-286 |
-| Real certificate issuance from a CSR, device registration | Dropped by the owner. | 8.INIX-142, 8.INIX-143 (dropped) |
+| Real certificate issuance from a CSR, device registration | **Superseded by `docs/PARITY-INVARIANT.md` (`mo-5l6mu6`).** Previously recorded as dropped by the owner (historical 2026-10-28 snapshot); not a permanent parity drop. | 8.INIX-142, 8.INIX-143 (superseded) |
 | Xcode 27.1 SDK compile | Shown for iOS and the iOS simulator (SDK 27.1, API canaries and the iOS lab, 5.INIX-518). tvOS, watchOS, visionOS and macOS: the 27.1 image ships 27.0 SDKs for them, so they stay 27.0. | `inix-518-sdk-27-1-stable.md` |
 | `att-expanded` | Unmapped. 27.1 `ATTrackingManager.h` has no expanded-prompt API. Re-check weekly for a 27.2 image. | 5.INIX-453 (blocked) |
 | Linux-side watch slots `longLook`, `quickLook`, `notificationCenter` | Negative result: actool 24127 and Xcode 27 actool 25098 place no size for these over a wide sweep; `watchcar.py` keeps refusing them. | 4.INIX-379 #488 (runs 40652111955, 40653315740) |
@@ -109,9 +112,9 @@ The generated capability matrix covers watchOS and visionOS API rows only and ha
 - Platform rejection is tested: wrong SDK, wrong triple, unavailable symbol, extension-unsafe API, missing resource; no silent iOS fallback for tvOS (6.INIX-034 #154).
 - Apple refused: ASC error codes 90513 and 90970 (tvOS and visionOS icons) until the Linux Assets.car writers were fixed; 90236, 90230, 90264, 90270, 90255 and 90229 for the first macOS packages (8.INIX-273/274); `Missing Code Signing Entitlements` and `application-identifier` not allowed for nested bundles until each child had its own ID and profile (8.INIX-286); `altool --validate-app` with "Missing Provisioning Profile" for development and ad hoc IPAs (8.INIX-263/264); `simctl` LaunchdSimError 162 for simulator signatures that carry entitlements (8.INIX-424); the Metal compiler service aborts on each LLVM 22 attribute encoding (4.INIX-439 #388); `performAccessibilityAudit` "Invalid XCUIApplication" (2.INIX-490).
 
-### 2.4 Parked or dropped by the owner
+### 2.4 Historical parked or superseded items
 
-Parked: 10.INIX-485 (visionOS simulator audio, host SIP off), 7.INIX-436 (physical Apple Watch), 8.INIX-434 (owner's iPhone), 5.INIX-453 (27.2 image). Dropped: 10.INIX-257, 7.INIX-180, 7.INIX-287, 8.INIX-265, 8.INIX-142, 8.INIX-143, 8.INIX-296.
+Parked: 10.INIX-485 (visionOS simulator audio, host SIP off), 7.INIX-436 (physical Apple Watch — `Needs Hardware`), 8.INIX-434 (owner's iPhone — `Needs Hardware`), 5.INIX-453 (27.2 image). **Superseded (`docs/PARITY-INVARIANT.md`, `mo-5l6mu6`, `mo-03tg72`):** Historical 2026-10-28 "dropped" labels on 10.INIX-257, 7.INIX-180, 7.INIX-287, 8.INIX-265, 8.INIX-142, 8.INIX-143, and 8.INIX-296 (Developer ID Installer `.pkg`, un-dropped under `mo-03tg72`) are superseded; no non-`x86_64` capability is dropped.
 
 ## 3. Verdict by target and stage
 
@@ -128,8 +131,8 @@ iPadOS is the same SDK and the same binary; `UIDeviceFamily` and the iPad layout
 | resources and assets | partial | `actool` stand-in equal to Xcode 26.0 for images, colours, legacy icon (33 of 33, `inix-018-evidence.json`); nibs 224 of 231 byte-equal (#474); xcstrings byte-equal on 39 files (`inix-086-evidence.json`); Core Data, Core ML, Metal as in 2.1 and 2.2; App Intents metadata equal on 22 probes (#405) | Icon Composer flattened 1024 px images not glass-rendered (4.INIX-509); Xcode 27 whole cars 6 of 9 (watchOS only); texture sets not byte-exact; storyboards only for covered shapes |
 | sign | demonstrated | rcodesign; Apple `codesign --verify --deep --strict` accepts ad hoc (#216, run 39162342711) and the real Dynacom chain (#382, run 39903758141; #325); profile seal (#206) | Development and ad hoc profiles not creatable (0 devices). Identity chain with a throwaway root fails `CSSMERR_TP_NOT_TRUSTED` on the Mac, as expected |
 | package | demonstrated | `.app`, `.ipa`, `.xcarchive`; Xcode archive equals ours in `oracle.py roundtrip` (#398, run 39919335560); signed outputs byte-reproducible (`inix-112-evidence.json`, 16 of 16) | Xcode-exported IPA members (`SwiftSupport/`, `Symbols/`) not compared: `-exportArchive` needs a signing identity |
-| install | simulator demonstrated; device unverified | iPhone and iPad simulator install and launch (#382, run 39903758141; #186, run 39091364003) | No device. OTA dropped |
-| launch and run | simulator demonstrated; device unverified | iOS 26.0 (#179, run 39087657573; #305, run 39701451019); iOS 27.0 unpatched (`inix-258-evidence.json`, run 40652298765) | UI and hardware assertions not run (10.INIX-257 dropped); x86 Linux simulator is a negative result |
+| install | simulator demonstrated; device unverified | iPhone and iPad simulator install and launch (#382, run 39903758141; #186, run 39091364003) | No device (`Needs Hardware`). OTA verification pending (`docs/PARITY-INVARIANT.md`) |
+| launch and run | simulator demonstrated; device unverified | iOS 26.0 (#179, run 39087657573; #305, run 39701451019); iOS 27.0 unpatched (`inix-258-evidence.json`, run 40652298765) | UI and hardware assertions not yet run (10.INIX-257, `Needs Hardware` — see `docs/PARITY-INVARIANT.md`); x86 Linux simulator is a negative result |
 | test | partial | XCTest and XCUITest bundles built on Linux; XCTest, UI test with the Linux-assembled runner pass on iOS 26.0 (#281 runs 39650868057, 39657386001; #293 runs 39688417115, 39689275466); Xcode 27 iOS 27.0: runner works (`inix-386-evidence.json`, runs 40652077019, 40653129900) | Swift Testing `@Test` executes on macOS and the iOS 27.0 simulator, hosted and hostless (#509, 2.INIX-500); VoiceOver `moveForward` and `currentSpeech` work, `moveIn`, `moveOut` open (2.INIX-506) |
 | distribute | demonstrated to ASC processing | Linux-built, Linux-signed IPA VALID, build 417760 (#185, `inix-273-results.json`); `altool --validate-app` on the real-identity IPA (#325); iOS extensions VALID (#344, `inix-286-results.json`) | Stops at processing. No TestFlight, review or release |
 
@@ -141,7 +144,7 @@ iPadOS is the same SDK and the same binary; `UIDeviceFamily` and the iPad layout
 | link | demonstrated | same; universal binary; Swift Build build of the lab (#164, #193) | `ld64.lld` writes ptrauth ABI v1 for arm64e executables (#381) |
 | resources and assets | partial | as 3.1; AppKit nib loads (#474); `.mom` 110 of 110 byte-equal, `.omo` 124 of 124 (#510), `mapc` (#447, #448, #504) | `.omo` refuses non-ASCII names and entities with 1366 or more SQL keys |
 | sign | demonstrated | Developer ID with Apple timestamp (#196, `inix-269-results.json`); hardened runtime and entitlements; nested XPC, login item, plug-in, helper (`inix-040-results.json`); Apple `codesign --verify` valid (#216; `inix-270-results.json`) | the 8.INIX-270 `spctl` pass was with assessments off; 8.INIX-297 #512 repeats it with assessments enabled |
-| package | demonstrated | `.app`, zip, pure HFS+ dmg (`hdiutil verify` VALID, mounts, fsck_hfs OK: #268, run 39639408468), App Store `.pkg` | Developer ID Installer `.pkg` dropped |
+| package | demonstrated | `.app`, zip, pure HFS+ dmg (`hdiutil verify` VALID, mounts, fsck_hfs OK: #268, run 39639408468), App Store `.pkg` | Developer ID Installer `.pkg` in scope (un-dropped under `mo-03tg72`; see `docs/PARITY-INVARIANT.md`) |
 | install | partial | App mounted from the dmg on the VM; stapled app passes `codesign` and `stapler validate` (`inix-270-results.json`) | No real macOS 27 host (8.INIX-297 #512) |
 | launch and run | partial | macOS 26.0 native lifecycle cell: launch, stay alive, terminate (#305, run 39701451019); Linux-built ASan, UBSan, coverage binaries (#165, run 39076750083) | Notarised, stapled Linux-built MacLab passes Gatekeeper with assessments enabled on both VM images, macOS 26.5 arm64; unnotarised copy rejected (#512). x86_64 slice and Rosetta runs unverified |
 | test | partial | XCTest bundle loads on macOS 26.0 (#281) | macOS XCUITest runner blocked on the VM session (10.INIX-507, #506); Swift Testing `@Test` runs on macOS (#509) |
@@ -171,7 +174,7 @@ iPadOS is the same SDK and the same binary; `UIDeviceFamily` and the iPad layout
 | sign | demonstrated | Apple `codesign` valid (#216); Apple writes a SHA-1 primary CodeDirectory only below minos 12; stand-in matches (#394) | |
 | package | demonstrated | companion, independent and watchOS-only layouts (#182, `inix-044-results.json`); keys equal Xcode except a `UIRequiredDeviceCapabilities` and a `MinimumOSVersion` difference (#394, run 39911934513) | App Store watch profiles carry Platform iOS |
 | install | simulator demonstrated | paired install; watchOS-only; companion and independent (#394, run 39904957215; #349) | `simctl install` does not push the `Watch/` app. No device |
-| launch and run | simulator partial | launch fixed by dropping entitlements from simulator signatures (#349); `sendMessage` and `updateApplicationContext` 6 of 6 (#393); watchOS 27.0 cell (`inix-258-evidence.json`) | `transferUserInfo`, `transferFile` 0 of 6 (simulator limit). arm64_32 on hardware dropped |
+| launch and run | simulator partial | launch fixed by dropping entitlements from simulator signatures (#349); `sendMessage` and `updateApplicationContext` 6 of 6 (#393); watchOS 27.0 cell (`inix-258-evidence.json`) | `transferUserInfo`, `transferFile` 0 of 6 (simulator limit). `arm64_32` on hardware pending (`Needs Hardware` — see `docs/PARITY-INVARIANT.md`) |
 | test | demonstrated on the 27.0 simulator | watch test bundles built (#237, `inix-196-evidence.json`); UI tests pass from a Linux-assembled runner (10.INIX-495 #506) | Simulator only |
 | distribute | partial | companion IPA VALID (#344, `inix-286-results.json`); legacy iPhone placeholder with watch-only app VALID | Standalone watchOS-only IPA has no validation path (negative result); profile device lists need registered devices (8.INIX-435) |
 
@@ -181,11 +184,11 @@ iPadOS is the same SDK and the same binary; `UIDeviceFamily` and the iPad layout
 |---|---|---|---|
 | compile | demonstrated | `inix-010-evidence.json`, `inix-037-evidence.json`, `inix-216-evidence.json`; sanitizers xros, xrossim (#355) | `reality-assets` compile still `not run` in the generated matrix |
 | link | demonstrated | same; Swift Build route (#274, OS byte 0x8b); Linux ASan, UBSan, coverage binaries run on the visionOS 26.0 simulator (#355, run 39905788087) | Swift sanitizer binaries, TSan, LSan on xros not run |
-| resources and assets | partial | solid image stack icon (7.INIX-149), textures (7.INIX-237), grey sheets (7.INIX-238), `inix-289`, atlas (`inix-311`); normal field exact on 71 layers (#392); `.rkassets` to USDZ packer; `realitytool` run on the Mac (7.INIX-249) | `.reality` unsupported on Linux; one 1008 rendition differs by 147 bytes; 1024 px layers only; Xcode 26 actool for textures |
+| resources and assets | partial | solid image stack icon (7.INIX-149), textures (7.INIX-237), grey sheets (7.INIX-238), `inix-289`, atlas (`inix-311`); normal field exact on 71 layers (#392); `.rkassets` to USDZ packer; `realitytool` run on the Mac (7.INIX-249) | `.reality` is `partial` on Linux (native CoreRE binary writer missing Linux implementation work; see `docs/PARITY-INVARIANT.md`, PR #63, PR #68); one 1008 rendition differs by 147 bytes; 1024 px layers only; Xcode 26 actool for textures |
 | sign | demonstrated | Apple `codesign` valid (#216) | |
 | package | demonstrated | IPA (#182); ASC accepts (#185) | Uses an iOS-type App Store profile |
 | install | simulator demonstrated | install and bundle id (#305, #394) | No device |
-| launch and run | simulator unsupported for apps | SurfBoard crash for every app, including Apple's Preferences (#305, #345, #443); cause is the audio server in the VM (`inix-435-vm-simulator-limits.md`); not fixed (#464) | Parked: 10.INIX-485 (host SIP off). Per-API probes that pass are command-line cells |
+| launch and run | partial | On Linux under `dxrun` (`mo-4zvmmv`), SurfBoard opens a SwiftUI app and captures its window (aligned with `inix-038-capability-matrix.md:79`). On the Mac VM, SurfBoard crashes for every app, including Preferences (#305, #345, #443; audio server in the VM, `inix-435-vm-simulator-limits.md`; not fixed #464) | Mac VM capture awaits 10.INIX-485 (host SIP off). Per-API probes that pass are command-line cells |
 | test | unverified | visionOS test bundles built (`inix-196-evidence.json`) | Never executed |
 | distribute | demonstrated to ASC processing | visionOS IPA VALID, build 417776 (#185); `altool --validate-app` VALID (#344) | |
 
@@ -217,7 +220,7 @@ iPadOS is the same SDK and the same binary; `UIDeviceFamily` and the iPad layout
 
 - Demonstrated from Linux with Apple acceptance on the Mac: compile and link for all six platforms; ad hoc and real-identity signing for all six; packaging for all six; Store-side processing (VALID) for iOS, tvOS, visionOS, macOS and the iPhone and watch companion, nested bundles included; macOS notarisation, stapling and Apple tool checks.
 - Partial: assets and resources (byte-equality is incomplete, texture sets, Icon Composer, whole cars on Xcode 27), test (bundles run on iOS and macOS 26.0 only for XCTest; the Xcode 27 run is partial), watch and macOS launch details.
-- Unsupported or negative: x86 Linux simulators, Linux-only macOS guest, Darling, `.reality`, general MSL front end, watchOS-only IPA validation.
+- Negative results (non-product host limits): x86 Linux simulators, Linux-only macOS guest, Darling. Current status per item (see `docs/PARITY-INVARIANT.md`): `.reality` is `partial` (native CoreRE binary writer missing Linux implementation), general MSL front end is `partial` (Apple's Windows `metal.exe` under Wine used in the interim), and bare watchOS-only IPA validation is `refusal` (Apple StoreConnect refusal rule).
 - Unverified: every physical device stage, visionOS app launch, real macOS 27 host, x86_64 slice runs, tvOS/watchOS/visionOS test execution, old-OS back-deployment, Xcode 27.1 compile.
 - Every Mac result here is evidence for the Linux path, not a build input. No stage in this report needed a Mac to produce its artefact.
 

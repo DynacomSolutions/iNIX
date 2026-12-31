@@ -65,4 +65,4 @@ A `Partial` status is strictly temporary while remaining implementation or verif
 - Reject any matrix, report, or UI that renders a `Needs Hardware` item in red instead of yellow.
 - Reject any change that removes or weakens parity, regression, or performance checks.
 - Verify public repository hygiene with `python3 -I scripts/ci/check_oss_hygiene.py --tree --strict --public-ci`.
-- See [Full Apple ARM Regression Suite](arm-regression-suite.md) for the on-demand regression workflow. It currently covers 5 Apple ARM targets (`iphone-ios-arm64`, `ipad-ipados-arm64`, `tvos-arm64`, `macos-arm64`, and `watchos-arm64`) and passes `--skip-visionos`. visionOS (`xrOS arm64`) remains in scope under the zero-gaps invariant, and adding the visionOS regression leg is active work (tracked in Momento `mo-5l6mu6`), not deferred.
+- See [Full Apple ARM Regression Suite](arm-regression-suite.md) for the on-demand regression workflow. It covers all 6 Apple ARM targets (`iphone-ios-arm64`, `ipad-ipados-arm64`, `tvos-arm64`, `macos-arm64`, `watchos-arm64`, and `visionos-xros-arm64`) and runs `scripts/swiftbuild/standins/selftest.py` without `--skip-visionos`.

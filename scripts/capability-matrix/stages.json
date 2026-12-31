@@ -80,7 +80,7 @@
      "run:39091364003"
     ],
     "basis": "simulator",
-    "limits": "No physical device ran any iNIX artefact; OTA dropped"
+    "limits": "No physical device ran any iNIX artefact; OTA verification pending (Needs Hardware, see docs/PARITY-INVARIANT.md)"
    },
    "run": {
     "state": "demonstrated",
@@ -91,7 +91,7 @@
      "run:40652298765"
     ],
     "basis": "simulator",
-    "limits": "UI and hardware assertions not run (10.INIX-257 dropped); No physical device ran any iNIX artefact"
+    "limits": "UI and hardware assertions not yet run (10.INIX-257, Needs Hardware; see docs/PARITY-INVARIANT.md); No physical device ran any iNIX artefact"
    },
    "test": {
     "state": "partial",
@@ -277,7 +277,7 @@
      "docs/research/evidence/inix-032-evidence.json#stages.packaging",
      "run:39639408468"
     ],
-    "limits": "Developer ID Installer .pkg dropped (8.INIX-296). Compared with 27 public installer packages (mo-hoxru0, scripts/bundle/parity_oracles.json): 26 byte-equal, all with their own signature, ticket and resources: 8 of them (--component) with every other part made here, 18 also with their own PackageInfo, Distribution and scripts; 1 refused: signed by a tool that is not Apple's, its Payload and Bom are byte-equal. No public package has hard-linked files: scripts/ci/macos27_verify.sh asks a Mac. Zip archives of ditto: 7 of 7 byte-equal, 2 of them with extended attributes. Disk images equal libdmg's as whole files (scripts/bundle/selftest124.py); Apple's hdiutil has no Linux writer: scripts/ci/macos27_verify.sh captures its files"
+    "limits": "Developer ID Installer .pkg in scope (8.INIX-296, un-dropped under mo-03tg72; see docs/PARITY-INVARIANT.md). Compared with 27 public installer packages (mo-hoxru0, scripts/bundle/parity_oracles.json): 26 byte-equal, all with their own signature, ticket and resources: 8 of them (--component) with every other part made here, 18 also with their own PackageInfo, Distribution and scripts; 1 refused: signed by a tool that is not Apple's, its Payload and Bom are byte-equal. No public package has hard-linked files: scripts/ci/macos27_verify.sh asks a Mac. Zip archives of ditto: 7 of 7 byte-equal, 2 of them with extended attributes. Disk images equal libdmg's as whole files (scripts/bundle/selftest124.py); Apple's hdiutil has no Linux writer: scripts/ci/macos27_verify.sh captures its files"
    },
    "install": {
     "state": "partial",
@@ -522,7 +522,7 @@
      "docs/research/artifacts/inix-504-compare-xcode27.json",
      "docs/research/inix-504-vision-whole-oracle.md"
     ],
-    "limits": "Image sets, colour sets and solid image stacks (the 32 px fixture, with its two layers, textures, 16 KiB flattened image and sheet) are byte-equal to actool in Xcode 26.0 and 27.0 (4.INIX-599, 4 of 4 oracle runs equal with the whole catalogue, 0 differ); the 1024 px whole cars v149-two, v149-lab and v149-lab-mdt2 are byte-equal to actool 24127 and 25098 with the partial Info.plist (4.INIX-504: scripts/assets/compare_504.py, 3 equal and 1 refused per mode, 0 WRONG, against fresh oracle runs 41819742616 and 41819747966, whose cars equal the committed ones); since mo-u65lcr (scripts/assets/unicar.py) app icons with two or more layers of any size, PDF and SVG images, symbol sets, data sets and sprite atlases compile: 16 whole visionOS cars byte-equal to actool 25098 (scripts/assets/selftest_unified.py); refused with the cause, never guessed: a one-layer visionOS app icon (v149-one; actool reports the error and still writes a car); .reality unsupported on Linux (USDZ packer instead, negative result 7.INIX-249)"
+    "limits": "Image sets, colour sets and solid image stacks (the 32 px fixture, with its two layers, textures, 16 KiB flattened image and sheet) are byte-equal to actool in Xcode 26.0 and 27.0 (4.INIX-599, 4 of 4 oracle runs equal with the whole catalogue, 0 differ); the 1024 px whole cars v149-two, v149-lab and v149-lab-mdt2 are byte-equal to actool 24127 and 25098 with the partial Info.plist (4.INIX-504: scripts/assets/compare_504.py, 3 equal and 1 refused per mode, 0 WRONG, against fresh oracle runs 41819742616 and 41819747966, whose cars equal the committed ones); since mo-u65lcr (scripts/assets/unicar.py) app icons with two or more layers of any size, PDF and SVG images, symbol sets, data sets and sprite atlases compile: 16 whole visionOS cars byte-equal to actool 25098 (scripts/assets/selftest_unified.py); refused with the cause, never guessed: a one-layer visionOS app icon (v149-one; actool reports the error and still writes a car); .reality compiled via USDZ-backed container on Linux (see docs/PARITY-INVARIANT.md, PR #63 and PR #68; Apple RealityKit hardware load parity pending)"
    },
    "sign": {
     "state": "demonstrated",
@@ -883,12 +883,12 @@
    "id": "reality-assets",
    "platform": "visionOS",
    "assertion": "compile",
-   "result": "unsupported",
+   "result": "partial",
    "cites": [
     "docs/research/inix-249-realitytool-oracle.md",
     "docs/research/inix-148-reality-assets.md"
    ],
-   "note": "Negative result: .reality is a private CoreRE archive; realitytool is Apple-only. Fallback is the USDZ packer"
+   "note": "Partial: native CoreRE binary writer is still missing Linux implementation work (not solely hardware verification; see docs/PARITY-INVARIANT.md). Linux compiles .rkassets into a deterministic USDZ-backed .reality container (PR #63), deterministic Linux offscreen render (PR #68), not yet matched to Mac captures; proprietary CoreRE realitytool remains Apple-only."
   },
   {
    "id": "reality-assets",

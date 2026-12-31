@@ -109,6 +109,12 @@ jobs:
             sdk_var: ''
             sdk_available: 'false'
             selftest: python3 -I scripts/watchos-lab/selftest.py
+          - target: visionos-xros-arm64
+            device_family: vision-pro
+            runner: ubuntu-24.04-arm
+            sdk_var: ''
+            sdk_available: 'false'
+            selftest: python3 -I scripts/visionos-lab/selftest.py
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -299,7 +305,7 @@ jobs:
           python3 -I scripts/reality/reality710.py selftest
           python3 -I scripts/metal-wine/standin_selftest.py
           python3 -I scripts/appletools/selftest.py General540
-          python3 -I scripts/swiftbuild/standins/selftest.py --skip-visionos
+          python3 -I scripts/swiftbuild/standins/selftest.py
           python3 -I scripts/bundle/pkg_oracle.py --self-test
           python3 -I scripts/bundle/apple_pkg.py --self-test
           python3 -I scripts/bundle/productsign.py --self-test
@@ -512,6 +518,7 @@ jobs:
                   "tvos-arm64",
                   "macos-arm64",
                   "watchos-arm64",
+                  "visionos-xros-arm64",
               ],
               "deferred_targets": ["macos-x86_64"],
               "jobs": jobs,

@@ -33,6 +33,8 @@ STATUS_LABELS = {
     "matched": "Byte-matched",
     "supported": "Supported",
     "partial": "Partial",
+    "needs-hardware": "Needs Hardware",
+    "refusal": "Invalid-input refusal",
     "unsupported": "Unsupported",
 }
 
@@ -633,9 +635,9 @@ def _interface_features() -> list[dict[str, Any]]:
         _feature(
             "ib-refusal-uikit-macos-cross-compile",
             "Refusal of cross-toolkit XIB and storyboard inputs",
-            "unsupported",
+            "refusal",
             ["iOS", "macOS"],
-            "Internal module split: xib2nib.py CLI dispatches Cocoa files to macnib, while inner UIKit/AppKit helpers refuse cross-toolkit inputs.",
+            "Intentional invalid-input refusal (internal module split): xib2nib.py CLI dispatches Cocoa files to macnib, while inner UIKit/AppKit helpers refuse cross-toolkit inputs.",
             "scripts/ib/selftest.py (test_unsupported_input_is_rejected)",
         ),
         _feature(
@@ -933,10 +935,10 @@ def _asset_features() -> list[dict[str, Any]]:
         ),
         _feature(
             "assets-refusal-symbol-validation",
-            "Refusal of invalid or unsupported SF Symbol templates",
-            "unsupported",
+            "SF Symbol validation and unimplemented symbol features",
+            "partial",
             ALL_PLATFORMS,
-            "Refuses symbol templates missing Regular-M or guides, v8.0+ format, non-group glyphs, transform styles, mismatched points or stroked variable layers.",
+            "Refuses invalid symbol templates (missing Regular-M or guides, mismatched points) and still refuses Apple-supported stroked variable layers (see scripts/assets/symbolcar.py:317), v8.0+ format, non-group glyphs and transform styles pending Linux implementation.",
             "scripts/assets/symbolcar.py; scripts/assets/selftest_unified.py (REFUSED)",
         ),
         _feature(
@@ -966,9 +968,9 @@ def _asset_features() -> list[dict[str, Any]]:
         _feature(
             "assets-refusal-json-and-device-validation",
             "Refusal of invalid JSON types, NaN and mismatched target devices",
-            "unsupported",
+            "refusal",
             ALL_PLATFORMS,
-            "Refuses NaN values, wrong JSON field types (even in skipped platform sets) and unknown or mismatched target devices.",
+            "Intentional invalid-input refusal: refuses NaN values, wrong JSON field types (even in skipped platform sets) and unknown or mismatched target devices.",
             "scripts/assets/selftest_unified.py (REFUSED: json-*, device-*)",
         ),
     ]
@@ -1115,25 +1117,25 @@ def _data_model_features() -> list[dict[str, Any]]:
         _feature(
             "dm-refusal-address-ordered-omo-subentities",
             "Refusal of unmeasured .omo subentity hierarchies",
-            "unsupported",
+            "partial",
             ALL_PLATFORMS,
-            "Refuses unmeasured .omo subentity hierarchies because their flattened order depends on CFSet object addresses; only measured oracle hierarchies in FLATTENED are emitted (135 of 135 byte-equal in omo3 across three momc runs).",
+            "Refuses unmeasured .omo subentity hierarchies because their flattened order depends on CFSet object addresses; only measured oracle hierarchies in FLATTENED are emitted (135 of 135 byte-equal in omo3 across three momc runs). Pending additional Apple momc oracle capture.",
             "scripts/appletools/coredata.py (_flattened); scripts/appletools/selftest.py",
         ),
         _feature(
             "dm-refusal-case-nfc-collisions",
             "Refusal of NFC-equivalent duplicate names",
-            "unsupported",
+            "partial",
             ALL_PLATFORMS,
-            "Refuses Core Data model names that differ only in Unicode canonical equivalence (NFC/NFD) because their sort order is not verified against momc.",
+            "Refuses Core Data model names that differ only in Unicode canonical equivalence (NFC/NFD) because their sort order is not yet verified against Apple momc oracle.",
             "scripts/appletools/coredata.py (nsort)",
         ),
         _feature(
             "dm-refusal-legacy-tools-indexes",
             "Indexes from tools older than 12141 or non-Automatic minimumToolsVersion",
-            "unsupported",
+            "partial",
             ALL_PLATFORMS,
-            "Refuses indexed attributes and compound indexes in models saved with lastSavedToolsVersion below 12141 or non-Automatic minimumToolsVersion because Apple's legacy index encoding is unmeasured (IndexB, IndexC, IndexE, IndexI, Older).",
+            "Refuses indexed attributes and compound indexes in models saved with lastSavedToolsVersion below 12141 or non-Automatic minimumToolsVersion because Apple's legacy index encoding is unmeasured (IndexB, IndexC, IndexE, IndexI, Older). Pending Apple momc oracle capture.",
             "scripts/appletools/coredata.py (parse_model); scripts/swiftbuild/standins/selftest608.py",
         ),
         _feature(
@@ -1286,6 +1288,8 @@ def validate_matrix(doc: dict[str, Any]) -> list[str]:
                 errors.append(f"{fid}: invalid status {status!r}")
             elif f.get("status_label") != STATUS_LABELS[status]:
                 errors.append(f"{fid}: status_label {f.get('status_label')!r} != {STATUS_LABELS[status]!r}")
+            elif status == "unsupported":
+                errors.append(f"{fid}: banned status 'unsupported' for non-x86_64 capability (see docs/PARITY-INVARIANT.md)")
             plats = f.get("platforms")
             if not isinstance(plats, list) or not plats or not set(plats) <= valid_platforms:
                 errors.append(f"{fid}: invalid platforms {plats!r}")
@@ -1348,7 +1352,8 @@ def self_test() -> int:
         print(
             f"{cat['id']}: {fc['total']} features "
             f"(matched={fc['matched']}, supported={fc['supported']}, "
-            f"partial={fc['partial']}, unsupported={fc['unsupported']})"
+            f"partial={fc['partial']}, needs_hardware={fc['needs-hardware']}, "
+            f"refusal={fc['refusal']}, unsupported={fc['unsupported']})"
         )
     print("resource_feature_matrix: ok")
     return 0
