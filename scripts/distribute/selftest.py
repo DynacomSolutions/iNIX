@@ -738,13 +738,80 @@ def main():
         watch_container_tests(d, go)  # mo-4zvmmv
         watch_signed_real_test(d)
 
+        # 15. Wave 4E .pkg packaging, devid_installer leaf validation, corrupt XAR & unsigned .pkg rejection (mo-jtlhfd)
+        pkg_tests(d, go, D, env, app, rc_bin)
+
         # 9. no secret value, submission id or key directory path in any output
         text = "\n".join(logs) + open(P("rel/results.json")).read()
         for k, v in env.items():
             for piece in ([v] if len(v) < 64 else [v[20:60]]): assert piece not in text, k
         assert "11111111-2222" not in text and "inix747-" not in text.replace("inix747-selftest", "")
-        print("self-test dist.py: 14 groups pass (secrets, sign, notarise, staple, upload read-only and real, export, hdiutil verify, release-macos, symlinks, Finder layout, volume icon + retina 2x, ditto bytes and pinned volumes, watch container and watch-check, no secrets in output)")
+        print("self-test dist.py: 15 groups pass (secrets, sign, notarise, staple, upload read-only and real, export, hdiutil verify, release-macos, symlinks, Finder layout, volume icon + retina 2x, ditto bytes and pinned volumes, watch container and watch-check, pkg/devid_installer, no secrets in output)")
     finally: shutil.rmtree(d, ignore_errors=True)
+
+
+def pkg_tests(d, go, D, env, app, fake):
+    """Wave 4E (mo-jtlhfd): offline tests for .pkg build, devid_installer leaf check, corrupt XAR, and unsigned .pkg rejection."""
+    import fake_apple
+    P = lambda *n: os.path.join(d, *n)
+    # 1. devid_installer secret shape check & wrong-type cert rejection (Developer ID Application rejected as Installer)
+    ca = fake_apple.FakeAppleService(P("pkg-ca"))
+    os.makedirs(P("pkg-ca-app"), exist_ok=True)
+    os.makedirs(P("pkg-ca-inst"), exist_ok=True)
+    app_id = D.MD.dev_id(ca, P("pkg-ca-app"), "application")
+    inst_id = D.MD.dev_id(ca, P("pkg-ca-inst"), "installer")
+    old_env = dict(D.ENV)
+    try:
+        bad_env = {**env,
+                   "APPLE_DEVID_INSTALLER_P12_BASE64": base64.b64encode(open(app_id["p12"], "rb").read()).decode(),
+                   "APPLE_DEVID_INSTALLER_P12_PASSWORD": open(app_id["pw"]).read().strip()}
+        D.ENV = bad_env
+        r, out, _ = go(["secrets", "--need", "devid_installer", "--mode", "validate"])
+        assert r == 1 and "Developer ID Installer" in out, (r, out)
+
+        good_env = {**env,
+                    "APPLE_DEVID_INSTALLER_P12_BASE64": base64.b64encode(open(inst_id["p12"], "rb").read()).decode(),
+                    "APPLE_DEVID_INSTALLER_P12_PASSWORD": open(inst_id["pw"]).read().strip()}
+        D.ENV = good_env
+        r, out, _ = go(["secrets", "--need", "devid_installer", "--mode", "validate"])
+        assert r == 0, (r, out)
+
+        # 2. Build unsigned .pkg in dry-run mode and verify XAR ok, pkg_signed=False
+        pkg_app = make_app(P("pkg-src"))
+        info_path = os.path.join(pkg_app, "Contents", "Info.plist")
+        info = plistlib.load(open(info_path, "rb"))
+        info["CFBundleShortVersionString"] = "1.2.3"
+        info["CFBundleVersion"] = "1"
+        plistlib.dump(info, open(info_path, "wb"))
+        pkg_unsigned = P("unsigned.pkg")
+        r, out, _ = go(["pkg", "--mode", "dry-run", "--app", pkg_app, "--out", pkg_unsigned, "--version", "1.2.3"])
+        assert r == 0 and os.path.isfile(pkg_unsigned), (r, out)
+        r, out, _ = go(["verify", "--path", pkg_unsigned])
+        assert r == 0, (r, out)
+        # verify --expect pass must reject unsigned .pkg
+        r, out, _ = go(["verify", "--path", pkg_unsigned, "--expect", "pass"])
+        assert r == 1, (r, out)
+
+        # 3. Refuse unsigned .pkg in real mode
+        r, out, _ = go(["pkg", "--mode", "real", "--app", pkg_app, "--out", P("real-unsigned.pkg")])
+        assert r == 2 and "unsigned" in out, (r, out)
+
+        # 4. Reject corrupt/non-XAR .pkg in verify and do_sign_pkg
+        corrupt = P("corrupt.pkg")
+        open(corrupt, "wb").write(b"not-a-xar-archive")
+        r, out, _ = go(["verify", "--path", corrupt])
+        assert r == 1, (r, out)
+        with D.Keys(P("pkg-keys")) as keys:
+            class _Args:
+                mode = "dry-run"
+                rcodesign = fake
+            try:
+                D.do_sign_pkg(_Args(), keys, corrupt)
+                raise AssertionError("corrupt XAR was accepted by do_sign_pkg")
+            except D.Fail as e:
+                assert "non-XAR" in str(e) or "corrupt" in str(e), str(e)
+    finally:
+        D.ENV = old_env
 
 
 if __name__ == "__main__": main()

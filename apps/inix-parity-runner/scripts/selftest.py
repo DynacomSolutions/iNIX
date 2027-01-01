@@ -879,6 +879,7 @@ int main(void) {
     assert "PRXcodeDeveloperDirEnv()" in offline_body
     assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", @"stapler"], 10.0, xcodeEnv)' in offline_body
     assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"stapler", @"validate", @"-v", candidate], 30.0, staplerEnv)' in offline_body
+    assert "for (NSString *candidate in offlineTargets)" in offline_body, "gk_mac_offline must iterate over all selected targets"
 
     oracles_body = _extract_brace_block(checks_src, 'else if ([checkID isEqualToString:@"xcode_resource_oracles"])')
     assert "PRXcodeDeveloperDirEnv()" in oracles_body
@@ -892,6 +893,184 @@ int main(void) {
     print("OK: compiled ParityChecksLogic.h C99 unit tests, fixture manifest, ARC/cast static checks passed")
 
 
+def test_wave4e_multi_target_and_release_targets() -> None:
+    import json
+    import shutil
+    import subprocess
+    import tempfile
+    # 1. Validate bundled release-targets.json schema and required entries.
+    catalog_path = os.path.join(APP_DIR, "Resources", "release-targets.json")
+    assert os.path.isfile(catalog_path), "Missing Resources/release-targets.json"
+    with open(catalog_path, "r", encoding="utf-8") as fh:
+        catalog = json.load(fh)
+    assert catalog.get("schema") == "inix.parity-runner.release-targets.v1"
+    assert catalog.get("repository") == "DynacomSolutions/iNIX"
+    api_url = catalog.get("apiUrl", "")
+    assert api_url.startswith("https://api.github.com/repos/DynacomSolutions/iNIX/releases")
+    targets = catalog.get("targets")
+    assert isinstance(targets, list) and len(targets) >= 2
+    seen_ids = set()
+    for t in targets:
+        tid = t.get("id", "")
+        assert tid and tid not in seen_ids, f"Duplicate or empty target id: {tid!r}"
+        seen_ids.add(tid)
+        assert t.get("name")
+        assert t.get("tagPrefix")
+        assert t.get("assetSuffix")
+        assert t.get("kind") in ("pkg", "dmg", "app", "zip")
+        assert isinstance(t.get("autoSelect"), bool)
+        assert isinstance(t.get("verifySha256Sums"), bool)
+    assert "inix-parity-runner-pkg" in seen_ids
+    assert "inix-parity-runner-dmg" in seen_ids
+
+    # 2. Validate Xcode 27.3 coremlc oracle digest (and confirm momc 27.3 is not hardcoded unverified).
+    manifest_path = os.path.join(APP_DIR, "Resources", "fixtures", "oracle-digests.json")
+    with open(manifest_path, "r", encoding="utf-8") as fh:
+        manifest = json.load(fh)
+    oracles = manifest["oracles"]
+    assert oracles["coremlc"]["expected_sha256_by_xcode"]["27.3"] == (
+        "c312e5f6234e449044ffc876e900d0579550929300255e94c06311b05bd38fbe"
+    )
+    assert "27.3" not in oracles["momc"].get("expected_sha256_by_xcode", {}), (
+        "momc 27.3 must not be hardcoded without deterministic reproduction in coredata.py"
+    )
+
+    # 3. Compile and run ReleaseTargetsLogic.h C99 unit tests (positive + negative security cases).
+    compiler = shutil.which("clang") or shutil.which("gcc")
+    assert compiler, "C compiler (clang or gcc) required to compile ReleaseTargetsLogic.h unit tests"
+    header_dir = os.path.join(APP_DIR, "Sources")
+    c_src = r"""
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "ReleaseTargetsLogic.h"
+
+int main(void) {
+    /* Safe asset filename */
+    assert(PRRelIsSafeAssetFilename("iNIX-Parity-Runner-1.2.0-arm64.pkg") == 1);
+    assert(PRRelIsSafeAssetFilename("SHA256SUMS") == 1);
+    assert(PRRelIsSafeAssetFilename("") == 0);
+    assert(PRRelIsSafeAssetFilename(".") == 0);
+    assert(PRRelIsSafeAssetFilename("..") == 0);
+    assert(PRRelIsSafeAssetFilename("../evil.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("sub/evil.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("sub\\evil.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("-flag.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("bad..name.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("bad\nname.pkg") == 0);
+
+    /* Safe tag name */
+    assert(PRRelIsSafeTagName("inix-parity-runner-v1.2.0-42") == 1);
+    assert(PRRelIsSafeTagName("macos27-gatekeeper-test-20270101") == 1);
+    assert(PRRelIsSafeTagName("") == 0);
+    assert(PRRelIsSafeTagName("..escape") == 0);
+    assert(PRRelIsSafeTagName("a/b") == 0);
+    assert(PRRelIsSafeTagName("-lead") == 0);
+    assert(PRRelIsSafeTagName("tag with space") == 0);
+
+    /* Kind allow-list */
+    assert(PRRelIsAllowedKind("pkg") == 1);
+    assert(PRRelIsAllowedKind("dmg") == 1);
+    assert(PRRelIsAllowedKind("app") == 1);
+    assert(PRRelIsAllowedKind("zip") == 1);
+    assert(PRRelIsAllowedKind("sh") == 0);
+    assert(PRRelIsAllowedKind("exe") == 0);
+
+    /* Strict HTTPS / GitHub API / Download / Redirect allow-lists */
+    assert(PRRelIsAllowedGitHubAPIURL("https://api.github.com/repos/DynacomSolutions/iNIX/releases?per_page=20") == 1);
+    assert(PRRelIsAllowedGitHubAPIURL("https://api.github.com:443/repos/DynacomSolutions/iNIX/releases") == 1);
+    assert(PRRelIsAllowedGitHubAPIURL("http://api.github.com/repos/DynacomSolutions/iNIX/releases") == 0);
+    assert(PRRelIsAllowedGitHubAPIURL("https://api.github.com:8443/repos/DynacomSolutions/iNIX/releases") == 0);
+    assert(PRRelIsAllowedGitHubAPIURL("https://user@api.github.com/repos/DynacomSolutions/iNIX/releases") == 0);
+    assert(PRRelIsAllowedGitHubAPIURL("https://evil.example/repos/DynacomSolutions/iNIX/releases") == 0);
+    assert(PRRelIsAllowedGitHubAPIURL("https://api.github.com/repos/OtherOrg/iNIX/releases") == 0);
+    assert(PRRelIsAllowedGitHubAPIURL("https://api.github.com/repos/DynacomSolutions/iNIX/../../other") == 0);
+
+    assert(PRRelIsAllowedDownloadURL("https://github.com/DynacomSolutions/iNIX/releases/download/inix-parity-runner-v1.0.0/app.pkg") == 1);
+    assert(PRRelIsAllowedDownloadURL("https://github.com/DynacomSolutions/Other/releases/download/v1/app.pkg") == 0);
+    assert(PRRelIsAllowedDownloadURL("http://github.com/DynacomSolutions/iNIX/releases/download/v1/app.pkg") == 0);
+    assert(PRRelIsAllowedDownloadURL("https://objects.githubusercontent.com/some/path") == 0);
+
+    assert(PRRelIsAllowedRedirectURL("https://objects.githubusercontent.com/github-production-release-asset-123/abc") == 1);
+    assert(PRRelIsAllowedRedirectURL("https://release-assets.githubusercontent.com/github-production-release-asset/123/abc") == 1);
+    assert(PRRelIsAllowedRedirectURL("https://release-assets.githubusercontent.com/wrong/path") == 0);
+    assert(PRRelIsAllowedRedirectURL("https://evil.example/github-production-release-asset/123") == 0);
+    assert(PRRelIsAllowedRedirectURL("https://objects.githubusercontent.com/") == 0);
+
+    /* Asset matching */
+    assert(PRRelAssetMatchesTarget("inix-parity-runner-v1.1.0-5", "inix-parity-runner-v",
+                                   "iNIX-Parity-Runner-1.1.0-arm64.pkg", "-arm64.pkg") == 1);
+    assert(PRRelAssetMatchesTarget("inix-parity-runner-v1.1.0-5", "inix-parity-runner-v",
+                                   "iNIX-Parity-Runner-1.1.0-arm64.dmg", "-arm64.pkg") == 0);
+    assert(PRRelAssetMatchesTarget("other-v1.0.0", "inix-parity-runner-v",
+                                   "iNIX-Parity-Runner-1.0.0-arm64.pkg", "-arm64.pkg") == 0);
+    assert(PRRelAssetMatchesTarget("inix-parity-runner-v1.0.0", "inix-parity-runner-v",
+                                   "../evil-arm64.pkg", "-arm64.pkg") == 0);
+
+    /* SHA256SUMS parsing */
+    char hex[65];
+    const char *sums =
+        "0123456789ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef  iNIX-Parity-Runner-1.1.0-arm64.pkg\n"
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa *iNIX-Parity-Runner-1.1.0-arm64.dmg\r\n";
+    assert(PRRelFindSHA256InChecksumsText(sums, "iNIX-Parity-Runner-1.1.0-arm64.pkg", hex) == 1);
+    assert(strcmp(hex, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef") == 0);
+    assert(PRRelFindSHA256InChecksumsText(sums, "iNIX-Parity-Runner-1.1.0-arm64.dmg", hex) == 1);
+    assert(strcmp(hex, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") == 0);
+    assert(PRRelFindSHA256InChecksumsText(sums, "iNIX-Parity-Runner-1.1.0-arm64.zip", hex) == 0);
+    assert(PRRelParseSHA256SumsLine("nothex  foo.pkg", "foo.pkg", hex) == 0);
+    assert(PRRelParseSHA256SumsLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  foo.pkg.evil", "foo.pkg", hex) == 0);
+
+    /* Ordering and deduplication */
+    assert(PRRelTargetSortRank("pkg") < PRRelTargetSortRank("dmg"));
+    assert(PRRelTargetSortRank("dmg") < PRRelTargetSortRank("app"));
+    assert(PRRelTargetSortRank("app") < PRRelTargetSortRank("zip"));
+    assert(PRRelShouldDeduplicate("id-a", "/a", "id-a", "/b") == 1);
+    assert(PRRelShouldDeduplicate("id-a", "/same", "id-b", "/same") == 1);
+    assert(PRRelShouldDeduplicate("id-a", "/a", "id-b", "/b") == 0);
+
+    puts("ReleaseTargetsLogic C99 tests: ALL PASSED");
+    return 0;
+}
+"""
+    with tempfile.TemporaryDirectory(prefix="inix-reltargets-c99-") as tmp:
+        src_path = os.path.join(tmp, "test_reltargets.c")
+        bin_path = os.path.join(tmp, "test_reltargets")
+        with open(src_path, "w", encoding="utf-8") as fh:
+            fh.write(c_src)
+        base_cmd = [compiler, "-std=c99", "-Wall", "-Wextra", "-Werror", f"-I{header_dir}", src_path, "-o", bin_path]
+        san_cmd = base_cmd[:-2] + ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"] + base_cmd[-2:]
+        san = subprocess.run(san_cmd, capture_output=True, text=True)
+        if san.returncode != 0:
+            plain = subprocess.run(base_cmd, capture_output=True, text=True)
+            assert plain.returncode == 0, f"C99 compile failed: {plain.stderr}"
+        run = subprocess.run([bin_path], capture_output=True, text=True)
+        assert run.returncode == 0, f"C99 test binary failed: {run.stdout}\n{run.stderr}"
+
+    # 4. Static brace-scoped wiring checks on AppDelegate.m, ReleaseTargets.m, Checks.m, build.sh.
+    app_src = open(os.path.join(APP_DIR, "Sources", "AppDelegate.m"), "r", encoding="utf-8").read()
+    rel_src = open(os.path.join(APP_DIR, "Sources", "ReleaseTargets.m"), "r", encoding="utf-8").read()
+    checks_src = open(os.path.join(APP_DIR, "Sources", "Checks.m"), "r", encoding="utf-8").read()
+    build_src = open(os.path.join(APP_DIR, "build.sh"), "r", encoding="utf-8").read()
+
+    assert "NSTableView" in app_src and "targetsTable" in app_src
+    assert "allowsMultipleSelection = YES;" in app_src
+    assert "syncReleasesClicked:" in app_src
+    assert "removeSelectedTargets:" in app_src
+    assert "selectAllTargets:" in app_src
+    assert "ensureSelectedRemoteTargetsDownloaded:" in app_src
+    assert "border-left:" not in app_src and "border-left:" not in rel_src
+    assert "0700" in rel_src and "PRRelEnsurePrivateDir" in rel_src
+    assert "PRRelIsAllowedGitHubAPIURL" in rel_src
+    assert "PRRelIsAllowedDownloadURL" in rel_src
+    assert "PRRelIsAllowedRedirectURL" in rel_src
+    assert "PRRelFindSHA256InChecksumsText" in rel_src
+    assert "ReleaseTargets.m" in build_src
+    assert "release-targets.json" in build_src
+    assert "kSecCodeInfoTeamIdentifier" in checks_src and "INIX_EXPECTED_TEAM_ID" in checks_src
+    assert "runCheckWithID:(NSString *)checkID\n                      targetPaths:" in checks_src
+    print("OK: Wave 4E release-targets.json, oracle-digests 27.3, ReleaseTargetsLogic.h C99 tests, and Obj-C wiring passed")
+
+
 def main() -> int:
     test_localization()
     test_info_plist()
@@ -900,6 +1079,7 @@ def main() -> int:
     test_self_update_logic()
     test_pkg_gatekeeper_checks()
     test_parity_checks_logic_c99()
+    test_wave4e_multi_target_and_release_targets()
     return 0
 
 

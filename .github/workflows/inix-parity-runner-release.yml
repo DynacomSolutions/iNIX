@@ -221,7 +221,13 @@ jobs:
               --volume-icon "$dist/iNIX Parity Runner.app/Contents/Resources/AppIcon.icns" \
               --hfs-tools "$RUNNER_TEMP/hfs-tools"
 
-            (cd "$out" && sha256sum iNIX-Parity-Runner-*.zip iNIX-Parity-Runner-*.dmg > SHA256SUMS && sha256sum -c SHA256SUMS)
+            python3 -I scripts/distribute/dist.py pkg \
+              --mode dry-run \
+              --app "$dist/iNIX Parity Runner.app" \
+              --out "$out/iNIX-Parity-Runner-${APP_VERSION}-arm64.pkg" \
+              --version "$APP_VERSION"
+
+            (cd "$out" && sha256sum iNIX-Parity-Runner-*.zip iNIX-Parity-Runner-*.dmg iNIX-Parity-Runner-*.pkg > SHA256SUMS && sha256sum -c SHA256SUMS)
           fi
 
       - name: Upload unsigned .app bundle (for sign-and-notarise on main)
@@ -241,6 +247,7 @@ jobs:
           path: |
             ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.zip
             ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.dmg
+            ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.pkg
             ${{ runner.temp }}/release-assets/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
@@ -269,13 +276,15 @@ jobs:
         env:
           APPLE_DEVID_P12_BASE64: ${{ secrets.APPLE_DEVID_P12_BASE64 }}
           APPLE_DEVID_P12_PASSWORD: ${{ secrets.APPLE_DEVID_P12_PASSWORD }}
+          APPLE_DEVID_INSTALLER_P12_BASE64: ${{ secrets.APPLE_DEVID_INSTALLER_P12_BASE64 }}
+          APPLE_DEVID_INSTALLER_P12_PASSWORD: ${{ secrets.APPLE_DEVID_INSTALLER_P12_PASSWORD }}
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -euo pipefail
           missing=""
-          for key in APPLE_DEVID_P12_BASE64 APPLE_DEVID_P12_PASSWORD ASC_KEY_P8_BASE64 ASC_KEY_ID ASC_ISSUER_ID; do
+          for key in APPLE_DEVID_P12_BASE64 APPLE_DEVID_P12_PASSWORD APPLE_DEVID_INSTALLER_P12_BASE64 APPLE_DEVID_INSTALLER_P12_PASSWORD ASC_KEY_P8_BASE64 ASC_KEY_ID ASC_ISSUER_ID; do
             if [ -z "${!key:-}" ]; then
               missing="$missing $key"
             fi
@@ -284,7 +293,7 @@ jobs:
             echo "error: missing required macos-notarise environment secret(s):$missing" >&2
             exit 1
           fi
-          python3 -I scripts/distribute/dist.py secrets --need devid,asc --keydir "$RUNNER_TEMP"
+          python3 -I scripts/distribute/dist.py secrets --need devid,devid_installer,asc --keydir "$RUNNER_TEMP"
 
       - name: Install build dependencies
         shell: bash
@@ -318,6 +327,8 @@ jobs:
         env:
           APPLE_DEVID_P12_BASE64: ${{ secrets.APPLE_DEVID_P12_BASE64 }}
           APPLE_DEVID_P12_PASSWORD: ${{ secrets.APPLE_DEVID_P12_PASSWORD }}
+          APPLE_DEVID_INSTALLER_P12_BASE64: ${{ secrets.APPLE_DEVID_INSTALLER_P12_BASE64 }}
+          APPLE_DEVID_INSTALLER_P12_PASSWORD: ${{ secrets.APPLE_DEVID_INSTALLER_P12_PASSWORD }}
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -338,13 +349,16 @@ jobs:
             --hfs-tools "$RUNNER_TEMP/hfs-tools" \
             --out "$dist_out" \
             --applications-link \
+            --with-pkg \
+            --pkg-version "$APP_VERSION" \
             --rcodesign "$INIX_RCODESIGN" \
             --keydir "$RUNNER_TEMP"
 
           cp "$dist_out/iNIX Parity Runner.zip" "$out/iNIX-Parity-Runner-${APP_VERSION}-arm64.zip"
           cp "$dist_out/iNIX Parity Runner.dmg" "$out/iNIX-Parity-Runner-${APP_VERSION}-arm64.dmg"
+          cp "$dist_out/iNIX Parity Runner.pkg" "$out/iNIX-Parity-Runner-${APP_VERSION}-arm64.pkg"
           cp "$dist_out/results.json" "$out/results.json"
-          (cd "$out" && sha256sum "iNIX-Parity-Runner-${APP_VERSION}-arm64.zip" "iNIX-Parity-Runner-${APP_VERSION}-arm64.dmg" > SHA256SUMS && sha256sum -c SHA256SUMS)
+          (cd "$out" && sha256sum "iNIX-Parity-Runner-${APP_VERSION}-arm64.zip" "iNIX-Parity-Runner-${APP_VERSION}-arm64.dmg" "iNIX-Parity-Runner-${APP_VERSION}-arm64.pkg" > SHA256SUMS && sha256sum -c SHA256SUMS)
           ls -lh "$out"
 
       - name: Upload signed and notarised release artifacts
@@ -354,6 +368,7 @@ jobs:
           path: |
             ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.zip
             ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.dmg
+            ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.pkg
             ${{ runner.temp }}/release-assets/SHA256SUMS
             ${{ runner.temp }}/release-assets/results.json
           if-no-files-found: error
@@ -400,4 +415,5 @@ jobs:
           files: |
             ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-${{ inputs.version }}-arm64.zip
             ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-${{ inputs.version }}-arm64.dmg
+            ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-${{ inputs.version }}-arm64.pkg
             ${{ runner.temp }}/release-assets/SHA256SUMS

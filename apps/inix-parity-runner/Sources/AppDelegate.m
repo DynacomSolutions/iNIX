@@ -1,7 +1,8 @@
 #import "ParityRunner.h"
+#import "ReleaseTargetsLogic.h"
 
 @interface PRDropView : NSView
-@property (copy, nonatomic, nullable) void (^onDropPath)(NSString *path);
+@property (copy, nonatomic, nullable) void (^onDropPaths)(NSArray<NSString *> *paths);
 @end
 
 @implementation PRDropView
@@ -23,9 +24,14 @@
     NSPasteboard *pb = [sender draggingPasteboard];
     NSArray<NSURL *> *urls = [pb readObjectsForClasses:@[[NSURL class]]
                                                options:@{ NSPasteboardURLReadingFileURLsOnlyKey: @YES }];
-    NSURL *first = urls.firstObject;
-    if (first.path && self.onDropPath) {
-        self.onDropPath(first.path);
+    NSMutableArray<NSString *> *paths = [NSMutableArray array];
+    for (NSURL *u in urls) {
+        if (u.path.length > 0) {
+            [paths addObject:u.path];
+        }
+    }
+    if (paths.count > 0 && self.onDropPaths) {
+        self.onDropPaths(paths);
         return YES;
     }
     return NO;
@@ -33,16 +39,25 @@
 
 @end
 
-@interface PRAppDelegate ()
+@interface PRAppDelegate () <NSTableViewDataSource, NSTableViewDelegate>
 @property (strong, nonatomic) NSMutableArray<PRCheckResult *> *results;
+@property (strong, nonatomic) NSMutableArray<PRTargetItem *> *targetItems;
+@property (assign, nonatomic) BOOL isSyncingReleases;
+@property (copy, nonatomic, nullable) NSString *releaseSyncStatusText;
 @property (strong, nonatomic) NSTextField *titleLabel;
 @property (strong, nonatomic) NSTextField *subtitleLabel;
 @property (strong, nonatomic) NSPopUpButton *languagePopup;
 @property (strong, nonatomic) NSTextField *targetLabel;
-@property (strong, nonatomic) NSTextField *targetPathLabel;
+@property (strong, nonatomic) NSTextField *targetCountLabel;
+@property (strong, nonatomic) NSTextField *targetSyncLabel;
 @property (strong, nonatomic) NSTextField *dropHintLabel;
-@property (strong, nonatomic) NSButton *chooseTargetButton;
-@property (strong, nonatomic) NSButton *clearTargetButton;
+@property (strong, nonatomic) NSScrollView *targetsScroll;
+@property (strong, nonatomic) NSTableView *targetsTable;
+@property (strong, nonatomic) NSButton *addTargetsButton;
+@property (strong, nonatomic) NSButton *removeTargetsButton;
+@property (strong, nonatomic) NSButton *selectAllTargetsButton;
+@property (strong, nonatomic) NSButton *clearTargetsButton;
+@property (strong, nonatomic) NSButton *syncReleasesButton;
 @property (strong, nonatomic) NSButton *quarantineCheckbox;
 @property (strong, nonatomic) NSButton *runButton;
 @property (strong, nonatomic) NSButton *jsonCopyButton;
@@ -68,6 +83,9 @@
     if (self) {
         _language = PRLanguageEnGB;
         _results = [[PRRunner defaultChecks] mutableCopy];
+        _targetItems = [NSMutableArray array];
+        _isSyncingReleases = NO;
+        _releaseSyncStatusText = nil;
         _runQuarantineProbe = YES;
         _isRunning = NO;
         _hasCompletedRun = NO;
@@ -76,6 +94,118 @@
         _currentVersion = [PRAppVersion currentBundleVersion];
     }
     return self;
+}
+
+- (NSArray<NSString *> *)selectedTargetPaths {
+    NSMutableArray<NSString *> *paths = [NSMutableArray array];
+    for (PRTargetItem *item in self.targetItems) {
+        if (item.selected && item.localPath.length > 0 && ![paths containsObject:item.localPath]) {
+            [paths addObject:item.localPath];
+        }
+    }
+    return paths;
+}
+
+- (NSUInteger)selectedTargetCount {
+    NSUInteger count = 0;
+    for (PRTargetItem *item in self.targetItems) {
+        if (item.selected) count++;
+    }
+    return count;
+}
+
+- (void)syncLegacyTargetPath {
+    NSArray<NSString *> *paths = [self selectedTargetPaths];
+    self.targetPath = paths.firstObject;
+}
+
+- (void)addLocalTargetPaths:(NSArray<NSString *> *)paths {
+    BOOL changed = NO;
+    for (NSString *path in paths) {
+        if (path.length == 0) continue;
+        NSString *ext = path.pathExtension.lowercaseString;
+        if (!PRRelIsAllowedKind(ext.UTF8String)) continue;
+
+        BOOL duplicate = NO;
+        for (PRTargetItem *existing in self.targetItems) {
+            if (PRRelShouldDeduplicate(NULL, existing.localPath.UTF8String,
+                                       NULL, path.UTF8String)) {
+                existing.selected = YES;
+                duplicate = YES;
+                changed = YES;
+                break;
+            }
+        }
+        if (duplicate) continue;
+
+        PRTargetItem *item = [[PRTargetItem alloc] init];
+        item.targetID = [NSString stringWithFormat:@"local:%@", path];
+        item.displayName = path.lastPathComponent ?: path;
+        item.kind = ext;
+        item.source = PRTargetSourceLocal;
+        item.status = PRTargetStatusReady;
+        item.selected = YES;
+        item.localPath = path;
+        item.verifySha256Sums = NO;
+        [self.targetItems addObject:item];
+        changed = YES;
+    }
+    if (changed) {
+        [self sortTargetItems];
+        [self syncLegacyTargetPath];
+        [self.targetsTable reloadData];
+        [self updateTargetControlsLocalization];
+    }
+}
+
+- (void)mergeRemoteTargetItems:(NSArray<PRTargetItem *> *)remoteItems {
+    NSMutableDictionary<NSString *, NSNumber *> *selectionByID = [NSMutableDictionary dictionary];
+    NSMutableArray<PRTargetItem *> *keptLocals = [NSMutableArray array];
+    for (PRTargetItem *item in self.targetItems) {
+        if (item.source == PRTargetSourceLocal) {
+            [keptLocals addObject:item];
+        } else if (item.targetID.length > 0) {
+            selectionByID[item.targetID] = @(item.selected);
+        }
+    }
+
+    NSMutableArray<PRTargetItem *> *merged = [keptLocals mutableCopy];
+    for (PRTargetItem *remote in remoteItems) {
+        BOOL duplicate = NO;
+        for (PRTargetItem *existing in merged) {
+            if (PRRelShouldDeduplicate(existing.targetID.UTF8String,
+                                       existing.localPath.UTF8String,
+                                       remote.targetID.UTF8String,
+                                       remote.localPath.UTF8String)) {
+                duplicate = YES;
+                break;
+            }
+        }
+        if (duplicate) continue;
+        NSNumber *prevSel = remote.targetID.length > 0 ? selectionByID[remote.targetID] : nil;
+        if (prevSel != nil) {
+            remote.selected = prevSel.boolValue;
+        }
+        [merged addObject:remote];
+    }
+
+    self.targetItems = merged;
+    [self sortTargetItems];
+    [self syncLegacyTargetPath];
+    [self.targetsTable reloadData];
+    [self updateTargetControlsLocalization];
+}
+
+- (void)sortTargetItems {
+    [self.targetItems sortUsingComparator:^NSComparisonResult(PRTargetItem *a, PRTargetItem *b) {
+        if (a.source != b.source) {
+            return a.source < b.source ? NSOrderedAscending : NSOrderedDescending;
+        }
+        int ra = PRRelTargetSortRank(a.kind.UTF8String);
+        int rb = PRRelTargetSortRank(b.kind.UTF8String);
+        if (ra != rb) return ra < rb ? NSOrderedAscending : NSOrderedDescending;
+        return [a.displayName localizedStandardCompare:b.displayName];
+    }];
 }
 
 - (void)buildMainMenu {
@@ -122,6 +252,18 @@
     return [NSColor secondaryLabelColor];
 }
 
+- (NSString *)targetStatusLabel:(PRTargetStatus)status {
+    switch (status) {
+        case PRTargetStatusReady: return [PRLocalizer text:@"target.status_ready" language:self.language];
+        case PRTargetStatusRemote: return [PRLocalizer text:@"target.status_remote" language:self.language];
+        case PRTargetStatusDownloading: return [PRLocalizer text:@"target.status_downloading" language:self.language];
+        case PRTargetStatusCached: return [PRLocalizer text:@"target.status_cached" language:self.language];
+        case PRTargetStatusNotFound: return [PRLocalizer text:@"target.status_not_found" language:self.language];
+        case PRTargetStatusError: return [PRLocalizer text:@"target.status_error" language:self.language];
+    }
+    return @"";
+}
+
 - (void)setupLanguagePopup {
     [self.languagePopup removeAllItems];
     NSArray<NSNumber *> *langs = @[@(PRLanguageEnGB), @(PRLanguageTh)];
@@ -137,11 +279,48 @@
     [self.languagePopup selectItemWithTag:(NSInteger)self.language];
 }
 
+- (void)setupTargetsTable {
+    self.targetsTable = [[NSTableView alloc] initWithFrame:NSZeroRect];
+    self.targetsTable.dataSource = self;
+    self.targetsTable.delegate = self;
+    self.targetsTable.rowHeight = 24.0;
+    self.targetsTable.usesAlternatingRowBackgroundColors = YES;
+    self.targetsTable.allowsMultipleSelection = YES;
+    self.targetsTable.columnAutoresizingStyle = NSTableViewLastColumnOnlyAutoresizingStyle;
+
+    NSTableColumn *useCol = [[NSTableColumn alloc] initWithIdentifier:@"use"];
+    useCol.width = 42.0;
+    useCol.minWidth = 36.0;
+    useCol.maxWidth = 54.0;
+    [self.targetsTable addTableColumn:useCol];
+
+    NSTableColumn *nameCol = [[NSTableColumn alloc] initWithIdentifier:@"name"];
+    nameCol.width = 360.0;
+    nameCol.minWidth = 180.0;
+    [self.targetsTable addTableColumn:nameCol];
+
+    NSTableColumn *sourceCol = [[NSTableColumn alloc] initWithIdentifier:@"source"];
+    sourceCol.width = 160.0;
+    sourceCol.minWidth = 100.0;
+    [self.targetsTable addTableColumn:sourceCol];
+
+    NSTableColumn *statusCol = [[NSTableColumn alloc] initWithIdentifier:@"status"];
+    statusCol.width = 140.0;
+    statusCol.minWidth = 90.0;
+    [self.targetsTable addTableColumn:statusCol];
+
+    self.targetsScroll = [[NSScrollView alloc] initWithFrame:NSZeroRect];
+    self.targetsScroll.documentView = self.targetsTable;
+    self.targetsScroll.hasVerticalScroller = YES;
+    self.targetsScroll.borderType = NSBezelBorder;
+    self.targetsScroll.translatesAutoresizingMaskIntoConstraints = NO;
+}
+
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
     (void)notification;
     [self buildMainMenu];
 
-    NSRect frame = NSMakeRect(0, 0, 860, 680);
+    NSRect frame = NSMakeRect(0, 0, 900, 760);
     NSWindowStyleMask style = NSWindowStyleMaskTitled |
                               NSWindowStyleMaskClosable |
                               NSWindowStyleMaskMiniaturizable |
@@ -150,14 +329,13 @@
                                               styleMask:style
                                                 backing:NSBackingStoreBuffered
                                                   defer:NO];
-    self.window.minSize = NSMakeSize(720, 560);
+    self.window.minSize = NSMakeSize(740, 620);
     self.window.title = [PRLocalizer text:@"app.title" language:self.language];
 
     __weak typeof(self) weakSelf = self;
     PRDropView *root = [[PRDropView alloc] initWithFrame:frame];
-    root.onDropPath = ^(NSString *path) {
-        weakSelf.targetPath = path;
-        [weakSelf applyLocalization];
+    root.onDropPaths = ^(NSArray<NSString *> *paths) {
+        [weakSelf addLocalTargetPaths:paths];
     };
     self.window.contentView = root;
 
@@ -206,7 +384,7 @@
     [mainStack addArrangedSubview:headerRow];
     [headerRow.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor constant:-44].active = YES;
 
-    // Target selector card.
+    // Multi-target checklist card.
     NSBox *targetBox = [[NSBox alloc] init];
     targetBox.boxType = NSBoxCustom;
     targetBox.cornerRadius = 8.0;
@@ -229,22 +407,44 @@
         [targetInner.trailingAnchor constraintEqualToAnchor:targetBox.trailingAnchor],
     ]];
 
-    NSStackView *targetRow = [NSStackView stackViewWithViews:@[]];
-    targetRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
-    targetRow.spacing = 8;
+    NSStackView *targetHeaderRow = [NSStackView stackViewWithViews:@[]];
+    targetHeaderRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    targetHeaderRow.spacing = 8;
     self.targetLabel = [NSTextField labelWithString:@""];
     self.targetLabel.font = [NSFont boldSystemFontOfSize:12.5];
-    self.targetPathLabel = [NSTextField labelWithString:@""];
-    self.targetPathLabel.lineBreakMode = NSLineBreakByTruncatingMiddle;
-    self.targetPathLabel.textColor = [NSColor secondaryLabelColor];
-    self.chooseTargetButton = [NSButton buttonWithTitle:@"" target:self action:@selector(chooseTarget:)];
-    self.clearTargetButton = [NSButton buttonWithTitle:@"" target:self action:@selector(clearTarget:)];
-    [targetRow addArrangedSubview:self.targetLabel];
-    [targetRow addArrangedSubview:self.targetPathLabel];
-    [targetRow addArrangedSubview:self.chooseTargetButton];
-    [targetRow addArrangedSubview:self.clearTargetButton];
-    [targetInner addArrangedSubview:targetRow];
-    [targetRow.widthAnchor constraintEqualToAnchor:targetInner.widthAnchor constant:-24].active = YES;
+    self.targetCountLabel = [NSTextField labelWithString:@""];
+    self.targetCountLabel.font = [NSFont systemFontOfSize:11.5];
+    self.targetCountLabel.textColor = [NSColor secondaryLabelColor];
+    self.targetSyncLabel = [NSTextField labelWithString:@""];
+    self.targetSyncLabel.font = [NSFont systemFontOfSize:11.5];
+    self.targetSyncLabel.textColor = [NSColor secondaryLabelColor];
+    self.targetSyncLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+    [targetHeaderRow addArrangedSubview:self.targetLabel];
+    [targetHeaderRow addArrangedSubview:self.targetCountLabel];
+    [targetHeaderRow addArrangedSubview:self.targetSyncLabel];
+    [targetInner addArrangedSubview:targetHeaderRow];
+    [targetHeaderRow.widthAnchor constraintEqualToAnchor:targetInner.widthAnchor constant:-24].active = YES;
+
+    [self setupTargetsTable];
+    [targetInner addArrangedSubview:self.targetsScroll];
+    [self.targetsScroll.widthAnchor constraintEqualToAnchor:targetInner.widthAnchor constant:-24].active = YES;
+    [self.targetsScroll.heightAnchor constraintEqualToConstant:118.0].active = YES;
+
+    NSStackView *targetButtonsRow = [NSStackView stackViewWithViews:@[]];
+    targetButtonsRow.orientation = NSUserInterfaceLayoutOrientationHorizontal;
+    targetButtonsRow.spacing = 8;
+    self.addTargetsButton = [NSButton buttonWithTitle:@"" target:self action:@selector(chooseTarget:)];
+    self.removeTargetsButton = [NSButton buttonWithTitle:@"" target:self action:@selector(removeSelectedTargets:)];
+    self.selectAllTargetsButton = [NSButton buttonWithTitle:@"" target:self action:@selector(selectAllTargets:)];
+    self.clearTargetsButton = [NSButton buttonWithTitle:@"" target:self action:@selector(clearTarget:)];
+    self.syncReleasesButton = [NSButton buttonWithTitle:@"" target:self action:@selector(syncReleasesClicked:)];
+    [targetButtonsRow addArrangedSubview:self.addTargetsButton];
+    [targetButtonsRow addArrangedSubview:self.removeTargetsButton];
+    [targetButtonsRow addArrangedSubview:self.selectAllTargetsButton];
+    [targetButtonsRow addArrangedSubview:self.clearTargetsButton];
+    [targetButtonsRow addArrangedSubview:self.syncReleasesButton];
+    [targetInner addArrangedSubview:targetButtonsRow];
+    [targetButtonsRow.widthAnchor constraintEqualToAnchor:targetInner.widthAnchor constant:-24].active = YES;
 
     self.dropHintLabel = [NSTextField wrappingLabelWithString:@""];
     self.dropHintLabel.font = [NSFont systemFontOfSize:11.5];
@@ -290,7 +490,7 @@
     self.checksStack.edgeInsets = NSEdgeInsetsMake(10, 10, 10, 10);
     self.checksStack.translatesAutoresizingMaskIntoConstraints = NO;
 
-    NSView *docView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 800, 420)];
+    NSView *docView = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 820, 380)];
     docView.translatesAutoresizingMaskIntoConstraints = NO;
     [docView addSubview:self.checksStack];
     self.checksScroll.documentView = docView;
@@ -305,7 +505,7 @@
 
     [mainStack addArrangedSubview:self.checksScroll];
     [self.checksScroll.widthAnchor constraintEqualToAnchor:mainStack.widthAnchor constant:-44].active = YES;
-    [self.checksScroll.heightAnchor constraintGreaterThanOrEqualToConstant:300].active = YES;
+    [self.checksScroll.heightAnchor constraintGreaterThanOrEqualToConstant:260].active = YES;
 
     // Footer row with dynamic Bundle.main version and self-update controls.
     NSStackView *footerRow = [NSStackView stackViewWithViews:@[]];
@@ -339,20 +539,126 @@
     [self.window center];
     [self.window makeKeyAndOrderFront:nil];
     [NSApp activateIgnoringOtherApps:YES];
+
+    // Non-blocking auto-discovery of baked-in GitHub Releases targets on launch.
+    [self syncReleasesClicked:nil];
+}
+
+#pragma mark - NSTableViewDataSource / NSTableViewDelegate
+
+- (NSInteger)numberOfRowsInTableView:(NSTableView *)tableView {
+    (void)tableView;
+    return (NSInteger)self.targetItems.count;
+}
+
+- (nullable NSView *)tableView:(NSTableView *)tableView
+            viewForTableColumn:(nullable NSTableColumn *)tableColumn
+                           row:(NSInteger)row {
+    if (row < 0 || row >= (NSInteger)self.targetItems.count) return nil;
+    PRTargetItem *item = self.targetItems[(NSUInteger)row];
+    NSString *ident = tableColumn.identifier ?: @"";
+
+    if ([ident isEqualToString:@"use"]) {
+        NSButton *cb = [tableView makeViewWithIdentifier:@"useCell" owner:self];
+        if (!cb) {
+            cb = [NSButton checkboxWithTitle:@"" target:self action:@selector(targetRowCheckboxToggled:)];
+            cb.identifier = @"useCell";
+        }
+        cb.tag = row;
+        cb.state = item.selected ? NSControlStateValueOn : NSControlStateValueOff;
+        cb.enabled = !self.isRunning;
+        return cb;
+    }
+
+    NSTextField *tf = [tableView makeViewWithIdentifier:ident owner:self];
+    if (!tf) {
+        tf = [NSTextField labelWithString:@""];
+        tf.identifier = ident;
+        tf.font = [NSFont systemFontOfSize:11.5];
+        tf.lineBreakMode = NSLineBreakByTruncatingMiddle;
+    }
+
+    if ([ident isEqualToString:@"name"]) {
+        tf.stringValue = item.displayName ?: @"";
+        tf.toolTip = item.localPath ?: item.downloadURL.absoluteString ?: item.displayName;
+        tf.textColor = [NSColor labelColor];
+    } else if ([ident isEqualToString:@"source"]) {
+        NSString *srcLabel = (item.source == PRTargetSourceGitHubRelease)
+            ? [PRLocalizer text:@"target.source_github" language:self.language]
+            : [PRLocalizer text:@"target.source_local" language:self.language];
+        tf.stringValue = [NSString stringWithFormat:@".%@ · %@", item.kind ?: @"?", srcLabel];
+        tf.textColor = [NSColor secondaryLabelColor];
+    } else if ([ident isEqualToString:@"status"]) {
+        tf.stringValue = [self targetStatusLabel:item.status];
+        if (item.status == PRTargetStatusError) {
+            tf.textColor = [NSColor systemRedColor];
+            tf.toolTip = item.errorMessage;
+        } else if (item.status == PRTargetStatusCached || item.status == PRTargetStatusReady) {
+            tf.textColor = [NSColor systemGreenColor];
+            tf.toolTip = item.localPath;
+        } else {
+            tf.textColor = [NSColor secondaryLabelColor];
+            tf.toolTip = nil;
+        }
+    }
+    return tf;
+}
+
+- (void)tableViewSelectionDidChange:(NSNotification *)notification {
+    (void)notification;
+    self.removeTargetsButton.enabled = (self.targetsTable.selectedRowIndexes.count > 0 && !self.isRunning);
+}
+
+- (void)targetRowCheckboxToggled:(NSButton *)sender {
+    NSInteger row = sender.tag;
+    if (row >= 0 && row < (NSInteger)self.targetItems.count) {
+        self.targetItems[(NSUInteger)row].selected = (sender.state == NSControlStateValueOn);
+        [self syncLegacyTargetPath];
+        [self updateTargetControlsLocalization];
+    }
+}
+
+#pragma mark - Localization
+
+- (void)updateTargetControlsLocalization {
+    self.targetLabel.stringValue = [PRLocalizer text:@"target.title" language:self.language];
+    NSUInteger selCount = [self selectedTargetCount];
+    if (self.targetItems.count == 0) {
+        self.targetCountLabel.stringValue = [PRLocalizer text:@"target.self" language:self.language];
+    } else {
+        NSString *fmt = [PRLocalizer text:@"target.count_format" language:self.language];
+        self.targetCountLabel.stringValue = [NSString stringWithFormat:fmt, (unsigned long)selCount];
+    }
+    self.targetSyncLabel.stringValue = self.releaseSyncStatusText ?: @"";
+
+    NSTableColumn *useCol = [self.targetsTable tableColumnWithIdentifier:@"use"];
+    NSTableColumn *nameCol = [self.targetsTable tableColumnWithIdentifier:@"name"];
+    NSTableColumn *sourceCol = [self.targetsTable tableColumnWithIdentifier:@"source"];
+    NSTableColumn *statusCol = [self.targetsTable tableColumnWithIdentifier:@"status"];
+    useCol.title = [PRLocalizer text:@"target.col_use" language:self.language];
+    nameCol.title = [PRLocalizer text:@"target.col_name" language:self.language];
+    sourceCol.title = [PRLocalizer text:@"target.col_source" language:self.language];
+    statusCol.title = [PRLocalizer text:@"target.col_status" language:self.language];
+
+    self.addTargetsButton.title = [PRLocalizer text:@"target.choose" language:self.language];
+    self.addTargetsButton.enabled = !self.isRunning;
+    self.removeTargetsButton.title = [PRLocalizer text:@"target.remove" language:self.language];
+    self.removeTargetsButton.enabled = (self.targetsTable.selectedRowIndexes.count > 0 && !self.isRunning);
+    self.selectAllTargetsButton.title = [PRLocalizer text:@"target.select_all" language:self.language];
+    self.selectAllTargetsButton.enabled = (self.targetItems.count > 0 && !self.isRunning);
+    self.clearTargetsButton.title = [PRLocalizer text:@"target.clear" language:self.language];
+    self.clearTargetsButton.enabled = (selCount > 0 && !self.isRunning);
+    self.syncReleasesButton.title = self.isSyncingReleases
+        ? [PRLocalizer text:@"target.syncing" language:self.language]
+        : [PRLocalizer text:@"target.sync_releases" language:self.language];
+    self.syncReleasesButton.enabled = (!self.isSyncingReleases && !self.isRunning);
 }
 
 - (void)applyLocalization {
     self.window.title = [PRLocalizer text:@"app.title" language:self.language];
     self.titleLabel.stringValue = [PRLocalizer text:@"app.title" language:self.language];
     self.subtitleLabel.stringValue = [PRLocalizer text:@"app.subtitle" language:self.language];
-    self.targetLabel.stringValue = [PRLocalizer text:@"target.title" language:self.language];
-    self.targetPathLabel.stringValue = self.targetPath.length > 0
-        ? self.targetPath
-        : [PRLocalizer text:@"target.self" language:self.language];
     self.dropHintLabel.stringValue = [PRLocalizer text:@"target.drop_hint" language:self.language];
-    self.chooseTargetButton.title = [PRLocalizer text:@"target.choose" language:self.language];
-    self.clearTargetButton.title = [PRLocalizer text:@"target.clear" language:self.language];
-    self.clearTargetButton.enabled = (self.targetPath.length > 0);
     self.quarantineCheckbox.title = [PRLocalizer text:@"options.quarantine" language:self.language];
     self.runButton.title = self.isRunning
         ? [PRLocalizer text:@"button.running" language:self.language]
@@ -362,6 +668,8 @@
     self.jsonCopyButton.enabled = (self.hasCompletedRun && !self.isRunning);
     self.exportButton.title = [PRLocalizer text:@"button.export" language:self.language];
     self.exportButton.enabled = (self.hasCompletedRun && !self.isRunning);
+    [self updateTargetControlsLocalization];
+    [self.targetsTable reloadData];
     [self updateFooterLocalization];
     [self updateSummaryLabel];
     [self rebuildChecksUI];
@@ -574,6 +882,8 @@
     }
 }
 
+#pragma mark - Actions
+
 - (void)languageChanged:(id)sender {
     (void)sender;
     NSInteger tag = self.languagePopup.selectedTag;
@@ -591,20 +901,68 @@
     NSOpenPanel *panel = [NSOpenPanel openPanel];
     panel.canChooseFiles = YES;
     panel.canChooseDirectories = NO;
-    panel.allowsMultipleSelection = NO;
+    panel.allowsMultipleSelection = YES;
     panel.treatsFilePackagesAsDirectories = NO;
     [panel beginSheetModalForWindow:self.window completionHandler:^(NSModalResponse result) {
-        if (result == NSModalResponseOK && panel.URL.path) {
-            self.targetPath = panel.URL.path;
-            [self applyLocalization];
+        if (result == NSModalResponseOK && panel.URLs.count > 0) {
+            NSMutableArray<NSString *> *paths = [NSMutableArray array];
+            for (NSURL *u in panel.URLs) {
+                if (u.path.length > 0) [paths addObject:u.path];
+            }
+            [self addLocalTargetPaths:paths];
         }
     }];
 }
 
+- (void)removeSelectedTargets:(id)sender {
+    (void)sender;
+    NSIndexSet *rows = self.targetsTable.selectedRowIndexes;
+    if (rows.count == 0) return;
+    [self.targetItems removeObjectsAtIndexes:rows];
+    [self syncLegacyTargetPath];
+    [self.targetsTable reloadData];
+    [self updateTargetControlsLocalization];
+}
+
+- (void)selectAllTargets:(id)sender {
+    (void)sender;
+    for (PRTargetItem *item in self.targetItems) {
+        item.selected = YES;
+    }
+    [self syncLegacyTargetPath];
+    [self.targetsTable reloadData];
+    [self updateTargetControlsLocalization];
+}
+
 - (void)clearTarget:(id)sender {
     (void)sender;
-    self.targetPath = nil;
-    [self applyLocalization];
+    for (PRTargetItem *item in self.targetItems) {
+        item.selected = NO;
+    }
+    [self syncLegacyTargetPath];
+    [self.targetsTable reloadData];
+    [self updateTargetControlsLocalization];
+}
+
+- (void)syncReleasesClicked:(id)sender {
+    (void)sender;
+    if (self.isSyncingReleases) return;
+    self.isSyncingReleases = YES;
+    self.releaseSyncStatusText = [PRLocalizer text:@"target.syncing" language:self.language];
+    [self updateTargetControlsLocalization];
+
+    [PRReleaseTargetsManager syncReleaseTargetsWithCompletion:^(NSArray<PRTargetItem *> *items, NSError *error) {
+        self.isSyncingReleases = NO;
+        if (error) {
+            NSString *fmt = [PRLocalizer text:@"target.sync_failed" language:self.language];
+            self.releaseSyncStatusText = [NSString stringWithFormat:fmt, error.localizedDescription ?: @"unknown"];
+        } else {
+            [self mergeRemoteTargetItems:items];
+            NSString *fmt = [PRLocalizer text:@"target.sync_done" language:self.language];
+            self.releaseSyncStatusText = [NSString stringWithFormat:fmt, (unsigned long)items.count];
+        }
+        [self updateTargetControlsLocalization];
+    }];
 }
 
 - (void)toggleDetails:(NSButton *)sender {
@@ -615,11 +973,7 @@
     }
 }
 
-- (void)runAllChecks:(id)sender {
-    (void)sender;
-    if (self.isRunning) return;
-    self.isRunning = YES;
-
+- (void)runChecksWithSelectedTargets:(NSArray<NSString *> *)targets {
     NSDictionary *windowInfo = @{
         @"hasWindow": @(self.window != nil),
         @"scaleFactor": @(self.window ? self.window.backingScaleFactor : 1.0),
@@ -627,7 +981,6 @@
     };
 
     NSArray<PRCheckResult *> *snapshot = [self.results copy];
-    NSString *target = [self.targetPath copy];
     BOOL qProbe = self.runQuarantineProbe;
     PRLanguage lang = self.language;
 
@@ -641,7 +994,7 @@
         for (NSUInteger idx = 0; idx < snapshot.count; idx++) {
             NSString *cid = snapshot[idx].checkID;
             PRCheckResult *updated = [PRRunner runCheckWithID:cid
-                                                   targetPath:target
+                                                  targetPaths:targets
                                            runQuarantineProbe:qProbe
                                                      language:lang
                                                    windowInfo:windowInfo];
@@ -661,12 +1014,36 @@
     });
 }
 
+- (void)runAllChecks:(id)sender {
+    (void)sender;
+    if (self.isRunning) return;
+    self.isRunning = YES;
+    [self updateTargetControlsLocalization];
+
+    NSArray<PRTargetItem *> *itemsSnapshot = [self.targetItems copy];
+    [PRReleaseTargetsManager ensureSelectedRemoteTargetsDownloaded:itemsSnapshot
+                                                          progress:^(NSString *detail) {
+        NSString *fmt = [PRLocalizer text:@"target.downloading" language:self.language];
+        self.releaseSyncStatusText = [NSString stringWithFormat:fmt, detail ?: @""];
+        [self updateTargetControlsLocalization];
+        [self.targetsTable reloadData];
+    } completion:^(NSArray<PRTargetItem *> *failedItems, NSError *firstError) {
+        if (failedItems.count > 0) {
+            NSString *fmt = [PRLocalizer text:@"target.sync_failed" language:self.language];
+            self.releaseSyncStatusText = [NSString stringWithFormat:fmt, firstError.localizedDescription ?: @"download error"];
+        }
+        [self syncLegacyTargetPath];
+        [self.targetsTable reloadData];
+        [self runChecksWithSelectedTargets:[self selectedTargetPaths]];
+    }];
+}
+
 - (void)copyReportJSON:(id)sender {
     (void)sender;
     if (!self.hasCompletedRun || self.isRunning) return;
     NSDictionary *report = [PRRunner buildReportDictionary:self.results
                                                   language:self.language
-                                                targetPath:self.targetPath
+                                               targetPaths:[self selectedTargetPaths]
                                               hostMetadata:(self.cachedHostMetadata ?: @{})];
     NSError *error = nil;
     NSData *jsonData = [NSJSONSerialization dataWithJSONObject:report
@@ -705,7 +1082,7 @@
         NSError *error = nil;
         BOOL ok = [PRRunner writeReportFromResults:self.results
                                           language:self.language
-                                        targetPath:self.targetPath
+                                       targetPaths:[self selectedTargetPaths]
                                       hostMetadata:(self.cachedHostMetadata ?: @{})
                                        toDirectory:panel.URL.path
                                       writtenPaths:written

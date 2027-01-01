@@ -32,7 +32,8 @@ environment, so a workflow passes repository secrets in and nothing is read from
                     [--ios-min V] [--name N]                                export does the same itself for a watch-only archive (export_archive.py)
   dist.py watch-check --path IPA|XCARCHIVE|APP                             mo-4zvmmv: each known App Store rule for that shape, one line per rule with
                                                                            its source and, where recorded, Apple's error code; offline
-  dist.py release-macos --app APP --name N --hfs-tools DIR --out DIR       sign, zip, notarise zip, staple & re-zip (real), dmg, sign & notarise dmg, verify all; OUT/results.json
+  dist.py pkg       --app APP --out P.pkg [--version V] [--sign] [--notarise] [--staple]  flat component .pkg (bundle/apple_pkg.py), Developer ID Installer sign & notarise
+  dist.py release-macos --app APP --name N --hfs-tools DIR --out DIR       sign, zip, notarise zip, staple & re-zip (real), dmg, sign & notarise dmg, [--with-pkg], verify all; OUT/results.json
                     [--applications-link] [layout options as dmg]         as dmg; the dmg is verified with the layout
   dist.py batch     --file STEPS [--mode M] [--hfs-tools DIR]               one step per line (shlex words, no shell); a line's own --mode wins;
                                                                            stops at the first failing line (the consumer workflow's entry point)
@@ -47,6 +48,7 @@ Every step takes --mode (default dry-run):
 
 Secrets (environment; a workflow maps its own repository secrets onto these names):
   APPLE_DEVID_P12_BASE64, APPLE_DEVID_P12_PASSWORD   Developer ID Application identity (sign, notarise)
+  APPLE_DEVID_INSTALLER_P12_BASE64, APPLE_DEVID_INSTALLER_P12_PASSWORD  Developer ID Installer identity (pkg, release-macos --with-pkg)
   APPLE_DIST_P12_BASE64, APPLE_DIST_P12_PASSWORD     Apple Distribution identity (export)
   APPLE_PROFILES_BASE64                              provisioning profiles for export, base64 each, separated by whitespace or commas
   ASC_KEY_P8_BASE64, ASC_KEY_ID, ASC_ISSUER_ID       App Store Connect API key (notarise, upload, validate)
@@ -74,10 +76,11 @@ import suite  # noqa: E402
 import fake_apple  # noqa: E402
 
 DEVID = ("APPLE_DEVID_P12_BASE64", "APPLE_DEVID_P12_PASSWORD")
+DEVID_INSTALLER = ("APPLE_DEVID_INSTALLER_P12_BASE64", "APPLE_DEVID_INSTALLER_P12_PASSWORD")
 DIST = ("APPLE_DIST_P12_BASE64", "APPLE_DIST_P12_PASSWORD")
 ASC = ("ASC_KEY_P8_BASE64", "ASC_KEY_ID", "ASC_ISSUER_ID")
 PROFILES = "APPLE_PROFILES_BASE64"
-NEED = {"devid": DEVID, "dist": DIST, "asc": ASC, "profiles": (PROFILES,)}
+NEED = {"devid": DEVID, "devid_installer": DEVID_INSTALLER, "dist": DIST, "asc": ASC, "profiles": (PROFILES,)}
 # hfsdmg/run.py's pinned sources (that file runs main() on import, so the pins are repeated; the self-test checks they are equal)
 HFS_SRC = {
     "hfsprogs.tar.gz": ("https://deb.debian.org/debian/pool/main/h/hfsprogs/hfsprogs_540.1.linux3.orig.tar.gz", "b01b203a97f9a3bf36a027c13ddfc59292730552e62722d690d33bd5c24f5497"),
@@ -85,7 +88,7 @@ HFS_SRC = {
 }
 NOTARY = "https://appstoreconnect.apple.com/notary/v2"
 UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
-LEAF = {"devid": ("Developer ID Application:",), "dist": ("Apple Distribution:", "iPhone Distribution:", "iOS Distribution:")}
+LEAF = {"devid": ("Developer ID Application:",), "devid_installer": ("Developer ID Installer:",), "dist": ("Apple Distribution:", "iPhone Distribution:", "iOS Distribution:")}
 ENV = os.environ  # the self-test swaps this for a dict
 
 
@@ -208,7 +211,7 @@ def cmd_secrets(a):
     if bad: raise Usage("unknown --need: " + ", ".join(bad))
     with Keys(a.keydir) as keys:
         for k in kinds:
-            if k in ("devid", "dist"): _, _, end = identity(keys, k); say("secret " + k, True, f"{LEAF[k][0][:-1]} identity opens, valid until {end}")
+            if k in ("devid", "devid_installer", "dist"): _, _, end = identity(keys, k); say("secret " + k, True, f"{LEAF[k][0][:-1]} identity opens, valid until {end}")
             elif k == "asc": asc_key_json(keys); say("secret asc", True, "API key parses; key id and issuer id are well formed")
             else:
                 n = profiles(keys, need((PROFILES,))[0]); say("secret profiles", True, f"{n} provisioning profile(s) decode")
@@ -261,6 +264,90 @@ def do_sign(a, keys, path):
             check_signed(a.rcodesign, path, keys.d)  # runtime on every slice and a timestamp token on the main executable
     if not path.endswith(".dmg") and a.mode == "dry-run": check_runtime(a.rcodesign, path)
     say("sign " + os.path.basename(path), True, what)
+
+
+def throwaway_installer_identity(keys):
+    """Developer ID Installer shaped identity from the fake_apple.py CA (never a real one)."""
+    return MD.dev_id(fake_apple.FakeAppleService(os.path.join(keys.d, "ca-inst")), keys.d, "installer")
+
+
+def build_pkg(app, out, version=None):
+    """Build a deterministic flat component .pkg (productbuild --component App.app /Applications OUT.pkg)."""
+    import apple_pkg as AP
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    AP.write(app, out, product=True, version=version, when=pinned_time())
+    ok, info = AP.validate_xar(out)
+    if not ok:
+        raise Fail(f"built .pkg failed XAR validation: {info.get('error', 'unknown')}")
+    return info
+
+
+def do_sign_pkg(a, keys, pkg_path):
+    """Validate XAR, sign a flat .pkg with Developer ID Installer, and verify CMS signature in XAR TOC."""
+    import apple_pkg as AP
+    import owner_notarise as ON
+    ok, info = AP.validate_xar(pkg_path)
+    if not ok:
+        raise Fail(f"refusing non-XAR or corrupt .pkg ({os.path.basename(pkg_path)}): {info.get('error', 'unknown')}")
+    if a.mode == "validate":
+        identity(keys, "devid_installer")
+        say("sign pkg " + os.path.basename(pkg_path), True, "validate: devid_installer identity checked, nothing signed")
+        return
+    if a.mode == "dry-run":
+        t = throwaway_installer_identity(keys)
+        argv = [a.rcodesign, "sign", "--p12-file", t["p12"], "--p12-password-file", t["pw"], "--certificate-der-file", t["chain"], "--timestamp-url", "none", pkg_path]
+        r = subprocess.run(argv, capture_output=True, text=True)
+        if r.returncode:
+            raise Fail(f"dry-run pkg signing failed: {redact((r.stderr.strip().splitlines() or ['?'])[-1])[:200]}")
+        if not ON.pkg_has_signature(pkg_path):
+            raise Fail(f"signing {os.path.basename(pkg_path)} produced an unsigned .pkg (missing CMS signature in XAR TOC)")
+        say("sign pkg " + os.path.basename(pkg_path), True, "throwaway Developer ID Installer (fake_apple CA), XAR CMS verified")
+        return
+    p12, pw, _ = identity(keys, "devid_installer")
+    try:
+        ON.sign_pkg(a.rcodesign, pkg_path, p12, pw)
+    except (ValueError, RuntimeError) as e:
+        raise Fail(redact(str(e)))
+    say("sign pkg " + os.path.basename(pkg_path), True, "Developer ID Installer, timestamp server default, XAR CMS verified")
+
+
+def cmd_pkg(a):
+    """Build a flat component .pkg, optionally sign with Developer ID Installer, notarise, and staple."""
+    import apple_pkg as AP
+    import owner_notarise as ON
+    app = os.path.abspath(a.app).rstrip("/")
+    out = os.path.abspath(a.out)
+    if not os.path.isdir(app):
+        raise Usage(f"app bundle not found: {app}")
+    if a.notarise and not a.sign:
+        raise Usage("--notarise requires --sign for .pkg")
+    if a.mode == "real" and not a.sign:
+        raise Usage("refusing to build unsigned .pkg in real mode; pass --sign")
+    with Keys(a.keydir) as keys:
+        if a.mode == "validate":
+            if a.sign:
+                identity(keys, "devid_installer")
+            say("pkg " + os.path.basename(out), True, "validate: checks passed; nothing built")
+            return 0
+        build_pkg(app, out, version=a.version)
+        say("pkg " + os.path.basename(out), True, "flat component .pkg built (XAR validated)")
+        if a.sign:
+            do_sign_pkg(a, keys, out)
+        if a.notarise:
+            r = do_notarise(a, keys, out, bool(a.staple))
+            if not r["ok"]:
+                return 1
+            if a.mode == "real" and a.staple:
+                if not ON.pkg_has_signature(out):
+                    raise Fail("post-notarise .pkg lost CMS signature")
+        elif a.staple:
+            s = do_staple(a, keys, out)
+            if not s["ok"]:
+                return 1
+        ok, info = AP.validate_xar(out)
+        if not ok:
+            raise Fail(f"final .pkg failed XAR validation: {info.get('error', 'unknown')}")
+    return 0
 
 
 def cmd_sign(a):
@@ -838,7 +925,17 @@ def do_verify(rc, path, expect, links=(), layout=None, volume_icon=None):
     if links and not path.endswith(".dmg"): raise Usage("--link is for a dmg")
     if layout and not path.endswith(".dmg"): raise Usage("the layout options are for a dmg")
     if volume_icon and not path.endswith(".dmg"): raise Usage("--volume-icon is for a dmg")
-    if path.endswith(".dmg"):
+    if path.endswith(".pkg"):
+        import apple_pkg as AP
+        xok, xinfo = AP.validate_xar(path)
+        has_sig = bool(xinfo.get("has_signature")) if xok else False
+        out["xar_verify"] = "pass" if xok else f"fail: {xinfo.get('error', 'invalid xar')}"
+        out["pkg_signed"] = has_sig
+        if not xok:
+            ok = False
+        if expect == "pass" and not has_sig:
+            ok = False
+    elif path.endswith(".dmg"):
         try: out["hdiutil_verify"] = udif_verify(path)
         except Exception as e: out["hdiutil_verify"] = f"fail: {type(e).__name__}: {str(e)[:120]}"; ok = False
         if links:
@@ -920,15 +1017,23 @@ def cmd_upload(a):
 
 def cmd_release_macos(a):
     """The macOS direct-distribution release (consumer release.yml, consumer app macos-release.yml): sign app -> zip -> notarise zip -> staple app & re-zip
-    (real) -> dmg (from the stapled app) -> sign dmg -> notarise dmg (--staple) -> verify app, zip and dmg. OUT holds NAME.app, NAME.zip, NAME.dmg and results.json."""
+    (real) -> dmg (from the stapled app) -> sign dmg -> notarise dmg (--staple) -> optional pkg (build from stapled app, sign Developer ID Installer, notarise --staple) -> verify all. OUT holds NAME.app, NAME.zip, NAME.dmg, optional NAME.pkg, and results.json."""
     out = os.path.abspath(a.out); shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
     app = os.path.join(out, os.path.basename(a.app.rstrip("/"))); shutil.copytree(a.app, app, symlinks=True)
-    z, dm = os.path.join(out, a.name + ".zip"), os.path.join(out, a.name + ".dmg"); res = {"mode": a.mode, "steps": []}; rc = 0
+    z, dm = os.path.join(out, a.name + ".zip"), os.path.join(out, a.name + ".dmg")
+    pkg = os.path.join(out, a.name + ".pkg") if getattr(a, "with_pkg", False) else None
+    res = {"mode": a.mode, "steps": []}; rc = 0
     try:
         lay = layout_from(a); vicon = volume_icon_from(a)
         with Keys(a.keydir) as keys:
             if a.mode == "validate":
-                identity(keys, "devid"); say("secret devid", True); res["steps"].append(do_notarise(a, keys, app, False)); return 0
+                identity(keys, "devid"); say("secret devid", True)
+                if pkg:
+                    identity(keys, "devid_installer"); say("secret devid_installer", True)
+                res["steps"].append(do_notarise(a, keys, app, False)); return 0
+            if pkg and a.mode == "real":
+                # Fail fast before signing/notarising .app if Developer ID Installer secret is absent or wrong type.
+                identity(keys, "devid_installer"); say("secret devid_installer", True)
             do_sign(a, keys, app); layout = make_zip(app, z); say("zip " + os.path.basename(z), True, layout)
             r = do_notarise(a, keys, z, False); res["steps"].append(r)
             if not r["ok"]: rc = 1; return 1
@@ -942,8 +1047,16 @@ def cmd_release_macos(a):
             do_sign(a, keys, dm)
             r = do_notarise(a, keys, dm, True); res["steps"].append(r)
             if not r["ok"]: rc = 1; return 1
+            verify_targets = [app, z, dm]
+            if pkg:
+                build_pkg(app, pkg, version=getattr(a, "pkg_version", None))
+                say("pkg " + os.path.basename(pkg), True, "flat component .pkg built from stapled app")
+                do_sign_pkg(a, keys, pkg)
+                rp = do_notarise(a, keys, pkg, True); res["steps"].append(rp)
+                if not rp["ok"]: rc = 1; return 1
+                verify_targets.append(pkg)
             exp = "pass" if a.mode == "real" else None
-            for p in (app, z, dm):
+            for p in verify_targets:
                 v = do_verify(a.rcodesign, p, exp, ("Applications=/Applications",) if p == dm and (a.applications_link or lay) else (), lay if p == dm else None, vicon if p == dm else None); res["steps"].append(v); rc |= 0 if v["ok"] else 1
             return rc
     except (Fail, Usage) as e: say("release-macos", False, redact(str(e))); res["error"] = redact(str(e)); return 2 if isinstance(e, Usage) else 1
@@ -971,6 +1084,7 @@ def parser():
     p("hfs-tools", (["--work"], {"required": True}))
     p("sign", (["--path"], {"required": True}), (["--entitlements"], {"action": "append"}))
     p("zip", (["--app"], {"required": True}), (["--out"], {"required": True}))
+    p("pkg", (["--app"], {"required": True}), (["--out"], {"required": True}), (["--version"], {}), (["--sign"], {"action": "store_true"}), (["--notarise"], {"action": "store_true"}), (["--staple"], {"action": "store_true"}), (["--max-wait"], {"type": int, "default": 1500}))
     p("dmg", (["--app"], {"required": True}), (["--out"], {"required": True}), (["--hfs-tools"], {"required": True}), (["--volname"], {}), APPS_LINK, VOLUME_ICON, *LAYOUT)
     p("notarise", (["--path"], {"required": True}), (["--staple"], {"action": "store_true"}), (["--max-wait"], {"type": int, "default": 1500}))
     p("staple", (["--path"], {"required": True}))
@@ -986,11 +1100,13 @@ def parser():
     p("watch-check", (["--path"], {"required": True}), (["--require-signed"], {"action": "store_true", "help": "require store profiles and signatures even if all signatures are absent"}))
     p("upload", (["--manifest"], {"required": True}), (["--bundle-id"], {"required": True}), (["--timeout"], {"type": int, "default": 2700}), (["--interval"], {"type": int, "default": 30}))
     p("release-macos", (["--app"], {"required": True}), (["--name"], {"required": True}), (["--hfs-tools"], {}), (["--out"], {"required": True}), (["--volname"], {}), APPS_LINK, VOLUME_ICON, *LAYOUT,
-      (["--entitlements"], {"action": "append"}), (["--max-wait"], {"type": int, "default": 1500}))
+      (["--entitlements"], {"action": "append"}), (["--max-wait"], {"type": int, "default": 1500}),
+      (["--with-pkg"], {"action": "store_true", "help": "build, Developer ID Installer-sign, notarise, and staple a flat .pkg from the stapled .app"}),
+      (["--pkg-version"], {"default": None, "help": "override version written into the component .pkg"}))
     return ap
 
 
-CMDS = {"secrets": cmd_secrets, "hfs-tools": cmd_hfs_tools, "sign": cmd_sign, "zip": cmd_zip, "dmg": cmd_dmg, "notarise": cmd_notarise, "staple": cmd_staple, "unzip": cmd_unzip,
+CMDS = {"secrets": cmd_secrets, "hfs-tools": cmd_hfs_tools, "sign": cmd_sign, "zip": cmd_zip, "pkg": cmd_pkg, "dmg": cmd_dmg, "notarise": cmd_notarise, "staple": cmd_staple, "unzip": cmd_unzip,
         "fixture-app": cmd_fixture_app, "batch": cmd_batch, "verify": cmd_verify, "upload": cmd_upload, "release-macos": cmd_release_macos,
         "watch-container": cmd_watch_container, "watch-check": cmd_watch_check}
 
@@ -1001,6 +1117,8 @@ def main(argv=None, **hooks):
     for k in ("transport", "put", "sleep", "mkdmg"): setattr(a, k, hooks.get(k))
     if rest and a.cmd != "export": print("error: unrecognised arguments: " + " ".join(rest), file=sys.stderr); return 2
     if a.cmd in ("sign", "notarise", "staple", "verify", "release-macos") and not a.rcodesign and not (a.cmd == "notarise" and a.mode == "validate"):
+        print("error: rcodesign not found (--rcodesign or INIX_RCODESIGN)", file=sys.stderr); return 2
+    if a.cmd == "pkg" and (a.sign or a.notarise or a.staple) and not a.rcodesign and a.mode != "validate":
         print("error: rcodesign not found (--rcodesign or INIX_RCODESIGN)", file=sys.stderr); return 2
     if a.cmd == "release-macos" and a.mode != "validate" and not (a.hfs_tools or a.mkdmg): print("error: --hfs-tools is required", file=sys.stderr); return 2
     try: return cmd_export(a, rest) if a.cmd == "export" else CMDS[a.cmd](a)
