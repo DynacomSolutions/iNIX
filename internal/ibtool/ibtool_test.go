@@ -330,6 +330,23 @@ func TestNIBArchiveLNETailSuperclassAndHashGrowth(t *testing.T) {
 	}
 }
 
+func TestFormatNum(t *testing.T) {
+	cases := []struct {
+		in   float64
+		want string
+	}{
+		{0, "0"},
+		{120, "120"},
+		{1234567.5, "1234567.5"},
+		{-42.25, "-42.25"},
+	}
+	for _, tc := range cases {
+		if got := formatNum(tc.in); got != tc.want {
+			t.Fatalf("formatNum(%v) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}
+
 func TestInt16ObjectIDAndOverflow(t *testing.T) {
 	b := newBuilder()
 	o128, err := b.num(128)
@@ -398,6 +415,15 @@ func TestErrorHandling(t *testing.T) {
 		{"empty_animation_behavior", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><window id="w1" title="W" animationBehavior=""><windowStyleMask key="styleMask" titled="YES"/></window></objects></document>`, "empty animationBehavior"},
 		{"unsupported_style_mask_flag", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><window id="w1" title="W"><windowStyleMask key="styleMask" utility="YES"/></window></objects></document>`, "unsupported attribute"},
 		{"non_finite_rect", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><window id="w1" title="W"><windowStyleMask key="styleMask" titled="YES"/><rect key="contentRect" x="NaN" y="0" width="100" height="100"/></window></objects></document>`, "non-finite"},
+		{"out_of_range_rect", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><window id="w1" title="W"><windowStyleMask key="styleMask" titled="YES"/><rect key="contentRect" x="1e300" y="0" width="100" height="100"/></window></objects></document>`, "out-of-range"},
+		{"proxy_custom_module_files_owner", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication" customModule="Mod"/></objects></document>`, "customModule is not supported on File's Owner"},
+		{"proxy_custom_module_provider_first_responder", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><customObject id="-1" customModuleProvider="target"/></objects></document>`, "customModuleProvider is not supported on First Responder"},
+		{"proxy_custom_module_application", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><customObject id="-3" customClass="NSApplication" customModule="Mod"/></objects></document>`, "customModule is not supported on Application"},
+		{"content_view_autoresizing_flag", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><window id="w1" title="W"><windowStyleMask key="styleMask" titled="YES"/><view key="contentView" id="v1"><rect key="frame" x="0" y="0" width="100" height="100"/><autoresizingMask key="autoresizingMask" widthSizable="YES"/></view></window></objects></document>`, "unsupported autoresizingMask flag widthSizable=\"YES\""},
+		{"duplicate_connections", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><customObject id="o1" customClass="A"><connections/><connections/></customObject></objects></document>`, "duplicate <connections>"},
+		{"duplicate_object_id", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><customObject id="o1" customClass="A"/><customObject id="o1" customClass="B"/></objects></document>`, "duplicate object id"},
+		{"invalid_is_separator_item", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><menu id="m1" title="M" systemMenu="main"><items><menuItem id="i1" title="X" isSeparatorItem="maybe"/></items></menu></objects></document>`, "isSeparatorItem=\"maybe\" must be YES or NO"},
+		{"attributed_title_in_main_menu", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><menu id="m1" title="M" systemMenu="main"><items><menuItem id="i1" title="X"><attributedTitle key="attributedTitle"/></menuItem></items></menu></objects></document>`, "attributedTitle"},
 		{"unknown_outlet_dest", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><customObject id="o1" customClass="A"><connections><outlet property="w" destination="NOPE"/></connections></customObject></objects></document>`, "unknown destination"},
 		{"unknown_action_target", `<document type="com.apple.InterfaceBuilder3.Cocoa.XIB"><objects><customObject id="-2" customClass="NSApplication"/><menu id="m1" title="M" systemMenu="main"><items><menuItem id="i1" title="X"><connections><action selector="go:" target="NOPE"/></connections></menuItem></items></menu></objects></document>`, "unknown target"},
 	}

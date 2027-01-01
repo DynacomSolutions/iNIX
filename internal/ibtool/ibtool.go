@@ -344,10 +344,10 @@ var animationBehavior = map[string]int64{
 const wtFlagsBase int64 = 1610612736
 
 func formatNum(x float64) string {
-	if x == math.Trunc(x) && !math.IsInf(x, 0) && !math.IsNaN(x) {
+	if x == math.Trunc(x) && !math.IsInf(x, 0) && !math.IsNaN(x) && math.Abs(x) <= 1e15 {
 		return strconv.FormatInt(int64(x), 10)
 	}
-	return strconv.FormatFloat(x, 'g', -1, 64)
+	return strconv.FormatFloat(x, 'f', -1, 64)
 }
 
 func formatSize(w, h float64) string {
@@ -424,6 +424,9 @@ func validateRectNode(r *xmlNode, key string) ([4]float64, error) {
 		}
 		if math.IsNaN(f) || math.IsInf(f, 0) {
 			return [4]float64{}, fmt.Errorf("ibtool: rect %q non-finite %s=%q", key, name, v)
+		}
+		if math.Abs(f) > 1e15 {
+			return [4]float64{}, fmt.Errorf("ibtool: rect %q out-of-range %s=%q", key, name, v)
 		}
 		out[i] = f
 	}
@@ -518,10 +521,15 @@ func controlConn(b *builder, src, dst *graphObj, label string) *graphObj {
 }
 
 func validateConnections(el *xmlNode) error {
+	seen := false
 	for _, c := range el.Children {
 		if c.Name != "connections" {
 			continue
 		}
+		if seen {
+			return fmt.Errorf("ibtool: duplicate <connections> element inside <%s>", el.Name)
+		}
+		seen = true
 		if err := onlyAttrs(c, attrSet(), "connections"); err != nil {
 			return err
 		}
@@ -627,6 +635,15 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 
 	b := newBuilder()
 	ids := make(map[string]*graphObj)
+	registerID := func(id string, obj *graphObj) error {
+		if id != "" {
+			if _, exists := ids[id]; exists {
+				return fmt.Errorf("ibtool: duplicate object id %q", id)
+			}
+		}
+		ids[id] = obj
+		return nil
+	}
 	var keys []*graphObj
 	var parents []*graphObj
 	var conns []*graphObj
@@ -718,12 +735,20 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 			grp[id] = g
 		}
 		it := newObj("NSMenuItem")
-		ids[id] = it
+		if err := registerID(id, it); err != nil {
+			return nil, err
+		}
 		keys = append(keys, it)
 		parents = append(parents, parentMenu)
 		todo = append(todo, todoItem{el: el, obj: it})
 
-		sep := el.get("isSeparatorItem") == "YES"
+		var sep bool
+		if v, ok := el.attr("isSeparatorItem"); ok {
+			if v != "YES" && v != "NO" {
+				return nil, fmt.Errorf("ibtool: <menuItem> attribute isSeparatorItem=%q must be YES or NO", v)
+			}
+			sep = v == "YES"
+		}
 		ke := el.get("keyEquivalent")
 		var mods int64
 		if mm != nil {
@@ -826,7 +851,9 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 		}
 
 		m := newObj("NSMenu")
-		ids[el.get("id")] = m
+		if err := registerID(el.get("id"), m); err != nil {
+			return nil, err
+		}
 		keys = append(keys, m)
 		parents = append(parents, parent)
 
@@ -871,6 +898,12 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 			cls, hasCls := el.attr("customClass")
 			switch cid {
 			case "-2":
+				if _, hasMod := el.attr("customModule"); hasMod {
+					return nil, fmt.Errorf("ibtool: customModule is not supported on File's Owner (-2)")
+				}
+				if _, hasProv := el.attr("customModuleProvider"); hasProv {
+					return nil, fmt.Errorf("ibtool: customModuleProvider is not supported on File's Owner (-2)")
+				}
 				if len(el.Children) > 0 {
 					return nil, fmt.Errorf("ibtool: unsupported child element <%s> on File's Owner (-2)", el.Children[0].Name)
 				}
@@ -885,13 +918,29 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 						fldObj("NSClassName", b.str(cls)),
 					)
 				}
-				ids[cid] = rootObj
+				if err := registerID(cid, rootObj); err != nil {
+					return nil, err
+				}
 			case "-1":
+				if _, hasMod := el.attr("customModule"); hasMod {
+					return nil, fmt.Errorf("ibtool: customModule is not supported on First Responder (-1)")
+				}
+				if _, hasProv := el.attr("customModuleProvider"); hasProv {
+					return nil, fmt.Errorf("ibtool: customModuleProvider is not supported on First Responder (-1)")
+				}
 				if len(el.Children) > 0 {
 					return nil, fmt.Errorf("ibtool: unsupported child element <%s> on First Responder (-1)", el.Children[0].Name)
 				}
-				ids[cid] = nil
+				if err := registerID(cid, nil); err != nil {
+					return nil, err
+				}
 			case "-3":
+				if _, hasMod := el.attr("customModule"); hasMod {
+					return nil, fmt.Errorf("ibtool: customModule is not supported on Application (-3)")
+				}
+				if _, hasProv := el.attr("customModuleProvider"); hasProv {
+					return nil, fmt.Errorf("ibtool: customModuleProvider is not supported on Application (-3)")
+				}
 				if len(el.Children) > 0 {
 					return nil, fmt.Errorf("ibtool: unsupported child element <%s> on Application (-3)", el.Children[0].Name)
 				}
@@ -902,7 +951,9 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 					fldObj("IBClassReference", cref(cls, "", "")),
 					fldObj("NSClassName", b.str("NSApplication")),
 				)
-				ids[cid] = o
+				if err := registerID(cid, o); err != nil {
+					return nil, err
+				}
 				keys = append(keys, o)
 				parents = append(parents, rootSentinel)
 			default:
@@ -927,7 +978,9 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 						fldObj("NSOriginalClassName", b.str("NSObject")),
 						fldBool("NSInitializeWithInit", false),
 					)
-					ids[cid] = o
+					if err := registerID(cid, o); err != nil {
+						return nil, err
+					}
 					keys = append(keys, o)
 					parents = append(parents, rootSentinel)
 					todo = append(todo, todoItem{el: el, obj: o})
@@ -938,7 +991,9 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 						fldObj("IBClassReference", cref(cls, mod, prov)),
 						fldObj("NSClassName", b.str(mangledName(cls, mod))),
 					)
-					ids[cid] = o
+					if err := registerID(cid, o); err != nil {
+						return nil, err
+					}
 					keys = append(keys, o)
 					parents = append(parents, rootSentinel)
 					todo = append(todo, todoItem{el: el, obj: o})
@@ -1107,6 +1162,11 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 					if len(c.Children) > 0 {
 						return nil, fmt.Errorf("ibtool: <autoresizingMask> must not have child elements")
 					}
+					for k, val := range c.Attrs {
+						if k != "key" && val == "YES" {
+							return nil, fmt.Errorf("ibtool: unsupported autoresizingMask flag %s=\"YES\" on window contentView", k)
+						}
+					}
 				default:
 					return nil, fmt.Errorf("ibtool: unsupported element <%s> inside <view>", c.Name)
 				}
@@ -1153,7 +1213,9 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 				fldObj("NSMaxFullScreenContentSize", b.str("{0, 0}")),
 			)
 			w := newObj("NSWindowTemplate", wFields...)
-			ids[el.get("id")] = w
+			if err := registerID(el.get("id"), w); err != nil {
+				return nil, err
+			}
 			windows = append(windows, w)
 			keys = append(keys, w, v)
 			parents = append(parents, rootSentinel, w)
