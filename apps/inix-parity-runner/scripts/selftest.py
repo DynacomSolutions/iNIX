@@ -959,6 +959,11 @@ int main(void) {
     assert(PRRelIsSafeAssetFilename("-flag.pkg") == 0);
     assert(PRRelIsSafeAssetFilename("bad..name.pkg") == 0);
     assert(PRRelIsSafeAssetFilename("bad\nname.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("evil?x=1.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("evil#frag.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("evil%20name.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("evil name.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("iNIX+Parity_Runner-1.2.0.pkg") == 1);
 
     /* Safe tag name */
     assert(PRRelIsSafeTagName("inix-parity-runner-v1.2.0-42") == 1);
@@ -968,6 +973,30 @@ int main(void) {
     assert(PRRelIsSafeTagName("a/b") == 0);
     assert(PRRelIsSafeTagName("-lead") == 0);
     assert(PRRelIsSafeTagName("tag with space") == 0);
+
+    /* Strict stable parity-runner tag check & prerelease detection */
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-25") == 1);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v0.1.0-1") == 1);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-25-pre") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-25-rc1") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-25-alpha") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-25-beta.1") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2-5") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-abc") == 0);
+    assert(PRRelIsStableParityRunnerTag("macos27-gatekeeper-test-20270101") == 0);
+
+    assert(PRRelIsPrereleaseTag("inix-parity-runner-v1.2.0-25-pre") == 1);
+    assert(PRRelIsPrereleaseTag("inix-parity-runner-v1.2.0-25-PRE") == 1);
+    assert(PRRelIsPrereleaseTag("macos27-gatekeeper-test-v1-rc1") == 1);
+    assert(PRRelIsPrereleaseTag("macos27-gatekeeper-test-v1-RC.2") == 1);
+    assert(PRRelIsPrereleaseTag("test-v1-alpha") == 1);
+    assert(PRRelIsPrereleaseTag("test-v1-beta2") == 1);
+    assert(PRRelIsPrereleaseTag("test-v1-dev") == 1);
+    assert(PRRelIsPrereleaseTag("test-v1-nightly") == 1);
+    assert(PRRelIsPrereleaseTag("inix-parity-runner-v1.2.0-25") == 0);
+    assert(PRRelIsPrereleaseTag("macos27-gatekeeper-test-20270101") == 0);
+    assert(PRRelIsPrereleaseTag("tool-device-v1.0.0") == 0);
 
     /* Kind allow-list */
     assert(PRRelIsAllowedKind("pkg") == 1);
@@ -1184,6 +1213,10 @@ int main(void) {
     assert "PRRelIsAllowedGitHubFeedURL(" in sync_body
     assert "PRRelExtractAtomReleaseTags(" in sync_body
     assert "PRRelFindAssetInSha256Sums(" in sync_body
+    assert "PRRelIsPrereleaseTag(" in sync_body
+    assert "PRRelIsStableParityRunnerTag(" in sync_body
+    assert "if (tagCount == 0)" in sync_body
+    assert "if (failedTags.count > 0)" in sync_body
     assert "expectedContentLength" in sync_body and "kPRMaxAtomFeedBytes" in sync_body
     assert "sumsCache" in sync_body
     sync_api_body = _extract_brace_block(rel_src, "+ (void)syncReleaseTargetsViaAPIWithSpecs:")
@@ -1209,12 +1242,23 @@ int main(void) {
     upd_check_body = _extract_brace_block(upd_src, "+ (void)checkForUpdatesWithCurrentVersion:")
     assert "PRRelIsAllowedGitHubFeedURL(" in upd_check_body
     assert "PRRelExtractAtomReleaseTags(" in upd_check_body
+    assert "PRRelIsStableParityRunnerTag(" in upd_check_body
+    assert "if (tagCount == 0)" in upd_check_body
     assert "PRRelFindAssetInSha256Sums(" in upd_check_body
+    assert 'hasPrefix:@"iNIX-Parity-Runner-"' in upd_check_body
+    assert "for (NSDictionary<NSString *, id> *cand in candidates)" in upd_check_body
     assert "kPRMaxAtomFeedBytes" in upd_check_body
-    assert "kPRMaxUpdateChecksumsBytes" in upd_check_body
     assert "feedMode = YES;" in upd_check_body
+    upd_fetch_body = _extract_brace_block(upd_src, "+ (nullable NSData *)fetchChecksumsSynchronously:")
+    assert "kPRMaxUpdateChecksumsBytes" in upd_fetch_body
     upd_api_body = _extract_brace_block(upd_src, "+ (void)checkForUpdatesViaAPIWithCurrentVersion:")
     assert "rate limit" in upd_api_body.lower()
+
+    # Release workflow marks prerelease tags with -pre for unambiguous Atom filtering.
+    repo_root = os.path.abspath(os.path.join(APP_DIR, "..", ".."))
+    wf_path = os.path.join(repo_root, ".github", "workflows", "inix-parity-runner-release.yml")
+    wf_src = open(wf_path, "r", encoding="utf-8").read()
+    assert "inputs.prerelease && '-pre' || ''" in wf_src
 
     # B4, B5, N6 in AppDelegate.m
     did_launch_body = _extract_brace_block(app_src, "- (void)applicationDidFinishLaunching:")

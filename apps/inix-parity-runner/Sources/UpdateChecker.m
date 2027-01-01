@@ -481,6 +481,51 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     [task resume];
 }
 
++ (nullable NSData *)fetchChecksumsSynchronously:(NSURL *)shaURL error:(NSError **)error {
+    if (!shaURL || !PRRelIsAllowedDownloadURL(shaURL.absoluteString.UTF8String)) {
+        if (error) *error = PRUpdateError(20, @"Blocked SHA256SUMS download from disallowed URL.");
+        return nil;
+    }
+    NSMutableURLRequest *shaReq = [NSMutableURLRequest requestWithURL:shaURL
+                                                          cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                                      timeoutInterval:20.0];
+    [shaReq setValue:@"iNIX-Parity-Runner" forHTTPHeaderField:@"User-Agent"];
+
+    PRSafeRedirectDelegate *dlDelegate = [[PRSafeRedirectDelegate alloc] init];
+    dlDelegate.apiMode = NO;
+    dlDelegate.feedMode = NO;
+    NSURLSessionConfiguration *dlCfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+    dlCfg.timeoutIntervalForRequest = 20.0;
+    dlCfg.timeoutIntervalForResource = 30.0;
+    NSURLSession *dlSession = [NSURLSession sessionWithConfiguration:dlCfg delegate:dlDelegate delegateQueue:nil];
+
+    dispatch_semaphore_t sem = dispatch_semaphore_create(0);
+    __block NSData *outData = nil;
+    __block NSError *outErr = nil;
+
+    NSURLSessionDataTask *shaTask = [dlSession dataTaskWithRequest:shaReq
+                                                 completionHandler:^(NSData *shaData, NSURLResponse *shaResp, NSError *shaErr) {
+        [dlSession finishTasksAndInvalidate];
+        NSHTTPURLResponse *shaHTTP = [shaResp isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)shaResp : nil;
+        if (shaErr) {
+            outErr = shaErr;
+        } else if (!shaHTTP || shaHTTP.statusCode < 200 || shaHTTP.statusCode >= 300 || !shaData) {
+            outErr = PRUpdateError(22, [NSString stringWithFormat:@"SHA256SUMS returned HTTP %ld.", (long)(shaHTTP ? shaHTTP.statusCode : 0)]);
+        } else if ((shaHTTP.expectedContentLength > 0 && (unsigned long long)shaHTTP.expectedContentLength > kPRMaxUpdateChecksumsBytes) ||
+                   shaData.length > kPRMaxUpdateChecksumsBytes) {
+            outErr = PRUpdateError(23, @"SHA256SUMS exceeded size limit.");
+        } else {
+            outData = shaData;
+        }
+        dispatch_semaphore_signal(sem);
+    }];
+    [shaTask resume];
+    dispatch_semaphore_wait(sem, DISPATCH_TIME_FOREVER);
+
+    if (!outData && error) *error = outErr ?: PRUpdateError(24, @"Empty SHA256SUMS response.");
+    return outData;
+}
+
 + (void)checkForUpdatesWithCurrentVersion:(PRAppVersion *)currentVersion
                                completion:(void (^)(PRUpdateRelease * _Nullable release,
                                                     NSError * _Nullable error))completion {
@@ -520,82 +565,88 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
         char tags[kPRMaxAtomTags][129];
         int tagCount = PRRelExtractAtomReleaseTags(xml.UTF8String, &tags[0][0], sizeof(tags[0]), kPRMaxAtomTags);
-        NSString *bestTag = nil;
-        PRAppVersion *bestVer = nil;
+        if (tagCount == 0) {
+            [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
+            return;
+        }
+
+        // Collect strictly newer stable tags (reject prereleases like -pre, -rc, -alpha, -beta).
+        NSMutableArray<NSDictionary<NSString *, id> *> *candidates = [NSMutableArray array];
         for (int i = 0; i < tagCount; i++) {
+            if (!PRRelIsStableParityRunnerTag(tags[i])) continue;
             NSString *tag = [NSString stringWithUTF8String:tags[i]];
             if (!tag || ![tag hasPrefix:kPRUpdateTagPrefix]) continue;
             NSString *verPart = [tag substringFromIndex:kPRUpdateTagPrefix.length];
             PRAppVersion *candidateVer = [PRAppVersion parseVersionString:verPart buildString:nil];
             if (!candidateVer) continue;
             if ([candidateVer compare:currentVersion] != NSOrderedDescending) continue;
-            if (!bestVer || [candidateVer compare:bestVer] == NSOrderedDescending) {
-                bestVer = candidateVer;
-                bestTag = tag;
-            }
+            [candidates addObject:@{ @"tag": tag, @"version": candidateVer }];
         }
-        if (!bestTag || !bestVer) {
+        if (candidates.count == 0) {
             dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, nil); });
             return;
         }
 
-        NSString *shaURLStr = [NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/download/%@/SHA256SUMS", bestTag];
-        if (!PRRelIsAllowedDownloadURL(shaURLStr.UTF8String)) {
-            [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
-            return;
-        }
-        NSURL *shaURL = [NSURL URLWithString:shaURLStr];
-        NSMutableURLRequest *shaReq = [NSMutableURLRequest requestWithURL:shaURL
-                                                              cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
-                                                          timeoutInterval:20.0];
-        [shaReq setValue:@"iNIX-Parity-Runner" forHTTPHeaderField:@"User-Agent"];
-
-        PRSafeRedirectDelegate *dlDelegate = [[PRSafeRedirectDelegate alloc] init];
-        dlDelegate.apiMode = NO;
-        dlDelegate.feedMode = NO;
-        NSURLSessionConfiguration *dlCfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
-        dlCfg.timeoutIntervalForRequest = 20.0;
-        dlCfg.timeoutIntervalForResource = 30.0;
-        NSURLSession *dlSession = [NSURLSession sessionWithConfiguration:dlCfg delegate:dlDelegate delegateQueue:nil];
-
-        NSURLSessionDataTask *shaTask = [dlSession dataTaskWithRequest:shaReq
-                                                     completionHandler:^(NSData *shaData, NSURLResponse *shaResp, NSError *shaErr) {
-            [dlSession finishTasksAndInvalidate];
-            NSHTTPURLResponse *shaHTTP = [shaResp isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)shaResp : nil;
-            if (shaErr || !shaHTTP || shaHTTP.statusCode < 200 || shaHTTP.statusCode >= 300 || !shaData ||
-                (shaHTTP.expectedContentLength > 0 && (unsigned long long)shaHTTP.expectedContentLength > kPRMaxUpdateChecksumsBytes) ||
-                shaData.length > kPRMaxUpdateChecksumsBytes) {
-                [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
-                return;
-            }
-            NSString *shaText = [[NSString alloc] initWithData:shaData encoding:NSUTF8StringEncoding];
-            char assetNameBuf[256];
-            char assetShaBuf[65];
-            if (!shaText || !PRRelFindAssetInSha256Sums(shaText.UTF8String,
-                                                        "-arm64.zip",
-                                                        assetNameBuf,
-                                                        sizeof(assetNameBuf),
-                                                        assetShaBuf,
-                                                        sizeof(assetShaBuf))) {
-                dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, nil); });
-                return;
-            }
-            NSString *assetName = [NSString stringWithUTF8String:assetNameBuf];
-            NSString *dlURLStr = [NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/download/%@/%@", bestTag, assetName];
-            NSURL *dlURL = [NSURL URLWithString:dlURLStr];
-            if (!dlURL || ![self isAllowedDownloadURL:dlURL]) {
-                [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
-                return;
-            }
-            PRUpdateRelease *rel = [[PRUpdateRelease alloc] init];
-            rel.tagName = bestTag;
-            rel.version = bestVer;
-            rel.zipDownloadURL = dlURL;
-            rel.checksumsDownloadURL = shaURL;
-            rel.releasePageURL = [NSURL URLWithString:[NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/tag/%@", bestTag]];
-            dispatch_async(dispatch_get_main_queue(), ^{ completion(rel, nil); });
+        [candidates sortUsingComparator:^NSComparisonResult(NSDictionary<NSString *, id> *a, NSDictionary<NSString *, id> *b) {
+            PRAppVersion *va = a[@"version"];
+            PRAppVersion *vb = b[@"version"];
+            return [vb compare:va];
         }];
-        [shaTask resume];
+
+        // Iterate newest-first until a stable candidate has a valid iNIX-Parity-Runner-*-arm64.zip in SHA256SUMS.
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            BOOL sawFetchFailure = NO;
+            for (NSDictionary<NSString *, id> *cand in candidates) {
+                NSString *tag = cand[@"tag"];
+                PRAppVersion *ver = cand[@"version"];
+                NSString *shaURLStr = [NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/download/%@/SHA256SUMS", tag];
+                if (!PRRelIsAllowedDownloadURL(shaURLStr.UTF8String)) {
+                    sawFetchFailure = YES;
+                    continue;
+                }
+                NSURL *shaURL = [NSURL URLWithString:shaURLStr];
+                NSError *shaErr = nil;
+                NSData *shaData = [self fetchChecksumsSynchronously:shaURL error:&shaErr];
+                if (!shaData) {
+                    sawFetchFailure = YES;
+                    continue;
+                }
+                NSString *shaText = [[NSString alloc] initWithData:shaData encoding:NSUTF8StringEncoding];
+                char assetNameBuf[256];
+                char assetShaBuf[65];
+                if (!shaText || !PRRelFindAssetInSha256Sums(shaText.UTF8String,
+                                                            "-arm64.zip",
+                                                            assetNameBuf,
+                                                            sizeof(assetNameBuf),
+                                                            assetShaBuf,
+                                                            sizeof(assetShaBuf))) {
+                    continue;
+                }
+                NSString *assetName = [NSString stringWithUTF8String:assetNameBuf];
+                if (![assetName hasPrefix:@"iNIX-Parity-Runner-"] || ![assetName hasSuffix:@"-arm64.zip"]) {
+                    continue;
+                }
+                NSString *dlURLStr = [NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/download/%@/%@", tag, assetName];
+                NSURL *dlURL = [NSURL URLWithString:dlURLStr];
+                if (!dlURL || ![self isAllowedDownloadURL:dlURL]) {
+                    sawFetchFailure = YES;
+                    continue;
+                }
+                PRUpdateRelease *rel = [[PRUpdateRelease alloc] init];
+                rel.tagName = tag;
+                rel.version = ver;
+                rel.zipDownloadURL = dlURL;
+                rel.checksumsDownloadURL = shaURL;
+                rel.releasePageURL = [NSURL URLWithString:[NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/tag/%@", tag]];
+                dispatch_async(dispatch_get_main_queue(), ^{ completion(rel, nil); });
+                return;
+            }
+            if (sawFetchFailure) {
+                [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
+                return;
+            }
+            dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, nil); });
+        });
     }];
     [task resume];
 }

@@ -444,7 +444,7 @@ jobs:
         uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
         with:
           token: ${{ github.token }}
-          tag_name: inix-parity-runner-v${{ inputs.version }}-${{ github.run_number }}
+          tag_name: inix-parity-runner-v${{ inputs.version }}-${{ github.run_number }}${{ inputs.prerelease && '-pre' || '' }}
           draft: ${{ inputs.draft_release }}
           prerelease: ${{ inputs.prerelease }}
           name: iNIX Parity Runner v${{ inputs.version }} (build ${{ github.run_number }})

@@ -387,7 +387,11 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
 
         char tags[kPRMaxAtomTags][129];
         int tagCount = PRRelExtractAtomReleaseTags(xml.UTF8String, &tags[0][0], sizeof(tags[0]), kPRMaxAtomTags);
-        NSMutableArray<NSString *> *tagList = [NSMutableArray arrayWithCapacity:(NSUInteger)(tagCount > 0 ? tagCount : 0)];
+        if (tagCount == 0) {
+            [self syncReleaseTargetsViaAPIWithSpecs:specs completion:completion];
+            return;
+        }
+        NSMutableArray<NSString *> *tagList = [NSMutableArray arrayWithCapacity:(NSUInteger)tagCount];
         for (int i = 0; i < tagCount; i++) {
             NSString *t = [NSString stringWithUTF8String:tags[i]];
             if (t.length > 0) [tagList addObject:t];
@@ -403,18 +407,29 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             for (PRReleaseTargetSpec *spec in specs) {
                 NSString *matchedTag = nil;
                 for (NSString *tag in tagList) {
-                    if ([tag hasPrefix:spec.tagPrefix]) {
-                        matchedTag = tag;
-                        break;
+                    if (![tag hasPrefix:spec.tagPrefix]) continue;
+                    // Reject prerelease tags across all streams and enforce strict stable shape for parity-runner.
+                    if (PRRelIsPrereleaseTag(tag.UTF8String)) continue;
+                    if ([spec.tagPrefix isEqualToString:@"inix-parity-runner-v"] &&
+                        !PRRelIsStableParityRunnerTag(tag.UTF8String)) {
+                        continue;
                     }
+                    matchedTag = tag;
+                    break;
                 }
                 if (!matchedTag) continue;
                 if ([failedTags containsObject:matchedTag]) continue;
 
                 NSString *shaURLStr = [NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/download/%@/SHA256SUMS", matchedTag];
-                if (!PRRelIsAllowedDownloadURL(shaURLStr.UTF8String)) continue;
+                if (!PRRelIsAllowedDownloadURL(shaURLStr.UTF8String)) {
+                    [failedTags addObject:matchedTag];
+                    continue;
+                }
                 NSURL *shaURL = [NSURL URLWithString:shaURLStr];
-                if (!shaURL) continue;
+                if (!shaURL) {
+                    [failedTags addObject:matchedTag];
+                    continue;
+                }
 
                 NSString *shaText = sumsCache[matchedTag];
                 if (!shaText) {
@@ -468,6 +483,11 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                     }
                 }
                 [matched addObject:found];
+            }
+
+            if (failedTags.count > 0) {
+                [self syncReleaseTargetsViaAPIWithSpecs:specs completion:completion];
+                return;
             }
 
             [matched sortUsingComparator:^NSComparisonResult(PRTargetItem *a, PRTargetItem *b) {

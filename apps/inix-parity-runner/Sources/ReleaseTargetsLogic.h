@@ -39,7 +39,11 @@ static inline int PRRelIsSafeAssetFilename(const char *name) {
     if (PRRelContainsDotDot(name)) return 0;
     for (size_t i = 0; i < len; i++) {
         unsigned char c = (unsigned char)name[i];
-        if (c < 32 || c == 127 || c == '/' || c == '\\') {
+        int ok = ((c >= 'A' && c <= 'Z') ||
+                  (c >= 'a' && c <= 'z') ||
+                  (c >= '0' && c <= '9') ||
+                  c == '.' || c == '_' || c == '+' || c == '-');
+        if (!ok) {
             return 0;
         }
     }
@@ -133,14 +137,81 @@ static inline int PRRelIsAllowedGitHubFeedURL(const char *url) {
             strcmp(path, "/DynacomSolutions/iNIX/releases.atom") == 0) ? 1 : 0;
 }
 
+static inline int PRRelIsStableParityRunnerTag(const char *tag) {
+    static const char *prefix = "inix-parity-runner-v";
+    if (!PRRelIsSafeTagName(tag)) return 0;
+    if (!PRRelStartsWith(tag, prefix)) return 0;
+    const char *p = tag + strlen(prefix);
+    /* Expect strictly <digits>.<digits>.<digits>-<digits> with exact end-of-string. */
+    for (int part = 0; part < 3; part++) {
+        const char *start = p;
+        while (*p >= '0' && *p <= '9') p++;
+        if (p == start) return 0;
+        if (part < 2) {
+            if (*p != '.') return 0;
+            p++;
+        }
+    }
+    if (*p != '-') return 0;
+    p++;
+    const char *bstart = p;
+    while (*p >= '0' && *p <= '9') p++;
+    if (p == bstart) return 0;
+    return *p == '\0' ? 1 : 0;
+}
+
+static inline int PRRelMatchPrereleaseToken(const char *s, const char *tok) {
+    size_t tlen = strlen(tok);
+    for (size_t i = 0; i < tlen; i++) {
+        if (!s[i] || tolower((unsigned char)s[i]) != tok[i]) return 0;
+    }
+    unsigned char next = (unsigned char)s[tlen];
+    if (next == '\0' || (next >= '0' && next <= '9') ||
+        next == '.' || next == '-' || next == '_') {
+        return 1;
+    }
+    return 0;
+}
+
+static inline int PRRelIsPrereleaseTag(const char *tag) {
+    if (!tag || !*tag) return 0;
+    static const char *const markers[] = {
+        "-pre", "-prerelease", "-preview", "-rc", "-alpha", "-beta", "-dev", "-nightly", NULL
+    };
+    for (const char *p = tag; *p; p++) {
+        if (*p != '-') continue;
+        for (size_t m = 0; markers[m] != NULL; m++) {
+            if (PRRelMatchPrereleaseToken(p, markers[m])) return 1;
+        }
+    }
+    return 0;
+}
+
+static inline int PRRelTagAppendUnique(const char *candidate,
+                                       size_t cand_len,
+                                       char *out_tags,
+                                       size_t tag_stride,
+                                       size_t max_tags,
+                                       size_t *count) {
+    if (*count >= max_tags) return 0;
+    if (!PRRelIsSafeTagName(candidate)) return 0;
+    for (size_t i = 0; i < *count; i++) {
+        if (strcmp(out_tags + i * tag_stride, candidate) == 0) return 0;
+    }
+    memcpy(out_tags + (*count) * tag_stride, candidate, cand_len + 1);
+    (*count)++;
+    return 1;
+}
+
+/* Single O(N) forward scan extracting published GitHub release tags in feed order. */
 static inline int PRRelExtractAtomReleaseTags(const char *xml,
                                               char *out_tags,
                                               size_t tag_stride,
                                               size_t max_tags) {
     if (!xml || !out_tags || tag_stride < 2 || max_tags == 0) return 0;
-    const char *href_dq = "href=\"https://github.com/DynacomSolutions/iNIX/releases/tag/";
-    const char *href_sq = "href='https://github.com/DynacomSolutions/iNIX/releases/tag/";
-    const char *id_pfx  = "<id>tag:github.com,2008:Repository/";
+    static const char *const href_dq = "href=\"https://github.com/DynacomSolutions/iNIX/releases/tag/";
+    static const char *const href_sq = "href='https://github.com/DynacomSolutions/iNIX/releases/tag/";
+    static const char *const id_pfx  = "<id>tag:github.com,2008:Repository/";
     size_t href_dq_len = strlen(href_dq);
     size_t href_sq_len = strlen(href_sq);
     size_t id_pfx_len  = strlen(id_pfx);
@@ -148,45 +219,23 @@ static inline int PRRelExtractAtomReleaseTags(const char *xml,
     size_t count = 0;
     const char *p = xml;
     while (*p && count < max_tags) {
+        const char *lt = strchr(p, '<');
+        if (!lt) break;
+        p = lt;
+
         /* Skip <content ...>...</content> blocks so release notes cannot inject tags. */
-        const char *c_start = strstr(p, "<content");
-        const char *m_dq = strstr(p, href_dq);
-        const char *m_sq = strstr(p, href_sq);
-        const char *m_id = strstr(p, id_pfx);
-
-        const char *next = NULL;
-        int kind = 0; /* 1=dq, 2=sq, 3=id, 4=content */
-        if (m_dq && (!next || m_dq < next)) { next = m_dq; kind = 1; }
-        if (m_sq && (!next || m_sq < next)) { next = m_sq; kind = 2; }
-        if (m_id && (!next || m_id < next)) { next = m_id; kind = 3; }
-        if (c_start && (!next || c_start < next)) { next = c_start; kind = 4; }
-        if (!next) break;
-
-        if (kind == 4) {
-            const char *c_end = strstr(c_start, "</content>");
-            if (!c_end) break;
-            p = c_end + 10;
-            continue;
+        if (strncmp(p, "<content", 8) == 0) {
+            unsigned char after = (unsigned char)p[8];
+            if (after == '>' || after == '/' || after == ' ' || after == '\t' || after == '\r' || after == '\n') {
+                const char *c_end = strstr(p + 8, "</content>");
+                if (!c_end) break;
+                p = c_end + 10;
+                continue;
+            }
         }
 
-        char candidate[129];
-        size_t cand_len = 0;
-        int valid = 0;
-
-        if (kind == 1 || kind == 2) {
-            const char *val = next + (kind == 1 ? href_dq_len : href_sq_len);
-            char quote = (kind == 1) ? '"' : '\'';
-            const char *end = strchr(val, quote);
-            if (!end) break;
-            cand_len = (size_t)(end - val);
-            p = end + 1;
-            if (cand_len > 0 && cand_len < sizeof(candidate) && cand_len < tag_stride) {
-                memcpy(candidate, val, cand_len);
-                candidate[cand_len] = '\0';
-                valid = PRRelIsSafeTagName(candidate);
-            }
-        } else if (kind == 3) {
-            const char *val = next + id_pfx_len;
+        if (strncmp(p, id_pfx, id_pfx_len) == 0) {
+            const char *val = p + id_pfx_len;
             const char *end = strstr(val, "</id>");
             if (!end) break;
             p = end + 5;
@@ -204,28 +253,46 @@ static inline int PRRelExtractAtomReleaseTags(const char *xml,
                 }
                 if (digits_ok) {
                     const char *tstart = slash + 1;
-                    cand_len = (size_t)(end - tstart);
+                    size_t cand_len = (size_t)(end - tstart);
+                    char candidate[129];
                     if (cand_len > 0 && cand_len < sizeof(candidate) && cand_len < tag_stride) {
                         memcpy(candidate, tstart, cand_len);
                         candidate[cand_len] = '\0';
-                        valid = PRRelIsSafeTagName(candidate);
+                        PRRelTagAppendUnique(candidate, cand_len, out_tags, tag_stride, max_tags, &count);
                     }
                 }
             }
+            continue;
         }
 
-        if (!valid) continue;
-        int dup = 0;
-        for (size_t i = 0; i < count; i++) {
-            if (strcmp(out_tags + i * tag_stride, candidate) == 0) {
-                dup = 1;
-                break;
+        if (strncmp(p, "<link", 5) == 0 && (p[5] == ' ' || p[5] == '\t' || p[5] == '\r' || p[5] == '\n')) {
+            const char *gt = strchr(p + 5, '>');
+            if (!gt) break;
+            const char *q = p + 5;
+            while (q < gt && count < max_tags) {
+                if (strncmp(q, href_dq, href_dq_len) == 0 || strncmp(q, href_sq, href_sq_len) == 0) {
+                    int is_dq = (strncmp(q, href_dq, href_dq_len) == 0);
+                    char quote = is_dq ? '"' : '\'';
+                    const char *val = q + (is_dq ? href_dq_len : href_sq_len);
+                    const char *end = memchr(val, quote, (size_t)(gt - val));
+                    if (!end) break;
+                    size_t cand_len = (size_t)(end - val);
+                    char candidate[129];
+                    if (cand_len > 0 && cand_len < sizeof(candidate) && cand_len < tag_stride) {
+                        memcpy(candidate, val, cand_len);
+                        candidate[cand_len] = '\0';
+                        PRRelTagAppendUnique(candidate, cand_len, out_tags, tag_stride, max_tags, &count);
+                    }
+                    q = end + 1;
+                } else {
+                    q++;
+                }
             }
+            p = gt + 1;
+            continue;
         }
-        if (!dup) {
-            memcpy(out_tags + count * tag_stride, candidate, cand_len + 1);
-            count++;
-        }
+
+        p++;
     }
     return (int)count;
 }
