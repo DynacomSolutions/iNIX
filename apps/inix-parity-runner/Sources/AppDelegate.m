@@ -706,6 +706,9 @@
     [self updateTargetControlsLocalization];
     [self.targetsTable reloadData];
     [self updateFooterLocalization];
+    if (self.runQueuedAfterSync) {
+        self.activeRunStatusText = [PRLocalizer text:@"summary.waiting_sync" language:self.language];
+    }
     [self updateSummaryLabel];
     [self rebuildChecksUI];
     [self buildMainMenu];

@@ -528,36 +528,39 @@ static inline double PRLogicComputePerfRatio(double mac_ms, double linux_ref_ms)
 }
 
 /*
- * Per PARITY-INVARIANT.md §4, Verified requires Linux to be at least as fast as
- * Apple Silicon on the same workload: ratio = mac_ms / linux_ms >= 1.0.
- * Without a same-workload Linux reference baseline (linux_ref_ms <= 0), return
- * PR_LOGIC_CODE_NEEDS_HARDWARE (yellow).
+ * Per PARITY-INVARIANT.md §4, Verified requires EVERY expected workload to be
+ * measured AND achieve ratio = mac_ms / linux_ms >= 1.0. An aggregate total
+ * ratio MUST never mask a single tool below 1:1 or a missing measurement.
+ * - Non-Apple Silicon -> PR_LOGIC_CODE_NEEDS_HARDWARE
+ * - Missing brand or OS version -> PR_LOGIC_CODE_WARN
+ * - Any compared tool below 1:1 (tools_below_parity > 0) -> PR_LOGIC_CODE_WARN
+ * - Zero expected tools or missing comparisons (compared_tools < expected_tools)
+ *   -> PR_LOGIC_CODE_NEEDS_HARDWARE
+ * - All expected tools compared and min_ratio >= 1.0 -> PR_LOGIC_CODE_PASS
  */
 static inline int PRLogicEvaluatePerfBaseline(int is_apple_silicon,
                                               int has_brand,
                                               int has_os_version,
-                                              double raw_mac_duration_ms,
-                                              double linux_ref_ms,
-                                              size_t recorded_checks) {
-    if (raw_mac_duration_ms != raw_mac_duration_ms ||
-        raw_mac_duration_ms < 0.0 ||
-        raw_mac_duration_ms > 1e15) {
-        return PR_LOGIC_CODE_WARN;
-    }
-    if (recorded_checks == 0 || !has_os_version) {
+                                              int expected_tools,
+                                              int compared_tools,
+                                              int tools_below_parity,
+                                              double min_ratio) {
+    if (!has_os_version || !has_brand) {
         return PR_LOGIC_CODE_WARN;
     }
     if (!is_apple_silicon) {
         return PR_LOGIC_CODE_NEEDS_HARDWARE;
     }
-    if (!has_brand) {
+    if (tools_below_parity > 0) {
         return PR_LOGIC_CODE_WARN;
     }
-    double ratio = PRLogicComputePerfRatio(raw_mac_duration_ms, linux_ref_ms);
-    if (ratio < 0.0) {
+    if (expected_tools <= 0 || compared_tools < expected_tools) {
         return PR_LOGIC_CODE_NEEDS_HARDWARE;
     }
-    return (ratio >= 1.0) ? PR_LOGIC_CODE_PASS : PR_LOGIC_CODE_WARN;
+    if (min_ratio != min_ratio || min_ratio < 1.0) {
+        return PR_LOGIC_CODE_WARN;
+    }
+    return PR_LOGIC_CODE_PASS;
 }
 
 static inline const char *PRLogicCodeToStatusKey(int code) {

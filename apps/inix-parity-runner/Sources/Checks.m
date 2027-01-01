@@ -5,6 +5,7 @@
 #import <CoreText/CoreText.h>
 #import <Security/Security.h>
 #import <errno.h>
+#include <math.h>
 #import <mach/mach_time.h>
 #import <signal.h>
 #import <stdlib.h>
@@ -1441,6 +1442,34 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             uint64_t tStart = PRMonotonicNowTicks();
             PRCommandOutput *run = PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv);
             double elapsedMs = PRMonotonicElapsedMs(tStart);
+            // N3: for fast reference-timed tools (coremlc, momc), run 3 warm runs after the
+            // initial run (warm-up) and record their median so cold xcrun startup does not skew parity ratios.
+            NSString *timingNote = nil;
+            if (!run.failedToLaunch && !run.timedOut && run.exitCode == 0 &&
+                elapsedMs < 5000.0 &&
+                ([tool isEqualToString:@"coremlc"] || [tool isEqualToString:@"momc"])) {
+                NSMutableArray<NSNumber *> *warmSamples = [NSMutableArray arrayWithCapacity:3];
+                BOOL allWarmOK = YES;
+                for (int w = 0; w < 3; w++) {
+                    uint64_t wtStart = PRMonotonicNowTicks();
+                    PRCommandOutput *wRun = PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv);
+                    double wMs = PRMonotonicElapsedMs(wtStart);
+                    if (wRun.failedToLaunch || wRun.timedOut || wRun.exitCode != 0) {
+                        allWarmOK = NO;
+                        break;
+                    }
+                    [warmSamples addObject:@(PRLogicSanitizeDurationMs(wMs))];
+                }
+                if (allWarmOK && warmSamples.count == 3) {
+                    [warmSamples sortUsingSelector:@selector(compare:)];
+                    elapsedMs = warmSamples[1].doubleValue;
+                    timingNote = [NSString stringWithFormat:@"warm median of 3 runs (1 warm-up): %.3f ms [%.3f, %.3f, %.3f]",
+                                  elapsedMs,
+                                  warmSamples[0].doubleValue,
+                                  warmSamples[1].doubleValue,
+                                  warmSamples[2].doubleValue];
+                }
+            }
             NSString *shaHex = nil;
             if (run.exitCode == 0 && outRel) {
                 NSString *outFull = [workDir stringByAppendingPathComponent:outRel];
@@ -1474,6 +1503,9 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                                               shaHex.UTF8String,
                                               expectedSha.UTF8String,
                                               elapsedMs);
+            }
+            if (timingNote) {
+                [log addObject:[NSString stringWithFormat:@"[%@] %@", tool, timingNote]];
             }
             toolCodes[idx] = ev.code;
             NSString *statusKey = [NSString stringWithUTF8String:PRLogicCodeToStatusKey(ev.code)];
@@ -1527,7 +1559,6 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         NSString *osVer = hostMeta[@"osVersion"] ?: @"";
         NSString *xcodeVer = hostMeta[@"xcodeVersion"] ?: @"unavailable";
         NSString *arch = hostMeta[@"arch"] ?: @"unknown";
-        double probeMs = PRMonotonicElapsedMs(startTicks);
 
         // Extract host Xcode major.minor key for matching linux_reference_ms_by_xcode.
         NSString *hostXcodeKey = nil;
@@ -1541,27 +1572,32 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             }
         }
 
-        // Compare same-workload oracle duration_ms against bundled Linux reference timings.
-        // Never compare host metadata probeMs against linux_reference_ms.
+        // Compare every expected workload individually against bundled Linux reference timings.
+        // Every expected tool must be measured and achieve mac_ms / linux_ref_ms >= 1.0.
         NSDictionary<NSString *, id> *manifest = PRLoadBundledOracleManifest();
         NSArray *oracleResults = [windowInfo[@"oracleResults"] isKindOfClass:[NSArray class]]
             ? (NSArray *)windowInfo[@"oracleResults"] : nil;
-        NSMutableArray<NSDictionary<NSString *, id> *> *comparisons = [NSMutableArray array];
-        double totalMacMs = 0.0;
-        double totalLinuxMs = 0.0;
-
+        NSMutableDictionary<NSString *, NSDictionary *> *rowByTool = [NSMutableDictionary dictionary];
         for (id obj in oracleResults) {
             if (![obj isKindOfClass:[NSDictionary class]]) continue;
             NSDictionary *row = (NSDictionary *)obj;
             NSString *tool = [row[@"tool"] isKindOfClass:[NSString class]] ? (NSString *)row[@"tool"] : nil;
-            NSString *rowStatus = [row[@"status"] isKindOfClass:[NSString class]] ? (NSString *)row[@"status"] : nil;
-            NSNumber *macNum = [row[@"duration_ms"] isKindOfClass:[NSNumber class]] ? (NSNumber *)row[@"duration_ms"] : nil;
-            if (!tool || !macNum) continue;
-            if (![rowStatus isEqualToString:@"pass"] && ![rowStatus isEqualToString:@"partial"]) continue;
+            if (tool.length > 0) {
+                rowByTool[tool] = row;
+            }
+        }
 
-            double macMs = PRLogicSanitizeDurationMs(macNum.doubleValue);
-            if (macMs <= 0.0) continue;
+        NSArray<NSString *> *sortedManifestTools = [[manifest allKeys] sortedArrayUsingSelector:@selector(compare:)];
+        NSMutableArray<NSDictionary<NSString *, id> *> *comparisons = [NSMutableArray array];
+        NSMutableArray<NSString *> *missingTools = [NSMutableArray array];
+        int expectedTools = 0;
+        int comparedTools = 0;
+        int toolsBelowParity = 0;
+        double minRatio = 0.0;
+        double totalMacMs = 0.0;
+        double totalLinuxMs = 0.0;
 
+        for (NSString *tool in sortedManifestTools) {
             NSDictionary *entry = [manifest[tool] isKindOfClass:[NSDictionary class]] ? manifest[tool] : nil;
             if (!entry) continue;
             NSNumber *linuxNum = nil;
@@ -1582,8 +1618,28 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             double linuxMs = linuxNum ? PRLogicSanitizeDurationMs(linuxNum.doubleValue) : 0.0;
             if (linuxMs <= 0.0) continue;
 
+            expectedTools++;
+            NSDictionary *row = rowByTool[tool];
+            NSString *rowStatus = [row[@"status"] isKindOfClass:[NSString class]] ? (NSString *)row[@"status"] : nil;
+            NSNumber *macNum = [row[@"duration_ms"] isKindOfClass:[NSNumber class]] ? (NSNumber *)row[@"duration_ms"] : nil;
+            double macMs = macNum ? PRLogicSanitizeDurationMs(macNum.doubleValue) : 0.0;
+            if (!row || (![rowStatus isEqualToString:@"pass"] && ![rowStatus isEqualToString:@"partial"]) || macMs <= 0.0) {
+                [missingTools addObject:tool];
+                continue;
+            }
+
             double toolRatio = PRLogicComputePerfRatio(macMs, linuxMs);
-            if (toolRatio < 0.0) continue;
+            if (toolRatio < 0.0) {
+                [missingTools addObject:tool];
+                continue;
+            }
+            comparedTools++;
+            if (toolRatio < 1.0) {
+                toolsBelowParity++;
+            }
+            if (comparedTools == 1 || toolRatio < minRatio) {
+                minRatio = toolRatio;
+            }
             totalMacMs += macMs;
             totalLinuxMs += linuxMs;
             [comparisons addObject:@{
@@ -1592,6 +1648,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                 @"mac_ms": @(macMs),
                 @"linux_reference_ms": @(linuxMs),
                 @"ratio": @(toolRatio),
+                @"meetsParity": @(toolRatio >= 1.0),
             }];
         }
 
@@ -1599,40 +1656,58 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         int pCode = PRLogicEvaluatePerfBaseline(isAppleSilicon ? 1 : 0,
                                                 (chip.length > 0 && ![chip isEqualToString:@"unknown"]) ? 1 : 0,
                                                 (osVer.length > 0 && ![osVer isEqualToString:@"unknown"]) ? 1 : 0,
-                                                totalMacMs,
-                                                totalLinuxMs,
-                                                comparisons.count > 0 ? comparisons.count : 1);
+                                                expectedTools,
+                                                comparedTools,
+                                                toolsBelowParity,
+                                                comparedTools > 0 ? minRatio : 0.0);
         status = PRLogicCodeToCheckStatus(pCode);
         [log addObject:[NSString stringWithFormat:@"Architecture: %@", arch]];
         [log addObject:[NSString stringWithFormat:@"Chip model: %@", chip]];
         [log addObject:[NSString stringWithFormat:@"macOS version: %@", osVer]];
         [log addObject:[NSString stringWithFormat:@"Xcode version: %@", xcodeVer]];
-        [log addObject:[NSString stringWithFormat:@"Host metadata probe (not a parity workload): %.3f ms", probeMs]];
 
-        if (comparisons.count > 0 && overallRatio > 0.0) {
+        double (^fmtRatio)(double) = ^double(double r) {
+            return (r < 1.0) ? floor(r * 1000.0) / 1000.0 : r;
+        };
+
+        if (comparisons.count > 0) {
             for (NSDictionary *cmp in comparisons) {
-                [log addObject:[NSString stringWithFormat:@"Same-workload [%@]: mac=%.3f ms, linux_ref=%.3f ms, ratio=%.2fx (mac/linux)",
+                double r = [cmp[@"ratio"] doubleValue];
+                [log addObject:[NSString stringWithFormat:@"Same-workload [%@]: mac=%.3f ms, linux_ref=%.3f ms, ratio=%.3fx (mac/linux, %@)",
                                 cmp[@"tool"],
                                 [cmp[@"mac_ms"] doubleValue],
                                 [cmp[@"linux_reference_ms"] doubleValue],
-                                [cmp[@"ratio"] doubleValue]]];
+                                fmtRatio(r),
+                                r >= 1.0 ? @"pass" : @"below 1:1"]];
             }
-            [log addObject:[NSString stringWithFormat:@"Aggregate (%lu tool(s)): mac=%.3f ms, linux_ref=%.3f ms, ratio=%.2fx (target >= 1.00x)",
-                            (unsigned long)comparisons.count, totalMacMs, totalLinuxMs, overallRatio]];
-            detail = [NSString stringWithFormat:@"%@ · %lu workload(s) · mac %.1f ms vs Linux %.1f ms (%.2fx)",
+            if (missingTools.count > 0) {
+                [log addObject:[NSString stringWithFormat:@"Missing same-workload measurements: %@",
+                                [missingTools componentsJoinedByString:@", "]]];
+            }
+            [log addObject:[NSString stringWithFormat:@"Per-tool gate: %d/%d compared · %d below 1:1 · min ratio=%.3fx (target >= 1.000x)",
+                            comparedTools, expectedTools, toolsBelowParity, fmtRatio(minRatio)]];
+            if (overallRatio > 0.0) {
+                [log addObject:[NSString stringWithFormat:@"Informational aggregate total (not used for gate): mac=%.3f ms, linux_ref=%.3f ms, ratio=%.3fx",
+                                totalMacMs, totalLinuxMs, fmtRatio(overallRatio)]];
+            }
+            detail = [NSString stringWithFormat:@"%@ · %d/%d workloads · min %.3fx (mac/linux)%@",
                       chip.length > 0 ? chip : arch,
-                      (unsigned long)comparisons.count,
-                      totalMacMs,
-                      totalLinuxMs,
-                      overallRatio];
+                      comparedTools,
+                      expectedTools,
+                      fmtRatio(minRatio),
+                      toolsBelowParity > 0 ? [NSString stringWithFormat:@" · %d below 1:1", toolsBelowParity] : @""];
         } else {
-            [log addObject:@"NEEDS HARDWARE: No matching same-workload oracle timings with Linux reference baselines were recorded in this run. perf_baseline is never marked Verified from probeDurationMs."];
+            [log addObject:@"NEEDS HARDWARE: No matching same-workload oracle timings with Linux reference baselines were recorded in this run. perf_baseline requires per-tool mac/linux >= 1:1 ratio on every expected workload."];
             detail = [NSString stringWithFormat:@"%@ · %@ · Xcode: %@ (awaiting same-workload Linux ratio)",
                       chip.length > 0 ? chip : arch, osVer, xcodeVer];
         }
 
         NSMutableDictionary<NSString *, id> *perfMeta = [hostMeta mutableCopy];
-        perfMeta[@"probeDurationMs"] = @(probeMs);
+        perfMeta[@"expectedTools"] = @(expectedTools);
+        perfMeta[@"comparedTools"] = @(comparedTools);
+        perfMeta[@"toolsBelowParity"] = @(toolsBelowParity);
+        perfMeta[@"minRatio"] = (comparedTools > 0) ? @(minRatio) : [NSNull null];
+        perfMeta[@"missingTools"] = missingTools;
         perfMeta[@"macWorkloadMs"] = (comparisons.count > 0) ? @(totalMacMs) : [NSNull null];
         perfMeta[@"linuxReferenceMs"] = (comparisons.count > 0) ? @(totalLinuxMs) : [NSNull null];
         perfMeta[@"ratio"] = (overallRatio > 0.0) ? @(overallRatio) : [NSNull null];
