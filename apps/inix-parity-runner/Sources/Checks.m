@@ -639,29 +639,31 @@ static NSString * _Nullable PRResolveExpectedTeamID(void) {
     return [raw isKindOfClass:[NSString class]] ? (NSString *)raw : nil;
 }
 
-static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, NSString * _Nullable explicitTargetPath) {
+static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, NSArray<NSString *> * _Nullable explicitTargetPaths) {
     NSMutableArray<NSString *> *targets = [NSMutableArray array];
-    __block NSUInteger pkgCount = 0;
-    BOOL (^addUnique)(NSString *) = ^BOOL(NSString *candidate) {
+    __block NSUInteger autoPkgCount = 0;
+    BOOL (^addUnique)(NSString *, BOOL) = ^BOOL(NSString *candidate, BOOL isExplicit) {
         if (candidate.length == 0 || [targets containsObject:candidate]) return NO;
         BOOL isPkg = PRPkgHasExtension(candidate.lastPathComponent.UTF8String, "pkg");
-        if (isPkg && pkgCount >= PR_MAX_DISCOVERED_PKG_TARGETS) return NO;
+        if (!isExplicit && isPkg && autoPkgCount >= PR_MAX_DISCOVERED_PKG_TARGETS) return NO;
         [targets addObject:candidate];
-        if (isPkg) pkgCount++;
+        if (!isExplicit && isPkg) autoPkgCount++;
         return YES;
     };
 
     if ([selfBundle hasSuffix:@".app"]) {
-        addUnique(selfBundle);
+        addUnique(selfBundle, YES);
     }
-    if (explicitTargetPath.length > 0) {
-        addUnique(explicitTargetPath);
+    for (NSString *explicitPath in explicitTargetPaths) {
+        if (explicitPath.length > 0) {
+            addUnique(explicitPath, YES);
+        }
     }
 
     NSFileManager *fm = [NSFileManager defaultManager];
     NSString *envPkg = [NSProcessInfo processInfo].environment[@"INIX_PKG_TARGET"];
     if (envPkg.length > 0 && [fm fileExistsAtPath:envPkg]) {
-        addUnique(envPkg);
+        addUnique(envPkg, YES);
     }
 
     // Auto-discover bundled fixtures inside Contents/Resources/Fixtures/ (capped)
@@ -671,7 +673,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         for (NSString *name in entries) {
             const char *cname = name.UTF8String;
             if (PRPkgHasExtension(cname, "pkg") || PRPkgHasExtension(cname, "dmg")) {
-                addUnique([fixturesDir stringByAppendingPathComponent:name]);
+                addUnique([fixturesDir stringByAppendingPathComponent:name], NO);
             }
         }
 
@@ -680,7 +682,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         NSArray<NSString *> *siblings = [[fm contentsOfDirectoryAtPath:parentDir error:nil] sortedArrayUsingSelector:@selector(compare:)];
         for (NSString *name in siblings) {
             if (PRIsAdjacentPkgCandidate(name.UTF8String)) {
-                addUnique([parentDir stringByAppendingPathComponent:name]);
+                addUnique([parentDir stringByAppendingPathComponent:name], NO);
             }
         }
     }
@@ -744,7 +746,21 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                runQuarantineProbe:(BOOL)runQuarantineProbe
                          language:(PRLanguage)language
                        windowInfo:(nullable NSDictionary<NSString *, id> *)windowInfo {
+    NSArray<NSString *> *paths = targetPath.length > 0 ? @[targetPath] : nil;
+    return [self runCheckWithID:checkID
+                    targetPaths:paths
+             runQuarantineProbe:runQuarantineProbe
+                       language:language
+                     windowInfo:windowInfo];
+}
+
++ (PRCheckResult *)runCheckWithID:(NSString *)checkID
+                      targetPaths:(nullable NSArray<NSString *> *)targetPaths
+               runQuarantineProbe:(BOOL)runQuarantineProbe
+                         language:(PRLanguage)language
+                       windowInfo:(nullable NSDictionary<NSString *, id> *)windowInfo {
     (void)language;
+    NSArray<NSString *> *cleanExplicitPaths = targetPaths ?: @[];
     uint64_t startTicks = PRMonotonicNowTicks();
     PRCheckResult *check = nil;
     for (PRCheckResult *item in [self defaultChecks]) {
@@ -849,7 +865,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                   hasTh ? @"yes" : @"no"];
     } else if ([checkID isEqualToString:@"gatekeeper_signing"]) {
         NSString *selfBundle = [NSBundle mainBundle].bundlePath;
-        NSArray<NSString *> *targets = PRDiscoverVerificationTargets(selfBundle, targetPath);
+        NSArray<NSString *> *targets = PRDiscoverVerificationTargets(selfBundle, cleanExplicitPaths);
 
         if (targets.count == 0) {
             status = PRCheckStatusSkipped;
@@ -1003,7 +1019,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         }
     } else if ([checkID isEqualToString:@"gk_mac_pkg_trust"]) {
         NSString *selfBundle = [NSBundle mainBundle].bundlePath;
-        NSArray<NSString *> *targets = PRDiscoverVerificationTargets(selfBundle, targetPath);
+        NSArray<NSString *> *targets = PRDiscoverVerificationTargets(selfBundle, cleanExplicitPaths);
         NSMutableArray<NSString *> *pkgTargets = [NSMutableArray array];
         for (NSString *t in targets) {
             if (PRPkgHasExtension(t.lastPathComponent.UTF8String, "pkg")) {
@@ -1056,132 +1072,195 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         }
     } else if ([checkID isEqualToString:@"gk_mac_offline"]) {
         NSString *selfBundle = [NSBundle mainBundle].bundlePath;
-        BOOL isExplicit = (targetPath.length > 0);
-        NSString *candidate = isExplicit ? targetPath : ([selfBundle hasSuffix:@".app"] ? selfBundle : nil);
-        PRLogicOfflineTargetKind kind = PRLogicClassifyOfflineTarget(candidate ? candidate.UTF8String : NULL);
-        const char *spctlTypeC = PRLogicSpctlTypeForOfflineTarget(kind);
+        NSMutableArray<NSString *> *offlineTargets = [NSMutableArray array];
+        if (cleanExplicitPaths.count > 0) {
+            if ([selfBundle hasSuffix:@".app"]) {
+                [offlineTargets addObject:selfBundle];
+            }
+            for (NSString *p in cleanExplicitPaths) {
+                if (p.length > 0 && ![offlineTargets containsObject:p]) {
+                    [offlineTargets addObject:p];
+                }
+            }
+        } else if ([selfBundle hasSuffix:@".app"]) {
+            [offlineTargets addObject:selfBundle];
+        }
 
-        if (!candidate || kind == PR_OFFLINE_TARGET_NONE || !spctlTypeC) {
+        if (offlineTargets.count == 0) {
             status = PRCheckStatusNeedsHardware;
             detail = @"No .app, .dmg, or .pkg target provided for offline stapled ticket validation.";
             [log addObject:detail];
-            checkMeta = @{ @"hasStapledTicket": @NO, @"spctlOk": @NO, @"offlinePass": @NO, @"needsHardware": @YES };
+            checkMeta = @{ @"hasStapledTicket": @NO, @"spctlOk": @NO, @"offlinePass": @NO, @"needsHardware": @YES, @"targetCount": @0 };
         } else {
-            NSString *spctlType = [NSString stringWithUTF8String:spctlTypeC];
-            uint64_t tStart = PRMonotonicNowTicks();
+            BOOL anyOfflinePass = NO;
+            BOOL anyNeedsHw = NO;
+            BOOL anyTimedOut = NO;
+            BOOL allStaplerAvailable = YES;
+            NSMutableArray<NSDictionary<NSString *, id> *> *targetEntries = [NSMutableArray array];
+            uint64_t tBatchStart = PRMonotonicNowTicks();
 
-            // 1. Local ticket inspection (zero network; checks s8ch magic per inix-698).
-            NSString *localReason = nil;
-            BOOL localTicketFound = PRInspectLocalStapledTicket(candidate, kind, &localReason);
-            [log addObject:[NSString stringWithFormat:@"Local ticket check: %@ (%@)",
-                            localTicketFound ? @"present" : @"absent", localReason ?: @""]];
+            for (NSString *candidate in offlineTargets) {
+                BOOL isExplicit = [cleanExplicitPaths containsObject:candidate];
+                PRLogicOfflineTargetKind kind = PRLogicClassifyOfflineTarget(candidate ? candidate.UTF8String : NULL);
+                const char *spctlTypeC = PRLogicSpctlTypeForOfflineTarget(kind);
+                [log addObject:[NSString stringWithFormat:@"--- Offline Target: %@ ---", candidate]];
 
-            // 2. Check whether `xcrun --find stapler` exists before invoking it (fallback to resolved DEVELOPER_DIR).
-            NSDictionary<NSString *, NSString *> *staplerEnv = nil;
-            PRCommandOutput *staplerFind = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", @"stapler"], 10.0, nil);
-            BOOL staplerToolMissing = (staplerFind.failedToLaunch || staplerFind.timedOut ||
-                                       staplerFind.exitCode != 0 || staplerFind.stdoutText.length == 0);
-            if (staplerToolMissing) {
-                NSDictionary<NSString *, NSString *> *xcodeEnv = PRXcodeDeveloperDirEnv();
-                if (xcodeEnv.count > 0) {
-                    PRCommandOutput *fallbackFind = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", @"stapler"], 10.0, xcodeEnv);
-                    if (!fallbackFind.failedToLaunch && !fallbackFind.timedOut &&
-                        fallbackFind.exitCode == 0 && fallbackFind.stdoutText.length > 0) {
-                        staplerFind = fallbackFind;
-                        staplerEnv = xcodeEnv;
-                        staplerToolMissing = NO;
-                        [log addObject:[NSString stringWithFormat:@"xcrun --find stapler resolved via DEVELOPER_DIR=%@", xcodeEnv[@"DEVELOPER_DIR"]]];
+                if (kind == PR_OFFLINE_TARGET_NONE || !spctlTypeC) {
+                    status = PRWorstStatus(status, PRCheckStatusNeedsHardware);
+                    anyNeedsHw = YES;
+                    [log addObject:[NSString stringWithFormat:@"Skipped unsupported offline target kind: %@", candidate.lastPathComponent]];
+                    [targetEntries addObject:@{
+                        @"target": candidate.lastPathComponent ?: @"",
+                        @"targetKind": @"unsupported",
+                        @"offlinePass": @NO,
+                        @"needsHardware": @YES,
+                    }];
+                    continue;
+                }
+
+                NSString *spctlType = [NSString stringWithUTF8String:spctlTypeC];
+                uint64_t tStart = PRMonotonicNowTicks();
+
+                // 1. Local ticket inspection (zero network; checks s8ch magic per inix-698).
+                NSString *localReason = nil;
+                BOOL localTicketFound = PRInspectLocalStapledTicket(candidate, kind, &localReason);
+                [log addObject:[NSString stringWithFormat:@"Local ticket check: %@ (%@)",
+                                localTicketFound ? @"present" : @"absent", localReason ?: @""]];
+
+                // 2. Check whether `xcrun --find stapler` exists before invoking it (fallback to resolved DEVELOPER_DIR).
+                NSDictionary<NSString *, NSString *> *staplerEnv = nil;
+                PRCommandOutput *staplerFind = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", @"stapler"], 10.0, nil);
+                BOOL staplerToolMissing = (staplerFind.failedToLaunch || staplerFind.timedOut ||
+                                           staplerFind.exitCode != 0 || staplerFind.stdoutText.length == 0);
+                if (staplerToolMissing) {
+                    NSDictionary<NSString *, NSString *> *xcodeEnv = PRXcodeDeveloperDirEnv();
+                    if (xcodeEnv.count > 0) {
+                        PRCommandOutput *fallbackFind = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", @"stapler"], 10.0, xcodeEnv);
+                        if (!fallbackFind.failedToLaunch && !fallbackFind.timedOut &&
+                            fallbackFind.exitCode == 0 && fallbackFind.stdoutText.length > 0) {
+                            staplerFind = fallbackFind;
+                            staplerEnv = xcodeEnv;
+                            staplerToolMissing = NO;
+                            [log addObject:[NSString stringWithFormat:@"xcrun --find stapler resolved via DEVELOPER_DIR=%@", xcodeEnv[@"DEVELOPER_DIR"]]];
+                        }
                     }
                 }
-            }
-            PRCommandOutput *stapler = nil;
-            if (staplerToolMissing) {
-                [log addObject:@"xcrun --find stapler: unavailable (Xcode/CLT required for online CloudKit check)."];
-            } else {
-                stapler = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"stapler", @"validate", @"-v", candidate], 30.0, staplerEnv);
-                [log addObject:[NSString stringWithFormat:@"$ xcrun stapler validate -v %@ (exit %d)\n%@",
-                                candidate.lastPathComponent, stapler.exitCode, stapler.combinedText]];
-                if (stapler.exitCode == PR_STAPLER_OFFLINE_EXIT_CODE) {
-                    [log addObject:@"NOTE: stapler exited 68 (CloudKit unreachable offline per inix-698); relying on local ticket + spctl + launch probe."];
+                if (staplerToolMissing) allStaplerAvailable = NO;
+
+                PRCommandOutput *stapler = nil;
+                if (staplerToolMissing) {
+                    [log addObject:@"xcrun --find stapler: unavailable (Xcode/CLT required for online CloudKit check)."];
+                } else {
+                    stapler = PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"stapler", @"validate", @"-v", candidate], 30.0, staplerEnv);
+                    [log addObject:[NSString stringWithFormat:@"$ xcrun stapler validate -v %@ (exit %d)\n%@",
+                                    candidate.lastPathComponent, stapler.exitCode, stapler.combinedText]];
+                    if (stapler.exitCode == PR_STAPLER_OFFLINE_EXIT_CODE) {
+                        [log addObject:@"NOTE: stapler exited 68 (CloudKit unreachable offline per inix-698); relying on local ticket + spctl + launch probe."];
+                    }
                 }
+
+                // 3. Gatekeeper assessment.
+                NSArray<NSString *> *spctlArgs = (kind == PR_OFFLINE_TARGET_DMG)
+                    ? @[@"--assess", @"--type", spctlType, @"--context", @"context:primary-signature", @"-vv", candidate]
+                    : @[@"--assess", @"--type", spctlType, @"-vv", candidate];
+                PRCommandOutput *spctl = PRRunCommandWithTimeout(@"/usr/sbin/spctl", spctlArgs, 30.0);
+                [log addObject:[NSString stringWithFormat:@"$ spctl --assess --type %@ -vv %@ (exit %d)\n%@",
+                                spctlType, candidate.lastPathComponent, spctl.exitCode, spctl.combinedText]];
+
+                // 4. Isolated launch/signature probe (no GUI popup risk).
+                BOOL launchProbeOk = NO;
+                if (kind == PR_OFFLINE_TARGET_APP) {
+                    PRCommandOutput *cs = PRRunCommandWithTimeout(@"/usr/bin/codesign",
+                                                                  @[@"--verify", @"--deep", @"--strict", candidate], 15.0);
+                    [log addObject:[NSString stringWithFormat:@"$ codesign --verify (offline probe, exit %d)\n%@",
+                                    cs.exitCode, cs.combinedText]];
+                    launchProbeOk = (!cs.failedToLaunch && !cs.timedOut && cs.exitCode == 0);
+                } else if (kind == PR_OFFLINE_TARGET_PKG) {
+                    PRCommandOutput *pu = PRRunCommandWithTimeout(@"/usr/sbin/pkgutil",
+                                                                  @[@"--check-signature", candidate], 15.0);
+                    [log addObject:[NSString stringWithFormat:@"$ pkgutil --check-signature (offline probe, exit %d)\n%@",
+                                    pu.exitCode, pu.combinedText]];
+                    launchProbeOk = (!pu.failedToLaunch && !pu.timedOut && pu.exitCode == 0);
+                } else {
+                    PRCommandOutput *cs = PRRunCommandWithTimeout(@"/usr/bin/codesign",
+                                                                  @[@"--verify", @"--strict", candidate], 15.0);
+                    [log addObject:[NSString stringWithFormat:@"$ codesign --verify .dmg (offline probe, exit %d)\n%@",
+                                    cs.exitCode, cs.combinedText]];
+                    launchProbeOk = (!cs.failedToLaunch && !cs.timedOut && cs.exitCode == 0);
+                }
+
+                double elapsedMs = PRMonotonicElapsedMs(tStart);
+                int timedOut = ((stapler && stapler.timedOut) || spctl.timedOut) ? 1 : 0;
+                int staplerExit = stapler ? stapler.exitCode : -1;
+                const char *staplerOutC = (stapler && stapler.combinedText) ? stapler.combinedText.UTF8String : "";
+
+                PRLogicOfflineEvalResult ev = PRLogicEvaluateOfflineTicket(1,
+                                                                           isExplicit ? 1 : 0,
+                                                                           staplerToolMissing ? 1 : 0,
+                                                                           timedOut,
+                                                                           localTicketFound ? 1 : 0,
+                                                                           staplerExit,
+                                                                           staplerOutC,
+                                                                           spctl.exitCode,
+                                                                           launchProbeOk ? 1 : 0);
+                status = PRWorstStatus(status, PRLogicCodeToCheckStatus(ev.code));
+                if (ev.offline_pass) anyOfflinePass = YES;
+                if (ev.needs_hardware) anyNeedsHw = YES;
+                if (timedOut) anyTimedOut = YES;
+
+                [targetEntries addObject:@{
+                    @"target": candidate.lastPathComponent ?: @"",
+                    @"targetKind": spctlType,
+                    @"isExplicitTarget": @(isExplicit),
+                    @"localTicketFound": @(localTicketFound),
+                    @"staplerToolAvailable": @(!staplerToolMissing),
+                    @"staplerOfflineExit68": @(ev.stapler_offline ? YES : NO),
+                    @"hasStapledTicket": @(ev.has_stapled_ticket ? YES : NO),
+                    @"spctlOk": @(ev.spctl_ok ? YES : NO),
+                    @"launchProbeOk": @(launchProbeOk),
+                    @"offlinePass": @(ev.offline_pass ? YES : NO),
+                    @"staplerExit": @(staplerExit),
+                    @"spctlExit": @(spctl.exitCode),
+                    @"duration_ms": @(elapsedMs),
+                }];
             }
 
-            // 3. Gatekeeper assessment.
-            NSArray<NSString *> *spctlArgs = (kind == PR_OFFLINE_TARGET_DMG)
-                ? @[@"--assess", @"--type", spctlType, @"--context", @"context:primary-signature", @"-vv", candidate]
-                : @[@"--assess", @"--type", spctlType, @"-vv", candidate];
-            PRCommandOutput *spctl = PRRunCommandWithTimeout(@"/usr/sbin/spctl", spctlArgs, 30.0);
-            [log addObject:[NSString stringWithFormat:@"$ spctl --assess --type %@ -vv %@ (exit %d)\n%@",
-                            spctlType, candidate.lastPathComponent, spctl.exitCode, spctl.combinedText]];
-
-            // 4. Isolated launch/signature probe (no GUI popup risk).
-            BOOL launchProbeOk = NO;
-            if (kind == PR_OFFLINE_TARGET_APP) {
-                PRCommandOutput *cs = PRRunCommandWithTimeout(@"/usr/bin/codesign",
-                                                              @[@"--verify", @"--deep", @"--strict", candidate], 15.0);
-                [log addObject:[NSString stringWithFormat:@"$ codesign --verify (offline probe, exit %d)\n%@",
-                                cs.exitCode, cs.combinedText]];
-                launchProbeOk = (!cs.failedToLaunch && !cs.timedOut && cs.exitCode == 0);
-            } else if (kind == PR_OFFLINE_TARGET_PKG) {
-                PRCommandOutput *pu = PRRunCommandWithTimeout(@"/usr/sbin/pkgutil",
-                                                              @[@"--check-signature", candidate], 15.0);
-                [log addObject:[NSString stringWithFormat:@"$ pkgutil --check-signature (offline probe, exit %d)\n%@",
-                                pu.exitCode, pu.combinedText]];
-                launchProbeOk = (!pu.failedToLaunch && !pu.timedOut && pu.exitCode == 0);
+            double totalMs = PRMonotonicElapsedMs(tBatchStart);
+            if (offlineTargets.count == 1) {
+                NSDictionary *first = targetEntries.firstObject ?: @{};
+                if ([first[@"offlinePass"] boolValue]) {
+                    detail = [first[@"staplerOfflineExit68"] boolValue]
+                        ? [NSString stringWithFormat:@"Local stapled ticket, spctl (%@), and offline probe passed for %@ (CloudKit offline, exit 68).",
+                           first[@"targetKind"], first[@"target"]]
+                        : [NSString stringWithFormat:@"Stapled ticket, spctl (%@), and offline probe passed for %@.",
+                           first[@"targetKind"], first[@"target"]];
+                } else if (anyNeedsHw) {
+                    detail = !allStaplerAvailable
+                        ? @"Xcode stapler tool unavailable and no verified offline ticket found; Needs Hardware."
+                        : @"No valid offline stapled ticket present on this target; notarised release required on Mac.";
+                } else if (anyTimedOut) {
+                    detail = @"Offline stapler/spctl validation timed out.";
+                } else {
+                    detail = [NSString stringWithFormat:@"Offline ticket validation failed for %@.", first[@"target"]];
+                }
+                NSMutableDictionary *meta = [first mutableCopy];
+                meta[@"targetCount"] = @(offlineTargets.count);
+                meta[@"targets"] = targetEntries;
+                checkMeta = meta;
             } else {
-                PRCommandOutput *cs = PRRunCommandWithTimeout(@"/usr/bin/codesign",
-                                                              @[@"--verify", @"--strict", candidate], 15.0);
-                [log addObject:[NSString stringWithFormat:@"$ codesign --verify .dmg (offline probe, exit %d)\n%@",
-                                cs.exitCode, cs.combinedText]];
-                launchProbeOk = (!cs.failedToLaunch && !cs.timedOut && cs.exitCode == 0);
+                detail = [NSString stringWithFormat:@"Checked %lu target(s) for offline stapled tickets (anyPass=%@, needsHardware=%@).",
+                          (unsigned long)offlineTargets.count,
+                          anyOfflinePass ? @"yes" : @"no",
+                          anyNeedsHw ? @"yes" : @"no"];
+                checkMeta = @{
+                    @"targetCount": @(offlineTargets.count),
+                    @"targets": targetEntries,
+                    @"offlinePass": @(status == PRCheckStatusPass),
+                    @"needsHardware": @(anyNeedsHw),
+                    @"staplerToolAvailable": @(allStaplerAvailable),
+                    @"duration_ms": @(totalMs),
+                };
             }
-
-            double elapsedMs = PRMonotonicElapsedMs(tStart);
-            int timedOut = ((stapler && stapler.timedOut) || spctl.timedOut) ? 1 : 0;
-            int staplerExit = stapler ? stapler.exitCode : -1;
-            const char *staplerOutC = (stapler && stapler.combinedText) ? stapler.combinedText.UTF8String : "";
-
-            PRLogicOfflineEvalResult ev = PRLogicEvaluateOfflineTicket(1,
-                                                                       isExplicit ? 1 : 0,
-                                                                       staplerToolMissing ? 1 : 0,
-                                                                       timedOut,
-                                                                       localTicketFound ? 1 : 0,
-                                                                       staplerExit,
-                                                                       staplerOutC,
-                                                                       spctl.exitCode,
-                                                                       launchProbeOk ? 1 : 0);
-            status = PRLogicCodeToCheckStatus(ev.code);
-            if (ev.offline_pass) {
-                detail = ev.stapler_offline
-                    ? [NSString stringWithFormat:@"Local stapled ticket, spctl (%@), and offline probe passed for %@ (CloudKit offline, exit 68).",
-                       spctlType, candidate.lastPathComponent]
-                    : [NSString stringWithFormat:@"Stapled ticket, spctl (%@), and offline probe passed for %@.",
-                       spctlType, candidate.lastPathComponent];
-            } else if (ev.needs_hardware) {
-                detail = staplerToolMissing
-                    ? @"Xcode stapler tool unavailable and no verified offline ticket found; Needs Hardware."
-                    : @"No valid offline stapled ticket present on this target; notarised release required on Mac.";
-            } else if (timedOut) {
-                detail = @"Offline stapler/spctl validation timed out.";
-            } else {
-                detail = [NSString stringWithFormat:@"Offline ticket validation failed for %@ (localTicket=%d, stapler=%d, spctl=%d, probe=%d).",
-                          candidate.lastPathComponent, localTicketFound ? 1 : 0, staplerExit, spctl.exitCode, launchProbeOk ? 1 : 0];
-            }
-            checkMeta = @{
-                @"target": candidate.lastPathComponent ?: @"",
-                @"targetKind": spctlType,
-                @"isExplicitTarget": @(isExplicit),
-                @"localTicketFound": @(localTicketFound),
-                @"staplerToolAvailable": @(!staplerToolMissing),
-                @"staplerOfflineExit68": @(ev.stapler_offline ? YES : NO),
-                @"hasStapledTicket": @(ev.has_stapled_ticket ? YES : NO),
-                @"spctlOk": @(ev.spctl_ok ? YES : NO),
-                @"launchProbeOk": @(launchProbeOk),
-                @"offlinePass": @(ev.offline_pass ? YES : NO),
-                @"staplerExit": @(staplerExit),
-                @"spctlExit": @(spctl.exitCode),
-                @"duration_ms": @(elapsedMs),
-            };
         }
     } else if ([checkID isEqualToString:@"xcode_resource_oracles"]) {
         NSArray<NSString *> *tools = @[@"scntool", @"ibtool", @"actool", @"momc", @"metal", @"coremlc"];
@@ -1588,6 +1667,14 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                                                language:(PRLanguage)language
                                              targetPath:(nullable NSString *)targetPath
                                            hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata {
+    NSArray<NSString *> *paths = targetPath.length > 0 ? @[targetPath] : nil;
+    return [self buildReportDictionary:results language:language targetPaths:paths hostMetadata:hostMetadata];
+}
+
++ (NSDictionary<NSString *, id> *)buildReportDictionary:(NSArray<PRCheckResult *> *)results
+                                               language:(PRLanguage)language
+                                            targetPaths:(nullable NSArray<NSString *> *)targetPaths
+                                           hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata {
     NSUInteger passCount = 0, needsHwCount = 0, partialCount = 0, warnCount = 0, failCount = 0, skipCount = 0;
     NSMutableArray<NSDictionary<NSString *, id> *> *items = [NSMutableArray arrayWithCapacity:results.count];
     for (PRCheckResult *r in results) {
@@ -1602,7 +1689,13 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
 
     NSProcessInfo *pi = [NSProcessInfo processInfo];
     BOOL includeHostName = [pi.environment[@"INIX_INCLUDE_HOSTNAME"] isEqualToString:@"1"];
-    id reportTarget = targetPath.length > 0 ? targetPath.lastPathComponent : [NSNull null];
+    NSMutableArray<NSString *> *targetNames = [NSMutableArray array];
+    for (NSString *p in (targetPaths ?: @[])) {
+        if (p.length > 0) {
+            [targetNames addObject:p.lastPathComponent ?: p];
+        }
+    }
+    id reportTarget = targetNames.count > 0 ? [targetNames componentsJoinedByString:@", "] : [NSNull null];
     NSDictionary<NSString *, id> *hostMeta = hostMetadata ?: [self collectHostMetadata];
     NSMutableDictionary<NSString *, id> *report = [@{
         @"schema": @"inix.parity-runner.report.v1.1",
@@ -1613,6 +1706,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         @"hostOS": pi.operatingSystemVersionString ?: @"unknown",
         @"host": hostMeta,
         @"targetPath": reportTarget,
+        @"targetPaths": targetNames,
         @"summary": @{
             @"total": @(results.count),
             @"pass": @(passCount),
@@ -1741,6 +1835,23 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                    toDirectory:(NSString *)outputDir
                   writtenPaths:(NSMutableArray<NSString *> * _Nullable)writtenPaths
                          error:(NSError * _Nullable * _Nullable)error {
+    NSArray<NSString *> *paths = targetPath.length > 0 ? @[targetPath] : nil;
+    return [self writeReportFromResults:results
+                               language:language
+                            targetPaths:paths
+                           hostMetadata:hostMetadata
+                            toDirectory:outputDir
+                           writtenPaths:writtenPaths
+                                  error:error];
+}
+
++ (BOOL)writeReportFromResults:(NSArray<PRCheckResult *> *)results
+                      language:(PRLanguage)language
+                   targetPaths:(nullable NSArray<NSString *> *)targetPaths
+                  hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata
+                   toDirectory:(NSString *)outputDir
+                  writtenPaths:(NSMutableArray<NSString *> * _Nullable)writtenPaths
+                         error:(NSError * _Nullable * _Nullable)error {
     NSFileManager *fm = [NSFileManager defaultManager];
     if (![fm createDirectoryAtPath:outputDir withIntermediateDirectories:YES attributes:nil error:error]) {
         return NO;
@@ -1751,7 +1862,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
     stampFmt.dateFormat = @"yyyyMMdd-HHmmss";
     NSString *stamp = [stampFmt stringFromDate:[NSDate date]];
 
-    NSDictionary *report = [self buildReportDictionary:results language:language targetPath:targetPath hostMetadata:hostMetadata];
+    NSDictionary *report = [self buildReportDictionary:results language:language targetPaths:targetPaths hostMetadata:hostMetadata];
     NSData *jsonData = [NSJSONSerialization dataWithJSONObject:report
                                                        options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys
                                                          error:error];

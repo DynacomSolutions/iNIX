@@ -29,7 +29,7 @@ sys.path.append(os.path.join(os.path.dirname(HERE), "lib"))
 import adhoc, apple_roots, dmg_read, safe_extract
 
 ROOTS = {"inc": ("AppleIncRootCertificate.cer", "b0b1730ecbc7ff4505142c49f1295e6eda6bcaed7e2c68c5be91b5a11001f024"), "g3": ("AppleRootCA-G3.cer", "63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179")}  # the pins of real_apple.APPLE_CA
-OID_DEVID_LEAF, OID_DEVID_CA = "1.2.840.113635.100.6.1.13", "1.2.840.113635.100.6.2.6"
+OID_DEVID_LEAF, OID_DEVID_INSTALLER_LEAF, OID_DEVID_CA = "1.2.840.113635.100.6.1.13", "1.2.840.113635.100.6.1.14", "1.2.840.113635.100.6.2.6"
 OID_TIMESTAMP = bytes.fromhex("2a864886f70d010910020e"); OID_SIGNING_TIME = bytes.fromhex("2a864886f70d010905")
 RUNTIME, ADHOC, LINKER_SIGNED = 0x10000, 0x2, 0x20000
 PLATFORMS = {1: "macOS", 6: "Mac Catalyst"}  # LC_BUILD_VERSION; 10 and up are Darwin simulators and devices, none runs under Gatekeeper
@@ -83,8 +83,92 @@ def der_time(b):
     return int(__import__("calendar").timegm(time.strptime(t, "%Y%m%d%H%M%S")))
 
 
+def _der_encode_len(n):
+    if n < 0x80:
+        return bytes([n])
+    b = n.to_bytes((n.bit_length() + 7) // 8, "big")
+    return bytes([0x80 | len(b)]) + b
+
+
+def _normalize_ber_tlv(b, i, end, depth=0, max_depth=64):
+    """Parse one DER/BER TLV (including constructed indefinite-length 0x80 ... 0x00 0x00) and return (der_bytes, next_offset)."""
+    if depth > max_depth:
+        raise ValueError("ASN.1 nesting depth exceeded")
+    if i + 2 > end:
+        raise ValueError("truncated ASN.1 TLV header")
+    tag_start = i
+    tag = b[i]
+    i += 1
+    if (tag & 0x1F) == 0x1F:
+        while True:
+            if i >= end:
+                raise ValueError("truncated ASN.1 high-tag-number")
+            tb = b[i]
+            i += 1
+            if not (tb & 0x80):
+                break
+    tag_bytes = b[tag_start:i]
+    constructed = bool(tag & 0x20)
+    if i >= end:
+        raise ValueError("truncated ASN.1 length")
+    first = b[i]
+    i += 1
+    if first < 0x80:
+        ln = first
+        if i + ln > end:
+            raise ValueError("truncated ASN.1 value")
+        val = b[i:i + ln]
+        if constructed:
+            out_val = bytearray()
+            pos = i
+            while pos < i + ln:
+                child, pos = _normalize_ber_tlv(b, pos, i + ln, depth + 1, max_depth)
+                out_val.extend(child)
+            val = bytes(out_val)
+        return tag_bytes + _der_encode_len(len(val)) + val, i + ln
+    if first == 0x80:
+        if not constructed:
+            raise ValueError("indefinite-length BER not permitted for primitive tag")
+        out_val = bytearray()
+        pos = i
+        while True:
+            if pos + 2 > end:
+                raise ValueError("unterminated indefinite-length BER element")
+            if b[pos] == 0x00 and b[pos + 1] == 0x00:
+                return tag_bytes + _der_encode_len(len(out_val)) + bytes(out_val), pos + 2
+            child, pos = _normalize_ber_tlv(b, pos, end, depth + 1, max_depth)
+            out_val.extend(child)
+    nlen = first & 0x7F
+    if nlen == 0 or i + nlen > end:
+        raise ValueError("invalid ASN.1 long-form length")
+    ln = int.from_bytes(b[i:i + nlen], "big")
+    i += nlen
+    if i + ln > end:
+        raise ValueError("truncated ASN.1 value")
+    val = b[i:i + ln]
+    if constructed:
+        out_val = bytearray()
+        pos = i
+        while pos < i + ln:
+            child, pos = _normalize_ber_tlv(b, pos, i + ln, depth + 1, max_depth)
+            out_val.extend(child)
+        val = bytes(out_val)
+    return tag_bytes + _der_encode_len(len(val)) + val, i + ln
+
+
+def normalize_ber_to_der(raw, allow_trailing_zeros=False, max_depth=64):
+    """Normalise BER (including indefinite-length 0x80 ... 0x00 0x00 CMS emitted by Apple tools) to definite-length DER."""
+    der, nxt = _normalize_ber_tlv(raw, 0, len(raw), 0, max_depth)
+    if nxt != len(raw):
+        if allow_trailing_zeros and all(b == 0 for b in raw[nxt:]):
+            return der
+        raise ValueError("trailing bytes after ASN.1 structure")
+    return der
+
+
 def parse_cms(der):
     """Certificates, signature, signed-attribute time and timestamp token of a one-signer detached CMS. Raises ValueError on anything else."""
+    der = normalize_ber_to_der(der)
     _, s, e = tlv(der, 0); ci = kids(der, s, e)
     if len(ci) < 2 or der[ci[0][1]:ci[0][2]] != bytes.fromhex("2a864886f70d010702"): raise ValueError("not a CMS SignedData")
     sd = kids(der, *tlv(der, ci[1][1])[1:]); certs = []; infos = None
@@ -139,13 +223,17 @@ class Trust:
     def cert_text(self, der): return sh(["openssl", "x509", "-inform", "DER", "-noout", "-text", "-nameopt", "RFC2253"], der)[1].decode(errors="replace")
 
 
-def identity(r, tag, certs, trust):
+def identity(r, tag, certs, trust, pkg=False):
     """The Developer ID markers on the CMS certificates. Returns the leaf's team, or None."""
     texts = [trust.cert_text(c) for c in certs]
-    leaf = [t for t in texts if OID_DEVID_LEAF + ":" in t]; ca = [t for t in texts if OID_DEVID_CA + ":" in t]
-    if not leaf: r.fail("developer-id-chain", f"{tag}: no Developer ID Application certificate ({OID_DEVID_LEAF}) in the signature", "chain"); return None
+    want_oid = OID_DEVID_INSTALLER_LEAF if pkg else OID_DEVID_LEAF
+    want_name = "Developer ID Installer" if pkg else "Developer ID Application"
+    leaf = [t for t in texts if want_oid + ":" in t]; ca = [t for t in texts if OID_DEVID_CA + ":" in t]
+    if not leaf: r.fail("developer-id-chain", f"{tag}: no {want_name} certificate ({want_oid}) in the signature", "chain"); return None
     if not ca: r.fail("developer-id-chain", f"{tag}: no Developer ID Certification Authority certificate ({OID_DEVID_CA}) in the signature", "chain"); return None
     m = re.search(r"Subject: (.*)", leaf[0]); subj = m.group(1) if m else ""
+    if pkg and "3rd Party Mac Developer Installer" in subj:
+        r.fail("developer-id-chain", f"{tag}: 3rd Party Mac Developer Installer is for Mac App Store, not Gatekeeper", "chain"); return None
     team = re.search(r"OU=([A-Z0-9]{10})\b", subj); cn = re.search(r"CN=(.*?)(?:,[A-Z]+=|$)", subj)
     r.facts["origin"] = (cn.group(1).replace("\\", "") if cn else subj); return team.group(1) if team else None
 
@@ -411,13 +499,218 @@ def extract_zip(path, dest):
     return None
 
 
+def _extract_pkg_ticket(f, file_size, heap_start, heap_size, toc_el):
+    """Find a stapled s8ch notarisation ticket inside a XAR package (<ticket>/<subdoc> or trailing s8ch block)."""
+    import base64
+    for tag in ("ticket", "subdoc"):
+        for el in toc_el.findall(tag):
+            name = (el.get("name") or "").lower()
+            if tag == "subdoc" and "ticket" not in name:
+                continue
+            off_txt, sz_txt = el.findtext("offset"), el.findtext("size")
+            if off_txt and sz_txt:
+                try:
+                    off, sz = int(off_txt.strip()), int(sz_txt.strip())
+                    if 0 <= off and sz > 0 and off + sz <= heap_size and sz <= 1024 * 1024:
+                        f.seek(heap_start + off)
+                        raw = f.read(sz)
+                        if raw[:4] == b"s8ch":
+                            return raw
+                except ValueError:
+                    pass
+            b64_txt = (el.text or "").strip()
+            if b64_txt:
+                try:
+                    raw = base64.b64decode(b64_txt, validate=True)
+                    if raw[:4] == b"s8ch":
+                        return raw
+                except ValueError:
+                    pass
+    # Also scan trailing up to 64 KiB for an appended s8ch ticket (common flat .pkg staple layout).
+    scan_len = min(file_size, 65536)
+    f.seek(file_size - scan_len)
+    tail = f.read(scan_len)
+    pos = tail.rfind(b"s8ch")
+    if pos >= 0:
+        cand = tail[pos:]
+        try:
+            read_ticket(cand)
+            return cand
+        except (ValueError, struct.error, IndexError):
+            pass
+    return None
+
+
+def check_pkg(r, path, trust, notary_results=None):
+    """Offline Gatekeeper verification for a flat XAR installer package (.pkg):
+    XAR integrity + TOC digest, CMS x-signature chain (Developer ID Installer / Apple Root),
+    RFC 3161 secure timestamp, and stapled notarisation ticket (or accepted notary log)."""
+    import zlib, xml.etree.ElementTree as ET
+    bundle_dir = os.path.join(os.path.dirname(HERE), "bundle")
+    if bundle_dir not in sys.path:
+        sys.path.append(bundle_dir)
+    import apple_pkg as AP
+
+    xok, xinfo = AP.validate_xar(path)
+    if not xok:
+        r.fail("pkg-structure", xinfo.get("error", "invalid XAR archive"), "structure")
+        return
+    r.ok("pkg-structure", f"XAR valid ({xinfo.get('checksum_algo', '?')})")
+
+    with open(path, "rb") as f:
+        f.seek(0, os.SEEK_END)
+        file_size = f.tell()
+        f.seek(0)
+        magic, hlen, ver, clen, ulen, cksum_alg = struct.unpack(">4sHHQQI", f.read(28))
+        algo_name, digest_len = AP.XAR_CKSUM_ALGOS[cksum_alg]
+        heap_start = hlen + clen
+        heap_size = file_size - heap_start
+        f.seek(hlen)
+        packed = f.read(clen)
+        f.seek(heap_start)
+        digest_bytes = f.read(digest_len)
+        toc_bytes = zlib.decompress(packed)
+        root = ET.fromstring(toc_bytes.decode("utf-8"))
+        toc_el = root.find("toc")
+        if toc_el is None:
+            r.fail("pkg-structure", "missing <toc> element", "structure")
+            return
+
+        # B2a: verify archived-checksum digests for every <data> and <ea> blob in the XAR TOC.
+        allowed_algs = {"sha1", "sha256", "sha512"}
+        blob_count = 0
+        payload_ok = True
+        for tag_name in ("data", "ea"):
+            for blob_el in toc_el.iter(tag_name):
+                off_txt = blob_el.findtext("offset")
+                len_txt = blob_el.findtext("length")
+                ck_el = blob_el.find("archived-checksum")
+                if off_txt is None or len_txt is None:
+                    r.fail("pkg-payload", f"XAR <{tag_name}> entry missing <offset> or <length>", "code")
+                    payload_ok = False
+                    continue
+                if ck_el is None or not (ck_el.text or "").strip():
+                    r.fail("pkg-payload", f"XAR <{tag_name}> entry missing <archived-checksum>", "code")
+                    payload_ok = False
+                    continue
+                alg = (ck_el.get("style") or "").strip().lower()
+                if alg not in allowed_algs:
+                    r.fail("pkg-payload", f"XAR <{tag_name}> entry has unsupported checksum algorithm: {alg or '(missing)'}", "code")
+                    payload_ok = False
+                    continue
+                try:
+                    b_off = int(off_txt.strip())
+                    b_len = int(len_txt.strip())
+                except ValueError:
+                    r.fail("pkg-payload", f"XAR <{tag_name}> entry has invalid integer offset/length", "code")
+                    payload_ok = False
+                    continue
+                if b_off < 0 or b_len < 0 or heap_start + b_off + b_len > file_size:
+                    r.fail("pkg-payload", f"XAR <{tag_name}> entry out of heap bounds (offset={b_off}, length={b_len})", "code")
+                    payload_ok = False
+                    continue
+                h = hashlib.new(alg)
+                f.seek(heap_start + b_off)
+                rem = b_len
+                while rem > 0:
+                    chunk = f.read(min(rem, 1 << 20))
+                    if not chunk:
+                        break
+                    h.update(chunk)
+                    rem -= len(chunk)
+                if rem != 0:
+                    r.fail("pkg-payload", f"short read verifying XAR <{tag_name}> blob", "code")
+                    payload_ok = False
+                    continue
+                want_hex = ck_el.text.strip().lower()
+                got_hex = h.hexdigest().lower()
+                if got_hex != want_hex:
+                    r.fail("pkg-payload", f"XAR <{tag_name}> {alg.upper()} archived-checksum mismatch (got {got_hex[:12]}..., expected {want_hex[:12]}...)", "code")
+                    payload_ok = False
+                    continue
+                blob_count += 1
+        if payload_ok:
+            r.ok("pkg-payload", f"verified {blob_count} XAR payload/ea checksum(s)")
+
+        cms_el = toc_el.find("x-signature")
+        if cms_el is None:
+            for sig in toc_el.findall("signature"):
+                if (sig.get("style") or "").upper() == "CMS":
+                    cms_el = sig
+                    break
+        if cms_el is None:
+            r.fail("signed", "the installer package has no CMS signature", "unsigned")
+            return
+
+        try:
+            cms_off = int((cms_el.findtext("offset") or "-1").strip())
+            cms_sz = int((cms_el.findtext("size") or "0").strip())
+        except ValueError:
+            r.fail("cms-signature", "invalid CMS signature offset/size in XAR TOC", "code")
+            return
+        if cms_off < digest_len or cms_sz <= 0 or cms_off + cms_sz > heap_size:
+            r.fail("cms-signature", "CMS signature offset/size out of heap bounds", "code")
+            return
+        f.seek(heap_start + cms_off)
+        cms_der = f.read(cms_sz)
+
+        try:
+            cms_der = normalize_ber_to_der(cms_der, allow_trailing_zeros=True)
+            c = parse_cms(cms_der)
+        except (ValueError, IndexError, UnicodeDecodeError, StopIteration) as e:
+            r.fail("cms-signature", f"installer package: CMS not readable: {e}", "code")
+            return
+
+        when = c["signing_time"]
+        if c["token"]:
+            try:
+                imprint, gen = parse_token(c["token"])
+                want_alg = {20: "sha1", 32: "sha256", 48: "sha384", 64: "sha512"}[len(imprint)]
+                want_imprint = hashlib.new(want_alg, c["signature"]).digest()
+                when = gen
+                if imprint != want_imprint:
+                    r.fail("secure-timestamp", "installer package: the token covers other bytes than the CMS signature")
+                else:
+                    rc, _, err = trust.verify_token(c["token"], imprint, gen)
+                    if rc:
+                        r.fail("secure-timestamp", f"installer package: token not valid under the pinned Apple Root CA: {err.strip().splitlines()[-1] if err.strip() else 'openssl failed'}")
+                    else:
+                        r.ok("secure-timestamp", f"installer package: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(gen))}")
+            except (ValueError, IndexError, KeyError, StopIteration, UnicodeDecodeError) as e:
+                r.fail("secure-timestamp", f"installer package: token not readable: {e}")
+        else:
+            r.fail("secure-timestamp", "installer package: no secure timestamp in the CMS signature (the notary service rejects this)")
+
+        team = identity(r, "installer package", c["certs"], trust, pkg=True)
+        if team:
+            r.facts["team"] = team
+        rc, _, err = trust.verify_cms(cms_der, digest_bytes, when)
+        last = err.strip().splitlines()[-1] if err.strip() else ""
+        if rc:
+            cls = "chain" if re.search(r"certificate verify error|unable to get|self.signed|untrusted|issuer", err) else "code"
+            r.fail("developer-id-chain" if cls == "chain" else "cms-signature", f"installer package: {last[:160]}", cls)
+        else:
+            r.ok("developer-id-chain", "installer package: chains to the pinned Apple Root CA")
+
+        want_hash = digest_bytes[:20].hex()
+        want = {want_hash: "installer package"}
+        ticket_raw = _extract_pkg_ticket(f, file_size, heap_start, heap_size, toc_el)
+        good = False
+        if ticket_raw is not None:
+            good = check_ticket(r, ticket_raw, want, trust)
+        if not good and not r.of("fail") and not any(chk["check"] == "stapled-ticket" for chk in r.checks):
+            if not check_notary(r, path, notary_results) and not any(chk["check"] == "notary-log" for chk in r.checks):
+                r.refuse("notarisation", "no stapled ticket and no notary log for this installer package")
+
+
 def check(path, notary_results=None):
     """Report for one artefact; the verdict never depends on the path it was given."""
-    kind = "dmg" if path.endswith(".dmg") else "zip" if path.endswith(".zip") else "app"
+    kind = "pkg" if path.endswith(".pkg") else "dmg" if path.endswith(".dmg") else "zip" if path.endswith(".zip") else "app"
     r = Report(os.path.basename(path.rstrip("/")), kind); work = tempfile.mkdtemp(prefix="inix591-")
     try:
         trust = Trust(work)
-        if kind == "dmg": check_dmg(r, path, trust, notary_results)
+        if kind == "pkg": check_pkg(r, path, trust, notary_results)
+        elif kind == "dmg": check_dmg(r, path, trust, notary_results)
         elif kind == "zip":
             os.makedirs(work + "/z"); app = None
             try: app = extract_zip(path, work + "/z")

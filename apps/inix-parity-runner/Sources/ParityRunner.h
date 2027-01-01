@@ -45,11 +45,78 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
 - (NSDictionary<NSString *, id> *)toDictionaryForLanguage:(PRLanguage)language;
 @end
 
+typedef NS_ENUM(NSInteger, PRTargetSource) {
+    PRTargetSourceLocal = 0,
+    PRTargetSourceGitHubRelease = 1,
+};
+
+typedef NS_ENUM(NSInteger, PRTargetStatus) {
+    PRTargetStatusReady = 0,
+    PRTargetStatusRemote,
+    PRTargetStatusDownloading,
+    PRTargetStatusCached,
+    PRTargetStatusNotFound,
+    PRTargetStatusError,
+};
+
+@interface PRReleaseTargetSpec : NSObject
+@property (copy, nonatomic) NSString *targetID;
+@property (copy, nonatomic) NSString *name;
+@property (copy, nonatomic) NSString *tagPrefix;
+@property (copy, nonatomic) NSString *assetSuffix;
+@property (copy, nonatomic) NSString *kind;
+@property (assign, nonatomic) BOOL autoSelect;
+@property (assign, nonatomic) BOOL verifySha256Sums;
+@end
+
+@interface PRTargetItem : NSObject
+@property (copy, nonatomic) NSString *targetID;
+@property (copy, nonatomic) NSString *displayName;
+@property (copy, nonatomic) NSString *kind;
+@property (assign, nonatomic) PRTargetSource source;
+@property (assign, nonatomic) PRTargetStatus status;
+@property (assign, nonatomic) BOOL selected;
+@property (copy, nonatomic, nullable) NSString *localPath;
+@property (copy, nonatomic, nullable) NSString *tagName;
+@property (copy, nonatomic, nullable) NSString *assetName;
+@property (copy, nonatomic, nullable) NSURL *downloadURL;
+@property (copy, nonatomic, nullable) NSURL *checksumsURL;
+@property (copy, nonatomic, nullable) NSString *expectedSHA256;
+@property (copy, nonatomic, nullable) NSString *errorMessage;
+@property (assign, nonatomic) BOOL verifySha256Sums;
+@end
+
+@interface PRReleaseTargetsManager : NSObject
++ (NSArray<PRReleaseTargetSpec *> *)loadBundledSpecs;
++ (nullable NSURL *)bundledReleasesAPIURL;
++ (nullable NSString *)cacheRootDirectory;
++ (nullable NSString *)cacheDirectoryForTag:(NSString *)tag error:(NSError * _Nullable * _Nullable)error;
++ (NSArray<PRTargetItem *> *)matchSpecs:(NSArray<PRReleaseTargetSpec *> *)specs
+                          inReleaseJSON:(id)jsonObject
+                                  error:(NSError * _Nullable * _Nullable)error;
++ (void)syncReleaseTargetsWithCompletion:(void (^)(NSArray<PRTargetItem *> *items,
+                                                   NSError * _Nullable error))completion;
++ (void)downloadAndVerifyTarget:(PRTargetItem *)item
+                       progress:(void (^ _Nullable)(NSString *detail))progress
+                     completion:(void (^)(BOOL success,
+                                          NSString * _Nullable localPath,
+                                          NSError * _Nullable error))completion;
++ (void)ensureSelectedRemoteTargetsDownloaded:(NSArray<PRTargetItem *> *)items
+                                     progress:(void (^ _Nullable)(NSString *detail))progress
+                                   completion:(void (^)(NSArray<PRTargetItem *> *failedItems,
+                                                        NSError * _Nullable firstError))completion;
+@end
+
 @interface PRRunner : NSObject
 + (NSArray<PRCheckResult *> *)defaultChecks;
 + (NSDictionary<NSString *, id> *)collectHostMetadata;
 + (PRCheckResult *)runCheckWithID:(NSString *)checkID
                        targetPath:(nullable NSString *)targetPath
+               runQuarantineProbe:(BOOL)runQuarantineProbe
+                         language:(PRLanguage)language
+                       windowInfo:(nullable NSDictionary<NSString *, id> *)windowInfo;
++ (PRCheckResult *)runCheckWithID:(NSString *)checkID
+                      targetPaths:(nullable NSArray<NSString *> *)targetPaths
                runQuarantineProbe:(BOOL)runQuarantineProbe
                          language:(PRLanguage)language
                        windowInfo:(nullable NSDictionary<NSString *, id> *)windowInfo;
@@ -59,6 +126,10 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
 + (NSDictionary<NSString *, id> *)buildReportDictionary:(NSArray<PRCheckResult *> *)results
                                                language:(PRLanguage)language
                                              targetPath:(nullable NSString *)targetPath
+                                           hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata;
++ (NSDictionary<NSString *, id> *)buildReportDictionary:(NSArray<PRCheckResult *> *)results
+                                               language:(PRLanguage)language
+                                            targetPaths:(nullable NSArray<NSString *> *)targetPaths
                                            hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata;
 + (NSString *)renderHTMLReport:(NSDictionary<NSString *, id> *)report
                        results:(NSArray<PRCheckResult *> *)results
@@ -72,6 +143,13 @@ typedef NS_ENUM(NSInteger, PRCheckStatus) {
 + (BOOL)writeReportFromResults:(NSArray<PRCheckResult *> *)results
                       language:(PRLanguage)language
                     targetPath:(nullable NSString *)targetPath
+                  hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata
+                   toDirectory:(NSString *)outputDir
+                  writtenPaths:(NSMutableArray<NSString *> * _Nullable)writtenPaths
+                         error:(NSError * _Nullable * _Nullable)error;
++ (BOOL)writeReportFromResults:(NSArray<PRCheckResult *> *)results
+                      language:(PRLanguage)language
+                   targetPaths:(nullable NSArray<NSString *> *)targetPaths
                   hostMetadata:(nullable NSDictionary<NSString *, id> *)hostMetadata
                    toDirectory:(NSString *)outputDir
                   writtenPaths:(NSMutableArray<NSString *> * _Nullable)writtenPaths

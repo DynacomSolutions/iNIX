@@ -41,6 +41,7 @@ SOURCES=(
   "$APP_DIR/Sources/Localization.m"
   "$APP_DIR/Sources/Checks.m"
   "$APP_DIR/Sources/UpdateChecker.m"
+  "$APP_DIR/Sources/ReleaseTargets.m"
   "$APP_DIR/Sources/AppDelegate.m"
   "$APP_DIR/Sources/main.m"
 )
@@ -75,6 +76,9 @@ cp -R "$APP_DIR/Resources/en-GB.lproj" "$CONTENTS/Resources/en-GB.lproj"
 cp -R "$APP_DIR/Resources/th.lproj" "$CONTENTS/Resources/th.lproj"
 if [[ -d "$APP_DIR/Resources/fixtures" ]]; then
   cp -R "$APP_DIR/Resources/fixtures" "$CONTENTS/Resources/fixtures"
+fi
+if [[ -f "$APP_DIR/Resources/release-targets.json" ]]; then
+  cp "$APP_DIR/Resources/release-targets.json" "$CONTENTS/Resources/release-targets.json"
 fi
 
 # Generate deterministic multi-resolution AppIcon.icns.

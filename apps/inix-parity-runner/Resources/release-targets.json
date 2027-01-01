@@ -1,0 +1,43 @@
+{
+  "schema": "inix.parity-runner.release-targets.v1",
+  "repository": "DynacomSolutions/iNIX",
+  "apiUrl": "https://api.github.com/repos/DynacomSolutions/iNIX/releases?per_page=20",
+  "targets": [
+    {
+      "id": "inix-parity-runner-pkg",
+      "name": "iNIX Parity Runner (.pkg)",
+      "tagPrefix": "inix-parity-runner-v",
+      "assetSuffix": "-arm64.pkg",
+      "kind": "pkg",
+      "autoSelect": true,
+      "verifySha256Sums": true
+    },
+    {
+      "id": "inix-parity-runner-dmg",
+      "name": "iNIX Parity Runner (.dmg)",
+      "tagPrefix": "inix-parity-runner-v",
+      "assetSuffix": "-arm64.dmg",
+      "kind": "dmg",
+      "autoSelect": true,
+      "verifySha256Sums": true
+    },
+    {
+      "id": "macos27-gatekeeper-test-pkg",
+      "name": "macOS 27 Gatekeeper Test (.pkg)",
+      "tagPrefix": "macos27-gatekeeper-test-",
+      "assetSuffix": ".pkg",
+      "kind": "pkg",
+      "autoSelect": true,
+      "verifySha256Sums": true
+    },
+    {
+      "id": "macos27-gatekeeper-test-dmg",
+      "name": "macOS 27 Gatekeeper Test (.dmg)",
+      "tagPrefix": "macos27-gatekeeper-test-",
+      "assetSuffix": ".dmg",
+      "kind": "dmg",
+      "autoSelect": true,
+      "verifySha256Sums": true
+    }
+  ]
+}

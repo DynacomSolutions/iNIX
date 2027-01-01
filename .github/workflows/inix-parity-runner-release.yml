@@ -221,7 +221,13 @@ jobs:
               --volume-icon "$dist/iNIX Parity Runner.app/Contents/Resources/AppIcon.icns" \
               --hfs-tools "$RUNNER_TEMP/hfs-tools"
 
-            (cd "$out" && sha256sum iNIX-Parity-Runner-*.zip iNIX-Parity-Runner-*.dmg > SHA256SUMS && sha256sum -c SHA256SUMS)
+            python3 -I scripts/distribute/dist.py pkg \
+              --mode dry-run \
+              --app "$dist/iNIX Parity Runner.app" \
+              --out "$out/iNIX-Parity-Runner-${APP_VERSION}-arm64.pkg" \
+              --version "$APP_VERSION"
+
+            (cd "$out" && sha256sum iNIX-Parity-Runner-*.zip iNIX-Parity-Runner-*.dmg iNIX-Parity-Runner-*.pkg > SHA256SUMS && sha256sum -c SHA256SUMS)
           fi
 
       - name: Upload unsigned .app bundle (for sign-and-notarise on main)
@@ -241,6 +247,7 @@ jobs:
           path: |
             ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.zip
             ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.dmg
+            ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.pkg
             ${{ runner.temp }}/release-assets/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
@@ -252,6 +259,8 @@ jobs:
     environment: macos-notarise
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      has_pkg: ${{ steps.secrets-check.outputs.HAS_DEVID_INSTALLER }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -265,10 +274,13 @@ jobs:
           path: ${{ runner.temp }}/in
 
       - name: Check required signing secrets
+        id: secrets-check
         shell: bash
         env:
           APPLE_DEVID_P12_BASE64: ${{ secrets.APPLE_DEVID_P12_BASE64 }}
           APPLE_DEVID_P12_PASSWORD: ${{ secrets.APPLE_DEVID_P12_PASSWORD }}
+          APPLE_DEVID_INSTALLER_P12_BASE64: ${{ secrets.APPLE_DEVID_INSTALLER_P12_BASE64 }}
+          APPLE_DEVID_INSTALLER_P12_PASSWORD: ${{ secrets.APPLE_DEVID_INSTALLER_P12_PASSWORD }}
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -284,7 +296,14 @@ jobs:
             echo "error: missing required macos-notarise environment secret(s):$missing" >&2
             exit 1
           fi
-          python3 -I scripts/distribute/dist.py secrets --need devid,asc --keydir "$RUNNER_TEMP"
+          if [ -n "${APPLE_DEVID_INSTALLER_P12_BASE64:-}" ] && [ -n "${APPLE_DEVID_INSTALLER_P12_PASSWORD:-}" ]; then
+            echo "HAS_DEVID_INSTALLER=true" >> "$GITHUB_OUTPUT"
+            python3 -I scripts/distribute/dist.py secrets --need devid,devid_installer,asc --keydir "$RUNNER_TEMP"
+          else
+            echo "HAS_DEVID_INSTALLER=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::APPLE_DEVID_INSTALLER_P12_BASE64 / APPLE_DEVID_INSTALLER_P12_PASSWORD not set in macos-notarise; skipping signed .pkg and publishing notarised .dmg + .zip"
+            python3 -I scripts/distribute/dist.py secrets --need devid,asc --keydir "$RUNNER_TEMP"
+          fi
 
       - name: Install build dependencies
         shell: bash
@@ -318,6 +337,8 @@ jobs:
         env:
           APPLE_DEVID_P12_BASE64: ${{ secrets.APPLE_DEVID_P12_BASE64 }}
           APPLE_DEVID_P12_PASSWORD: ${{ secrets.APPLE_DEVID_P12_PASSWORD }}
+          APPLE_DEVID_INSTALLER_P12_BASE64: ${{ secrets.APPLE_DEVID_INSTALLER_P12_BASE64 }}
+          APPLE_DEVID_INSTALLER_P12_PASSWORD: ${{ secrets.APPLE_DEVID_INSTALLER_P12_PASSWORD }}
           ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -329,6 +350,11 @@ jobs:
           out="$RUNNER_TEMP/release-assets"
           mkdir -p "$out"
 
+          extra_args=()
+          if [ "${{ steps.secrets-check.outputs.HAS_DEVID_INSTALLER }}" = "true" ]; then
+            extra_args+=(--with-pkg --pkg-version "$APP_VERSION")
+          fi
+
           python3 -I scripts/distribute/dist.py release-macos \
             --mode real \
             --app "$built_app" \
@@ -339,12 +365,18 @@ jobs:
             --out "$dist_out" \
             --applications-link \
             --rcodesign "$INIX_RCODESIGN" \
-            --keydir "$RUNNER_TEMP"
+            --keydir "$RUNNER_TEMP" \
+            "${extra_args[@]}"
 
           cp "$dist_out/iNIX Parity Runner.zip" "$out/iNIX-Parity-Runner-${APP_VERSION}-arm64.zip"
           cp "$dist_out/iNIX Parity Runner.dmg" "$out/iNIX-Parity-Runner-${APP_VERSION}-arm64.dmg"
           cp "$dist_out/results.json" "$out/results.json"
-          (cd "$out" && sha256sum "iNIX-Parity-Runner-${APP_VERSION}-arm64.zip" "iNIX-Parity-Runner-${APP_VERSION}-arm64.dmg" > SHA256SUMS && sha256sum -c SHA256SUMS)
+          if [ "${{ steps.secrets-check.outputs.HAS_DEVID_INSTALLER }}" = "true" ]; then
+            cp "$dist_out/iNIX Parity Runner.pkg" "$out/iNIX-Parity-Runner-${APP_VERSION}-arm64.pkg"
+            (cd "$out" && sha256sum "iNIX-Parity-Runner-${APP_VERSION}-arm64.zip" "iNIX-Parity-Runner-${APP_VERSION}-arm64.dmg" "iNIX-Parity-Runner-${APP_VERSION}-arm64.pkg" > SHA256SUMS && sha256sum -c SHA256SUMS)
+          else
+            (cd "$out" && sha256sum "iNIX-Parity-Runner-${APP_VERSION}-arm64.zip" "iNIX-Parity-Runner-${APP_VERSION}-arm64.dmg" > SHA256SUMS && sha256sum -c SHA256SUMS)
+          fi
           ls -lh "$out"
 
       - name: Upload signed and notarised release artifacts
@@ -356,6 +388,15 @@ jobs:
             ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.dmg
             ${{ runner.temp }}/release-assets/SHA256SUMS
             ${{ runner.temp }}/release-assets/results.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload signed and notarised .pkg artifact (when Developer ID Installer is configured)
+        if: steps.secrets-check.outputs.HAS_DEVID_INSTALLER == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inix-parity-runner-pkg-${{ inputs.version }}
+          path: ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-*.pkg
           if-no-files-found: error
           retention-days: 14
 
@@ -374,12 +415,30 @@ jobs:
           name: inix-parity-runner-${{ inputs.version }}
           path: ${{ runner.temp }}/release-assets
 
+      - name: Download signed and notarised .pkg artifact (if published)
+        if: needs.sign-and-notarise.outputs.has_pkg == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: inix-parity-runner-pkg-${{ inputs.version }}
+          path: ${{ runner.temp }}/release-assets
+
       - name: Verify release asset checksums
+        id: list-assets
         shell: bash
         working-directory: ${{ runner.temp }}/release-assets
         run: |
           set -euo pipefail
           sha256sum -c SHA256SUMS
+          {
+            echo "files<<EOF"
+            echo "$PWD/iNIX-Parity-Runner-${{ inputs.version }}-arm64.zip"
+            echo "$PWD/iNIX-Parity-Runner-${{ inputs.version }}-arm64.dmg"
+            echo "$PWD/SHA256SUMS"
+            if [ "${{ needs.sign-and-notarise.outputs.has_pkg }}" = "true" ]; then
+              echo "$PWD/iNIX-Parity-Runner-${{ inputs.version }}-arm64.pkg"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
@@ -397,7 +456,4 @@ jobs:
             - Built from commit: ${{ github.sha }}
           fail_on_unmatched_files: true
           overwrite_files: true
-          files: |
-            ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-${{ inputs.version }}-arm64.zip
-            ${{ runner.temp }}/release-assets/iNIX-Parity-Runner-${{ inputs.version }}-arm64.dmg
-            ${{ runner.temp }}/release-assets/SHA256SUMS
+          files: ${{ steps.list-assets.outputs.files }}
