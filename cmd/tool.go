@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"inix/inix/internal"
+	"inix/inix/internal/metaltool"
 	"inix/inix/internal/scntool"
 )
 
@@ -40,12 +41,41 @@ var scntoolCmd = &cobra.Command{
 	},
 }
 
+var metalCmd = &cobra.Command{
+	Use:   "metal",
+	Short: "Compile Metal shaders (.metal) into Metal libraries (.metallib)",
+}
+
+var metalCompileCmd = &cobra.Command{
+	Use:   "compile <input.metal> <output.metallib>",
+	Short: "Compile a Metal shader source file to a .metallib container",
+	Args:  cobra.ExactArgs(2),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		target, _ := cmd.Flags().GetString("target")
+		osVer, _ := cmd.Flags().GetString("os-version")
+		if err := metaltool.Compile(metaltool.CompileOptions{
+			InputPath:  args[0],
+			OutputPath: args[1],
+			Target:     target,
+			OSVersion:  osVer,
+		}); err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), err)
+			os.Exit(internal.ExitFail)
+		}
+		return nil
+	},
+}
+
 func init() {
 	scntoolCmd.Flags().String("convert", "", "input COLLADA (.dae) file")
 	scntoolCmd.Flags().String("format", "scn", "output format (scn)")
 	scntoolCmd.Flags().String("output", "", "output SceneKit (.scn) file")
 	scntoolCmd.Flags().String("xcode", "27.3", "target Xcode SceneKit schema version (27.3)")
 	toolCmd.AddCommand(scntoolCmd)
+	metalCompileCmd.Flags().String("target", "macosx", "target Metal platform (e.g. macosx, macosx27, macosx27.3)")
+	metalCompileCmd.Flags().String("os-version", "", "optional minimum OS version override")
+	metalCmd.AddCommand(metalCompileCmd)
+	toolCmd.AddCommand(metalCmd)
 	rootCmd.AddCommand(toolCmd)
 }
 
