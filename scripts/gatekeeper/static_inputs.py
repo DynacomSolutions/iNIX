@@ -83,8 +83,88 @@ def der_time(b):
     return int(__import__("calendar").timegm(time.strptime(t, "%Y%m%d%H%M%S")))
 
 
+def _der_encode_len(n):
+    if n < 0x80:
+        return bytes([n])
+    b = n.to_bytes((n.bit_length() + 7) // 8, "big")
+    return bytes([0x80 | len(b)]) + b
+
+
+def _normalize_ber_tlv(b, i, end):
+    """Parse one DER/BER TLV (including constructed indefinite-length 0x80 ... 0x00 0x00) and return (der_bytes, next_offset)."""
+    if i + 2 > end:
+        raise ValueError("truncated ASN.1 TLV header")
+    tag_start = i
+    tag = b[i]
+    i += 1
+    if (tag & 0x1F) == 0x1F:
+        while True:
+            if i >= end:
+                raise ValueError("truncated ASN.1 high-tag-number")
+            tb = b[i]
+            i += 1
+            if not (tb & 0x80):
+                break
+    tag_bytes = b[tag_start:i]
+    constructed = bool(tag & 0x20)
+    if i >= end:
+        raise ValueError("truncated ASN.1 length")
+    first = b[i]
+    i += 1
+    if first < 0x80:
+        ln = first
+        if i + ln > end:
+            raise ValueError("truncated ASN.1 value")
+        val = b[i:i + ln]
+        if constructed:
+            out_val = bytearray()
+            pos = i
+            while pos < i + ln:
+                child, pos = _normalize_ber_tlv(b, pos, i + ln)
+                out_val.extend(child)
+            val = bytes(out_val)
+        return tag_bytes + _der_encode_len(len(val)) + val, i + ln
+    if first == 0x80:
+        if not constructed:
+            raise ValueError("indefinite-length BER not permitted for primitive tag")
+        out_val = bytearray()
+        pos = i
+        while True:
+            if pos + 2 > end:
+                raise ValueError("unterminated indefinite-length BER element")
+            if b[pos] == 0x00 and b[pos + 1] == 0x00:
+                return tag_bytes + _der_encode_len(len(out_val)) + bytes(out_val), pos + 2
+            child, pos = _normalize_ber_tlv(b, pos, end)
+            out_val.extend(child)
+    nlen = first & 0x7F
+    if nlen == 0 or i + nlen > end:
+        raise ValueError("invalid ASN.1 long-form length")
+    ln = int.from_bytes(b[i:i + nlen], "big")
+    i += nlen
+    if i + ln > end:
+        raise ValueError("truncated ASN.1 value")
+    val = b[i:i + ln]
+    if constructed:
+        out_val = bytearray()
+        pos = i
+        while pos < i + ln:
+            child, pos = _normalize_ber_tlv(b, pos, i + ln)
+            out_val.extend(child)
+        val = bytes(out_val)
+    return tag_bytes + _der_encode_len(len(val)) + val, i + ln
+
+
+def normalize_ber_to_der(raw):
+    """Normalise BER (including indefinite-length 0x80 ... 0x00 0x00 CMS emitted by Apple tools) to definite-length DER."""
+    der, nxt = _normalize_ber_tlv(raw, 0, len(raw))
+    if nxt != len(raw):
+        raise ValueError("trailing bytes after ASN.1 structure")
+    return der
+
+
 def parse_cms(der):
     """Certificates, signature, signed-attribute time and timestamp token of a one-signer detached CMS. Raises ValueError on anything else."""
+    der = normalize_ber_to_der(der)
     _, s, e = tlv(der, 0); ci = kids(der, s, e)
     if len(ci) < 2 or der[ci[0][1]:ci[0][2]] != bytes.fromhex("2a864886f70d010702"): raise ValueError("not a CMS SignedData")
     sd = kids(der, *tlv(der, ci[1][1])[1:]); certs = []; infos = None
@@ -491,6 +571,62 @@ def check_pkg(r, path, trust, notary_results=None):
         if toc_el is None:
             r.fail("pkg-structure", "missing <toc> element", "structure")
             return
+
+        # B2a: verify archived-checksum digests for every <data> and <ea> blob in the XAR TOC.
+        allowed_algs = {"sha1", "sha256", "sha512"}
+        blob_count = 0
+        payload_ok = True
+        for tag_name in ("data", "ea"):
+            for blob_el in toc_el.iter(tag_name):
+                off_txt = blob_el.findtext("offset")
+                len_txt = blob_el.findtext("length")
+                ck_el = blob_el.find("archived-checksum")
+                if off_txt is None or len_txt is None:
+                    r.fail("pkg-payload", f"XAR <{tag_name}> entry missing <offset> or <length>", "code")
+                    payload_ok = False
+                    continue
+                if ck_el is None or not (ck_el.text or "").strip():
+                    r.fail("pkg-payload", f"XAR <{tag_name}> entry missing <archived-checksum>", "code")
+                    payload_ok = False
+                    continue
+                alg = (ck_el.get("style") or "").strip().lower()
+                if alg not in allowed_algs:
+                    r.fail("pkg-payload", f"XAR <{tag_name}> entry has unsupported checksum algorithm: {alg or '(missing)'}", "code")
+                    payload_ok = False
+                    continue
+                try:
+                    b_off = int(off_txt.strip())
+                    b_len = int(len_txt.strip())
+                except ValueError:
+                    r.fail("pkg-payload", f"XAR <{tag_name}> entry has invalid integer offset/length", "code")
+                    payload_ok = False
+                    continue
+                if b_off < 0 or b_len < 0 or heap_start + b_off + b_len > file_size:
+                    r.fail("pkg-payload", f"XAR <{tag_name}> entry out of heap bounds (offset={b_off}, length={b_len})", "code")
+                    payload_ok = False
+                    continue
+                h = hashlib.new(alg)
+                f.seek(heap_start + b_off)
+                rem = b_len
+                while rem > 0:
+                    chunk = f.read(min(rem, 1 << 20))
+                    if not chunk:
+                        break
+                    h.update(chunk)
+                    rem -= len(chunk)
+                if rem != 0:
+                    r.fail("pkg-payload", f"short read verifying XAR <{tag_name}> blob", "code")
+                    payload_ok = False
+                    continue
+                want_hex = ck_el.text.strip().lower()
+                got_hex = h.hexdigest().lower()
+                if got_hex != want_hex:
+                    r.fail("pkg-payload", f"XAR <{tag_name}> {alg.upper()} archived-checksum mismatch (got {got_hex[:12]}..., expected {want_hex[:12]}...)", "code")
+                    payload_ok = False
+                    continue
+                blob_count += 1
+        if payload_ok:
+            r.ok("pkg-payload", f"verified {blob_count} XAR payload/ea checksum(s)")
 
         cms_el = toc_el.find("x-signature")
         if cms_el is None:

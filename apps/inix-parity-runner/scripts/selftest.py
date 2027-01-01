@@ -1071,7 +1071,16 @@ int main(void) {
     # B1: strong recursive block retention in ensureSelectedRemoteTargetsDownloaded:
     ensure_body = _extract_brace_block(rel_src, "+ (void)ensureSelectedRemoteTargetsDownloaded:")
     assert "weakStep" not in ensure_body, "B1: weakStep releases recursive block under ARC and hangs Run All"
-    assert "step = nil;" in ensure_body, "B1: must break retain cycle with step = nil before calling completion"
+    assert "void (^done)(NSArray<PRTargetItem *> *, NSError *) = completion;" in ensure_body, (
+        "B1: must copy completion to local done BEFORE clearing step = nil"
+    )
+    assert "step = nil;" in ensure_body, "B1: must break retain cycle with step = nil before calling done"
+    assert ensure_body.find(") = completion;") < ensure_body.find("step = nil;"), (
+        "B1: completion must be copied to local BEFORE step = nil (use-after-free otherwise)"
+    )
+    assert ensure_body.find("step = nil;") < ensure_body.find("if (done) done(f, e);"), (
+        "B1: local done(f, e) must be invoked AFTER step = nil"
+    )
     assert "if (step) step();" in ensure_body, "B1: must invoke step() strongly inside async completion"
     # B3: NEVER skip cached items in ensureSelectedRemoteTargetsDownloaded:
     assert "PRTargetStatusCached) {\n            continue;" not in ensure_body, (

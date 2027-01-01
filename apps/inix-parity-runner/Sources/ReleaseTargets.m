@@ -604,12 +604,16 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     __block NSError *firstErr = nil;
     __block NSUInteger index = 0;
 
-    // B1: retain the recursive block strongly until the final item finishes, then break the cycle.
+    // B1: retain the recursive block strongly until the final item finishes;
+    // snapshot completion/failed/firstErr to locals BEFORE dropping step = nil.
     __block void (^step)(void) = nil;
     step = ^{
         if (index >= pending.count) {
+            void (^done)(NSArray<PRTargetItem *> *, NSError *) = completion;
+            NSArray<PRTargetItem *> *f = [failed copy];
+            NSError *e = firstErr;
             step = nil;
-            completion([failed copy], firstErr);
+            if (done) done(f, e);
             return;
         }
         PRTargetItem *current = pending[index++];

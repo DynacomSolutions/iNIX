@@ -301,10 +301,71 @@ def main() -> int:
             trust_refuse = _TestTrust(P("t4"), inst_chain["root_pem"], tk_root)
             SI.check_pkg(rep_refuse, no_tk_pkg, trust_refuse)
             assert rep_refuse.verdict == "refuse", f"Expected refuse without ticket, got: {rep_refuse.json()}"
+
+            # 5b. Flipped-byte payload tampering test (B2a):
+            # Flip 1 byte in the first <data> heap slice of signed_pkg; check_pkg must fail pkg-payload.
+            tampered_pkg = P("tampered.pkg")
+            raw_signed = bytearray(open(signed_pkg, "rb").read())
+            _, t_hlen, _, t_clen, _, _ = struct.unpack(">4sHHQQI", raw_signed[:28])
+            t_heap_start = t_hlen + t_clen
+            t_root = ET.fromstring(zlib.decompress(bytes(raw_signed[t_hlen:t_heap_start])).decode("utf-8"))
+            t_data_el = t_root.find(".//data")
+            assert t_data_el is not None, "Expected <data> element in XAR TOC"
+            t_off = int(t_data_el.findtext("offset"))
+            t_len = int(t_data_el.findtext("length"))
+            assert t_len > 0, "Expected non-empty <data> heap slice"
+            raw_signed[t_heap_start + t_off] ^= 0xFF
+            open(tampered_pkg, "wb").write(raw_signed)
+            rep_tampered = SI.Report("tampered.pkg", "pkg")
+            os.makedirs(P("t5"), exist_ok=True)
+            trust_tampered = _TestTrust(P("t5"), inst_chain["root_pem"], tk_root)
+            SI.check_pkg(rep_tampered, tampered_pkg, trust_tampered)
+            assert rep_tampered.verdict == "fail", f"Expected fail on tampered payload, got: {rep_tampered.json()}"
+            assert any(c["check"] == "pkg-payload" for c in rep_tampered.of("fail")), (
+                f"Expected pkg-payload failure on tampered payload, got: {rep_tampered.json()}"
+            )
         finally:
             SI.parse_cms = orig_parse_cms
             SI.parse_token = orig_parse_tok
             _TestTrust.verify_token = orig_verify_tok
+
+        # 5c. BER indefinite-length CMS SignedData parsing test (B2b).
+        with open(signed_pkg, "rb") as f:
+            s_raw = f.read()
+        _, s_hlen, _, s_clen, _, _ = struct.unpack(">4sHHQQI", s_raw[:28])
+        s_heap_start = s_hlen + s_clen
+        s_root = ET.fromstring(zlib.decompress(s_raw[s_hlen:s_heap_start]).decode("utf-8"))
+        s_xsig = s_root.find("./toc/x-signature")
+        s_off = int(s_xsig.findtext("offset"))
+        s_size = int(s_xsig.findtext("size"))
+        cms_der = s_raw[s_heap_start + s_off:s_heap_start + s_off + s_size]
+        # Convert outer ContentInfo SEQUENCE and its [0] EXPLICIT content to BER indefinite-length.
+        c_tag, c_s, c_e = SI.tlv(cms_der, 0)
+        assert c_tag == 0x30
+        oid_tag, _, oid_e = SI.tlv(cms_der, c_s)
+        exp_tag, exp_s, exp_e = SI.tlv(cms_der, oid_e)
+        assert exp_tag == 0xA0
+        ber_cms = (
+            b"\x30\x80"
+            + cms_der[c_s:oid_e]
+            + b"\xa0\x80" + cms_der[exp_s:exp_e] + b"\x00\x00"
+            + cms_der[exp_e:c_e]
+            + b"\x00\x00"
+        )
+        der_parsed = SI.parse_cms(cms_der)
+        ber_parsed = SI.parse_cms(ber_cms)
+        assert ber_parsed["certs"] == der_parsed["certs"], "BER CMS certs mismatch"
+        assert ber_parsed["signature"] == der_parsed["signature"], "BER CMS signature mismatch"
+        # Negative BER tests: truncated indefinite-length and primitive indefinite-length must raise ValueError.
+        for bad_label, bad_ber in (
+            ("truncated", b"\x30\x80\x02\x01\x01"),
+            ("primitive-indef", b"\x04\x80\xaa\xbb\x00\x00"),
+        ):
+            try:
+                SI.normalize_ber_to_der(bad_ber)
+                raise AssertionError(f"Expected ValueError for {bad_label} BER input")
+            except ValueError:
+                pass
 
         # 6. dist.py release-macos --with-pkg dry-run check.
         # Use a fake rcodesign that simulates sign/notary-submit/verify/staple.
