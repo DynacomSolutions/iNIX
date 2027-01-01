@@ -3,10 +3,13 @@
 #import <sys/stat.h>
 
 static NSString *const kPRReleaseTargetsErrorDomain = @"dev.inix.parity-runner.release-targets";
+static NSString *const kPRDefaultReleasesFeed = @"https://github.com/DynacomSolutions/iNIX/releases.atom";
 static NSString *const kPRDefaultReleasesAPI = @"https://api.github.com/repos/DynacomSolutions/iNIX/releases?per_page=20";
 static const unsigned long long kPRMaxReleaseAssetBytes = 512ULL * 1024ULL * 1024ULL;
 static const unsigned long long kPRMaxChecksumsBytes = 1024ULL * 1024ULL;
+static const unsigned long long kPRMaxAtomFeedBytes = 2ULL * 1024ULL * 1024ULL;
 static const unsigned long long kPRMaxAPIResponseBytes = 4ULL * 1024ULL * 1024ULL;
+static const NSUInteger kPRMaxAtomTags = 64;
 
 static BOOL PRRelIsRegularFileNoSymlink(NSString *path) {
     if (path.length == 0) return NO;
@@ -61,6 +64,7 @@ static BOOL PRRelEnsurePrivateDir(NSString *path, NSError **error) {
 
 @interface PRReleaseRedirectDelegate : NSObject <NSURLSessionTaskDelegate>
 @property (assign, nonatomic) BOOL apiMode;
+@property (assign, nonatomic) BOOL feedMode;
 @end
 
 @implementation PRReleaseRedirectDelegate
@@ -75,9 +79,13 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     const char *urlC = request.URL.absoluteString.UTF8String;
     BOOL allowed = NO;
     if (urlC) {
-        allowed = self.apiMode
-            ? (PRRelIsAllowedGitHubAPIURL(urlC) != 0)
-            : (PRRelIsAllowedRedirectURL(urlC) != 0);
+        if (self.feedMode) {
+            allowed = (PRRelIsAllowedGitHubFeedURL(urlC) != 0);
+        } else {
+            allowed = self.apiMode
+                ? (PRRelIsAllowedGitHubAPIURL(urlC) != 0)
+                : (PRRelIsAllowedRedirectURL(urlC) != 0);
+        }
     }
     completionHandler(allowed ? request : nil);
 }
@@ -104,6 +112,15 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     if (!data) return nil;
     id obj = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
     return [obj isKindOfClass:[NSDictionary class]] ? (NSDictionary<NSString *, id> *)obj : nil;
+}
+
++ (nullable NSURL *)bundledReleasesFeedURL {
+    NSDictionary<NSString *, id> *catalog = [self loadBundledCatalogDictionary];
+    NSString *feedStr = [catalog[@"feedUrl"] isKindOfClass:[NSString class]] ? (NSString *)catalog[@"feedUrl"] : kPRDefaultReleasesFeed;
+    if (!PRRelIsAllowedGitHubFeedURL(feedStr.UTF8String)) {
+        return [NSURL URLWithString:kPRDefaultReleasesFeed];
+    }
+    return [NSURL URLWithString:feedStr];
 }
 
 + (nullable NSURL *)bundledReleasesAPIURL {
@@ -259,20 +276,13 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     return matched;
 }
 
-+ (void)syncReleaseTargetsWithCompletion:(void (^)(NSArray<PRTargetItem *> *items,
-                                                   NSError * _Nullable error))completion {
++ (void)syncReleaseTargetsViaAPIWithSpecs:(NSArray<PRReleaseTargetSpec *> *)specs
+                               completion:(void (^)(NSArray<PRTargetItem *> *items,
+                                                    NSError * _Nullable error))completion {
     NSURL *apiURL = [self bundledReleasesAPIURL];
     if (!apiURL || !PRRelIsAllowedGitHubAPIURL(apiURL.absoluteString.UTF8String)) {
         dispatch_async(dispatch_get_main_queue(), ^{
             completion(@[], PRRelError(7, @"GitHub Releases API URL failed host allow-list validation."));
-        });
-        return;
-    }
-
-    NSArray<PRReleaseTargetSpec *> *specs = [self loadBundledSpecs];
-    if (specs.count == 0) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            completion(@[], PRRelError(8, @"No bundled release target definitions found."));
         });
         return;
     }
@@ -300,7 +310,10 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         NSHTTPURLResponse *http = [response isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)response : nil;
         if (!http || http.statusCode < 200 || http.statusCode >= 300) {
             NSInteger code = http ? http.statusCode : 0;
-            NSError *httpErr = PRRelError(9, [NSString stringWithFormat:@"GitHub Releases API returned HTTP %ld.", (long)code]);
+            NSString *msg = (code == 403 || code == 429)
+                ? [NSString stringWithFormat:@"GitHub Releases API returned HTTP %ld (rate limit exceeded; try again later).", (long)code]
+                : [NSString stringWithFormat:@"GitHub Releases API returned HTTP %ld.", (long)code];
+            NSError *httpErr = PRRelError(9, msg);
             dispatch_async(dispatch_get_main_queue(), ^{ completion(@[], httpErr); });
             return;
         }
@@ -322,6 +335,171 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         NSArray<PRTargetItem *> *items = [self matchSpecs:specs inReleaseJSON:jsonObj error:&matchErr];
         dispatch_async(dispatch_get_main_queue(), ^{
             completion(items, matchErr);
+        });
+    }];
+    [task resume];
+}
+
++ (void)syncReleaseTargetsWithCompletion:(void (^)(NSArray<PRTargetItem *> *items,
+                                                   NSError * _Nullable error))completion {
+    NSArray<PRReleaseTargetSpec *> *specs = [self loadBundledSpecs];
+    if (specs.count == 0) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            completion(@[], PRRelError(8, @"No bundled release target definitions found."));
+        });
+        return;
+    }
+
+    NSURL *feedURL = [self bundledReleasesFeedURL];
+    if (!feedURL || !PRRelIsAllowedGitHubFeedURL(feedURL.absoluteString.UTF8String)) {
+        [self syncReleaseTargetsViaAPIWithSpecs:specs completion:completion];
+        return;
+    }
+
+    NSMutableURLRequest *req = [NSMutableURLRequest requestWithURL:feedURL
+                                                       cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                                   timeoutInterval:20.0];
+    [req setValue:@"application/atom+xml, application/xml;q=0.9, */*;q=0.8" forHTTPHeaderField:@"Accept"];
+    [req setValue:@"iNIX-Parity-Runner" forHTTPHeaderField:@"User-Agent"];
+
+    PRReleaseRedirectDelegate *delegate = [[PRReleaseRedirectDelegate alloc] init];
+    delegate.feedMode = YES;
+    NSURLSessionConfiguration *cfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+    cfg.timeoutIntervalForRequest = 20.0;
+    cfg.timeoutIntervalForResource = 30.0;
+    NSURLSession *session = [NSURLSession sessionWithConfiguration:cfg delegate:delegate delegateQueue:nil];
+
+    NSURLSessionDataTask *task = [session dataTaskWithRequest:req
+                                            completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        [session finishTasksAndInvalidate];
+        NSHTTPURLResponse *http = [response isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)response : nil;
+        if (error || !http || http.statusCode < 200 || http.statusCode >= 300 || !data ||
+            (http.expectedContentLength > 0 && (unsigned long long)http.expectedContentLength > kPRMaxAtomFeedBytes) ||
+            data.length > kPRMaxAtomFeedBytes) {
+            [self syncReleaseTargetsViaAPIWithSpecs:specs completion:completion];
+            return;
+        }
+        NSString *xml = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+        if (!xml || xml.length == 0) {
+            [self syncReleaseTargetsViaAPIWithSpecs:specs completion:completion];
+            return;
+        }
+
+        char tags[kPRMaxAtomTags][129];
+        int tagCount = PRRelExtractAtomReleaseTags(xml.UTF8String, &tags[0][0], sizeof(tags[0]), kPRMaxAtomTags);
+        if (tagCount == 0) {
+            [self syncReleaseTargetsViaAPIWithSpecs:specs completion:completion];
+            return;
+        }
+        NSMutableArray<NSString *> *tagList = [NSMutableArray arrayWithCapacity:(NSUInteger)tagCount];
+        for (int i = 0; i < tagCount; i++) {
+            NSString *t = [NSString stringWithUTF8String:tags[i]];
+            if (t.length > 0) [tagList addObject:t];
+        }
+
+        // Fetch SHA256SUMS once per unique matched tag and build PRTargetItem entries.
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            NSMutableDictionary<NSString *, NSString *> *sumsCache = [NSMutableDictionary dictionary];
+            NSMutableSet<NSString *> *failedTags = [NSMutableSet set];
+            NSMutableArray<PRTargetItem *> *matched = [NSMutableArray array];
+            NSString *cacheRoot = [self cacheRootDirectory];
+
+            for (PRReleaseTargetSpec *spec in specs) {
+                NSString *matchedTag = nil;
+                for (NSString *tag in tagList) {
+                    if (![tag hasPrefix:spec.tagPrefix]) continue;
+                    // Reject prerelease tags across all streams and enforce strict stable shape for parity-runner.
+                    if (PRRelIsPrereleaseTag(tag.UTF8String)) continue;
+                    if ([spec.tagPrefix isEqualToString:@"inix-parity-runner-v"] &&
+                        !PRRelIsStableParityRunnerTag(tag.UTF8String)) {
+                        continue;
+                    }
+                    matchedTag = tag;
+                    break;
+                }
+                if (!matchedTag) continue;
+                if ([failedTags containsObject:matchedTag]) continue;
+
+                NSString *shaURLStr = [NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/download/%@/SHA256SUMS", matchedTag];
+                if (!PRRelIsAllowedDownloadURL(shaURLStr.UTF8String)) {
+                    [failedTags addObject:matchedTag];
+                    continue;
+                }
+                NSURL *shaURL = [NSURL URLWithString:shaURLStr];
+                if (!shaURL) {
+                    [failedTags addObject:matchedTag];
+                    continue;
+                }
+
+                NSString *shaText = sumsCache[matchedTag];
+                if (!shaText) {
+                    NSError *dlErr = nil;
+                    NSData *shaData = [self downloadSmallDataSynchronously:shaURL
+                                                                  maxBytes:kPRMaxChecksumsBytes
+                                                                     error:&dlErr];
+                    shaText = shaData ? [[NSString alloc] initWithData:shaData encoding:NSUTF8StringEncoding] : nil;
+                    if (!shaText || shaText.length == 0) {
+                        [failedTags addObject:matchedTag];
+                        continue;
+                    }
+                    sumsCache[matchedTag] = shaText;
+                }
+
+                char assetNameBuf[256];
+                char assetShaBuf[65];
+                if (!PRRelFindAssetInSha256Sums(shaText.UTF8String,
+                                                spec.assetSuffix.UTF8String,
+                                                assetNameBuf,
+                                                sizeof(assetNameBuf),
+                                                assetShaBuf,
+                                                sizeof(assetShaBuf))) {
+                    continue;
+                }
+
+                NSString *assetName = [NSString stringWithUTF8String:assetNameBuf];
+                NSString *dlURLStr = [NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/download/%@/%@", matchedTag, assetName];
+                if (!PRRelIsAllowedDownloadURL(dlURLStr.UTF8String)) continue;
+                NSURL *dlURL = [NSURL URLWithString:dlURLStr];
+                if (!dlURL) continue;
+
+                PRTargetItem *found = [[PRTargetItem alloc] init];
+                found.targetID = spec.targetID;
+                found.displayName = [NSString stringWithFormat:@"%@ (%@)", spec.name, matchedTag];
+                found.kind = spec.kind;
+                found.source = PRTargetSourceGitHubRelease;
+                found.selected = spec.autoSelect;
+                found.tagName = matchedTag;
+                found.assetName = assetName;
+                found.downloadURL = dlURL;
+                found.checksumsURL = shaURL;
+                found.verifySha256Sums = spec.verifySha256Sums;
+                found.status = PRTargetStatusRemote;
+
+                if (cacheRoot.length > 0) {
+                    NSString *cachedPath = [[cacheRoot stringByAppendingPathComponent:matchedTag] stringByAppendingPathComponent:assetName];
+                    if (PRRelIsRegularFileNoSymlink(cachedPath)) {
+                        found.localPath = cachedPath;
+                        found.status = PRTargetStatusCached;
+                    }
+                }
+                [matched addObject:found];
+            }
+
+            if (failedTags.count > 0) {
+                [self syncReleaseTargetsViaAPIWithSpecs:specs completion:completion];
+                return;
+            }
+
+            [matched sortUsingComparator:^NSComparisonResult(PRTargetItem *a, PRTargetItem *b) {
+                int ra = PRRelTargetSortRank(a.kind.UTF8String);
+                int rb = PRRelTargetSortRank(b.kind.UTF8String);
+                if (ra != rb) return ra < rb ? NSOrderedAscending : NSOrderedDescending;
+                return [a.displayName localizedStandardCompare:b.displayName];
+            }];
+
+            dispatch_async(dispatch_get_main_queue(), ^{
+                completion(matched, nil);
+            });
         });
     }];
     [task resume];

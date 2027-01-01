@@ -88,6 +88,7 @@ typedef NS_ENUM(NSInteger, PRTargetStatus) {
 
 @interface PRReleaseTargetsManager : NSObject
 + (NSArray<PRReleaseTargetSpec *> *)loadBundledSpecs;
++ (nullable NSURL *)bundledReleasesFeedURL;
 + (nullable NSURL *)bundledReleasesAPIURL;
 + (nullable NSString *)cacheRootDirectory;
 + (nullable NSString *)cacheDirectoryForTag:(NSString *)tag error:(NSError * _Nullable * _Nullable)error;

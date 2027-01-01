@@ -905,6 +905,7 @@ def test_wave4e_multi_target_and_release_targets() -> None:
         catalog = json.load(fh)
     assert catalog.get("schema") == "inix.parity-runner.release-targets.v1"
     assert catalog.get("repository") == "DynacomSolutions/iNIX"
+    assert catalog.get("feedUrl") == "https://github.com/DynacomSolutions/iNIX/releases.atom"
     api_url = catalog.get("apiUrl", "")
     assert api_url.startswith("https://api.github.com/repos/DynacomSolutions/iNIX/releases")
     targets = catalog.get("targets")
@@ -958,6 +959,11 @@ int main(void) {
     assert(PRRelIsSafeAssetFilename("-flag.pkg") == 0);
     assert(PRRelIsSafeAssetFilename("bad..name.pkg") == 0);
     assert(PRRelIsSafeAssetFilename("bad\nname.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("evil?x=1.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("evil#frag.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("evil%20name.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("evil name.pkg") == 0);
+    assert(PRRelIsSafeAssetFilename("iNIX+Parity_Runner-1.2.0.pkg") == 1);
 
     /* Safe tag name */
     assert(PRRelIsSafeTagName("inix-parity-runner-v1.2.0-42") == 1);
@@ -967,6 +973,30 @@ int main(void) {
     assert(PRRelIsSafeTagName("a/b") == 0);
     assert(PRRelIsSafeTagName("-lead") == 0);
     assert(PRRelIsSafeTagName("tag with space") == 0);
+
+    /* Strict stable parity-runner tag check & prerelease detection */
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-25") == 1);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v0.1.0-1") == 1);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-25-pre") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-25-rc1") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-25-alpha") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-25-beta.1") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2-5") == 0);
+    assert(PRRelIsStableParityRunnerTag("inix-parity-runner-v1.2.0-abc") == 0);
+    assert(PRRelIsStableParityRunnerTag("macos27-gatekeeper-test-20270101") == 0);
+
+    assert(PRRelIsPrereleaseTag("inix-parity-runner-v1.2.0-25-pre") == 1);
+    assert(PRRelIsPrereleaseTag("inix-parity-runner-v1.2.0-25-PRE") == 1);
+    assert(PRRelIsPrereleaseTag("macos27-gatekeeper-test-v1-rc1") == 1);
+    assert(PRRelIsPrereleaseTag("macos27-gatekeeper-test-v1-RC.2") == 1);
+    assert(PRRelIsPrereleaseTag("test-v1-alpha") == 1);
+    assert(PRRelIsPrereleaseTag("test-v1-beta2") == 1);
+    assert(PRRelIsPrereleaseTag("test-v1-dev") == 1);
+    assert(PRRelIsPrereleaseTag("test-v1-nightly") == 1);
+    assert(PRRelIsPrereleaseTag("inix-parity-runner-v1.2.0-25") == 0);
+    assert(PRRelIsPrereleaseTag("macos27-gatekeeper-test-20270101") == 0);
+    assert(PRRelIsPrereleaseTag("tool-device-v1.0.0") == 0);
 
     /* Kind allow-list */
     assert(PRRelIsAllowedKind("pkg") == 1);
@@ -985,6 +1015,48 @@ int main(void) {
     assert(PRRelIsAllowedGitHubAPIURL("https://evil.example/repos/DynacomSolutions/iNIX/releases") == 0);
     assert(PRRelIsAllowedGitHubAPIURL("https://api.github.com/repos/OtherOrg/iNIX/releases") == 0);
     assert(PRRelIsAllowedGitHubAPIURL("https://api.github.com/repos/DynacomSolutions/iNIX/../../other") == 0);
+
+    /* Strict GitHub Atom feed allow-list */
+    assert(PRRelIsAllowedGitHubFeedURL("https://github.com/DynacomSolutions/iNIX/releases.atom") == 1);
+    assert(PRRelIsAllowedGitHubFeedURL("https://github.com:443/DynacomSolutions/iNIX/releases.atom") == 1);
+    assert(PRRelIsAllowedGitHubFeedURL("http://github.com/DynacomSolutions/iNIX/releases.atom") == 0);
+    assert(PRRelIsAllowedGitHubFeedURL("https://github.com:8443/DynacomSolutions/iNIX/releases.atom") == 0);
+    assert(PRRelIsAllowedGitHubFeedURL("https://user@github.com/DynacomSolutions/iNIX/releases.atom") == 0);
+    assert(PRRelIsAllowedGitHubFeedURL("https://github.com/DynacomSolutions/iNIX/releases.atom?foo=1") == 0);
+    assert(PRRelIsAllowedGitHubFeedURL("https://github.com/DynacomSolutions/iNIX/releases.atom#frag") == 0);
+    assert(PRRelIsAllowedGitHubFeedURL("https://github.com/DynacomSolutions/iNIX/../iNIX/releases.atom") == 0);
+    assert(PRRelIsAllowedGitHubFeedURL("https://github.com/DynacomSolutions/iNIX/releases.atom/") == 0);
+    assert(PRRelIsAllowedGitHubFeedURL("https://github.com/OtherOrg/iNIX/releases.atom") == 0);
+    assert(PRRelIsAllowedGitHubFeedURL("https://evil.example/DynacomSolutions/iNIX/releases.atom") == 0);
+
+    /* Atom release tag extraction (real GitHub Atom XML structure, unsafe rejection, dedup, order) */
+    const char *atom_xml =
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+        "<feed xmlns=\"http://www.w3.org/2005/Atom\">\n"
+        "  <entry>\n"
+        "    <id>tag:github.com,2008:Repository/987654321/inix-parity-runner-v1.2.0-25</id>\n"
+        "    <link rel=\"alternate\" type=\"text/html\" href=\"https://github.com/DynacomSolutions/iNIX/releases/tag/inix-parity-runner-v1.2.0-25\"/>\n"
+        "    <content type=\"html\">&lt;a href=\"https://github.com/DynacomSolutions/iNIX/releases/tag/injected-tag\"&gt;notes&lt;/a&gt;</content>\n"
+        "  </entry>\n"
+        "  <entry>\n"
+        "    <id>tag:github.com,2008:Repository/987654321/..evil</id>\n"
+        "    <link rel=\"alternate\" href=\"https://github.com/DynacomSolutions/iNIX/releases/tag/a/b\"/>\n"
+        "    <link rel=\"alternate\" href=\"https://github.com/DynacomSolutions/iNIX/releases/tag/bad tag\"/>\n"
+        "    <link rel=\"alternate\" href=\"https://github.com/DynacomSolutions/iNIX/releases/tag/macos27-gatekeeper-test-20270101\"/>\n"
+        "  </entry>\n"
+        "  <entry>\n"
+        "    <id>tag:github.com,2008:Repository/987654321/inix-parity-runner-v1.2.0-25</id>\n"
+        "    <link rel='alternate' href='https://github.com/DynacomSolutions/iNIX/releases/tag/inix-parity-runner-v1.1.3-19'/>\n"
+        "  </entry>\n"
+        "</feed>\n";
+    char extracted_tags[8][129];
+    int extracted_count = PRRelExtractAtomReleaseTags(atom_xml, &extracted_tags[0][0], sizeof(extracted_tags[0]), 8);
+    assert(extracted_count == 3);
+    assert(strcmp(extracted_tags[0], "inix-parity-runner-v1.2.0-25") == 0);
+    assert(strcmp(extracted_tags[1], "macos27-gatekeeper-test-20270101") == 0);
+    assert(strcmp(extracted_tags[2], "inix-parity-runner-v1.1.3-19") == 0);
+    assert(PRRelExtractAtomReleaseTags(NULL, &extracted_tags[0][0], sizeof(extracted_tags[0]), 8) == 0);
+    assert(PRRelExtractAtomReleaseTags(atom_xml, &extracted_tags[0][0], sizeof(extracted_tags[0]), 0) == 0);
 
     assert(PRRelIsAllowedDownloadURL("https://github.com/DynacomSolutions/iNIX/releases/download/inix-parity-runner-v1.0.0/app.pkg") == 1);
     assert(PRRelIsAllowedDownloadURL("https://github.com/DynacomSolutions/Other/releases/download/v1/app.pkg") == 0);
@@ -1019,6 +1091,27 @@ int main(void) {
     assert(PRRelFindSHA256InChecksumsText(sums, "iNIX-Parity-Runner-1.1.0-arm64.zip", hex) == 0);
     assert(PRRelParseSHA256SumsLine("nothex  foo.pkg", "foo.pkg", hex) == 0);
     assert(PRRelParseSHA256SumsLine("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  foo.pkg.evil", "foo.pkg", hex) == 0);
+
+    /* Suffix-based asset lookup in SHA256SUMS */
+    const char *mixed_sums =
+        "badhex                                                          bad-arm64.zip\n"
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb  ../evil-arm64.zip\n"
+        "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789  iNIX-Parity-Runner-1.2.0-arm64.zip\n"
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc *iNIX-Parity-Runner-1.2.0-arm64.dmg\r\n"
+        "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd  iNIX-Parity-Runner-1.2.0-arm64.pkg\n";
+    char found_name[256];
+    char found_sha[65];
+    assert(PRRelFindAssetInSha256Sums(mixed_sums, "-arm64.zip", found_name, sizeof(found_name), found_sha, sizeof(found_sha)) == 1);
+    assert(strcmp(found_name, "iNIX-Parity-Runner-1.2.0-arm64.zip") == 0);
+    assert(strcmp(found_sha, "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789") == 0);
+    assert(PRRelFindAssetInSha256Sums(mixed_sums, "-arm64.dmg", found_name, sizeof(found_name), found_sha, sizeof(found_sha)) == 1);
+    assert(strcmp(found_name, "iNIX-Parity-Runner-1.2.0-arm64.dmg") == 0);
+    assert(strcmp(found_sha, "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc") == 0);
+    assert(PRRelFindAssetInSha256Sums(mixed_sums, "-arm64.pkg", found_name, sizeof(found_name), found_sha, sizeof(found_sha)) == 1);
+    assert(strcmp(found_name, "iNIX-Parity-Runner-1.2.0-arm64.pkg") == 0);
+    assert(strcmp(found_sha, "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd") == 0);
+    assert(PRRelFindAssetInSha256Sums(mixed_sums, "-missing.pkg", found_name, sizeof(found_name), found_sha, sizeof(found_sha)) == 0);
+    assert(PRRelFindAssetInSha256Sums(mixed_sums, "-arm64.zip", found_name, 4, found_sha, sizeof(found_sha)) == 0);
 
     /* Ordering and deduplication */
     assert(PRRelTargetSortRank("pkg") < PRRelTargetSortRank("dmg"));
@@ -1112,11 +1205,23 @@ int main(void) {
     assert "\n            item.expectedSHA256 = expectedSHA;" not in dl_verify_body, "N5: must not mutate item.expectedSHA256 off main queue"
 
     # N3: early byte caps via expectedContentLength + bounded constants
+    assert "kPRMaxAtomFeedBytes" in rel_src
     assert "kPRMaxAPIResponseBytes" in rel_src
     assert "kPRMaxChecksumsBytes" in rel_src
     assert "kPRMaxReleaseAssetBytes" in rel_src
     sync_body = _extract_brace_block(rel_src, "+ (void)syncReleaseTargetsWithCompletion:")
-    assert "expectedContentLength" in sync_body and "kPRMaxAPIResponseBytes" in sync_body
+    assert "PRRelIsAllowedGitHubFeedURL(" in sync_body
+    assert "PRRelExtractAtomReleaseTags(" in sync_body
+    assert "PRRelFindAssetInSha256Sums(" in sync_body
+    assert "PRRelIsPrereleaseTag(" in sync_body
+    assert "PRRelIsStableParityRunnerTag(" in sync_body
+    assert "if (tagCount == 0)" in sync_body
+    assert "if (failedTags.count > 0)" in sync_body
+    assert "expectedContentLength" in sync_body and "kPRMaxAtomFeedBytes" in sync_body
+    assert "sumsCache" in sync_body
+    sync_api_body = _extract_brace_block(rel_src, "+ (void)syncReleaseTargetsViaAPIWithSpecs:")
+    assert "expectedContentLength" in sync_api_body and "kPRMaxAPIResponseBytes" in sync_api_body
+    assert "rate limit" in sync_api_body.lower()
     small_dl_body = _extract_brace_block(rel_src, "+ (nullable NSData *)downloadSmallDataSynchronously:")
     assert "expectedContentLength" in small_dl_body and "maxBytes" in small_dl_body
     file_dl_body = _extract_brace_block(rel_src, "+ (BOOL)downloadFileSynchronously:")
@@ -1125,8 +1230,35 @@ int main(void) {
 
     # Host / redirect allow-list in PRReleaseRedirectDelegate
     redirect_body = _extract_brace_block(rel_src, "- (void)URLSession:(NSURLSession *)session")
+    assert "PRRelIsAllowedGitHubFeedURL(" in redirect_body
     assert "PRRelIsAllowedGitHubAPIURL(" in redirect_body
     assert "PRRelIsAllowedRedirectURL(" in redirect_body
+
+    # Wave 4F: Atom-first zero-rate-limit discovery in UpdateChecker.m
+    upd_src = open(os.path.join(APP_DIR, "Sources", "UpdateChecker.m"), "r", encoding="utf-8").read()
+    assert "releases.atom" in upd_src
+    upd_redirect_body = _extract_brace_block(upd_src, "- (void)URLSession:(NSURLSession *)session")
+    assert "PRRelIsAllowedGitHubFeedURL(" in upd_redirect_body
+    upd_check_body = _extract_brace_block(upd_src, "+ (void)checkForUpdatesWithCurrentVersion:")
+    assert "PRRelIsAllowedGitHubFeedURL(" in upd_check_body
+    assert "PRRelExtractAtomReleaseTags(" in upd_check_body
+    assert "PRRelIsStableParityRunnerTag(" in upd_check_body
+    assert "if (tagCount == 0)" in upd_check_body
+    assert "PRRelFindAssetInSha256Sums(" in upd_check_body
+    assert 'hasPrefix:@"iNIX-Parity-Runner-"' in upd_check_body
+    assert "for (NSDictionary<NSString *, id> *cand in candidates)" in upd_check_body
+    assert "kPRMaxAtomFeedBytes" in upd_check_body
+    assert "feedMode = YES;" in upd_check_body
+    upd_fetch_body = _extract_brace_block(upd_src, "+ (nullable NSData *)fetchChecksumsSynchronously:")
+    assert "kPRMaxUpdateChecksumsBytes" in upd_fetch_body
+    upd_api_body = _extract_brace_block(upd_src, "+ (void)checkForUpdatesViaAPIWithCurrentVersion:")
+    assert "rate limit" in upd_api_body.lower()
+
+    # Release workflow marks prerelease tags with -pre for unambiguous Atom filtering.
+    repo_root = os.path.abspath(os.path.join(APP_DIR, "..", ".."))
+    wf_path = os.path.join(repo_root, ".github", "workflows", "inix-parity-runner-release.yml")
+    wf_src = open(wf_path, "r", encoding="utf-8").read()
+    assert "inputs.prerelease && '-pre' || ''" in wf_src
 
     # B4, B5, N6 in AppDelegate.m
     did_launch_body = _extract_brace_block(app_src, "- (void)applicationDidFinishLaunching:")
