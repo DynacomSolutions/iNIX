@@ -398,35 +398,38 @@ func classifyParams(fn *MSLFunc, usings map[string]MSLType) ([]paramInfo, error)
 				} else if ref {
 					r.role = "dev_ref"
 				}
-				if len(at["buffer"]) > 0 {
-					loc, err := strconv.Atoi(at["buffer"][0])
-					if err != nil {
-						return nil, fmt.Errorf("parameter %s: invalid buffer index", p.Name)
-					}
-					r.loc = loc
+				if len(at["buffer"]) == 0 {
+					return nil, fmt.Errorf("parameter %s: missing buffer index in [[buffer(...)]]", p.Name)
 				}
+				loc, err := strconv.Atoi(at["buffer"][0])
+				if err != nil {
+					return nil, fmt.Errorf("parameter %s: invalid buffer index", p.Name)
+				}
+				r.loc = loc
 			case hasAttr(at, "buffer") && hasStr(p.Type.Quals, "constant"):
 				if ptr {
 					r.role = "const_ptr"
 				} else if ref {
 					r.role = "const_ref"
 				}
-				if len(at["buffer"]) > 0 {
-					loc, err := strconv.Atoi(at["buffer"][0])
-					if err != nil {
-						return nil, fmt.Errorf("parameter %s: invalid buffer index", p.Name)
-					}
-					r.loc = loc
+				if len(at["buffer"]) == 0 {
+					return nil, fmt.Errorf("parameter %s: missing buffer index in [[buffer(...)]]", p.Name)
 				}
+				loc, err := strconv.Atoi(at["buffer"][0])
+				if err != nil {
+					return nil, fmt.Errorf("parameter %s: invalid buffer index", p.Name)
+				}
+				r.loc = loc
 			case hasAttr(at, "threadgroup") && hasStr(p.Type.Quals, "threadgroup") && ptr:
 				r.role = "tg_ptr"
-				if len(at["threadgroup"]) > 0 {
-					loc, err := strconv.Atoi(at["threadgroup"][0])
-					if err != nil {
-						return nil, fmt.Errorf("parameter %s: invalid threadgroup index", p.Name)
-					}
-					r.loc = loc
+				if len(at["threadgroup"]) == 0 {
+					return nil, fmt.Errorf("parameter %s: missing threadgroup index in [[threadgroup(...)]]", p.Name)
 				}
+				loc, err := strconv.Atoi(at["threadgroup"][0])
+				if err != nil {
+					return nil, fmt.Errorf("parameter %s: invalid threadgroup index", p.Name)
+				}
+				r.loc = loc
 			case hasAttr(at, "payload"):
 				r.role = "payload"
 			case len(at) == 0 && p.Type.Base == "mesh_grid_properties":
@@ -834,14 +837,26 @@ func bindName(b map[string]MSLNode, k string) string {
 	return b[k].Text
 }
 
-func bindNum(b map[string]MSLNode, k string) float64 {
-	v, _ := strconv.ParseFloat(strings.TrimRight(b[k].Text, "fFuU"), 64)
-	return v
+func bindNum(b map[string]MSLNode, k string) (float64, error) {
+	raw := b[k].Text
+	s := raw
+	if n := len(s); n > 0 && (s[n-1] == 'f' || s[n-1] == 'F' || s[n-1] == 'u' || s[n-1] == 'U') {
+		s = s[:n-1]
+	}
+	v, err := strconv.ParseFloat(s, 64)
+	if err != nil {
+		return 0, fmt.Errorf("metal: invalid numeric literal %q", raw)
+	}
+	return v, nil
 }
 
 func bindInt(b map[string]MSLNode, k string) (int, error) {
 	raw := b[k].Text
-	v, err := strconv.ParseInt(raw, 10, 32)
+	s := raw
+	if n := len(s); n > 0 && (s[n-1] == 'u' || s[n-1] == 'U') {
+		s = s[:n-1]
+	}
+	v, err := strconv.ParseInt(s, 10, 32)
 	if err != nil {
 		return 0, fmt.Errorf("metal: invalid integer literal %q", raw)
 	}
@@ -999,7 +1014,10 @@ func lowerReduce(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo) error {
 
 func fcAttrIdx(c MSLConst) (int, error) {
 	for _, a := range c.Attrs {
-		if a.Name == "function_constant" && len(a.Args) > 0 {
+		if a.Name == "function_constant" {
+			if len(a.Args) == 0 || a.Args[0] == "" {
+				return 0, fmt.Errorf("metal: function constant %s missing index in [[function_constant(...)]]", c.Name)
+			}
 			v, err := parseNonNegInt(a.Args[0], "function_constant index")
 			if err != nil {
 				return 0, err
@@ -1010,12 +1028,19 @@ func fcAttrIdx(c MSLConst) (int, error) {
 			return v, nil
 		}
 	}
-	return 0, nil
+	return 0, fmt.Errorf("metal: function constant %s missing [[function_constant(n)]]", c.Name)
 }
 
 func lowerFConst(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, consts []MSLConst) error {
 	b := make(map[string]MSLNode)
-	if !matchNodes(patFConst, fn.Body, b) || bindNum(b, "N_one") != 1.0 {
+	if !matchNodes(patFConst, fn.Body, b) {
+		return fmt.Errorf("not the function-constant shape")
+	}
+	nOne, err := bindNum(b, "N_one")
+	if err != nil {
+		return err
+	}
+	if nOne != 1.0 {
 		return fmt.Errorf("not the function-constant shape")
 	}
 	by := paramsByName(ps)
@@ -1118,11 +1143,14 @@ func lowerFConst(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, consts []MSLConst) 
 
 func fieldAttrID(f MSLField) (int, error) {
 	for _, a := range f.Attrs {
-		if a.Name == "id" && len(a.Args) > 0 {
+		if a.Name == "id" {
+			if len(a.Args) == 0 || a.Args[0] == "" {
+				return 0, fmt.Errorf("metal: struct field %s missing index in [[id(...)]]", f.Name)
+			}
 			return parseNonNegInt(a.Args[0], fmt.Sprintf("field %s id", f.Name))
 		}
 	}
-	return 0, nil
+	return 0, fmt.Errorf("metal: struct field %s missing [[id(n)]]", f.Name)
 }
 
 func lowerArgBuf(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[string][]MSLField) error {
@@ -1630,7 +1658,14 @@ func payloadEntryMD(ctx *lowerCtx, r paramInfo, sname, member string) string {
 
 func lowerObject(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[string][]MSLField) error {
 	b := make(map[string]MSLNode)
-	if !matchNodes(patObject, fn.Body, b) || bindNum(b, "N_zero") != 0 {
+	if !matchNodes(patObject, fn.Body, b) {
+		return fmt.Errorf("not the object shape")
+	}
+	nZero, err := bindNum(b, "N_zero")
+	if err != nil {
+		return err
+	}
+	if nZero != 0 {
 		return fmt.Errorf("not the object shape")
 	}
 	by := paramsByName(ps)
@@ -1696,7 +1731,14 @@ func lowerMesh(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[string][]
 	by := paramsByName(ps)
 	m, ok1 := by[bindName(b, "P_m")]
 	tid, ok2 := by[bindName(b, "P_tid")]
-	if !ok1 || !ok2 || len(ps) != 2 || ps[0].i != m.i || m.role != "mesh" || tid.role != "thread_index_in_threadgroup" || bindNum(b, "N_zero") != 0 {
+	if !ok1 || !ok2 || len(ps) != 2 || ps[0].i != m.i || m.role != "mesh" || tid.role != "thread_index_in_threadgroup" {
+		return fmt.Errorf("mesh parameters differ from the oracle")
+	}
+	nZero, err := bindNum(b, "N_zero")
+	if err != nil {
+		return err
+	}
+	if nZero != 0 {
 		return fmt.Errorf("mesh parameters differ from the oracle")
 	}
 	ta := usings[m.base].Targs
@@ -1715,15 +1757,27 @@ func lowerMesh(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[string][]
 	if err != nil {
 		return err
 	}
-	off, err := formatFloatVal(-bindNum(b, "N_off"))
+	nOff, err := bindNum(b, "N_off")
 	if err != nil {
 		return err
 	}
-	sz, err := formatFloatVal(bindNum(b, "N_z"))
+	nZ, err := bindNum(b, "N_z")
 	if err != nil {
 		return err
 	}
-	sw, err := formatFloatVal(bindNum(b, "N_w"))
+	nW, err := bindNum(b, "N_w")
+	if err != nil {
+		return err
+	}
+	off, err := formatFloatVal(-nOff)
+	if err != nil {
+		return err
+	}
+	sz, err := formatFloatVal(nZ)
+	if err != nil {
+		return err
+	}
+	sw, err := formatFloatVal(nW)
 	if err != nil {
 		return err
 	}
@@ -1792,7 +1846,14 @@ func lowerMesh(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[string][]
 
 func lowerMeshPayload(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[string][]MSLField, usings map[string]MSLType) error {
 	b := make(map[string]MSLNode)
-	if !matchNodes(patMeshPayload, fn.Body, b) || bindNum(b, "N_zero") != 0 {
+	if !matchNodes(patMeshPayload, fn.Body, b) {
+		return fmt.Errorf("not the payload mesh shape")
+	}
+	nZero, err := bindNum(b, "N_zero")
+	if err != nil {
+		return err
+	}
+	if nZero != 0 {
 		return fmt.Errorf("not the payload mesh shape")
 	}
 	by := paramsByName(ps)
@@ -1826,15 +1887,27 @@ func lowerMeshPayload(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[st
 	if err != nil {
 		return err
 	}
-	off, err := formatFloatVal(-bindNum(b, "N_off"))
+	nOff, err := bindNum(b, "N_off")
 	if err != nil {
 		return err
 	}
-	sz, err := formatFloatVal(bindNum(b, "N_z"))
+	nZ, err := bindNum(b, "N_z")
 	if err != nil {
 		return err
 	}
-	sw, err := formatFloatVal(bindNum(b, "N_w"))
+	nW, err := bindNum(b, "N_w")
+	if err != nil {
+		return err
+	}
+	off, err := formatFloatVal(-nOff)
+	if err != nil {
+		return err
+	}
+	sz, err := formatFloatVal(nZ)
+	if err != nil {
+		return err
+	}
+	sw, err := formatFloatVal(nW)
 	if err != nil {
 		return err
 	}

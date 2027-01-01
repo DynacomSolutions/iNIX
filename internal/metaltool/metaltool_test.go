@@ -415,6 +415,105 @@ struct Payload { uint count; };
 			src:    string(fixtureSrc),
 			want:   "94cd3cb9f66471b953f622a17d82153e10bdf97ade36c5447a7ddf405868d714",
 		},
+		{
+			name:   "reduce",
+			file:   "Reduce.metal",
+			target: "macosx27.3",
+			src: `#include <metal_stdlib>
+using namespace metal;
+kernel void reduce_sum(device const float* inp [[buffer(0)]],
+                       device float* out [[buffer(1)]],
+                       threadgroup float* scratch [[threadgroup(0)]],
+                       uint tid [[thread_index_in_threadgroup]],
+                       uint gid [[threadgroup_position_in_grid]],
+                       uint n [[threads_per_threadgroup]]) {
+    scratch[tid] = inp[gid * n + tid];
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    for (uint s = n / 2; s > 0; s >>= 1) {
+        if (tid < s) scratch[tid] += scratch[tid + s];
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+    }
+    if (tid == 0) out[gid] = scratch[0];
+}
+`,
+			want: "2b2772086ad889a797642710918ecab5713545aaa7f1ab2cc44a8298824b3593",
+		},
+		{
+			name:   "payload_mesh",
+			file:   "pm.metal",
+			target: "macosx27.3",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct V { float4 pos [[position]]; };
+struct Payload { uint count; };
+using M = mesh<V, void, 3, 1, topology::triangle>;
+[[mesh]] void ms_pl(M m, const object_data Payload& pl [[payload]], uint tid [[thread_index_in_threadgroup]]) {
+    if (tid < pl.count) {
+        V v;
+        v.pos = float4(float(tid) - 1.0f, float(tid & 1), 0.0f, 1.0f);
+        m.set_vertex(tid, v);
+        m.set_index(tid, tid);
+    }
+    if (tid == 0) m.set_primitive_count(1);
+}
+`,
+			want: "c2fa8dad3ab02b8d03d66164d017268edb4e98eacfa13994dd29938e7a02b481",
+		},
+		{
+			name:   "vertex_array",
+			file:   "va.metal",
+			target: "macosx27.3",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct VOut { float4 pos [[position]]; float2 uv; };
+vertex VOut vs_arr(uint vid [[vertex_id]]) {
+    const float2 p[3] = { float2(-1.0f, -1.0f), float2(3.0f, -1.0f), float2(-1.0f, 3.0f) };
+    VOut o;
+    o.pos = float4(p[vid], 0.0f, 1.0f);
+    o.uv = p[vid] * 0.5f + 0.5f;
+    return o;
+}
+`,
+			want: "01af949b3577672f640a2fb5a52f6c2b51a72271ed2f5b351057bddc724935fb",
+		},
+		{
+			name:   "mesh_unsigned_literals",
+			file:   "mu.metal",
+			target: "macosx27.3",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct V { float4 pos [[position]]; };
+using M = mesh<V, void, 3, 1, topology::triangle>;
+[[mesh]] void ms_tri_u(M m, uint tid [[thread_index_in_threadgroup]]) {
+    if (tid < 3u) {
+        V v;
+        v.pos = float4(float(tid) - 1.0f, float(tid & 1u), 0.0f, 1.0f);
+        m.set_vertex(tid, v);
+        m.set_index(tid, tid);
+    }
+    if (tid == 0u) m.set_primitive_count(1u);
+}
+`,
+			want: "29cf4fdc7712c3076e9abbd895d86ce1280204f3dcc32fb7315114ffb1544d86",
+		},
+		{
+			name:   "object_unsigned_literals",
+			file:   "ou.metal",
+			target: "macosx27.3",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct Payload { uint count; };
+[[object]] void os_u(object_data Payload& pl [[payload]],
+                     mesh_grid_properties grid,
+                     uint tid [[thread_index_in_threadgroup]]) {
+    if (tid == 0u) {
+        pl.count = 3u;
+        grid.set_threadgroups_per_grid(uint3(1u, 1u, 1u));
+    }
+}
+`,
+			want: "fc79215c08058d89d42b5e55636f29a929487e33f4824855420e082d9575fb62",
+		},
 	}
 
 	for _, tc := range cases {
@@ -433,14 +532,16 @@ struct Payload { uint count; };
 func TestRegressionRejectsInvalidInputs(t *testing.T) {
 	deepExpr := strings.Repeat("(", 300) + "1" + strings.Repeat(")", 300)
 	cases := []struct {
-		name  string
-		file  string
-		osver string
-		src   string
+		name    string
+		file    string
+		osver   string
+		src     string
+		wantSub string
 	}{
 		{
-			name: "fconst_uint_suffix",
-			file: "fc.metal",
+			name:    "fconst_uint_suffix",
+			file:    "fc.metal",
+			wantSub: "function_constant index",
 			src: `#include <metal_stdlib>
 using namespace metal;
 constant float kGain [[function_constant(1u)]];
@@ -454,8 +555,41 @@ kernel void fc_kern(device float* io [[buffer(0)]],
 `,
 		},
 		{
-			name: "mesh_uint_suffix",
-			file: "ms.metal",
+			name:    "fconst_empty",
+			file:    "fc.metal",
+			wantSub: "missing index",
+			src: `#include <metal_stdlib>
+using namespace metal;
+constant float kGain [[function_constant()]];
+constant bool kAddOne [[function_constant(1)]];
+kernel void fc_kern(device float* io [[buffer(0)]],
+                    uint i [[thread_position_in_grid]]) {
+    float v = io[i] * kGain;
+    if (kAddOne) v += 1.0f;
+    io[i] = v;
+}
+`,
+		},
+		{
+			name:    "fconst_out_of_range",
+			file:    "fc.metal",
+			wantSub: "out of range",
+			src: `#include <metal_stdlib>
+using namespace metal;
+constant float kGain [[function_constant(70000)]];
+constant bool kAddOne [[function_constant(1)]];
+kernel void fc_kern(device float* io [[buffer(0)]],
+                    uint i [[thread_position_in_grid]]) {
+    float v = io[i] * kGain;
+    if (kAddOne) v += 1.0f;
+    io[i] = v;
+}
+`,
+		},
+		{
+			name:    "mesh_uint_suffix",
+			file:    "ms.metal",
+			wantSub: "mesh max vertex count",
 			src: `#include <metal_stdlib>
 using namespace metal;
 struct V { float4 pos [[position]]; };
@@ -472,8 +606,28 @@ using M = mesh<V, void, 3u, 1u, topology::triangle>;
 `,
 		},
 		{
-			name: "argbuf_undeclared_id",
-			file: "ab.metal",
+			name:    "mesh_half_literal",
+			file:    "ms.metal",
+			wantSub: "invalid numeric literal",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct V { float4 pos [[position]]; };
+using M = mesh<V, void, 3, 1, topology::triangle>;
+[[mesh]] void ms_tri(M m, uint tid [[thread_index_in_threadgroup]]) {
+    if (tid < 3) {
+        V v;
+        v.pos = float4(float(tid) - 0.5h, float(tid & 1), 0.0f, 1.0f);
+        m.set_vertex(tid, v);
+        m.set_index(tid, tid);
+    }
+    if (tid == 0) m.set_primitive_count(1);
+}
+`,
+		},
+		{
+			name:    "argbuf_undeclared_id",
+			file:    "ab.metal",
+			wantSub: "id",
 			src: `#include <metal_stdlib>
 using namespace metal;
 struct Args {
@@ -489,8 +643,41 @@ kernel void ab_kern(device Args& a [[buffer(0)]],
 `,
 		},
 		{
-			name: "unsupported_param_type_ushort",
-			file: "reduce.metal",
+			name:    "argbuf_missing_id",
+			file:    "ab.metal",
+			wantSub: "missing [[id",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct Args {
+    device float* data;
+    constant float& scale [[id(1)]];
+    texture2d<float, access::read> tex [[id(2)]];
+};
+kernel void ab_kern(device Args& a [[buffer(0)]],
+                    uint2 gid [[thread_position_in_grid]],
+                    uint i [[thread_index_in_threadgroup]]) {
+    a.data[i] = a.tex.read(gid).x * a.scale;
+}
+`,
+		},
+		{
+			name:    "empty_buffer_attr",
+			file:    "buf.metal",
+			wantSub: "missing buffer index",
+			src: `#include <metal_stdlib>
+using namespace metal;
+kernel void add(device const float* a [[buffer]],
+                device const float* b [[buffer(1)]],
+                device float* c [[buffer(2)]],
+                uint i [[thread_position_in_grid]]) {
+    c[i] = a[i] + b[i];
+}
+`,
+		},
+		{
+			name:    "unsupported_param_type_ushort",
+			file:    "reduce.metal",
+			wantSub: "unsupported",
 			src: `#include <metal_stdlib>
 using namespace metal;
 kernel void reduce_sum(device const float* inp [[buffer(0)]],
@@ -510,8 +697,9 @@ kernel void reduce_sum(device const float* inp [[buffer(0)]],
 `,
 		},
 		{
-			name: "duplicate_entry_names",
-			file: "dup.metal",
+			name:    "duplicate_entry_names",
+			file:    "dup.metal",
+			wantSub: "duplicate entry",
 			src: `#include <metal_stdlib>
 using namespace metal;
 kernel void same(device const float* a [[buffer(0)]],
@@ -529,13 +717,15 @@ kernel void same(device const float* a [[buffer(0)]],
 `,
 		},
 		{
-			name: "eof_in_attr_args",
-			file: "eof.metal",
-			src:  "kernel void f(float x [[buffer(",
+			name:    "eof_in_attr_args",
+			file:    "eof.metal",
+			wantSub: `expected ")"`,
+			src:     "kernel void f(float x [[buffer(",
 		},
 		{
-			name: "payload_mesh_empty_using",
-			file: "pm.metal",
+			name:    "payload_mesh_empty_using",
+			file:    "pm.metal",
+			wantSub: "expected the mesh",
 			src: `#include <metal_stdlib>
 using namespace metal;
 struct V { float4 pos [[position]]; };
@@ -553,8 +743,9 @@ using M = mesh;
 `,
 		},
 		{
-			name: "mesh_literal_overflow",
-			file: "ovf.metal",
+			name:    "mesh_literal_overflow",
+			file:    "ovf.metal",
+			wantSub: "invalid integer literal",
 			src: `#include <metal_stdlib>
 using namespace metal;
 struct V { float4 pos [[position]]; };
@@ -571,14 +762,16 @@ using M = mesh<V, void, 3, 1, topology::triangle>;
 `,
 		},
 		{
-			name: "deep_nesting_limit",
-			file: "deep.metal",
-			src:  "kernel void f(device float* a [[buffer(0)]], uint i [[thread_position_in_grid]]) { a[i] = " + deepExpr + "; }",
+			name:    "deep_nesting_limit",
+			file:    "deep.metal",
+			wantSub: "depth",
+			src:     "kernel void f(device float* a [[buffer(0)]], uint i [[thread_position_in_grid]]) { a[i] = " + deepExpr + "; }",
 		},
 		{
-			name:  "os_version_negative",
-			file:  "osv.metal",
-			osver: "-1.0",
+			name:    "os_version_negative",
+			file:    "osv.metal",
+			osver:   "-1.0",
+			wantSub: "invalid os-version",
 			src: `#include <metal_stdlib>
 using namespace metal;
 kernel void add(device const float* a [[buffer(0)]],
@@ -590,9 +783,40 @@ kernel void add(device const float* a [[buffer(0)]],
 `,
 		},
 		{
-			name:  "os_version_too_large",
-			file:  "osv.metal",
-			osver: "70000.0",
+			name:    "os_version_empty_component",
+			file:    "osv.metal",
+			osver:   "15..2",
+			wantSub: "invalid os-version",
+			src: `#include <metal_stdlib>
+using namespace metal;
+kernel void add(device const float* a [[buffer(0)]],
+                device const float* b [[buffer(1)]],
+                device float* c [[buffer(2)]],
+                uint i [[thread_position_in_grid]]) {
+    c[i] = a[i] + b[i];
+}
+`,
+		},
+		{
+			name:    "os_version_too_many_parts",
+			file:    "osv.metal",
+			osver:   "15.2.1.0",
+			wantSub: "invalid os-version",
+			src: `#include <metal_stdlib>
+using namespace metal;
+kernel void add(device const float* a [[buffer(0)]],
+                device const float* b [[buffer(1)]],
+                device float* c [[buffer(2)]],
+                uint i [[thread_position_in_grid]]) {
+    c[i] = a[i] + b[i];
+}
+`,
+		},
+		{
+			name:    "os_version_too_large",
+			file:    "osv.metal",
+			osver:   "70000.0",
+			wantSub: "invalid os-version",
 			src: `#include <metal_stdlib>
 using namespace metal;
 kernel void add(device const float* a [[buffer(0)]],
@@ -607,36 +831,63 @@ kernel void add(device const float* a [[buffer(0)]],
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if _, err := CompileBytes(tc.src, tc.file, "macosx27.3", tc.osver); err == nil {
+			_, err := CompileBytes(tc.src, tc.file, "macosx27.3", tc.osver)
+			if err == nil {
 				t.Fatalf("expected error for %s, got nil", tc.name)
+			}
+			if tc.wantSub != "" && !strings.Contains(err.Error(), tc.wantSub) {
+				t.Fatalf("error for %s = %q, want substring %q", tc.name, err.Error(), tc.wantSub)
 			}
 		})
 	}
 }
 
+func TestParseAllowsModerateNesting(t *testing.T) {
+	nested := strings.Repeat("(", 20) + "a[i]" + strings.Repeat(")", 20)
+	src := "kernel void f(device float* a [[buffer(0)]], uint i [[thread_position_in_grid]]) { a[i] = " + nested + "; }"
+	if _, err := ParseMSL(src); err != nil {
+		t.Fatalf("expected 20 nested parens to parse cleanly, got: %v", err)
+	}
+}
+
+func TestBCWErrorPropagation(t *testing.T) {
+	e := newBCWEnum(&llModule{
+		namedTypes: map[string]*LLType{},
+		attrGroups: map[int]string{},
+		md:         map[int]llMDNode{},
+	})
+	_ = e.T(llNamed("does_not_exist"))
+	if e.err == nil || !strings.Contains(e.err.Error(), "missing enumerated type") {
+		t.Fatalf("expected missing enumerated type error, got: %v", e.err)
+	}
+	w := newBCWWriter(e.m, e, "test")
+	if _, err := w.build(); err == nil || !strings.Contains(err.Error(), "missing enumerated type") {
+		t.Fatalf("expected writer.build() to propagate enum error, got: %v", err)
+	}
+}
+
 func TestAtomicWriteLeavesNoTempFilesOnFailure(t *testing.T) {
-	dir := filepath.Join(t.TempDir(), "failout")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		t.Fatalf("MkdirAll: %v", err)
+	root := repoRoot(t)
+	srcPath := filepath.Join(root, "apps", "inix-parity-runner", "Resources", "fixtures", "Shader.metal")
+	parentDir := t.TempDir()
+	// Create a directory at the output path so os.CreateTemp succeeds and os.Rename fails.
+	outDir := filepath.Join(parentDir, "existing-dir")
+	if err := os.Mkdir(outDir, 0o755); err != nil {
+		t.Fatalf("Mkdir: %v", err)
 	}
-	badSrc := filepath.Join(dir, "bad.metal")
-	if err := os.WriteFile(badSrc, []byte("kernel void f(float x [[buffer("), 0o644); err != nil {
-		t.Fatalf("WriteFile: %v", err)
-	}
-	outPath := filepath.Join(dir, "out.metallib")
 	if err := Compile(CompileOptions{
-		InputPath:  badSrc,
-		OutputPath: outPath,
+		InputPath:  srcPath,
+		OutputPath: outDir,
 		Target:     "macosx27.3",
 	}); err == nil {
-		t.Fatal("expected error for malformed shader")
+		t.Fatal("expected error when renaming over an existing directory")
 	}
-	entries, err := os.ReadDir(dir)
+	entries, err := os.ReadDir(parentDir)
 	if err != nil {
 		t.Fatalf("ReadDir: %v", err)
 	}
-	if len(entries) != 1 || entries[0].Name() != "bad.metal" {
-		t.Fatalf("unexpected leftover files on failure: %v", entries)
+	if len(entries) != 1 || entries[0].Name() != "existing-dir" {
+		t.Fatalf("unexpected leftover temp files after rename failure: %v", entries)
 	}
 }
 

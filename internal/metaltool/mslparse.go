@@ -396,10 +396,6 @@ func (p *mslParser) isDecl() bool {
 }
 
 func (p *mslParser) expr(prec int) (*MSLNode, error) {
-	if err := p.enterDepth(); err != nil {
-		return nil, err
-	}
-	defer p.leaveDepth()
 	if prec == len(mslBinPrec) {
 		return p.unary()
 	}
@@ -452,12 +448,12 @@ func (p *mslParser) topExpr() (*MSLNode, error) {
 }
 
 func (p *mslParser) unary() (*MSLNode, error) {
-	if err := p.enterDepth(); err != nil {
-		return nil, err
-	}
-	defer p.leaveDepth()
 	v := p.val(0)
 	if v == "-" || v == "!" || v == "~" || v == "+" {
+		if err := p.enterDepth(); err != nil {
+			return nil, err
+		}
+		defer p.leaveDepth()
 		op, _ := p.eat("", "")
 		e, err := p.unary()
 		if err != nil {
@@ -516,6 +512,10 @@ func (p *mslParser) primary() (*MSLNode, error) {
 		return &MSLNode{Kind: "num", Text: tok.val}, nil
 	}
 	if tok.val == "(" {
+		if err := p.enterDepth(); err != nil {
+			return nil, err
+		}
+		defer p.leaveDepth()
 		p.i++
 		e, err := p.topExpr()
 		if err != nil {
@@ -527,6 +527,10 @@ func (p *mslParser) primary() (*MSLNode, error) {
 		return e, nil
 	}
 	if tok.val == "{" {
+		if err := p.enterDepth(); err != nil {
+			return nil, err
+		}
+		defer p.leaveDepth()
 		p.i++
 		var items []MSLNode
 		for p.val(0) != "}" && p.peek(0).kind != "eof" {
@@ -594,6 +598,10 @@ func (p *mslParser) body() ([]MSLNode, error) {
 }
 
 func (p *mslParser) stmt() (MSLNode, error) {
+	if err := p.enterDepth(); err != nil {
+		return MSLNode{}, err
+	}
+	defer p.leaveDepth()
 	switch p.val(0) {
 	case "return":
 		p.i++

@@ -87,6 +87,8 @@ class P:
         if self.val() == "<":
             self.eat("<"); targs, cur, depth = [], "", 0
             while True:
+                if self.peek()[0] == "eof":
+                    raise ParseError("unterminated template argument list")
                 v = self.eat()
                 if v == "<": depth += 1
                 if v == ">" and depth == 0: break
