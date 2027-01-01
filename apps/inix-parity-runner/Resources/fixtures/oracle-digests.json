@@ -101,10 +101,19 @@
       "source": "iNIX scripts/appletools/coredata.py (INIX_COREDATA_XCODE=26,27,27.1,27.3)"
     },
     "scntool": {
-      "expected_sha256": null,
+      "expected_sha256": "58397fb73f8391b3c670be6fa80fcce74736f63fed8092eedcc493d1b1791aeb",
+      "expected_sha256_by_xcode": {
+        "27.3": "58397fb73f8391b3c670be6fa80fcce74736f63fed8092eedcc493d1b1791aeb"
+      },
       "fixture": "fixture.dae",
-      "linux_parity_status": "partial",
-      "source": "missing Linux reference digest"
+      "linux_parity_status": "verified_generator",
+      "linux_reference_host": "Linux x86_64 (median of 5 warm runs)",
+      "linux_reference_ms": 8.17,
+      "linux_reference_ms_by_xcode": {
+        "27.3": 8.17
+      },
+      "linux_reference_note": "Measured with native Go binary `inix tool scntool --convert fixture.dae --format scn --output fixture.scn` on Linux x86_64 (5 warm samples: 9.295, 8.375, 7.727, 8.170, 7.758 ms; median 8.170 ms). Empty-scene canonical parity verified against M3 Max Xcode 27.3 (27C47) capture (f.dae canonical SHA-256: 723dae66842e80923c847ad840eb531afde681747e545fee611ddb3ad68da0ef); fixture.dae differs only in the normalised file:///fixture.dae basename.",
+      "source": "iNIX native Go `inix tool scntool` (internal/scntool, Xcode 27.3 / 27C47 empty-scene capture verified on M3 Max)"
     }
   },
   "schema": "inix.parity-runner.oracles.v2"

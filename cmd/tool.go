@@ -4,11 +4,50 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
 	"path/filepath"
 
+	"github.com/spf13/cobra"
+
 	"inix/inix/internal"
+	"inix/inix/internal/scntool"
 )
+
+var toolCmd = &cobra.Command{
+	Use:   "tool",
+	Short: "Run native iNIX Apple resource tool replacements",
+}
+
+var scntoolCmd = &cobra.Command{
+	Use:   "scntool",
+	Short: "Compile a COLLADA (.dae) scene into a SceneKit (.scn) archive",
+	RunE: func(cmd *cobra.Command, args []string) error {
+		inPath, _ := cmd.Flags().GetString("convert")
+		format, _ := cmd.Flags().GetString("format")
+		outPath, _ := cmd.Flags().GetString("output")
+		xcodeVer, _ := cmd.Flags().GetString("xcode")
+		if err := scntool.Compile(scntool.CompileOptions{
+			InputPath:  inPath,
+			OutputPath: outPath,
+			Format:     format,
+			XcodeVer:   xcodeVer,
+		}); err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), err)
+			os.Exit(internal.ExitFail)
+		}
+		return nil
+	},
+}
+
+func init() {
+	scntoolCmd.Flags().String("convert", "", "input COLLADA (.dae) file")
+	scntoolCmd.Flags().String("format", "scn", "output format (scn)")
+	scntoolCmd.Flags().String("output", "", "output SceneKit (.scn) file")
+	scntoolCmd.Flags().String("xcode", "27.3", "target Xcode SceneKit schema version (27.3)")
+	toolCmd.AddCommand(scntoolCmd)
+	rootCmd.AddCommand(toolCmd)
+}
 
 // runPythonTool executes a repository helper with Python isolated mode. The
 // helper owns its argument contract and exit status, so Cobra only reports
