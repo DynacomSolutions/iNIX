@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"inix/inix/internal"
+	"inix/inix/internal/coremltool"
 	"inix/inix/internal/ibtool"
 	"inix/inix/internal/metaltool"
 	"inix/inix/internal/scntool"
@@ -87,6 +88,24 @@ var metalCompileCmd = &cobra.Command{
 	},
 }
 
+var coremlcCmd = &cobra.Command{
+	Use:   "coremlc <input.mlmodel|.mlpackage> <output-dir>",
+	Short: "Compile a Core ML model (.mlmodel or .mlpackage) into a .mlmodelc bundle",
+	Args:  cobra.ExactArgs(2),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		xcodeVer, _ := cmd.Flags().GetString("xcode")
+		if err := coremltool.Compile(coremltool.CompileOptions{
+			InputPath: args[0],
+			OutputDir: args[1],
+			XcodeVer:  xcodeVer,
+		}); err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), err)
+			os.Exit(internal.ExitFail)
+		}
+		return nil
+	},
+}
+
 func init() {
 	scntoolCmd.Flags().String("convert", "", "input COLLADA (.dae) file")
 	scntoolCmd.Flags().String("format", "scn", "output format (scn)")
@@ -96,8 +115,9 @@ func init() {
 	ibtoolCmd.Flags().String("minimum-deployment-target", "", "minimum macOS deployment target")
 	metalCompileCmd.Flags().String("target", "macosx", "target Metal platform (e.g. macosx, macosx27, macosx27.3)")
 	metalCompileCmd.Flags().String("os-version", "", "optional minimum OS version override")
+	coremlcCmd.Flags().String("xcode", "", "target Xcode Core ML version (26 or 27; defaults to INIX_COREML_XCODE)")
 	metalCmd.AddCommand(metalCompileCmd)
-	toolCmd.AddCommand(scntoolCmd, ibtoolCmd, metalCmd)
+	toolCmd.AddCommand(scntoolCmd, ibtoolCmd, metalCmd, coremlcCmd)
 	rootCmd.AddCommand(toolCmd)
 }
 

@@ -93,6 +93,13 @@ jobs:
           bash apps/inix-parity-runner/build.sh --dry-run
           bash scripts/macos-vm/run-parity-vm.sh --self-test
 
+      - name: Verify 6/6 Xcode 27.3 oracle parity and M3 Max speed gate
+        run: |
+          set -euo pipefail
+          go build -o "$RUNNER_TEMP/inix" .
+          python3 -I scripts/ci/verify_m3max_oracle_parity.py --self-test
+          python3 -I scripts/ci/verify_m3max_oracle_parity.py --inix-bin "$RUNNER_TEMP/inix" --samples 5 --perf-gate
+
       - name: Check iOS companion download pins
         run: bash scripts/ios-companion/prepare_linux.sh --check-pins
 

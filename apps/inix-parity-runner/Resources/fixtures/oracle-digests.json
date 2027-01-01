@@ -32,14 +32,14 @@
       "fixture": "Tiny.mlmodel",
       "linux_parity_status": "verified_generator",
       "linux_reference_host": "Linux x86_64 (median of 5 warm runs)",
-      "linux_reference_ms": 33.469,
+      "linux_reference_ms": 9.419,
       "linux_reference_ms_by_xcode": {
-        "26": 33.469,
-        "27": 33.469,
-        "27.3": 33.469
+        "26": 9.419,
+        "27": 9.419,
+        "27.3": 9.419
       },
-      "linux_reference_note": "Measured with INIX_COREML_XCODE=27 after removing unused shutil, base64, and json imports (5 warm samples: 36.787, 33.469, 34.298, 32.377, 28.047 ms; median 33.469 ms); 26 and 27.3 reused from INIX_COREML_XCODE=27 (identical output).",
-      "source": "iNIX scripts/appletools/coreml.py (INIX_COREML_XCODE=26,27; 27.3 verified on M3 Max Xcode 27.3)"
+      "linux_reference_note": "Measured with native Go binary `inix tool coremlc --xcode 27 Tiny.mlmodel <out>` on Linux x86_64 (3 consecutive 5-warm-sample medians: 9.419, 9.957, 9.197 ms; median 9.419 ms), reused for 26 and 27.3 (identical output). Replaced Python scripts/appletools/coreml.py (33.469 ms).",
+      "source": "iNIX native Go `inix tool coremlc` (internal/coremltool, Tiny.mlmodel; 27.3 verified on M3 Max Xcode 27.3)"
     },
     "ibtool": {
       "expected_sha256": "23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e",

@@ -62,3 +62,21 @@ func TestToolIBToolCompilesMainMenuAndRejectsBadTarget(t *testing.T) {
 		t.Fatalf("expected failure for invalid deployment target: code=%d stderr=%q", code, stderr)
 	}
 }
+
+func TestToolCoreMLCCompilesTinyModelAndRejectsBadXcode(t *testing.T) {
+	inPath := filepath.Join("..", "apps", "inix-parity-runner", "Resources", "fixtures", "Tiny.mlmodel")
+	outDir := t.TempDir()
+
+	code, _, stderr := runCLIWithEnv(t, os.Environ(), "tool", "coremlc", "--xcode", "27", inPath, outDir)
+	if code != 0 {
+		t.Fatalf("inix tool coremlc failed: code=%d stderr=%q", code, stderr)
+	}
+	if _, err := os.Stat(filepath.Join(outDir, "Tiny.mlmodelc", "model.espresso.net")); err != nil {
+		t.Fatalf("expected compiled model.espresso.net: %v", err)
+	}
+
+	code, _, stderr = runCLIWithEnv(t, os.Environ(), "tool", "coremlc", "--xcode", "99", inPath, outDir)
+	if code == 0 || !strings.Contains(stderr, "INIX_COREML_XCODE") {
+		t.Fatalf("expected failure for invalid xcode version: code=%d stderr=%q", code, stderr)
+	}
+}
