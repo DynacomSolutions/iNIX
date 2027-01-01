@@ -11,7 +11,7 @@ Everything else raises Unsupported: the oracle holds no output for it. Apple wri
 the key set; the orders below are the ones seen, and a key set not seen is rejected instead of guessed.
 Needs no coremltools: the protobuf wire format is decoded here.
 """
-import base64, hashlib, json, os, shutil, struct, sys
+import binascii, hashlib, os, struct, sys
 
 
 class Unsupported(Exception):
@@ -58,16 +58,44 @@ def packed(b):
 
 
 # ---- JSON in Apple's layout, with the dictionary orders seen in the oracle ----
+_JSON_ESC = {'\\': '\\\\', '"': '\\"', '\b': '\\b', '\f': '\\f', '\n': '\\n', '\r': '\\r', '\t': '\\t'}
+
+
+def _jstr(s):
+    out = []
+    for ch in s:
+        e = _JSON_ESC.get(ch)
+        if e is not None:
+            out.append(e)
+        elif ord(ch) < 0x20:
+            out.append(f"\\u{ord(ch):04x}")
+        else:
+            out.append(ch)
+    return '"' + "".join(out) + '"'
+
+
+def _jval(v):
+    if isinstance(v, str):
+        return _jstr(v)
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    raise Unsupported(f"unsupported JSON value type {type(v).__name__}")
+
+
 def aj(v, ind=0):
     """2-space indent, ' : ' separators, empty containers hold a blank line."""
     p, q = "  " * ind, "  " * (ind + 1)
     if isinstance(v, dict):
         if not v: return "{\n\n" + p + "}"
-        return "{\n" + ",\n".join(f"{q}{json.dumps(k, ensure_ascii=False)} : {aj(x, ind + 1)}" for k, x in v.items()) + "\n" + p + "}"
+        return "{\n" + ",\n".join(f"{q}{_jstr(k)} : {aj(x, ind + 1)}" for k, x in v.items()) + "\n" + p + "}"
     if isinstance(v, list):
         if not v: return "[\n\n" + p + "]"
         return "[\n" + ",\n".join(q + aj(x, ind + 1) for x in v) + "\n" + p + "]"
-    return json.dumps(v, ensure_ascii=False)
+    return _jval(v)
 
 
 # innerProduct layer keys by (has bias, is the network output): the order of Apple's dictionary
@@ -86,7 +114,7 @@ def ordered(d, order):
     return {k: d[k] for k in order}
 
 
-def b64(b): return base64.b64encode(hashlib.sha256(b).digest()).decode()
+def b64(b): return binascii.b2a_base64(hashlib.sha256(b).digest(), newline=False).decode()
 def kv(pairs): return b"".join(struct.pack("<Q", len(k)) + k + struct.pack("<Q", len(v)) + v for k, v in pairs)
 def section(name, pairs): return struct.pack("<Q", len(name)) + name + struct.pack("<Q", len(pairs)) + kv(pairs)
 def analytics(details, name, model_bytes):

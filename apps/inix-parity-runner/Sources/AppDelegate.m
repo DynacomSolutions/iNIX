@@ -564,6 +564,9 @@
 
     // Non-blocking auto-discovery of baked-in GitHub Releases targets on launch.
     [self syncReleasesClicked:nil];
+
+    // Non-blocking launch-time check for app updates so users see newer versions immediately.
+    [self startUpdateCheck];
 }
 
 #pragma mark - NSTableViewDataSource / NSTableViewDelegate
@@ -767,6 +770,33 @@
     }
 }
 
+- (void)startUpdateCheck {
+    if (self.updateState == PRUpdateStateChecking ||
+        self.updateState == PRUpdateStateDownloading ||
+        self.updateState == PRUpdateStateInstalling) {
+        return;
+    }
+
+    self.updateState = PRUpdateStateChecking;
+    self.updateDetailText = nil;
+    self.availableUpdate = nil;
+    [self updateFooterLocalization];
+
+    [PRUpdateChecker checkForUpdatesWithCurrentVersion:self.currentVersion
+                                            completion:^(PRUpdateRelease *release, NSError *error) {
+        if (error) {
+            self.updateState = PRUpdateStateError;
+            self.updateDetailText = error.localizedDescription ?: @"unknown";
+        } else if (release) {
+            self.availableUpdate = release;
+            self.updateState = PRUpdateStateUpdateAvailable;
+        } else {
+            self.updateState = PRUpdateStateUpToDate;
+        }
+        [self updateFooterLocalization];
+    }];
+}
+
 - (void)updateButtonClicked:(id)sender {
     (void)sender;
     if (self.updateState == PRUpdateStateChecking ||
@@ -795,24 +825,7 @@
         return;
     }
 
-    self.updateState = PRUpdateStateChecking;
-    self.updateDetailText = nil;
-    self.availableUpdate = nil;
-    [self updateFooterLocalization];
-
-    [PRUpdateChecker checkForUpdatesWithCurrentVersion:self.currentVersion
-                                            completion:^(PRUpdateRelease *release, NSError *error) {
-        if (error) {
-            self.updateState = PRUpdateStateError;
-            self.updateDetailText = error.localizedDescription ?: @"unknown";
-        } else if (release) {
-            self.availableUpdate = release;
-            self.updateState = PRUpdateStateUpdateAvailable;
-        } else {
-            self.updateState = PRUpdateStateUpToDate;
-        }
-        [self updateFooterLocalization];
-    }];
+    [self startUpdateCheck];
 }
 
 - (void)updateSummaryLabel {

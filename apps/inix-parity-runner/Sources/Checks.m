@@ -1360,14 +1360,16 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                 PRWriteTextFile([workDir stringByAppendingPathComponent:inRel], dae, &fixErr);
                 args = @[@"scntool", @"--convert", inRel, @"--format", @"scn", @"--output", outRel];
             } else if ([tool isEqualToString:@"ibtool"]) {
-                NSString *inRel = @"fixture.xib";
-                outRel = @"fixture.nib";
-                NSString *xib = @"<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
-                                 @"<document type=\"com.apple.InterfaceBuilder3.Cocoa.XIB\" version=\"3.0\" toolsVersion=\"21701\" targetRuntime=\"MacOSX.Cocoa\">"
-                                 @"<objects><customObject id=\"-2\" userLabel=\"File's Owner\"/>"
-                                 @"<customObject id=\"-1\" userLabel=\"First Responder\"/>"
-                                 @"<customObject id=\"-3\" userLabel=\"Application\"/></objects></document>\n";
-                PRWriteTextFile([workDir stringByAppendingPathComponent:inRel], xib, &fixErr);
+                NSString *inRel = @"MainMenu.xib";
+                outRel = @"MainMenu.nib";
+                NSString *bundled = fixturesRoot ? [fixturesRoot stringByAppendingPathComponent:@"MainMenu.xib"] : nil;
+                NSString *dest = [workDir stringByAppendingPathComponent:inRel];
+                [fm removeItemAtPath:dest error:nil];
+                if (bundled && [fm fileExistsAtPath:bundled]) {
+                    [fm copyItemAtPath:bundled toPath:dest error:&fixErr];
+                } else {
+                    fixErr = [NSError errorWithDomain:@"dev.inix.parity-runner" code:2 userInfo:@{NSLocalizedDescriptionKey: @"Bundled MainMenu.xib missing"}];
+                }
                 args = @[@"ibtool", @"--compile", outRel, inRel];
             } else if ([tool isEqualToString:@"actool"]) {
                 NSString *inRel = @"Fixture.xcassets";

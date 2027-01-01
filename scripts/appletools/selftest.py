@@ -179,6 +179,16 @@ class Xcode27(unittest.TestCase):
         r = subprocess.run([sys.executable, "-I", "-c", code], env={**os.environ, "INIX_COREDATA_XCODE": "27.1"}, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    def test_xcode27_3_version(self):
+        import subprocess
+        code = (
+            f"import sys; sys.path.insert(0, {HERE!r}); import coredata\n"
+            "assert coredata.TOOL_VERSION == 25533.0 and coredata.XCODE_VERSION == 270300 "
+            "and coredata.IS_XCODE_27 and coredata.IS_XCODE_27_1\n"
+        )
+        r = subprocess.run([sys.executable, "-I", "-c", code], env={**os.environ, "INIX_COREDATA_XCODE": "27.3"}, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
 
 class Metal(unittest.TestCase):
     LIBS = {"macosx": "shader-macosx", "iphoneos": "shader-iphoneos"}
