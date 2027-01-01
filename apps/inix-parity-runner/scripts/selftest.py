@@ -760,7 +760,7 @@ int main(void) {
     for rel in ("Tiny.mlmodel", "Shader.metal", "Fixture.xcdatamodeld", "MainMenu.xib", "oracle-digests.json"):
         assert os.path.exists(os.path.join(fx_dir, rel)), f"Missing bundled fixture: {rel}"
     manifest = json.load(open(os.path.join(fx_dir, "oracle-digests.json"), "r", encoding="utf-8"))
-    for tool in ("actool", "coremlc", "ibtool", "metal", "momc", "scntool"):
+    for tool in ("actool", "coremlc", "ibtool", "metal", "momc"):
         sha = manifest["oracles"][tool]["expected_sha256"]
         assert isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha), f"Bad expected_sha256 for {tool}: {sha!r}"
         assert manifest["oracles"][tool]["linux_parity_status"] == "verified_generator", (
@@ -768,6 +768,9 @@ int main(void) {
         )
         assert isinstance(manifest["oracles"][tool]["linux_reference_ms_by_xcode"]["27.3"], (int, float))
         assert manifest["oracles"][tool]["linux_reference_ms_by_xcode"]["27.3"] > 0
+    assert manifest["oracles"]["scntool"]["linux_parity_status"] == "partial", (
+        "Tool scntool without Linux reference digest must have linux_parity_status='partial'"
+    )
 
     coredata_py = os.path.join(repo_root, "scripts", "appletools", "coredata.py")
     coreml_py = os.path.join(repo_root, "scripts", "appletools", "coreml.py")
@@ -953,7 +956,7 @@ def test_wave4e_multi_target_and_release_targets() -> None:
     assert "inix-parity-runner-pkg" in seen_ids
     assert "inix-parity-runner-dmg" in seen_ids
 
-    # 2. Validate Xcode 27.3 digests for all 6/6 oracle tools.
+    # 2. Validate Xcode 27.3 digests for actool, coremlc, ibtool, metal, and momc.
     manifest_path = os.path.join(APP_DIR, "Resources", "fixtures", "oracle-digests.json")
     with open(manifest_path, "r", encoding="utf-8") as fh:
         manifest = json.load(fh)
@@ -971,9 +974,8 @@ def test_wave4e_multi_target_and_release_targets() -> None:
         "2b38aee0695b1d4e5a4cd9aaee843ef4d8131b7db8b7fdaf5dc279a6c8345117"
     )
     assert oracles["momc"]["linux_reference_ms_by_xcode"]["27.3"] == 92.779
-    assert oracles["scntool"]["expected_sha256_by_xcode"]["27.3"] == (
-        "f51d8b42887770419fd8e312edad01681390bacf7af1e416c8f30669879e202d"
-    )
+    assert oracles["scntool"]["expected_sha256"] is None
+    assert oracles["scntool"]["linux_parity_status"] == "partial"
     assert oracles["ibtool"]["fixture"] == "MainMenu.xib"
     assert oracles["ibtool"]["expected_sha256"] == (
         "23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e"
@@ -984,11 +986,10 @@ def test_wave4e_multi_target_and_release_targets() -> None:
         )
         assert oracles["ibtool"]["linux_reference_ms_by_xcode"][xver] == 244.935
 
-    # 2b. Verify Checks.m wires PRCanonicalSCNData and two-step metal -> Shader.metallib pipeline.
+    # 2b. Verify Checks.m wires two-step metal -> Shader.metallib pipeline (no PRCanonicalSCNData yet).
     with open(os.path.join(APP_DIR, "Sources", "Checks.m"), "r", encoding="utf-8") as fh:
         _checks_txt = fh.read()
-    assert "PRCanonicalSCNData(" in _checks_txt
-    assert "NSPropertyListXMLFormat_v1_0" in _checks_txt
+    assert "PRCanonicalSCNData" not in _checks_txt
     assert 'outRel = @"Shader.metallib";' in _checks_txt
     assert 'secondArgs = @[@"-sdk", @"macosx", @"metallib", airRel, @"-o", outRel];' in _checks_txt
 

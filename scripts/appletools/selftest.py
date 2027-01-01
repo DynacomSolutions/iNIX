@@ -1389,9 +1389,11 @@ class CoreDataExtendedSupport(unittest.TestCase):
         with self.assertRaises(coredata.Unsupported):
             coredata.nsort(["Caf\u00e9", "Cafe\u0301"])
 
+
+class Xcode273Metal(unittest.TestCase):
     def test_metal_macosx_27_3_parity(self):
         import hashlib
-        import msl
+        import subprocess
         p = metal.PLATFORM["macosx27.3"]
         self.assertEqual(p["word"], 0x8001)
         self.assertEqual(p["os"], 0x81)
@@ -1404,7 +1406,6 @@ class CoreDataExtendedSupport(unittest.TestCase):
         self.assertEqual(p["ident"], "Apple metal version 32023.928 (metalfe-32023.928.1)")
         self.assertEqual(p["xver"], b"32023.928.1")
         shader = os.path.join(ROOT, "apps/inix-parity-runner/Resources/fixtures/Shader.metal")
-        import subprocess
         with tmp() as t:
             out = os.path.join(t, "Shader.metallib")
             r = subprocess.run(

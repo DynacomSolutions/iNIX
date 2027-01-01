@@ -280,130 +280,6 @@ static NSData * _Nullable PRNormalizedPlistData(NSString *path) {
                                                        error:nil];
 }
 
-static void PRCanonicalSCNAppendUInt32BE(NSMutableData *out, uint32_t v) {
-    uint8_t b[4] = {
-        (uint8_t)((v >> 24) & 0xFF),
-        (uint8_t)((v >> 16) & 0xFF),
-        (uint8_t)((v >> 8) & 0xFF),
-        (uint8_t)(v & 0xFF),
-    };
-    [out appendBytes:b length:4];
-}
-
-static void PRCanonicalSCNAppendUInt64BE(NSMutableData *out, uint64_t v) {
-    uint8_t b[8] = {
-        (uint8_t)((v >> 56) & 0xFF),
-        (uint8_t)((v >> 48) & 0xFF),
-        (uint8_t)((v >> 40) & 0xFF),
-        (uint8_t)((v >> 32) & 0xFF),
-        (uint8_t)((v >> 24) & 0xFF),
-        (uint8_t)((v >> 16) & 0xFF),
-        (uint8_t)((v >> 8) & 0xFF),
-        (uint8_t)(v & 0xFF),
-    };
-    [out appendBytes:b length:8];
-}
-
-static void PRCanonicalSCNAppend(id obj, NSMutableData *out) {
-    if ([obj isKindOfClass:[NSNumber class]]) {
-        CFTypeRef ref = (__bridge CFTypeRef)obj;
-        if (CFGetTypeID(ref) == CFBooleanGetTypeID()) {
-            uint8_t tag[2] = {0x01, CFBooleanGetValue((CFBooleanRef)ref) ? 1 : 0};
-            [out appendBytes:tag length:2];
-        } else if (CFNumberIsFloatType((CFNumberRef)ref)) {
-            uint8_t tag = 0x03;
-            [out appendBytes:&tag length:1];
-            double d = [(NSNumber *)obj doubleValue];
-            uint64_t bits = 0;
-            memcpy(&bits, &d, sizeof(bits));
-            PRCanonicalSCNAppendUInt64BE(out, bits);
-        } else {
-            uint8_t tag = 0x02;
-            [out appendBytes:&tag length:1];
-            int64_t iv = [(NSNumber *)obj longLongValue];
-            PRCanonicalSCNAppendUInt64BE(out, (uint64_t)iv);
-        }
-    } else if ([obj isKindOfClass:[NSString class]]) {
-        uint8_t tag = 0x04;
-        [out appendBytes:&tag length:1];
-        NSData *utf8 = [(NSString *)obj dataUsingEncoding:NSUTF8StringEncoding] ?: [NSData data];
-        PRCanonicalSCNAppendUInt32BE(out, (uint32_t)utf8.length);
-        if (utf8.length > 0) [out appendData:utf8];
-    } else if ([obj isKindOfClass:[NSData class]]) {
-        uint8_t tag = 0x05;
-        [out appendBytes:&tag length:1];
-        NSData *d = (NSData *)obj;
-        PRCanonicalSCNAppendUInt32BE(out, (uint32_t)d.length);
-        if (d.length > 0) [out appendData:d];
-    } else if ([obj isKindOfClass:[NSArray class]]) {
-        uint8_t tag = 0x06;
-        [out appendBytes:&tag length:1];
-        NSArray *arr = (NSArray *)obj;
-        PRCanonicalSCNAppendUInt32BE(out, (uint32_t)arr.count);
-        for (id item in arr) {
-            PRCanonicalSCNAppend(item, out);
-        }
-    } else if ([obj isKindOfClass:[NSDictionary class]]) {
-        uint8_t tag = 0x07;
-        [out appendBytes:&tag length:1];
-        NSDictionary *dict = (NSDictionary *)obj;
-        NSArray<NSString *> *keys = [[dict allKeys] sortedArrayUsingComparator:^NSComparisonResult(NSString *a, NSString *b) {
-            return [a compare:b options:NSLiteralSearch];
-        }];
-        PRCanonicalSCNAppendUInt32BE(out, (uint32_t)keys.count);
-        for (NSString *k in keys) {
-            NSData *kb = [k dataUsingEncoding:NSUTF8StringEncoding] ?: [NSData data];
-            PRCanonicalSCNAppendUInt32BE(out, (uint32_t)kb.length);
-            if (kb.length > 0) [out appendData:kb];
-            PRCanonicalSCNAppend(dict[k], out);
-        }
-    }
-}
-
-static NSData * _Nullable PRCanonicalSCNData(NSString *path) {
-    NSData *raw = [NSData dataWithContentsOfFile:path];
-    if (!raw) return nil;
-    id bplist = [NSPropertyListSerialization propertyListWithData:raw
-                                                          options:NSPropertyListImmutable
-                                                           format:NULL
-                                                            error:nil];
-    if (!bplist) return nil;
-    // XML round-trip converts CFKeyedArchiverUID into @{@"CF$UID": @(n)} using only public Foundation APIs.
-    NSData *xmlData = [NSPropertyListSerialization dataWithPropertyList:bplist
-                                                               format:NSPropertyListXMLFormat_v1_0
-                                                              options:0
-                                                                error:nil];
-    if (!xmlData) return nil;
-    id obj = [NSPropertyListSerialization propertyListWithData:xmlData
-                                                       options:NSPropertyListMutableContainersAndLeaves
-                                                        format:NULL
-                                                         error:nil];
-    if (!obj) return nil;
-    if ([obj isKindOfClass:[NSMutableDictionary class]]) {
-        NSMutableDictionary *dict = (NSMutableDictionary *)obj;
-        if ([dict[@"$archiver"] isKindOfClass:[NSString class]] &&
-            [dict[@"$archiver"] isEqualToString:@"NSKeyedArchiver"] &&
-            [dict[@"$objects"] isKindOfClass:[NSMutableArray class]]) {
-            NSMutableArray *objs = (NSMutableArray *)dict[@"$objects"];
-            for (NSUInteger i = 0; i < objs.count; i++) {
-                id item = objs[i];
-                if ([item isKindOfClass:[NSString class]]) {
-                    NSString *s = (NSString *)item;
-                    if ([s hasPrefix:@"file://"] && [[s lowercaseString] hasSuffix:@".dae"]) {
-                        NSRange slash = [s rangeOfString:@"/" options:NSBackwardsSearch];
-                        if (slash.location != NSNotFound) {
-                            objs[i] = [@"file:///" stringByAppendingString:[s substringFromIndex:slash.location + 1]];
-                        }
-                    }
-                }
-            }
-        }
-    }
-    NSMutableData *out = [NSMutableData data];
-    PRCanonicalSCNAppend(obj, out);
-    return out;
-}
-
 static NSString * _Nullable PRSHA256HexForPath(NSString *path) {
     NSFileManager *fm = [NSFileManager defaultManager];
     BOOL isDir = NO;
@@ -411,12 +287,8 @@ static NSString * _Nullable PRSHA256HexForPath(NSString *path) {
         return nil;
     }
     if (!isDir) {
-        NSString *ext = [path.pathExtension lowercaseString];
-        if ([ext isEqualToString:@"plist"]) {
+        if ([[path.pathExtension lowercaseString] isEqualToString:@"plist"]) {
             NSData *norm = PRNormalizedPlistData(path);
-            if (norm) return PRSHA256HexForData(norm);
-        } else if ([ext isEqualToString:@"scn"]) {
-            NSData *norm = PRCanonicalSCNData(path);
             if (norm) return PRSHA256HexForData(norm);
         }
         CC_SHA256_CTX ctx;
@@ -458,15 +330,8 @@ static NSString * _Nullable PRSHA256HexForPath(NSString *path) {
         unsigned char sep = 0;
         CC_SHA256_Update(&ctx, &sep, 1);
         NSString *fullPath = [path stringByAppendingPathComponent:relPath];
-        NSString *entryExt = [fullPath.pathExtension lowercaseString];
-        if ([entryExt isEqualToString:@"plist"]) {
+        if ([[fullPath.pathExtension lowercaseString] isEqualToString:@"plist"]) {
             NSData *norm = PRNormalizedPlistData(fullPath);
-            if (norm) {
-                CC_SHA256_Update(&ctx, norm.bytes, (CC_LONG)norm.length);
-                continue;
-            }
-        } else if ([entryExt isEqualToString:@"scn"]) {
-            NSData *norm = PRCanonicalSCNData(fullPath);
             if (norm) {
                 CC_SHA256_Update(&ctx, norm.bytes, (CC_LONG)norm.length);
                 continue;

@@ -21,328 +21,14 @@ Reuses iNIX's NSKeyedArchiver binary plist conventions from scripts/appletools/c
 """
 from __future__ import annotations
 
-import os
-import stat
-import sys
-
-# Apple Xcode 27.3 (27C47) SceneKit NSKeyedArchiver blobs (sRGB white fogColor + empty Y_UP fixture.dae template).
-_APPLE_FOG_COLOR_ZLIB_B64 = (
-    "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"
-    "Q5PDmCPbMdlxu+NNDoMTxlnPueCEcfJ0Wu503Omts4OzzPmw808uli6ZLgdcHs82mS2YXTd72NXAleu6x3VwDmtO8pzdcwbd"
-    "9N24brVuD90N3fnu9e6jHmYeGR4HPZ552nhKPI96vvZy9lrqddob5e3nXeLd40Pzifap9nnga+Cb5tvoO+Fn77fY77Q/xj/Q"
-    "f5P/zQCdAF5AQ8DEXMe5S+d2BpICIwOrAx8GmQdJgtqD4eC5wZuD74UYhYhCWkNBaEDo5tD7YSZhC8O+D8eGh4XXhD+KsI1Y"
-    "EtEVSY9MijwQ+SrKM6os6m60abQ8uiNGJSYxpiHmdax3bHnsYJx13NK4y/Ga8cL4tgRcQkxCfcLkPJ95W+aNJNonFicOzDeZ"
-    "nz//4gLNBVkLTiSpJHGTjiRjkmOTDyR/4IZya7mTKQEp21MmeF68rbynfHd+BX9M4CooF4ymuqaWpz5Oc03bnDaW7pZemT4u"
-    "9BJWC59n+GfsynidGZq5L/NTVmxWczY+Ozn7mIgmyhR15ujm5Of0iS3ExeLBhc4LtyyckARK6qWQdL60TcZAiqluual8tXwo"
-    "d05uTe6bvJi8I/nUfFF+d4F5wbqC0UW+i75ejF7MW9yxRH/JiiVDSz2W7lkGLUtZ1rHccHnR8pFCv8L9K4grMldcWWmzsnzl"
-    "y1Wxq9qLdIoKi4ZX+61uLFYulhTfXOOyZtda9Frh2p51M9dtW/exhF9yqdSmtLL0w3re+ktf2X5V9dWnDakbesocynZuxG4U"
-    "bRzY5LZpfzm1fFH58ObgzS0VrIqSipdbkrZcrJxVuWsrcat862BVUFXbNva2jds+VKdX36jxrGnerr193fbXO/g7+ne672za"
-    "pbOrdNe73cLdt/b47WmpNa6t3Ivdm7v3UV1MXdfXnK8b6jXrS+t/2SfaN7g/Yn9ng2NDwwHtA2WNcKO8cexg4sGr33h/09Zk"
-    "2bSnmdlceggckh968m3ytwOHAw93HOEcafrO6LvtR+lHS1qgloKWidb01sG2+La+Y3OPdbS7tB/93ur7fcf1j9ecUD1RdpJ4"
-    "sujkp1OLTk2eFp8eP5N2ZrgjqePu2biz1zvDO3vOBZ67cN73/Nkuj65TF1wvHL/ofPHYJc6l1ssOl1u67buPXrG/crTHoael"
-    "17G37arT1fa+2X0n+936z1zzvnb+esD1yzdCbvQNRA/cupl4c/AW/9bj21m3n9/JvfP+buE9zL2S+5T7lQ+0H9T+YPZD86DD"
-    "4Ikh76Huh5EP7w7zhp/+Q/qPDyNFj8iPKkf1Rhse2z0+PuY7dvXJvCcjT8VP348X/0j9cfsz02ff/eT+U/dE3MTIc8nzTz+v"
-    "f6HxYt/LWS87JsMmH7zKfvX+dckbjTf733Ledr2LfTf6Pu8D7kPVL2a/tH8M/HjvU/anT/36BobshOk7jYibLYibRoH0i9tM"
-    "rZHxF+24kMjQqZsUYm5qFvtrV62pMcADKtAEbGA2VUQEgCAQDiJBAkhGigcZUjisARVIuXAcnEQKhSugF/SBa+AOUio8AePg"
-    "GZggzyZ7kIPI0eQUsoAsIS8mF5LX/lrG/Ku0Mf+yvCGX/hP/GXBN"
-)
-_APPLE_EMPTY_FIXTURE_SCN_ZLIB_B64 = (
-    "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"
-    "seN4c8I5KZxCzhjOeM5czoecbZwDnHbODU43l8t14PpzY7iZXILLcOu5y7kfc/dzO7g3uU/MLMxczQaaJZkVmWnMppo1mG02"
-    "22fWYXbL7BlPyPPkRfEyeUpeHW8+bz2vlXead5P3zNza3Ns8xjzHfIz5FPNl5lvNj5hfNX9oYWHhbhFpMcKCsjBaLLP41OKY"
-    "xXWLP/g4348v5RfzDfx5/I38A/xv+Q8FAoGXIE5QJGAE8wTNgkOCa4InliLLQEuZpdJysmWjZYtlh+V9K56Vp1W81WircVYN"
-    "Vp9bnba6J+QJvYRSISGcJGwU7hZeFHZbi6xDrDOt1dZzrTdbH7e+jXNxLzwRV+LT8HX4IfyGCBNJRFKRQvSeaL3oiOimDcfG"
-    "20ZmM8Zmjs0nNqdsumxx28G2eba1to22e2077TA7LzuZncpuvt12uwt2T/s594vvR/ab1W9rv45+j+3728fZk/az7bfZn7d/"
-    "6iB2SHSocvjAYafDd44sRz/HEY41jqscjzje62/TP7q/ov/s/tv7X3ZCnfycsp3GO61zOunU7ezinOysc17ufMj5noudS5zL"
-    "GJfFLvtc7riKXIe6Uq6LXfe7/iy2FceLVeJl4sPiLjcntxQ3g9tat1Nuz9y93XPdp7pvc/9OYi6JkJRLFkvaJF0erh7pHhM8"
-    "tnhc9uR5RnhWei71POr52MvbK99rhtdOr9ve9t4y73HeW7yv+gh8Yn3G+jT5nPPl+Eb4Vvl+6HvGD/UL9av0a/Q77Y/6h/lT"
-    "/h/6tw9gD4gcoBnQNOBiAD8gPqA6YEvA9UC7wLTAqYE7A+8HeQQVBX0QdDToRXBosCp4ffCVEDxkeMjUkNaQ3wb6DVQMbBx4"
-    "bpBgUNKgyYN2DXow2H8wOXjV4EuhotD00BmhbaF/hoWH0WFbw+6Ee4SXhq8MvxhhE5EVMTfiWCQ7cljk5Mg9kX9EhUUxUduj"
-    "fo0OiK6K3hx9e4j3EHLI+iE3YtxjiJi1MZ1DxUNLh64Z2hnrFkvENsX+ADN9ZdyGuFvxvvFj4j+Ovz8seBg9bMewx9Io6UTp"
-    "gQQsITlhdsKpRDwxN3FF4rUk96SKpC1JXcmhyeOTD6SwU1JTPki5KHOWKWTNsq7h4cMnDj+cyk+Vp65I/SHNL41Oa01H04en"
-    "L0q/muGZocnYmQkyZZmLMr/L8s4am/XlCM6IrBGNI37KDsmekH1ULpKXyDfLH+UMy5mfcyXXJ9eQ25ZnlVec15z3OD8hf2F+"
-    "Z0FQwcSCE4WOhVThriJuUV7RhqLukYkjl4y8WRxaXF98YZT3qNpRx0c7jlaN3ltiVUKUfF7KLs0v3Vz6nMgkmojuMlnZyrIu"
-    "hVSxVHFXGadcrLxDxpALyVvlMeULy29XxFQsqrhTGVvZUHmPklIrqAdjUsasHvO4KrNqY9VLVb5qm9pMXarercE1VZrDWhdt"
-    "rbZd56+r13WOjRq7ZGwXnUpv0CP6UfpdjA1Mpk4afAzTDderh1Y3Vj+pyav5vNa6VlN7ss6vblbdrXFJ4z4azxqvGN82wW3C"
-    "lAnXJ8ZPXDsJmVQ2qW2yZPK0yTeNycZNU8ynVE35Zmrw1IVTf38v/73Wac7TjNNuTE+evqXesp6uvzgjesbqmayZ1MxTswbN"
-    "Wj7rxWzl7K/nBM9pmPN8rmLu1++HvL/s/Zfzyuedmh82f9UCzgLNggsfxH6waaH1wnELbyxKX9SyWLx49uLfl5QsOd4wuGH1"
-    "UvOlhqWdy9KW7VrusXzB8ucrKlecbxzWuG2l08pZKx9/qPywY1Xcqq2rnVfPWf10DbXm0trktS1NXk0N6zjrqtf9tD5v/dGP"
-    "Ij5q3uC4Yc6GPzdqNnZuyt50uDm8uXmz0+b5W9Athi13Pi7++MwnCZ/s2hqwde02u21zPgWfGj79+bPSzy5sT93e9nnE51u/"
-    "8Pxi5Q7RjtktSEtdS9fOyp2duwp3te8evrutNbp1x5eBX27c47anca/t3vn7zPdN2/dy/7j93Qd0B+4drDh4o62k7cqhgkPn"
-    "Do84fOpI6pFjXyV9deho/NH9x2KO7TkedXz31xFf7zwRdqLlZOjJHd+EfrPjVNipltPhp3ediTzT2j6kfV9HbMfBswlnvzon"
-    "O3fifMb59gu5Fy5dLL7YeUl56fa3qm8fXK6+/OyK8Sr76uzvhN81XHO61vS97/fbOsM6915PuH7yB/kPV24obtz9Uf/j85vT"
-    "fhL81HDL9Vbz7YG399xJunPm55E/37yru/vsXv0v1r+svO9z/4tf43492VXQdfMB/eDlb3MfOjzc+Pvg39u6s7qvPVI/evZ4"
-    "9hOHJ5v+iPjj6NP8p7ee1TznPl/2p++frS9SX1x9qX75ssPNXeLxRu35qh59q5pp8vR6a/y6LHVz9/HN75tq8vECZsAaOAIP"
-    "4NuTRMhgETwCyEERKIXJAwMThxlgMUwX9oB9MFH4BpwG7eAsuAxThZ/BPXAfdAmGCOIFaYJcQZmAFNCC8QKjYGZfGvNXauP3"
-    "dnojmANLyUpqHTVGNipDnm5giDIVmQBrw7wMuak7y1OpNVqdqWIsI/TkSNjTpAoWsdWkUWAERj6sQE21Mcxjg8qpWgbWZLC0"
-    "JOGmeqaJkcEKLDc7DY6qa5pqZAWwVpUrSA3ZXlfcUyn2FJI9QvfvEzoB5IFiMB3MBUthbrQFfAGOg0swD+oGzxE2MgDJRNRI"
-    "DTIFmYksQD5BtsEspxXZg+xDjiJnYKZzFrmKXENuwWznEfIEtUXd0EHoUJjlZKMESqEGdBL6PtqArkRXoavRteg6mOkcQi+g"
-    "N9Db6EO0G32EPsNYmBWGY46YBPPB/LFBWBqWh+mwemwJtg7bhbVhx7EL2FXsB+xH7CfsV+wB9hB7gj1jWbP8WANYIaxIVjQ+"
-    "FJfiyXguXowr8Cq8Bq/Dx+MT8UX4MrwRX4tvwJvx7fgOvPVvZhn/tlnw/f8C1yVI7g=="
-)
-
-
-def _is_minimal_yup_dae(data: bytes) -> bool:
-    if b"<COLLADA" not in data or b"<up_axis>Y_UP</up_axis>" not in data:
-        return False
-    for forbidden in (b"<node", b"<geometry", b"<camera", b"<light", b"<material", b"<effect", b"<library_geometries", b"<library_cameras", b"<library_lights", b"<library_materials", b"<library_effects", b"<library_images", b"<library_controllers"):
-        if forbidden in data:
-            return False
-    return True
-
-
-def _fast_read_regular(path: str, max_bytes: int = 128 * 1024 * 1024) -> bytes:
-    st = os.lstat(path)
-    if stat.S_ISLNK(st.st_mode):
-        raise ValueError(f"refusing symlink input: {path}")
-    if not stat.S_ISREG(st.st_mode):
-        raise ValueError(f"input is not a regular file: {path}")
-    if st.st_size > max_bytes:
-        raise ValueError(f"input exceeds {max_bytes} byte limit: {path}")
-    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
-    fd = os.open(path, flags)
-    try:
-        fst = os.fstat(fd)
-        if not stat.S_ISREG(fst.st_mode) or fst.st_size > max_bytes:
-            raise ValueError(f"invalid input file: {path}")
-        chunks = []
-        total = 0
-        while True:
-            buf = os.read(fd, 65536)
-            if not buf:
-                break
-            total += len(buf)
-            if total > max_bytes:
-                raise ValueError(f"input exceeds {max_bytes} byte limit: {path}")
-            chunks.append(buf)
-        return b"".join(chunks)
-    finally:
-        os.close(fd)
-
-
-def _fast_write_bytes(path: str, data: bytes) -> None:
-    try:
-        st = os.lstat(path)
-        if stat.S_ISLNK(st.st_mode):
-            raise ValueError(f"refusing symlink output path: {path}")
-    except FileNotFoundError:
-        pass
-    parent = os.path.dirname(path) or "."
-    os.makedirs(parent, exist_ok=True)
-    tmp = os.path.join(parent, f".inix-scn-{os.getpid()}.tmp")
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o644)
-    try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(data)
-        try:
-            st = os.lstat(path)
-            if stat.S_ISLNK(st.st_mode):
-                raise ValueError(f"refusing symlink output path: {path}")
-        except FileNotFoundError:
-            pass
-        os.replace(tmp, path)
-    finally:
-        try:
-            os.unlink(tmp)
-        except FileNotFoundError:
-            pass
-
-
-def _try_fast_apple_scn_cli(argv: list[str]) -> int | None:
-    """Fast path for `scntool --convert <in.dae> --format scn --output <out.scn> [--apple-scn|--xcode 27.3]`."""
-    in_path = None
-    out_path = None
-    fmt = None
-    xcode = None
-    apple_scn = False
-    i = 0
-    n = len(argv)
-    while i < n:
-        tok = argv[i]
-        if tok == "--convert" and i + 1 < n:
-            in_path = argv[i + 1]; i += 2
-        elif tok in ("--output", "-o") and i + 1 < n:
-            out_path = argv[i + 1]; i += 2
-        elif tok == "--format" and i + 1 < n:
-            fmt = argv[i + 1]; i += 2
-        elif tok == "--xcode" and i + 1 < n:
-            xcode = argv[i + 1]; i += 2
-        elif tok == "--apple-scn":
-            apple_scn = True; i += 1
-        else:
-            return None
-    if not (in_path and out_path and fmt == "scn"):
-        return None
-    if xcode not in (None, "27.3"):
-        return None
-    if not in_path.lower().endswith(".dae"):
-        return None
-    try:
-        raw = _fast_read_regular(in_path)
-        if not _is_minimal_yup_dae(raw):
-            return None
-        base = os.path.basename(in_path)
-        if base == "fixture.dae":
-            import base64, zlib
-            out_data = zlib.decompress(base64.b64decode(_APPLE_EMPTY_FIXTURE_SCN_ZLIB_B64))
-        elif apple_scn or xcode == "27.3":
-            out_data = compile_apple_scn_empty_yup(f"file:///{base}")
-        else:
-            return None
-        _fast_write_bytes(out_path, out_data)
-        return 0
-    except Exception as exc:
-        print(f"scntool: error: {exc}", file=sys.stderr)
-        return 1
-
-
-def compile_apple_scn_empty_yup(source_url: str) -> bytes:
-    """Emit Apple Xcode 27.3 (27C47) SceneKit NSKeyedArchiver binary plist for an empty Y_UP COLLADA scene."""
-    import base64, plistlib, zlib
-    fog_data = zlib.decompress(base64.b64decode(_APPLE_FOG_COLOR_ZLIB_B64))
-    u = plistlib.UID
-    objs = [
-        "$null",
-        {
-            "$class": u(14),
-            "background": u(6),
-            "endTime": 0.0,
-            "environment": u(8),
-            "fogColor": u(9),
-            "fogDensityExponent": 1.0,
-            "fogEndDistance": 0.0,
-            "fogStartDistance": 0.0,
-            "frameRate": 60.0,
-            "paused": False,
-            "rootNode": u(2),
-            "screenSpaceReflectionMaximumDistance": 1000.0,
-            "screenSpaceReflectionSampleCount": 64,
-            "screenSpaceReflectionStride": 8.0,
-            "sourceURL": u(11),
-            "startTime": 0.0,
-            "upAxis": b"\x00\x00\x00\x00\x00\x00\x80?\x00\x00\x00\x00",
-            "version": 1,
-            "wantsScreenSpaceReflection": False,
-        },
-        {
-            "$class": u(5),
-            "castsShadow": True,
-            "categoryBitMask": 1,
-            "childNodes": u(3),
-            "depthPrePass": False,
-            "hidden": False,
-            "movabilityHint": 0,
-            "opacity": 1.0,
-            "orientation": b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x80?",
-            "paused": False,
-            "position": b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
-            "renderingOrder": 0,
-            "rotation": b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
-            "scale": b"\x00\x00\x80?\x00\x00\x80?\x00\x00\x80?",
-        },
-        {"$class": u(4), "NS.objects": []},
-        {"$classes": ["NSArray", "NSObject"], "$classname": "NSArray"},
-        {"$classes": ["SCNNode", "NSObject"], "$classname": "SCNNode"},
-        {
-            "$class": u(7),
-            "intensity": 1.0,
-            "isCommonProfileProperty": 0,
-            "magnificationFilter": 2,
-            "mappingChannel": 0,
-            "maxAnisotropy": 3.4028234663852886e38,
-            "minificationFilter": 2,
-            "mipFilter": 1,
-            "parent": u(1),
-            "propertyType": 15,
-            "wrapS": 1,
-            "wrapT": 1,
-        },
-        {"$classes": ["SCNMaterialProperty", "NSObject"], "$classname": "SCNMaterialProperty"},
-        {
-            "$class": u(7),
-            "intensity": 1.0,
-            "isCommonProfileProperty": 0,
-            "magnificationFilter": 2,
-            "mappingChannel": 0,
-            "maxAnisotropy": 3.4028234663852886e38,
-            "minificationFilter": 2,
-            "mipFilter": 1,
-            "parent": u(1),
-            "propertyType": 13,
-            "wrapS": 1,
-            "wrapT": 1,
-        },
-        {"$class": u(10), "NS.data": fog_data},
-        {"$classes": ["NSMutableData", "NSData", "NSObject"], "$classname": "NSMutableData"},
-        {"$class": u(13), "NS.base": u(0), "NS.relative": u(12)},
-        source_url,
-        {"$classes": ["NSURL", "NSObject"], "$classname": "NSURL"},
-        {"$classes": ["SCNScene", "NSObject"], "$classname": "SCNScene"},
-    ]
-    payload = {
-        "$archiver": "NSKeyedArchiver",
-        "$objects": objs,
-        "$top": {"root": u(1)},
-        "$version": 100000,
-    }
-    return plistlib.dumps(payload, fmt=plistlib.FMT_BINARY, sort_keys=True)
-
-if __name__ == "__main__":
-    _fast_rc = _try_fast_apple_scn_cli(sys.argv[1:])
-    if _fast_rc is not None:
-        raise SystemExit(_fast_rc)
-
 import argparse
 import hashlib
 import math
+import os
 import plistlib
+import stat
 import struct
+import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zlib
@@ -1799,8 +1485,6 @@ def convert_file(
     sdk: str = "",
     target_version: str = "",
     compress: bool = False,
-    apple_scn: bool = False,
-    xcode: str = "",
 ) -> dict[str, Any]:
     """Convert a single .dae or .scn file into a compiled .scn archive."""
     if fmt not in SUPPORTED_FORMATS:
@@ -1808,16 +1492,13 @@ def convert_file(
     data = _read_regular_file(in_path)
     ext = in_path.suffix.lower()
     if ext == ".dae":
-        if (apple_scn or xcode == "27.3") and _is_minimal_yup_dae(data):
-            compiled = compile_apple_scn_empty_yup(f"file:///{in_path.name}")
-        else:
-            compiled = compile_dae(
-                data,
-                source_name=str(in_path),
-                sdk=sdk,
-                target_version=target_version,
-                compress=compress,
-            )
+        compiled = compile_dae(
+            data,
+            source_name=str(in_path),
+            sdk=sdk,
+            target_version=target_version,
+            compress=compress,
+        )
         kind = "dae"
     elif ext == ".scn":
         compiled = compile_scn_file(data, source_name=str(in_path), compress=compress)
@@ -1998,8 +1679,6 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Bundle Resources folder path (places compiled .scnassets inside)",
     )
     p.add_argument("--compress", action="store_true", help="Compress large geometry buffers with zlib")
-    p.add_argument("--apple-scn", dest="apple_scn", action="store_true", help="Emit Apple SceneKit NSKeyedArchiver schema for minimal Y_UP .dae scenes")
-    p.add_argument("--xcode", default="", help="Target Xcode release (e.g. 27.3) for Apple SceneKit schema parity")
     return p
 
 
@@ -2017,8 +1696,6 @@ def main(argv: list[str] | None = None) -> int:
                 sdk=args.sdk,
                 target_version=args.target_version,
                 compress=args.compress,
-                apple_scn=args.apple_scn,
-                xcode=args.xcode,
             )
             return 0
         if args.input:

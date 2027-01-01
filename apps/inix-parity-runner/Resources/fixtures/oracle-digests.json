@@ -1,5 +1,5 @@
 {
-  "generator": "scripts/assets/maccar.py,scripts/appletools/{coredata,coreml,metal,msl}.py,scripts/ib/{xib2nib,macnib}.py,scripts/scenekit/scntool.py",
+  "generator": "scripts/assets/maccar.py,scripts/appletools/{coredata,coreml,metal,msl}.py,scripts/ib/{xib2nib,macnib}.py",
   "oracles": {
     "actool": {
       "expected_sha256": "16ae7112e56409a58ce49281f15fe67531dc2a9bd83b8793422bbc13deded826",
@@ -19,8 +19,8 @@
         "27.1": 90.872,
         "27.3": 90.872
       },
-      "linux_reference_note": "Measured with scripts/assets/maccar.py on Fixture.xcassets with INIX_ACTOOL_XCODE=27 INIX_ACTOOL_XCODE_RELEASE=27.3 (5 warm samples: 90.872, 88.744, 87.384, 97.516, 99.26 ms; median 90.872 ms). Exact byte-for-byte match verified against M3 Max Xcode 27.3 (27C47) Assets.car capture and v1.1.5 report directory hash.",
-      "source": "iNIX scripts/assets/maccar.py + watchcar.py (INIX_ACTOOL_XCODE=26,27; 27.3 verified on M3 Max Xcode 27.3)"
+      "linux_reference_note": "Single Linux measurement with scripts/assets/maccar.py on Fixture.xcassets using INIX_ACTOOL_XCODE=27 INIX_ACTOOL_XCODE_RELEASE=27.3 (5 warm samples: 90.872, 88.744, 87.384, 97.516, 99.26 ms; median 90.872 ms), reused for 26, 27, and 27.1. Hardware capture on M3 Max Xcode 27.3 (27C47) verified F.xcassets/C.colorset (Assets.car SHA-256 23e1e24ee56936364ded189561f99aee441019f8583591f5b285da15eac883de) byte-for-byte; Parity Runner compiles Fixture.xcassets/Colors.colorset (directory hash 0443cf048e6de3cc56949e92c0267527393a706c2ff70f31f22e2217fc9269bd, verified against the M3 Max v1.1.5 report).",
+      "source": "iNIX scripts/assets/maccar.py + watchcar.py (INIX_ACTOOL_XCODE=26,27; 27.3 verified on M3 Max Xcode 27.3: F.xcassets/C.colorset capture and Fixture.xcassets/Colors.colorset v1.1.5 report)"
     },
     "coremlc": {
       "expected_sha256": "c312e5f6234e449044ffc876e900d0579550929300255e94c06311b05bd38fbe",
@@ -76,7 +76,7 @@
         "27": 134.435,
         "27.3": 134.435
       },
-      "linux_reference_note": "Measured with scripts/appletools/msl.py compile Shader.metal Shader.metallib macosx27.3 (5 warm samples: 135.054, 148.965, 128.732, 134.435, 129.18 ms; median 134.435 ms). Exact byte-for-byte match verified against M3 Max Xcode 27.3 (27C47) Shader.metallib capture.",
+      "linux_reference_note": "Single Linux measurement with scripts/appletools/msl.py compile Shader.metal Shader.metallib macosx27.3 (5 warm samples: 135.054, 148.965, 128.732, 134.435, 129.18 ms; median 134.435 ms), reused for 26 and 27. Exact byte-for-byte match verified against M3 Max Xcode 27.3 (27C47) Shader.metallib capture.",
       "source": "iNIX scripts/appletools/msl.py + metal.py (macosx, macosx27, macosx27.3; 27.3 verified on M3 Max Xcode 27.3)"
     },
     "momc": {
@@ -101,23 +101,10 @@
       "source": "iNIX scripts/appletools/coredata.py (INIX_COREDATA_XCODE=26,27,27.1,27.3)"
     },
     "scntool": {
-      "expected_sha256": "f51d8b42887770419fd8e312edad01681390bacf7af1e416c8f30669879e202d",
-      "expected_sha256_by_xcode": {
-        "26": "f51d8b42887770419fd8e312edad01681390bacf7af1e416c8f30669879e202d",
-        "27": "f51d8b42887770419fd8e312edad01681390bacf7af1e416c8f30669879e202d",
-        "27.3": "f51d8b42887770419fd8e312edad01681390bacf7af1e416c8f30669879e202d"
-      },
+      "expected_sha256": null,
       "fixture": "fixture.dae",
-      "linux_parity_status": "verified_generator",
-      "linux_reference_host": "Linux x86_64 (median of 5 warm runs)",
-      "linux_reference_ms": 18.819,
-      "linux_reference_ms_by_xcode": {
-        "26": 18.819,
-        "27": 18.819,
-        "27.3": 18.819
-      },
-      "linux_reference_note": "Measured with precompiled scntool.pyc under python3 -I -S (5 warm samples: 16.065, 17.984, 19.054, 18.819, 19.049 ms; median 18.819 ms; raw .py -I -S median 40.986 ms). Canonical NSKeyedArchiver binary SHA-256 (volatile file://.../<basename>.dae normalised to file:///<basename>.dae) verified against M3 Max Xcode 27.3 (27C47) fixture.scn capture.",
-      "source": "iNIX scripts/scenekit/scntool.py (canonical NSKeyedArchiver binary SHA-256; 27.3 verified on M3 Max Xcode 27.3)"
+      "linux_parity_status": "partial",
+      "source": "missing Linux reference digest"
     }
   },
   "schema": "inix.parity-runner.oracles.v2"
