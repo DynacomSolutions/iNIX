@@ -26,7 +26,7 @@ Each folder keeps the licence text of its project. The Metal shader corpus is te
 | mlx | `a21f892a6e8e` | https://github.com/ml-explore/mlx | MIT | `examples/metal-real-corpus/mlx/` (LICENSE) |
 | omarchy-apple-dev | Adapted code | https://github.com/joshuaswarren/omarchy-apple-dev | MIT | `scripts/appintents/` (LICENSE.omarchy-apple-dev) |
 | FoundationMacros (swift-foundation) | Adapted code | https://github.com/swiftlang/swift-foundation | Apache-2.0 WITH Swift-exception | `scripts/apple-macros/Sources/FoundationMacros/` (LICENSE.md) |
-| sRGB IEC61966-2.1 colour profile | 1998, unchanged (3144 bytes, made in code from its published values) | https://scancode-licensedb.aboutcode.org/srgb.html | HP sRGB Profile Licensing Agreement: free to copy and distribute unchanged, with its copyright tag | `scripts/assets/pdfdraw.py` (`srgb_profile()`) |
+| sRGB IEC61966-2.1 colour profile | 1998, unchanged (3144 bytes, made in code from its published values) | https://scancode-licensedb.aboutcode.org/srgb.html | HP sRGB Profile Licensing Agreement: free to copy and distribute unchanged, with its copyright tag | `scripts/assets/pdfdraw.py` (`srgb_profile()`), `internal/scntool/srgb.go` (`sRGBProfile()`) |
 
 ## Go Module Dependencies (`go.mod`)
 

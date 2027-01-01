@@ -280,6 +280,370 @@ static NSData * _Nullable PRNormalizedPlistData(NSString *path) {
                                                        error:nil];
 }
 
+static NSString *PRNormalizeSCNSourceURL(NSString *s) {
+    if ([s hasPrefix:@"file://"] && [[s.lowercaseString pathExtension] isEqualToString:@"dae"]) {
+        NSRange slash = [s rangeOfString:@"/" options:NSBackwardsSearch];
+        if (slash.location != NSNotFound && slash.location + 1 < s.length) {
+            return [@"file:///" stringByAppendingString:[s substringFromIndex:slash.location + 1]];
+        }
+    }
+    return s;
+}
+
+static void PRAppendU64BE(NSMutableData *out, uint64_t value) {
+    uint8_t buf[8];
+    for (int i = 7; i >= 0; i--) {
+        buf[i] = (uint8_t)(value & 0xffu);
+        value >>= 8;
+    }
+    [out appendBytes:buf length:8];
+}
+
+static void PRAppendBytesTag(NSMutableData *out, uint8_t tag, NSData *bytes) {
+    [out appendBytes:&tag length:1];
+    PRAppendU64BE(out, (uint64_t)bytes.length);
+    if (bytes.length > 0) {
+        [out appendData:bytes];
+    }
+}
+
+static BOOL PRParseISO8601Date(NSString *raw, NSTimeInterval *outAppleEpochSeconds) {
+    NSISO8601DateFormatter *fmt = [[NSISO8601DateFormatter alloc] init];
+    fmt.formatOptions = NSISO8601DateFormatWithInternetDateTime | NSISO8601DateFormatWithFractionalSeconds;
+    NSDate *date = [fmt dateFromString:raw];
+    if (!date) {
+        fmt.formatOptions = NSISO8601DateFormatWithInternetDateTime;
+        date = [fmt dateFromString:raw];
+    }
+    if (!date) return NO;
+    *outAppleEpochSeconds = [date timeIntervalSinceReferenceDate];
+    return YES;
+}
+
+/* Public-API XML plist parser using NSXMLParser so CF$UID dicts remain plain
+ * NSDictionary (@{@"CF$UID": @(n)}) instead of being converted back into opaque
+ * CFKeyedArchiverUID objects by NSPropertyListSerialization. */
+@interface PRSCNXMLPlistParser : NSObject <NSXMLParserDelegate>
+@property (strong, nonatomic) NSMutableArray *containerStack;
+@property (strong, nonatomic) NSMutableArray<NSString *> *keyStack;
+@property (strong, nonatomic) NSMutableString *textBuf;
+@property (strong, nonatomic) id rootObject;
+@property (assign, nonatomic) BOOL failed;
+@property (assign, nonatomic) BOOL insidePlist;
+@property (assign, nonatomic) BOOL insideScalar;
+@property (copy, nonatomic) NSString *currentElement;
+@end
+
+@implementation PRSCNXMLPlistParser
+
+- (instancetype)init {
+    self = [super init];
+    if (self) {
+        _containerStack = [NSMutableArray array];
+        _keyStack = [NSMutableArray array];
+        _textBuf = [NSMutableString string];
+    }
+    return self;
+}
+
+- (void)attachValue:(id)val {
+    if (self.containerStack.count == 0) {
+        self.rootObject = val;
+        return;
+    }
+    id parent = self.containerStack.lastObject;
+    if ([parent isKindOfClass:[NSMutableArray class]]) {
+        [(NSMutableArray *)parent addObject:val];
+    } else if ([parent isKindOfClass:[NSMutableDictionary class]]) {
+        NSString *key = self.keyStack.lastObject;
+        if (!key) {
+            self.failed = YES;
+            return;
+        }
+        [self.keyStack removeLastObject];
+        ((NSMutableDictionary *)parent)[key] = val;
+    } else {
+        self.failed = YES;
+    }
+}
+
+- (void)parser:(NSXMLParser *)parser
+didStartElement:(NSString *)elementName
+  namespaceURI:(NSString *)namespaceURI
+ qualifiedName:(NSString *)qName
+    attributes:(NSDictionary<NSString *, NSString *> *)attributeDict {
+    if (self.failed) { [parser abortParsing]; return; }
+    if ([elementName isEqualToString:@"plist"]) {
+        self.insidePlist = YES;
+        return;
+    }
+    if (!self.insidePlist) {
+        self.failed = YES;
+        [parser abortParsing];
+        return;
+    }
+    self.currentElement = elementName;
+    if ([elementName isEqualToString:@"dict"]) {
+        [self.containerStack addObject:[NSMutableDictionary dictionary]];
+    } else if ([elementName isEqualToString:@"array"]) {
+        [self.containerStack addObject:[NSMutableArray array]];
+    } else if ([elementName isEqualToString:@"true"]) {
+        [self attachValue:@YES];
+    } else if ([elementName isEqualToString:@"false"]) {
+        [self attachValue:@NO];
+    } else if ([elementName isEqualToString:@"key"] ||
+               [elementName isEqualToString:@"string"] ||
+               [elementName isEqualToString:@"integer"] ||
+               [elementName isEqualToString:@"real"] ||
+               [elementName isEqualToString:@"data"] ||
+               [elementName isEqualToString:@"date"]) {
+        [self.textBuf setString:@""];
+        self.insideScalar = YES;
+    } else {
+        self.failed = YES;
+        [parser abortParsing];
+    }
+}
+
+- (void)parser:(NSXMLParser *)parser foundCharacters:(NSString *)string {
+    if (self.insideScalar) {
+        [self.textBuf appendString:string];
+    }
+}
+
+- (void)parser:(NSXMLParser *)parser
+ didEndElement:(NSString *)elementName
+  namespaceURI:(NSString *)namespaceURI
+ qualifiedName:(NSString *)qName {
+    if (self.failed) { [parser abortParsing]; return; }
+    if ([elementName isEqualToString:@"plist"]) {
+        self.insidePlist = NO;
+        return;
+    }
+    if ([elementName isEqualToString:@"dict"] || [elementName isEqualToString:@"array"]) {
+        if (self.containerStack.count == 0) {
+            self.failed = YES;
+            [parser abortParsing];
+            return;
+        }
+        id finished = self.containerStack.lastObject;
+        [self.containerStack removeLastObject];
+        [self attachValue:finished];
+        return;
+    }
+    if ([elementName isEqualToString:@"true"] || [elementName isEqualToString:@"false"]) {
+        return;
+    }
+    if ([elementName isEqualToString:@"key"]) {
+        self.insideScalar = NO;
+        [self.keyStack addObject:[self.textBuf copy]];
+        return;
+    }
+    if ([elementName isEqualToString:@"string"]) {
+        self.insideScalar = NO;
+        [self attachValue:[self.textBuf copy]];
+        return;
+    }
+    if ([elementName isEqualToString:@"integer"]) {
+        self.insideScalar = NO;
+        NSString *trimmed = [self.textBuf stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        NSScanner *sc = [NSScanner scannerWithString:trimmed];
+        long long iv = 0;
+        if (![sc scanLongLong:&iv] || !sc.isAtEnd) {
+            self.failed = YES;
+            [parser abortParsing];
+            return;
+        }
+        [self attachValue:@(iv)];
+        return;
+    }
+    if ([elementName isEqualToString:@"real"]) {
+        self.insideScalar = NO;
+        NSString *trimmed = [self.textBuf stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        NSScanner *sc = [NSScanner scannerWithString:trimmed];
+        double dv = 0.0;
+        if (![sc scanDouble:&dv] || !sc.isAtEnd) {
+            self.failed = YES;
+            [parser abortParsing];
+            return;
+        }
+        [self attachValue:@(dv)];
+        return;
+    }
+    if ([elementName isEqualToString:@"data"]) {
+        self.insideScalar = NO;
+        NSData *decoded = [[NSData alloc] initWithBase64EncodedString:self.textBuf
+                                                              options:NSDataBase64DecodingIgnoreUnknownCharacters];
+        if (!decoded) {
+            self.failed = YES;
+            [parser abortParsing];
+            return;
+        }
+        [self attachValue:decoded];
+        return;
+    }
+    if ([elementName isEqualToString:@"date"]) {
+        self.insideScalar = NO;
+        NSString *trimmed = [self.textBuf stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        NSTimeInterval secs = 0.0;
+        if (!PRParseISO8601Date(trimmed, &secs)) {
+            self.failed = YES;
+            [parser abortParsing];
+            return;
+        }
+        [self attachValue:[NSDate dateWithTimeIntervalSinceReferenceDate:secs]];
+        return;
+    }
+    self.failed = YES;
+    [parser abortParsing];
+}
+
+- (void)parser:(NSXMLParser *)parser parseErrorOccurred:(NSError *)parseError {
+    (void)parser;
+    (void)parseError;
+    self.failed = YES;
+}
+
+@end
+
+static BOOL PREncodeCanonicalSCNValue(NSMutableData *out, id value) {
+    if (!value) return NO;
+    if ([value isKindOfClass:[NSNumber class]]) {
+        NSNumber *num = (NSNumber *)value;
+        CFTypeID tid = CFGetTypeID((__bridge CFTypeRef)num);
+        if (tid == CFBooleanGetTypeID()) {
+            uint8_t pair[2] = {'B', num.boolValue ? 1 : 0};
+            [out appendBytes:pair length:2];
+            return YES;
+        }
+        const char *ot = num.objCType;
+        if (ot && (strcmp(ot, "f") == 0 || strcmp(ot, "d") == 0)) {
+            double dv = num.doubleValue;
+            if (dv == 0.0) dv = 0.0; // normalize -0.0 to +0.0
+            uint64_t bits = 0;
+            memcpy(&bits, &dv, sizeof(bits));
+            uint8_t tag = 'F';
+            [out appendBytes:&tag length:1];
+            PRAppendU64BE(out, bits);
+            return YES;
+        }
+        uint64_t iv = (uint64_t)num.longLongValue;
+        uint8_t tag = 'I';
+        [out appendBytes:&tag length:1];
+        PRAppendU64BE(out, iv);
+        return YES;
+    }
+    if ([value isKindOfClass:[NSString class]]) {
+        NSString *norm = PRNormalizeSCNSourceURL((NSString *)value);
+        NSData *utf8 = [norm dataUsingEncoding:NSUTF8StringEncoding];
+        if (!utf8) return NO;
+        PRAppendBytesTag(out, 'S', utf8);
+        return YES;
+    }
+    if ([value isKindOfClass:[NSData class]]) {
+        NSData *data = (NSData *)value;
+        if (data.length >= 8 && memcmp(data.bytes, "bplist00", 8) == 0) {
+            id nestedObj = [NSPropertyListSerialization propertyListWithData:data
+                                                                     options:NSPropertyListImmutable
+                                                                      format:NULL
+                                                                       error:nil];
+            if (nestedObj) {
+                NSData *nestedXML = [NSPropertyListSerialization dataWithPropertyList:nestedObj
+                                                                               format:NSPropertyListXMLFormat_v1_0
+                                                                              options:0
+                                                                                error:nil];
+                if (nestedXML) {
+                    PRSCNXMLPlistParser *nd = [[PRSCNXMLPlistParser alloc] init];
+                    NSXMLParser *np = [[NSXMLParser alloc] initWithData:nestedXML];
+                    np.delegate = nd;
+                    if ([np parse] && !nd.failed && nd.rootObject) {
+                        uint8_t ptag = 'P';
+                        [out appendBytes:&ptag length:1];
+                        return PREncodeCanonicalSCNValue(out, nd.rootObject);
+                    }
+                }
+            }
+        }
+        PRAppendBytesTag(out, 'D', data);
+        return YES;
+    }
+    if ([value isKindOfClass:[NSDate class]]) {
+        double secs = [(NSDate *)value timeIntervalSinceReferenceDate];
+        if (secs == 0.0) secs = 0.0;
+        uint64_t bits = 0;
+        memcpy(&bits, &secs, sizeof(bits));
+        uint8_t tag = 'T';
+        [out appendBytes:&tag length:1];
+        PRAppendU64BE(out, bits);
+        return YES;
+    }
+    if ([value isKindOfClass:[NSArray class]]) {
+        NSArray *arr = (NSArray *)value;
+        uint8_t tag = 'A';
+        [out appendBytes:&tag length:1];
+        PRAppendU64BE(out, (uint64_t)arr.count);
+        for (id elem in arr) {
+            if (!PREncodeCanonicalSCNValue(out, elem)) return NO;
+        }
+        return YES;
+    }
+    if ([value isKindOfClass:[NSDictionary class]]) {
+        NSDictionary *dict = (NSDictionary *)value;
+        NSArray *keys = [dict.allKeys sortedArrayUsingComparator:^NSComparisonResult(id a, id b) {
+            if (![a isKindOfClass:[NSString class]] || ![b isKindOfClass:[NSString class]]) {
+                return NSOrderedSame;
+            }
+            const char *sa = [(NSString *)a UTF8String];
+            const char *sb = [(NSString *)b UTF8String];
+            if (!sa || !sb) return NSOrderedSame;
+            int cmp = strcmp(sa, sb);
+            if (cmp < 0) return NSOrderedAscending;
+            if (cmp > 0) return NSOrderedDescending;
+            return NSOrderedSame;
+        }];
+        uint8_t tag = 'M';
+        [out appendBytes:&tag length:1];
+        PRAppendU64BE(out, (uint64_t)keys.count);
+        for (id keyObj in keys) {
+            if (![keyObj isKindOfClass:[NSString class]]) return NO;
+            NSString *k = (NSString *)keyObj;
+            NSData *kutf8 = [k dataUsingEncoding:NSUTF8StringEncoding];
+            if (!kutf8) return NO;
+            PRAppendBytesTag(out, 'K', kutf8);
+            if (!PREncodeCanonicalSCNValue(out, dict[k])) return NO;
+        }
+        return YES;
+    }
+    // Never silently drop unknown object types.
+    return NO;
+}
+
+static NSData * _Nullable PRCanonicalSCNData(NSString *path) {
+    NSData *raw = [NSData dataWithContentsOfFile:path];
+    if (!raw) return nil;
+    id plistObj = [NSPropertyListSerialization propertyListWithData:raw
+                                                            options:NSPropertyListImmutable
+                                                             format:NULL
+                                                              error:nil];
+    if (!plistObj) return nil;
+    NSData *xmlData = [NSPropertyListSerialization dataWithPropertyList:plistObj
+                                                                 format:NSPropertyListXMLFormat_v1_0
+                                                                options:0
+                                                                  error:nil];
+    if (!xmlData) return nil;
+    PRSCNXMLPlistParser *delegate = [[PRSCNXMLPlistParser alloc] init];
+    NSXMLParser *parser = [[NSXMLParser alloc] initWithData:xmlData];
+    parser.delegate = delegate;
+    if (![parser parse] || delegate.failed || !delegate.rootObject) {
+        return nil;
+    }
+    NSMutableData *out = [NSMutableData dataWithBytes:"INIXSCN1" length:8];
+    if (!PREncodeCanonicalSCNValue(out, delegate.rootObject)) {
+        return nil;
+    }
+    return out;
+}
+
 static NSString * _Nullable PRSHA256HexForPath(NSString *path) {
     NSFileManager *fm = [NSFileManager defaultManager];
     BOOL isDir = NO;
@@ -287,7 +651,13 @@ static NSString * _Nullable PRSHA256HexForPath(NSString *path) {
         return nil;
     }
     if (!isDir) {
-        if ([[path.pathExtension lowercaseString] isEqualToString:@"plist"]) {
+        NSString *ext = [path.pathExtension lowercaseString];
+        if ([ext isEqualToString:@"scn"]) {
+            NSData *canon = PRCanonicalSCNData(path);
+            if (!canon) return nil;
+            return PRSHA256HexForData(canon);
+        }
+        if ([ext isEqualToString:@"plist"]) {
             NSData *norm = PRNormalizedPlistData(path);
             if (norm) return PRSHA256HexForData(norm);
         }

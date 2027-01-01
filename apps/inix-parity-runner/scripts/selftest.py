@@ -764,7 +764,7 @@ int main(void) {
         sha = manifest["oracles"][tool]["expected_sha256"]
         assert isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha), f"Bad expected_sha256 for {tool}: {sha!r}"
         assert manifest["oracles"][tool]["linux_parity_status"] == "verified_generator"
-    for tool in ("actool", "metal", "scntool"):
+    for tool in ("actool", "metal"):
         assert manifest["oracles"][tool]["linux_parity_status"] == "partial", (
             f"Tool {tool} without Linux reference digest must have linux_parity_status='partial'"
         )
@@ -1431,6 +1431,59 @@ int main(void) {
     print("OK: Wave 4E release-targets.json, oracle-digests 27.3, ReleaseTargetsLogic.h C99 tests, and brace-scoped Obj-C wiring passed")
 
 
+def test_wave4j_canonical_scn_checks() -> None:
+    checks_src = open(os.path.join(APP_DIR, "Sources", "Checks.m"), "r", encoding="utf-8").read()
+    # B2: PRCanonicalSCNData must use NSXMLParser on XML plist data, never re-parse XML with NSPropertyListSerialization.
+    fn_start = checks_src.find("static NSData * _Nullable PRCanonicalSCNData(")
+    assert fn_start >= 0, "PRCanonicalSCNData missing from Checks.m"
+    fn_body = checks_src[fn_start:fn_start + 1500]
+    assert "NSXMLParser" in fn_body, "PRCanonicalSCNData must parse XML with NSXMLParser"
+    assert "PRSCNXMLPlistParser" in fn_body, "PRCanonicalSCNData must use PRSCNXMLPlistParser delegate"
+    assert "delegate.rootObject" in fn_body, "PRCanonicalSCNData must encode parsed rootObject"
+    assert fn_body.count("NSPropertyListSerialization propertyListWithData:") == 1, (
+        "PRCanonicalSCNData must not re-parse XML plist with NSPropertyListSerialization"
+    )
+    assert "INIXSCN1" in fn_body, "PRCanonicalSCNData must write INIXSCN1 canonical header"
+
+    # N4 & B2: unknown types return NO (never silently skipped), -0.0 normalized, UTF-8 byte order sort.
+    enc_start = checks_src.find("static BOOL PREncodeCanonicalSCNValue(")
+    assert enc_start >= 0, "PREncodeCanonicalSCNValue missing from Checks.m"
+    enc_body = checks_src[enc_start:fn_start]
+    assert "if (dv == 0.0) dv = 0.0;" in enc_body, "N4: must normalize -0.0 to +0.0"
+    assert "strcmp(sa, sb)" in enc_body, "N4: must sort dictionary keys by UTF-8 byte order"
+    assert "// Never silently drop unknown object types.\n    return NO;" in enc_body, (
+        "B2: PREncodeCanonicalSCNValue must return NO on unknown object types"
+    )
+
+    # Verify NSXMLParser delegate preserves CF$UID dicts as plain NSDictionary and handles all plist tags.
+    parser_start = checks_src.find("@implementation PRSCNXMLPlistParser")
+    assert parser_start >= 0, "PRSCNXMLPlistParser implementation missing"
+    parser_body = checks_src[parser_start:fn_start]
+    for tag in ("dict", "array", "key", "string", "integer", "real", "true", "false", "data", "date"):
+        assert f'@"{tag}"' in parser_body, f"PRSCNXMLPlistParser missing <{tag}> handling"
+
+    # Verify PRSHA256HexForPath routes .scn through PRCanonicalSCNData and fails closed if nil.
+    sha_start = checks_src.find("static NSString * _Nullable PRSHA256HexForPath(")
+    assert sha_start >= 0
+    sha_body = checks_src[sha_start:sha_start + 800]
+    assert 'isEqualToString:@"scn"' in sha_body and "PRCanonicalSCNData(path)" in sha_body
+    assert "if (!canon) return nil;" in sha_body
+
+    # Verify oracle-digests.json scntool entry only contains verified 27.3 key (no fabricated 26/27).
+    import json
+    manifest_path = os.path.join(APP_DIR, "Resources", "fixtures", "oracle-digests.json")
+    manifest = json.loads(open(manifest_path, "r", encoding="utf-8").read())
+    scn = manifest["oracles"]["scntool"]
+    by_xcode = scn.get("expected_sha256_by_xcode", {})
+    assert list(by_xcode.keys()) == ["27.3"], f"scntool expected_sha256_by_xcode must only have 27.3, got {list(by_xcode.keys())}"
+    assert re.fullmatch(r"[0-9a-f]{64}", by_xcode["27.3"]), "scntool 27.3 SHA-256 must be 64 lowercase hex chars"
+    ms_by_xcode = scn.get("linux_reference_ms_by_xcode", {})
+    assert list(ms_by_xcode.keys()) == ["27.3"] and 0.0 < ms_by_xcode["27.3"] < 10.0, (
+        f"scntool 27.3 Linux reference timing must be < 10 ms, got {ms_by_xcode}"
+    )
+    print("OK: Wave 4J PRCanonicalSCNData (NSXMLParser, CF$UID safe, UTF-8 sort, -0.0 norm) and scntool manifest passed")
+
+
 def main() -> int:
     test_localization()
     test_info_plist()
@@ -1440,6 +1493,7 @@ def main() -> int:
     test_pkg_gatekeeper_checks()
     test_parity_checks_logic_c99()
     test_wave4e_multi_target_and_release_targets()
+    test_wave4j_canonical_scn_checks()
     return 0
 
 
