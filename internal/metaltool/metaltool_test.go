@@ -768,6 +768,18 @@ using M = mesh<V, void, 3, 1, topology::triangle>;
 			src:     "kernel void f(device float* a [[buffer(0)]], uint i [[thread_position_in_grid]]) { a[i] = " + deepExpr + "; }",
 		},
 		{
+			name:    "deep_nested_calls",
+			file:    "deep_calls.metal",
+			wantSub: "depth",
+			src:     "kernel void f(device float* a [[buffer(0)]], uint i [[thread_position_in_grid]]) { a[i] = " + strings.Repeat("g(", 300) + "a[i]" + strings.Repeat(")", 300) + "; }",
+		},
+		{
+			name:    "deep_nested_indices",
+			file:    "deep_idx.metal",
+			wantSub: "depth",
+			src:     "kernel void f(device float* a [[buffer(0)]], uint i [[thread_position_in_grid]]) { a[i] = " + strings.Repeat("a[", 300) + "i" + strings.Repeat("]", 300) + "; }",
+		},
+		{
 			name:    "os_version_negative",
 			file:    "osv.metal",
 			osver:   "-1.0",
@@ -843,10 +855,10 @@ kernel void add(device const float* a [[buffer(0)]],
 }
 
 func TestParseAllowsModerateNesting(t *testing.T) {
-	nested := strings.Repeat("(", 20) + "a[i]" + strings.Repeat(")", 20)
+	nested := strings.Repeat("(", 100) + "a[i]" + strings.Repeat(")", 100)
 	src := "kernel void f(device float* a [[buffer(0)]], uint i [[thread_position_in_grid]]) { a[i] = " + nested + "; }"
 	if _, err := ParseMSL(src); err != nil {
-		t.Fatalf("expected 20 nested parens to parse cleanly, got: %v", err)
+		t.Fatalf("expected 100 nested parens to parse cleanly, got: %v", err)
 	}
 }
 

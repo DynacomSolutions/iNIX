@@ -431,6 +431,10 @@ func (p *mslParser) topExpr() (*MSLNode, error) {
 		return nil, err
 	}
 	if p.accept("?") {
+		if err := p.enterDepth(); err != nil {
+			return nil, err
+		}
+		defer p.leaveDepth()
 		a, err := p.topExpr()
 		if err != nil {
 			return nil, err
@@ -468,8 +472,12 @@ func (p *mslParser) unary() (*MSLNode, error) {
 	for {
 		switch p.val(0) {
 		case "[":
+			if err := p.enterDepth(); err != nil {
+				return nil, err
+			}
 			p.i++
 			idx, err := p.topExpr()
+			p.leaveDepth()
 			if err != nil {
 				return nil, err
 			}
@@ -485,16 +493,21 @@ func (p *mslParser) unary() (*MSLNode, error) {
 			}
 			e = &MSLNode{Kind: "mem", LHS: e, Name: mem}
 		case "(":
+			if err := p.enterDepth(); err != nil {
+				return nil, err
+			}
 			p.i++
 			var args []MSLNode
 			for p.val(0) != ")" && p.peek(0).kind != "eof" {
 				a, err := p.topExpr()
 				if err != nil {
+					p.leaveDepth()
 					return nil, err
 				}
 				args = append(args, *a)
 				p.accept(",")
 			}
+			p.leaveDepth()
 			if _, err := p.eat(")", ""); err != nil {
 				return nil, err
 			}
