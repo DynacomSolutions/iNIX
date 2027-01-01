@@ -984,7 +984,7 @@ def test_wave4e_multi_target_and_release_targets() -> None:
         assert oracles["ibtool"]["expected_sha256_by_xcode"][xver] == (
             "23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e"
         )
-        assert oracles["ibtool"]["linux_reference_ms_by_xcode"][xver] == 244.935
+        assert oracles["ibtool"]["linux_reference_ms_by_xcode"][xver] == 7.209
 
     # 2b. Verify Checks.m wires BOTH two-step metal -> Shader.metallib pipeline AND PRCanonicalSCNData.
     with open(os.path.join(APP_DIR, "Sources", "Checks.m"), "r", encoding="utf-8") as fh:
