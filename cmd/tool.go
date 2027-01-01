@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"inix/inix/internal"
+	"inix/inix/internal/ibtool"
 	"inix/inix/internal/scntool"
 )
 
@@ -40,12 +41,33 @@ var scntoolCmd = &cobra.Command{
 	},
 }
 
+var ibtoolCmd = &cobra.Command{
+	Use:   "ibtool [flags] <input.xib>",
+	Short: "Compile a macOS Interface Builder (.xib) document into a NIBArchive (.nib)",
+	Args:  cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		outPath, _ := cmd.Flags().GetString("compile")
+		minTarget, _ := cmd.Flags().GetString("minimum-deployment-target")
+		if err := ibtool.Compile(ibtool.CompileOptions{
+			InputPath:               args[0],
+			OutputPath:              outPath,
+			MinimumDeploymentTarget: minTarget,
+		}); err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), err)
+			os.Exit(internal.ExitFail)
+		}
+		return nil
+	},
+}
+
 func init() {
 	scntoolCmd.Flags().String("convert", "", "input COLLADA (.dae) file")
 	scntoolCmd.Flags().String("format", "scn", "output format (scn)")
 	scntoolCmd.Flags().String("output", "", "output SceneKit (.scn) file")
 	scntoolCmd.Flags().String("xcode", "27.3", "target Xcode SceneKit schema version (27.3)")
-	toolCmd.AddCommand(scntoolCmd)
+	ibtoolCmd.Flags().String("compile", "", "output NIBArchive (.nib) file")
+	ibtoolCmd.Flags().String("minimum-deployment-target", "", "minimum macOS deployment target")
+	toolCmd.AddCommand(scntoolCmd, ibtoolCmd)
 	rootCmd.AddCommand(toolCmd)
 }
 

@@ -51,14 +51,14 @@
       "fixture": "MainMenu.xib",
       "linux_parity_status": "verified_generator",
       "linux_reference_host": "Linux x86_64 (median of 5 warm runs)",
-      "linux_reference_ms": 244.935,
+      "linux_reference_ms": 7.209,
       "linux_reference_ms_by_xcode": {
-        "26": 244.935,
-        "27": 244.935,
-        "27.3": 244.935
+        "26": 7.209,
+        "27": 7.209,
+        "27.3": 7.209
       },
-      "linux_reference_note": "Single Linux measurement with scripts/ib/xib2nib.py on MainMenu.xib (5 warm samples: 244.935, 262.026, 258.797, 228.587, 223.215 ms; median 244.935 ms), reused for 26, 27, and 27.3. Xcode 27.3 digest parity is inferred from 26/27 pending M3 Max Xcode 27.3 hardware verification.",
-      "source": "iNIX scripts/ib/xib2nib.py + scripts/ib/macnib.py (MainMenu.xib)"
+      "linux_reference_note": "Measured with native Go binary `inix tool ibtool --compile MainMenu.nib apps/inix-parity-runner/Resources/fixtures/MainMenu.xib` on Linux x86_64 (5 warm samples: 7.340, 7.209, 7.375, 6.125, 6.985 ms; median 7.209 ms), reused for 26, 27, and 27.3. M3 Max Xcode 27.3 (27C47) verified MainMenu.nib SHA-256 23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e byte-for-byte in the v1.1.6 hardware report (18.983 ms on M3 Max).",
+      "source": "iNIX native Go `inix tool ibtool` (internal/ibtool, MainMenu.xib; Xcode 27.3 / 27C47 verified on M3 Max)"
     },
     "metal": {
       "expected_sha256": "e1e5766d9d56c07eab97728755a2650aa7f29a987f432c6af58e762734882c2b",
