@@ -628,18 +628,32 @@ int main(void) {
     assert(PRLogicXcodeVersionMatchesKey("27.2", "27.1") == 0);
     assert(PRLogicXcodeVersionMatchesKey(NULL, "26") == 0);
     /* Without Linux reference ratio or parity workload -> yellow Needs Hardware (never Verified!) */
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 0.0, 0.0, 1) == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.2, 0.0, 9) == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    /* Ratio >= 1.0 (mac_ms / linux_ms: Mac 10ms vs Linux 5ms = 2.0x faster) -> Verified */
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 10.0, 5.0, 9) == PR_LOGIC_CODE_PASS);
-    /* Ratio == 1.0 (Mac 5ms vs Linux 5ms = 1.0x) -> Verified */
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.0, 5.0, 9) == PR_LOGIC_CODE_PASS);
-    /* Ratio < 1.0 (mac_ms / linux_ms: Mac 5ms vs Linux 10ms = 0.5x slower) -> Warn */
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.0, 10.0, 9) == PR_LOGIC_CODE_WARN);
-    assert(PRLogicEvaluatePerfBaseline(0, 1, 1, 10.0, 5.0, 9) == PR_LOGIC_CODE_NEEDS_HARDWARE);
-    assert(PRLogicEvaluatePerfBaseline(1, 0, 1, 10.0, 5.0, 9) == PR_LOGIC_CODE_WARN);
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, -1.0, 5.0, 9) == PR_LOGIC_CODE_WARN);
-    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 10.0, 5.0, 0) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicComputePerfRatio(10.0, 5.0) == 2.0);
+    assert(PRLogicComputePerfRatio(5.0, 10.0) == 0.5);
+    assert(PRLogicComputePerfRatio(0.0, 5.0) < 0.0);
+    assert(PRLogicComputePerfRatio(10.0, 0.0) < 0.0);
+    assert(PRLogicComputePerfRatio(-1.0, 5.0) < 0.0);
+    assert(PRLogicComputePerfRatio(NAN, 5.0) < 0.0);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 0, 0, 0, 0.0) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 0, 0, 0.0) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    /* Missing one expected tool (momc 4.05x, coremlc missing) -> Needs Hardware, never Verified! */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 1, 0, 4.05) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    /* More compared than expected (invariant mismatch) -> Needs Hardware, never Verified! */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 3, 0, 1.5) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    /* One tool below 1:1 (coremlc 0.89x + momc 4.05x, aggregate would be 2.91x) -> Warn, never Verified! */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 2, 1, 0.89) == PR_LOGIC_CODE_WARN);
+    /* All expected tools compared and >= 1.0x -> Verified */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 2, 0, 1.0) == PR_LOGIC_CODE_PASS);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 2, 0, 1.45) == PR_LOGIC_CODE_PASS);
+    /* Defensive guards: min_ratio < 1.0 or NaN -> Warn even if below count is 0 */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 2, 0, 0.999) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 2, 0, NAN) == PR_LOGIC_CODE_WARN);
+    /* Non-Apple Silicon -> Needs Hardware; missing brand/OS -> Warn */
+    assert(PRLogicEvaluatePerfBaseline(0, 1, 1, 2, 2, 0, 2.0) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    assert(PRLogicEvaluatePerfBaseline(1, 0, 1, 2, 2, 0, 2.0) == PR_LOGIC_CODE_WARN);
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 0, 2, 2, 0, 2.0) == PR_LOGIC_CODE_WARN);
+    /* Non-Apple Silicon -> Needs Hardware (even if a ratio is passed, per ParityChecksLogic.h contract) */
+    assert(PRLogicEvaluatePerfBaseline(0, 1, 1, 2, 2, 1, 0.5) == PR_LOGIC_CODE_NEEDS_HARDWARE);
 
     /* 10. Status key mapping */
     assert(strcmp(PRLogicCodeToStatusKey(PR_LOGIC_CODE_PASS), "pass") == 0);
@@ -1216,7 +1230,7 @@ int main(void) {
     assert "PRRelIsPrereleaseTag(" in sync_body
     assert "PRRelIsStableParityRunnerTag(" in sync_body
     assert "if (tagCount == 0)" in sync_body
-    assert "if (failedTags.count > 0)" in sync_body
+    assert "if (failedTags.count > 0 || matched.count == 0)" in sync_body
     assert "expectedContentLength" in sync_body and "kPRMaxAtomFeedBytes" in sync_body
     assert "sumsCache" in sync_body
     sync_api_body = _extract_brace_block(rel_src, "+ (void)syncReleaseTargetsViaAPIWithSpecs:")
@@ -1244,9 +1258,12 @@ int main(void) {
     assert "PRRelExtractAtomReleaseTags(" in upd_check_body
     assert "PRRelIsStableParityRunnerTag(" in upd_check_body
     assert "if (tagCount == 0)" in upd_check_body
-    assert "PRRelFindAssetInSha256Sums(" in upd_check_body
-    assert 'hasPrefix:@"iNIX-Parity-Runner-"' in upd_check_body
-    assert "for (NSDictionary<NSString *, id> *cand in candidates)" in upd_check_body
+    assert "if (!sawStableParityTag)" in upd_check_body
+    upd_cand_loop = _extract_brace_block(upd_check_body, "for (NSDictionary<NSString *, id> *cand in candidates)")
+    assert "if (shaData.length == 0 || !shaText || shaText.length == 0)" in upd_cand_loop
+    assert "sawFetchFailure = YES;" in upd_cand_loop
+    assert "PRRelFindAssetInSha256Sums(" in upd_cand_loop
+    assert 'hasPrefix:@"iNIX-Parity-Runner-"' in upd_cand_loop
     assert "kPRMaxAtomFeedBytes" in upd_check_body
     assert "feedMode = YES;" in upd_check_body
     upd_fetch_body = _extract_brace_block(upd_src, "+ (nullable NSData *)fetchChecksumsSynchronously:")
@@ -1254,11 +1271,89 @@ int main(void) {
     upd_api_body = _extract_brace_block(upd_src, "+ (void)checkForUpdatesViaAPIWithCurrentVersion:")
     assert "rate limit" in upd_api_body.lower()
 
-    # Release workflow marks prerelease tags with -pre for unambiguous Atom filtering.
+    # Release workflow marks prerelease tags with -pre and enforces strict X.Y.Z version input.
     repo_root = os.path.abspath(os.path.join(APP_DIR, "..", ".."))
     wf_path = os.path.join(repo_root, ".github", "workflows", "inix-parity-runner-release.yml")
     wf_src = open(wf_path, "r", encoding="utf-8").read()
     assert "inputs.prerelease && '-pre' || ''" in wf_src
+    assert r're.fullmatch(r"\A[0-9]+\.[0-9]+\.[0-9]+\Z", version)' in wf_src
+
+    # Wave 4G: Run button immediate disable/spinner, queued-run-after-sync, and perf_baseline wiring.
+    run_controls_body = _extract_brace_block(app_src, "- (void)updateRunControlsState")
+    assert "BOOL busy = (self.isRunning || self.runQueuedAfterSync);" in run_controls_body
+    assert "self.runButton.enabled = NO;" in run_controls_body
+    assert "self.jsonCopyButton.enabled = NO;" in run_controls_body
+    assert "self.exportButton.enabled = NO;" in run_controls_body
+    assert "[self.runSpinner startAnimation:nil];" in run_controls_body
+    assert "[self.runSpinner stopAnimation:nil];" in run_controls_body
+    assert "button.downloading" in run_controls_body
+
+    apply_loc_body = _extract_brace_block(app_src, "- (void)applyLocalization")
+    assert "if (self.runQueuedAfterSync)" in apply_loc_body
+    assert 'text:@"summary.waiting_sync"' in apply_loc_body
+
+    run_all_body = _extract_brace_block(app_src, "- (void)runAllChecks:")
+    assert "if (self.isRunning) return;" in run_all_body
+    assert "if (self.isSyncingReleases)" in run_all_body
+    assert "self.runQueuedAfterSync = YES;" in run_all_body
+    assert "self.isRunning = YES;" in run_all_body
+    assert "self.isDownloadingTargets = YES;" in run_all_body
+    assert "[self updateRunControlsState];" in run_all_body
+    assert run_all_body.find("[self updateRunControlsState];") < run_all_body.find(
+        "ensureSelectedRemoteTargetsDownloaded:"
+    ), "Wave 4G: runButton must be disabled and spinner started BEFORE downloading targets"
+
+    sync_clicked_body = _extract_brace_block(app_src, "- (void)syncReleasesClicked:")
+    assert "if (self.runQueuedAfterSync)" in sync_clicked_body
+    assert "self.runQueuedAfterSync = NO;" in sync_clicked_body
+    assert "[self runAllChecks:nil];" in sync_clicked_body
+
+    # perf_baseline must read real same-workload oracle timings against oracle-digests.json linux_reference_ms.
+    for tool in ("coremlc", "momc"):
+        lref = oracles[tool].get("linux_reference_ms")
+        assert isinstance(lref, (int, float)) and lref >= 1.0, (
+            f"linux_reference_ms for {tool} must be realistic (>= 1.0 ms), got {lref!r}"
+        )
+        assert isinstance(oracles[tool].get("linux_reference_note"), str) and oracles[tool]["linux_reference_note"].strip(), (
+            f"Missing linux_reference_note provenance for {tool}"
+        )
+    assert "INIX_COREML_XCODE=27" in oracles["coremlc"]["linux_reference_note"]
+    assert "reused from INIX_COREML_XCODE=27" in oracles["coremlc"]["linux_reference_note"]
+    assert oracles["coremlc"]["linux_reference_ms"] == 52.305
+    for xver in ("26", "27", "27.3"):
+        assert oracles["coremlc"]["linux_reference_ms_by_xcode"][xver] == 52.305
+
+    # Scope oracleResults wiring assertions inside both main.m (PRRunHeadless) and AppDelegate.m (runChecksWithSelectedTargets:).
+    main_src = open(os.path.join(APP_DIR, "Sources", "main.m"), "r", encoding="utf-8").read()
+    headless_body = _extract_brace_block(main_src, "static int PRRunHeadless(")
+    assert 'windowInfo[@"oracleResults"] = r.metadata[@"oracles"];' in headless_body, (
+        "main.m PRRunHeadless must forward xcode_resource_oracles results into windowInfo"
+    )
+
+    oracles_check_body = _extract_brace_block(checks_src, 'else if ([checkID isEqualToString:@"xcode_resource_oracles"])')
+    assert "warmSamples" in oracles_check_body and "warm median of 3 runs" in oracles_check_body, (
+        "N3: xcode_resource_oracles must compute warm median of 3 runs after warm-up for fast tools"
+    )
+    assert "warmMedianAvailable" in oracles_check_body, (
+        "R2-N1: xcode_resource_oracles must record warmMedianAvailable so cold runs never feed perf_baseline"
+    )
+
+    perf_body = _extract_brace_block(checks_src, 'else if ([checkID isEqualToString:@"perf_baseline"])')
+    assert 'windowInfo[@"oracleResults"]' in perf_body
+    assert "PRLogicComputePerfRatio(" in perf_body
+    assert "linux_reference_ms_by_xcode" in perf_body
+    assert "PRLogicEvaluatePerfBaseline(" in perf_body
+    assert "expectedTools" in perf_body and "comparedTools" in perf_body and "toolsBelowParity" in perf_body
+    assert "warmMedianAvailable" in perf_body and "!warmFlag.boolValue" in perf_body, (
+        "R2-N1: perf_baseline must treat tools without warmMedianAvailable as unmeasured"
+    )
+    assert "unmappedTools" in perf_body and "Excluded tools (no Linux reference timing)" in perf_body, (
+        "R2-N2: perf_baseline must record and log unmappedTools excluded from the gate"
+    )
+    assert "floor(r * 1000.0) / 1000.0" in perf_body, "N4: must truncate ratios < 1.0 down to avoid printing 1.00x on warn"
+    assert re.search(r"\bprobe(?:Duration)?Ms\b", perf_body) is None, (
+        "perf_baseline must never reference probeMs or probeDurationMs"
+    )
 
     # B4, B5, N6 in AppDelegate.m
     did_launch_body = _extract_brace_block(app_src, "- (void)applicationDidFinishLaunching:")
@@ -1267,6 +1362,11 @@ int main(void) {
 
     run_checks_body = _extract_brace_block(app_src, "- (void)runChecksWithSelectedTargets:")
     assert "self.lastRunTargetPaths = [targets copy];" in run_checks_body, "N6: must snapshot targets used for Run All"
+    assert 'runInfo[@"oracleResults"] = updated.metadata[@"oracles"];' in run_checks_body, (
+        "AppDelegate runChecksWithSelectedTargets: must forward xcode_resource_oracles results into runInfo"
+    )
+    assert "self.isRunning = NO;" in run_checks_body, "runChecksWithSelectedTargets: must reset isRunning when finished"
+    assert "self.isDownloadingTargets = NO;" in run_checks_body, "runChecksWithSelectedTargets: must reset isDownloadingTargets"
     assert "PRCheckStatusFail" in run_checks_body and "failedRemoteItems" in run_checks_body, (
         "B4: failed remote downloads must be recorded as explicit PRCheckStatusFail results"
     )

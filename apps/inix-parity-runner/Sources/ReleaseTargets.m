@@ -485,7 +485,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                 [matched addObject:found];
             }
 
-            if (failedTags.count > 0) {
+            if (failedTags.count > 0 || matched.count == 0) {
                 [self syncReleaseTargetsViaAPIWithSpecs:specs completion:completion];
                 return;
             }
