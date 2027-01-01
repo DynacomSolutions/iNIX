@@ -16,6 +16,13 @@
       },
       "fixture": "Tiny.mlmodel",
       "linux_parity_status": "verified_generator",
+      "linux_reference_host": "Linux x86_64 (median of 5 warm runs)",
+      "linux_reference_ms": 52.305,
+      "linux_reference_ms_by_xcode": {
+        "26": 52.305,
+        "27": 52.305,
+        "27.3": 52.305
+      },
       "source": "iNIX scripts/appletools/coreml.py (INIX_COREML_XCODE=26,27; 27.3 verified on M3 Max Xcode 27.3)"
     },
     "ibtool": {
@@ -39,6 +46,13 @@
       },
       "fixture": "Fixture.xcdatamodeld",
       "linux_parity_status": "verified_generator",
+      "linux_reference_host": "Linux x86_64 (median of 5 warm runs)",
+      "linux_reference_ms": 87.774,
+      "linux_reference_ms_by_xcode": {
+        "26": 87.774,
+        "27": 92.025,
+        "27.1": 92.203
+      },
       "source": "iNIX scripts/appletools/coredata.py (INIX_COREDATA_XCODE=26,27,27.1)"
     },
     "scntool": {

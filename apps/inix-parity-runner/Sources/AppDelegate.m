@@ -44,6 +44,9 @@
 @property (strong, nonatomic) NSMutableArray<PRTargetItem *> *targetItems;
 @property (copy, nonatomic) NSArray<NSString *> *lastRunTargetPaths;
 @property (assign, nonatomic) BOOL isSyncingReleases;
+@property (assign, nonatomic) BOOL runQueuedAfterSync;
+@property (assign, nonatomic) BOOL isDownloadingTargets;
+@property (copy, nonatomic, nullable) NSString *activeRunStatusText;
 @property (copy, nonatomic, nullable) NSString *releaseSyncStatusText;
 @property (strong, nonatomic) NSTextField *titleLabel;
 @property (strong, nonatomic) NSTextField *subtitleLabel;
@@ -61,6 +64,7 @@
 @property (strong, nonatomic) NSButton *syncReleasesButton;
 @property (strong, nonatomic) NSButton *quarantineCheckbox;
 @property (strong, nonatomic) NSButton *runButton;
+@property (strong, nonatomic) NSProgressIndicator *runSpinner;
 @property (strong, nonatomic) NSButton *jsonCopyButton;
 @property (strong, nonatomic) NSButton *exportButton;
 @property (copy, nonatomic, nullable) NSDictionary<NSString *, id> *cachedHostMetadata;
@@ -87,6 +91,9 @@
         _targetItems = [NSMutableArray array];
         _lastRunTargetPaths = @[];
         _isSyncingReleases = NO;
+        _runQueuedAfterSync = NO;
+        _isDownloadingTargets = NO;
+        _activeRunStatusText = nil;
         _releaseSyncStatusText = nil;
         _runQuarantineProbe = YES;
         _isRunning = NO;
@@ -467,12 +474,20 @@
     self.runButton = [NSButton buttonWithTitle:@"" target:self action:@selector(runAllChecks:)];
     self.runButton.bezelStyle = NSBezelStyleRounded;
     self.runButton.keyEquivalent = @"\r";
+    self.runSpinner = [[NSProgressIndicator alloc] init];
+    self.runSpinner.style = NSProgressIndicatorStyleSpinning;
+    self.runSpinner.controlSize = NSControlSizeSmall;
+    self.runSpinner.indeterminate = YES;
+    self.runSpinner.displayedWhenStopped = NO;
+    [self.runSpinner setContentHuggingPriority:NSLayoutPriorityRequired
+                                forOrientation:NSLayoutConstraintOrientationHorizontal];
     self.jsonCopyButton = [NSButton buttonWithTitle:@"" target:self action:@selector(copyReportJSON:)];
     self.exportButton = [NSButton buttonWithTitle:@"" target:self action:@selector(exportReports:)];
     self.summaryLabel = [NSTextField wrappingLabelWithString:@""];
     self.summaryLabel.font = [NSFont systemFontOfSize:12.5];
     self.summaryLabel.textColor = [NSColor secondaryLabelColor];
     [actionRow addArrangedSubview:self.runButton];
+    [actionRow addArrangedSubview:self.runSpinner];
     [actionRow addArrangedSubview:self.jsonCopyButton];
     [actionRow addArrangedSubview:self.exportButton];
     [actionRow addArrangedSubview:self.summaryLabel];
@@ -661,20 +676,33 @@
     self.syncReleasesButton.enabled = (!self.isSyncingReleases && !self.isRunning);
 }
 
+- (void)updateRunControlsState {
+    BOOL busy = (self.isRunning || self.runQueuedAfterSync);
+    if (busy) {
+        NSString *titleKey = self.isDownloadingTargets ? @"button.downloading" : @"button.running";
+        self.runButton.title = [PRLocalizer text:titleKey language:self.language];
+        self.runButton.enabled = NO;
+        self.jsonCopyButton.enabled = NO;
+        self.exportButton.enabled = NO;
+        [self.runSpinner startAnimation:nil];
+    } else {
+        self.runButton.title = [PRLocalizer text:@"button.run_all" language:self.language];
+        self.runButton.enabled = YES;
+        self.jsonCopyButton.enabled = (self.hasCompletedRun && !self.isRunning);
+        self.exportButton.enabled = (self.hasCompletedRun && !self.isRunning);
+        [self.runSpinner stopAnimation:nil];
+    }
+}
+
 - (void)applyLocalization {
     self.window.title = [PRLocalizer text:@"app.title" language:self.language];
     self.titleLabel.stringValue = [PRLocalizer text:@"app.title" language:self.language];
     self.subtitleLabel.stringValue = [PRLocalizer text:@"app.subtitle" language:self.language];
     self.dropHintLabel.stringValue = [PRLocalizer text:@"target.drop_hint" language:self.language];
     self.quarantineCheckbox.title = [PRLocalizer text:@"options.quarantine" language:self.language];
-    self.runButton.title = self.isRunning
-        ? [PRLocalizer text:@"button.running" language:self.language]
-        : [PRLocalizer text:@"button.run_all" language:self.language];
-    self.runButton.enabled = !self.isRunning;
     self.jsonCopyButton.title = [PRLocalizer text:@"button.copy_json" language:self.language];
-    self.jsonCopyButton.enabled = (self.hasCompletedRun && !self.isRunning);
     self.exportButton.title = [PRLocalizer text:@"button.export" language:self.language];
-    self.exportButton.enabled = (self.hasCompletedRun && !self.isRunning);
+    [self updateRunControlsState];
     [self updateTargetControlsLocalization];
     [self.targetsTable reloadData];
     [self updateFooterLocalization];
@@ -785,8 +813,8 @@
 }
 
 - (void)updateSummaryLabel {
-    if (self.isRunning) {
-        self.summaryLabel.stringValue = [PRLocalizer text:@"summary.running" language:self.language];
+    if (self.isRunning || self.runQueuedAfterSync) {
+        self.summaryLabel.stringValue = self.activeRunStatusText ?: [PRLocalizer text:@"summary.running" language:self.language];
         return;
     }
     NSUInteger passCount = 0, needsHwCount = 0, partialCount = 0, warnCount = 0, failCount = 0, skipCount = 0;
@@ -969,6 +997,10 @@
             self.releaseSyncStatusText = [NSString stringWithFormat:fmt, (unsigned long)items.count];
         }
         [self updateTargetControlsLocalization];
+        if (self.runQueuedAfterSync) {
+            self.runQueuedAfterSync = NO;
+            [self runAllChecks:nil];
+        }
     }];
 }
 
@@ -1037,21 +1069,48 @@
     BOOL qProbe = self.runQuarantineProbe;
     PRLanguage lang = self.language;
 
+    self.isDownloadingTargets = NO;
+    if (runnableCount > 0 && snapshot.count > 0) {
+        NSString *progFmt = [PRLocalizer text:@"summary.running_progress" language:lang];
+        self.activeRunStatusText = [NSString stringWithFormat:progFmt,
+                                    1UL,
+                                    (unsigned long)runnableCount,
+                                    [PRLocalizer text:snapshot[0].titleKey language:lang]];
+    } else {
+        self.activeRunStatusText = [PRLocalizer text:@"summary.running" language:lang];
+    }
+
     [self applyLocalization];
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSDictionary<NSString *, id> *hostMeta = [PRRunner collectHostMetadata];
+        NSMutableDictionary<NSString *, id> *runInfo = [windowInfo mutableCopy];
         for (NSUInteger idx = 0; idx < runnableCount && idx < snapshot.count; idx++) {
             NSString *cid = snapshot[idx].checkID;
             PRCheckResult *updated = [PRRunner runCheckWithID:cid
                                                   targetPaths:targets
                                            runQuarantineProbe:qProbe
                                                      language:lang
-                                                   windowInfo:windowInfo];
+                                                   windowInfo:runInfo];
+            if ([cid isEqualToString:@"xcode_resource_oracles"] &&
+                [updated.metadata[@"oracles"] isKindOfClass:[NSArray class]]) {
+                runInfo[@"oracleResults"] = updated.metadata[@"oracles"];
+            }
+            NSString *nextStatus = nil;
+            if (idx + 1 < runnableCount && idx + 1 < snapshot.count) {
+                NSString *progFmt = [PRLocalizer text:@"summary.running_progress" language:lang];
+                nextStatus = [NSString stringWithFormat:progFmt,
+                              (unsigned long)(idx + 2),
+                              (unsigned long)runnableCount,
+                              [PRLocalizer text:snapshot[idx + 1].titleKey language:lang]];
+            }
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (idx < self.results.count) {
                     updated.expanded = self.results[idx].expanded;
                     self.results[idx] = updated;
+                }
+                if (nextStatus) {
+                    self.activeRunStatusText = nextStatus;
                 }
                 [self rebuildChecksUI];
                 [self updateSummaryLabel];
@@ -1061,6 +1120,8 @@
             self.cachedHostMetadata = hostMeta;
             self.hasCompletedRun = YES;
             self.isRunning = NO;
+            self.isDownloadingTargets = NO;
+            self.activeRunStatusText = nil;
             [self applyLocalization];
         });
     });
@@ -1069,8 +1130,20 @@
 - (void)runAllChecks:(id)sender {
     (void)sender;
     if (self.isRunning) return;
+    if (self.isSyncingReleases) {
+        self.runQueuedAfterSync = YES;
+        self.activeRunStatusText = [PRLocalizer text:@"summary.waiting_sync" language:self.language];
+        [self updateRunControlsState];
+        [self updateTargetControlsLocalization];
+        [self updateSummaryLabel];
+        return;
+    }
     self.isRunning = YES;
+    self.isDownloadingTargets = YES;
+    self.activeRunStatusText = [PRLocalizer text:@"summary.downloading_targets" language:self.language];
+    [self updateRunControlsState];
     [self updateTargetControlsLocalization];
+    [self updateSummaryLabel];
 
     // N6: snapshot selected target items at the start of Run All so a mid-run catalog sync cannot mutate them.
     NSArray<PRTargetItem *> *itemsSnapshot = [self.targetItems copy];
@@ -1078,9 +1151,12 @@
                                                           progress:^(NSString *detail) {
         NSString *fmt = [PRLocalizer text:@"target.downloading" language:self.language];
         self.releaseSyncStatusText = [NSString stringWithFormat:fmt, detail ?: @""];
+        self.activeRunStatusText = [NSString stringWithFormat:fmt, detail ?: @""];
         [self updateTargetControlsLocalization];
+        [self updateSummaryLabel];
         [self.targetsTable reloadData];
     } completion:^(NSArray<PRTargetItem *> *failedItems, NSError *firstError) {
+        self.isDownloadingTargets = NO;
         if (failedItems.count > 0) {
             NSString *fmt = [PRLocalizer text:@"target.sync_failed" language:self.language];
             self.releaseSyncStatusText = [NSString stringWithFormat:fmt, firstError.localizedDescription ?: @"download error"];

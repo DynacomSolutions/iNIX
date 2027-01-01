@@ -515,6 +515,19 @@ static inline int PRLogicXcodeVersionMatchesKey(const char *host_version, const 
 }
 
 /*
+ * Compute same-workload performance parity ratio: mac_ms / linux_ref_ms.
+ * Returns -1.0 if either input is non-positive, NaN, or out of bounds.
+ */
+static inline double PRLogicComputePerfRatio(double mac_ms, double linux_ref_ms) {
+    if (mac_ms != mac_ms || linux_ref_ms != linux_ref_ms) return -1.0;
+    if (mac_ms <= 0.0 || linux_ref_ms <= 0.0) return -1.0;
+    if (mac_ms > 1e15 || linux_ref_ms > 1e15) return -1.0;
+    double ratio = mac_ms / linux_ref_ms;
+    if (ratio != ratio || ratio <= 0.0 || ratio > 1e15) return -1.0;
+    return ratio;
+}
+
+/*
  * Per PARITY-INVARIANT.md §4, Verified requires Linux to be at least as fast as
  * Apple Silicon on the same workload: ratio = mac_ms / linux_ms >= 1.0.
  * Without a same-workload Linux reference baseline (linux_ref_ms <= 0), return
@@ -540,10 +553,10 @@ static inline int PRLogicEvaluatePerfBaseline(int is_apple_silicon,
     if (!has_brand) {
         return PR_LOGIC_CODE_WARN;
     }
-    if (linux_ref_ms <= 0.0 || raw_mac_duration_ms <= 0.0) {
+    double ratio = PRLogicComputePerfRatio(raw_mac_duration_ms, linux_ref_ms);
+    if (ratio < 0.0) {
         return PR_LOGIC_CODE_NEEDS_HARDWARE;
     }
-    double ratio = raw_mac_duration_ms / linux_ref_ms;
     return (ratio >= 1.0) ? PR_LOGIC_CODE_PASS : PR_LOGIC_CODE_WARN;
 }
 

@@ -571,6 +571,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         }
 
         // Collect strictly newer stable tags (reject prereleases like -pre, -rc, -alpha, -beta).
+        BOOL sawStableParityTag = NO;
         NSMutableArray<NSDictionary<NSString *, id> *> *candidates = [NSMutableArray array];
         for (int i = 0; i < tagCount; i++) {
             if (!PRRelIsStableParityRunnerTag(tags[i])) continue;
@@ -579,8 +580,13 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             NSString *verPart = [tag substringFromIndex:kPRUpdateTagPrefix.length];
             PRAppVersion *candidateVer = [PRAppVersion parseVersionString:verPart buildString:nil];
             if (!candidateVer) continue;
+            sawStableParityTag = YES;
             if ([candidateVer compare:currentVersion] != NSOrderedDescending) continue;
             [candidates addObject:@{ @"tag": tag, @"version": candidateVer }];
+        }
+        if (!sawStableParityTag) {
+            [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
+            return;
         }
         if (candidates.count == 0) {
             dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, nil); });
@@ -612,14 +618,18 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                     continue;
                 }
                 NSString *shaText = [[NSString alloc] initWithData:shaData encoding:NSUTF8StringEncoding];
+                if (shaData.length == 0 || !shaText || shaText.length == 0) {
+                    sawFetchFailure = YES;
+                    continue;
+                }
                 char assetNameBuf[256];
                 char assetShaBuf[65];
-                if (!shaText || !PRRelFindAssetInSha256Sums(shaText.UTF8String,
-                                                            "-arm64.zip",
-                                                            assetNameBuf,
-                                                            sizeof(assetNameBuf),
-                                                            assetShaBuf,
-                                                            sizeof(assetShaBuf))) {
+                if (!PRRelFindAssetInSha256Sums(shaText.UTF8String,
+                                                "-arm64.zip",
+                                                assetNameBuf,
+                                                sizeof(assetNameBuf),
+                                                assetShaBuf,
+                                                sizeof(assetShaBuf))) {
                     continue;
                 }
                 NSString *assetName = [NSString stringWithUTF8String:assetNameBuf];

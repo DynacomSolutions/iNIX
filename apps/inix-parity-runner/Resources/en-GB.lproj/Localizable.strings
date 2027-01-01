@@ -13,7 +13,7 @@
 "target.sync_done" = "Synced %lu release target(s) from GitHub Releases.";
 "target.sync_failed" = "Release sync failed: %@";
 "target.downloading" = "Downloading %@…";
-"target.drop_hint" = "Drop one or more .app, .dmg, .pkg, or .zip files here, or sync GitHub Releases to verify Gatekeeper and signing.";
+"target.drop_hint" = "Drop one or more .app, .dmg, .pkg, or .zip files here, or sync GitHub Releases. Remote .dmg files are downloaded once into local cache (Cached) to verify the disk image container separately from the running .app.";
 "target.col_use" = "Use";
 "target.col_name" = "Target";
 "target.col_source" = "Type / Source";
@@ -30,6 +30,7 @@
 "options.quarantine" = "Run quarantine xattr probe on a temporary copy";
 "button.run_all" = "Run All Parity Tests";
 "button.running" = "Running…";
+"button.downloading" = "Downloading…";
 "button.export" = "Export Report…";
 "button.copy_json" = "Copy Report JSON";
 "copy.success" = "Copied JSON report to clipboard.";
@@ -49,6 +50,9 @@
 "status.skipped" = "Skipped";
 "summary.idle" = "Ready to run 9 native macOS ARM64 parity checks.";
 "summary.running" = "Running native parity checks…";
+"summary.downloading_targets" = "Downloading selected release targets…";
+"summary.waiting_sync" = "Waiting for GitHub Releases sync to finish before starting checks…";
+"summary.running_progress" = "Running checks (%lu/%lu): %@";
 "summary.format" = "Verified: %lu · Needs Hardware: %lu · Partial: %lu · Warn: %lu · Failed: %lu · Skipped: %lu";
 "export.title" = "Export Parity Report";
 "export.message" = "Choose a folder for the timestamped JSON and standalone HTML reports.";

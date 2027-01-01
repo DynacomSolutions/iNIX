@@ -13,7 +13,7 @@
 "target.sync_done" = "ซิงค์เป้าหมายรีลีสจำนวน %lu รายการจาก GitHub Releases แล้ว";
 "target.sync_failed" = "ซิงค์รีลีสไม่สำเร็จ: %@";
 "target.downloading" = "กำลังดาวน์โหลด %@…";
-"target.drop_hint" = "วางไฟล์ .app, .dmg, .pkg หรือ .zip ที่นี่ หรือซิงค์ GitHub Releases เพื่อตรวจสอบ Gatekeeper และการลงนามโค้ด";
+"target.drop_hint" = "วางไฟล์ .app, .dmg, .pkg หรือ .zip ที่นี่ หรือซิงค์ GitHub Releases ไฟล์ .dmg ระยะไกลจะดาวน์โหลดครั้งเดียวเก็บไว้ในแคชในเครื่อง (แคชแล้ว) เพื่อตรวจสอบอิมเมจดิสก์แยกจากแอป .app ที่กำลังรัน";
 "target.col_use" = "ใช้";
 "target.col_name" = "เป้าหมาย";
 "target.col_source" = "ชนิด / แหล่งที่มา";
@@ -30,6 +30,7 @@
 "options.quarantine" = "ทดสอบ quarantine xattr บนสำเนาชั่วคราว";
 "button.run_all" = "รันการทดสอบทั้งหมด";
 "button.running" = "กำลังรัน…";
+"button.downloading" = "กำลังดาวน์โหลด…";
 "button.export" = "ส่งออกรายงาน…";
 "button.copy_json" = "คัดลอกรายงาน JSON";
 "copy.success" = "คัดลอกรายงาน JSON ไปยังคลิปบอร์ดแล้ว";
@@ -49,6 +50,9 @@
 "status.skipped" = "ข้าม";
 "summary.idle" = "พร้อมรันการทดสอบความเข้ากันได้ macOS ARM64 จำนวน 9 รายการ";
 "summary.running" = "กำลังรันการทดสอบแบบเนทีฟ…";
+"summary.downloading_targets" = "กำลังดาวน์โหลดไฟล์เป้าหมายรีลีสที่เลือก…";
+"summary.waiting_sync" = "กำลังรอการซิงค์ GitHub Releases เสร็จสิ้นก่อนเริ่มทดสอบ…";
+"summary.running_progress" = "กำลังรันการทดสอบ (%lu/%lu): %@";
 "summary.format" = "ยืนยันแล้ว: %lu · ต้องใช้ฮาร์ดแวร์: %lu · บางส่วน: %lu · คำเตือน: %lu · ไม่ผ่าน: %lu · ข้าม: %lu";
 "export.title" = "ส่งออกรายงานความเข้ากันได้";
 "export.message" = "เลือกโฟลเดอร์สำหรับบันทึกรายงาน JSON และ HTML แบบสแตนด์อโลน";

@@ -628,6 +628,12 @@ int main(void) {
     assert(PRLogicXcodeVersionMatchesKey("27.2", "27.1") == 0);
     assert(PRLogicXcodeVersionMatchesKey(NULL, "26") == 0);
     /* Without Linux reference ratio or parity workload -> yellow Needs Hardware (never Verified!) */
+    assert(PRLogicComputePerfRatio(10.0, 5.0) == 2.0);
+    assert(PRLogicComputePerfRatio(5.0, 10.0) == 0.5);
+    assert(PRLogicComputePerfRatio(0.0, 5.0) < 0.0);
+    assert(PRLogicComputePerfRatio(10.0, 0.0) < 0.0);
+    assert(PRLogicComputePerfRatio(-1.0, 5.0) < 0.0);
+    assert(PRLogicComputePerfRatio(NAN, 5.0) < 0.0);
     assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 0.0, 0.0, 1) == PR_LOGIC_CODE_NEEDS_HARDWARE);
     assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 5.2, 0.0, 9) == PR_LOGIC_CODE_NEEDS_HARDWARE);
     /* Ratio >= 1.0 (mac_ms / linux_ms: Mac 10ms vs Linux 5ms = 2.0x faster) -> Verified */
@@ -1244,6 +1250,9 @@ int main(void) {
     assert "PRRelExtractAtomReleaseTags(" in upd_check_body
     assert "PRRelIsStableParityRunnerTag(" in upd_check_body
     assert "if (tagCount == 0)" in upd_check_body
+    assert "if (!sawStableParityTag)" in upd_check_body
+    assert "if (shaData.length == 0 || !shaText || shaText.length == 0)" in upd_check_body
+    assert "sawFetchFailure = YES;" in upd_check_body
     assert "PRRelFindAssetInSha256Sums(" in upd_check_body
     assert 'hasPrefix:@"iNIX-Parity-Runner-"' in upd_check_body
     assert "for (NSDictionary<NSString *, id> *cand in candidates)" in upd_check_body
@@ -1254,11 +1263,46 @@ int main(void) {
     upd_api_body = _extract_brace_block(upd_src, "+ (void)checkForUpdatesViaAPIWithCurrentVersion:")
     assert "rate limit" in upd_api_body.lower()
 
-    # Release workflow marks prerelease tags with -pre for unambiguous Atom filtering.
+    # Release workflow marks prerelease tags with -pre and enforces strict X.Y.Z version input.
     repo_root = os.path.abspath(os.path.join(APP_DIR, "..", ".."))
     wf_path = os.path.join(repo_root, ".github", "workflows", "inix-parity-runner-release.yml")
     wf_src = open(wf_path, "r", encoding="utf-8").read()
     assert "inputs.prerelease && '-pre' || ''" in wf_src
+    assert r're.fullmatch(r"\A[0-9]+\.[0-9]+\.[0-9]+\Z", version)' in wf_src
+
+    # Wave 4G: Run button immediate disable/spinner, queued-run-after-sync, and perf_baseline wiring.
+    run_controls_body = _extract_brace_block(app_src, "- (void)updateRunControlsState")
+    assert "self.runButton.enabled = NO;" in run_controls_body
+    assert "self.jsonCopyButton.enabled = NO;" in run_controls_body
+    assert "self.exportButton.enabled = NO;" in run_controls_body
+    assert "[self.runSpinner startAnimation:nil];" in run_controls_body
+    assert "[self.runSpinner stopAnimation:nil];" in run_controls_body
+    assert "button.downloading" in run_controls_body
+
+    run_all_body = _extract_brace_block(app_src, "- (void)runAllChecks:")
+    assert "if (self.isSyncingReleases)" in run_all_body
+    assert "self.runQueuedAfterSync = YES;" in run_all_body
+    assert "self.isDownloadingTargets = YES;" in run_all_body
+    assert "[self updateRunControlsState];" in run_all_body
+    assert run_all_body.find("[self updateRunControlsState];") < run_all_body.find(
+        "ensureSelectedRemoteTargetsDownloaded:"
+    ), "Wave 4G: runButton must be disabled and spinner started BEFORE downloading targets"
+
+    sync_clicked_body = _extract_brace_block(app_src, "- (void)syncReleasesClicked:")
+    assert "if (self.runQueuedAfterSync)" in sync_clicked_body
+    assert "self.runQueuedAfterSync = NO;" in sync_clicked_body
+    assert "[self runAllChecks:nil];" in sync_clicked_body
+
+    # perf_baseline must read real same-workload oracle timings against oracle-digests.json linux_reference_ms.
+    for tool in ("coremlc", "momc"):
+        lref = oracles[tool].get("linux_reference_ms")
+        assert isinstance(lref, (int, float)) and lref > 0, f"Missing linux_reference_ms for {tool}"
+    perf_body = _extract_brace_block(checks_src, 'else if ([checkID isEqualToString:@"perf_baseline"])')
+    assert 'windowInfo[@"oracleResults"]' in perf_body
+    assert "PRLogicComputePerfRatio(" in perf_body
+    assert "linux_reference_ms_by_xcode" in perf_body
+    assert "PRLogicEvaluatePerfBaseline(" in perf_body
+    assert "probeMs," not in perf_body, "perf_baseline must never pass probeMs into PRLogicEvaluatePerfBaseline"
 
     # B4, B5, N6 in AppDelegate.m
     did_launch_body = _extract_brace_block(app_src, "- (void)applicationDidFinishLaunching:")
