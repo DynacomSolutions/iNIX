@@ -70,14 +70,14 @@
       "fixture": "Shader.metal",
       "linux_parity_status": "verified_generator",
       "linux_reference_host": "Linux x86_64 (median of 5 warm runs)",
-      "linux_reference_ms": 134.435,
+      "linux_reference_ms": 7.571,
       "linux_reference_ms_by_xcode": {
-        "26": 134.435,
-        "27": 134.435,
-        "27.3": 134.435
+        "26": 7.571,
+        "27": 7.571,
+        "27.3": 7.571
       },
-      "linux_reference_note": "Single Linux measurement with scripts/appletools/msl.py compile Shader.metal Shader.metallib macosx27.3 (5 warm samples: 135.054, 148.965, 128.732, 134.435, 129.18 ms; median 134.435 ms), reused for 26 and 27. Exact byte-for-byte match verified against M3 Max Xcode 27.3 (27C47) Shader.metallib capture.",
-      "source": "iNIX scripts/appletools/msl.py + metal.py (macosx, macosx27, macosx27.3; 27.3 verified on M3 Max Xcode 27.3)"
+      "linux_reference_note": "Single Linux measurement with native Go binary `inix tool metal compile Shader.metal Shader.metallib --target macosx27.3` (5 warm samples: 7.571, 6.138, 7.661, 7.047, 8.425 ms; median 7.571 ms), reused for 26 and 27. Exact byte-for-byte match verified against M3 Max Xcode 27.3 (27C47) Shader.metallib capture.",
+      "source": "iNIX native Go `inix tool metal` (internal/metaltool; macosx, macosx27, macosx27.3; 27.3 verified on M3 Max Xcode 27.3)"
     },
     "momc": {
       "expected_sha256": "84a18afed24cdb83867c8281b694eaee44e29ea4519b6ed205501cabff1785ae",
