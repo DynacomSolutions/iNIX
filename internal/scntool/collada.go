@@ -107,6 +107,9 @@ func ParseCOLLADA(data []byte) (*Scene, error) {
 
 		switch t := tok.(type) {
 		case xml.StartElement:
+			if len(stack) == 0 {
+				return nil, fmt.Errorf("collada: unexpected trailing element <%s> after root </COLLADA>", formatXMLName(t.Name))
+			}
 			parent := stack[len(stack)-1]
 			depth := len(stack) // 1 = direct child of <COLLADA>
 
@@ -187,6 +190,9 @@ func ParseCOLLADA(data []byte) (*Scene, error) {
 			if collectingUpAxis {
 				upAxisBuf.Write(t)
 			} else if len(bytes.TrimSpace(t)) > 0 {
+				if len(stack) == 0 {
+					return nil, fmt.Errorf("collada: unexpected trailing character data after root </COLLADA>")
+				}
 				parent := stack[len(stack)-1]
 				return nil, fmt.Errorf("collada: unexpected character data inside <%s>", formatXMLName(parent))
 			}

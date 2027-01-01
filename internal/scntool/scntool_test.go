@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"math"
 	"os"
 	"path/filepath"
@@ -11,8 +12,14 @@ import (
 	"testing"
 )
 
-const minimalFixtureDAE = `<?xml version="1.0" encoding="utf-8"?><COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><up_axis>Y_UP</up_axis></asset><library_visual_scenes><visual_scene id="Scene" name="Scene"/></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>
+const (
+	minimalFixtureDAE = `<?xml version="1.0" encoding="utf-8"?><COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><up_axis>Y_UP</up_axis></asset><library_visual_scenes><visual_scene id="Scene" name="Scene"/></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>
 `
+	// Pinned canonical SHA-256 of the M3 Max Xcode 27.3 (27C47) capture compiled from f.dae.
+	pinnedAppleCaptureCanonicalFDae = "723dae66842e80923c847ad840eb531afde681747e545fee611ddb3ad68da0ef"
+	// Pinned canonical SHA-256 for the Parity Runner's fixture.dae filename.
+	pinnedCanonicalFixtureDae = "58397fb73f8391b3c670be6fa80fcce74736f63fed8092eedcc493d1b1791aeb"
+)
 
 func TestSRGBProfileMatchesPublishedSHA256(t *testing.T) {
 	prof := sRGBProfile()
@@ -52,6 +59,8 @@ func TestParseCOLLADAValidation(t *testing.T) {
 		{"non-empty node", `<COLLADA version="1.4.1"><library_visual_scenes><visual_scene id="Scene"><node id="Cube"/></visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`},
 		{"prefixed c:node never dropped", `<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" xmlns:c="http://example.com/custom" version="1.4.1"><library_visual_scenes><visual_scene id="Scene"><c:node id="Cube"/></visual_scene></library_visual_scenes><scene><instance_visual_scene url="#Scene"/></scene></COLLADA>`},
 		{"unsupported top-level library", `<COLLADA version="1.4.1"><library_geometries/></COLLADA>`},
+		{"trailing element after root", `<COLLADA version="1.4.1"></COLLADA><extra/>`},
+		{"trailing text after root", `<COLLADA version="1.4.1"></COLLADA>trailing`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -63,16 +72,6 @@ func TestParseCOLLADAValidation(t *testing.T) {
 }
 
 func TestCanonicalParityWithAppleCapture(t *testing.T) {
-	const capturePath = "/home/Storage/Projects/repositories/.data/DynacomSolutions/iNIX/xcode-27.3-capture/fixture.scn"
-	appleBytes, err := os.ReadFile(capturePath)
-	if err != nil {
-		t.Skipf("Apple Xcode 27.3 capture not available locally: %v", err)
-	}
-	appleHash, err := CanonicalSCNSHA256(appleBytes)
-	if err != nil {
-		t.Fatalf("canonicalize Apple capture: %v", err)
-	}
-
 	tmp := t.TempDir()
 	inPath := filepath.Join(tmp, "f.dae")
 	outPath := filepath.Join(tmp, "f.scn")
@@ -95,12 +94,26 @@ func TestCanonicalParityWithAppleCapture(t *testing.T) {
 	if err != nil {
 		t.Fatalf("canonicalize Go output: %v", err)
 	}
-	if goHash != appleHash {
-		t.Fatalf("canonical SHA-256 mismatch vs Apple Xcode 27.3 capture:\n  Go:    %s\n  Apple: %s", goHash, appleHash)
+	if goHash != pinnedAppleCaptureCanonicalFDae {
+		t.Fatalf("canonical SHA-256 mismatch vs pinned Xcode 27.3 capture (f.dae):\n  Go:     %s\n  Pinned: %s", goHash, pinnedAppleCaptureCanonicalFDae)
 	}
-	t.Logf("EXACT canonical parity with M3 Max Xcode 27.3 capture (f.dae): %s (Go %d bytes vs Apple %d bytes)", goHash, len(goBytes), len(appleBytes))
 
-	// Also verify and log the canonical SHA-256 for the Parity Runner's fixture.dae filename.
+	// Optional live comparison against a locally supplied Xcode 27.3 capture.
+	if capturePath := os.Getenv("INIX_SCNTOOL_CAPTURE_PATH"); capturePath != "" {
+		appleBytes, err := os.ReadFile(capturePath)
+		if err != nil {
+			t.Fatalf("read INIX_SCNTOOL_CAPTURE_PATH: %v", err)
+		}
+		appleHash, err := CanonicalSCNSHA256(appleBytes)
+		if err != nil {
+			t.Fatalf("canonicalize Apple capture: %v", err)
+		}
+		if goHash != appleHash {
+			t.Fatalf("canonical SHA-256 mismatch vs Apple Xcode 27.3 capture:\n  Go:    %s\n  Apple: %s", goHash, appleHash)
+		}
+	}
+
+	// Always verify the Parity Runner's fixture.dae canonical SHA-256 and oracle-digests.json entry.
 	fixIn := filepath.Join(tmp, "fixture.dae")
 	fixOut := filepath.Join(tmp, "fixture.scn")
 	if err := os.WriteFile(fixIn, []byte(minimalFixtureDAE), 0o644); err != nil {
@@ -122,14 +135,38 @@ func TestCanonicalParityWithAppleCapture(t *testing.T) {
 	if err != nil {
 		t.Fatalf("canonicalize fixture.scn: %v", err)
 	}
-	t.Logf("fixture.dae canonical SHA-256 (Xcode 27.3): %s", fixHash)
+	if fixHash != pinnedCanonicalFixtureDae {
+		t.Fatalf("fixture.dae canonical SHA-256 mismatch:\n  Go:     %s\n  Pinned: %s", fixHash, pinnedCanonicalFixtureDae)
+	}
+
+	manifestPath := filepath.Join("..", "..", "apps", "inix-parity-runner", "Resources", "fixtures", "oracle-digests.json")
+	manifestBytes, err := os.ReadFile(manifestPath)
+	if err != nil {
+		t.Fatalf("read oracle-digests.json: %v", err)
+	}
+	var manifest struct {
+		Oracles struct {
+			SCNTool struct {
+				ExpectedByXcode map[string]string `json:"expected_sha256_by_xcode"`
+			} `json:"scntool"`
+		} `json:"oracles"`
+	}
+	if err := json.Unmarshal(manifestBytes, &manifest); err != nil {
+		t.Fatalf("parse oracle-digests.json: %v", err)
+	}
+	if got := manifest.Oracles.SCNTool.ExpectedByXcode["27.3"]; got != fixHash {
+		t.Fatalf("oracle-digests.json scntool 27.3 mismatch: manifest=%s computed=%s", got, fixHash)
+	}
 }
 
 func TestCanonicalInnerFogColorMatchesCapture(t *testing.T) {
-	const capturePath = "/home/Storage/Projects/repositories/.data/DynacomSolutions/iNIX/xcode-27.3-capture/fixture.scn"
+	capturePath := os.Getenv("INIX_SCNTOOL_CAPTURE_PATH")
+	if capturePath == "" {
+		t.Skip("INIX_SCNTOOL_CAPTURE_PATH not set")
+	}
 	appleBytes, err := os.ReadFile(capturePath)
 	if err != nil {
-		t.Skipf("Apple Xcode 27.3 capture not available locally: %v", err)
+		t.Fatalf("read INIX_SCNTOOL_CAPTURE_PATH: %v", err)
 	}
 	appleTop, err := DecodeBPlist(appleBytes)
 	if err != nil {
