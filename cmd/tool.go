@@ -43,7 +43,8 @@ var scntoolCmd = &cobra.Command{
 
 var ibtoolCmd = &cobra.Command{
 	Use:   "ibtool [flags] <input.xib>",
-	Short: "Compile a macOS Interface Builder (.xib) document into a NIBArchive (.nib)",
+	Short: "Compile a macOS menu/window Interface Builder (.xib) document into a NIBArchive (.nib)",
+	Long:  "Compile a macOS AppKit menu or window Interface Builder (.xib) document into a NIBArchive v1.10 (.nib) archive. Direct top-level <customView> XIBs and unsupported XML elements/attributes are rejected explicitly.",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		outPath, _ := cmd.Flags().GetString("compile")

@@ -1,3 +1,12 @@
+// Package ibtool implements a native Go compiler for macOS AppKit menu and
+// window Interface Builder (.xib) documents into Apple NIBArchive v1.10 (.nib)
+// archives.
+//
+// Supported scope: macOS Cocoa menu and window XIB documents
+// (com.apple.InterfaceBuilder3.Cocoa.XIB), including MainMenu.xib, MenuBar.xib,
+// and macos625 window position mask XIBs. Direct top-level <customView> XIBs
+// and unsupported XML elements or attributes are rejected explicitly with a
+// non-zero error rather than silently dropped.
 package ibtool
 
 import (
@@ -8,10 +17,18 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 )
+
+const (
+	maxMenuDepth  = 256
+	maxInt16Value = math.MaxInt16
+)
+
+var deploymentTargetRe = regexp.MustCompile(`^\d+(\.\d+){0,2}$`)
 
 // CompileOptions controls how ibtool compiles a macOS .xib file into a .nib archive.
 type CompileOptions struct {
@@ -84,6 +101,9 @@ func parseXML(data []byte) (*xmlNode, error) {
 				if a.Name.Space != "" {
 					key = a.Name.Space + ":" + a.Name.Local
 				}
+				if _, dup := attrs[key]; dup {
+					return nil, fmt.Errorf("ibtool: duplicate attribute %q on <%s>", key, nodeName)
+				}
 				attrs[key] = a.Value
 			}
 			node := &xmlNode{
@@ -145,19 +165,19 @@ func newObj(cls string, fields ...graphField) *graphObj {
 	}
 }
 
-func fldObj(k string, o *graphObj) graphField   { return graphField{key: k, typ: "object", ref: o} }
-func fldWeak(k string, o *graphObj) graphField  { return graphField{key: k, typ: "weak", ref: o} }
+func fldObj(k string, o *graphObj) graphField  { return graphField{key: k, typ: "object", ref: o} }
+func fldWeak(k string, o *graphObj) graphField { return graphField{key: k, typ: "weak", ref: o} }
 func fldBool(k string, v bool) graphField {
 	if v {
 		return graphField{key: k, typ: "true"}
 	}
 	return graphField{key: k, typ: "false"}
 }
-func fldNil(k string) graphField                { return graphField{key: k, typ: "nil"} }
-func fldInt8(k string, v int64) graphField      { return graphField{key: k, typ: "int8", intVal: v} }
-func fldInt16(k string, v int64) graphField     { return graphField{key: k, typ: "int16", intVal: v} }
-func fldInt32(k string, v int64) graphField     { return graphField{key: k, typ: "int32", intVal: v} }
-func fldData(k string, v []byte) graphField     { return graphField{key: k, typ: "data", data: v} }
+func fldNil(k string) graphField            { return graphField{key: k, typ: "nil"} }
+func fldInt8(k string, v int64) graphField  { return graphField{key: k, typ: "int8", intVal: v} }
+func fldInt16(k string, v int64) graphField { return graphField{key: k, typ: "int16", intVal: v} }
+func fldInt32(k string, v int64) graphField { return graphField{key: k, typ: "int32", intVal: v} }
+func fldData(k string, v []byte) graphField { return graphField{key: k, typ: "data", data: v} }
 
 type builder struct {
 	objs    []*graphObj
@@ -203,9 +223,12 @@ func (b *builder) empty(cls string) *graphObj {
 	return o
 }
 
-func (b *builder) num(v int64) *graphObj {
+func (b *builder) num(v int64) (*graphObj, error) {
+	if v < 0 || v > maxInt16Value {
+		return nil, fmt.Errorf("ibtool: object id %d exceeds supported int16 range (0..%d)", v, maxInt16Value)
+	}
 	if o, ok := b.nums[v]; ok {
-		return o
+		return o, nil
 	}
 	typ := "int8"
 	if v >= 128 {
@@ -213,7 +236,7 @@ func (b *builder) num(v int64) *graphObj {
 	}
 	o := newObj("NSNumber", graphField{key: "NS.intval", typ: typ, intVal: v})
 	b.nums[v] = o
-	return o
+	return o, nil
 }
 
 func (b *builder) img(name, sz string) *graphObj {
@@ -234,18 +257,23 @@ func (b *builder) img(name, sz string) *graphObj {
 	return o
 }
 
-func (b *builder) alloc(o *graphObj) int {
+func (b *builder) alloc(o *graphObj) error {
+	if o == nil {
+		return fmt.Errorf("ibtool: cannot allocate nil object")
+	}
 	if o.idx >= 0 {
-		return o.idx
+		return nil
 	}
 	o.idx = len(b.objs)
 	b.objs = append(b.objs, o)
 	for _, fld := range o.fields {
 		if fld.typ == "object" {
-			b.alloc(fld.ref)
+			if err := b.alloc(fld.ref); err != nil {
+				return err
+			}
 		}
 	}
-	return o.idx
+	return nil
 }
 
 func (b *builder) finalize() ([]Object, error) {
@@ -347,6 +375,27 @@ func onlyAttrs(el *xmlNode, allowed map[string]struct{}, what string) error {
 	return nil
 }
 
+func onlyChildren(el *xmlNode, allowed map[string]struct{}) error {
+	for _, c := range el.Children {
+		if _, ok := allowed[c.Name]; !ok {
+			return fmt.Errorf("ibtool: unsupported element <%s> inside <%s>", c.Name, el.Name)
+		}
+	}
+	return nil
+}
+
+func checkYesNoAttrs(el *xmlNode, skipKey bool) error {
+	for k, v := range el.Attrs {
+		if skipKey && k == "key" {
+			continue
+		}
+		if v != "YES" && v != "NO" {
+			return fmt.Errorf("ibtool: <%s> attribute %s=%q must be YES or NO", el.Name, k, v)
+		}
+	}
+	return nil
+}
+
 func attrSet(names ...string) map[string]struct{} {
 	m := make(map[string]struct{}, len(names))
 	for _, n := range names {
@@ -355,13 +404,12 @@ func attrSet(names ...string) map[string]struct{} {
 	return m
 }
 
-func parseRect(el *xmlNode, key string) ([4]float64, error) {
-	if el == nil {
-		return [4]float64{}, fmt.Errorf("ibtool: missing element for rect %q", key)
+func validateRectNode(r *xmlNode, key string) ([4]float64, error) {
+	if err := onlyAttrs(r, attrSet("key", "x", "y", "width", "height"), "rect"); err != nil {
+		return [4]float64{}, err
 	}
-	r := el.findChild("rect", key)
-	if r == nil {
-		return [4]float64{0, 0, 1000, 1000}, nil
+	if len(r.Children) > 0 {
+		return [4]float64{}, fmt.Errorf("ibtool: <rect key=%q> must not have child elements", key)
 	}
 	var out [4]float64
 	names := [4]string{"x", "y", "width", "height"}
@@ -374,26 +422,33 @@ func parseRect(el *xmlNode, key string) ([4]float64, error) {
 		if err != nil {
 			return [4]float64{}, fmt.Errorf("ibtool: rect %q invalid %s=%q: %w", key, name, v, err)
 		}
+		if math.IsNaN(f) || math.IsInf(f, 0) {
+			return [4]float64{}, fmt.Errorf("ibtool: rect %q non-finite %s=%q", key, name, v)
+		}
 		out[i] = f
 	}
 	return out, nil
 }
 
-func windowPosition(el *xmlNode, cr, sr [4]float64) (int64, [4]float64, error) {
-	mask := el.findChild("windowPositionMask", "initialPositionMask")
+func parsePointNode(p *xmlNode) error {
+	if err := onlyAttrs(p, attrSet("key", "x", "y"), "point"); err != nil {
+		return err
+	}
+	if len(p.Children) > 0 {
+		return fmt.Errorf("ibtool: <point> must not have child elements")
+	}
+	return nil
+}
+
+func windowPosition(mask *xmlNode, cr, sr [4]float64) (int64, [4]float64, error) {
 	var left, right, top, bottom bool
 	if mask != nil {
 		allowed := attrSet("key", "leftStrut", "rightStrut", "topStrut", "bottomStrut", "widthSizable", "heightSizable")
 		if err := onlyAttrs(mask, allowed, "windowPositionMask"); err != nil {
 			return 0, [4]float64{}, err
 		}
-		for k, v := range mask.Attrs {
-			if k == "key" {
-				continue
-			}
-			if v != "YES" && v != "NO" {
-				return 0, [4]float64{}, fmt.Errorf("ibtool: windowPositionMask attribute %s=%q must be YES or NO", k, v)
-			}
+		if err := checkYesNoAttrs(mask, true); err != nil {
+			return 0, [4]float64{}, err
 		}
 		if len(mask.Children) > 0 {
 			return 0, [4]float64{}, fmt.Errorf("ibtool: windowPositionMask must not have child elements")
@@ -438,13 +493,19 @@ func mangledName(cls, mod string) string {
 	return fmt.Sprintf("_TtC%d%s%d%s", len(mod), mod, len(cls), cls)
 }
 
-func outletConn(b *builder, src, dst *graphObj, label string) *graphObj {
+func outletConn(b *builder, src, dst *graphObj, label string) (*graphObj, error) {
+	if src == nil {
+		return nil, fmt.Errorf("ibtool: outlet %q has nil source", label)
+	}
+	if dst == nil {
+		return nil, fmt.Errorf("ibtool: outlet %q cannot target nil destination (e.g., First Responder)", label)
+	}
 	return newObj("NSNibOutletConnector",
 		fldObj("NSSource", src),
 		fldObj("NSDestination", dst),
 		fldObj("NSLabel", b.str(label)),
 		fldNil("NSChildControllerCreationSelectorName"),
-	)
+	), nil
 }
 
 func controlConn(b *builder, src, dst *graphObj, label string) *graphObj {
@@ -456,6 +517,61 @@ func controlConn(b *builder, src, dst *graphObj, label string) *graphObj {
 	return newObj("NSNibControlConnector", fields...)
 }
 
+func validateConnections(el *xmlNode) error {
+	for _, c := range el.Children {
+		if c.Name != "connections" {
+			continue
+		}
+		if err := onlyAttrs(c, attrSet(), "connections"); err != nil {
+			return err
+		}
+		for _, child := range c.Children {
+			switch child.Name {
+			case "outlet":
+				if err := onlyAttrs(child, attrSet("property", "destination", "id"), "outlet"); err != nil {
+					return err
+				}
+				if len(child.Children) > 0 {
+					return fmt.Errorf("ibtool: <outlet> must not have child elements")
+				}
+				if child.get("property") == "" {
+					return fmt.Errorf("ibtool: <outlet> missing property attribute")
+				}
+				if child.get("destination") == "" {
+					return fmt.Errorf("ibtool: <outlet> missing destination attribute")
+				}
+			case "action":
+				if err := onlyAttrs(child, attrSet("selector", "target", "id"), "action"); err != nil {
+					return err
+				}
+				if len(child.Children) > 0 {
+					return fmt.Errorf("ibtool: <action> must not have child elements")
+				}
+				if child.get("selector") == "" {
+					return fmt.Errorf("ibtool: <action> missing selector attribute")
+				}
+				if child.get("target") == "" {
+					return fmt.Errorf("ibtool: <action> missing target attribute")
+				}
+			default:
+				return fmt.Errorf("ibtool: unsupported element <%s> inside <connections>", child.Name)
+			}
+		}
+	}
+	return nil
+}
+
+// ValidateDeploymentTarget checks that a deployment target string matches major[.minor[.patch]].
+func ValidateDeploymentTarget(target string) error {
+	if target == "" {
+		return nil
+	}
+	if !deploymentTargetRe.MatchString(target) {
+		return fmt.Errorf("ibtool: invalid --minimum-deployment-target %q (expected major[.minor[.patch]])", target)
+	}
+	return nil
+}
+
 // CompileXIB parses a macOS AppKit .xib XML document and returns the encoded NIBArchive bytes.
 func CompileXIB(xmlData []byte) ([]byte, error) {
 	root, err := parseXML(xmlData)
@@ -464,6 +580,17 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 	}
 	if root.Name != "document" {
 		return nil, fmt.Errorf("ibtool: expected <document> root element, got <%s>", root.Name)
+	}
+	docAllowed := attrSet(
+		"type", "version", "toolsVersion", "systemVersion", "targetRuntime",
+		"propertyAccessControl", "useAutolayout", "useTraitCollections",
+		"useSafeAreas", "colorMatched", "customObjectInstantitationMethod",
+	)
+	if err := onlyAttrs(root, docAllowed, "document"); err != nil {
+		return nil, err
+	}
+	if err := onlyChildren(root, attrSet("dependencies", "objects")); err != nil {
+		return nil, err
 	}
 	if root.get("type") != "com.apple.InterfaceBuilder3.Cocoa.XIB" {
 		return nil, fmt.Errorf("ibtool: only macOS XIB documents (com.apple.InterfaceBuilder3.Cocoa.XIB) are supported, got %q", root.get("type"))
@@ -474,9 +601,28 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 	}
 	direct := instMethod == "direct"
 
-	objectsNode := root.findChild("objects", "")
-	if objectsNode == nil {
+	if deps := root.findChild("dependencies", ""); deps != nil {
+		if len(root.findChildren("dependencies")) > 1 {
+			return nil, fmt.Errorf("ibtool: duplicate <dependencies> element")
+		}
+		if err := onlyAttrs(deps, attrSet(), "dependencies"); err != nil {
+			return nil, err
+		}
+		if err := onlyChildren(deps, attrSet("deployment", "plugIn", "capability")); err != nil {
+			return nil, err
+		}
+	}
+
+	objNodes := root.findChildren("objects")
+	if len(objNodes) == 0 {
 		return nil, fmt.Errorf("ibtool: missing <objects> element")
+	}
+	if len(objNodes) > 1 {
+		return nil, fmt.Errorf("ibtool: duplicate <objects> element")
+	}
+	objectsNode := objNodes[0]
+	if err := onlyAttrs(objectsNode, attrSet(), "objects"); err != nil {
+		return nil, err
 	}
 
 	b := newBuilder()
@@ -509,14 +655,64 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 		)
 	}
 
+	menuAllowed := attrSet("id", "title", "systemMenu", "key")
 	menuItemAllowed := attrSet("id", "title", "keyEquivalent", "isSeparatorItem")
-	var buildMenu func(el *xmlNode, parent *graphObj, g int, hasGroup bool) (*graphObj, error)
-	var buildMenuItem func(el *xmlNode, parentMenu *graphObj, g int, hasGroup bool) (*graphObj, error)
+	modifierAllowed := attrSet("key", "shift", "control", "option", "command")
+	customObjAllowed := attrSet("id", "userLabel", "customClass", "customModule", "customModuleProvider")
+	windowAllowed := attrSet("title", "allowsToolTipsWhenApplicationIsInactive", "autorecalculatesKeyViewLoop", "releasedWhenClosed", "animationBehavior", "id")
+	styleMaskAllowed := attrSet("key", "titled", "closable", "miniaturizable", "resizable")
+	viewAllowed := attrSet("key", "id")
+	autoMaskAllowed := attrSet("key", "flexibleMaxX", "flexibleMinX", "flexibleMaxY", "flexibleMinY", "widthSizable", "heightSizable")
 
-	buildMenuItem = func(el *xmlNode, parentMenu *graphObj, g int, hasGroup bool) (*graphObj, error) {
+	var buildMenu func(el *xmlNode, parent *graphObj, g int, hasGroup bool, depth int) (*graphObj, error)
+	var buildMenuItem func(el *xmlNode, parentMenu *graphObj, g int, hasGroup bool, depth int) (*graphObj, error)
+
+	buildMenuItem = func(el *xmlNode, parentMenu *graphObj, g int, hasGroup bool, depth int) (*graphObj, error) {
+		if depth > maxMenuDepth {
+			return nil, fmt.Errorf("ibtool: menu nesting exceeds maximum depth (%d)", maxMenuDepth)
+		}
 		if err := onlyAttrs(el, menuItemAllowed, "menuItem"); err != nil {
 			return nil, err
 		}
+		if err := validateConnections(el); err != nil {
+			return nil, err
+		}
+		var mm *xmlNode
+		var sub *xmlNode
+		for _, c := range el.Children {
+			switch c.Name {
+			case "modifierMask":
+				if c.get("key") != "keyEquivalentModifierMask" {
+					return nil, fmt.Errorf("ibtool: unsupported <modifierMask key=%q> on <menuItem>", c.get("key"))
+				}
+				if mm != nil {
+					return nil, fmt.Errorf("ibtool: duplicate <modifierMask> on <menuItem>")
+				}
+				if err := onlyAttrs(c, modifierAllowed, "modifierMask"); err != nil {
+					return nil, err
+				}
+				if err := checkYesNoAttrs(c, true); err != nil {
+					return nil, err
+				}
+				if len(c.Children) > 0 {
+					return nil, fmt.Errorf("ibtool: <modifierMask> must not have child elements")
+				}
+				mm = c
+			case "menu":
+				if c.get("key") != "submenu" {
+					return nil, fmt.Errorf("ibtool: unsupported <menu key=%q> on <menuItem>", c.get("key"))
+				}
+				if sub != nil {
+					return nil, fmt.Errorf("ibtool: duplicate submenu on <menuItem>")
+				}
+				sub = c
+			case "connections":
+				// Validated above.
+			default:
+				return nil, fmt.Errorf("ibtool: unsupported element <%s> inside <menuItem>", c.Name)
+			}
+		}
+
 		id := el.get("id")
 		if hasGroup {
 			grp[id] = g
@@ -527,10 +723,8 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 		parents = append(parents, parentMenu)
 		todo = append(todo, todoItem{el: el, obj: it})
 
-		sub := el.findChild("menu", "submenu")
 		sep := el.get("isSeparatorItem") == "YES"
 		ke := el.get("keyEquivalent")
-		mm := el.findChild("modifierMask", "keyEquivalentModifierMask")
 		var mods int64
 		if mm != nil {
 			if mm.get("shift") == "YES" {
@@ -552,7 +746,7 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 		var sm *graphObj
 		if sub != nil {
 			var err error
-			sm, err = buildMenu(sub, it, g, hasGroup)
+			sm, err = buildMenu(sub, it, g, hasGroup, depth+1)
 			if err != nil {
 				return nil, err
 			}
@@ -588,7 +782,17 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 		return it, nil
 	}
 
-	buildMenu = func(el *xmlNode, parent *graphObj, g int, hasGroup bool) (*graphObj, error) {
+	buildMenu = func(el *xmlNode, parent *graphObj, g int, hasGroup bool, depth int) (*graphObj, error) {
+		if depth > maxMenuDepth {
+			return nil, fmt.Errorf("ibtool: menu nesting exceeds maximum depth (%d)", maxMenuDepth)
+		}
+		if err := onlyAttrs(el, menuAllowed, "menu"); err != nil {
+			return nil, err
+		}
+		title, hasTitle := el.attr("title")
+		if !hasTitle {
+			return nil, fmt.Errorf("ibtool: <menu id=%q> missing required title attribute", el.get("id"))
+		}
 		smAttr, hasSM := el.attr("systemMenu")
 		var sysName string
 		if hasSM {
@@ -598,12 +802,34 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 				return nil, fmt.Errorf("ibtool: unsupported system menu %q", smAttr)
 			}
 		}
+		var itemsContainer *xmlNode
+		for _, c := range el.Children {
+			switch c.Name {
+			case "items":
+				if itemsContainer != nil {
+					return nil, fmt.Errorf("ibtool: duplicate <items> inside <menu>")
+				}
+				if err := onlyAttrs(c, attrSet(), "items"); err != nil {
+					return nil, err
+				}
+				if err := onlyChildren(c, attrSet("menuItem")); err != nil {
+					return nil, err
+				}
+				itemsContainer = c
+			case "point":
+				if err := parsePointNode(c); err != nil {
+					return nil, err
+				}
+			default:
+				return nil, fmt.Errorf("ibtool: unsupported element <%s> inside <menu>", c.Name)
+			}
+		}
+
 		m := newObj("NSMenu")
 		ids[el.get("id")] = m
 		keys = append(keys, m)
 		parents = append(parents, parent)
 
-		itemsContainer := el.findChild("items", "")
 		var items []*graphObj
 		if itemsContainer != nil {
 			isMain := smAttr == "main"
@@ -612,7 +838,7 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 				if isMain {
 					cg, cHas = n, true
 				}
-				it, err := buildMenuItem(child, m, cg, cHas)
+				it, err := buildMenuItem(child, m, cg, cHas, depth+1)
 				if err != nil {
 					return nil, err
 				}
@@ -621,7 +847,7 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 		}
 
 		fields := []graphField{
-			fldObj("NSTitle", b.str(el.get("title"))),
+			fldObj("NSTitle", b.str(title)),
 			fldObj("NSMenuItems", b.arr(items, "NSMutableArray")),
 		}
 		if sysName != "" {
@@ -635,15 +861,19 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 	// Sentinel object representing "root" parent before File's Owner (-2) is resolved.
 	rootSentinel := &graphObj{cls: "<root>", idx: -1}
 
-	windowAllowed := attrSet("title", "allowsToolTipsWhenApplicationIsInactive", "autorecalculatesKeyViewLoop", "releasedWhenClosed", "animationBehavior", "id")
-
 	for _, el := range objectsNode.Children {
 		switch el.Name {
 		case "customObject":
+			if err := onlyAttrs(el, customObjAllowed, "customObject"); err != nil {
+				return nil, err
+			}
 			cid := el.get("id")
 			cls, hasCls := el.attr("customClass")
 			switch cid {
 			case "-2":
+				if len(el.Children) > 0 {
+					return nil, fmt.Errorf("ibtool: unsupported child element <%s> on File's Owner (-2)", el.Children[0].Name)
+				}
 				if !hasCls || cls == "" {
 					if !direct {
 						return nil, fmt.Errorf("ibtool: File's Owner (-2) without customClass requires customObjectInstantitationMethod=\"direct\"")
@@ -657,8 +887,17 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 				}
 				ids[cid] = rootObj
 			case "-1":
+				if len(el.Children) > 0 {
+					return nil, fmt.Errorf("ibtool: unsupported child element <%s> on First Responder (-1)", el.Children[0].Name)
+				}
 				ids[cid] = nil
 			case "-3":
+				if len(el.Children) > 0 {
+					return nil, fmt.Errorf("ibtool: unsupported child element <%s> on Application (-3)", el.Children[0].Name)
+				}
+				if !hasCls || cls == "" {
+					return nil, fmt.Errorf("ibtool: Application (-3) missing required customClass attribute")
+				}
 				o := newObj("NSCustomObject",
 					fldObj("IBClassReference", cref(cls, "", "")),
 					fldObj("NSClassName", b.str("NSApplication")),
@@ -667,8 +906,17 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 				keys = append(keys, o)
 				parents = append(parents, rootSentinel)
 			default:
+				if !hasCls || cls == "" {
+					return nil, fmt.Errorf("ibtool: <customObject id=%q> missing required customClass attribute", cid)
+				}
+				if err := onlyChildren(el, attrSet("connections")); err != nil {
+					return nil, err
+				}
+				if err := validateConnections(el); err != nil {
+					return nil, err
+				}
 				if direct {
-					if !hasCls || cls == "" || el.get("customModule") != "" || el.get("customModuleProvider") != "" {
+					if el.get("customModule") != "" || el.get("customModuleProvider") != "" {
 						return nil, fmt.Errorf("ibtool: only an AppKit class without a module is supported for direct XIB customObject %q", cid)
 					}
 					if err := onlyAttrs(el, attrSet("id", "customClass"), "customObject"); err != nil {
@@ -698,13 +946,19 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 			}
 
 		case "menu":
-			if _, err := buildMenu(el, rootSentinel, 0, false); err != nil {
+			if el.get("systemMenu") != "main" {
+				return nil, fmt.Errorf("ibtool: top-level <menu id=%q> without systemMenu=\"main\" is not supported", el.get("id"))
+			}
+			if _, err := buildMenu(el, rootSentinel, 0, false, 0); err != nil {
 				return nil, err
 			}
 
 		case "window":
 			if err := onlyAttrs(el, windowAllowed, "window"); err != nil {
 				return nil, err
+			}
+			if _, hasTitle := el.attr("title"); !hasTitle {
+				return nil, fmt.Errorf("ibtool: <window id=%q> missing required title attribute", el.get("id"))
 			}
 			for k, want := range map[string]string{
 				"allowsToolTipsWhenApplicationIsInactive": "NO",
@@ -715,15 +969,78 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 					return nil, fmt.Errorf("ibtool: unsupported %s=%q on <window>", k, v)
 				}
 			}
-			ab := el.get("animationBehavior")
-			if ab == "" {
+			ab, hasAB := el.attr("animationBehavior")
+			if hasAB && ab == "" {
+				return nil, fmt.Errorf("ibtool: empty animationBehavior attribute on <window>")
+			}
+			if !hasAB {
 				ab = "default"
 			}
 			an, ok := animationBehavior[ab]
 			if !ok {
 				return nil, fmt.Errorf("ibtool: unsupported animationBehavior=%q on <window>", ab)
 			}
-			sm := el.findChild("windowStyleMask", "styleMask")
+
+			var sm, posMask, crNode, srNode, cv *xmlNode
+			for _, c := range el.Children {
+				switch c.Name {
+				case "windowStyleMask":
+					if c.get("key") != "styleMask" {
+						return nil, fmt.Errorf("ibtool: unsupported <windowStyleMask key=%q> on <window>", c.get("key"))
+					}
+					if sm != nil {
+						return nil, fmt.Errorf("ibtool: duplicate <windowStyleMask> on <window>")
+					}
+					if err := onlyAttrs(c, styleMaskAllowed, "windowStyleMask"); err != nil {
+						return nil, err
+					}
+					if err := checkYesNoAttrs(c, true); err != nil {
+						return nil, err
+					}
+					if len(c.Children) > 0 {
+						return nil, fmt.Errorf("ibtool: <windowStyleMask> must not have child elements")
+					}
+					sm = c
+				case "windowPositionMask":
+					if c.get("key") != "initialPositionMask" {
+						return nil, fmt.Errorf("ibtool: unsupported <windowPositionMask key=%q> on <window>", c.get("key"))
+					}
+					if posMask != nil {
+						return nil, fmt.Errorf("ibtool: duplicate <windowPositionMask> on <window>")
+					}
+					posMask = c
+				case "rect":
+					switch c.get("key") {
+					case "contentRect":
+						if crNode != nil {
+							return nil, fmt.Errorf("ibtool: duplicate <rect key=\"contentRect\"> on <window>")
+						}
+						crNode = c
+					case "screenRect":
+						if srNode != nil {
+							return nil, fmt.Errorf("ibtool: duplicate <rect key=\"screenRect\"> on <window>")
+						}
+						srNode = c
+					default:
+						return nil, fmt.Errorf("ibtool: unsupported <rect key=%q> on <window>", c.get("key"))
+					}
+				case "view":
+					if c.get("key") != "contentView" {
+						return nil, fmt.Errorf("ibtool: unsupported <view key=%q> on <window>", c.get("key"))
+					}
+					if cv != nil {
+						return nil, fmt.Errorf("ibtool: duplicate <view key=\"contentView\"> on <window>")
+					}
+					cv = c
+				case "point":
+					if err := parsePointNode(c); err != nil {
+						return nil, err
+					}
+				default:
+					return nil, fmt.Errorf("ibtool: unsupported element <%s> inside <window>", c.Name)
+				}
+			}
+
 			if sm == nil {
 				return nil, fmt.Errorf("ibtool: <window> missing <windowStyleMask key=\"styleMask\">")
 			}
@@ -740,26 +1057,69 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 			if sm.get("resizable") == "YES" {
 				style += 8
 			}
-			cr, err := parseRect(el, "contentRect")
+			cr := [4]float64{0, 0, 1000, 1000}
+			if crNode != nil {
+				var err error
+				cr, err = validateRectNode(crNode, "contentRect")
+				if err != nil {
+					return nil, err
+				}
+			}
+			sr := [4]float64{0, 0, 1000, 1000}
+			if srNode != nil {
+				var err error
+				sr, err = validateRectNode(srNode, "screenRect")
+				if err != nil {
+					return nil, err
+				}
+			}
+			wtf, adjCR, err := windowPosition(posMask, cr, sr)
 			if err != nil {
 				return nil, err
 			}
-			sr, err := parseRect(el, "screenRect")
-			if err != nil {
-				return nil, err
-			}
-			wtf, adjCR, err := windowPosition(el, cr, sr)
-			if err != nil {
-				return nil, err
-			}
-			cv := el.findChild("view", "contentView")
 			if cv == nil {
 				return nil, fmt.Errorf("ibtool: <window> missing <view key=\"contentView\">")
 			}
-			cvRect, err := parseRect(cv, "frame")
-			if err != nil {
+			if err := onlyAttrs(cv, viewAllowed, "view"); err != nil {
 				return nil, err
 			}
+			var cvFrameNode *xmlNode
+			for _, c := range cv.Children {
+				switch c.Name {
+				case "rect":
+					if c.get("key") != "frame" {
+						return nil, fmt.Errorf("ibtool: unsupported <rect key=%q> on <view>", c.get("key"))
+					}
+					if cvFrameNode != nil {
+						return nil, fmt.Errorf("ibtool: duplicate <rect key=\"frame\"> on <view>")
+					}
+					cvFrameNode = c
+				case "autoresizingMask":
+					if c.get("key") != "autoresizingMask" {
+						return nil, fmt.Errorf("ibtool: unsupported <autoresizingMask key=%q> on <view>", c.get("key"))
+					}
+					if err := onlyAttrs(c, autoMaskAllowed, "autoresizingMask"); err != nil {
+						return nil, err
+					}
+					if err := checkYesNoAttrs(c, true); err != nil {
+						return nil, err
+					}
+					if len(c.Children) > 0 {
+						return nil, fmt.Errorf("ibtool: <autoresizingMask> must not have child elements")
+					}
+				default:
+					return nil, fmt.Errorf("ibtool: unsupported element <%s> inside <view>", c.Name)
+				}
+			}
+			cvRect := [4]float64{0, 0, 1000, 1000}
+			if cvFrameNode != nil {
+				var err error
+				cvRect, err = validateRectNode(cvFrameNode, "frame")
+				if err != nil {
+					return nil, err
+				}
+			}
+
 			v := newObj("NSView",
 				fldNil("NSNextResponder"),
 				fldNil("NSNibTouchBar"),
@@ -797,6 +1157,9 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 			windows = append(windows, w)
 			keys = append(keys, w, v)
 			parents = append(parents, rootSentinel, w)
+
+		case "customView":
+			return nil, fmt.Errorf("ibtool: top-level <customView> direct XIBs are not yet supported by native Go ibtool (supported scope: macOS menu/window XIBs)")
 
 		default:
 			return nil, fmt.Errorf("ibtool: unsupported element <%s>", el.Name)
@@ -841,7 +1204,11 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 			if !ok {
 				return nil, fmt.Errorf("ibtool: outlet %q references unknown destination %q", oc.get("property"), dstID)
 			}
-			conns = append(conns, outletConn(b, item.obj, dst, oc.get("property")))
+			conn, err := outletConn(b, item.obj, dst, oc.get("property"))
+			if err != nil {
+				return nil, err
+			}
+			conns = append(conns, conn)
 		}
 		for _, ac := range connNode.findChildren("action") {
 			tgtID := ac.get("target")
@@ -862,7 +1229,11 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 
 	oidVals := make([]*graphObj, len(oid))
 	for i := range oid {
-		oidVals[i] = b.num(int64(i + 1))
+		numObj, err := b.num(int64(i + 1))
+		if err != nil {
+			return nil, err
+		}
+		oidVals[i] = numObj
 	}
 
 	dataObj := newObj("NSIBObjectData",
@@ -881,7 +1252,9 @@ func CompileXIB(xmlData []byte) ([]byte, error) {
 		fldObj("IB.objectdata", dataObj),
 		fldInt8("IB.systemFontUpdateVersion", 1),
 	)
-	b.alloc(top)
+	if err := b.alloc(top); err != nil {
+		return nil, err
+	}
 
 	objs, err := b.finalize()
 	if err != nil {
@@ -897,6 +1270,9 @@ func Compile(opts CompileOptions) error {
 	}
 	if strings.TrimSpace(opts.OutputPath) == "" {
 		return fmt.Errorf("ibtool: missing --compile output path")
+	}
+	if err := ValidateDeploymentTarget(opts.MinimumDeploymentTarget); err != nil {
+		return err
 	}
 	data, err := os.ReadFile(opts.InputPath)
 	if err != nil {

@@ -31,9 +31,9 @@ var hashSizes = []int{3, 7, 13, 23, 41, 71, 127, 191, 251, 383, 631, 1087, 1723,
 var hashCaps = []int{3, 6, 11, 19, 32, 52, 85, 118, 155, 237, 390, 672, 1064, 1735, 2801, 4529, 7327, 11856, 19182, 31038}
 
 var classParents = map[string]string{
-	"UIColor":                   "NSColor",
-	"UIFont":                    "NSFont",
-	"_UILayoutGuide":            "UIView",
+	"UIColor":                    "NSColor",
+	"UIFont":                     "NSFont",
+	"_UILayoutGuide":             "UIView",
 	"_UILayoutSupportConstraint": "NSLayoutConstraint",
 	"UITableViewCellContentView": "UIView",
 }
