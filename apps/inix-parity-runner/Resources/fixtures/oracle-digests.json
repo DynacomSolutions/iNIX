@@ -42,7 +42,7 @@
         "27": 244.935,
         "27.3": 244.935
       },
-      "linux_reference_note": "Measured with scripts/ib/xib2nib.py on MainMenu.xib (5 warm samples: 244.935, 262.026, 258.797, 228.587, 223.215 ms; median 244.935 ms).",
+      "linux_reference_note": "Single Linux measurement with scripts/ib/xib2nib.py on MainMenu.xib (5 warm samples: 244.935, 262.026, 258.797, 228.587, 223.215 ms; median 244.935 ms), reused for 26, 27, and 27.3. Xcode 27.3 digest parity is inferred from 26/27 pending M3 Max Xcode 27.3 hardware verification.",
       "source": "iNIX scripts/ib/xib2nib.py + scripts/ib/macnib.py (MainMenu.xib)"
     },
     "metal": {

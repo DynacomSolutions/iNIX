@@ -1364,6 +1364,12 @@ int main(void) {
     assert "warmMedianAvailable" in oracles_check_body, (
         "R2-N1: xcode_resource_oracles must record warmMedianAvailable so cold runs never feed perf_baseline"
     )
+    assert 'entry[@"linux_reference_ms"]' in oracles_check_body and 'entry[@"linux_reference_ms_by_xcode"]' in oracles_check_body, (
+        "F1: isRefTimedTool must be derived from manifest linux_reference_ms / linux_reference_ms_by_xcode so ibtool and future timed tools run warm medians"
+    )
+    assert 'BOOL isRefTimedTool = ([tool isEqualToString:@"coremlc"] || [tool isEqualToString:@"momc"]);' not in oracles_check_body, (
+        "F1: isRefTimedTool must not hardcode only coremlc and momc"
+    )
 
     perf_body = _extract_brace_block(checks_src, 'else if ([checkID isEqualToString:@"perf_baseline"])')
     assert 'windowInfo[@"oracleResults"]' in perf_body
@@ -1388,9 +1394,13 @@ int main(void) {
     assert "[self addLocalTargetPaths:@[self.targetPath]];" in did_launch_body, "B5: must call addLocalTargetPaths:@[self.targetPath]"
     assert "[self startUpdateCheck];" in did_launch_body, "Wave 4H: must trigger non-blocking update check on launch"
     start_upd_body = _extract_brace_block(app_src, "- (void)startUpdateCheck")
+    assert "self.updateState == PRUpdateStateChecking" in start_upd_body, "F3: startUpdateCheck must guard against re-entry"
     assert "checkForUpdatesWithCurrentVersion:self.currentVersion" in start_upd_body
     assert "PRUpdateStateUpdateAvailable" in start_upd_body
     assert "downloadVerifyAndInstallRelease:" not in start_upd_body, "Launch update check must never auto-install"
+    assert "updateButtonClicked:" not in start_upd_body, "F3: startUpdateCheck completion must not call updateButtonClicked:"
+    upd_btn_body = _extract_brace_block(app_src, "- (void)updateButtonClicked:")
+    assert "[self startUpdateCheck];" in upd_btn_body, "F3: updateButtonClicked: must delegate check/retry to startUpdateCheck"
 
     run_checks_body = _extract_brace_block(app_src, "- (void)runChecksWithSelectedTargets:")
     assert "self.lastRunTargetPaths = [targets copy];" in run_checks_body, "N6: must snapshot targets used for Run All"

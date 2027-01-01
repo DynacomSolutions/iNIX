@@ -81,7 +81,11 @@ def _jval(v):
         return "null"
     if isinstance(v, bool):
         return "true" if v else "false"
-    if isinstance(v, (int, float)):
+    if isinstance(v, float):
+        if v != v or v == float("inf") or v == float("-inf"):
+            raise Unsupported(f"non-finite float in JSON output: {v!r}")
+        return repr(v)
+    if isinstance(v, int):
         return repr(v)
     raise Unsupported(f"unsupported JSON value type {type(v).__name__}")
 

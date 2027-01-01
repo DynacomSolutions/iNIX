@@ -1444,10 +1444,26 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             uint64_t tStart = PRMonotonicNowTicks();
             PRCommandOutput *run = PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv);
             double elapsedMs = PRMonotonicElapsedMs(tStart);
-            // N3 / R2-N1: for reference-timed tools (coremlc, momc), run 3 warm runs after the
-            // initial run (warm-up) and record their median so cold xcrun startup does not skew parity ratios.
+            // N3 / R2-N1 / Wave 4H (F1): for every tool with a positive Linux reference timing in the
+            // bundled manifest (coremlc, momc, ibtool, and any future timed tool), run 3 warm runs after
+            // the initial run (warm-up) and record their median so cold xcrun startup does not skew parity ratios.
             // Never fall back to the cold first run for perf_baseline when the first run is >= 5000 ms or any warm run fails.
-            BOOL isRefTimedTool = ([tool isEqualToString:@"coremlc"] || [tool isEqualToString:@"momc"]);
+            BOOL isRefTimedTool = NO;
+            if (entry) {
+                id rawRefMs = entry[@"linux_reference_ms"];
+                if ([rawRefMs isKindOfClass:[NSNumber class]] && ((NSNumber *)rawRefMs).doubleValue > 0.0) {
+                    isRefTimedTool = YES;
+                }
+                id rawRefByXcode = entry[@"linux_reference_ms_by_xcode"];
+                if (!isRefTimedTool && [rawRefByXcode isKindOfClass:[NSDictionary class]]) {
+                    for (id v in ((NSDictionary *)rawRefByXcode).allValues) {
+                        if ([v isKindOfClass:[NSNumber class]] && ((NSNumber *)v).doubleValue > 0.0) {
+                            isRefTimedTool = YES;
+                            break;
+                        }
+                    }
+                }
+            }
             BOOL warmMedianAvailable = NO;
             NSString *timingNote = nil;
             if (isRefTimedTool) {

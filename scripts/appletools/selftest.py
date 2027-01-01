@@ -129,6 +129,17 @@ class CoreML(unittest.TestCase):
         for bad in (b"", self.SRC[:40], self.SRC.replace(b"\x08\x01\x12", b"\x08\x05\x12", 1)):
             with self.assertRaises((coreml.Unsupported, IndexError, struct.error), msg=bad.hex()): coreml.compile_model(bad, "Tiny")
 
+    def test_json_helpers_match_stdlib(self):
+        import json
+        for s in ("", "plain", 'a"b\\c', "line\n\r\t\b\f", "\x00\x01\x1f", "cafe\u00e9 \u0e44\u0e17\u0e22"):
+            self.assertEqual(coreml._jstr(s), json.dumps(s, ensure_ascii=False), repr(s))
+            self.assertEqual(coreml._jval(s), json.dumps(s, ensure_ascii=False), repr(s))
+        for v in (True, False, None, 0, 1, -42, 3.5, -0.25, 1e-6):
+            self.assertEqual(coreml._jval(v), json.dumps(v, ensure_ascii=False), repr(v))
+        for bad in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaises(coreml.Unsupported, msg=repr(bad)):
+                coreml._jval(bad)
+
 
 class Xcode27(unittest.TestCase):
     """4.INIX-519: with INIX_COREDATA_XCODE=27 and INIX_COREML_XCODE=27 the Core Data, mapc and Core ML writers are byte-equal to the Xcode 27.0 oracle
