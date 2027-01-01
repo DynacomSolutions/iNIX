@@ -42,6 +42,7 @@
 @interface PRAppDelegate () <NSTableViewDataSource, NSTableViewDelegate>
 @property (strong, nonatomic) NSMutableArray<PRCheckResult *> *results;
 @property (strong, nonatomic) NSMutableArray<PRTargetItem *> *targetItems;
+@property (copy, nonatomic) NSArray<NSString *> *lastRunTargetPaths;
 @property (assign, nonatomic) BOOL isSyncingReleases;
 @property (copy, nonatomic, nullable) NSString *releaseSyncStatusText;
 @property (strong, nonatomic) NSTextField *titleLabel;
@@ -84,6 +85,7 @@
         _language = PRLanguageEnGB;
         _results = [[PRRunner defaultChecks] mutableCopy];
         _targetItems = [NSMutableArray array];
+        _lastRunTargetPaths = @[];
         _isSyncingReleases = NO;
         _releaseSyncStatusText = nil;
         _runQuarantineProbe = YES;
@@ -540,6 +542,11 @@
     [self.window makeKeyAndOrderFront:nil];
     [NSApp activateIgnoringOtherApps:YES];
 
+    // B5: seed CLI --target into targetItems before starting release catalog sync.
+    if (self.targetPath.length > 0) {
+        [self addLocalTargetPaths:@[self.targetPath]];
+    }
+
     // Non-blocking auto-discovery of baked-in GitHub Releases targets on launch.
     [self syncReleasesClicked:nil];
 }
@@ -973,25 +980,68 @@
     }
 }
 
-- (void)runChecksWithSelectedTargets:(NSArray<NSString *> *)targets {
+- (void)runChecksWithSelectedTargets:(NSArray<NSString *> *)targets
+                   failedRemoteItems:(NSArray<PRTargetItem *> *)failedRemoteItems {
     NSDictionary *windowInfo = @{
         @"hasWindow": @(self.window != nil),
         @"scaleFactor": @(self.window ? self.window.backingScaleFactor : 1.0),
         @"screenDescription": self.window.screen.localizedName ?: @"Default Display",
     };
 
+    // N6: snapshot the exact target paths used for this run so reports match what was executed.
+    self.lastRunTargetPaths = [targets copy];
+
+    NSMutableDictionary<NSString *, NSNumber *> *expandedByID = [NSMutableDictionary dictionary];
+    for (PRCheckResult *existing in self.results) {
+        if (existing.checkID.length > 0) {
+            expandedByID[existing.checkID] = @(existing.expanded);
+        }
+    }
+
+    NSMutableArray<PRCheckResult *> *freshResults = [[PRRunner defaultChecks] mutableCopy];
+    for (PRCheckResult *r in freshResults) {
+        NSNumber *wasExpanded = expandedByID[r.checkID];
+        if (wasExpanded) r.expanded = wasExpanded.boolValue;
+        r.status = PRCheckStatusRunning;
+    }
+
+    // B4: record every failed download/verification target as an explicit PRCheckStatusFail result.
+    for (PRTargetItem *failedItem in failedRemoteItems) {
+        NSString *tid = failedItem.targetID.length > 0 ? failedItem.targetID : (failedItem.assetName ?: @"unknown");
+        NSString *cid = [NSString stringWithFormat:@"release_target_download_%@", tid];
+        PRCheckResult *failResult = [[PRCheckResult alloc] initWithID:cid
+                                                             titleKey:@"target.source_github"
+                                                           summaryKey:@"target.status_error"];
+        failResult.status = PRCheckStatusFail;
+        NSString *label = failedItem.displayName.length > 0 ? failedItem.displayName : tid;
+        NSString *urlOrAsset = failedItem.downloadURL.absoluteString ?: (failedItem.assetName ?: @"");
+        NSString *errText = failedItem.errorMessage.length > 0 ? failedItem.errorMessage : @"Download or SHA-256 verification failed";
+        failResult.summaryDetail = [NSString stringWithFormat:@"%@ (%@)", label, failedItem.assetName ?: @""];
+        failResult.diagnostics = [NSString stringWithFormat:@"target_id: %@\nname: %@\nasset: %@\nurl: %@\nerror: %@",
+                                  tid, label, failedItem.assetName ?: @"", urlOrAsset, errText];
+        failResult.metadata = @{
+            @"targetID": tid,
+            @"displayName": label,
+            @"assetName": failedItem.assetName ?: @"",
+            @"downloadURL": urlOrAsset,
+            @"error": errText,
+        };
+        NSNumber *wasExpanded = expandedByID[cid];
+        if (wasExpanded) failResult.expanded = wasExpanded.boolValue;
+        [freshResults addObject:failResult];
+    }
+
+    self.results = freshResults;
     NSArray<PRCheckResult *> *snapshot = [self.results copy];
+    NSUInteger runnableCount = [PRRunner defaultChecks].count;
     BOOL qProbe = self.runQuarantineProbe;
     PRLanguage lang = self.language;
 
-    for (PRCheckResult *r in self.results) {
-        r.status = PRCheckStatusRunning;
-    }
     [self applyLocalization];
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSDictionary<NSString *, id> *hostMeta = [PRRunner collectHostMetadata];
-        for (NSUInteger idx = 0; idx < snapshot.count; idx++) {
+        for (NSUInteger idx = 0; idx < runnableCount && idx < snapshot.count; idx++) {
             NSString *cid = snapshot[idx].checkID;
             PRCheckResult *updated = [PRRunner runCheckWithID:cid
                                                   targetPaths:targets
@@ -999,8 +1049,10 @@
                                                      language:lang
                                                    windowInfo:windowInfo];
             dispatch_async(dispatch_get_main_queue(), ^{
-                updated.expanded = self.results[idx].expanded;
-                self.results[idx] = updated;
+                if (idx < self.results.count) {
+                    updated.expanded = self.results[idx].expanded;
+                    self.results[idx] = updated;
+                }
                 [self rebuildChecksUI];
                 [self updateSummaryLabel];
             });
@@ -1020,6 +1072,7 @@
     self.isRunning = YES;
     [self updateTargetControlsLocalization];
 
+    // N6: snapshot selected target items at the start of Run All so a mid-run catalog sync cannot mutate them.
     NSArray<PRTargetItem *> *itemsSnapshot = [self.targetItems copy];
     [PRReleaseTargetsManager ensureSelectedRemoteTargetsDownloaded:itemsSnapshot
                                                           progress:^(NSString *detail) {
@@ -1032,9 +1085,17 @@
             NSString *fmt = [PRLocalizer text:@"target.sync_failed" language:self.language];
             self.releaseSyncStatusText = [NSString stringWithFormat:fmt, firstError.localizedDescription ?: @"download error"];
         }
+        NSMutableArray<NSString *> *runTargets = [NSMutableArray array];
+        NSSet<PRTargetItem *> *failedSet = [NSSet setWithArray:failedItems];
+        for (PRTargetItem *item in itemsSnapshot) {
+            if (!item.selected || [failedSet containsObject:item]) continue;
+            if (item.localPath.length > 0 && ![runTargets containsObject:item.localPath]) {
+                [runTargets addObject:item.localPath];
+            }
+        }
         [self syncLegacyTargetPath];
         [self.targetsTable reloadData];
-        [self runChecksWithSelectedTargets:[self selectedTargetPaths]];
+        [self runChecksWithSelectedTargets:runTargets failedRemoteItems:failedItems];
     }];
 }
 
@@ -1043,7 +1104,7 @@
     if (!self.hasCompletedRun || self.isRunning) return;
     NSDictionary *report = [PRRunner buildReportDictionary:self.results
                                                   language:self.language
-                                               targetPaths:[self selectedTargetPaths]
+                                               targetPaths:self.lastRunTargetPaths
                                               hostMetadata:(self.cachedHostMetadata ?: @{})];
     NSError *error = nil;
     NSData *jsonData = [NSJSONSerialization dataWithJSONObject:report
@@ -1082,7 +1143,7 @@
         NSError *error = nil;
         BOOL ok = [PRRunner writeReportFromResults:self.results
                                           language:self.language
-                                       targetPaths:[self selectedTargetPaths]
+                                       targetPaths:self.lastRunTargetPaths
                                       hostMetadata:(self.cachedHostMetadata ?: @{})
                                        toDirectory:panel.URL.path
                                       writtenPaths:written

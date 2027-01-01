@@ -1052,6 +1052,82 @@ int main(void) {
     checks_src = open(os.path.join(APP_DIR, "Sources", "Checks.m"), "r", encoding="utf-8").read()
     build_src = open(os.path.join(APP_DIR, "build.sh"), "r", encoding="utf-8").read()
 
+    def _extract_brace_block(src: str, marker: str) -> str:
+        idx = src.find(marker)
+        assert idx != -1, f"Missing marker: {marker!r}"
+        open_idx = src.find("{", idx)
+        assert open_idx != -1, f"Missing opening brace after {marker!r}"
+        depth = 0
+        for pos in range(open_idx, len(src)):
+            ch = src[pos]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    return src[open_idx:pos + 1]
+        raise AssertionError(f"Unbalanced braces after {marker!r}")
+
+    # B1: strong recursive block retention in ensureSelectedRemoteTargetsDownloaded:
+    ensure_body = _extract_brace_block(rel_src, "+ (void)ensureSelectedRemoteTargetsDownloaded:")
+    assert "weakStep" not in ensure_body, "B1: weakStep releases recursive block under ARC and hangs Run All"
+    assert "step = nil;" in ensure_body, "B1: must break retain cycle with step = nil before calling completion"
+    assert "if (step) step();" in ensure_body, "B1: must invoke step() strongly inside async completion"
+    # B3: NEVER skip cached items in ensureSelectedRemoteTargetsDownloaded:
+    assert "PRTargetStatusCached) {\n            continue;" not in ensure_body, (
+        "B3: cached release targets must still be routed through downloadAndVerifyTarget:"
+    )
+
+    # N4: lstat BEFORE chmod in PRRelEnsurePrivateDir
+    priv_dir_body = _extract_brace_block(rel_src, "static BOOL PRRelEnsurePrivateDir(")
+    assert "lstat(" in priv_dir_body and "chmod(" in priv_dir_body
+    assert priv_dir_body.rfind("lstat(") < priv_dir_body.find("chmod("), (
+        "N4: lstat check must happen before chmod in PRRelEnsurePrivateDir"
+    )
+    assert "S_ISLNK(" in priv_dir_body and "S_ISDIR(" in priv_dir_body
+
+    # B3 + N5: lstat regular-file check, SHA-256 verification, and main-queue mutation in downloadAndVerifyTarget:
+    dl_verify_body = _extract_brace_block(rel_src, "+ (void)downloadAndVerifyTarget:")
+    assert "lstat(destPath.fileSystemRepresentation" in dl_verify_body, "B3: must lstat destPath before reading/hashing"
+    assert "S_ISREG(" in dl_verify_body and "S_ISLNK(" in dl_verify_body, "B3: must reject symlinks/non-regular cached files"
+    assert "[PRUpdateChecker sha256HexForFileAtPath:destPath" in dl_verify_body, "B3: must re-hash cached file"
+    assert "[PRUpdateChecker sha256HexForFileAtPath:tmpPath" in dl_verify_body, "Must hash downloaded temp file"
+    assert "dispatch_async(dispatch_get_main_queue()" in dl_verify_body, "N5: UI-bound mutations must dispatch to main queue"
+    assert "\n        item.localPath = destPath;" not in dl_verify_body, "N5: must not mutate item.localPath off main queue"
+    assert "\n            item.expectedSHA256 = expectedSHA;" not in dl_verify_body, "N5: must not mutate item.expectedSHA256 off main queue"
+
+    # N3: early byte caps via expectedContentLength + bounded constants
+    assert "kPRMaxAPIResponseBytes" in rel_src
+    assert "kPRMaxChecksumsBytes" in rel_src
+    assert "kPRMaxReleaseAssetBytes" in rel_src
+    sync_body = _extract_brace_block(rel_src, "+ (void)syncReleaseTargetsWithCompletion:")
+    assert "expectedContentLength" in sync_body and "kPRMaxAPIResponseBytes" in sync_body
+    small_dl_body = _extract_brace_block(rel_src, "+ (nullable NSData *)downloadSmallDataSynchronously:")
+    assert "expectedContentLength" in small_dl_body and "maxBytes" in small_dl_body
+    file_dl_body = _extract_brace_block(rel_src, "+ (BOOL)downloadFileSynchronously:")
+    assert "expectedContentLength" in file_dl_body and "maxBytes" in file_dl_body
+    assert "PRRelChmodRegularFileNoSymlink" in file_dl_body
+
+    # Host / redirect allow-list in PRReleaseRedirectDelegate
+    redirect_body = _extract_brace_block(rel_src, "- (void)URLSession:(NSURLSession *)session")
+    assert "PRRelIsAllowedGitHubAPIURL(" in redirect_body
+    assert "PRRelIsAllowedRedirectURL(" in redirect_body
+
+    # B4, B5, N6 in AppDelegate.m
+    did_launch_body = _extract_brace_block(app_src, "- (void)applicationDidFinishLaunching:")
+    assert "if (self.targetPath.length > 0)" in did_launch_body, "B5: must seed CLI --target into targetItems"
+    assert "[self addLocalTargetPaths:@[self.targetPath]];" in did_launch_body, "B5: must call addLocalTargetPaths:@[self.targetPath]"
+
+    run_checks_body = _extract_brace_block(app_src, "- (void)runChecksWithSelectedTargets:")
+    assert "self.lastRunTargetPaths = [targets copy];" in run_checks_body, "N6: must snapshot targets used for Run All"
+    assert "PRCheckStatusFail" in run_checks_body and "failedRemoteItems" in run_checks_body, (
+        "B4: failed remote downloads must be recorded as explicit PRCheckStatusFail results"
+    )
+    copy_json_body = _extract_brace_block(app_src, "- (void)copyReportJSON:")
+    assert "targetPaths:self.lastRunTargetPaths" in copy_json_body, "N6: copyReportJSON must use snapshotted targets"
+    export_body = _extract_brace_block(app_src, "- (void)exportReports:")
+    assert "targetPaths:self.lastRunTargetPaths" in export_body, "N6: exportReports must use snapshotted targets"
+
     assert "NSTableView" in app_src and "targetsTable" in app_src
     assert "allowsMultipleSelection = YES;" in app_src
     assert "syncReleasesClicked:" in app_src
@@ -1059,16 +1135,11 @@ int main(void) {
     assert "selectAllTargets:" in app_src
     assert "ensureSelectedRemoteTargetsDownloaded:" in app_src
     assert "border-left:" not in app_src and "border-left:" not in rel_src
-    assert "0700" in rel_src and "PRRelEnsurePrivateDir" in rel_src
-    assert "PRRelIsAllowedGitHubAPIURL" in rel_src
-    assert "PRRelIsAllowedDownloadURL" in rel_src
-    assert "PRRelIsAllowedRedirectURL" in rel_src
-    assert "PRRelFindSHA256InChecksumsText" in rel_src
     assert "ReleaseTargets.m" in build_src
     assert "release-targets.json" in build_src
     assert "kSecCodeInfoTeamIdentifier" in checks_src and "INIX_EXPECTED_TEAM_ID" in checks_src
     assert "runCheckWithID:(NSString *)checkID\n                      targetPaths:" in checks_src
-    print("OK: Wave 4E release-targets.json, oracle-digests 27.3, ReleaseTargetsLogic.h C99 tests, and Obj-C wiring passed")
+    print("OK: Wave 4E release-targets.json, oracle-digests 27.3, ReleaseTargetsLogic.h C99 tests, and brace-scoped Obj-C wiring passed")
 
 
 def main() -> int:

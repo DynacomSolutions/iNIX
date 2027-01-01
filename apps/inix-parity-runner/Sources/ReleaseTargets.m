@@ -6,6 +6,19 @@ static NSString *const kPRReleaseTargetsErrorDomain = @"dev.inix.parity-runner.r
 static NSString *const kPRDefaultReleasesAPI = @"https://api.github.com/repos/DynacomSolutions/iNIX/releases?per_page=20";
 static const unsigned long long kPRMaxReleaseAssetBytes = 512ULL * 1024ULL * 1024ULL;
 static const unsigned long long kPRMaxChecksumsBytes = 1024ULL * 1024ULL;
+static const unsigned long long kPRMaxAPIResponseBytes = 4ULL * 1024ULL * 1024ULL;
+
+static BOOL PRRelIsRegularFileNoSymlink(NSString *path) {
+    if (path.length == 0) return NO;
+    struct stat st;
+    if (lstat(path.fileSystemRepresentation, &st) != 0) return NO;
+    return S_ISREG(st.st_mode) && !S_ISLNK(st.st_mode);
+}
+
+static BOOL PRRelChmodRegularFileNoSymlink(NSString *path, mode_t mode) {
+    if (!PRRelIsRegularFileNoSymlink(path)) return NO;
+    return chmod(path.fileSystemRepresentation, mode) == 0;
+}
 
 static NSError *PRRelError(NSInteger code, NSString *message) {
     return [NSError errorWithDomain:kPRReleaseTargetsErrorDomain
@@ -19,19 +32,28 @@ static BOOL PRRelEnsurePrivateDir(NSString *path, NSError **error) {
         return NO;
     }
     NSFileManager *fm = [NSFileManager defaultManager];
-    NSDictionary *attrs = @{ NSFilePosixPermissions: @(0700) };
-    if (![fm createDirectoryAtPath:path withIntermediateDirectories:YES attributes:attrs error:error]) {
+    struct stat preStat;
+    if (lstat(path.fileSystemRepresentation, &preStat) == 0) {
+        if (S_ISLNK(preStat.st_mode) || !S_ISDIR(preStat.st_mode)) {
+            if (error) *error = PRRelError(3, @"Cache directory is invalid or a symlink.");
+            return NO;
+        }
+    } else {
+        NSDictionary *attrs = @{ NSFilePosixPermissions: @(0700) };
+        if (![fm createDirectoryAtPath:path withIntermediateDirectories:YES attributes:attrs error:error]) {
+            return NO;
+        }
+    }
+    // N4: verify lstat (real directory, never a symlink) BEFORE calling chmod.
+    struct stat st;
+    if (lstat(path.fileSystemRepresentation, &st) != 0 || !S_ISDIR(st.st_mode) || S_ISLNK(st.st_mode)) {
+        if (error) *error = PRRelError(3, @"Cache directory is invalid or a symlink.");
         return NO;
     }
     if (chmod(path.fileSystemRepresentation, 0700) != 0) {
         if (error) {
             *error = PRRelError(2, [NSString stringWithFormat:@"Unable to set 0700 permissions on cache directory: %@", path]);
         }
-        return NO;
-    }
-    struct stat st;
-    if (lstat(path.fileSystemRepresentation, &st) != 0 || !S_ISDIR(st.st_mode) || S_ISLNK(st.st_mode)) {
-        if (error) *error = PRRelError(3, @"Cache directory is invalid or a symlink.");
         return NO;
     }
     return YES;
@@ -156,7 +178,6 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     }
     NSArray *releases = (NSArray *)jsonObject;
     NSMutableArray<PRTargetItem *> *matched = [NSMutableArray array];
-    NSFileManager *fm = [NSFileManager defaultManager];
 
     for (PRReleaseTargetSpec *spec in specs) {
         PRTargetItem *found = nil;
@@ -217,7 +238,7 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             NSString *cacheRoot = [self cacheRootDirectory];
             if (cacheRoot.length > 0) {
                 NSString *cachedPath = [[cacheRoot stringByAppendingPathComponent:tag] stringByAppendingPathComponent:assetName];
-                if ([fm fileExistsAtPath:cachedPath]) {
+                if (PRRelIsRegularFileNoSymlink(cachedPath)) {
                     found.localPath = cachedPath;
                     found.status = PRTargetStatusCached;
                 }
@@ -283,6 +304,12 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             dispatch_async(dispatch_get_main_queue(), ^{ completion(@[], httpErr); });
             return;
         }
+        if ((http.expectedContentLength > 0 && (unsigned long long)http.expectedContentLength > kPRMaxAPIResponseBytes) ||
+            data.length > kPRMaxAPIResponseBytes) {
+            NSError *sizeErr = PRRelError(13, @"GitHub Releases API response exceeded size limit.");
+            dispatch_async(dispatch_get_main_queue(), ^{ completion(@[], sizeErr); });
+            return;
+        }
         NSError *jsonErr = nil;
         id jsonObj = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:&jsonErr] : nil;
         if (!jsonObj) {
@@ -332,7 +359,8 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             NSHTTPURLResponse *http = [response isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)response : nil;
             if (!http || http.statusCode < 200 || http.statusCode >= 300) {
                 outErr = PRRelError(12, [NSString stringWithFormat:@"Download returned HTTP %ld.", (long)(http ? http.statusCode : 0)]);
-            } else if (data.length > maxBytes) {
+            } else if ((http.expectedContentLength > 0 && (unsigned long long)http.expectedContentLength > maxBytes) ||
+                       data.length > maxBytes) {
                 outErr = PRRelError(13, @"Downloaded checksum file exceeded size limit.");
             } else {
                 outData = data;
@@ -380,17 +408,26 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             NSHTTPURLResponse *http = [response isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)response : nil;
             if (!http || http.statusCode < 200 || http.statusCode >= 300 || !location) {
                 outErr = PRRelError(16, [NSString stringWithFormat:@"Asset download returned HTTP %ld.", (long)(http ? http.statusCode : 0)]);
+            } else if (http.expectedContentLength > 0 && (unsigned long long)http.expectedContentLength > maxBytes) {
+                outErr = PRRelError(17, @"Release asset Content-Length exceeds 512 MiB cap.");
             } else {
                 NSFileManager *fm = [NSFileManager defaultManager];
-                NSDictionary *attrs = [fm attributesOfItemAtPath:location.path error:&outErr];
-                unsigned long long size = [attrs[NSFileSize] unsignedLongLongValue];
-                if (size == 0 || size > maxBytes) {
-                    outErr = PRRelError(17, @"Downloaded release asset size is invalid or exceeds 512 MiB cap.");
+                struct stat tmpStat;
+                if (lstat(location.path.fileSystemRepresentation, &tmpStat) != 0 ||
+                    !S_ISREG(tmpStat.st_mode) || S_ISLNK(tmpStat.st_mode)) {
+                    outErr = PRRelError(17, @"Downloaded temp file is not a regular file.");
                 } else {
-                    [fm removeItemAtPath:destPath error:nil];
-                    ok = [fm moveItemAtURL:location toURL:[NSURL fileURLWithPath:destPath] error:&outErr];
-                    if (ok) {
-                        chmod(destPath.fileSystemRepresentation, 0600);
+                    unsigned long long size = (unsigned long long)tmpStat.st_size;
+                    if (size == 0 || size > maxBytes) {
+                        outErr = PRRelError(17, @"Downloaded release asset size is invalid or exceeds 512 MiB cap.");
+                    } else {
+                        [fm removeItemAtPath:destPath error:nil];
+                        ok = [fm moveItemAtURL:location toURL:[NSURL fileURLWithPath:destPath] error:&outErr];
+                        if (ok && !PRRelChmodRegularFileNoSymlink(destPath, 0600)) {
+                            [fm removeItemAtPath:destPath error:nil];
+                            ok = NO;
+                            outErr = PRRelError(18, @"Refusing to chmod non-regular downloaded file.");
+                        }
                     }
                 }
             }
@@ -461,26 +498,40 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                 return;
             }
             expectedSHA = [NSString stringWithUTF8String:hexBuf];
-            item.expectedSHA256 = expectedSHA;
+            NSString *shaCopy = [expectedSHA copy];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                item.expectedSHA256 = shaCopy;
+            });
         }
 
-        // Reuse cached file only if its SHA-256 still matches expectedSHA.
+        // B3: Reuse cached file ONLY if it is a regular non-symlink file AND its SHA-256 still matches expectedSHA.
         NSFileManager *fm = [NSFileManager defaultManager];
-        if ([fm fileExistsAtPath:destPath]) {
+        struct stat cacheStat;
+        if (lstat(destPath.fileSystemRepresentation, &cacheStat) == 0) {
+            if (!S_ISREG(cacheStat.st_mode) || S_ISLNK(cacheStat.st_mode)) {
+                [fm removeItemAtPath:destPath error:nil];
+                NSError *symErr = PRRelError(24, [NSString stringWithFormat:@"Refusing symlink or non-regular cached file for %@.", item.assetName]);
+                dispatch_async(dispatch_get_main_queue(), ^{ completion(NO, nil, symErr); });
+                return;
+            }
             if (expectedSHA.length == 64) {
                 NSString *actual = [PRUpdateChecker sha256HexForFileAtPath:destPath error:nil];
                 if ([actual.lowercaseString isEqualToString:expectedSHA.lowercaseString]) {
-                    item.localPath = destPath;
-                    item.status = PRTargetStatusCached;
-                    item.errorMessage = nil;
-                    dispatch_async(dispatch_get_main_queue(), ^{ completion(YES, destPath, nil); });
+                    dispatch_async(dispatch_get_main_queue(), ^{
+                        item.localPath = destPath;
+                        item.status = PRTargetStatusCached;
+                        item.errorMessage = nil;
+                        completion(YES, destPath, nil);
+                    });
                     return;
                 }
             } else if (!item.verifySha256Sums) {
-                item.localPath = destPath;
-                item.status = PRTargetStatusCached;
-                item.errorMessage = nil;
-                dispatch_async(dispatch_get_main_queue(), ^{ completion(YES, destPath, nil); });
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    item.localPath = destPath;
+                    item.status = PRTargetStatusCached;
+                    item.errorMessage = nil;
+                    completion(YES, destPath, nil);
+                });
                 return;
             }
         }
@@ -497,6 +548,12 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         }
 
         if (item.verifySha256Sums || expectedSHA.length == 64) {
+            if (!PRRelIsRegularFileNoSymlink(tmpPath)) {
+                [fm removeItemAtPath:tmpPath error:nil];
+                NSError *symErr = PRRelError(24, [NSString stringWithFormat:@"Refusing symlink or non-regular downloaded file for %@.", item.assetName]);
+                dispatch_async(dispatch_get_main_queue(), ^{ completion(NO, nil, symErr); });
+                return;
+            }
             NSString *actual = [PRUpdateChecker sha256HexForFileAtPath:tmpPath error:&err];
             if (actual.length != 64 || ![actual.lowercaseString isEqualToString:expectedSHA.lowercaseString]) {
                 [fm removeItemAtPath:tmpPath error:nil];
@@ -512,11 +569,16 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
             dispatch_async(dispatch_get_main_queue(), ^{ completion(NO, nil, err); });
             return;
         }
-        chmod(destPath.fileSystemRepresentation, 0600);
-        item.localPath = destPath;
-        item.status = PRTargetStatusCached;
-        item.errorMessage = nil;
+        if (!PRRelChmodRegularFileNoSymlink(destPath, 0600)) {
+            [fm removeItemAtPath:destPath error:nil];
+            NSError *symErr = PRRelError(24, [NSString stringWithFormat:@"Refusing to chmod non-regular file for %@.", item.assetName]);
+            dispatch_async(dispatch_get_main_queue(), ^{ completion(NO, nil, symErr); });
+            return;
+        }
         dispatch_async(dispatch_get_main_queue(), ^{
+            item.localPath = destPath;
+            item.status = PRTargetStatusCached;
+            item.errorMessage = nil;
             completion(YES, destPath, nil);
         });
     });
@@ -527,12 +589,10 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                                    completion:(void (^)(NSArray<PRTargetItem *> *failedItems,
                                                         NSError * _Nullable firstError))completion {
     NSMutableArray<PRTargetItem *> *pending = [NSMutableArray array];
-    NSFileManager *fm = [NSFileManager defaultManager];
     for (PRTargetItem *item in items) {
         if (!item.selected || item.source != PRTargetSourceGitHubRelease) continue;
-        if (item.localPath.length > 0 && [fm fileExistsAtPath:item.localPath] && item.status == PRTargetStatusCached) {
-            continue;
-        }
+        // B3: ALWAYS route every selected release target through downloadAndVerifyTarget:
+        // so cached files are lstat-checked and re-hashed against SHA256SUMS.
         [pending addObject:item];
     }
     if (pending.count == 0) {
@@ -544,10 +604,11 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     __block NSError *firstErr = nil;
     __block NSUInteger index = 0;
 
-    __block void (^step)(void);
-    __weak __block void (^weakStep)(void);
+    // B1: retain the recursive block strongly until the final item finishes, then break the cycle.
+    __block void (^step)(void) = nil;
     step = ^{
         if (index >= pending.count) {
+            step = nil;
             completion([failed copy], firstErr);
             return;
         }
@@ -564,10 +625,9 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
                 current.status = PRTargetStatusCached;
                 current.errorMessage = nil;
             }
-            if (weakStep) weakStep();
+            if (step) step();
         }];
     };
-    weakStep = step;
     step();
 }
 
