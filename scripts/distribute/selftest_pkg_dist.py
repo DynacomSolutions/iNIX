@@ -356,13 +356,23 @@ def main() -> int:
         ber_parsed = SI.parse_cms(ber_cms)
         assert ber_parsed["certs"] == der_parsed["certs"], "BER CMS certs mismatch"
         assert ber_parsed["signature"] == der_parsed["signature"], "BER CMS signature mismatch"
-        # Negative BER tests: truncated indefinite-length and primitive indefinite-length must raise ValueError.
-        for bad_label, bad_ber in (
-            ("truncated", b"\x30\x80\x02\x01\x01"),
-            ("primitive-indef", b"\x04\x80\xaa\xbb\x00\x00"),
+        # Zero-padded XAR signature slot (real Apple-notarised .pkg reserves 9216 bytes and zero-pads).
+        padded_ber_cms = ber_cms + (b"\x00" * 128)
+        padded_der = SI.normalize_ber_to_der(padded_ber_cms, allow_trailing_zeros=True)
+        padded_parsed = SI.parse_cms(padded_der)
+        assert padded_parsed["certs"] == der_parsed["certs"], "zero-padded BER CMS certs mismatch"
+        assert padded_parsed["signature"] == der_parsed["signature"], "zero-padded BER CMS signature mismatch"
+        # Negative BER tests: truncated, primitive indefinite-length, non-zero trailing bytes, and deep nesting must raise ValueError.
+        deep_ber = (b"\x30\x80" * 80) + b"\x02\x01\x01" + (b"\x00\x00" * 80)
+        for bad_label, bad_ber, allow_tz in (
+            ("truncated", b"\x30\x80\x02\x01\x01", False),
+            ("primitive-indef", b"\x04\x80\xaa\xbb\x00\x00", False),
+            ("trailing-nonzero", ber_cms + b"\x00\x00\x01\x00", True),
+            ("trailing-zeros-disallowed", padded_ber_cms, False),
+            ("deep-nesting", deep_ber, False),
         ):
             try:
-                SI.normalize_ber_to_der(bad_ber)
+                SI.normalize_ber_to_der(bad_ber, allow_trailing_zeros=allow_tz)
                 raise AssertionError(f"Expected ValueError for {bad_label} BER input")
             except ValueError:
                 pass

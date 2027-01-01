@@ -90,8 +90,10 @@ def _der_encode_len(n):
     return bytes([0x80 | len(b)]) + b
 
 
-def _normalize_ber_tlv(b, i, end):
+def _normalize_ber_tlv(b, i, end, depth=0, max_depth=64):
     """Parse one DER/BER TLV (including constructed indefinite-length 0x80 ... 0x00 0x00) and return (der_bytes, next_offset)."""
+    if depth > max_depth:
+        raise ValueError("ASN.1 nesting depth exceeded")
     if i + 2 > end:
         raise ValueError("truncated ASN.1 TLV header")
     tag_start = i
@@ -120,7 +122,7 @@ def _normalize_ber_tlv(b, i, end):
             out_val = bytearray()
             pos = i
             while pos < i + ln:
-                child, pos = _normalize_ber_tlv(b, pos, i + ln)
+                child, pos = _normalize_ber_tlv(b, pos, i + ln, depth + 1, max_depth)
                 out_val.extend(child)
             val = bytes(out_val)
         return tag_bytes + _der_encode_len(len(val)) + val, i + ln
@@ -134,7 +136,7 @@ def _normalize_ber_tlv(b, i, end):
                 raise ValueError("unterminated indefinite-length BER element")
             if b[pos] == 0x00 and b[pos + 1] == 0x00:
                 return tag_bytes + _der_encode_len(len(out_val)) + bytes(out_val), pos + 2
-            child, pos = _normalize_ber_tlv(b, pos, end)
+            child, pos = _normalize_ber_tlv(b, pos, end, depth + 1, max_depth)
             out_val.extend(child)
     nlen = first & 0x7F
     if nlen == 0 or i + nlen > end:
@@ -148,16 +150,18 @@ def _normalize_ber_tlv(b, i, end):
         out_val = bytearray()
         pos = i
         while pos < i + ln:
-            child, pos = _normalize_ber_tlv(b, pos, i + ln)
+            child, pos = _normalize_ber_tlv(b, pos, i + ln, depth + 1, max_depth)
             out_val.extend(child)
         val = bytes(out_val)
     return tag_bytes + _der_encode_len(len(val)) + val, i + ln
 
 
-def normalize_ber_to_der(raw):
+def normalize_ber_to_der(raw, allow_trailing_zeros=False, max_depth=64):
     """Normalise BER (including indefinite-length 0x80 ... 0x00 0x00 CMS emitted by Apple tools) to definite-length DER."""
-    der, nxt = _normalize_ber_tlv(raw, 0, len(raw))
+    der, nxt = _normalize_ber_tlv(raw, 0, len(raw), 0, max_depth)
     if nxt != len(raw):
+        if allow_trailing_zeros and all(b == 0 for b in raw[nxt:]):
+            return der
         raise ValueError("trailing bytes after ASN.1 structure")
     return der
 
@@ -651,6 +655,7 @@ def check_pkg(r, path, trust, notary_results=None):
         cms_der = f.read(cms_sz)
 
         try:
+            cms_der = normalize_ber_to_der(cms_der, allow_trailing_zeros=True)
             c = parse_cms(cms_der)
         except (ValueError, IndexError, UnicodeDecodeError, StopIteration) as e:
             r.fail("cms-signature", f"installer package: CMS not readable: {e}", "code")

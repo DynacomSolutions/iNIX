@@ -1078,6 +1078,12 @@ int main(void) {
     assert ensure_body.find(") = completion;") < ensure_body.find("step = nil;"), (
         "B1: completion must be copied to local BEFORE step = nil (use-after-free otherwise)"
     )
+    assert ensure_body.find("[failed copy];") != -1 and ensure_body.find("[failed copy];") < ensure_body.find("step = nil;"), (
+        "B1: failed must be copied to local f BEFORE step = nil"
+    )
+    assert ensure_body.find("= firstErr;") != -1 and ensure_body.find("= firstErr;") < ensure_body.find("step = nil;"), (
+        "B1: firstErr must be copied to local e BEFORE step = nil"
+    )
     assert ensure_body.find("step = nil;") < ensure_body.find("if (done) done(f, e);"), (
         "B1: local done(f, e) must be invoked AFTER step = nil"
     )
