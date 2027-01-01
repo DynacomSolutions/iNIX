@@ -1,4 +1,5 @@
 #import "ParityRunner.h"
+#import "ReleaseTargetsLogic.h"
 #import <CommonCrypto/CommonDigest.h>
 #import <Security/Security.h>
 #import <sys/stat.h>
@@ -6,9 +7,13 @@
 
 static NSString *const kPRUpdateTagPrefix = @"inix-parity-runner-v";
 static NSString *const kPRUpdateErrorDomain = @"PRUpdateCheckerErrorDomain";
+static NSString *const kPRReleasesFeed = @"https://github.com/DynacomSolutions/iNIX/releases.atom";
 static NSString *const kPRReleasesAPI = @"https://api.github.com/repos/DynacomSolutions/iNIX/releases?per_page=20";
 static NSString *const kPRGitHubDownloadPrefix = @"/DynacomSolutions/iNIX/releases/download/";
 static NSString *const kPRReleaseAssetPathPrefix = @"/github-production-release-asset/";
+static const unsigned long long kPRMaxAtomFeedBytes = 2ULL * 1024ULL * 1024ULL;
+static const unsigned long long kPRMaxUpdateChecksumsBytes = 256ULL * 1024ULL;
+static const NSUInteger kPRMaxAtomTags = 64;
 
 static NSError *PRUpdateError(NSInteger code, NSString *message) {
     return [NSError errorWithDomain:kPRUpdateErrorDomain
@@ -258,6 +263,7 @@ static NSString *PRShellSingleQuote(NSString *value) {
 
 @interface PRSafeRedirectDelegate : NSObject <NSURLSessionTaskDelegate>
 @property (assign, nonatomic) BOOL apiMode;
+@property (assign, nonatomic) BOOL feedMode;
 @end
 
 @implementation PRSafeRedirectDelegate
@@ -270,7 +276,15 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     (void)task;
     (void)response;
     NSURL *url = request.URL;
-    BOOL allowed = self.apiMode ? PRIsAllowedAPIURL(url) : [PRUpdateChecker isAllowedRedirectURL:url];
+    BOOL allowed = NO;
+    if (self.feedMode) {
+        const char *urlC = url.absoluteString.UTF8String;
+        allowed = (urlC != NULL && PRRelIsAllowedGitHubFeedURL(urlC) != 0);
+    } else if (self.apiMode) {
+        allowed = PRIsAllowedAPIURL(url);
+    } else {
+        allowed = [PRUpdateChecker isAllowedRedirectURL:url];
+    }
     completionHandler(allowed ? request : nil);
 }
 @end
@@ -417,9 +431,9 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
     return best;
 }
 
-+ (void)checkForUpdatesWithCurrentVersion:(PRAppVersion *)currentVersion
-                               completion:(void (^)(PRUpdateRelease * _Nullable release,
-                                                    NSError * _Nullable error))completion {
++ (void)checkForUpdatesViaAPIWithCurrentVersion:(PRAppVersion *)currentVersion
+                                     completion:(void (^)(PRUpdateRelease * _Nullable release,
+                                                          NSError * _Nullable error))completion {
     NSMutableURLRequest *mutableReq = [NSMutableURLRequest requestWithURL:[self releasesAPIURL]
                                                               cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
                                                           timeoutInterval:20.0];
@@ -443,7 +457,10 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         NSHTTPURLResponse *http = [response isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)response : nil;
         if (!http || http.statusCode < 200 || http.statusCode >= 300) {
             NSInteger code = http ? http.statusCode : 0;
-            NSError *httpErr = PRUpdateError(2, [NSString stringWithFormat:@"GitHub Releases API returned HTTP %ld.", (long)code]);
+            NSString *msg = (code == 403 || code == 429)
+                ? [NSString stringWithFormat:@"GitHub Releases API returned HTTP %ld (rate limit exceeded; try again later).", (long)code]
+                : [NSString stringWithFormat:@"GitHub Releases API returned HTTP %ld.", (long)code];
+            NSError *httpErr = PRUpdateError(2, msg);
             dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, httpErr); });
             return;
         }
@@ -460,6 +477,125 @@ willPerformHTTPRedirection:(NSHTTPURLResponse *)response
         dispatch_async(dispatch_get_main_queue(), ^{
             completion(release, parseErr);
         });
+    }];
+    [task resume];
+}
+
++ (void)checkForUpdatesWithCurrentVersion:(PRAppVersion *)currentVersion
+                               completion:(void (^)(PRUpdateRelease * _Nullable release,
+                                                    NSError * _Nullable error))completion {
+    if (!PRRelIsAllowedGitHubFeedURL(kPRReleasesFeed.UTF8String)) {
+        [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
+        return;
+    }
+    NSURL *feedURL = [NSURL URLWithString:kPRReleasesFeed];
+    NSMutableURLRequest *feedReq = [NSMutableURLRequest requestWithURL:feedURL
+                                                           cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                                       timeoutInterval:20.0];
+    [feedReq setValue:@"application/atom+xml, application/xml;q=0.9, */*;q=0.8" forHTTPHeaderField:@"Accept"];
+    [feedReq setValue:@"iNIX-Parity-Runner" forHTTPHeaderField:@"User-Agent"];
+
+    PRSafeRedirectDelegate *feedDelegate = [[PRSafeRedirectDelegate alloc] init];
+    feedDelegate.feedMode = YES;
+    NSURLSessionConfiguration *cfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+    cfg.timeoutIntervalForRequest = 20.0;
+    cfg.timeoutIntervalForResource = 30.0;
+    NSURLSession *feedSession = [NSURLSession sessionWithConfiguration:cfg delegate:feedDelegate delegateQueue:nil];
+
+    NSURLSessionDataTask *task = [feedSession dataTaskWithRequest:feedReq
+                                                completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        [feedSession finishTasksAndInvalidate];
+        NSHTTPURLResponse *http = [response isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)response : nil;
+        if (error || !http || http.statusCode < 200 || http.statusCode >= 300 || !data ||
+            (http.expectedContentLength > 0 && (unsigned long long)http.expectedContentLength > kPRMaxAtomFeedBytes) ||
+            data.length > kPRMaxAtomFeedBytes) {
+            [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
+            return;
+        }
+        NSString *xml = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+        if (!xml || xml.length == 0) {
+            [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
+            return;
+        }
+
+        char tags[kPRMaxAtomTags][129];
+        int tagCount = PRRelExtractAtomReleaseTags(xml.UTF8String, &tags[0][0], sizeof(tags[0]), kPRMaxAtomTags);
+        NSString *bestTag = nil;
+        PRAppVersion *bestVer = nil;
+        for (int i = 0; i < tagCount; i++) {
+            NSString *tag = [NSString stringWithUTF8String:tags[i]];
+            if (!tag || ![tag hasPrefix:kPRUpdateTagPrefix]) continue;
+            NSString *verPart = [tag substringFromIndex:kPRUpdateTagPrefix.length];
+            PRAppVersion *candidateVer = [PRAppVersion parseVersionString:verPart buildString:nil];
+            if (!candidateVer) continue;
+            if ([candidateVer compare:currentVersion] != NSOrderedDescending) continue;
+            if (!bestVer || [candidateVer compare:bestVer] == NSOrderedDescending) {
+                bestVer = candidateVer;
+                bestTag = tag;
+            }
+        }
+        if (!bestTag || !bestVer) {
+            dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, nil); });
+            return;
+        }
+
+        NSString *shaURLStr = [NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/download/%@/SHA256SUMS", bestTag];
+        if (!PRRelIsAllowedDownloadURL(shaURLStr.UTF8String)) {
+            [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
+            return;
+        }
+        NSURL *shaURL = [NSURL URLWithString:shaURLStr];
+        NSMutableURLRequest *shaReq = [NSMutableURLRequest requestWithURL:shaURL
+                                                              cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                                          timeoutInterval:20.0];
+        [shaReq setValue:@"iNIX-Parity-Runner" forHTTPHeaderField:@"User-Agent"];
+
+        PRSafeRedirectDelegate *dlDelegate = [[PRSafeRedirectDelegate alloc] init];
+        dlDelegate.apiMode = NO;
+        dlDelegate.feedMode = NO;
+        NSURLSessionConfiguration *dlCfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+        dlCfg.timeoutIntervalForRequest = 20.0;
+        dlCfg.timeoutIntervalForResource = 30.0;
+        NSURLSession *dlSession = [NSURLSession sessionWithConfiguration:dlCfg delegate:dlDelegate delegateQueue:nil];
+
+        NSURLSessionDataTask *shaTask = [dlSession dataTaskWithRequest:shaReq
+                                                     completionHandler:^(NSData *shaData, NSURLResponse *shaResp, NSError *shaErr) {
+            [dlSession finishTasksAndInvalidate];
+            NSHTTPURLResponse *shaHTTP = [shaResp isKindOfClass:[NSHTTPURLResponse class]] ? (NSHTTPURLResponse *)shaResp : nil;
+            if (shaErr || !shaHTTP || shaHTTP.statusCode < 200 || shaHTTP.statusCode >= 300 || !shaData ||
+                (shaHTTP.expectedContentLength > 0 && (unsigned long long)shaHTTP.expectedContentLength > kPRMaxUpdateChecksumsBytes) ||
+                shaData.length > kPRMaxUpdateChecksumsBytes) {
+                [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
+                return;
+            }
+            NSString *shaText = [[NSString alloc] initWithData:shaData encoding:NSUTF8StringEncoding];
+            char assetNameBuf[256];
+            char assetShaBuf[65];
+            if (!shaText || !PRRelFindAssetInSha256Sums(shaText.UTF8String,
+                                                        "-arm64.zip",
+                                                        assetNameBuf,
+                                                        sizeof(assetNameBuf),
+                                                        assetShaBuf,
+                                                        sizeof(assetShaBuf))) {
+                dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, nil); });
+                return;
+            }
+            NSString *assetName = [NSString stringWithUTF8String:assetNameBuf];
+            NSString *dlURLStr = [NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/download/%@/%@", bestTag, assetName];
+            NSURL *dlURL = [NSURL URLWithString:dlURLStr];
+            if (!dlURL || ![self isAllowedDownloadURL:dlURL]) {
+                [self checkForUpdatesViaAPIWithCurrentVersion:currentVersion completion:completion];
+                return;
+            }
+            PRUpdateRelease *rel = [[PRUpdateRelease alloc] init];
+            rel.tagName = bestTag;
+            rel.version = bestVer;
+            rel.zipDownloadURL = dlURL;
+            rel.checksumsDownloadURL = shaURL;
+            rel.releasePageURL = [NSURL URLWithString:[NSString stringWithFormat:@"https://github.com/DynacomSolutions/iNIX/releases/tag/%@", bestTag]];
+            dispatch_async(dispatch_get_main_queue(), ^{ completion(rel, nil); });
+        }];
+        [shaTask resume];
     }];
     [task resume];
 }
