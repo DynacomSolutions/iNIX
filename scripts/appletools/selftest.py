@@ -1389,6 +1389,34 @@ class CoreDataExtendedSupport(unittest.TestCase):
         with self.assertRaises(coredata.Unsupported):
             coredata.nsort(["Caf\u00e9", "Cafe\u0301"])
 
+    def test_metal_macosx_27_3_parity(self):
+        import hashlib
+        import msl
+        p = metal.PLATFORM["macosx27.3"]
+        self.assertEqual(p["word"], 0x8001)
+        self.assertEqual(p["os"], 0x81)
+        self.assertEqual(p["triple"], "air64_v29-apple-macosx27.3.0")
+        self.assertEqual(p["air"], (2, 9))
+        self.assertEqual(p["lang"], (4, 1))
+        self.assertEqual(p["osver"], 27 | (3 << 16))
+        self.assertEqual(p["sdk"], 27)
+        self.assertEqual(p["sdk_minor"], 3)
+        self.assertEqual(p["ident"], "Apple metal version 32023.928 (metalfe-32023.928.1)")
+        self.assertEqual(p["xver"], b"32023.928.1")
+        shader = os.path.join(ROOT, "apps/inix-parity-runner/Resources/fixtures/Shader.metal")
+        import subprocess
+        with tmp() as t:
+            out = os.path.join(t, "Shader.metallib")
+            r = subprocess.run(
+                [sys.executable, "-I", os.path.join(HERE, "msl.py"), "compile", shader, out, "macosx27.3"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(
+                hashlib.sha256(rd(out)).hexdigest(),
+                "1bb0ba674398e73ab7020c77963b7b61d5dacd1d7db2ea4090224a3ea39066cf",
+            )
+
 
 def _tests(suite):
     for t in suite:

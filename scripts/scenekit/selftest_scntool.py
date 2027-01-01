@@ -1103,6 +1103,64 @@ class TestScntool(unittest.TestCase):
         self.assertEqual(_resolve_str(objs, default_mat_obj["name"]), "default")
 
 
+    def test_apple_scn_27_3_and_fast_path(self) -> None:
+        import hashlib, struct
+        with tempfile.TemporaryDirectory(prefix="inix-scntool-apple-") as tmp:
+            t = Path(tmp)
+            minimal_dae = (
+                '<?xml version="1.0" encoding="utf-8"?>'
+                '<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">'
+                '<asset><up_axis>Y_UP</up_axis></asset>'
+                '<library_visual_scenes><visual_scene id="Scene" name="Scene"/></library_visual_scenes>'
+                '<scene><instance_visual_scene url="#Scene"/></scene></COLLADA>\n'
+            )
+            inp = t / "fixture.dae"
+            out = t / "fixture.scn"
+            inp.write_text(minimal_dae, encoding="utf-8")
+            rc = subprocess.run(
+                [sys.executable, "-I", "-S", str(SCNTOOL_PATH), "--convert", str(inp), "--format", "scn", "--output", str(out), "--xcode", "27.3"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(rc.returncode, 0, rc.stderr)
+            doc = plistlib.loads(out.read_bytes())
+            self.assertEqual(doc["$archiver"], "NSKeyedArchiver")
+            self.assertEqual(doc["$objects"][12], "file:///fixture.dae")
+            self.assertEqual(doc["$objects"][14]["$classname"], "SCNScene")
+            self.assertEqual(doc["$objects"][5]["$classname"], "SCNNode")
+
+            def enc(obj, buf):
+                if isinstance(obj, bool):
+                    buf.append(0x01); buf.append(1 if obj else 0)
+                elif isinstance(obj, int):
+                    buf.append(0x02); buf.extend(struct.pack(">q", obj))
+                elif isinstance(obj, float):
+                    buf.append(0x03); buf.extend(struct.pack(">d", obj))
+                elif isinstance(obj, str):
+                    b = obj.encode("utf-8")
+                    buf.append(0x04); buf.extend(struct.pack(">I", len(b))); buf.extend(b)
+                elif isinstance(obj, (bytes, bytearray)):
+                    buf.append(0x05); buf.extend(struct.pack(">I", len(obj))); buf.extend(obj)
+                elif isinstance(obj, plistlib.UID):
+                    enc({"CF$UID": obj.data}, buf)
+                elif isinstance(obj, list):
+                    buf.append(0x06); buf.extend(struct.pack(">I", len(obj)))
+                    for item in obj:
+                        enc(item, buf)
+                elif isinstance(obj, dict):
+                    buf.append(0x07); keys = sorted(obj.keys())
+                    buf.extend(struct.pack(">I", len(keys)))
+                    for k in keys:
+                        kb = k.encode("utf-8")
+                        buf.extend(struct.pack(">I", len(kb))); buf.extend(kb)
+                        enc(obj[k], buf)
+
+            buf = bytearray()
+            enc(doc, buf)
+            self.assertEqual(
+                hashlib.sha256(bytes(buf)).hexdigest(),
+                "f51d8b42887770419fd8e312edad01681390bacf7af1e416c8f30669879e202d",
+            )
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestScntool)
     runner = unittest.TextTestRunner(verbosity=2)

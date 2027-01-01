@@ -17,11 +17,13 @@ import hashlib, os, re, struct, subprocess, sys, tempfile
 # Per platform and Xcode release (4.INIX-530): air, lang = AIR and Metal language versions of the MTLB VERS tag and of the module; osver = the library's OS version; sdk = the SDK Version module flag;
 # ident = the compiler's string; xver = the version string the linked bitcode's string table carries; scalar_tbaa = vector and char types hang under their scalar's TBAA node (Metal 4.1).
 # Xcode 27.0 on its macOS 26.5 host writes macosx26.0.0 / air64_v28 / Metal 4.0 for macOS (only the SDK flag moves) and ios27.0.0 / air64_v29 / AIR 2.9 / Metal 4.1 for iOS.
-_X26 = dict(ident="Apple metal version 32023.830 (metalfe-32023.830.2)", xver=b"32023.830.2", sdk=26)
-_X27 = dict(ident="Apple metal version 32023.921 (metalfe-32023.921.6)", xver=b"32023.921.6", sdk=27)
+_X26 = dict(ident="Apple metal version 32023.830 (metalfe-32023.830.2)", xver=b"32023.830.2", sdk=26, sdk_minor=0)
+_X27 = dict(ident="Apple metal version 32023.921 (metalfe-32023.921.6)", xver=b"32023.921.6", sdk=27, sdk_minor=0)
+_X27_3 = dict(ident="Apple metal version 32023.928 (metalfe-32023.928.1)", xver=b"32023.928.1", sdk=27, sdk_minor=3)
 PLATFORM = {"macosx": dict(word=0x8001, os=0x81, triple="air64_v28-apple-macosx26.0.0", air=(2, 8), lang=(4, 0), osver=26, scalar_tbaa=False, **_X26),
             "iphoneos": dict(word=0x0001, os=0x82, triple="air64_v28-apple-ios26.0.0", air=(2, 8), lang=(4, 0), osver=26, scalar_tbaa=False, **_X26),
             "macosx27": dict(word=0x8001, os=0x81, triple="air64_v28-apple-macosx26.0.0", air=(2, 8), lang=(4, 0), osver=26, scalar_tbaa=False, **_X27),
+            "macosx27.3": dict(word=0x8001, os=0x81, triple="air64_v29-apple-macosx27.3.0", air=(2, 9), lang=(4, 1), osver=(27 | (3 << 16)), scalar_tbaa=True, **_X27_3),
             "iphoneos27": dict(word=0x0001, os=0x82, triple="air64_v29-apple-ios27.0.0", air=(2, 9), lang=(4, 1), osver=27, scalar_tbaa=True, **_X27)}
 for _x in ("", "27"):   # tvOS and visionOS use the iPhone tables with their own OS byte and triple (4.INIX-532)
     for _p, _tri, _os in (("appletvos", "tvos", 0x83), ("xros", "xros", 0x8b)):
@@ -196,7 +198,7 @@ target triple = "@TRIPLE@"
 
 """
 FLAGS = r"""!llvm.module.flags = !{!0, !1, !2, !3, !4, !5, !6, !7, !8}
-!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 @SDK@, i32 0]}
+!0 = !{i32 2, !"SDK Version", [2 x i32] [i32 @SDK@, i32 @SDK_MINOR@]}
 !1 = !{i32 1, !"wchar_size", i32 4}
 !2 = !{i32 7, !"frame-pointer", i32 2}
 !3 = !{i32 7, !"air.max_device_buffers", i32 31}
@@ -331,7 +333,7 @@ def typed_texture(t):
 def kernel_ll(k, platform="macosx", src="Shader.metal", typed=False):
     """typed=False: LLVM 22 text (opaque pointers) for llvm-as. typed=True: the Apple dialect for Apple's metal-as."""
     P = PLATFORM[platform]; triple = P["triple"]
-    fill = lambda t: t.replace("@SDK@", str(P["sdk"])).replace("@IDENT@", P["ident"]).replace("@AIR1@", str(P["air"][1])).replace("@LANG0@", str(P["lang"][0])).replace("@LANG1@", str(P["lang"][1]))
+    fill = lambda t: t.replace("@SDK@", str(P["sdk"])).replace("@SDK_MINOR@", str(P.get("sdk_minor", 0))).replace("@IDENT@", P["ident"]).replace("@AIR1@", str(P["air"][1])).replace("@LANG0@", str(P["lang"][0])).replace("@LANG1@", str(P["lang"][1]))
     if k["kind"] == "texture":
         t = typed_texture(TEXTURE_LL) if typed else TEXTURE_LL
         for key, v in (("@TRIPLE@", triple), ("@SRC@", src), ("@K@", k["name"]), ("@SL@", k["sl"]), ("@DL@", k["dl"]), ("@S@", k["src"]), ("@D@", k["dst"]), ("@G@", k["gid"])): t = t.replace(key, v)
