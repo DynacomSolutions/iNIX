@@ -134,7 +134,10 @@ DOUBLE, FLOAT32_ARRAY = 0x10040, 0x10020
 def feature(raw):
     """(name, shape, data type) of a multi-array FeatureDescription."""
     fd = fields(raw); name = one(fd, 1).decode()
-    ma = fields(one(fields(one(fd, 3)), 5)); shape = packed(one(ma, 1)); dtype = one(ma, 2)
+    only(fd, (1, 3), f"feature {name}")
+    ft = fields(one(fd, 3))
+    only(ft, (5,), f"feature type {name}")
+    ma = fields(one(ft, 5)); shape = packed(one(ma, 1)); dtype = one(ma, 2)
     only(ma, (1, 2), f"feature {name}")
     return name, shape, dtype
 
@@ -165,12 +168,19 @@ def read_network(data):
         lf = fields(lraw); name = one(lf, 1).decode(); only(lf, (1, 2, 3, 130, 140), f"layer {name}")
         ins, outs = [v.decode() for v in many(lf, 2)], [v.decode() for v in many(lf, 3)]
         if ins != [cur] or len(outs) != 1: raise Unsupported(f"layer {name}: only a single chain from the input is covered")
-        if any(g == 140 for g, _, _ in lf):
+        has_ip = any(g == 140 for g, _, _ in lf)
+        has_act = any(g == 130 for g, _, _ in lf)
+        if has_ip and has_act: raise Unsupported(f"layer {name}: cannot contain both innerProduct and activation")
+        if has_ip:
             ip = fields(one(lf, 140)); only(ip, (1, 2, 10, 20, 21), f"layer {name}")
             n_in, n_out, bias = one(ip, 1), one(ip, 2), bool(dict((g, v) for g, _, v in ip).get(10, 0))
-            w = one(fields(one(ip, 20)), 1) if n_in * n_out else b""
+            w = one(fields(one(ip, 20)), 1)
             if len(w) != 4 * n_in * n_out or len(fields(one(ip, 20))) != 1: raise Unsupported(f"layer {name}: weights must be a float32 list")
-            b = one(fields(one(ip, 21)), 1) if bias else b""
+            if bias:
+                bmsg = fields(one(ip, 21)); only(bmsg, (1,), f"bias {name}")
+                b = one(bmsg, 1)
+            else:
+                b = b""
             if bias and len(b) != 4 * n_out: raise Unsupported(f"layer {name}: bias size")
             ips.append({"name": name, "in": n_in, "out": n_out, "bias": bias, "w": w, "b": b, "top": outs[0], "bottom": cur, "relu": False})
         else:

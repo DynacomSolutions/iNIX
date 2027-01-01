@@ -27,11 +27,11 @@ import (
 )
 
 const (
-	doubleType      = 0x10040
-	float32ArrType  = 0x10020
-	milFP32         = 11
-	nnPreHex        = "f4010000010000000000000002000000000000000100000000000000070000000000000067656e657269630100000000000000000000000000000000000000000000000000000000000000"
-	mlPreHex        = "f6010000050000000000000000000000000000000000000000000000070000000000000067656e657269630700000000000000000000000000000000000000000000000000000000000000"
+	doubleType       = 0x10040
+	float32ArrType   = 0x10020
+	milFP32          = 11
+	nnPreHex         = "f4010000010000000000000002000000000000000100000000000000070000000000000067656e657269630100000000000000000000000000000000000000000000000000000000000000"
+	mlPreHex         = "f6010000050000000000000000000000000000000000000000000000070000000000000067656e657269630700000000000000000000000000000000000000000000000000000000000000"
 	buildInfoXcode26 = `[buildInfo = dict<tensor<string, []>, tensor<string, []>>({{"coremlc-component-MIL", "3500.14.1"}, {"coremlc-version", "3500.32.1"}})]`
 	buildInfoXcode27 = `[buildInfo = dict<tensor<string, []>, tensor<string, []>>({{"coremlc-component-MIL", "3600.16.1"}, {"coremlc-version", "3600.25.1"}})]`
 )
@@ -43,9 +43,9 @@ var (
 
 // CompileOptions configures a Core ML compilation.
 type CompileOptions struct {
-	InputPath  string // .mlmodel file or .mlpackage directory
-	OutputDir  string // parent directory; output is written to <OutputDir>/<Name>.mlmodelc
-	XcodeVer   string // optional override: "", "26", or "27" (falls back to INIX_COREML_XCODE)
+	InputPath string // .mlmodel file or .mlpackage directory
+	OutputDir string // parent directory; output is written to <OutputDir>/<Name>.mlmodelc
+	XcodeVer  string // optional override: "", "26", or "27" (falls back to INIX_COREML_XCODE)
 }
 
 // Compile compiles InputPath into <OutputDir>/<Name>.mlmodelc.
@@ -504,12 +504,18 @@ func parseFeature(raw []byte) (featureDesc, error) {
 	if err != nil {
 		return featureDesc{}, err
 	}
+	if err := onlyFields(fd, "feature "+name, 1, 3); err != nil {
+		return featureDesc{}, err
+	}
 	ftRaw, err := oneBytes(fd, 3)
 	if err != nil {
 		return featureDesc{}, err
 	}
 	ftFields, err := parseFields(ftRaw)
 	if err != nil {
+		return featureDesc{}, err
+	}
+	if err := onlyFields(ftFields, "feature type "+name, 5); err != nil {
 		return featureDesc{}, err
 	}
 	maRaw, err := oneBytes(ftFields, 5)
@@ -751,11 +757,16 @@ func readNetwork(data []byte) ([]byte, featureDesc, featureDesc, []ipLayer, int,
 			return nil, featureDesc{}, featureDesc{}, nil, 0, fmt.Errorf("coremlc: layer %s: only a single chain from the input is covered", name)
 		}
 		hasIP := false
+		hasAct := false
 		for _, f := range lf {
 			if f.num == 140 {
 				hasIP = true
-				break
+			} else if f.num == 130 {
+				hasAct = true
 			}
+		}
+		if hasIP && hasAct {
+			return nil, featureDesc{}, featureDesc{}, nil, 0, fmt.Errorf("coremlc: layer %s: cannot contain both innerProduct and activation", name)
 		}
 		if hasIP {
 			ipRaw, err := oneBytes(lf, 140)
@@ -787,28 +798,26 @@ func readNetwork(data []byte) ([]byte, featureDesc, featureDesc, []ipLayer, int,
 				}
 			}
 			var w []byte
-			if nIn > 0 && nOut > 0 {
-				if nIn > math.MaxUint64/4 || nIn*4 > math.MaxUint64/nOut {
-					return nil, featureDesc{}, featureDesc{}, nil, 0, fmt.Errorf("coremlc: layer %s: weight dimensions overflow", name)
-				}
-				wMsgRaw, err := oneBytes(ip, 20)
-				if err != nil {
-					return nil, featureDesc{}, featureDesc{}, nil, 0, err
-				}
-				wMsg, err := parseFields(wMsgRaw)
-				if err != nil {
-					return nil, featureDesc{}, featureDesc{}, nil, 0, err
-				}
-				if len(wMsg) != 1 {
-					return nil, featureDesc{}, featureDesc{}, nil, 0, fmt.Errorf("coremlc: layer %s: weights must be a float32 list", name)
-				}
-				w, err = oneBytes(wMsg, 1)
-				if err != nil {
-					return nil, featureDesc{}, featureDesc{}, nil, 0, err
-				}
-				if uint64(len(w)) != 4*nIn*nOut {
-					return nil, featureDesc{}, featureDesc{}, nil, 0, fmt.Errorf("coremlc: layer %s: weights size %d != %d", name, len(w), 4*nIn*nOut)
-				}
+			if nIn > 0 && nOut > 0 && (nIn > math.MaxUint64/4 || nIn*4 > math.MaxUint64/nOut) {
+				return nil, featureDesc{}, featureDesc{}, nil, 0, fmt.Errorf("coremlc: layer %s: weight dimensions overflow", name)
+			}
+			wMsgRaw, err := oneBytes(ip, 20)
+			if err != nil {
+				return nil, featureDesc{}, featureDesc{}, nil, 0, err
+			}
+			wMsg, err := parseFields(wMsgRaw)
+			if err != nil {
+				return nil, featureDesc{}, featureDesc{}, nil, 0, err
+			}
+			if len(wMsg) != 1 {
+				return nil, featureDesc{}, featureDesc{}, nil, 0, fmt.Errorf("coremlc: layer %s: weights must be a float32 list", name)
+			}
+			w, err = oneBytes(wMsg, 1)
+			if err != nil {
+				return nil, featureDesc{}, featureDesc{}, nil, 0, err
+			}
+			if uint64(len(w)) != 4*nIn*nOut {
+				return nil, featureDesc{}, featureDesc{}, nil, 0, fmt.Errorf("coremlc: layer %s: weights size %d != %d", name, len(w), 4*nIn*nOut)
 			}
 			var b []byte
 			if hasBias {
@@ -821,6 +830,9 @@ func readNetwork(data []byte) ([]byte, featureDesc, featureDesc, []ipLayer, int,
 				}
 				bMsg, err := parseFields(bMsgRaw)
 				if err != nil {
+					return nil, featureDesc{}, featureDesc{}, nil, 0, err
+				}
+				if err := onlyFields(bMsg, "bias "+name, 1); err != nil {
 					return nil, featureDesc{}, featureDesc{}, nil, 0, err
 				}
 				b, err = oneBytes(bMsg, 1)
@@ -1031,14 +1043,14 @@ func CompileNetwork(data []byte, name string) (map[string][]byte, error) {
 	}, name, data)
 
 	return map[string][]byte{
-		"model.espresso.net":                        netBytes,
-		"model.espresso.shape":                      shapeBytes,
-		"model.espresso.weights":                    weights,
-		"metadata.json":                             metaBytes,
-		"coremldata.bin":                            cd,
-		"analytics/coremldata.bin":                  an,
-		"model/coremldata.bin":                      make([]byte, 64),
-		"neural_network_optionals/coremldata.bin":   make([]byte, 40),
+		"model.espresso.net":                      netBytes,
+		"model.espresso.shape":                    shapeBytes,
+		"model.espresso.weights":                  weights,
+		"metadata.json":                           metaBytes,
+		"coremldata.bin":                          cd,
+		"analytics/coremldata.bin":                an,
+		"model/coremldata.bin":                    make([]byte, 64),
+		"neural_network_optionals/coremldata.bin": make([]byte, 40),
 	}, nil
 }
 
@@ -1528,7 +1540,7 @@ func CompilePackage(pkgDir string, name string, xcodeVer string) (map[string][]b
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
 	for _, e := range entries {
 		if e.IsDir() {
-			continue
+			return nil, fmt.Errorf("coremlc: unsupported subdirectory %q in weights dir", e.Name())
 		}
 		wb, err := os.ReadFile(filepath.Join(wdir, e.Name()))
 		if err != nil {

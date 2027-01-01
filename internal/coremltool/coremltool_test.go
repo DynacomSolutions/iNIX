@@ -402,3 +402,140 @@ func TestMalformedAndUnsupportedInputsFailCleanly(t *testing.T) {
 		t.Fatal("expected error for invalid Xcode version")
 	}
 }
+
+func TestRejectedUnsupportedFeatureAndBiasFields(t *testing.T) {
+	makeFeature := func(name string, shape []uint64, extraFD []byte, extraFT []byte) []byte {
+		var packedShape []byte
+		for _, d := range shape {
+			packedShape = append(packedShape, pbVarint(d)...)
+		}
+		ma := pbJoin(pbBytes(1, packedShape), pbUint(2, doubleType))
+		ft := pbJoin(pbBytes(5, ma), extraFT)
+		return pbJoin(pbStr(1, name), pbBytes(3, ft), extraFD)
+	}
+	makeModel := func(inFD, outFD, ipLayer []byte) []byte {
+		desc := pbJoin(pbBytes(1, inFD), pbBytes(10, outFD))
+		nn := pbBytes(1, ipLayer)
+		return pbJoin(pbUint(1, 1), pbBytes(2, desc), pbBytes(500, nn))
+	}
+	validIn := makeFeature("x", []uint64{2}, nil, nil)
+	validOut := makeFeature("y", []uint64{1}, nil, nil)
+	validIP := pbJoin(
+		pbStr(1, "dense"),
+		pbStr(2, "x"),
+		pbStr(3, "y"),
+		pbBytes(140, pbJoin(
+			pbUint(1, 2),
+			pbUint(2, 1),
+			pbUint(10, 1),
+			pbBytes(20, pbBytes(1, pbFloat32s(1.0, 2.0))),
+			pbBytes(21, pbBytes(1, pbFloat32s(0.5))),
+		)),
+	)
+
+	// 1. shortDescription (field 2) on FeatureDescription must be rejected.
+	badShortDesc := makeFeature("x", []uint64{2}, pbStr(2, "input vector"), nil)
+	if _, err := CompileNetwork(makeModel(badShortDesc, validOut, validIP), "BadSD"); err == nil || !strings.Contains(err.Error(), "not covered") {
+		t.Fatalf("expected shortDescription rejection, got %v", err)
+	}
+
+	// 2. isOptional (field 1000) on FeatureType must be rejected.
+	badOptional := makeFeature("x", []uint64{2}, nil, pbUint(1000, 1))
+	if _, err := CompileNetwork(makeModel(badOptional, validOut, validIP), "BadOpt"); err == nil || !strings.Contains(err.Error(), "not covered") {
+		t.Fatalf("expected isOptional rejection, got %v", err)
+	}
+
+	// 3. Unsupported bias field (float16Value field 2) must be rejected.
+	badBiasIP := pbJoin(
+		pbStr(1, "dense"),
+		pbStr(2, "x"),
+		pbStr(3, "y"),
+		pbBytes(140, pbJoin(
+			pbUint(1, 2),
+			pbUint(2, 1),
+			pbUint(10, 1),
+			pbBytes(20, pbBytes(1, pbFloat32s(1.0, 2.0))),
+			pbBytes(21, pbJoin(pbBytes(1, pbFloat32s(0.5)), pbBytes(2, []byte{0x00, 0x3c}))),
+		)),
+	)
+	if _, err := CompileNetwork(makeModel(validIn, validOut, badBiasIP), "BadBias"); err == nil || !strings.Contains(err.Error(), "bias dense") {
+		t.Fatalf("expected bias float16Value rejection, got %v", err)
+	}
+
+	// 4. Layer containing both innerProduct (140) and activation (130) must be rejected.
+	bothLayer := pbJoin(validIP, pbBytes(130, pbBytes(10, nil)))
+	if _, err := CompileNetwork(makeModel(validIn, validOut, bothLayer), "BadBoth"); err == nil || !strings.Contains(err.Error(), "both innerProduct and activation") {
+		t.Fatalf("expected dual innerProduct+activation rejection, got %v", err)
+	}
+
+	// 5. Zero-dimension layer missing weights message (field 20) must be rejected.
+	zeroIn := makeFeature("x", []uint64{0}, nil, nil)
+	zeroIP := pbJoin(
+		pbStr(1, "dense"),
+		pbStr(2, "x"),
+		pbStr(3, "y"),
+		pbBytes(140, pbJoin(pbUint(1, 0), pbUint(2, 1))),
+	)
+	if _, err := CompileNetwork(makeModel(zeroIn, validOut, zeroIP), "ZeroNoW"); err == nil || !strings.Contains(err.Error(), "field 20") {
+		t.Fatalf("expected missing weights field 20 rejection, got %v", err)
+	}
+
+	// 6. Subdirectory under weights/ in .mlpackage must be rejected.
+	buildTensorType := func(dims ...uint64) []byte {
+		var parts [][]byte
+		parts = append(parts, pbUint(1, milFP32))
+		for _, d := range dims {
+			parts = append(parts, pbBytes(3, pbBytes(1, pbUint(1, d))))
+		}
+		return pbBytes(1, pbJoin(parts...))
+	}
+	buildStrAttr := func(key, val string) []byte {
+		sVal := pbBytes(3, pbBytes(1, pbBytes(4, pbStr(1, val))))
+		return pbJoin(pbStr(1, key), pbBytes(2, sVal))
+	}
+	buildNamedArg := func(key, name string) []byte {
+		return pbJoin(pbStr(1, key), pbBytes(2, pbBytes(1, pbStr(1, name))))
+	}
+	buildOp := func(kind, name string, dims []uint64, args map[string]string) []byte {
+		parts := [][]byte{
+			pbStr(1, kind),
+			pbBytes(3, pbJoin(pbStr(1, name), pbBytes(2, buildTensorType(dims...)))),
+			pbBytes(5, buildStrAttr("name", name)),
+		}
+		var keys []string
+		for k := range args {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			parts = append(parts, pbBytes(2, buildNamedArg(k, args[k])))
+		}
+		return pbJoin(parts...)
+	}
+	blk := pbJoin(
+		pbStr(2, "y"),
+		pbBytes(3, buildOp("linear", "lin0", []uint64{1, 2}, map[string]string{"x": "x"})),
+		pbBytes(3, buildOp("relu", "y", []uint64{1, 2}, map[string]string{"x": "lin0"})),
+	)
+	fn := pbJoin(
+		pbBytes(1, pbJoin(pbStr(1, "x"), pbBytes(2, buildTensorType(1, 2)))),
+		pbStr(2, "CoreML6"),
+		pbBytes(3, pbJoin(pbStr(1, "CoreML6"), pbBytes(2, blk))),
+	)
+	prog := pbJoin(pbUint(1, 1), pbBytes(2, pbJoin(pbStr(1, "main"), pbBytes(2, fn))))
+	pdesc := pbJoin(
+		pbBytes(1, pbFeature("x", []uint64{1, 2}, float32ArrType)),
+		pbBytes(10, pbFeature("y", []uint64{1, 2}, float32ArrType)),
+	)
+	pkgBytes := pbJoin(pbUint(1, 7), pbBytes(2, pdesc), pbBytes(502, prog))
+	pkgDir := filepath.Join(t.TempDir(), "SubDir.mlpackage")
+	if err := os.MkdirAll(filepath.Join(pkgDir, "Data", "com.apple.CoreML", "weights", "nested"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(pkgDir, "Data", "com.apple.CoreML", "model.mlmodel"), pkgBytes, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := CompilePackage(pkgDir, "SubDir", "27"); err == nil || !strings.Contains(err.Error(), "unsupported subdirectory") {
+		t.Fatalf("expected weights subdirectory rejection, got %v", err)
+	}
+}
