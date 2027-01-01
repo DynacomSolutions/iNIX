@@ -11,6 +11,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"inix/inix/internal"
+	"inix/inix/internal/ibtool"
 	"inix/inix/internal/metaltool"
 	"inix/inix/internal/scntool"
 )
@@ -33,6 +34,26 @@ var scntoolCmd = &cobra.Command{
 			OutputPath: outPath,
 			Format:     format,
 			XcodeVer:   xcodeVer,
+		}); err != nil {
+			fmt.Fprintln(cmd.ErrOrStderr(), err)
+			os.Exit(internal.ExitFail)
+		}
+		return nil
+	},
+}
+
+var ibtoolCmd = &cobra.Command{
+	Use:   "ibtool [flags] <input.xib>",
+	Short: "Compile a macOS menu/window Interface Builder (.xib) document into a NIBArchive (.nib)",
+	Long:  "Compile a macOS AppKit menu or window Interface Builder (.xib) document into a NIBArchive v1.10 (.nib) archive. Direct top-level <customView> XIBs and unsupported XML elements/attributes are rejected explicitly.",
+	Args:  cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		outPath, _ := cmd.Flags().GetString("compile")
+		minTarget, _ := cmd.Flags().GetString("minimum-deployment-target")
+		if err := ibtool.Compile(ibtool.CompileOptions{
+			InputPath:               args[0],
+			OutputPath:              outPath,
+			MinimumDeploymentTarget: minTarget,
 		}); err != nil {
 			fmt.Fprintln(cmd.ErrOrStderr(), err)
 			os.Exit(internal.ExitFail)
@@ -71,11 +92,12 @@ func init() {
 	scntoolCmd.Flags().String("format", "scn", "output format (scn)")
 	scntoolCmd.Flags().String("output", "", "output SceneKit (.scn) file")
 	scntoolCmd.Flags().String("xcode", "27.3", "target Xcode SceneKit schema version (27.3)")
-	toolCmd.AddCommand(scntoolCmd)
+	ibtoolCmd.Flags().String("compile", "", "output NIBArchive (.nib) file")
+	ibtoolCmd.Flags().String("minimum-deployment-target", "", "minimum macOS deployment target")
 	metalCompileCmd.Flags().String("target", "macosx", "target Metal platform (e.g. macosx, macosx27, macosx27.3)")
 	metalCompileCmd.Flags().String("os-version", "", "optional minimum OS version override")
 	metalCmd.AddCommand(metalCompileCmd)
-	toolCmd.AddCommand(metalCmd)
+	toolCmd.AddCommand(scntoolCmd, ibtoolCmd, metalCmd)
 	rootCmd.AddCommand(toolCmd)
 }
 

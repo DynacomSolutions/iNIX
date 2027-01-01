@@ -39,3 +39,26 @@ func TestCommandsPassArgumentsToIsolatedHelpers(t *testing.T) {
 		}
 	}
 }
+
+func TestToolIBToolCompilesMainMenuAndRejectsBadTarget(t *testing.T) {
+	inPath := filepath.Join("..", "apps", "inix-parity-runner", "Resources", "fixtures", "MainMenu.xib")
+	outPath := filepath.Join(t.TempDir(), "MainMenu.nib")
+
+	code, _, stderr := runCLIWithEnv(t, os.Environ(), "tool", "ibtool", "--compile", outPath, "--minimum-deployment-target", "15.0", inPath)
+	if code != 0 {
+		t.Fatalf("inix tool ibtool failed: code=%d stderr=%q", code, stderr)
+	}
+	info, err := os.Stat(outPath)
+	if err != nil {
+		t.Fatalf("expected output file %s: %v", outPath, err)
+	}
+	if info.Size() != 3123 {
+		t.Fatalf("expected 3123-byte MainMenu.nib, got %d", info.Size())
+	}
+
+	// Invalid deployment target must exit non-zero cleanly.
+	code, _, stderr = runCLIWithEnv(t, os.Environ(), "tool", "ibtool", "--compile", outPath, "--minimum-deployment-target", "garbage", inPath)
+	if code == 0 || !strings.Contains(stderr, "minimum-deployment-target") {
+		t.Fatalf("expected failure for invalid deployment target: code=%d stderr=%q", code, stderr)
+	}
+}
