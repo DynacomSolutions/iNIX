@@ -508,6 +508,64 @@ class ActoolParityTests(unittest.TestCase):
         self.assertEqual(_read_plist(pp)["UILaunchImageFile"], "LegacyLaunch")
         self.assertIn("Launch images are deprecated in iOS 13.0", so)
 
+    def test_xcode_27_3_stamp_and_colorset(self):
+        orig_xcode, orig_rel = watchcar.XCODE, watchcar.RELEASE
+        try:
+            watchcar.set_xcode(27)
+            watchcar.set_release("27.3")
+            self.assertEqual(
+                watchcar.x27_author(),
+                "Xcode 27.3 (27C47) via AssetCatalogAgent-AssetRuntime",
+            )
+            hdr = bytearray(256)
+            meta = bytearray(1024)
+            watchcar.stamp(hdr, meta, 969, "old", "old", "old")
+            self.assertEqual(struct.unpack_from("<I", hdr, 4)[0], 1011)
+            self.assertIn(b"PROJECT:CoreUI-1011.5 [LAR]", hdr[20:148])
+            self.assertIn(b"Xcode 27.3 (27C47) via AssetCatalogAgent-AssetRuntime", hdr[148:256])
+            self.assertIn(b"PROJECT:CoreThemeDefinition-664 [LAR] [IIO-2851.2.5][LAR] AppleJPEG[1][32]  CMPhoto[1][225]] [IR-120(hw)]", meta[772:])
+        finally:
+            watchcar.set_xcode(orig_xcode)
+            watchcar.set_release(orig_rel)
+
+        cat = os.path.join(self.tmp, "Fixture.xcassets")
+        _write_json(os.path.join(cat, "Contents.json"), {"info": INFO})
+        _write_json(
+            os.path.join(cat, "Colors.colorset", "Contents.json"),
+            {
+                "colors": [
+                    {
+                        "idiom": "universal",
+                        "color": {
+                            "color-space": "srgb",
+                            "components": {"alpha": "1.0", "blue": "0.5", "green": "0.5", "red": "0.5"},
+                        },
+                    }
+                ],
+                "info": INFO,
+            },
+        )
+        out = os.path.join(self.tmp, "maccar-27-3-out")
+        os.makedirs(out, exist_ok=True)
+        env = dict(os.environ, INIX_ACTOOL_XCODE="27", INIX_ACTOOL_XCODE_RELEASE="27.3")
+        r = subprocess.run(
+            [
+                sys.executable, "-I", os.path.join(HERE, "maccar.py"),
+                cat, "--compile", out, "--minimum-deployment-target", "14.0",
+            ],
+            capture_output=True, text=True, env=env,
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        import hashlib
+        car_bytes = _read_bytes(os.path.join(out, "Assets.car"))
+        h = hashlib.sha256()
+        h.update(b"Assets.car\x00")
+        h.update(car_bytes)
+        self.assertEqual(
+            h.hexdigest(),
+            "0443cf048e6de3cc56949e92c0267527393a706c2ff70f31f22e2217fc9269bd",
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

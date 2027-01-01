@@ -1,11 +1,26 @@
 {
-  "generator": "scripts/appletools/{coredata,coreml}.py",
+  "generator": "scripts/assets/maccar.py,scripts/appletools/{coredata,coreml,metal,msl}.py,scripts/ib/{xib2nib,macnib}.py",
   "oracles": {
     "actool": {
-      "expected_sha256": null,
+      "expected_sha256": "16ae7112e56409a58ce49281f15fe67531dc2a9bd83b8793422bbc13deded826",
+      "expected_sha256_by_xcode": {
+        "26": "16ae7112e56409a58ce49281f15fe67531dc2a9bd83b8793422bbc13deded826",
+        "27": "89b3df7cd4bb91f15dc576540b9058471701d09082b88c11c6d8c4654f51c0af",
+        "27.1": "72d884ab0f2ac7dc415cc7dbb350ca4f0229f10954a4e540c2a2e7e8d28f9251",
+        "27.3": "0443cf048e6de3cc56949e92c0267527393a706c2ff70f31f22e2217fc9269bd"
+      },
       "fixture": "Fixture.xcassets",
-      "linux_parity_status": "partial",
-      "source": "missing Linux reference digest"
+      "linux_parity_status": "verified_generator",
+      "linux_reference_host": "Linux x86_64 (median of 5 warm runs)",
+      "linux_reference_ms": 90.872,
+      "linux_reference_ms_by_xcode": {
+        "26": 90.872,
+        "27": 90.872,
+        "27.1": 90.872,
+        "27.3": 90.872
+      },
+      "linux_reference_note": "Single Linux measurement with scripts/assets/maccar.py on Fixture.xcassets using INIX_ACTOOL_XCODE=27 INIX_ACTOOL_XCODE_RELEASE=27.3 (5 warm samples: 90.872, 88.744, 87.384, 97.516, 99.26 ms; median 90.872 ms), reused for 26, 27, and 27.1. Hardware capture on M3 Max Xcode 27.3 (27C47) verified F.xcassets/C.colorset (Assets.car SHA-256 23e1e24ee56936364ded189561f99aee441019f8583591f5b285da15eac883de) byte-for-byte; Parity Runner compiles Fixture.xcassets/Colors.colorset (directory hash 0443cf048e6de3cc56949e92c0267527393a706c2ff70f31f22e2217fc9269bd, verified against the M3 Max v1.1.5 report).",
+      "source": "iNIX scripts/assets/maccar.py + watchcar.py (INIX_ACTOOL_XCODE=26,27; 27.3 verified on M3 Max Xcode 27.3: F.xcassets/C.colorset capture and Fixture.xcassets/Colors.colorset v1.1.5 report)"
     },
     "coremlc": {
       "expected_sha256": "c312e5f6234e449044ffc876e900d0579550929300255e94c06311b05bd38fbe",
@@ -46,10 +61,23 @@
       "source": "iNIX scripts/ib/xib2nib.py + scripts/ib/macnib.py (MainMenu.xib)"
     },
     "metal": {
-      "expected_sha256": null,
+      "expected_sha256": "e1e5766d9d56c07eab97728755a2650aa7f29a987f432c6af58e762734882c2b",
+      "expected_sha256_by_xcode": {
+        "26": "e1e5766d9d56c07eab97728755a2650aa7f29a987f432c6af58e762734882c2b",
+        "27": "fcf138e72b0accc50f4098949a2e351a32f3d0e3d166fc91b7b9051293afd0e7",
+        "27.3": "1bb0ba674398e73ab7020c77963b7b61d5dacd1d7db2ea4090224a3ea39066cf"
+      },
       "fixture": "Shader.metal",
-      "linux_parity_status": "partial",
-      "source": "missing Linux reference digest (requires Apple metal-as)"
+      "linux_parity_status": "verified_generator",
+      "linux_reference_host": "Linux x86_64 (median of 5 warm runs)",
+      "linux_reference_ms": 134.435,
+      "linux_reference_ms_by_xcode": {
+        "26": 134.435,
+        "27": 134.435,
+        "27.3": 134.435
+      },
+      "linux_reference_note": "Single Linux measurement with scripts/appletools/msl.py compile Shader.metal Shader.metallib macosx27.3 (5 warm samples: 135.054, 148.965, 128.732, 134.435, 129.18 ms; median 134.435 ms), reused for 26 and 27. Exact byte-for-byte match verified against M3 Max Xcode 27.3 (27C47) Shader.metallib capture.",
+      "source": "iNIX scripts/appletools/msl.py + metal.py (macosx, macosx27, macosx27.3; 27.3 verified on M3 Max Xcode 27.3)"
     },
     "momc": {
       "expected_sha256": "84a18afed24cdb83867c8281b694eaee44e29ea4519b6ed205501cabff1785ae",
