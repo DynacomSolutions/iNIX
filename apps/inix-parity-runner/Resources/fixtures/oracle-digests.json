@@ -17,20 +17,33 @@
       "fixture": "Tiny.mlmodel",
       "linux_parity_status": "verified_generator",
       "linux_reference_host": "Linux x86_64 (median of 5 warm runs)",
-      "linux_reference_ms": 52.305,
+      "linux_reference_ms": 33.469,
       "linux_reference_ms_by_xcode": {
-        "26": 52.305,
-        "27": 52.305,
-        "27.3": 52.305
+        "26": 33.469,
+        "27": 33.469,
+        "27.3": 33.469
       },
-      "linux_reference_note": "Measured with INIX_COREML_XCODE=27 (5 warm samples: 45.488, 49.512, 52.305, 54.018, 53.935 ms; median 52.305 ms); 26 and 27.3 reused from INIX_COREML_XCODE=27 (identical output).",
+      "linux_reference_note": "Measured with INIX_COREML_XCODE=27 after removing unused shutil, base64, and json imports (5 warm samples: 36.787, 33.469, 34.298, 32.377, 28.047 ms; median 33.469 ms); 26 and 27.3 reused from INIX_COREML_XCODE=27 (identical output).",
       "source": "iNIX scripts/appletools/coreml.py (INIX_COREML_XCODE=26,27; 27.3 verified on M3 Max Xcode 27.3)"
     },
     "ibtool": {
-      "expected_sha256": null,
-      "fixture": "fixture.xib",
-      "linux_parity_status": "partial",
-      "source": "missing Linux reference digest"
+      "expected_sha256": "23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e",
+      "expected_sha256_by_xcode": {
+        "26": "23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e",
+        "27": "23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e",
+        "27.3": "23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e"
+      },
+      "fixture": "MainMenu.xib",
+      "linux_parity_status": "verified_generator",
+      "linux_reference_host": "Linux x86_64 (median of 5 warm runs)",
+      "linux_reference_ms": 244.935,
+      "linux_reference_ms_by_xcode": {
+        "26": 244.935,
+        "27": 244.935,
+        "27.3": 244.935
+      },
+      "linux_reference_note": "Single Linux measurement with scripts/ib/xib2nib.py on MainMenu.xib (5 warm samples: 244.935, 262.026, 258.797, 228.587, 223.215 ms; median 244.935 ms), reused for 26, 27, and 27.3. Xcode 27.3 digest parity is inferred from 26/27 pending M3 Max Xcode 27.3 hardware verification.",
+      "source": "iNIX scripts/ib/xib2nib.py + scripts/ib/macnib.py (MainMenu.xib)"
     },
     "metal": {
       "expected_sha256": null,
@@ -43,7 +56,8 @@
       "expected_sha256_by_xcode": {
         "26": "84a18afed24cdb83867c8281b694eaee44e29ea4519b6ed205501cabff1785ae",
         "27": "a46727648c82267ba7244ab28314691dd5afa2ee91e7b21f803b324b1a7e86da",
-        "27.1": "4a94d01aae380d5fa3e848b24c9c8656a81e27dd1079cdfbbe83ebfd904d91f1"
+        "27.1": "4a94d01aae380d5fa3e848b24c9c8656a81e27dd1079cdfbbe83ebfd904d91f1",
+        "27.3": "2b38aee0695b1d4e5a4cd9aaee843ef4d8131b7db8b7fdaf5dc279a6c8345117"
       },
       "fixture": "Fixture.xcdatamodeld",
       "linux_parity_status": "verified_generator",
@@ -52,10 +66,11 @@
       "linux_reference_ms_by_xcode": {
         "26": 87.774,
         "27": 92.025,
-        "27.1": 92.203
+        "27.1": 92.203,
+        "27.3": 92.779
       },
-      "linux_reference_note": "Measured separately for INIX_COREDATA_XCODE=26, 27, and 27.1.",
-      "source": "iNIX scripts/appletools/coredata.py (INIX_COREDATA_XCODE=26,27,27.1)"
+      "linux_reference_note": "Measured separately for INIX_COREDATA_XCODE=26, 27, 27.1, and 27.3 (27.3 5 warm samples: 106.764, 89.742, 92.779, 89.513, 97.266 ms; median 92.779 ms).",
+      "source": "iNIX scripts/appletools/coredata.py (INIX_COREDATA_XCODE=26,27,27.1,27.3)"
     },
     "scntool": {
       "expected_sha256": null,

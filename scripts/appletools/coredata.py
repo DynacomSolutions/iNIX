@@ -23,6 +23,8 @@ if XCODE_RELEASE == "27":  # Xcode 27.0 momc (4.INIX-519): only these two number
     TOOL_VERSION, XCODE_VERSION = 25249.0, 270000
 elif XCODE_RELEASE == "27.1":  # Xcode 27.1 momc (mo-0qz0na): CDMCompilerXcodeVersion advances to 270100; single-element fetchIndex omits NSIsIndexed
     TOOL_VERSION, XCODE_VERSION = 25249.0, 270100
+elif XCODE_RELEASE == "27.3":  # Xcode 27.3 momc (mo-jtlhfd): verified byte-for-byte on M3 Max Xcode 27.3 (Build 27C47)
+    TOOL_VERSION, XCODE_VERSION = 25533.0, 270300
 elif XCODE_RELEASE not in ("", "26"):
     _m = re.fullmatch(r"(\d+)(?:\.(\d+))?(?:\.(\d+))?", XCODE_RELEASE.strip())
     if not _m:

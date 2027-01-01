@@ -757,21 +757,23 @@ int main(void) {
 
     repo_root = os.path.dirname(os.path.dirname(APP_DIR))
     fx_dir = os.path.join(APP_DIR, "Resources", "fixtures")
-    for rel in ("Tiny.mlmodel", "Shader.metal", "Fixture.xcdatamodeld", "oracle-digests.json"):
+    for rel in ("Tiny.mlmodel", "Shader.metal", "Fixture.xcdatamodeld", "MainMenu.xib", "oracle-digests.json"):
         assert os.path.exists(os.path.join(fx_dir, rel)), f"Missing bundled fixture: {rel}"
     manifest = json.load(open(os.path.join(fx_dir, "oracle-digests.json"), "r", encoding="utf-8"))
-    for tool in ("momc", "coremlc"):
+    for tool in ("momc", "coremlc", "ibtool"):
         sha = manifest["oracles"][tool]["expected_sha256"]
         assert isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha), f"Bad expected_sha256 for {tool}: {sha!r}"
-    for tool in ("actool", "ibtool", "metal", "scntool"):
+        assert manifest["oracles"][tool]["linux_parity_status"] == "verified_generator"
+    for tool in ("actool", "metal", "scntool"):
         assert manifest["oracles"][tool]["linux_parity_status"] == "partial", (
             f"Tool {tool} without Linux reference digest must have linux_parity_status='partial'"
         )
 
     coredata_py = os.path.join(repo_root, "scripts", "appletools", "coredata.py")
     coreml_py = os.path.join(repo_root, "scripts", "appletools", "coreml.py")
+    xib2nib_py = os.path.join(repo_root, "scripts", "ib", "xib2nib.py")
     with tempfile.TemporaryDirectory() as tmp:
-        for xver in ("26", "27", "27.1"):
+        for xver in ("26", "27", "27.1", "27.3"):
             out_dir = os.path.join(tmp, f"momd-{xver}")
             env = dict(os.environ, INIX_COREDATA_XCODE=xver)
             subprocess.run(
@@ -793,6 +795,16 @@ int main(void) {
         got_cml = _dir_sha256(os.path.join(cml_out, "Tiny.mlmodelc"))
         exp_cml = manifest["oracles"]["coremlc"]["expected_sha256_by_xcode"]["26"]
         assert got_cml == exp_cml, f"coremlc digest mismatch for Xcode 26: got {got_cml}, expected {exp_cml}"
+        ib_out = os.path.join(tmp, "MainMenu.nib")
+        subprocess.run(
+            [sys.executable, "-I", xib2nib_py, os.path.join(fx_dir, "MainMenu.xib"), ib_out],
+            stdout=subprocess.DEVNULL,
+            check=True,
+        )
+        with open(ib_out, "rb") as fh:
+            got_ib = hashlib.sha256(fh.read()).hexdigest()
+        exp_ib = manifest["oracles"]["ibtool"]["expected_sha256"]
+        assert got_ib == exp_ib, f"ibtool digest mismatch: got {got_ib}, expected {exp_ib}"
 
     # Static Obj-C ARC & safety checks across all Sources/*.{h,m}.
     arc_bad_prop_re = re.compile(r"@property\s*\([^)]*\)\s*[^;]*\*\s*(copy|new|alloc|mutableCopy)[A-Z_]\w*\s*;")
@@ -899,6 +911,9 @@ int main(void) {
     assert "PRXcodeDeveloperDirEnv()" in oracles_body
     assert 'PRRunCommandWithTimeoutAndEnv(@"/usr/bin/xcrun", @[@"--find", tool], 10.0, xcodeEnv)' in oracles_body
     assert 'PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv)' in oracles_body
+    assert 'NSString *inRel = @"MainMenu.xib";' in oracles_body, "ibtool must compile bundled MainMenu.xib"
+    assert 'outRel = @"MainMenu.nib";' in oracles_body, "ibtool must output MainMenu.nib"
+    assert 'stringByAppendingPathComponent:@"MainMenu.xib"' in oracles_body, "ibtool must copy MainMenu.xib from fixturesRoot"
 
     simctl_body = _extract_brace_block(checks_src, 'else if ([checkID isEqualToString:@"simulator_simctl"])')
     assert "PRXcodeDeveloperDirEnv()" in simctl_body
@@ -938,7 +953,7 @@ def test_wave4e_multi_target_and_release_targets() -> None:
     assert "inix-parity-runner-pkg" in seen_ids
     assert "inix-parity-runner-dmg" in seen_ids
 
-    # 2. Validate Xcode 27.3 coremlc oracle digest (and confirm momc 27.3 is not hardcoded unverified).
+    # 2. Validate Xcode 27.3 coremlc, momc, and ibtool oracle digests.
     manifest_path = os.path.join(APP_DIR, "Resources", "fixtures", "oracle-digests.json")
     with open(manifest_path, "r", encoding="utf-8") as fh:
         manifest = json.load(fh)
@@ -946,9 +961,19 @@ def test_wave4e_multi_target_and_release_targets() -> None:
     assert oracles["coremlc"]["expected_sha256_by_xcode"]["27.3"] == (
         "c312e5f6234e449044ffc876e900d0579550929300255e94c06311b05bd38fbe"
     )
-    assert "27.3" not in oracles["momc"].get("expected_sha256_by_xcode", {}), (
-        "momc 27.3 must not be hardcoded without deterministic reproduction in coredata.py"
+    assert oracles["momc"]["expected_sha256_by_xcode"]["27.3"] == (
+        "2b38aee0695b1d4e5a4cd9aaee843ef4d8131b7db8b7fdaf5dc279a6c8345117"
     )
+    assert oracles["momc"]["linux_reference_ms_by_xcode"]["27.3"] == 92.779
+    assert oracles["ibtool"]["fixture"] == "MainMenu.xib"
+    assert oracles["ibtool"]["expected_sha256"] == (
+        "23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e"
+    )
+    for xver in ("26", "27", "27.3"):
+        assert oracles["ibtool"]["expected_sha256_by_xcode"][xver] == (
+            "23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e"
+        )
+        assert oracles["ibtool"]["linux_reference_ms_by_xcode"][xver] == 244.935
 
     # 3. Compile and run ReleaseTargetsLogic.h C99 unit tests (positive + negative security cases).
     compiler = shutil.which("clang") or shutil.which("gcc")
@@ -1309,7 +1334,7 @@ int main(void) {
     assert "[self runAllChecks:nil];" in sync_clicked_body
 
     # perf_baseline must read real same-workload oracle timings against oracle-digests.json linux_reference_ms.
-    for tool in ("coremlc", "momc"):
+    for tool in ("coremlc", "momc", "ibtool"):
         lref = oracles[tool].get("linux_reference_ms")
         assert isinstance(lref, (int, float)) and lref >= 1.0, (
             f"linux_reference_ms for {tool} must be realistic (>= 1.0 ms), got {lref!r}"
@@ -1319,9 +1344,11 @@ int main(void) {
         )
     assert "INIX_COREML_XCODE=27" in oracles["coremlc"]["linux_reference_note"]
     assert "reused from INIX_COREML_XCODE=27" in oracles["coremlc"]["linux_reference_note"]
-    assert oracles["coremlc"]["linux_reference_ms"] == 52.305
+    assert oracles["coremlc"]["linux_reference_ms"] == 33.469
     for xver in ("26", "27", "27.3"):
-        assert oracles["coremlc"]["linux_reference_ms_by_xcode"][xver] == 52.305
+        assert oracles["coremlc"]["linux_reference_ms_by_xcode"][xver] == 33.469
+    assert "INIX_COREDATA_XCODE=26, 27, 27.1, and 27.3" in oracles["momc"]["linux_reference_note"]
+    assert "MainMenu.xib" in oracles["ibtool"]["linux_reference_note"]
 
     # Scope oracleResults wiring assertions inside both main.m (PRRunHeadless) and AppDelegate.m (runChecksWithSelectedTargets:).
     main_src = open(os.path.join(APP_DIR, "Sources", "main.m"), "r", encoding="utf-8").read()
@@ -1336,6 +1363,12 @@ int main(void) {
     )
     assert "warmMedianAvailable" in oracles_check_body, (
         "R2-N1: xcode_resource_oracles must record warmMedianAvailable so cold runs never feed perf_baseline"
+    )
+    assert 'entry[@"linux_reference_ms"]' in oracles_check_body and 'entry[@"linux_reference_ms_by_xcode"]' in oracles_check_body, (
+        "F1: isRefTimedTool must be derived from manifest linux_reference_ms / linux_reference_ms_by_xcode so ibtool and future timed tools run warm medians"
+    )
+    assert 'BOOL isRefTimedTool = ([tool isEqualToString:@"coremlc"] || [tool isEqualToString:@"momc"]);' not in oracles_check_body, (
+        "F1: isRefTimedTool must not hardcode only coremlc and momc"
     )
 
     perf_body = _extract_brace_block(checks_src, 'else if ([checkID isEqualToString:@"perf_baseline"])')
@@ -1355,10 +1388,19 @@ int main(void) {
         "perf_baseline must never reference probeMs or probeDurationMs"
     )
 
-    # B4, B5, N6 in AppDelegate.m
+    # B4, B5, N6, and Wave 4H launch-time update auto-check in AppDelegate.m
     did_launch_body = _extract_brace_block(app_src, "- (void)applicationDidFinishLaunching:")
     assert "if (self.targetPath.length > 0)" in did_launch_body, "B5: must seed CLI --target into targetItems"
     assert "[self addLocalTargetPaths:@[self.targetPath]];" in did_launch_body, "B5: must call addLocalTargetPaths:@[self.targetPath]"
+    assert "[self startUpdateCheck];" in did_launch_body, "Wave 4H: must trigger non-blocking update check on launch"
+    start_upd_body = _extract_brace_block(app_src, "- (void)startUpdateCheck")
+    assert "self.updateState == PRUpdateStateChecking" in start_upd_body, "F3: startUpdateCheck must guard against re-entry"
+    assert "checkForUpdatesWithCurrentVersion:self.currentVersion" in start_upd_body
+    assert "PRUpdateStateUpdateAvailable" in start_upd_body
+    assert "downloadVerifyAndInstallRelease:" not in start_upd_body, "Launch update check must never auto-install"
+    assert "updateButtonClicked:" not in start_upd_body, "F3: startUpdateCheck completion must not call updateButtonClicked:"
+    upd_btn_body = _extract_brace_block(app_src, "- (void)updateButtonClicked:")
+    assert "[self startUpdateCheck];" in upd_btn_body, "F3: updateButtonClicked: must delegate check/retry to startUpdateCheck"
 
     run_checks_body = _extract_brace_block(app_src, "- (void)runChecksWithSelectedTargets:")
     assert "self.lastRunTargetPaths = [targets copy];" in run_checks_body, "N6: must snapshot targets used for Run All"
