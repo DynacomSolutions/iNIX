@@ -69,7 +69,7 @@ class P:
                 if self.accept("::"): name += "::" + self.eat(kind="id")
                 args = []
                 if self.accept("("):
-                    while self.val() != ")":
+                    while self.val() != ")" and self.peek()[0] != "eof":
                         args.append(self.eat()); self.accept(",")
                     self.eat(")")
                 out.append((name, args))

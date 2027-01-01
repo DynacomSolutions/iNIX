@@ -175,17 +175,17 @@ var (
 		"dereferenceable": 41,
 	}
 	bcwLinkage = map[string]uint64{
-		"external":               0,
-		"appending":              2,
-		"internal":               3,
-		"linkonce_odr":           19,
-		"private":                9,
-		"weak_odr":               17,
-		"weak":                   16,
-		"linkonce":               18,
-		"extern_weak":            7,
-		"common":                 8,
-		"available_externally":   12,
+		"external":             0,
+		"appending":            2,
+		"internal":             3,
+		"linkonce_odr":         19,
+		"private":              9,
+		"weak_odr":             17,
+		"weak":                 16,
+		"linkonce":             18,
+		"extern_weak":          7,
+		"common":               8,
+		"available_externally": 12,
 	}
 	bcwVisibility = map[string]uint64{
 		"default":   0,
@@ -374,6 +374,7 @@ type bcwEnum struct {
 	fnMDs      map[int][]bcwMDKey
 	mdid       map[bcwMDKey]int
 	fnMDID     map[int]map[bcwMDKey]int
+	err        error
 }
 
 func newBCWEnum(m *llModule) *bcwEnum {
@@ -429,7 +430,14 @@ func (e *bcwEnum) enumType(t LLType) {
 }
 
 func (e *bcwEnum) T(t LLType) uint64 {
-	return uint64(e.tid[t.Key()] - 1)
+	id, ok := e.tid[t.Key()]
+	if !ok || id <= 0 {
+		if e.err == nil {
+			e.err = fmt.Errorf("metal: missing enumerated type %q", t.Key())
+		}
+		return 0
+	}
+	return uint64(id - 1)
 }
 
 func (e *bcwEnum) objTy(o bcwObj) LLType {
@@ -885,10 +893,10 @@ func (e *bcwEnum) mdorder(k bcwMDKey) int {
 
 func (e *bcwEnum) organize() {
 	type item struct {
-		fnID  int
-		ord   int
-		orig  int
-		key   bcwMDKey
+		fnID int
+		ord  int
+		orig int
+		key  bcwMDKey
 	}
 	order := make([]item, 0, len(e.mds))
 	for _, k := range e.mds {
@@ -1357,6 +1365,7 @@ type bcwWriter struct {
 	instID   int
 	bbidx    map[int]uint64
 	fvals    []bcwVal
+	err      error
 }
 
 func newBCWWriter(m *llModule, e *bcwEnum, producer string) *bcwWriter {
@@ -1410,6 +1419,12 @@ func (w *bcwWriter) build() ([]*BCBlock, error) {
 			makeDef(AbbrevOp{0, 1}, AbbrevOp{5, 0}),
 			&BCRec{Abbrev: 4, Vals: []uint64{1}, Blob: append([]byte(nil), w.strtab...)},
 		},
+	}
+	if w.e.err != nil {
+		return nil, w.e.err
+	}
+	if w.err != nil {
+		return nil, w.err
 	}
 	return []*BCBlock{ident, mod, symBlk, strBlk}, nil
 }
@@ -1689,7 +1704,7 @@ func (w *bcwWriter) moduleInfo() []BCItem {
 			w.addStr(g.name),
 			uint64(len(g.name)),
 			e.T(g.vty),
-			uint64((g.addrspace << 2) | 2) | isConst,
+			uint64((g.addrspace<<2)|2) | isConst,
 			initID,
 			bcwLinkage[g.linkage],
 			alignEnc(g.align),
@@ -1730,10 +1745,20 @@ func (w *bcwWriter) moduleInfo() []BCItem {
 }
 
 func (w *bcwWriter) constID(c LLConst) uint64 {
+	var key string
 	if c.Kind == "global" {
-		return uint64(w.e.vid["g:"+c.StrVal] - 1)
+		key = "g:" + c.StrVal
+	} else {
+		key = "c:" + c.Key()
 	}
-	return uint64(w.e.vid["c:"+c.Key()] - 1)
+	id, ok := w.e.vid[key]
+	if !ok || id <= 0 {
+		if w.err == nil {
+			w.err = fmt.Errorf("metal: missing constant value %q", key)
+		}
+		return 0
+	}
+	return uint64(id - 1)
 }
 
 func (w *bcwWriter) constants(start, end int, isGlobal bool) (*BCBlock, error) {
@@ -2055,7 +2080,14 @@ func bcwKindID(kind string) (uint64, error) {
 
 func (w *bcwWriter) vref(f *llFunc, o llOp) ([]uint64, bool) {
 	e := w.e
-	vid := e.vid[e.lkey(f, o)]
+	key := e.lkey(f, o)
+	vid, ok := e.vid[key]
+	if !ok || vid <= 0 {
+		if w.err == nil {
+			w.err = fmt.Errorf("metal: missing value %q in function %s", key, f.name)
+		}
+		return []uint64{0}, false
+	}
 	rel := w.instID - (vid - 1)
 	if vid-1 >= w.instID {
 		ty := o.ty
@@ -2069,7 +2101,14 @@ func (w *bcwWriter) vref(f *llFunc, o llOp) ([]uint64, bool) {
 
 func (w *bcwWriter) vrel(f *llFunc, o llOp) uint64 {
 	e := w.e
-	vid := e.vid[e.lkey(f, o)]
+	key := e.lkey(f, o)
+	vid, ok := e.vid[key]
+	if !ok || vid <= 0 {
+		if w.err == nil {
+			w.err = fmt.Errorf("metal: missing value %q in function %s", key, f.name)
+		}
+		return 0
+	}
 	return uint64(uint32(w.instID - (vid - 1)))
 }
 

@@ -2,7 +2,6 @@ package metaltool
 
 import (
 	"fmt"
-	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -195,14 +194,17 @@ func newLowerCtx(platform, src, osver string) (*lowerCtx, error) {
 	}
 	if osver != "" {
 		parts := strings.Split(osver, ".")
+		if len(parts) > 3 {
+			return nil, fmt.Errorf("metal: invalid os-version %q", osver)
+		}
 		var ints []int
 		for _, part := range parts {
 			if part == "" {
-				continue
+				return nil, fmt.Errorf("metal: invalid os-version %q", osver)
 			}
 			v, err := strconv.Atoi(part)
-			if err != nil {
-				return nil, fmt.Errorf("metal: invalid os-version %q", osver)
+			if err != nil || v < 0 || v > 65535 {
+				return nil, fmt.Errorf("metal: invalid os-version %q (components must be 0..65535)", osver)
 			}
 			ints = append(ints, v)
 		}
@@ -484,9 +486,13 @@ func argMD(r paramInfo) (string, error) {
 	return bufferMD(r)
 }
 
-func paramTy(r paramInfo) string {
+func paramTy(r paramInfo) (string, error) {
+	ll, ok := mslLLT[r.base]
+	if !ok {
+		return "", fmt.Errorf("metal: unsupported parameter type %q for %s", r.base, r.name)
+	}
 	if _, ok := roleAttr[r.role]; ok {
-		return mslLLT[r.base]
+		return ll, nil
 	}
 	sp := 1
 	switch r.role {
@@ -495,7 +501,7 @@ func paramTy(r paramInfo) string {
 	case "tg_ptr":
 		sp = 3
 	}
-	return fmt.Sprintf("%s addrspace(%d)*", mslLLT[r.base], sp)
+	return fmt.Sprintf("%s addrspace(%d)*", ll, sp), nil
 }
 
 type aliasScopes struct {
@@ -680,7 +686,11 @@ func lowerScalarKernel(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo) error {
 	ptys := make([]string, len(ps))
 	ins := make([]string, len(ps))
 	for i, r := range ps {
-		ptys[i] = paramTy(r)
+		pt, err := paramTy(r)
+		if err != nil {
+			return err
+		}
+		ptys[i] = pt
 		m, err := argMD(r)
 		if err != nil {
 			return err
@@ -829,6 +839,23 @@ func bindNum(b map[string]MSLNode, k string) float64 {
 	return v
 }
 
+func bindInt(b map[string]MSLNode, k string) (int, error) {
+	raw := b[k].Text
+	v, err := strconv.ParseInt(raw, 10, 32)
+	if err != nil {
+		return 0, fmt.Errorf("metal: invalid integer literal %q", raw)
+	}
+	return int(v), nil
+}
+
+func parseNonNegInt(raw, what string) (int, error) {
+	v, err := strconv.Atoi(raw)
+	if err != nil || v < 0 {
+		return 0, fmt.Errorf("metal: invalid %s %q", what, raw)
+	}
+	return v, nil
+}
+
 var (
 	patReduce      []MSLNode
 	patFConst      []MSLNode
@@ -955,7 +982,11 @@ func lowerReduce(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo) error {
 	ptys := make([]string, len(ps))
 	ins := make([]string, len(ps))
 	for i, r := range ps {
-		ptys[i] = paramTy(r)
+		pt, err := paramTy(r)
+		if err != nil {
+			return err
+		}
+		ptys[i] = pt
 		m, err := argMD(r)
 		if err != nil {
 			return err
@@ -966,14 +997,20 @@ func lowerReduce(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo) error {
 	return nil
 }
 
-func fcAttrIdx(c MSLConst) int {
+func fcAttrIdx(c MSLConst) (int, error) {
 	for _, a := range c.Attrs {
 		if a.Name == "function_constant" && len(a.Args) > 0 {
-			v, _ := strconv.Atoi(a.Args[0])
-			return v
+			v, err := parseNonNegInt(a.Args[0], "function_constant index")
+			if err != nil {
+				return 0, err
+			}
+			if v > 65535 {
+				return 0, fmt.Errorf("metal: function_constant index %d out of range (0..65535)", v)
+			}
+			return v, nil
 		}
 	}
-	return 0
+	return 0, nil
 }
 
 func lowerFConst(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, consts []MSLConst) error {
@@ -988,8 +1025,14 @@ func lowerFConst(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, consts []MSLConst) 
 		return fmt.Errorf("function-constant kernel parameters differ from the oracle")
 	}
 	cs := make(map[string]MSLConst, len(consts))
+	fcIdx := make(map[string]int, len(consts))
 	for _, c := range consts {
+		idx, err := fcAttrIdx(c)
+		if err != nil {
+			return err
+		}
 		cs[c.Name] = c
+		fcIdx[c.Name] = idx
 	}
 	gain, ok1 := cs[bindName(b, "P_gain")]
 	flag, ok2 := cs[bindName(b, "P_flag")]
@@ -1004,10 +1047,10 @@ func lowerFConst(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, consts []MSLConst) 
 		if c.Type.Base == "bool" {
 			suf = "b"
 		}
-		return fmt.Sprintf("_Z%d%s.MTL_FC_INIT_%d_%s", len(c.Name), c.Name, fcAttrIdx(c), suf)
+		return fmt.Sprintf("_Z%d%s.MTL_FC_INIT_%d_%s", len(c.Name), c.Name, fcIdx[c.Name], suf)
 	}
 	order := append([]MSLConst(nil), consts...)
-	sort.Slice(order, func(i, j int) bool { return fcAttrIdx(order[i]) < fcAttrIdx(order[j]) })
+	sort.Slice(order, func(i, j int) bool { return fcIdx[order[i].Name] < fcIdx[order[j].Name] })
 	for _, c := range order {
 		t, a := "float", 4
 		if c.Type.Base == "bool" {
@@ -1025,8 +1068,8 @@ func lowerFConst(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, consts []MSLConst) 
 		if c.Type.Base == "bool" {
 			t = "i8"
 		}
-		fcm = append(fcm, ctx.md.node(fmt.Sprintf(`!{%s addrspace(2)* @%s, !"%s", !"%s", i32 %d}`, t, initName(c), c.Type.Base, c.Name, fcAttrIdx(c))))
-		fcUsers = append(fcUsers, FunctionConst{Name: c.Name, Type: c.Type.Base, Index: uint16(fcAttrIdx(c)), Used: true})
+		fcm = append(fcm, ctx.md.node(fmt.Sprintf(`!{%s addrspace(2)* @%s, !"%s", !"%s", i32 %d}`, t, initName(c), c.Type.Base, c.Name, fcIdx[c.Name])))
+		fcUsers = append(fcUsers, FunctionConst{Name: c.Name, Type: c.Type.Base, Index: uint16(fcIdx[c.Name]), Used: true})
 	}
 	ctx.fconsts = fcm
 	ctx.fcUsers[fn.Name] = fcUsers
@@ -1073,14 +1116,13 @@ func lowerFConst(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, consts []MSLConst) 
 	return nil
 }
 
-func fieldAttrID(f MSLField) int {
+func fieldAttrID(f MSLField) (int, error) {
 	for _, a := range f.Attrs {
 		if a.Name == "id" && len(a.Args) > 0 {
-			v, _ := strconv.Atoi(a.Args[0])
-			return v
+			return parseNonNegInt(a.Args[0], fmt.Sprintf("field %s id", f.Name))
 		}
 	}
-	return 0
+	return 0, nil
 }
 
 func lowerArgBuf(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[string][]MSLField) error {
@@ -1105,7 +1147,10 @@ func lowerArgBuf(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[string]
 	kindOf := make(map[string]string, len(fields))
 	counts := map[string]int{}
 	for _, f := range fields {
-		fid := fieldAttrID(f)
+		fid, err := fieldAttrID(f)
+		if err != nil {
+			return err
+		}
 		switch {
 		case f.Type.Base == "float" && hasStr(f.Type.Quals, "device") && hasStr(f.Type.Quals, "*"):
 			kinds = append(kinds, memberKind{"data", fid, f})
@@ -1604,8 +1649,22 @@ func lowerObject(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[string]
 	if member != bindName(b, "P_count") {
 		return fmt.Errorf("the payload member must be the one written")
 	}
-	cnt := int(bindNum(b, "N_cnt"))
-	dx, dy, dz := int(bindNum(b, "N_x")), int(bindNum(b, "N_y")), int(bindNum(b, "N_z"))
+	cnt, err := bindInt(b, "N_cnt")
+	if err != nil {
+		return err
+	}
+	dx, err := bindInt(b, "N_x")
+	if err != nil {
+		return err
+	}
+	dy, err := bindInt(b, "N_y")
+	if err != nil {
+		return err
+	}
+	dz, err := bindInt(b, "N_z")
+	if err != nil {
+		return err
+	}
 	ctx.addType(gridTypeName + " = type opaque")
 	tag := payloadTag(ctx, sn)
 	G := gridTypeName + " addrspace(3)*"
@@ -1648,8 +1707,14 @@ func lowerMesh(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[string][]
 	if len(fields) != 1 || fields[0].Type.Base != "float4" || fields[0].Name != bindName(b, "P_pos") {
 		return fmt.Errorf("the vertex type must be {float4 position [[position]];}")
 	}
-	nv, _ := strconv.Atoi(ta[2])
-	np, _ := strconv.Atoi(ta[3])
+	nv, err := parseNonNegInt(ta[2], "mesh max vertex count")
+	if err != nil {
+		return err
+	}
+	np, err := parseNonNegInt(ta[3], "mesh max primitive count")
+	if err != nil {
+		return err
+	}
 	off, err := formatFloatVal(-bindNum(b, "N_off"))
 	if err != nil {
 		return err
@@ -1662,9 +1727,18 @@ func lowerMesh(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[string][]
 	if err != nil {
 		return err
 	}
-	cmp := int(bindNum(b, "N_cnt"))
-	mask := int(bindNum(b, "N_mask"))
-	prim := int(bindNum(b, "N_prim"))
+	cmp, err := bindInt(b, "N_cnt")
+	if err != nil {
+		return err
+	}
+	mask, err := bindInt(b, "N_mask")
+	if err != nil {
+		return err
+	}
+	prim, err := bindInt(b, "N_prim")
+	if err != nil {
+		return err
+	}
 	M := meshTypeName + " addrspace(7)*"
 	ctx.addType(meshTypeName + " = type opaque")
 	convAttr := callAttrMarker("nounwind readnone willreturn")
@@ -1729,8 +1803,11 @@ func lowerMeshPayload(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[st
 		return fmt.Errorf("mesh parameters differ from the oracle")
 	}
 	ta := usings[m.base].Targs
+	if len(ta) < 5 || ta[0] != bindName(b, "P_V") || ta[1] != "void" || ta[4] != "topology::triangle" {
+		return fmt.Errorf("expected the mesh of the oracle")
+	}
 	fields := structs[ta[0]]
-	if len(ta) < 5 || ta[0] != bindName(b, "P_V") || ta[1] != "void" || ta[4] != "topology::triangle" || len(fields) != 1 || fields[0].Type.Base != "float4" || fields[0].Name != bindName(b, "P_pos") {
+	if len(fields) != 1 || fields[0].Type.Base != "float4" || fields[0].Name != bindName(b, "P_pos") {
 		return fmt.Errorf("expected the mesh of the oracle")
 	}
 	sn := pl.base
@@ -1741,8 +1818,14 @@ func lowerMeshPayload(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[st
 	if member != bindName(b, "P_count") {
 		return fmt.Errorf("the payload member must be the one read")
 	}
-	nv, _ := strconv.Atoi(ta[2])
-	np, _ := strconv.Atoi(ta[3])
+	nv, err := parseNonNegInt(ta[2], "mesh max vertex count")
+	if err != nil {
+		return err
+	}
+	np, err := parseNonNegInt(ta[3], "mesh max primitive count")
+	if err != nil {
+		return err
+	}
 	off, err := formatFloatVal(-bindNum(b, "N_off"))
 	if err != nil {
 		return err
@@ -1755,8 +1838,14 @@ func lowerMeshPayload(ctx *lowerCtx, fn *MSLFunc, ps []paramInfo, structs map[st
 	if err != nil {
 		return err
 	}
-	mask := int(bindNum(b, "N_mask"))
-	prim := int(bindNum(b, "N_prim"))
+	mask, err := bindInt(b, "N_mask")
+	if err != nil {
+		return err
+	}
+	prim, err := bindInt(b, "N_prim")
+	if err != nil {
+		return err
+	}
 	ctx.addType(meshTypeName + " = type opaque")
 	tag := payloadTag(ctx, sn)
 	M := meshTypeName + " addrspace(7)*"
@@ -1852,7 +1941,7 @@ func lowerFunctionInner(ctx *lowerCtx, fn *MSLFunc, mod *MSLModule) error {
 		}
 		var errs []string
 		for _, a := range attempts {
-			snap := c.snapshotWith(ctx)
+			snap := ctx.snapshot()
 			err := a.fn()
 			if err == nil {
 				return nil
@@ -1896,14 +1985,6 @@ func lowerFunctionInner(ctx *lowerCtx, fn *MSLFunc, mod *MSLModule) error {
 	default:
 		return fmt.Errorf("function kind %s", fn.Kind)
 	}
-}
-
-type snapHelper struct{}
-
-var c snapHelper
-
-func (snapHelper) snapshotWith(ctx *lowerCtx) lowerSnap {
-	return ctx.snapshot()
 }
 
 func assembleAIR(ctx *lowerCtx) string {
@@ -2073,7 +2154,12 @@ func CompileBytes(source, srcName, target, osver string) ([]byte, error) {
 		return nil, fmt.Errorf("metal: no entry functions found in %s", srcName)
 	}
 	funcs := make([]LibraryFunc, 0, len(entries))
+	seen := make(map[string]bool, len(entries))
 	for _, ent := range entries {
+		if seen[ent.name] {
+			return nil, fmt.Errorf("metal: duplicate entry function %q", ent.name)
+		}
+		seen[ent.name] = true
 		parsed, err := parseLLIR(text)
 		if err != nil {
 			return nil, err
@@ -2146,6 +2232,3 @@ func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
 	keepTmp = true
 	return nil
 }
-
-// Keep math imported only if needed by future extensions.
-var _ = math.Abs

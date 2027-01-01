@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -273,6 +274,369 @@ kernel void add(device const float* a [[buffer(0)]],
 `
 	if _, err := CompileBytes(valid, "valid.metal", "unknownos99", ""); err == nil {
 		t.Error("expected error for unknown target")
+	}
+}
+
+func TestPinnedShaderSHA256(t *testing.T) {
+	root := repoRoot(t)
+	fixtureSrc, err := os.ReadFile(filepath.Join(root, "apps", "inix-parity-runner", "Resources", "fixtures", "Shader.metal"))
+	if err != nil {
+		t.Fatalf("read fixture: %v", err)
+	}
+
+	cases := []struct {
+		name   string
+		file   string
+		target string
+		osver  string
+		src    string
+		want   string
+	}{
+		{
+			name:   "fconst",
+			file:   "fc.metal",
+			target: "macosx27.3",
+			src: `#include <metal_stdlib>
+using namespace metal;
+constant float kGain [[function_constant(0)]];
+constant bool kAddOne [[function_constant(1)]];
+kernel void fc_kern(device float* io [[buffer(0)]],
+                    uint i [[thread_position_in_grid]]) {
+    float v = io[i] * kGain;
+    if (kAddOne) v += 1.0f;
+    io[i] = v;
+}
+`,
+			want: "02927b45ab96837326bd9a22212012e505ce00bc2ca2c93534f05ac123b0ad8e",
+		},
+		{
+			name:   "argbuf",
+			file:   "ab.metal",
+			target: "macosx27.3",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct Args {
+    device float* data [[id(0)]];
+    constant float& scale [[id(1)]];
+    texture2d<float, access::read> tex [[id(2)]];
+};
+kernel void ab_kern(device Args& a [[buffer(0)]],
+                    uint2 gid [[thread_position_in_grid]],
+                    uint i [[thread_index_in_threadgroup]]) {
+    a.data[i] = a.tex.read(gid).x * a.scale;
+}
+`,
+			want: "8c7630312ac16e770d9121d120d8ca1f393e3d3a52e2f3e545733861a39873b4",
+		},
+		{
+			name:   "vertbuf",
+			file:   "vb.metal",
+			target: "macosx27.3",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct VOut { float4 pos [[position]]; float2 uv; };
+vertex VOut vs_buf(uint vid [[vertex_id]], constant float4 *v [[buffer(0)]]) {
+    VOut o;
+    o.pos = float4(v[vid].xy, 0.0f, 1.0f);
+    o.uv = v[vid].zw;
+    return o;
+}
+`,
+			want: "cdc4cb3126da13f5ed7f6e8eb76b2296065e08a4d4c46b82034a944327e485cc",
+		},
+		{
+			name:   "sample",
+			file:   "sm.metal",
+			target: "macosx27.3",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct FIn {
+    float4 pos [[position]];
+    float2 uv;
+};
+fragment float4 fs_sample(FIn in [[stage_in]],
+                          texture2d<float> t [[texture(0)]],
+                          sampler s [[sampler(0)]]) {
+    return t.sample(s, in.uv);
+}
+`,
+			want: "20565dfaada16fd6fa00566986cf3fcab4e7d2a37046ddb38ea67dbd36609c24",
+		},
+		{
+			name:   "mesh",
+			file:   "ms.metal",
+			target: "macosx27.3",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct V { float4 pos [[position]]; };
+using M = mesh<V, void, 3, 1, topology::triangle>;
+[[mesh]] void ms_tri(M m, uint tid [[thread_index_in_threadgroup]]) {
+    if (tid < 3) {
+        V v;
+        v.pos = float4(float(tid) - 1.0f, float(tid & 1), 0.0f, 1.0f);
+        m.set_vertex(tid, v);
+        m.set_index(tid, tid);
+    }
+    if (tid == 0) m.set_primitive_count(1);
+}
+`,
+			want: "261e125215338d46eb6f9f4f97ee809eb5e512f27417d2d0cd8c6e351630ebeb",
+		},
+		{
+			name:   "object",
+			file:   "ob.metal",
+			target: "macosx27.3",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct Payload { uint count; };
+[[object]] void os_main(object_data Payload& pl [[payload]],
+                        mesh_grid_properties grid,
+                        uint tid [[thread_index_in_threadgroup]]) {
+    if (tid == 0) {
+        pl.count = 3;
+        grid.set_threadgroups_per_grid(uint3(1, 1, 1));
+    }
+}
+`,
+			want: "cf7a1abbca1dd42b495dd71dd9d3108490cffdd6df36305a5cb0f30eca110cd2",
+		},
+		{
+			name:   "iphoneos_target",
+			file:   "Shader.metal",
+			target: "iphoneos",
+			src:    string(fixtureSrc),
+			want:   "64c243b0439d8b2c5be5ce34e95f2b21206d743c0115037796c526024d37ccb2",
+		},
+		{
+			name:   "os_version_override",
+			file:   "Shader.metal",
+			target: "macosx",
+			osver:  "15.2",
+			src:    string(fixtureSrc),
+			want:   "94cd3cb9f66471b953f622a17d82153e10bdf97ade36c5447a7ddf405868d714",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := CompileBytes(tc.src, tc.file, tc.target, tc.osver)
+			if err != nil {
+				t.Fatalf("CompileBytes(%s) failed: %v", tc.name, err)
+			}
+			if h := sha256Hex(got); h != tc.want {
+				t.Fatalf("SHA-256 mismatch for %s:\n got: %s (len %d)\nwant: %s", tc.name, h, len(got), tc.want)
+			}
+		})
+	}
+}
+
+func TestRegressionRejectsInvalidInputs(t *testing.T) {
+	deepExpr := strings.Repeat("(", 300) + "1" + strings.Repeat(")", 300)
+	cases := []struct {
+		name  string
+		file  string
+		osver string
+		src   string
+	}{
+		{
+			name: "fconst_uint_suffix",
+			file: "fc.metal",
+			src: `#include <metal_stdlib>
+using namespace metal;
+constant float kGain [[function_constant(1u)]];
+constant bool kAddOne [[function_constant(2)]];
+kernel void fc_kern(device float* io [[buffer(0)]],
+                    uint i [[thread_position_in_grid]]) {
+    float v = io[i] * kGain;
+    if (kAddOne) v += 1.0f;
+    io[i] = v;
+}
+`,
+		},
+		{
+			name: "mesh_uint_suffix",
+			file: "ms.metal",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct V { float4 pos [[position]]; };
+using M = mesh<V, void, 3u, 1u, topology::triangle>;
+[[mesh]] void ms_tri(M m, uint tid [[thread_index_in_threadgroup]]) {
+    if (tid < 3) {
+        V v;
+        v.pos = float4(float(tid) - 1.0f, float(tid & 1), 0.0f, 1.0f);
+        m.set_vertex(tid, v);
+        m.set_index(tid, tid);
+    }
+    if (tid == 0) m.set_primitive_count(1);
+}
+`,
+		},
+		{
+			name: "argbuf_undeclared_id",
+			file: "ab.metal",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct Args {
+    device float* data [[id(kData)]];
+    constant float& scale [[id(1)]];
+    texture2d<float, access::read> tex [[id(2)]];
+};
+kernel void ab_kern(device Args& a [[buffer(0)]],
+                    uint2 gid [[thread_position_in_grid]],
+                    uint i [[thread_index_in_threadgroup]]) {
+    a.data[i] = a.tex.read(gid).x * a.scale;
+}
+`,
+		},
+		{
+			name: "unsupported_param_type_ushort",
+			file: "reduce.metal",
+			src: `#include <metal_stdlib>
+using namespace metal;
+kernel void reduce_sum(device const float* inp [[buffer(0)]],
+                       device float* out [[buffer(1)]],
+                       threadgroup float* scratch [[threadgroup(0)]],
+                       uint tid [[thread_index_in_threadgroup]],
+                       uint gid [[threadgroup_position_in_grid]],
+                       ushort n [[threads_per_threadgroup]]) {
+    scratch[tid] = inp[gid * n + tid];
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    for (uint s = n / 2; s > 0; s >>= 1) {
+        if (tid < s) scratch[tid] += scratch[tid + s];
+        threadgroup_barrier(mem_flags::mem_threadgroup);
+    }
+    if (tid == 0) out[gid] = scratch[0];
+}
+`,
+		},
+		{
+			name: "duplicate_entry_names",
+			file: "dup.metal",
+			src: `#include <metal_stdlib>
+using namespace metal;
+kernel void same(device const float* a [[buffer(0)]],
+                 device const float* b [[buffer(1)]],
+                 device float* c [[buffer(2)]],
+                 uint i [[thread_position_in_grid]]) {
+    c[i] = a[i] + b[i];
+}
+kernel void same(device const float* a [[buffer(0)]],
+                 device const float* b [[buffer(1)]],
+                 device float* c [[buffer(2)]],
+                 uint i [[thread_position_in_grid]]) {
+    c[i] = a[i] - b[i];
+}
+`,
+		},
+		{
+			name: "eof_in_attr_args",
+			file: "eof.metal",
+			src:  "kernel void f(float x [[buffer(",
+		},
+		{
+			name: "payload_mesh_empty_using",
+			file: "pm.metal",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct V { float4 pos [[position]]; };
+struct Payload { uint count; };
+using M = mesh;
+[[mesh]] void ms_pl(M m, const object_data Payload& pl [[payload]], uint tid [[thread_index_in_threadgroup]]) {
+    if (tid < pl.count) {
+        V v;
+        v.pos = float4(float(tid) - 1.0f, float(tid & 1), 0.0f, 1.0f);
+        m.set_vertex(tid, v);
+        m.set_index(tid, tid);
+    }
+    if (tid == 0) m.set_primitive_count(1);
+}
+`,
+		},
+		{
+			name: "mesh_literal_overflow",
+			file: "ovf.metal",
+			src: `#include <metal_stdlib>
+using namespace metal;
+struct V { float4 pos [[position]]; };
+using M = mesh<V, void, 3, 1, topology::triangle>;
+[[mesh]] void ms_tri(M m, uint tid [[thread_index_in_threadgroup]]) {
+    if (tid < 3) {
+        V v;
+        v.pos = float4(float(tid) - 1.0f, float(tid & 1), 0.0f, 1.0f);
+        m.set_vertex(tid, v);
+        m.set_index(tid, tid);
+    }
+    if (tid == 0) m.set_primitive_count(1e30);
+}
+`,
+		},
+		{
+			name: "deep_nesting_limit",
+			file: "deep.metal",
+			src:  "kernel void f(device float* a [[buffer(0)]], uint i [[thread_position_in_grid]]) { a[i] = " + deepExpr + "; }",
+		},
+		{
+			name:  "os_version_negative",
+			file:  "osv.metal",
+			osver: "-1.0",
+			src: `#include <metal_stdlib>
+using namespace metal;
+kernel void add(device const float* a [[buffer(0)]],
+                device const float* b [[buffer(1)]],
+                device float* c [[buffer(2)]],
+                uint i [[thread_position_in_grid]]) {
+    c[i] = a[i] + b[i];
+}
+`,
+		},
+		{
+			name:  "os_version_too_large",
+			file:  "osv.metal",
+			osver: "70000.0",
+			src: `#include <metal_stdlib>
+using namespace metal;
+kernel void add(device const float* a [[buffer(0)]],
+                device const float* b [[buffer(1)]],
+                device float* c [[buffer(2)]],
+                uint i [[thread_position_in_grid]]) {
+    c[i] = a[i] + b[i];
+}
+`,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := CompileBytes(tc.src, tc.file, "macosx27.3", tc.osver); err == nil {
+				t.Fatalf("expected error for %s, got nil", tc.name)
+			}
+		})
+	}
+}
+
+func TestAtomicWriteLeavesNoTempFilesOnFailure(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "failout")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatalf("MkdirAll: %v", err)
+	}
+	badSrc := filepath.Join(dir, "bad.metal")
+	if err := os.WriteFile(badSrc, []byte("kernel void f(float x [[buffer("), 0o644); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+	outPath := filepath.Join(dir, "out.metallib")
+	if err := Compile(CompileOptions{
+		InputPath:  badSrc,
+		OutputPath: outPath,
+		Target:     "macosx27.3",
+	}); err == nil {
+		t.Fatal("expected error for malformed shader")
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatalf("ReadDir: %v", err)
+	}
+	if len(entries) != 1 || entries[0].Name() != "bad.metal" {
+		t.Fatalf("unexpected leftover files on failure: %v", entries)
 	}
 }
 

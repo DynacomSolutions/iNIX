@@ -197,11 +197,26 @@ var (
 	}
 )
 
+const maxMSLParseDepth = 256
+
 type mslParser struct {
 	t       []mslTok
 	i       int
+	depth   int
 	structs map[string][]MSLField
 	usings  map[string]MSLType
+}
+
+func (p *mslParser) enterDepth() error {
+	p.depth++
+	if p.depth > maxMSLParseDepth {
+		return fmt.Errorf("expression nesting depth exceeds limit (%d)", maxMSLParseDepth)
+	}
+	return nil
+}
+
+func (p *mslParser) leaveDepth() {
+	p.depth--
 }
 
 func newMSLParser(src string) (*mslParser, error) {
@@ -280,7 +295,7 @@ func (p *mslParser) attrs() ([]MSLAttr, error) {
 			}
 			var args []string
 			if p.accept("(") {
-				for p.val(0) != ")" {
+				for p.val(0) != ")" && p.peek(0).kind != "eof" {
 					a, err := p.eat("", "")
 					if err != nil {
 						return nil, err
@@ -381,6 +396,10 @@ func (p *mslParser) isDecl() bool {
 }
 
 func (p *mslParser) expr(prec int) (*MSLNode, error) {
+	if err := p.enterDepth(); err != nil {
+		return nil, err
+	}
+	defer p.leaveDepth()
 	if prec == len(mslBinPrec) {
 		return p.unary()
 	}
@@ -433,6 +452,10 @@ func (p *mslParser) topExpr() (*MSLNode, error) {
 }
 
 func (p *mslParser) unary() (*MSLNode, error) {
+	if err := p.enterDepth(); err != nil {
+		return nil, err
+	}
+	defer p.leaveDepth()
 	v := p.val(0)
 	if v == "-" || v == "!" || v == "~" || v == "+" {
 		op, _ := p.eat("", "")
@@ -468,7 +491,7 @@ func (p *mslParser) unary() (*MSLNode, error) {
 		case "(":
 			p.i++
 			var args []MSLNode
-			for p.val(0) != ")" {
+			for p.val(0) != ")" && p.peek(0).kind != "eof" {
 				a, err := p.topExpr()
 				if err != nil {
 					return nil, err
@@ -506,7 +529,7 @@ func (p *mslParser) primary() (*MSLNode, error) {
 	if tok.val == "{" {
 		p.i++
 		var items []MSLNode
-		for p.val(0) != "}" {
+		for p.val(0) != "}" && p.peek(0).kind != "eof" {
 			it, err := p.topExpr()
 			if err != nil {
 				return nil, err
