@@ -986,6 +986,21 @@ def test_wave4e_multi_target_and_release_targets() -> None:
         )
         assert oracles["ibtool"]["linux_reference_ms_by_xcode"][xver] == 7.209
 
+    # 2a. Validate checked-in M3 Max Xcode 27.3 baseline matches oracle-digests.json on all 6/6 tools.
+    baseline_path = os.path.join(APP_DIR, "Resources", "fixtures", "m3max-xcode27.3-baseline.json")
+    assert os.path.isfile(baseline_path), "Missing Resources/fixtures/m3max-xcode27.3-baseline.json"
+    with open(baseline_path, "r", encoding="utf-8") as fh:
+        baseline = json.load(fh)
+    assert baseline.get("schema") == "inix.parity-runner.m3max-baseline.v1"
+    for tool in ("actool", "coremlc", "ibtool", "metal", "momc", "scntool"):
+        b_entry = baseline["oracles"][tool]
+        assert b_entry["mac_sha256"] == oracles[tool]["expected_sha256_by_xcode"]["27.3"], (
+            f"m3max baseline sha256 mismatch for {tool}"
+        )
+        assert b_entry["mac_ms"] >= oracles[tool]["linux_reference_ms_by_xcode"]["27.3"], (
+            f"m3max baseline mac_ms < linux_reference_ms for {tool}"
+        )
+
     # 2b. Verify Checks.m wires BOTH two-step metal -> Shader.metallib pipeline AND PRCanonicalSCNData.
     with open(os.path.join(APP_DIR, "Sources", "Checks.m"), "r", encoding="utf-8") as fh:
         _checks_txt = fh.read()

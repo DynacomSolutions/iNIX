@@ -1,0 +1,47 @@
+{
+  "schema": "inix.parity-runner.m3max-baseline.v1",
+  "source": "iNIX Parity Runner v1.1.6 (inix-parity-runner-v1.1.6-33) hardware report",
+  "host": {
+    "hardware": "Apple M3 Max",
+    "os": "macOS 27.3.1",
+    "os_build": "26C91",
+    "xcode": "27.3",
+    "xcode_build": "27C47"
+  },
+  "hardware_checks_verified": [
+    "env_hardware",
+    "self_bundle",
+    "gatekeeper_signing",
+    "gk_mac_pkg_trust",
+    "gk_mac_offline",
+    "xcode_resource_oracles",
+    "gui_display",
+    "simulator_simctl"
+  ],
+  "oracles": {
+    "actool": {
+      "mac_sha256": "0443cf048e6de3cc56949e92c0267527393a706c2ff70f31f22e2217fc9269bd",
+      "mac_ms": 293.955
+    },
+    "coremlc": {
+      "mac_sha256": "c312e5f6234e449044ffc876e900d0579550929300255e94c06311b05bd38fbe",
+      "mac_ms": 41.576
+    },
+    "ibtool": {
+      "mac_sha256": "23c82d51590b7a2da66caeae3e41db5c82dfd18c252278d8c0c13beeaa46a38e",
+      "mac_ms": 18.983
+    },
+    "metal": {
+      "mac_sha256": "1bb0ba674398e73ab7020c77963b7b61d5dacd1d7db2ea4090224a3ea39066cf",
+      "mac_ms": 45.301
+    },
+    "momc": {
+      "mac_sha256": "2b38aee0695b1d4e5a4cd9aaee843ef4d8131b7db8b7fdaf5dc279a6c8345117",
+      "mac_ms": 394.334
+    },
+    "scntool": {
+      "mac_sha256": "58397fb73f8391b3c670be6fa80fcce74736f63fed8092eedcc493d1b1791aeb",
+      "mac_ms": 33.859
+    }
+  }
+}
