@@ -782,7 +782,7 @@ def assemble(ctx):
     for t in out_items:
         t = re.sub(r"#CA\(([^)]*)\)", lambda m: f"#{grp(m.group(1))}", t)
         body.append(t)
-    flags9 = [md.node(f"!{{i32 2, !\"SDK Version\", [2 x i32] [i32 {pl['sdk']}, i32 0]}}")] + [md.node(x) for x in (
+    flags9 = [md.node(f"!{{i32 2, !\"SDK Version\", [2 x i32] [i32 {pl['sdk']}, i32 {pl.get('sdk_minor', 0)}]}}")] + [md.node(x) for x in (
         '!{i32 1, !"wchar_size", i32 4}', '!{i32 7, !"frame-pointer", i32 2}', '!{i32 7, !"air.max_device_buffers", i32 31}', '!{i32 7, !"air.max_constant_buffers", i32 31}',
         '!{i32 7, !"air.max_threadgroup_buffers", i32 31}', '!{i32 7, !"air.max_textures", i32 128}', '!{i32 7, !"air.max_read_write_textures", i32 8}', '!{i32 7, !"air.max_samplers", i32 16}')]
     copts = [md.node(f'!{{!"air.compile.{x}"}}') for x in ("denorms_disable", "fast_math_enable", "framebuffer_fetch_enable")]

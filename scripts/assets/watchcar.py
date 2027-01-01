@@ -116,9 +116,15 @@ X27_AUTHOR = "Xcode 27.0 (27A266a) via AssetCatalogAgent-AssetRuntime"
 # 9.INIX-643: actool 25098 is the same build in Xcode 27.0 and 27.1; the only byte its cars change is this authoring string of the CARHEADER, which names the
 # Xcode release (Apple's 27.1 actool under dxrun, docs/research/inix-643-refit-27-1.md). INIX_ACTOOL_XCODE_RELEASE (or set_release) picks it in mode 27;
 # unset means 27.0, the release the committed oracles were captured on. Any other release is refused rather than stamped with a wrong name.
-X27_AUTHORS = {"27.0": X27_AUTHOR, "27.1": "Xcode 27.1 (27A9275) via AssetCatalogAgent-AssetRuntime"}
+X27_AUTHORS = {
+    "27.0": X27_AUTHOR,
+    "27.1": "Xcode 27.1 (27A9275) via AssetCatalogAgent-AssetRuntime",
+    "27.3": "Xcode 27.3 (27C47) via AssetCatalogAgent-AssetRuntime",
+}
 RELEASE = os.environ.get("INIX_ACTOOL_XCODE_RELEASE") or "27.0"
 X27_THEME = "@(#)PROGRAM:CoreThemeDefinition  PROJECT:CoreThemeDefinition-664 [LAR] [IIO-2851][LAR] AppleJPEG[1][32]  CMPhoto[1][%d]] [IR-120(hw)]"  # CMPhoto 219 in the iOS car, 218 in the others
+X27_3_COREUI, X27_3_CAR = 1011, "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-1011.5 [LAR]"
+X27_3_THEME = "@(#)PROGRAM:CoreThemeDefinition  PROJECT:CoreThemeDefinition-664 [LAR] [IIO-2851.2.5][LAR] AppleJPEG[1][32]  CMPhoto[1][225]] [IR-120(hw)]"
 
 # 10.INIX-544: the Xcode 26.0 strings of the Mac Catalyst car (run 40839325777); mode 27 takes X27_* in stamp()
 CAT_COREUI, CAT_CAR = 969, "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-969 [LAR]"
@@ -142,7 +148,11 @@ def x27_author():
 def stamp(hdr, meta, core, car_s, author, theme, ios=False):
     """Writes the version fields of the CARHEADER and the tool string of the EXTENDED_METADATA block: the given Xcode 26 strings, or those of actool 25098 in mode 27
     (the authoring string of the Xcode 27 release, x27_author)."""
-    if XCODE == 27: core, car_s, author, theme = X27_COREUI, X27_CAR, x27_author(), X27_THEME % (219 if ios else 218)
+    if XCODE == 27:
+        if RELEASE == "27.3":
+            core, car_s, author, theme = X27_3_COREUI, X27_3_CAR, x27_author(), X27_3_THEME
+        else:
+            core, car_s, author, theme = X27_COREUI, X27_CAR, x27_author(), X27_THEME % (219 if ios else 218)
     struct.pack_into("<I", hdr, 4, core)
     for b, off, s in ((hdr, 20, car_s), (hdr, 148, author), (meta, 772, theme)): b[off:off + len(s)] = s.encode()
 

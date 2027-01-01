@@ -1345,6 +1345,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
 
             NSError *fixErr = nil;
             NSString *outRel = nil;
+            NSArray<NSString *> *secondArgs = nil;
             NSArray<NSString *> *args = nil;
             NSString *mode = @"compile";
 
@@ -1399,7 +1400,8 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                 args = @[@"momc", inRel, outRel];
             } else if ([tool isEqualToString:@"metal"]) {
                 NSString *inRel = @"Shader.metal";
-                outRel = @"shader.air";
+                NSString *airRel = @"shader.air";
+                outRel = @"Shader.metallib";
                 NSString *bundled = fixturesRoot ? [fixturesRoot stringByAppendingPathComponent:@"Shader.metal"] : nil;
                 NSString *dest = [workDir stringByAppendingPathComponent:inRel];
                 [fm removeItemAtPath:dest error:nil];
@@ -1408,7 +1410,8 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                 } else {
                     fixErr = [NSError errorWithDomain:@"dev.inix.parity-runner" code:2 userInfo:@{NSLocalizedDescriptionKey: @"Bundled Shader.metal missing"}];
                 }
-                args = @[@"-sdk", @"macosx", @"metal", @"-c", inRel, @"-o", outRel];
+                args = @[@"-sdk", @"macosx", @"metal", @"-c", inRel, @"-o", airRel];
+                secondArgs = @[@"-sdk", @"macosx", @"metallib", airRel, @"-o", outRel];
             } else {
                 // coremlc: ALWAYS compile bundled Tiny.mlmodel (never stub with --version).
                 NSString *inRel = @"Tiny.mlmodel";
@@ -1443,6 +1446,9 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
 
             uint64_t tStart = PRMonotonicNowTicks();
             PRCommandOutput *run = PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv);
+            if (secondArgs && !run.failedToLaunch && !run.timedOut && run.exitCode == 0) {
+                run = PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", secondArgs, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv);
+            }
             double elapsedMs = PRMonotonicElapsedMs(tStart);
             // N3 / R2-N1 / Wave 4H (F1): for every tool with a positive Linux reference timing in the
             // bundled manifest (coremlc, momc, ibtool, and any future timed tool), run 3 warm runs after
@@ -1477,6 +1483,9 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                     for (int w = 0; w < 3; w++) {
                         uint64_t wtStart = PRMonotonicNowTicks();
                         PRCommandOutput *wRun = PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv);
+                        if (secondArgs && !wRun.failedToLaunch && !wRun.timedOut && wRun.exitCode == 0) {
+                            wRun = PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", secondArgs, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv);
+                        }
                         double wMs = PRMonotonicElapsedMs(wtStart);
                         if (wRun.failedToLaunch || wRun.timedOut || wRun.exitCode != 0) {
                             allWarmOK = NO;
