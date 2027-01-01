@@ -638,6 +638,8 @@ int main(void) {
     assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 0, 0, 0.0) == PR_LOGIC_CODE_NEEDS_HARDWARE);
     /* Missing one expected tool (momc 4.05x, coremlc missing) -> Needs Hardware, never Verified! */
     assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 1, 0, 4.05) == PR_LOGIC_CODE_NEEDS_HARDWARE);
+    /* More compared than expected (invariant mismatch) -> Needs Hardware, never Verified! */
+    assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 3, 0, 1.5) == PR_LOGIC_CODE_NEEDS_HARDWARE);
     /* One tool below 1:1 (coremlc 0.89x + momc 4.05x, aggregate would be 2.91x) -> Warn, never Verified! */
     assert(PRLogicEvaluatePerfBaseline(1, 1, 1, 2, 2, 1, 0.89) == PR_LOGIC_CODE_WARN);
     /* All expected tools compared and >= 1.0x -> Verified */
@@ -1317,6 +1319,9 @@ int main(void) {
         )
     assert "INIX_COREML_XCODE=27" in oracles["coremlc"]["linux_reference_note"]
     assert "reused from INIX_COREML_XCODE=27" in oracles["coremlc"]["linux_reference_note"]
+    assert oracles["coremlc"]["linux_reference_ms"] == 52.305
+    for xver in ("26", "27", "27.3"):
+        assert oracles["coremlc"]["linux_reference_ms_by_xcode"][xver] == 52.305
 
     # Scope oracleResults wiring assertions inside both main.m (PRRunHeadless) and AppDelegate.m (runChecksWithSelectedTargets:).
     main_src = open(os.path.join(APP_DIR, "Sources", "main.m"), "r", encoding="utf-8").read()
@@ -1329,6 +1334,9 @@ int main(void) {
     assert "warmSamples" in oracles_check_body and "warm median of 3 runs" in oracles_check_body, (
         "N3: xcode_resource_oracles must compute warm median of 3 runs after warm-up for fast tools"
     )
+    assert "warmMedianAvailable" in oracles_check_body, (
+        "R2-N1: xcode_resource_oracles must record warmMedianAvailable so cold runs never feed perf_baseline"
+    )
 
     perf_body = _extract_brace_block(checks_src, 'else if ([checkID isEqualToString:@"perf_baseline"])')
     assert 'windowInfo[@"oracleResults"]' in perf_body
@@ -1336,6 +1344,12 @@ int main(void) {
     assert "linux_reference_ms_by_xcode" in perf_body
     assert "PRLogicEvaluatePerfBaseline(" in perf_body
     assert "expectedTools" in perf_body and "comparedTools" in perf_body and "toolsBelowParity" in perf_body
+    assert "warmMedianAvailable" in perf_body and "!warmFlag.boolValue" in perf_body, (
+        "R2-N1: perf_baseline must treat tools without warmMedianAvailable as unmeasured"
+    )
+    assert "unmappedTools" in perf_body and "Excluded tools (no Linux reference timing)" in perf_body, (
+        "R2-N2: perf_baseline must record and log unmappedTools excluded from the gate"
+    )
     assert "floor(r * 1000.0) / 1000.0" in perf_body, "N4: must truncate ratios < 1.0 down to avoid printing 1.00x on warn"
     assert re.search(r"\bprobe(?:Duration)?Ms\b", perf_body) is None, (
         "perf_baseline must never reference probeMs or probeDurationMs"

@@ -554,7 +554,7 @@ static inline int PRLogicEvaluatePerfBaseline(int is_apple_silicon,
     if (tools_below_parity > 0) {
         return PR_LOGIC_CODE_WARN;
     }
-    if (expected_tools <= 0 || compared_tools < expected_tools) {
+    if (expected_tools <= 0 || compared_tools != expected_tools) {
         return PR_LOGIC_CODE_NEEDS_HARDWARE;
     }
     if (min_ratio != min_ratio || min_ratio < 1.0) {

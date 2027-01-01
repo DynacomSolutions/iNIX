@@ -1442,32 +1442,41 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
             uint64_t tStart = PRMonotonicNowTicks();
             PRCommandOutput *run = PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv);
             double elapsedMs = PRMonotonicElapsedMs(tStart);
-            // N3: for fast reference-timed tools (coremlc, momc), run 3 warm runs after the
+            // N3 / R2-N1: for reference-timed tools (coremlc, momc), run 3 warm runs after the
             // initial run (warm-up) and record their median so cold xcrun startup does not skew parity ratios.
+            // Never fall back to the cold first run for perf_baseline when the first run is >= 5000 ms or any warm run fails.
+            BOOL isRefTimedTool = ([tool isEqualToString:@"coremlc"] || [tool isEqualToString:@"momc"]);
+            BOOL warmMedianAvailable = NO;
             NSString *timingNote = nil;
-            if (!run.failedToLaunch && !run.timedOut && run.exitCode == 0 &&
-                elapsedMs < 5000.0 &&
-                ([tool isEqualToString:@"coremlc"] || [tool isEqualToString:@"momc"])) {
-                NSMutableArray<NSNumber *> *warmSamples = [NSMutableArray arrayWithCapacity:3];
-                BOOL allWarmOK = YES;
-                for (int w = 0; w < 3; w++) {
-                    uint64_t wtStart = PRMonotonicNowTicks();
-                    PRCommandOutput *wRun = PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv);
-                    double wMs = PRMonotonicElapsedMs(wtStart);
-                    if (wRun.failedToLaunch || wRun.timedOut || wRun.exitCode != 0) {
-                        allWarmOK = NO;
-                        break;
+            if (isRefTimedTool) {
+                if (run.failedToLaunch || run.timedOut || run.exitCode != 0) {
+                    timingNote = @"warm median unavailable: initial run failed or timed out";
+                } else if (elapsedMs >= 5000.0) {
+                    timingNote = [NSString stringWithFormat:@"warm median unavailable: initial run %.3f ms >= 5000 ms threshold (not used for perf_baseline)", elapsedMs];
+                } else {
+                    NSMutableArray<NSNumber *> *warmSamples = [NSMutableArray arrayWithCapacity:3];
+                    BOOL allWarmOK = YES;
+                    for (int w = 0; w < 3; w++) {
+                        uint64_t wtStart = PRMonotonicNowTicks();
+                        PRCommandOutput *wRun = PRRunCommandWithTimeoutInDirAndEnv(@"/usr/bin/xcrun", args, workDir, PR_XCODE_ORACLE_TIMEOUT_SECONDS, xcodeEnv);
+                        double wMs = PRMonotonicElapsedMs(wtStart);
+                        if (wRun.failedToLaunch || wRun.timedOut || wRun.exitCode != 0) {
+                            allWarmOK = NO;
+                            timingNote = [NSString stringWithFormat:@"warm median unavailable: warm run %d failed or timed out (cold run not used for perf_baseline)", w + 1];
+                            break;
+                        }
+                        [warmSamples addObject:@(PRLogicSanitizeDurationMs(wMs))];
                     }
-                    [warmSamples addObject:@(PRLogicSanitizeDurationMs(wMs))];
-                }
-                if (allWarmOK && warmSamples.count == 3) {
-                    [warmSamples sortUsingSelector:@selector(compare:)];
-                    elapsedMs = warmSamples[1].doubleValue;
-                    timingNote = [NSString stringWithFormat:@"warm median of 3 runs (1 warm-up): %.3f ms [%.3f, %.3f, %.3f]",
-                                  elapsedMs,
-                                  warmSamples[0].doubleValue,
-                                  warmSamples[1].doubleValue,
-                                  warmSamples[2].doubleValue];
+                    if (allWarmOK && warmSamples.count == 3) {
+                        [warmSamples sortUsingSelector:@selector(compare:)];
+                        elapsedMs = warmSamples[1].doubleValue;
+                        warmMedianAvailable = YES;
+                        timingNote = [NSString stringWithFormat:@"warm median of 3 runs (1 warm-up): %.3f ms [%.3f, %.3f, %.3f]",
+                                      elapsedMs,
+                                      warmSamples[0].doubleValue,
+                                      warmSamples[1].doubleValue,
+                                      warmSamples[2].doubleValue];
+                    }
                 }
             }
             NSString *shaHex = nil;
@@ -1527,6 +1536,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                 @"mode": mode,
                 @"exitCode": @(run.exitCode),
                 @"duration_ms": @(ev.duration_ms),
+                @"warmMedianAvailable": @(isRefTimedTool ? warmMedianAvailable : YES),
                 @"sha256": (shaHex.length > 0) ? shaHex : [NSNull null],
                 @"expected_sha256": expectedSha ?: [NSNull null],
                 @"digestMatched": @(ev.digest_matched ? YES : NO),
@@ -1590,6 +1600,7 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
         NSArray<NSString *> *sortedManifestTools = [[manifest allKeys] sortedArrayUsingSelector:@selector(compare:)];
         NSMutableArray<NSDictionary<NSString *, id> *> *comparisons = [NSMutableArray array];
         NSMutableArray<NSString *> *missingTools = [NSMutableArray array];
+        NSMutableArray<NSString *> *unmappedTools = [NSMutableArray array];
         int expectedTools = 0;
         int comparedTools = 0;
         int toolsBelowParity = 0;
@@ -1616,14 +1627,19 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                 linuxNum = (NSNumber *)entry[@"linux_reference_ms"];
             }
             double linuxMs = linuxNum ? PRLogicSanitizeDurationMs(linuxNum.doubleValue) : 0.0;
-            if (linuxMs <= 0.0) continue;
+            if (linuxMs <= 0.0) {
+                [unmappedTools addObject:tool];
+                continue;
+            }
 
             expectedTools++;
             NSDictionary *row = rowByTool[tool];
             NSString *rowStatus = [row[@"status"] isKindOfClass:[NSString class]] ? (NSString *)row[@"status"] : nil;
             NSNumber *macNum = [row[@"duration_ms"] isKindOfClass:[NSNumber class]] ? (NSNumber *)row[@"duration_ms"] : nil;
+            NSNumber *warmFlag = [row[@"warmMedianAvailable"] isKindOfClass:[NSNumber class]] ? (NSNumber *)row[@"warmMedianAvailable"] : nil;
             double macMs = macNum ? PRLogicSanitizeDurationMs(macNum.doubleValue) : 0.0;
-            if (!row || (![rowStatus isEqualToString:@"pass"] && ![rowStatus isEqualToString:@"partial"]) || macMs <= 0.0) {
+            if (!row || (![rowStatus isEqualToString:@"pass"] && ![rowStatus isEqualToString:@"partial"]) ||
+                macMs <= 0.0 || (warmFlag && !warmFlag.boolValue)) {
                 [missingTools addObject:tool];
                 continue;
             }
@@ -1702,12 +1718,18 @@ static NSArray<NSString *> *PRDiscoverVerificationTargets(NSString *selfBundle, 
                       chip.length > 0 ? chip : arch, osVer, xcodeVer];
         }
 
+        if (unmappedTools.count > 0) {
+            [log addObject:[NSString stringWithFormat:@"Excluded tools (no Linux reference timing): %@",
+                            [unmappedTools componentsJoinedByString:@", "]]];
+        }
+
         NSMutableDictionary<NSString *, id> *perfMeta = [hostMeta mutableCopy];
         perfMeta[@"expectedTools"] = @(expectedTools);
         perfMeta[@"comparedTools"] = @(comparedTools);
         perfMeta[@"toolsBelowParity"] = @(toolsBelowParity);
         perfMeta[@"minRatio"] = (comparedTools > 0) ? @(minRatio) : [NSNull null];
         perfMeta[@"missingTools"] = missingTools;
+        perfMeta[@"unmappedTools"] = unmappedTools;
         perfMeta[@"macWorkloadMs"] = (comparisons.count > 0) ? @(totalMacMs) : [NSNull null];
         perfMeta[@"linuxReferenceMs"] = (comparisons.count > 0) ? @(totalLinuxMs) : [NSNull null];
         perfMeta[@"ratio"] = (overallRatio > 0.0) ? @(overallRatio) : [NSNull null];
