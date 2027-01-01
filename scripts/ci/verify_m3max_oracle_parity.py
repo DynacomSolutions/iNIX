@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Verify 6/6 Xcode 27.3 resource compiler byte parity and speed vs M3 Max baseline.
+"""Verify Xcode 27.3 resource compiler parity and speed vs M3 Max baseline.
+
+5/6 compilers are verified byte-for-byte (`actool`, `coremlc`, `ibtool`,
+`metal`, `momc`); `scntool` is a canonical-content match on the empty-scene
+fixture (`INIXSCN1`, normalising key order, source URL directory, `-0.0`, and
+plist encoding).
 
 Runs under `python3 -I` using only the Python standard library.
 
@@ -14,6 +19,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import os
 import plistlib
 import re
@@ -202,8 +208,17 @@ def _validate_hex_sha(tool: str, label: str, value: object) -> str:
     return value
 
 
+COMPILER_TIMEOUT_SECONDS = 60
+BUILD_TIMEOUT_SECONDS = 120
+
+
 def _validate_pos_ms(tool: str, label: str, value: object) -> float:
-    if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0.0:
+    if (
+        not isinstance(value, (int, float))
+        or isinstance(value, bool)
+        or not math.isfinite(value)
+        or value <= 0.0
+    ):
         raise ValueError(f"{tool}: invalid {label}: {value!r}")
     return float(value)
 
@@ -248,6 +263,7 @@ def evaluate_results(
         )
         linux_sha, linux_median_ms, samples_ms = live_by_tool[tool]
         linux_sha = _validate_hex_sha(tool, "live linux_sha256", linux_sha)
+        linux_median_ms = _validate_pos_ms(tool, "live linux_median_ms", linux_median_ms)
 
         if oracle_sha != mac_sha:
             errors.append(
@@ -259,7 +275,7 @@ def evaluate_results(
             )
 
         ref_ratio = mac_ms / linux_ref_ms
-        if ref_ratio < 1.0:
+        if not math.isfinite(ref_ratio) or ref_ratio < 1.0:
             errors.append(
                 f"{tool}: reference ratio mac_ms/linux_ref_ms = {ref_ratio:.3f}x < 1.000x "
                 f"(mac={mac_ms:.3f}ms, linux_ref={linux_ref_ms:.3f}ms)"
@@ -267,7 +283,7 @@ def evaluate_results(
 
         if perf_gate:
             live_ratio = mac_ms / linux_median_ms
-            if live_ratio < 1.0:
+            if not math.isfinite(live_ratio) or live_ratio < 1.0:
                 errors.append(
                     f"{tool}: live ratio mac_ms/linux_median_ms = {live_ratio:.3f}x < 1.000x "
                     f"(mac={mac_ms:.3f}ms, linux_median={linux_median_ms:.3f}ms, samples={[round(s, 3) for s in samples_ms]})"
@@ -319,7 +335,19 @@ def _measure_tool(
     warm_dir = os.path.join(work_root, f"{tool}-warmup")
     os.makedirs(warm_dir, exist_ok=True)
     cmd, env = cmd_builder(warm_dir)
-    subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True)
+    try:
+        warm_proc = subprocess.run(
+            cmd,
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            timeout=COMPILER_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"{tool} warmup timed out after {COMPILER_TIMEOUT_SECONDS}s") from exc
+    if warm_proc.returncode != 0:
+        err_txt = warm_proc.stderr.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(f"{tool} warmup failed (exit {warm_proc.returncode}): {err_txt}")
     warm_digest = hash_fn(warm_dir)
 
     timings: list[float] = []
@@ -329,7 +357,16 @@ def _measure_tool(
         os.makedirs(run_dir, exist_ok=True)
         cmd, env = cmd_builder(run_dir)
         t0 = time.perf_counter_ns()
-        proc = subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        try:
+            proc = subprocess.run(
+                cmd,
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                timeout=COMPILER_TIMEOUT_SECONDS,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(f"{tool} sample {idx} timed out after {COMPILER_TIMEOUT_SECONDS}s") from exc
         t1 = time.perf_counter_ns()
         if proc.returncode != 0:
             err_txt = proc.stderr.decode("utf-8", errors="replace").strip()
@@ -354,13 +391,24 @@ def _build_or_find_inix(inix_bin: str | None, tmp_dir: str) -> str:
         return found
 
     out_bin = os.path.join(tmp_dir, "inix")
-    subprocess.run(["go", "build", "-o", out_bin, "."], cwd=REPO_ROOT, check=True)
+    try:
+        build_proc = subprocess.run(
+            ["go", "build", "-o", out_bin, "."],
+            cwd=REPO_ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=BUILD_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(f"go build timed out after {BUILD_TIMEOUT_SECONDS}s") from exc
+    if build_proc.returncode != 0:
+        err_txt = build_proc.stderr.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(f"go build failed (exit {build_proc.returncode}): {err_txt}")
     return out_bin
 
 
 def run_live_checks(inix_bin: str, samples: int) -> dict[str, tuple[str, float, list[float]]]:
     maccar_py = os.path.join(REPO_ROOT, "scripts", "assets", "maccar.py")
-    coreml_py = os.path.join(REPO_ROOT, "scripts", "appletools", "coreml.py")
     coredata_py = os.path.join(REPO_ROOT, "scripts", "appletools", "coredata.py")
 
     main_menu_xib = os.path.join(FIXTURES_DIR, "MainMenu.xib")
@@ -395,12 +443,11 @@ def run_live_checks(inix_bin: str, samples: int) -> dict[str, tuple[str, float, 
             samples,
         )
 
-        # 2. coremlc
-        coreml_env = dict(os.environ, INIX_COREML_XCODE="27")
+        # 2. coremlc (native Go)
         results["coremlc"] = _measure_tool(
             lambda d: (
-                [sys.executable, "-I", coreml_py, tiny_mlmodel, d],
-                coreml_env,
+                [inix_bin, "tool", "coremlc", "--xcode", "27", tiny_mlmodel, d],
+                None,
             ),
             lambda d: _dir_sha256(os.path.join(d, "Tiny.mlmodelc")),
             tmp,
@@ -461,7 +508,7 @@ def run_live_checks(inix_bin: str, samples: int) -> dict[str, tuple[str, float, 
             samples,
         )
 
-        # 6. scntool (native Go + canonical SCN SHA-256)
+        # 6. scntool (native Go; canonical-content match on empty scene, not raw .scn bytes)
         results["scntool"] = _measure_tool(
             lambda d: (
                 [
@@ -569,7 +616,24 @@ def run_self_test() -> int:
     _, errs = evaluate_results(slow_oracle_doc, base_doc, live_ok, perf_gate=False)
     assert any("momc: reference ratio" in e and "< 1.000x" in e for e in errs), f"Expected ref ratio error, got {errs}"
 
-    # 7. Real checked-in manifests match each other on all 6/6 tools.
+    # 7. Non-finite floats (NaN / Inf) must be rejected in baseline, reference, and live timings.
+    for bad_val in (float("nan"), float("inf"), float("-inf")):
+        bad_base = json.loads(json.dumps(base_doc))
+        bad_base["oracles"]["coremlc"]["mac_ms"] = bad_val
+        try:
+            evaluate_results(oracle_doc, bad_base, live_ok, perf_gate=True)
+            raise AssertionError(f"Expected ValueError for baseline mac_ms={bad_val!r}")
+        except ValueError:
+            pass
+        bad_live = dict(live_ok)
+        bad_live["coremlc"] = (fake_sha, bad_val, [bad_val])
+        try:
+            evaluate_results(oracle_doc, base_doc, bad_live, perf_gate=True)
+            raise AssertionError(f"Expected ValueError for live linux_median_ms={bad_val!r}")
+        except ValueError:
+            pass
+
+    # 8. Real checked-in manifests match each other on all 6/6 tools.
     real_oracle, real_base = load_manifests()
     assert real_base.get("schema") == "inix.parity-runner.m3max-baseline.v1"
     for t in EXPECTED_TOOLS:
@@ -607,7 +671,7 @@ def main(argv: list[str] | None = None) -> int:
         for err in errors:
             print(f"  - {err}", file=sys.stderr)
         return 1
-    print(f"\nOK: 6/6 Xcode {XCODE_VERSION} compilers match M3 Max baseline byte-for-byte (perf_gate={args.perf_gate})")
+    print(f"\nOK: Xcode {XCODE_VERSION} parity passed vs M3 Max baseline: 5/6 byte-for-byte, scntool canonical-content match (empty scene) (perf_gate={args.perf_gate})")
     return 0
 
 

@@ -18,6 +18,11 @@
     "gui_display",
     "simulator_simctl"
   ],
+  "hardware_check_notes": {
+    "perf_baseline": "Warn at v1.1.6 capture time because ibtool and metal were still implemented in Python prior to Wave 5A/5B native Go ports."
+  },
+  "timing_methodology": "mac_ms values are 3-run warm medians on M3 Max including xcrun invocation overhead (and actool also writes a partial plist). Linux CI runs each compiler directly and compares a 5-run warm median against mac_ms.",
+  "parity_scope": "5/6 compilers verified byte-for-byte (actool, coremlc, ibtool, metal, momc); scntool is a canonical-content match on the empty-scene fixture (INIXSCN1), not raw .scn bytes.",
   "oracles": {
     "actool": {
       "mac_sha256": "0443cf048e6de3cc56949e92c0267527393a706c2ff70f31f22e2217fc9269bd",

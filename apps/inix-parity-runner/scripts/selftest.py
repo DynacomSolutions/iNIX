@@ -1375,11 +1375,11 @@ int main(void) {
         assert isinstance(oracles[tool].get("linux_reference_note"), str) and oracles[tool]["linux_reference_note"].strip(), (
             f"Missing linux_reference_note provenance for {tool}"
         )
-    assert "INIX_COREML_XCODE=27" in oracles["coremlc"]["linux_reference_note"]
-    assert "reused from INIX_COREML_XCODE=27" in oracles["coremlc"]["linux_reference_note"]
-    assert oracles["coremlc"]["linux_reference_ms"] == 33.469
+    assert "inix tool coremlc --xcode 27" in oracles["coremlc"]["linux_reference_note"]
+    assert "reused for 26 and 27.3" in oracles["coremlc"]["linux_reference_note"]
+    assert oracles["coremlc"]["linux_reference_ms"] == 9.419
     for xver in ("26", "27", "27.3"):
-        assert oracles["coremlc"]["linux_reference_ms_by_xcode"][xver] == 33.469
+        assert oracles["coremlc"]["linux_reference_ms_by_xcode"][xver] == 9.419
     assert "INIX_COREDATA_XCODE=26, 27, 27.1, and 27.3" in oracles["momc"]["linux_reference_note"]
     assert "MainMenu.xib" in oracles["ibtool"]["linux_reference_note"]
 
