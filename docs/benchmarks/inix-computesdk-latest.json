@@ -32,10 +32,7 @@
         "usd_per_1000_min": 0.0,
         "min_commitment": "Self-hosted bare metal ($0/min metered CI fee)",
         "metrics": {
-          "compiler_warm_speedup_vs_m3max_range": [
-            3.87,
-            10.24
-          ],
+          "compiler_warm_speedup_vs_m3max_range": null,
           "e2e_build_warm_ms": 594.203,
           "e2e_total_warm_ms": 666.529,
           "e2e_total_cold_ms": 1112.873,
@@ -58,15 +55,12 @@
         "commit_sha": "bb8397b77ac7279a1ec57711b45f34635934f1c6",
         "source_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/52330388366/job/161847664560",
         "compiler_run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/53188468551/job/164708075227",
-        "hardware": "GitHub-Hosted ubuntu-latest (ubuntu-26.04, 2 vCPU x86_64, Linux 7.0.0-1024-azure)",
+        "hardware": "GitHub-Hosted ubuntu-latest (ubuntu-26.04 x86_64, Linux 7.0.0-1024-azure; public-repo standard runners provide 4 vCPU / 16 GB per GitHub runner reference; CPU count not logged by run)",
         "usd_per_min": 0.006,
         "usd_per_1000_min": 6.0,
-        "min_commitment": "Per-minute billing (free on public repos)",
+        "min_commitment": "Per-minute billing (free on public repos; $0.006/min is the 2 vCPU / 8 GB private-repo SKU rate)",
         "metrics": {
-          "compiler_warm_speedup_vs_m3max_range": [
-            7.72,
-            18.23
-          ],
+          "compiler_warm_speedup_vs_m3max_range": null,
           "e2e_build_warm_ms": 352.32,
           "e2e_total_warm_ms": 396.09,
           "e2e_warm_score": 91.96,
@@ -84,10 +78,10 @@
         "captured_at": "2026-12-28T15:52:52Z",
         "commit_sha": "bb8397b77ac7279a1ec57711b45f34635934f1c6",
         "source_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/52330388366/job/161847665060",
-        "hardware": "GitHub-Hosted ubuntu-24.04-arm (2 vCPU ARM64, Linux 7.0.0-1020-azure, native dxrun)",
+        "hardware": "GitHub-Hosted ubuntu-24.04-arm (ARM64, Linux 7.0.0-1020-azure, native dxrun; public-repo standard runners provide 4 vCPU / 16 GB per GitHub runner reference; CPU count not logged by run)",
         "usd_per_min": 0.005,
         "usd_per_1000_min": 5.0,
-        "min_commitment": "Per-minute billing (free on public repos)",
+        "min_commitment": "Per-minute billing (free on public repos; $0.005/min is the 2 vCPU / 8 GB private-repo SKU rate)",
         "metrics": {
           "e2e_build_warm_ms": 474.19,
           "e2e_total_warm_ms": 490.02,
@@ -157,14 +151,7 @@
         "usd_per_1000_min": null,
         "min_commitment": "Physical Apple Silicon workstation purchase (no per-minute SaaS billing)",
         "metrics": {
-          "compiler_baseline_median_ms": {
-            "actool": 293.955,
-            "coremlc": 41.576,
-            "ibtool": 18.983,
-            "metal": 45.301,
-            "momc": 394.334,
-            "scntool": 33.859
-          }
+          "compiler_baseline_median_ms": null
         },
         "disclosure": "Checked-in 3-run warm median on Apple M3 Max including xcrun invocation overhead. Capture date is not recorded in the baseline fixture (captured_at: null). Only the median was recorded (min, max, mean, p95, and p99 are null / n/a); Mac actool also writes a partial Info.plist."
       }
@@ -173,38 +160,38 @@
       {
         "platform_id": "github-actions-ubuntu-latest",
         "vendor": "GitHub Actions",
-        "sku": "Linux 2-core x64 (ubuntu-latest)",
+        "sku": "Linux 2-core x64 (ubuntu-latest, private-repo SKU)",
         "os_family": "Linux",
         "inix_compatible": true,
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": "github-ubuntu-latest-inix-x86_64",
         "retrieved_at": "2027-01-02",
         "source_url": "https://docs.github.com/en/billing/reference/actions-runner-pricing",
-        "hardware": "2 vCPU x86_64, 7 GiB RAM (standard GitHub-hosted runner)",
+        "hardware": "2 vCPU x86_64, 8 GB RAM (private-repo paid SKU; public-repo ubuntu-latest uses 4 vCPU / 16 GB per GitHub runner reference)",
         "usd_per_min": 0.006,
         "usd_per_1000_min": 6.0,
         "min_commitment": "Per-minute billing (rounded up per job); free on public repositories",
-        "billing_model": "Pay-per-minute (actions_linux SKU)",
+        "billing_model": "Pay-per-minute (actions_linux 2-core private SKU; measured run 52330388366 ran on a public repo, which uses 4 vCPU / 16 GB runners)",
         "latency_ms": null,
-        "latency_note": "See measured_live entry github-ubuntu-latest-inix-x86_64 (run 52330388366 and run 53188468551)."
+        "latency_note": "See measured_live entry github-ubuntu-latest-inix-x86_64 (public-repo run 52330388366 and run 53188468551; public-repo runner size differs from paid 2-core private SKU)."
       },
       {
         "platform_id": "github-actions-ubuntu-arm64",
         "vendor": "GitHub Actions",
-        "sku": "Linux 2-core ARM64 (ubuntu-24.04-arm)",
+        "sku": "Linux 2-core ARM64 (ubuntu-24.04-arm, private-repo SKU)",
         "os_family": "Linux",
         "inix_compatible": true,
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": "github-ubuntu-24.04-arm-inix-arm64",
         "retrieved_at": "2027-01-02",
         "source_url": "https://docs.github.com/en/billing/reference/actions-runner-pricing",
-        "hardware": "2 vCPU ARM64, 7 GiB RAM (standard GitHub-hosted ARM runner)",
+        "hardware": "2 vCPU ARM64, 8 GB RAM (private-repo paid SKU; public-repo ubuntu-24.04-arm uses 4 vCPU / 16 GB per GitHub runner reference)",
         "usd_per_min": 0.005,
         "usd_per_1000_min": 5.0,
         "min_commitment": "Per-minute billing (rounded up per job); free on public repositories",
-        "billing_model": "Pay-per-minute (actions_linux_arm SKU)",
+        "billing_model": "Pay-per-minute (actions_linux_arm 2-core private SKU; measured run 52330388366 ran on a public repo, which uses 4 vCPU / 16 GB runners)",
         "latency_ms": null,
-        "latency_note": "See measured_live entry github-ubuntu-24.04-arm-inix-arm64 (run 52330388366)."
+        "latency_note": "See measured_live entry github-ubuntu-24.04-arm-inix-arm64 (public-repo run 52330388366; public-repo runner size differs from paid 2-core private SKU)."
       },
       {
         "platform_id": "runwarden-self-hosted-linux",
@@ -215,7 +202,8 @@
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": "runwarden-k3s-runner-4vcpu",
         "retrieved_at": "2027-01-02",
-        "source_url": "https://github.com/DynacomSolutions/iNIX/blob/main/docs/benchmarks.md",
+        "source_url": null,
+        "source_note": "Self-hosted reference (no external vendor price sheet; $0/min SaaS CI surcharge, operator pays underlying cluster hardware and power).",
         "hardware": "4 vCPU / 4.0 GiB cgroup-verified Linux k3s runner pod",
         "usd_per_min": 0.0,
         "usd_per_1000_min": 0.0,
@@ -291,7 +279,7 @@
         "hardware": "Apple-managed cloud macOS runners (exact vCPU/RAM specs not published by Apple)",
         "usd_per_min": 0.00833,
         "usd_per_1000_min": 8.33,
-        "min_commitment": "$49.99/mo subscription (+ $99/yr Apple Developer Program); 25 hrs/mo included free; unused hours do not roll over",
+        "min_commitment": "$49.99/mo subscription (+ $99/yr Apple Developer Program); 25 hrs/mo included free",
         "billing_model": "Monthly compute-hour subscription (effective $0.00833/min at 100% utilisation; 250 hr tier $99.99/mo = $0.00667/min)",
         "latency_ms": null,
         "latency_note": "Published pricing and specs only; not measured live by iNIX."
@@ -377,8 +365,8 @@
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": null,
         "retrieved_at": "2027-01-02",
-        "source_url": "https://circleci.com/pricing/",
-        "hardware": "Apple M4 Pro VM (6 vCPU @ 4.51 GHz, 28 GB RAM)",
+        "source_url": "https://circleci.com/pricing/price-list/",
+        "hardware": "Apple M4 Pro VM (6 vCPU, 28 GB RAM)",
         "usd_per_min": 0.12,
         "usd_per_1000_min": 120.0,
         "min_commitment": "Per-second credit billing (200 credits/min @ $0.0006/credit = $15 per 25k credits; 30k free credits/mo)",
@@ -395,8 +383,8 @@
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": null,
         "retrieved_at": "2027-01-02",
-        "source_url": "https://circleci.com/pricing/",
-        "hardware": "Apple M4 Pro VM (12 vCPU @ 4.51 GHz, 56 GB RAM)",
+        "source_url": "https://circleci.com/pricing/price-list/",
+        "hardware": "Apple M4 Pro VM (12 vCPU, 56 GB RAM)",
         "usd_per_min": 0.24,
         "usd_per_1000_min": 240.0,
         "min_commitment": "Per-second credit billing (400 credits/min @ $0.0006/credit; 30k free credits/mo)",
@@ -413,12 +401,12 @@
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": null,
         "retrieved_at": "2027-01-02",
-        "source_url": "https://aws.amazon.com/ec2/instance-types/mac/",
+        "source_url": "https://aws.amazon.com/ec2/dedicated-hosts/pricing/",
         "hardware": "Apple M1 Mac mini bare-metal Dedicated Host (8 cores, 16 GiB RAM, 10 Gbps)",
         "usd_per_min": 0.01083,
         "usd_per_1000_min": 10.83,
-        "min_commitment": "Strict 24-hour minimum allocation ($15.60 min per host allocation; $0.650/hr, ~$475/mo continuous; EBS extra)",
-        "billing_model": "Dedicated Host hourly ($0.650/hr; effective $/min assumes 100% continuous utilisation)",
+        "min_commitment": "Strict 24-hour minimum allocation ($15.60 min per host allocation; $0.650/hr us-east-1 On-Demand, ~$475/mo continuous; EBS extra)",
+        "billing_model": "Dedicated Host hourly ($0.650/hr us-east-1 On-Demand; effective $/min assumes 100% continuous utilisation)",
         "latency_ms": null,
         "latency_note": "Published pricing and specs only; not measured live by iNIX."
       },
@@ -431,12 +419,12 @@
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": null,
         "retrieved_at": "2027-01-02",
-        "source_url": "https://aws.amazon.com/ec2/instance-types/mac/",
+        "source_url": "https://aws.amazon.com/ec2/dedicated-hosts/pricing/",
         "hardware": "Apple M2 Mac mini bare-metal Dedicated Host (8 cores, 24 GiB RAM, 10 Gbps)",
         "usd_per_min": 0.01463,
         "usd_per_1000_min": 14.63,
-        "min_commitment": "Strict 24-hour minimum allocation ($21.07 min per host allocation; $0.878/hr, ~$641/mo continuous; EBS extra)",
-        "billing_model": "Dedicated Host hourly ($0.878/hr; effective $/min assumes 100% continuous utilisation)",
+        "min_commitment": "Strict 24-hour minimum allocation ($21.07 min per host allocation; $0.878/hr us-east-1 On-Demand, ~$641/mo continuous; EBS extra)",
+        "billing_model": "Dedicated Host hourly ($0.878/hr us-east-1 On-Demand; effective $/min assumes 100% continuous utilisation)",
         "latency_ms": null,
         "latency_note": "Published pricing and specs only; not measured live by iNIX."
       },
@@ -449,12 +437,12 @@
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": null,
         "retrieved_at": "2027-01-02",
-        "source_url": "https://aws.amazon.com/ec2/instance-types/mac/",
+        "source_url": "https://aws.amazon.com/ec2/dedicated-hosts/pricing/",
         "hardware": "Apple M2 Pro Mac mini bare-metal Dedicated Host (12 cores, 32 GiB RAM, 10 Gbps)",
         "usd_per_min": 0.026,
         "usd_per_1000_min": 26.0,
-        "min_commitment": "Strict 24-hour minimum allocation ($37.44 min per host allocation; $1.560/hr, ~$1,139/mo continuous; EBS extra)",
-        "billing_model": "Dedicated Host hourly ($1.560/hr; effective $/min assumes 100% continuous utilisation)",
+        "min_commitment": "Strict 24-hour minimum allocation ($37.44 min per host allocation; $1.560/hr us-east-1 On-Demand, ~$1,139/mo continuous; EBS extra)",
+        "billing_model": "Dedicated Host hourly ($1.560/hr us-east-1 On-Demand; effective $/min assumes 100% continuous utilisation)",
         "latency_ms": null,
         "latency_note": "Published pricing and specs only; not measured live by iNIX."
       }
@@ -7931,7 +7919,7 @@
         },
         "mode": "sequential",
         "percentile_method": "nearest_rank_untrimmed",
-        "disclosure": "Uses ComputeSDK 60/25/15 scoring with an absolute 5,000 ms ceiling on total build+sign+execute wall time (stage breakdowns recorded in phases). GitHub-hosted results come verbatim from live workflow run 52330388366 (commit bb8397b77ac7, 2026-12-28, N=5 clean builds after 1 warmup). Local Linux results run the identical scripts/benchmark/xcode-vs-inix/ workload in both cold (POSIX_FADV_DONTNEED) and warm modes."
+        "disclosure": "Uses ComputeSDK 60/25/15 scoring with an absolute 5,000 ms ceiling on total build+sign+execute wall time (stage breakdowns recorded in phases). Verified live GitHub Actions workflow run 52330388366 (commit bb8397b77ac7, 2026-12-28). Each runner performed 1 unmeasured warm-up followed by 5 clean builds (empty output directory per sample) using identical source files (C, Objective-C, Swift, Assets.xcassets) to link an ARM64 Mach-O, compile Assets.car, ad-hoc sign and verify the executable, and run it verifying pixel checksum c39a48b70e223005. Key methodology differences: (1) Native macOS compiles standard Swift linking libswiftCore under Xcode 26.6 (17F113) and runs under the macOS loader, whereas Linux compiles Embedded Swift (`-enable-experimental-feature Embedded`) into a freestanding ARM64 Mach-O executed under dxrun (QEMU user-mode on x86-64, native on ARM64); (2) the runners use different hardware (public-repository GitHub-hosted standard Linux runners are 4 vCPU / 16 GB per GitHub's runner reference, whereas paid per-minute pricing below is quoted for 2 vCPU / 8 GB private-repo SKUs; run 52330388366 did not log CPU counts directly); (3) per-sample timestamps were not recorded in the run artefacts (`timestamp_utc: null`), and runner-level timestamps are GitHub job completion times. Local Linux results run the same scripts/benchmark/xcode-vs-inix/ workload (Embedded Swift freestanding Mach-O under dxrun) in both cold (POSIX_FADV_DONTNEED) and warm modes."
       },
       "environment": {
         "os": "Linux 7.2.15-arch1-1",
@@ -7987,7 +7975,9 @@
             "ci_run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/52330388366",
             "ci_job_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/52330388366/job/161847664560",
             "ci_commit_sha": "bb8397b77ac7279a1ec57711b45f34635934f1c6",
+            "job_completed_at": "2026-12-28T15:52:53Z",
             "captured_at": "2026-12-28T15:52:53Z",
+            "captured_at_note": "GitHub Actions job completion time; per-sample timestamps were not recorded in the uploaded run artefacts.",
             "workload_sha256": "ec55e090a4a4b641df08ef9eee9fb3ca4eb5cfe5b6aec78d3376b8e7734041bd",
             "stdout_hex": "c39a48b70e223005",
             "signature_verified": true,
@@ -8013,7 +8003,8 @@
                 "total_ms": 396.09
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:53Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "78974b3a7bda8b40894092680e66f33a9feaa8882a8c332fd9dbf2c9f62d9b22"
             },
             {
@@ -8030,7 +8021,8 @@
                 "total_ms": 380.392
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:53Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "78974b3a7bda8b40894092680e66f33a9feaa8882a8c332fd9dbf2c9f62d9b22"
             },
             {
@@ -8047,7 +8039,8 @@
                 "total_ms": 390.703
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:53Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "78974b3a7bda8b40894092680e66f33a9feaa8882a8c332fd9dbf2c9f62d9b22"
             },
             {
@@ -8064,7 +8057,8 @@
                 "total_ms": 402.945
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:53Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "78974b3a7bda8b40894092680e66f33a9feaa8882a8c332fd9dbf2c9f62d9b22"
             },
             {
@@ -8081,7 +8075,8 @@
                 "total_ms": 411.459
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:53Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "78974b3a7bda8b40894092680e66f33a9feaa8882a8c332fd9dbf2c9f62d9b22"
             }
           ],
@@ -8133,7 +8128,9 @@
             "ci_run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/52330388366",
             "ci_job_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/52330388366/job/161847665060",
             "ci_commit_sha": "bb8397b77ac7279a1ec57711b45f34635934f1c6",
+            "job_completed_at": "2026-12-28T15:52:52Z",
             "captured_at": "2026-12-28T15:52:52Z",
+            "captured_at_note": "GitHub Actions job completion time; per-sample timestamps were not recorded in the uploaded run artefacts.",
             "workload_sha256": "ec55e090a4a4b641df08ef9eee9fb3ca4eb5cfe5b6aec78d3376b8e7734041bd",
             "stdout_hex": "c39a48b70e223005",
             "signature_verified": true,
@@ -8159,7 +8156,8 @@
                 "total_ms": 484.096
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:52Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "78974b3a7bda8b40894092680e66f33a9feaa8882a8c332fd9dbf2c9f62d9b22"
             },
             {
@@ -8176,7 +8174,8 @@
                 "total_ms": 489.875
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:52Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "78974b3a7bda8b40894092680e66f33a9feaa8882a8c332fd9dbf2c9f62d9b22"
             },
             {
@@ -8193,7 +8192,8 @@
                 "total_ms": 498.242
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:52Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "78974b3a7bda8b40894092680e66f33a9feaa8882a8c332fd9dbf2c9f62d9b22"
             },
             {
@@ -8210,7 +8210,8 @@
                 "total_ms": 500.846
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:52Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "78974b3a7bda8b40894092680e66f33a9feaa8882a8c332fd9dbf2c9f62d9b22"
             },
             {
@@ -8227,7 +8228,8 @@
                 "total_ms": 490.02
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:52Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "78974b3a7bda8b40894092680e66f33a9feaa8882a8c332fd9dbf2c9f62d9b22"
             }
           ],
@@ -8279,7 +8281,9 @@
             "ci_run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/52330388366",
             "ci_job_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/52330388366/job/161847665123",
             "ci_commit_sha": "bb8397b77ac7279a1ec57711b45f34635934f1c6",
+            "job_completed_at": "2026-12-28T15:52:54Z",
             "captured_at": "2026-12-28T15:52:54Z",
+            "captured_at_note": "GitHub Actions job completion time; per-sample timestamps were not recorded in the uploaded run artefacts.",
             "workload_sha256": "ec55e090a4a4b641df08ef9eee9fb3ca4eb5cfe5b6aec78d3376b8e7734041bd",
             "stdout_hex": "c39a48b70e223005",
             "signature_verified": true,
@@ -8305,7 +8309,8 @@
                 "total_ms": 1430.863
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:54Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "b87982a8a2360be8d09f55e2cc5fdc44a5ced2ef3c43935092af58c873556d0b"
             },
             {
@@ -8322,7 +8327,8 @@
                 "total_ms": 1212.991
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:54Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "b87982a8a2360be8d09f55e2cc5fdc44a5ced2ef3c43935092af58c873556d0b"
             },
             {
@@ -8339,7 +8345,8 @@
                 "total_ms": 1086.35
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:54Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "b87982a8a2360be8d09f55e2cc5fdc44a5ced2ef3c43935092af58c873556d0b"
             },
             {
@@ -8356,7 +8363,8 @@
                 "total_ms": 1261.563
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:54Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "b87982a8a2360be8d09f55e2cc5fdc44a5ced2ef3c43935092af58c873556d0b"
             },
             {
@@ -8373,7 +8381,8 @@
                 "total_ms": 1168.479
               },
               "error": null,
-              "timestamp_utc": "2026-12-28T15:52:54Z",
+              "timestamp_utc": null,
+              "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
               "sha256": "b87982a8a2360be8d09f55e2cc5fdc44a5ced2ef3c43935092af58c873556d0b"
             }
           ],

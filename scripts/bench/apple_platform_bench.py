@@ -21,7 +21,8 @@ Covers:
   2. Full `.app` Bundle Assembly & Incremental Rebuild (`inix-apple-app-bundle-pipeline`):
      - Live local clean cold build, clean warm build, and warm incremental rebuild
        (single C file edit reusing unchanged Objective-C, Swift, and `Assets.car`
-       outputs) producing a signed, verified `BenchmarkApp.app` bundle.
+       outputs) producing a `BenchmarkApp.app` bundle whose Mach-O executable is
+       ad-hoc signed and verified (no `_CodeSignature/CodeResources` bundle seal).
   3. Structured `platform_comparisons` Matrix (`measured_live` vs
      `published_specs_and_pricing` retrieved `2027-01-02`):
      - Strict honesty rule: never invents latency numbers for platforms not
@@ -97,10 +98,17 @@ GITHUB_E2E_RUN_52330388366: dict[str, Any] = {
     "disclosure": (
         "Verified live GitHub Actions workflow run 52330388366 (commit bb8397b77ac7, 2026-12-28). "
         "Each runner performed 1 unmeasured warm-up followed by 5 clean builds (empty output directory per "
-        "sample) compiling C, Objective-C, and Swift, linking ARM64 Mach-O, compiling Assets.xcassets to "
-        "Assets.car, ad-hoc signing and verifying, and executing the ARM64 Mach-O binary verifying the "
-        "pixel checksum c39a48b70e223005. Native macOS uses Xcode 26.6 (17F113) and the macOS loader; "
-        "Linux uses freestanding ARM64 Mach-O under dxrun (with QEMU user-mode only on x86-64, native on ARM64)."
+        "sample) using identical source files (C, Objective-C, Swift, Assets.xcassets) to link an ARM64 "
+        "Mach-O, compile Assets.car, ad-hoc sign and verify the executable, and run it verifying pixel "
+        "checksum c39a48b70e223005. Key methodology differences: (1) Native macOS compiles standard Swift "
+        "linking libswiftCore under Xcode 26.6 (17F113) and runs under the macOS loader, whereas Linux "
+        "compiles Embedded Swift (`-enable-experimental-feature Embedded`) into a freestanding ARM64 Mach-O "
+        "executed under dxrun (QEMU user-mode on x86-64, native on ARM64); (2) the runners use different "
+        "hardware (public-repository GitHub-hosted standard Linux runners are 4 vCPU / 16 GB per GitHub's "
+        "runner reference, whereas paid per-minute pricing below is quoted for 2 vCPU / 8 GB private-repo "
+        "SKUs; run 52330388366 did not log CPU counts directly); (3) per-sample timestamps were not "
+        "recorded in the run artefacts (`timestamp_utc: null`), and runner-level timestamps are GitHub job "
+        "completion times."
     ),
     "runners": {
         "github-macos-26-arm64-xcode": {
@@ -189,38 +197,38 @@ PUBLISHED_CI_PLATFORMS: tuple[dict[str, Any], ...] = (
     {
         "platform_id": "github-actions-ubuntu-latest",
         "vendor": "GitHub Actions",
-        "sku": "Linux 2-core x64 (ubuntu-latest)",
+        "sku": "Linux 2-core x64 (ubuntu-latest, private-repo SKU)",
         "os_family": "Linux",
         "inix_compatible": True,
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": "github-ubuntu-latest-inix-x86_64",
         "retrieved_at": PRICING_RETRIEVAL_DATE,
         "source_url": "https://docs.github.com/en/billing/reference/actions-runner-pricing",
-        "hardware": "2 vCPU x86_64, 7 GiB RAM (standard GitHub-hosted runner)",
+        "hardware": "2 vCPU x86_64, 8 GB RAM (private-repo paid SKU; public-repo ubuntu-latest uses 4 vCPU / 16 GB per GitHub runner reference)",
         "usd_per_min": 0.006,
         "usd_per_1000_min": 6.0,
         "min_commitment": "Per-minute billing (rounded up per job); free on public repositories",
-        "billing_model": "Pay-per-minute (actions_linux SKU)",
+        "billing_model": "Pay-per-minute (actions_linux 2-core private SKU; measured run 52330388366 ran on a public repo, which uses 4 vCPU / 16 GB runners)",
         "latency_ms": None,
-        "latency_note": "See measured_live entry github-ubuntu-latest-inix-x86_64 (run 52330388366 and run 53188468551).",
+        "latency_note": "See measured_live entry github-ubuntu-latest-inix-x86_64 (public-repo run 52330388366 and run 53188468551; public-repo runner size differs from paid 2-core private SKU).",
     },
     {
         "platform_id": "github-actions-ubuntu-arm64",
         "vendor": "GitHub Actions",
-        "sku": "Linux 2-core ARM64 (ubuntu-24.04-arm)",
+        "sku": "Linux 2-core ARM64 (ubuntu-24.04-arm, private-repo SKU)",
         "os_family": "Linux",
         "inix_compatible": True,
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": "github-ubuntu-24.04-arm-inix-arm64",
         "retrieved_at": PRICING_RETRIEVAL_DATE,
         "source_url": "https://docs.github.com/en/billing/reference/actions-runner-pricing",
-        "hardware": "2 vCPU ARM64, 7 GiB RAM (standard GitHub-hosted ARM runner)",
+        "hardware": "2 vCPU ARM64, 8 GB RAM (private-repo paid SKU; public-repo ubuntu-24.04-arm uses 4 vCPU / 16 GB per GitHub runner reference)",
         "usd_per_min": 0.005,
         "usd_per_1000_min": 5.0,
         "min_commitment": "Per-minute billing (rounded up per job); free on public repositories",
-        "billing_model": "Pay-per-minute (actions_linux_arm SKU)",
+        "billing_model": "Pay-per-minute (actions_linux_arm 2-core private SKU; measured run 52330388366 ran on a public repo, which uses 4 vCPU / 16 GB runners)",
         "latency_ms": None,
-        "latency_note": "See measured_live entry github-ubuntu-24.04-arm-inix-arm64 (run 52330388366).",
+        "latency_note": "See measured_live entry github-ubuntu-24.04-arm-inix-arm64 (public-repo run 52330388366; public-repo runner size differs from paid 2-core private SKU).",
     },
     {
         "platform_id": "runwarden-self-hosted-linux",
@@ -231,7 +239,8 @@ PUBLISHED_CI_PLATFORMS: tuple[dict[str, Any], ...] = (
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": "runwarden-k3s-runner-4vcpu",
         "retrieved_at": PRICING_RETRIEVAL_DATE,
-        "source_url": "https://github.com/DynacomSolutions/iNIX/blob/main/docs/benchmarks.md",
+        "source_url": None,
+        "source_note": "Self-hosted reference (no external vendor price sheet; $0/min SaaS CI surcharge, operator pays underlying cluster hardware and power).",
         "hardware": "4 vCPU / 4.0 GiB cgroup-verified Linux k3s runner pod",
         "usd_per_min": 0.0,
         "usd_per_1000_min": 0.0,
@@ -307,7 +316,7 @@ PUBLISHED_CI_PLATFORMS: tuple[dict[str, Any], ...] = (
         "hardware": "Apple-managed cloud macOS runners (exact vCPU/RAM specs not published by Apple)",
         "usd_per_min": 0.00833,
         "usd_per_1000_min": 8.33,
-        "min_commitment": "$49.99/mo subscription (+ $99/yr Apple Developer Program); 25 hrs/mo included free; unused hours do not roll over",
+        "min_commitment": "$49.99/mo subscription (+ $99/yr Apple Developer Program); 25 hrs/mo included free",
         "billing_model": "Monthly compute-hour subscription (effective $0.00833/min at 100% utilisation; 250 hr tier $99.99/mo = $0.00667/min)",
         "latency_ms": None,
         "latency_note": "Published pricing and specs only; not measured live by iNIX.",
@@ -393,8 +402,8 @@ PUBLISHED_CI_PLATFORMS: tuple[dict[str, Any], ...] = (
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": None,
         "retrieved_at": PRICING_RETRIEVAL_DATE,
-        "source_url": "https://circleci.com/pricing/",
-        "hardware": "Apple M4 Pro VM (6 vCPU @ 4.51 GHz, 28 GB RAM)",
+        "source_url": "https://circleci.com/pricing/price-list/",
+        "hardware": "Apple M4 Pro VM (6 vCPU, 28 GB RAM)",
         "usd_per_min": 0.12,
         "usd_per_1000_min": 120.0,
         "min_commitment": "Per-second credit billing (200 credits/min @ $0.0006/credit = $15 per 25k credits; 30k free credits/mo)",
@@ -411,8 +420,8 @@ PUBLISHED_CI_PLATFORMS: tuple[dict[str, Any], ...] = (
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": None,
         "retrieved_at": PRICING_RETRIEVAL_DATE,
-        "source_url": "https://circleci.com/pricing/",
-        "hardware": "Apple M4 Pro VM (12 vCPU @ 4.51 GHz, 56 GB RAM)",
+        "source_url": "https://circleci.com/pricing/price-list/",
+        "hardware": "Apple M4 Pro VM (12 vCPU, 56 GB RAM)",
         "usd_per_min": 0.24,
         "usd_per_1000_min": 240.0,
         "min_commitment": "Per-second credit billing (400 credits/min @ $0.0006/credit; 30k free credits/mo)",
@@ -429,12 +438,12 @@ PUBLISHED_CI_PLATFORMS: tuple[dict[str, Any], ...] = (
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": None,
         "retrieved_at": PRICING_RETRIEVAL_DATE,
-        "source_url": "https://aws.amazon.com/ec2/instance-types/mac/",
+        "source_url": "https://aws.amazon.com/ec2/dedicated-hosts/pricing/",
         "hardware": "Apple M1 Mac mini bare-metal Dedicated Host (8 cores, 16 GiB RAM, 10 Gbps)",
         "usd_per_min": 0.01083,
         "usd_per_1000_min": 10.83,
-        "min_commitment": "Strict 24-hour minimum allocation ($15.60 min per host allocation; $0.650/hr, ~$475/mo continuous; EBS extra)",
-        "billing_model": "Dedicated Host hourly ($0.650/hr; effective $/min assumes 100% continuous utilisation)",
+        "min_commitment": "Strict 24-hour minimum allocation ($15.60 min per host allocation; $0.650/hr us-east-1 On-Demand, ~$475/mo continuous; EBS extra)",
+        "billing_model": "Dedicated Host hourly ($0.650/hr us-east-1 On-Demand; effective $/min assumes 100% continuous utilisation)",
         "latency_ms": None,
         "latency_note": "Published pricing and specs only; not measured live by iNIX.",
     },
@@ -447,12 +456,12 @@ PUBLISHED_CI_PLATFORMS: tuple[dict[str, Any], ...] = (
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": None,
         "retrieved_at": PRICING_RETRIEVAL_DATE,
-        "source_url": "https://aws.amazon.com/ec2/instance-types/mac/",
+        "source_url": "https://aws.amazon.com/ec2/dedicated-hosts/pricing/",
         "hardware": "Apple M2 Mac mini bare-metal Dedicated Host (8 cores, 24 GiB RAM, 10 Gbps)",
         "usd_per_min": 0.01463,
         "usd_per_1000_min": 14.63,
-        "min_commitment": "Strict 24-hour minimum allocation ($21.07 min per host allocation; $0.878/hr, ~$641/mo continuous; EBS extra)",
-        "billing_model": "Dedicated Host hourly ($0.878/hr; effective $/min assumes 100% continuous utilisation)",
+        "min_commitment": "Strict 24-hour minimum allocation ($21.07 min per host allocation; $0.878/hr us-east-1 On-Demand, ~$641/mo continuous; EBS extra)",
+        "billing_model": "Dedicated Host hourly ($0.878/hr us-east-1 On-Demand; effective $/min assumes 100% continuous utilisation)",
         "latency_ms": None,
         "latency_note": "Published pricing and specs only; not measured live by iNIX.",
     },
@@ -465,12 +474,12 @@ PUBLISHED_CI_PLATFORMS: tuple[dict[str, Any], ...] = (
         "measurement_status": "published_specs_and_pricing",
         "measured_live_ref": None,
         "retrieved_at": PRICING_RETRIEVAL_DATE,
-        "source_url": "https://aws.amazon.com/ec2/instance-types/mac/",
+        "source_url": "https://aws.amazon.com/ec2/dedicated-hosts/pricing/",
         "hardware": "Apple M2 Pro Mac mini bare-metal Dedicated Host (12 cores, 32 GiB RAM, 10 Gbps)",
         "usd_per_min": 0.026,
         "usd_per_1000_min": 26.0,
-        "min_commitment": "Strict 24-hour minimum allocation ($37.44 min per host allocation; $1.560/hr, ~$1,139/mo continuous; EBS extra)",
-        "billing_model": "Dedicated Host hourly ($1.560/hr; effective $/min assumes 100% continuous utilisation)",
+        "min_commitment": "Strict 24-hour minimum allocation ($37.44 min per host allocation; $1.560/hr us-east-1 On-Demand, ~$1,139/mo continuous; EBS extra)",
+        "billing_model": "Dedicated Host hourly ($1.560/hr us-east-1 On-Demand; effective $/min assumes 100% continuous utilisation)",
         "latency_ms": None,
         "latency_note": "Published pricing and specs only; not measured live by iNIX.",
     },
@@ -783,7 +792,8 @@ def build_github_e2e_results(ceiling_ms: float = APPLE_E2E_CEILING_MS) -> list[d
                         "total_ms": total_ms,
                     },
                     "error": None,
-                    "timestamp_utc": r["captured_at"],
+                    "timestamp_utc": None,
+                    "timestamp_note": "Per-sample timestamps not recorded in run 52330388366 artefacts; see capabilities.job_completed_at.",
                     "sha256": r["resource_sha256"],
                 }
             )
@@ -803,7 +813,9 @@ def build_github_e2e_results(ceiling_ms: float = APPLE_E2E_CEILING_MS) -> list[d
             "ci_run_url": GITHUB_E2E_RUN_52330388366["run_url"],
             "ci_job_url": r["job_url"],
             "ci_commit_sha": GITHUB_E2E_RUN_52330388366["commit_sha"],
+            "job_completed_at": r["captured_at"],
             "captured_at": r["captured_at"],
+            "captured_at_note": "GitHub Actions job completion time; per-sample timestamps were not recorded in the uploaded run artefacts.",
             "workload_sha256": GITHUB_E2E_RUN_52330388366["workload_sha256"],
             "stdout_hex": GITHUB_E2E_RUN_52330388366["stdout_hex"],
             "signature_verified": True,
@@ -1550,10 +1562,10 @@ def build_apple_e2e_suites(
             "percentile_method": "nearest_rank_untrimmed",
             "disclosure": (
                 f"Uses ComputeSDK 60/25/15 scoring with an absolute {int(APPLE_E2E_CEILING_MS):,} ms ceiling on "
-                "total build+sign+execute wall time (stage breakdowns recorded in phases). GitHub-hosted results "
-                "come verbatim from live workflow run 52330388366 (commit bb8397b77ac7, 2026-12-28, N=5 clean "
-                "builds after 1 warmup). Local Linux results run the identical scripts/benchmark/xcode-vs-inix/ "
-                "workload in both cold (POSIX_FADV_DONTNEED) and warm modes."
+                "total build+sign+execute wall time (stage breakdowns recorded in phases). "
+                + GITHUB_E2E_RUN_52330388366["disclosure"]
+                + " Local Linux results run the same scripts/benchmark/xcode-vs-inix/ workload (Embedded Swift "
+                "freestanding Mach-O under dxrun) in both cold (POSIX_FADV_DONTNEED) and warm modes."
             ),
         },
         "environment": environment,
@@ -1675,10 +1687,10 @@ def build_platform_comparisons(
             "commit_sha": GITHUB_E2E_RUN_52330388366["commit_sha"],
             "source_url": GITHUB_E2E_RUN_52330388366["runners"]["github-ubuntu-latest-inix-x86_64"]["job_url"],
             "compiler_run_url": "https://github.com/DynacomSolutions/iNIX/actions/runs/53188468551/job/164708075227",
-            "hardware": "GitHub-Hosted ubuntu-latest (ubuntu-26.04, 2 vCPU x86_64, Linux 7.0.0-1024-azure)",
+            "hardware": "GitHub-Hosted ubuntu-latest (ubuntu-26.04 x86_64, Linux 7.0.0-1024-azure; public-repo standard runners provide 4 vCPU / 16 GB per GitHub runner reference; CPU count not logged by run)",
             "usd_per_min": 0.006,
             "usd_per_1000_min": 6.0,
-            "min_commitment": "Per-minute billing (free on public repos)",
+            "min_commitment": "Per-minute billing (free on public repos; $0.006/min is the 2 vCPU / 8 GB private-repo SKU rate)",
             "metrics": {
                 "compiler_warm_speedup_vs_m3max_range": (
                     [min(compiler_speedups_gh), max(compiler_speedups_gh)] if compiler_speedups_gh else None
@@ -1704,10 +1716,10 @@ def build_platform_comparisons(
             "captured_at": GITHUB_E2E_RUN_52330388366["runners"]["github-ubuntu-24.04-arm-inix-arm64"]["captured_at"],
             "commit_sha": GITHUB_E2E_RUN_52330388366["commit_sha"],
             "source_url": GITHUB_E2E_RUN_52330388366["runners"]["github-ubuntu-24.04-arm-inix-arm64"]["job_url"],
-            "hardware": "GitHub-Hosted ubuntu-24.04-arm (2 vCPU ARM64, Linux 7.0.0-1020-azure, native dxrun)",
+            "hardware": "GitHub-Hosted ubuntu-24.04-arm (ARM64, Linux 7.0.0-1020-azure, native dxrun; public-repo standard runners provide 4 vCPU / 16 GB per GitHub runner reference; CPU count not logged by run)",
             "usd_per_min": 0.005,
             "usd_per_1000_min": 5.0,
-            "min_commitment": "Per-minute billing (free on public repos)",
+            "min_commitment": "Per-minute billing (free on public repos; $0.005/min is the 2 vCPU / 8 GB private-repo SKU rate)",
             "metrics": {
                 "e2e_build_warm_ms": gh_arm["capabilities"]["build_median_ms"] if gh_arm else 474.19,
                 "e2e_total_warm_ms": gh_arm["capabilities"]["total_median_ms"] if gh_arm else 490.02,
@@ -1897,8 +1909,11 @@ def validate_apple_platform_extensions(bundle: dict[str, Any]) -> list[str]:
             errors.append(f"published entry {pid!r} has wrong measurement_status={p.get('measurement_status')!r}")
         if p.get("retrieved_at") != PRICING_RETRIEVAL_DATE:
             errors.append(f"published entry {pid!r} retrieved_at={p.get('retrieved_at')!r} != {PRICING_RETRIEVAL_DATE!r}")
-        if not p.get("source_url") or not str(p["source_url"]).startswith("https://"):
-            errors.append(f"published entry {pid!r} missing https source_url")
+        if p.get("source_url") is None:
+            if not p.get("source_note"):
+                errors.append(f"published entry {pid!r} has source_url=None without source_note")
+        elif not str(p["source_url"]).startswith("https://"):
+            errors.append(f"published entry {pid!r} invalid https source_url")
         if p.get("latency_ms") is not None:
             errors.append(f"published entry {pid!r} must have latency_ms=None (never invent latency!)")
         rate = p.get("usd_per_min")
