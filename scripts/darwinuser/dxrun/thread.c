@@ -342,6 +342,7 @@ static int wq_total;
 
 struct kev_batch { u8 ev[16 * 72]; int n; };
 extern int dx_kq_take_events(u8 *out, int max, u64 *kqid, u32 *pp, u8 *data, u32 datacap, int mgr_ok);   /* kevent.c: fired events, 72-byte kevent_qos_s each */
+extern int dx_kq_has_events(int mgr_ok);                                                                /* kevent.c: mo-cbelct */
 extern int dx_wl_return(u64 id, u8 *ch, int nch, u8 *ev, int nev);
 
 static u64 wq_alloc_size(u64 *guard)
@@ -421,15 +422,15 @@ static int wq_next_locked(void)
     return best;
 }
 
-static int wq_has_pending_locked(void) { return (wq_pending_mgr > 0 && !wq_mgr) || wq_next_locked() >= 0; }
+static int wq_has_pending_locked(void) { return (wq_pending_mgr > 0 && !wq_mgr) || wq_next_locked() >= 0 || dx_kq_has_events(!wq_mgr); }
 
-/* a thread has its work: what to do for the rest (wq_more after the unlock). A thread that left the cooperative pool (LEFT) made room there, and no
- * request will come for what already waits, so it also wakes a parked thread. */
+/* mo-cbelct: a thread just took work; if another root-queue request, workloop or ready workq knote remains,
+ * wake an idle thread or spawn one right away instead of stranding it until mgr_main polls again. */
 enum { WQ_NOTHING, WQ_START, WQ_WAKE };
-static int wq_more_locked(int left)
+static int wq_more_locked(void)
 {
     if (!wq_has_pending_locked()) return WQ_NOTHING;
-    if (wq_idle > 0) { if (!left) return WQ_NOTHING; wq_seq++; return WQ_WAKE; }
+    if (wq_idle > 0) { wq_seq++; return WQ_WAKE; }
     if (wq_starting || wq_total >= 512) return WQ_NOTHING;
     wq_starting++;
     return WQ_START;
@@ -443,12 +444,11 @@ static void wq_more(int what)
 /* park until there is work; returns the upcall flags for the next run */
 static u32 wq_wait_work(struct dx_thread *t, u8 *events, int *nev, int first)
 {
-    int left = 0;
+    dx_lock(&wqlock);
     for (;;) {
-        dx_lock(&wqlock);
         if (first) { if (wq_starting > 0) wq_starting--; first = 0; }
         if (wq_mgr == t) { wq_mgr = NULL; __atomic_store_n(&dx_wq_mgr_busy, 0, __ATOMIC_SEQ_CST); } /* the manager parks: it is free again */
-        if (t->wq_coop) { wq_coop[t->wq_coop]--; t->wq_coop = 0; left = 1; }
+        if (t->wq_coop) { wq_coop[t->wq_coop]--; t->wq_coop = 0; }
         u64 kqid; u32 pp;
         /* Mach messages of the events land in the 32 KB below the event list, as XNU's WQ_KEVENT_DATA_SIZE (see wq_run) */
         u64 guard; wq_alloc_size(&guard);
@@ -458,7 +458,7 @@ static u32 wq_wait_work(struct dx_thread *t, u8 *events, int *nev, int first)
             int mgr = !kqid && (pp & 0x02000000u);
             /* this thread is now the one event manager; a pending manager request is served by it too (XNU binds the one request) */
             if (mgr) { wq_mgr = t; wq_pending_mgr = 0; __atomic_store_n(&dx_wq_mgr_busy, 1, __ATOMIC_SEQ_CST); }
-            int more = wq_more_locked(left);
+            int more = wq_more_locked();
             *nev = n; t->wl_kqid = kqid; dx_unlock(&wqlock);
             wq_more(more);
             if (mgr) return 0x00040000 | 0x00100000 | 0x00080000 | 0x00004000 | 4; /* the event manager (10.INIX-692) */
@@ -466,7 +466,7 @@ static u32 wq_wait_work(struct dx_thread *t, u8 *events, int *nev, int first)
         }
         if (wq_pending_mgr > 0 && !wq_mgr) {
             wq_pending_mgr = 0; wq_mgr = t; __atomic_store_n(&dx_wq_mgr_busy, 1, __ATOMIC_SEQ_CST);
-            int more = wq_more_locked(left);
+            int more = wq_more_locked();
             dx_unlock(&wqlock);
             wq_more(more);
             *nev = 0; return 0x00040000 | 0x00100000 | 0x00080000 | 0x00004000 | 4;
@@ -475,7 +475,7 @@ static u32 wq_wait_work(struct dx_thread *t, u8 *events, int *nev, int first)
         if (i >= 0) {
             wq_pending[i].n--; u32 p = wq_pending[i].pp;
             if (p & PP_COOPERATIVE) { t->wq_coop = (int)prio_qos(p); wq_coop[t->wq_coop]++; }
-            int more = wq_more_locked(left);
+            int more = wq_more_locked();
             dx_unlock(&wqlock);
             wq_more(more);
             *nev = 0; return 0x00040000 | prio_flags(p);
@@ -485,7 +485,8 @@ static u32 wq_wait_work(struct dx_thread *t, u8 *events, int *nev, int first)
         dx_unlock(&wqlock);
         struct l_timespec ts = { 5, 0 };
         dx_futex_wait(&wq_seq, seq, &ts);
-        dx_lock(&wqlock); wq_idle--; dx_unlock(&wqlock);
+        dx_lock(&wqlock);
+        wq_idle--;
         (void)t;
     }
 }
@@ -543,11 +544,12 @@ static void wq_new_thread(void)
 void dx_wq_kick(void)
 {
     dx_lock(&wqlock);
-    int need = wq_idle == 0 && wq_starting == 0 && wq_total < 512; /* XNU's WORKQUEUE_MAXTHREADS */
+    int wake = wq_idle > 0;
+    int need = !wake && wq_starting == 0 && wq_total < 512; /* XNU's WORKQUEUE_MAXTHREADS */
     if (need) wq_starting++;
     wq_seq++;
     dx_unlock(&wqlock);
-    dx_futex_wake(&wq_seq, 1);
+    if (wake) dx_futex_wake(&wq_seq, 1);
     if (need) wq_new_thread();
 }
 

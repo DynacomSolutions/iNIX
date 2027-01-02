@@ -512,6 +512,8 @@ long dx_kevent_apply(u8 *changes, int n)
     return 0;
 }
 
+static int wl_runnable(struct kq *q, u64 now);
+
 /* ---- workloops (kevent_id): the protocol of XNU's filt_wl*, without priority inheritance ---- */
 static void kick_all(void)
 {
@@ -593,7 +595,7 @@ static int wl_apply(struct kq *q, u64 ident, u16 flags, u32 fflags, u64 udata, u
                 int seq = wl_seq;
                 u64 id = q->wlid;
                 dx_unlock(&kql);
-                if (was_blocked) { kick_all(); was_blocked = 0; }
+                if (was_blocked) { kick_all(); dx_wq_kick(); was_blocked = 0; }
                 dx_futex_wait(&wl_seq, seq, NULL);
                 dx_lock(&kql);
                 q = wl_get(id, 0);
@@ -625,13 +627,14 @@ long dx_kevent_id(u64 *a)
     ensure_wakefd();
     dx_lock(&kql);
     struct kq *q = wl_get(id, 1);
-    int nout = 0;
+    int nout = 0, need_mgr = 0, need_wq = 0;
     for (int i = 0; i < nch; i++) {
         u8 c[72]; memcpy(c, ch + i * 72, 72);
         u64 ident = *(u64 *)c; i16 filt = *(i16 *)(c + 8); u16 fl = *(u16 *)(c + 10);
         i32 qos = *(i32 *)(c + 12); u64 ud = *(u64 *)(c + 16); u32 ff = *(u32 *)(c + 24); i64 data = *(i64 *)(c + 32);
         u64 *ext = (u64 *)(c + 40);
         DX_TRACE(1, "    wl 0x%lx change ident 0x%lx filter %d flags 0x%x fflags 0x%x ext 0x%lx 0x%lx 0x%lx owner %u servicer %u\n", id, ident, filt, fl, ff, ext[1], ext[2], ext[3], q->owner, q->servicer);
+        if (filt != EVFILT_WORKLOOP) need_mgr = 1;
         int err = filt == EVFILT_WORKLOOP ? wl_apply(q, ident, fl, ff, ud, ext, qos) : apply1(q, ident, filt, fl, ff, data, ud, ext, qos);
         DX_TRACE(1, "    wl 0x%lx ident 0x%lx -> %d\n", id, ident, err);
         if (filt == EVFILT_WORKLOOP && !(q = wl_get(id, 1))) break;
@@ -643,9 +646,13 @@ long dx_kevent_id(u64 *a)
             nout++;
         }
     }
-    wl_maybe_free(q);
+    if (q) {
+        if (nch) need_wq = wl_runnable(q, dx_mach_absolute_time());
+        wl_maybe_free(q);
+    }
     dx_unlock(&kql);
-    if (nch) { kick_all(); dx_wq_kick(); }
+    if (need_mgr) kick_all();
+    if (need_wq) dx_wq_kick();
     start_mgr();
     return nout;
 }
@@ -696,7 +703,7 @@ int dx_wl_return(u64 id, u8 *ch, int nch, u8 *ev, int nev)
 {
     dx_lock(&kql);
     struct kq *q = wl_get(id, 0);
-    int nout = 0;
+    int nout = 0, need_mgr = 0;
     if (q) {
         for (int i = 0; i < nch; i++) {
             u8 c[72]; memcpy(c, ch + i * 72, 72);
@@ -704,6 +711,7 @@ int dx_wl_return(u64 id, u8 *ch, int nch, u8 *ev, int nev)
             i32 qos = *(i32 *)(c + 12); u64 ud = *(u64 *)(c + 16); u32 ff = *(u32 *)(c + 24); i64 data = *(i64 *)(c + 32);
             u64 *ext = (u64 *)(c + 40);
             DX_TRACE(1, "    wl 0x%lx return change ident 0x%lx filter %d flags 0x%x fflags 0x%x owner %u\n", id, ident, filt, fl, ff, q->owner);
+            if (filt != EVFILT_WORKLOOP) need_mgr = 1;
             int err = filt == EVFILT_WORKLOOP ? wl_apply(q, ident, fl, ff, ud, ext, qos) : apply1(q, ident, filt, fl, ff, data, ud, ext, qos);
             if (!(q = wl_get(id, 0))) break;
             if (err && nout < nev) {
@@ -717,7 +725,7 @@ int dx_wl_return(u64 id, u8 *ch, int nch, u8 *ev, int nev)
         if (q && !nout) { q->servicer = 0; wl_maybe_free(q); }
     }
     dx_unlock(&kql);
-    kick_all();
+    if (need_mgr) kick_all();
     return nout;
 }
 
@@ -727,6 +735,26 @@ static int wl_runnable(struct kq *q, u64 now)
     if (q->tr && q->tr_active && !q->owner) return 1;
     for (struct kn *k = q->kns; k; k = k->next) { i64 d; u32 f; u16 x; if (ready(k, &d, &f, &x, now)) return 1; }
     return 0;
+}
+
+/* mo-cbelct: whether any workq knote or workloop still has ready events for another workqueue thread.
+ * Called under wqlock (obeys wqlock -> kql lock order, matching dx_kq_take_events). */
+int dx_kq_has_events(int mgr_ok)
+{
+    dx_lock(&kql);
+    u64 now = dx_mach_absolute_time();
+    int any = 0;
+    for (struct kq *q = wls; q; q = q->wlnext) {
+        if (wl_runnable(q, now)) { any = 1; break; }
+    }
+    for (struct kn *k = workq_kq.kns; k && !any; k = k->next) {
+        i64 d; u32 f; u16 x;
+        if (!ready(k, &d, &f, &x, now)) continue;
+        if (!mgr_ok && ((u32)k->qos & PRIO_MGR)) continue;
+        any = 1;
+    }
+    dx_unlock(&kql);
+    return any;
 }
 
 /* hand fired events to a workqueue thread: first the workq kqueue, then any workloop without a servicer.
@@ -763,6 +791,16 @@ int dx_kq_take_events(u8 *out, int max, u64 *kqid, u32 *pp, u8 *data, u32 dataca
 }
 
 extern int dx_wq_mgr_busy; /* thread.c: an event manager thread runs */
+
+/* mo-cbelct: brief backoff that still wakes at once on wakefd instead of sleeping blindly in nanosleep */
+static void mgr_wait_brief(i64 ns)
+{
+    struct { int fd; short events, revents; } pf = { wakefd, 1, 0 };
+    struct l_timespec ts = { 0, ns };
+    long r = lsys5(L_ppoll, &pf, 1, &ts, 0, 8);
+    if (r > 0 && pf.revents) { u64 v; lsys3(L_read, wakefd, &v, 8); }
+}
+
 static int mgr_main(void *arg)
 {
     (void)arg;
@@ -782,16 +820,14 @@ static int mgr_main(void *arg)
         for (struct kq *q = wls; q && !any; q = q->wlnext) any = wl_runnable(q, now);
         if (!any && held) {
             dx_unlock(&kql);
-            struct l_timespec ts = { 0, 2000000 };
-            lsys2(L_nanosleep, &ts, 0);
+            mgr_wait_brief(2000000);
             dx_lock(&kql);
             continue;
         }
         if (any) {
             dx_unlock(&kql);
             dx_wq_kick();
-            struct l_timespec ts = { 0, 2000000 };
-            lsys2(L_nanosleep, &ts, 0);
+            mgr_wait_brief(2000000);
             dx_lock(&kql);
             continue;
         }
@@ -841,8 +877,20 @@ long dx_kevent(int nr, u64 *a, u64 *ret, struct dx_regs *r)
         }
     }
     if (q == &workq_kq) {
+        int kick_wq = 0;
+        if (nch) {
+            u64 now = dx_mach_absolute_time();
+            int busy = __atomic_load_n(&dx_wq_mgr_busy, __ATOMIC_SEQ_CST);
+            for (struct kn *k = workq_kq.kns; k; k = k->next) {
+                i64 d; u32 f; u16 x;
+                if (!ready(k, &d, &f, &x, now)) continue;
+                if (busy && ((u32)k->qos & PRIO_MGR)) continue;
+                kick_wq = 1; break;
+            }
+        }
         dx_unlock(&kql);
         if (nch) kq_wake();
+        if (kick_wq) dx_wq_kick();
         start_mgr();
         return nout;
     }
