@@ -3,8 +3,10 @@
 
 Runs reproducible multi-sample benchmarks for all 6 Apple resource compilers
 (`actool`, `coremlc`, `ibtool`, `metal`, `momc`, `scntool`) plus CLI startup
-overhead, separating cold and warm runs, verifying exact SHA-256 parity on
-every run, and comparing against the verified Apple M3 Max Xcode 27.3 baseline.
+overhead, separating cold and warm runs, verifying parity on every run
+(5/6 byte-for-byte; `scntool` canonical-content match on the empty-scene
+fixture (`INIXSCN1`), not raw `.scn` bytes), and comparing against the verified
+Apple M3 Max Xcode 27.3 baseline.
 
 Emits JSON strictly conforming to the unified `dynacom.benchmark.v1` schema
 (aligned with ComputeSDK's `benchmarks/sandbox/scoring.ts` and `types.ts`):
@@ -299,14 +301,38 @@ def canonical_scn_sha256(path: str) -> str:
     return hashlib.sha256(bytes(out)).hexdigest()
 
 
-def _advise_dontneed(paths: list[str]) -> bool:
-    """Drop Linux page cache for specific files before a cold run.
+def _fsync_path(path: str) -> None:
+    """Flush dirty pages for a file or directory tree before cold eviction."""
+    if not path:
+        return
+    if os.path.isdir(path):
+        for dirpath, _, filenames in os.walk(path):
+            for fn in filenames:
+                _fsync_path(os.path.join(dirpath, fn))
+        return
+    if os.path.isfile(path):
+        try:
+            fd = os.open(path, os.O_RDONLY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        except OSError:
+            pass
 
-    Uses POSIX_FADV_DONTNEED when supported by the OS. Never requires root.
+
+def _advise_dontneed(paths: list[str]) -> dict[str, Any]:
+    """Issue best-effort POSIX_FADV_DONTNEED page-cache advice before a cold run.
+
+    Never requires root. Returns actual counts of files advised vs failed so
+    provenance records whether eviction advice succeeded. The Python interpreter
+    binary and standard library are intentionally not evicted.
     """
-    if not hasattr(os, "posix_fadvise") or not hasattr(os, "POSIX_FADV_DONTNEED"):
-        return False
-    dropped_any = False
+    supported = hasattr(os, "posix_fadvise") and hasattr(os, "POSIX_FADV_DONTNEED")
+    advised = 0
+    failed = 0
+    if not supported:
+        return {"supported": False, "advised_files": 0, "failed_files": 0}
     for path in paths:
         if not path:
             continue
@@ -318,37 +344,64 @@ def _advise_dontneed(paths: list[str]) -> bool:
                         fd = os.open(full, os.O_RDONLY)
                         try:
                             os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-                            dropped_any = True
+                            advised += 1
                         finally:
                             os.close(fd)
                     except OSError:
-                        pass
+                        failed += 1
         elif os.path.isfile(path):
             try:
                 fd = os.open(path, os.O_RDONLY)
                 try:
                     os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-                    dropped_any = True
+                    advised += 1
                 finally:
                     os.close(fd)
             except OSError:
-                pass
-    return dropped_any
+                failed += 1
+    return {"supported": True, "advised_files": advised, "failed_files": failed}
+
+
+def _sanitize_error_text(text: str, *, tmp_root: str | None = None, repo_root: str = REPO_ROOT) -> str:
+    """Replace local temporary and repository paths with neutral placeholders."""
+    cleaned = str(text)
+    replacements: list[tuple[str, str]] = []
+    if tmp_root:
+        replacements.append((os.path.abspath(tmp_root), "<tmp>"))
+        if tmp_root != os.path.abspath(tmp_root):
+            replacements.append((tmp_root, "<tmp>"))
+    if repo_root:
+        replacements.append((os.path.abspath(repo_root), "<repo>"))
+        if repo_root != os.path.abspath(repo_root):
+            replacements.append((repo_root, "<repo>"))
+    # Replace longest prefixes first so nested paths do not leave fragments.
+    for prefix, token in sorted(replacements, key=lambda kv: len(kv[0]), reverse=True):
+        if prefix:
+            cleaned = cleaned.replace(prefix, token)
+    return cleaned
 
 
 def _prepare_fixture_xcassets(dest_dir: str) -> str:
     colors_dir = os.path.join(dest_dir, "Colors.colorset")
     os.makedirs(colors_dir, exist_ok=True)
-    with open(os.path.join(dest_dir, "Contents.json"), "w", encoding="utf-8") as fh:
+    root_json = os.path.join(dest_dir, "Contents.json")
+    color_json = os.path.join(colors_dir, "Contents.json")
+    with open(root_json, "w", encoding="utf-8") as fh:
         fh.write(FIXTURE_XCASSETS_ROOT)
-    with open(os.path.join(colors_dir, "Contents.json"), "w", encoding="utf-8") as fh:
+        fh.flush()
+        os.fsync(fh.fileno())
+    with open(color_json, "w", encoding="utf-8") as fh:
         fh.write(FIXTURE_XCASSETS_COLOR)
+        fh.flush()
+        os.fsync(fh.fileno())
     return dest_dir
 
 
 def _prepare_fixture_dae(dest_path: str) -> str:
     with open(dest_path, "w", encoding="utf-8") as fh:
         fh.write(FIXTURE_DAE_XML)
+        fh.flush()
+        os.fsync(fh.fileno())
     return dest_path
 
 
@@ -373,6 +426,23 @@ def _git_head_sha() -> str:
     except Exception:
         pass
     return "0" * 40
+
+
+def _git_is_dirty() -> bool | None:
+    """Return True if the git working tree has uncommitted changes, False if clean, None if unknown."""
+    try:
+        proc = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=REPO_ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=10,
+        )
+        if proc.returncode == 0:
+            return bool(proc.stdout.decode("utf-8", errors="replace").strip())
+    except Exception:
+        pass
+    return None
 
 
 def _detect_ram_gib() -> float:
@@ -417,19 +487,37 @@ def _detect_go_version() -> str:
     return "unknown"
 
 
-def collect_environment() -> dict[str, Any]:
+def _collect_python_modules(directory: str) -> list[str]:
+    """Return sorted .py module paths directly under a helper directory."""
+    if not os.path.isdir(directory):
+        return []
+    return sorted(
+        os.path.join(directory, name)
+        for name in os.listdir(directory)
+        if name.endswith(".py") and os.path.isfile(os.path.join(directory, name))
+    )
+
+
+def collect_environment(*, inix_bin_external: bool = False, git_dirty: bool | None = None) -> dict[str, Any]:
     arch = platform.machine().lower()
     if arch == "aarch64":
         arch = "arm64"
     cpu_model = _detect_cpu_model()
     py_ver = platform.python_version()
     go_ver = _detect_go_version()
+    bin_src = "external(--inix-bin)" if inix_bin_external else "built_from_head"
+    dirty_str = "unknown" if git_dirty is None else ("true" if git_dirty else "false")
     return {
         "os": f"{platform.system()} {platform.release()}",
         "arch": arch,
         "cpu_cores": os.cpu_count() or 1,
         "ram_gib": _detect_ram_gib(),
-        "notes": f"CPU: {cpu_model}; Python {py_ver}; {go_ver}; unprivileged POSIX_FADV_DONTNEED cold eviction",
+        "notes": (
+            f"CPU: {cpu_model}; Python {py_ver}; {go_ver}; "
+            f"inix_bin_source={bin_src}; git_dirty={dirty_str}; "
+            f"best-effort unprivileged POSIX_FADV_DONTNEED cold page-cache advice "
+            f"(Python interpreter and stdlib are not evicted)"
+        ),
     }
 
 
@@ -438,6 +526,7 @@ def _build_or_find_inix(inix_bin: str | None, tmp_dir: str) -> str:
         resolved = os.path.abspath(inix_bin)
         if not (os.path.isfile(resolved) and os.access(resolved, os.X_OK)):
             raise FileNotFoundError(f"--inix-bin is not an executable file: {resolved}")
+        _fsync_path(resolved)
         return resolved
     out_bin = os.path.join(tmp_dir, "inix")
     try:
@@ -453,6 +542,8 @@ def _build_or_find_inix(inix_bin: str | None, tmp_dir: str) -> str:
     if proc.returncode != 0:
         err = proc.stderr.decode("utf-8", errors="replace").strip()
         raise RuntimeError(f"go build failed (exit {proc.returncode}): {err}")
+    # Flush dirty pages so POSIX_FADV_DONTNEED can drop the newly built binary before cold runs.
+    _fsync_path(out_bin)
     return out_bin
 
 
@@ -531,6 +622,18 @@ def build_mac_baseline_result(
         "mean_ms": round3(mac_ms),
     }
     composite_score = compute_composite_score(summary, 1.0, ceiling_ms)
+    parity_scope = (
+        "canonical-content match on the empty-scene fixture (INIXSCN1), not raw .scn bytes"
+        if tool == "scntool"
+        else "byte-for-byte"
+    )
+    timing_note = (
+        "3-run warm median from checked-in Apple M3 Max Xcode 27.3 hardware baseline "
+        "(includes xcrun invocation overhead). Only the median was recorded, so min, max, mean, "
+        "p95, and p99 carry no tail-spread data and composite_score is median-only."
+    )
+    if tool == "actool":
+        timing_note += " Mac actool also writes a partial Info.plist whereas Linux actool does not."
     return {
         "provider": "apple-m3max-xcode27.3",
         "mode": "sequential",
@@ -544,12 +647,15 @@ def build_mac_baseline_result(
         "capabilities": {
             "tool": tool,
             "baseline_reference": True,
+            "median_only_baseline": True,
+            "includes_partial_info_plist": tool == "actool",
             "parity_mode": parity_kind,
+            "parity_scope": parity_scope,
             "expected_sha256": mac_sha256,
             "hardware": baseline_host.get("hardware", "Apple M3 Max"),
             "os": baseline_host.get("os", "macOS 27.3.1"),
             "xcode": baseline_host.get("xcode", XCODE_VERSION),
-            "timing_note": "3-run warm median from checked-in M3 Max Xcode 27.3 hardware baseline (p95/p99 equal published median).",
+            "timing_note": timing_note,
         },
         "iterations": [],
         "skipped": False,
@@ -563,6 +669,7 @@ def _execute_iteration(
     env: dict[str, str] | None,
     verify_fn: Callable[[], tuple[bool, str | None, str | None]],
     *,
+    tmp_root: str | None = None,
     timeout_s: int = COMPILER_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
     """Run one timed command iteration plus deterministic output verification."""
@@ -591,14 +698,17 @@ def _execute_iteration(
             "index": index,
             "duration_ms": round3((t1 - t0) / 1_000_000.0),
             "phases_ms": {"compile_ms": round3((t1 - t0) / 1_000_000.0)},
-            "error": f"exec error: {exc}",
+            "error": _sanitize_error_text(f"exec error: {exc}", tmp_root=tmp_root),
             "timestamp_utc": ts,
         }
     t1 = time.perf_counter_ns()
     compile_ms = (t1 - t0) / 1_000_000.0
 
     if proc.returncode != 0:
-        err_txt = proc.stderr.decode("utf-8", errors="replace").strip()
+        err_txt = _sanitize_error_text(
+            proc.stderr.decode("utf-8", errors="replace").strip(),
+            tmp_root=tmp_root,
+        )
         return {
             "index": index,
             "duration_ms": round3(compile_ms),
@@ -612,6 +722,7 @@ def _execute_iteration(
     v1 = time.perf_counter_ns()
     verify_ms = (v1 - v0) / 1_000_000.0
 
+    sanitized_err = None if ok else _sanitize_error_text(err_msg or "verification failed", tmp_root=tmp_root)
     entry: dict[str, Any] = {
         "index": index,
         "duration_ms": round3(compile_ms),
@@ -619,7 +730,7 @@ def _execute_iteration(
             "compile_ms": round3(compile_ms),
             "verify_ms": round3(verify_ms),
         },
-        "error": None if ok else (err_msg or "verification failed"),
+        "error": sanitized_err,
         "timestamp_utc": ts,
     }
     if digest:
@@ -643,42 +754,62 @@ def _run_cold_and_warm_compiler(
     mac_ms: float,
     ceiling_ms: float,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Run N cold iterations (with fresh binary/input eviction) and N warm iterations."""
+    """Run N cold iterations (with best-effort page-cache advice) and N warm iterations."""
+    parity_scope = (
+        "canonical-content match on the empty-scene fixture (INIXSCN1), not raw .scn bytes"
+        if tool == "scntool"
+        else "byte-for-byte"
+    )
+    evict_supported = True
+    evict_advised_total = 0
+    evict_failed_total = 0
+
     cold_iterations: list[dict[str, Any]] = []
     for idx in range(samples_cold):
         run_dir = os.path.join(work_root, f"{tool}-cold-{idx}")
         os.makedirs(run_dir, exist_ok=True)
-        _advise_dontneed(evict_paths)
+        ev = _advise_dontneed(evict_paths)
+        evict_supported = evict_supported and bool(ev["supported"])
+        evict_advised_total += int(ev["advised_files"])
+        evict_failed_total += int(ev["failed_files"])
+
         cmd, env = cmd_builder(run_dir)
         if provider == "inix-linux-python":
-            cold_env = dict(os.environ if env is None else env)
-            cold_env["PYTHONDONTWRITEBYTECODE"] = "1"
-            cmd = [cmd[0], "-B", *cmd[1:]]
-            env = cold_env
+            # -I ignores PYTHON* env vars, so pass -B and a fresh empty -X pycache_prefix on the CLI
+            # so Python compiles .py sources from scratch rather than loading pre-existing __pycache__/*.pyc.
+            empty_pycache = os.path.join(run_dir, "_empty_pycache")
+            os.makedirs(empty_pycache, exist_ok=True)
+            cmd = [cmd[0], "-B", "-X", f"pycache_prefix={empty_pycache}", *cmd[1:]]
 
         def _verify_cold(d: str = run_dir) -> tuple[bool, str | None, str | None]:
             try:
                 digest = hash_fn(d)
             except Exception as exc:
-                return False, None, f"hash failed: {exc}"
+                return False, None, _sanitize_error_text(f"hash failed: {exc}", tmp_root=work_root)
             if digest != expected_sha:
                 return False, digest, f"sha256 mismatch: got {digest}, expected {expected_sha}"
             return True, digest, None
 
-        cold_iterations.append(_execute_iteration(idx, cmd, env, _verify_cold))
+        cold_iterations.append(_execute_iteration(idx, cmd, env, _verify_cold, tmp_root=work_root))
 
     # Warmup runs (unmeasured) to prime binary pages, interpreter cache, and fixture pages.
+    warmups_failed = 0
     for w_idx in range(warmups):
         w_dir = os.path.join(work_root, f"{tool}-warmup-{w_idx}")
         os.makedirs(w_dir, exist_ok=True)
         cmd, env = cmd_builder(w_dir)
-        subprocess.run(
-            cmd,
-            env=env,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=COMPILER_TIMEOUT_SECONDS,
-        )
+        try:
+            proc = subprocess.run(
+                cmd,
+                env=env,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=COMPILER_TIMEOUT_SECONDS,
+            )
+            if proc.returncode != 0:
+                warmups_failed += 1
+        except (subprocess.TimeoutExpired, OSError):
+            warmups_failed += 1
 
     warm_iterations: list[dict[str, Any]] = []
     for idx in range(samples_warm):
@@ -690,12 +821,25 @@ def _run_cold_and_warm_compiler(
             try:
                 digest = hash_fn(d)
             except Exception as exc:
-                return False, None, f"hash failed: {exc}"
+                return False, None, _sanitize_error_text(f"hash failed: {exc}", tmp_root=work_root)
             if digest != expected_sha:
                 return False, digest, f"sha256 mismatch: got {digest}, expected {expected_sha}"
             return True, digest, None
 
-        warm_iterations.append(_execute_iteration(idx, cmd, env, _verify_warm))
+        warm_iterations.append(_execute_iteration(idx, cmd, env, _verify_warm, tmp_root=work_root))
+
+    eviction_desc = (
+        "best-effort posix_fadvise(POSIX_FADV_DONTNEED) on fsynced scripts, helper modules, and fixtures "
+        "+ python3 -B -X pycache_prefix=<empty-dir> (Python interpreter and stdlib are not evicted)"
+        if provider == "inix-linux-python"
+        else "best-effort posix_fadvise(POSIX_FADV_DONTNEED) on fsynced binary and fixture files"
+    )
+    eviction_result = {
+        "supported": evict_supported,
+        "advised_files_total": evict_advised_total,
+        "failed_files_total": evict_failed_total,
+        "all_succeeded": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
+    }
 
     cold_res = build_result_entry(
         provider=provider,
@@ -706,13 +850,11 @@ def _run_cold_and_warm_compiler(
         capabilities={
             "tool": tool,
             "parity_mode": parity_kind,
+            "parity_scope": parity_scope,
             "expected_sha256": expected_sha,
             "all_runs_sha256_verified": all(it["error"] is None for it in cold_iterations),
-            "eviction": (
-                "posix_fadvise(POSIX_FADV_DONTNEED) + python3 -B (PYTHONDONTWRITEBYTECODE=1)"
-                if provider == "inix-linux-python"
-                else "posix_fadvise(POSIX_FADV_DONTNEED)"
-            ),
+            "eviction": eviction_desc,
+            "eviction_result": eviction_result,
             "baseline_mac_ms": round3(mac_ms),
             "speedup_vs_m3max": None,
         },
@@ -729,9 +871,11 @@ def _run_cold_and_warm_compiler(
         capabilities={
             "tool": tool,
             "parity_mode": parity_kind,
+            "parity_scope": parity_scope,
             "expected_sha256": expected_sha,
             "all_runs_sha256_verified": all(it["error"] is None for it in warm_iterations),
             "warmups_discarded": warmups,
+            "warmups_failed": warmups_failed,
             "baseline_mac_ms": round3(mac_ms),
             "speedup_vs_m3max": None,
         },
@@ -748,6 +892,7 @@ def _run_cold_and_warm_cli(
     cmd: list[str],
     expected_substring: str,
     evict_paths: list[str],
+    work_root: str,
     samples_cold: int,
     samples_warm: int,
     warmups: int,
@@ -769,7 +914,7 @@ def _run_cold_and_warm_cli(
                 "index": index,
                 "duration_ms": round3((t1 - t0) / 1_000_000.0),
                 "phases_ms": {"exec_ms": round3((t1 - t0) / 1_000_000.0)},
-                "error": str(exc),
+                "error": _sanitize_error_text(str(exc), tmp_root=work_root),
                 "timestamp_utc": ts,
             }
         t1 = time.perf_counter_ns()
@@ -788,13 +933,30 @@ def _run_cold_and_warm_cli(
             "timestamp_utc": ts,
         }
 
+    evict_supported = True
+    evict_advised_total = 0
+    evict_failed_total = 0
     cold_iterations: list[dict[str, Any]] = []
     for idx in range(samples_cold):
-        _advise_dontneed(evict_paths)
+        ev = _advise_dontneed(evict_paths)
+        evict_supported = evict_supported and bool(ev["supported"])
+        evict_advised_total += int(ev["advised_files"])
+        evict_failed_total += int(ev["failed_files"])
         cold_iterations.append(_run_one(idx))
 
+    warmups_failed = 0
     for _ in range(warmups):
-        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=COMPILER_TIMEOUT_SECONDS)
+        try:
+            proc = subprocess.run(
+                cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=COMPILER_TIMEOUT_SECONDS,
+            )
+            if proc.returncode != 0:
+                warmups_failed += 1
+        except (subprocess.TimeoutExpired, OSError):
+            warmups_failed += 1
 
     warm_iterations: list[dict[str, Any]] = []
     for idx in range(samples_warm):
@@ -808,7 +970,13 @@ def _run_cold_and_warm_cli(
         ceiling_ms=ceiling_ms,
         capabilities={
             "workload": workload_id,
-            "eviction": "posix_fadvise(POSIX_FADV_DONTNEED)",
+            "eviction": "best-effort posix_fadvise(POSIX_FADV_DONTNEED) on fsynced binary",
+            "eviction_result": {
+                "supported": evict_supported,
+                "advised_files_total": evict_advised_total,
+                "failed_files_total": evict_failed_total,
+                "all_succeeded": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
+            },
         },
     )
     warm_res = build_result_entry(
@@ -820,6 +988,7 @@ def _run_cold_and_warm_cli(
         capabilities={
             "workload": workload_id,
             "warmups_discarded": warmups,
+            "warmups_failed": warmups_failed,
         },
     )
     return cold_res, warm_res
@@ -879,11 +1048,20 @@ def run_benchmark_suite(
     base_host = baseline_doc.get("host") or {}
 
     git_sha = _git_head_sha()
+    git_dirty = _git_is_dirty()
+    inix_bin_external = bool(inix_bin)
     generated_at = _utc_now_iso()
-    environment = collect_environment()
+    environment = collect_environment(
+        inix_bin_external=inix_bin_external,
+        git_dirty=git_dirty,
+    )
 
-    maccar_py = os.path.join(REPO_ROOT, "scripts", "assets", "maccar.py")
-    coredata_py = os.path.join(REPO_ROOT, "scripts", "appletools", "coredata.py")
+    assets_dir = os.path.join(REPO_ROOT, "scripts", "assets")
+    appletools_dir = os.path.join(REPO_ROOT, "scripts", "appletools")
+    maccar_py = os.path.join(assets_dir, "maccar.py")
+    coredata_py = os.path.join(appletools_dir, "coredata.py")
+    assets_py_modules = _collect_python_modules(assets_dir)
+    appletools_py_modules = _collect_python_modules(appletools_dir)
     main_menu_xib = os.path.join(FIXTURES_DIR, "MainMenu.xib")
     shader_metal = os.path.join(FIXTURES_DIR, "Shader.metal")
     tiny_mlmodel = os.path.join(FIXTURES_DIR, "Tiny.mlmodel")
@@ -913,7 +1091,7 @@ def run_benchmark_suite(
                     dict(os.environ, INIX_ACTOOL_XCODE="27", INIX_ACTOOL_XCODE_RELEASE=XCODE_VERSION),
                 ),
                 lambda d: _dir_sha256(os.path.join(d, "actool-out")),
-                [maccar_py, xcassets_dir],
+                [*assets_py_modules, xcassets_dir],
             ),
             "coremlc": (
                 lambda d: ([bin_path, "tool", "coremlc", "--xcode", "27", tiny_mlmodel, d], None),
@@ -955,7 +1133,7 @@ def run_benchmark_suite(
                     dict(os.environ, INIX_COREDATA_XCODE=XCODE_VERSION),
                 ),
                 lambda d: _dir_sha256(os.path.join(d, "Fixture.momd")),
-                [coredata_py, fixture_xcdatamodeld],
+                [*appletools_py_modules, fixture_xcdatamodeld],
             ),
             "scntool": (
                 lambda d: (
@@ -1011,13 +1189,44 @@ def run_benchmark_suite(
                 baseline_host=base_host,
             )
 
+            if provider == "inix-linux-python":
+                cold_note = (
+                    "best-effort POSIX_FADV_DONTNEED page-cache advice on fsynced Python scripts, "
+                    "helper modules, and fixture files plus python3 -B -X pycache_prefix=<empty-dir> "
+                    "(the Python interpreter binary and stdlib are not evicted)"
+                )
+            else:
+                cold_note = (
+                    "best-effort POSIX_FADV_DONTNEED page-cache advice on the fsynced inix binary "
+                    "and fixture files"
+                )
+
+            if tool == "scntool":
+                parity_clause = (
+                    f"Every run verifies canonical-content match on the empty-scene fixture (INIXSCN1), "
+                    f"not raw .scn bytes, against the Apple M3 Max Xcode {XCODE_VERSION} baseline; "
+                )
+            else:
+                parity_clause = (
+                    f"Every run verifies exact byte-for-byte SHA-256 parity against the Apple M3 Max "
+                    f"Xcode {XCODE_VERSION} baseline; "
+                )
+
+            extra_mac_note = (
+                " Mac actool also writes a partial Info.plist whereas Linux actool does not."
+                if tool == "actool"
+                else ""
+            )
+
             disclosure = (
-                f"Runs {samples_cold} cold (POSIX_FADV_DONTNEED evicted) and {samples_warm} warm "
-                f"(after {warmups} unmeasured warmups) sequential invocations of {tool}. Every run verifies "
-                f"exact SHA-256 parity ({parity_kind}) against the Apple M3 Max Xcode {XCODE_VERSION} baseline; "
+                f"Runs {samples_cold} cold ({cold_note}) and {samples_warm} warm "
+                f"(after {warmups} unmeasured warmups) sequential invocations of {tool}. "
+                f"{parity_clause}"
                 f"any exit error or digest mismatch marks the iteration failed and reduces success_rate proportionally. "
                 f"The Apple M3 Max Xcode {XCODE_VERSION} baseline entry reflects the checked-in 3-run warm median "
-                f"including xcrun invocation overhead on Apple Silicon hardware."
+                f"including xcrun invocation overhead on Apple Silicon hardware; only the median was recorded, so "
+                f"min, max, mean, p95, and p99 carry no tail-spread data and its composite score is median-only."
+                f"{extra_mac_note}"
             )
 
             suites.append(
@@ -1051,6 +1260,11 @@ def run_benchmark_suite(
                     capabilities={
                         "tool": tool,
                         "parity_mode": parity_kind,
+                        "parity_scope": (
+                            "canonical-content match on the empty-scene fixture (INIXSCN1), not raw .scn bytes"
+                            if tool == "scntool"
+                            else "byte-for-byte"
+                        ),
                         "expected_sha256": expected_sha,
                         "cold_samples": samples_cold,
                         "warm_samples": samples_warm,
@@ -1070,6 +1284,7 @@ def run_benchmark_suite(
                 cmd=cmd,
                 expected_substring=token,
                 evict_paths=[bin_path],
+                work_root=tmp,
                 samples_cold=samples_cold,
                 samples_warm=samples_warm,
                 warmups=warmups,
@@ -1087,8 +1302,8 @@ def run_benchmark_suite(
                     ceiling_ms=CLI_CEILING_MS,
                     mode="sequential",
                     disclosure=(
-                        f"Runs {samples_cold} cold (POSIX_FADV_DONTNEED evicted) and {samples_warm} warm "
-                        f"invocations of `{label}` verifying exit code 0 and expected stdout output."
+                        f"Runs {samples_cold} cold (best-effort POSIX_FADV_DONTNEED page-cache advice on the fsynced binary) "
+                        f"and {samples_warm} warm invocations of `{label}` verifying exit code 0 and expected stdout output."
                     ),
                     results=[warm_res, cold_res],
                 )
@@ -1100,7 +1315,11 @@ def run_benchmark_suite(
             suite_id="inix-compiler-reliability",
             category="reliability",
             name="Resource Compiler Parity Reliability (6/6 Tools)",
-            description="End-to-end determinism and SHA-256 parity pass rate across all cold and warm runs of all 6 iNIX resource compilers.",
+            description=(
+                "End-to-end determinism and parity pass rate across all cold and warm runs of all 6 iNIX resource "
+                "compilers (5/6 byte-for-byte; scntool canonical-content match on the empty-scene fixture (INIXSCN1), "
+                "not raw .scn bytes)."
+            ),
             generated_at=generated_at,
             git_sha=git_sha,
             environment=environment,
@@ -1109,7 +1328,9 @@ def run_benchmark_suite(
             disclosure=(
                 f"Aggregates all {samples_cold} cold and {samples_warm} warm verified runs per compiler "
                 f"({(samples_cold + samples_warm) * len(COMPILER_TOOLS)} total compiler executions). "
-                "Any non-zero exit, timeout, or SHA-256 parity mismatch counts as a failure."
+                "Parity scope: 5/6 byte-for-byte (actool, coremlc, ibtool, metal, momc); scntool is a "
+                "canonical-content match on the empty-scene fixture (INIXSCN1), not raw .scn bytes. "
+                "Any non-zero exit, timeout, or digest mismatch counts as a failure."
             ),
             results=reliability_results,
         )
@@ -1120,6 +1341,10 @@ def run_benchmark_suite(
         "project": PROJECT_ID,
         "generated_at": generated_at,
         "git_sha": git_sha,
+        "provenance": {
+            "inix_bin_external": inix_bin_external,
+            "git_dirty": git_dirty,
+        },
         "environment": environment,
         "suites": suites,
     }
@@ -1207,13 +1432,16 @@ def print_summary_table(bundle: dict[str, Any]) -> None:
             continue
         for res in suite["results"]:
             s = res["summary"]
+            is_mac = res["provider"] == "apple-m3max-xcode27.3"
             speedup = res["capabilities"].get("speedup_vs_m3max")
-            sp_str = f"{speedup:.2f}x" if isinstance(speedup, (int, float)) else ("1.00x" if res["provider"] == "apple-m3max-xcode27.3" else "-")
+            sp_str = f"{speedup:.2f}x" if isinstance(speedup, (int, float)) else ("1.00x" if is_mac else "-")
+            min_str = "    n/a" if is_mac else f"{s['min_ms']:>7.3f}"
+            max_str = "    n/a" if is_mac else f"{s['max_ms']:>7.3f}"
             print(
                 f"{suite['suite_id']:<24} {res['provider']:<22} {res['warmth']:<6} "
                 f"{res['sample_count']:>3} {res['success_rate'] * 100:>5.1f}% "
                 f"{s['median_ms']:>8.3f} {s['p95_ms']:>8.3f} {s['p99_ms']:>8.3f} "
-                f"{s['min_ms']:>7.3f} {s['max_ms']:>7.3f} {res['composite_score']:>7.2f} {sp_str:>9}"
+                f"{min_str} {max_str} {res['composite_score']:>7.2f} {sp_str:>9}"
             )
 
 
@@ -1327,9 +1555,54 @@ def run_self_test() -> int:
         except ValueError:
             pass
 
+    # 7. Error path sanitisation removes local tmp and repo paths cleanly.
+    san = _sanitize_error_text(
+        f"failed opening {REPO_ROOT}/scripts/foo.py and /tmp/inix-bench-123/out.nib",
+        tmp_root="/tmp/inix-bench-123",
+        repo_root=REPO_ROOT,
+    )
+    assert REPO_ROOT not in san and "/tmp/inix-bench-123" not in san, san
+    assert "<repo>/scripts/foo.py" in san and "<tmp>/out.nib" in san, san
+
+    # 8. Best-effort eviction returns structured counts and fsync works on a real temp file.
+    with tempfile.TemporaryDirectory(prefix="inix-bench-selftest-") as st_tmp:
+        sample_file = os.path.join(st_tmp, "probe.bin")
+        with open(sample_file, "wb") as fh:
+            fh.write(b"0123456789" * 1024)
+        _fsync_path(sample_file)
+        ev = _advise_dontneed([sample_file])
+        assert isinstance(ev["supported"], bool)
+        if ev["supported"]:
+            assert ev["advised_files"] == 1 and ev["failed_files"] == 0, ev
+
+    # 9. Mac baseline result includes median-only and actool partial Info.plist disclosures.
+    mac_actool = build_mac_baseline_result(
+        tool="actool",
+        mac_ms=293.955,
+        mac_sha256="a" * 64,
+        parity_kind="byte_for_byte",
+        ceiling_ms=1000.0,
+        baseline_host={"hardware": "Apple M3 Max", "os": "macOS 27.3.1", "xcode": "27.3"},
+    )
+    assert mac_actool["capabilities"]["median_only_baseline"] is True
+    assert mac_actool["capabilities"]["includes_partial_info_plist"] is True
+    assert "partial Info.plist" in mac_actool["capabilities"]["timing_note"]
+
+    mac_scn = build_mac_baseline_result(
+        tool="scntool",
+        mac_ms=33.859,
+        mac_sha256="b" * 64,
+        parity_kind="canonical_content",
+        ceiling_ms=1000.0,
+        baseline_host={"hardware": "Apple M3 Max", "os": "macOS 27.3.1", "xcode": "27.3"},
+    )
+    assert "empty-scene fixture (INIXSCN1), not raw .scn bytes" in mac_scn["capabilities"]["parity_scope"]
+    assert mac_scn["capabilities"]["includes_partial_info_plist"] is False
+
     print(
         "OK: computesdk_bench.py --self-test passed "
-        "(percentiles, composite scoring, failure accounting, cold/warm separation, dynacom.benchmark.v1 schema, checked-in manifests)"
+        "(percentiles, composite scoring, failure accounting, cold/warm separation, "
+        "path sanitisation, fsync/fadvise eviction, baseline disclosures, dynacom.benchmark.v1 schema, checked-in manifests)"
     )
     return 0
 
