@@ -390,7 +390,6 @@ static int ropath_has_bad(const char *p)
 {
     for (const u8 *q = (const u8 *)p; *q; q++) {
         if (*q >= 0xcc) return 1; /* NFD/NFC UTF-8: let hostpath0 handle normalisation */
-        if (q[0] == '/' && q[1] == '/') return 1;
         if (q[0] == '/' && q[1] == '.' && (!q[2] || q[2] == '/' || (q[2] == '.' && (!q[3] || q[3] == '/')))) return 1;
     }
     return 0;
@@ -401,8 +400,11 @@ static int ropath_sealed_prefix(const char *d)
     if (!strncmp(d, "/System", 7) && (d[7] == '/' || !d[7])) return 1;
     if (!strncmp(d, "/bin", 4) && (d[4] == '/' || !d[4])) return 1;
     if (!strncmp(d, "/sbin", 5) && (d[5] == '/' || !d[5])) return 1;
-    if (!strncmp(d, "/usr", 4) && (d[4] == '/' || !d[4]))
-        return strncmp(d, "/usr/local", 10) || (d[10] != '/' && d[10]);
+    if (!strncmp(d, "/usr", 4) && (d[4] == '/' || !d[4])) {
+        const char *r = d + 4;
+        while (*r == '/') r++;
+        return strncmp(r, "local", 5) || (r[5] != '/' && r[5]);
+    }
     return 0;
 }
 
