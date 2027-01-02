@@ -248,6 +248,14 @@ int main(void)
         NSCAssert(!ax_parse_cap_env("INIX_TEST_CAP", 40, 64, &parsedVal, &parseErr), @"reject plus-prefixed cap env");
         unsetenv("INIX_TEST_CAP");
 
+        // CGRectStandardize normalizes negative frame dimensions
+        TestElement *flipped = [TestElement new];
+        flipped.isAccessibleElement = YES;
+        flipped.label = @"Flipped";
+        flipped.frame = (CGRect){{50, 60}, {-20, -10}};
+        NSDictionary *flippedEntry = ax_entry(flipped, 1, YES);
+        NSCAssert([flippedEntry[@"frame"] isEqual:@[@30, @50, @20, @10]], @"standardize negative frame dimensions");
+
         puts("simbridge accessibility self-test passed");
     }
 }

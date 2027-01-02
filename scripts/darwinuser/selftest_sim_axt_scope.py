@@ -247,6 +247,34 @@ def test_apply_scope_and_strict_complete_no_silent_downgrade() -> None:
     else:
         raise AssertionError("describe_all(strict_complete=True) silently accepted upstream truncation")
 
+    # Missing scope metadata: completeness is unknown (truncated=None, upstream caps None)
+    # and strict_complete=True fails CLOSED.
+    no_scope_reply = {k: v for k, v in full_reply.items() if k != "scope"}
+    scoped_unknown, meta_unknown = sim_axt.apply_scope(no_scope_reply)
+    assert meta_unknown["truncated"] is None and meta_unknown["upstreamTruncated"] is None, meta_unknown
+    assert meta_unknown["maxDepth"] is None and meta_unknown["maxNodes"] is None, meta_unknown
+    assert "scope" not in scoped_unknown, scoped_unknown
+
+    try:
+        sim_axt.apply_scope(no_scope_reply, strict_complete=True)
+    except sim_axt.AxtError as exc:
+        assert "no scope metadata, completeness unknown" in str(exc), exc
+        assert exc.scope["truncated"] is None, exc.scope
+    else:
+        raise AssertionError("apply_scope(strict_complete=True) did not fail closed on missing scope")
+
+    # When max_depth is set, an element missing `depth` fails deterministically
+    missing_depth_reply = dict(
+        no_scope_reply,
+        elements=[{k: v for k, v in full_reply["elements"][0].items() if k != "depth"}],
+    )
+    try:
+        sim_axt.apply_scope(missing_depth_reply, max_depth=2)
+    except sim_axt.AxtError as exc:
+        assert "missing depth" in str(exc), exc
+    else:
+        raise AssertionError("apply_scope(max_depth=2) accepted element lacking depth")
+
 
 def test_malformed_trees_and_caps_rejected() -> None:
     valid_app = {"label": "Settings", "frame": [0, 0, 402, 874], "role": "AXApplication"}
@@ -280,10 +308,18 @@ def test_malformed_trees_and_caps_rejected() -> None:
         ("negative traitsMask", dict(base, elements=[dict(valid_el, traitsMask=-1)]), "invalid traitsMask"),
         ("bool traitsMask", dict(base, elements=[dict(valid_el, traitsMask=True)]), "invalid traitsMask"),
         ("non-dict scope", dict(base, scope="capped"), "invalid scope"),
-        ("bad scope maxDepth", dict(base, scope={"maxDepth": 0}), "invalid maxDepth"),
-        ("over-cap scope maxNodes", dict(base, scope={"maxNodes": sim_axt.HARD_AX_MAX_NODES + 1}), "invalid maxNodes"),
-        ("bad scope truncated", dict(base, scope={"truncated": "true"}), "invalid truncated"),
-        ("unknown truncation reason", dict(base, scope={"truncationReasons": ["timeout"]}), "invalid truncationReasons"),
+        ("bad scope maxDepth", dict(base, scope={"maxDepth": 0, "truncated": False, "truncationReasons": []}), "invalid maxDepth"),
+        ("over-cap scope maxNodes", dict(base, scope={"maxNodes": sim_axt.HARD_AX_MAX_NODES + 1, "truncated": False, "truncationReasons": []}), "invalid maxNodes"),
+        ("bad scope truncated", dict(base, scope={"truncated": "true", "truncationReasons": []}), "invalid truncated"),
+        ("unknown truncation reason", dict(base, scope={"truncated": True, "truncationReasons": ["timeout"]}), "invalid truncationReasons"),
+        ("scope missing truncated", dict(base, scope={"truncationReasons": []}), "invalid truncated"),
+        ("scope missing truncationReasons", dict(base, scope={"truncated": False}), "invalid truncationReasons"),
+        ("scope truncated=true with empty reasons", dict(base, scope={"truncated": True, "truncationReasons": []}), "disagrees with truncationReasons"),
+        ("scope truncated=false with reasons", dict(base, scope={"truncated": False, "truncationReasons": ["max_depth"]}), "disagrees with truncationReasons"),
+        ("scope upstreamTruncated=true with truncated=false", dict(base, scope={"truncated": False, "truncationReasons": [], "upstreamTruncated": True}), "upstreamTruncated=true with truncated=false"),
+        ("scope droppedByDepth>0 with truncated=false", dict(base, scope={"truncated": False, "truncationReasons": [], "droppedByDepth": 2}), "non-zero dropped counts"),
+        ("scope droppedByNodes>0 with truncated=false", dict(base, scope={"truncated": False, "truncationReasons": [], "droppedByNodes": 1}), "non-zero dropped counts"),
+        ("scope emittedElements mismatch", dict(base, scope={"truncated": False, "truncationReasons": [], "emittedElements": 99}), "emittedElements (99) does not match elements count (1)"),
     ]
     for name, payload, expected in malformed_replies:
         try:
@@ -413,14 +449,111 @@ def test_sim_ui_cli_capped_scope_and_installed_bin() -> None:
             sys.stderr = old_stderr
         assert "truncated" in err_buf.getvalue() and "max_depth" in err_buf.getvalue(), err_buf.getvalue()
 
-        # describe-point respects --max-depth: depth 2 hides depth-3 Wi-Fi Details so hit lands on Wi-Fi row
+        # Default describe-all keeps stdout in idb shape and emits a single-line truncation warning to stderr
+        warn_out = io.StringIO()
+        warn_err = io.StringIO()
+        old_stderr = sys.stderr
+        sys.stderr = warn_err
+        try:
+            rc_warn = sim_ui.run(
+                ["ui", "describe-all", "--translator", reply_path, "--max-depth", "2", "--json"],
+                warn_out,
+            )
+        finally:
+            sys.stderr = old_stderr
+        assert rc_warn == 0, rc_warn
+        warn_list = json.loads(warn_out.getvalue())
+        assert isinstance(warn_list, list) and warn_list[0]["type"] == "Application", warn_list
+        warn_lines = [ln for ln in warn_err.getvalue().splitlines() if ln.strip()]
+        assert len(warn_lines) == 1 and "warning: accessibility tree truncated (max_depth)" in warn_lines[0], warn_lines
+
+        # Default describe-point (hit) keeps stdout in idb shape and warns on stderr when truncated
         pt_buf = io.StringIO()
-        rc_pt = sim_ui.run(
-            ["ui", "describe-point", "350", "170", "--translator", reply_path, "--max-depth", "2", "--json"],
-            pt_buf,
-        )
+        pt_err = io.StringIO()
+        old_stderr = sys.stderr
+        sys.stderr = pt_err
+        try:
+            rc_pt = sim_ui.run(
+                ["ui", "describe-point", "350", "170", "--translator", reply_path, "--max-depth", "2", "--json"],
+                pt_buf,
+            )
+        finally:
+            sys.stderr = old_stderr
         assert rc_pt == 0, rc_pt
         assert json.loads(pt_buf.getvalue())["AXUniqueId"] == "settings.wifi"
+        pt_warn_lines = [ln for ln in pt_err.getvalue().splitlines() if ln.strip()]
+        assert len(pt_warn_lines) == 1 and "warning: accessibility tree truncated (max_depth)" in pt_warn_lines[0], pt_warn_lines
+
+        # Default describe-point (miss) ALSO emits the truncation warning to stderr before failing
+        miss_err = io.StringIO()
+        old_stderr = sys.stderr
+        sys.stderr = miss_err
+        try:
+            try:
+                sim_ui.run(
+                    ["ui", "describe-point", "395", "860", "--translator", reply_path, "--max-depth", "2", "--json"],
+                    io.StringIO(),
+                )
+            except SystemExit as exc:
+                assert exc.code == 1, exc.code
+            else:
+                raise AssertionError("describe-point miss did not exit 1")
+        finally:
+            sys.stderr = old_stderr
+        miss_text = miss_err.getvalue()
+        assert "warning: accessibility tree truncated (max_depth)" in miss_text, miss_text
+        assert sim_ui.NO_TRANSLATION in miss_text, miss_text
+
+        # --fail-on-truncated fails closed when reply lacks scope metadata
+        no_scope_path = os.path.join(tmp, "no-scope-reply.json")
+        with open(no_scope_path, "w", encoding="utf-8") as fh:
+            json.dump({k: v for k, v in reply.items() if k != "scope"}, fh)
+        ns_err = io.StringIO()
+        old_stderr = sys.stderr
+        sys.stderr = ns_err
+        try:
+            try:
+                sim_ui.run(
+                    ["ui", "describe-all", "--translator", no_scope_path, "--fail-on-truncated"],
+                    io.StringIO(),
+                )
+            except SystemExit as exc:
+                assert exc.code == 1, exc.code
+            else:
+                raise AssertionError("describe-all --fail-on-truncated did not fail closed on missing scope")
+        finally:
+            sys.stderr = old_stderr
+        assert "no scope metadata, completeness unknown" in ns_err.getvalue(), ns_err.getvalue()
+
+        # move_forward report includes scope metadata (both untruncated and upstream-truncated)
+        trunc_reply = sim_axt.traverse_tree(tree, max_depth=2, pid=4120, platform="ios")
+        trunc_path = os.path.join(tmp, "trunc-reply.json")
+        with open(trunc_path, "w", encoding="utf-8") as fh:
+            json.dump(trunc_reply, fh)
+        mf_buf = io.StringIO()
+        rc_mf = sim_ui.run(
+            [
+                "move-forward",
+                "--translator",
+                trunc_path,
+                "--expect-pid",
+                "4120",
+                "--max-attempts",
+                "2",
+                "--initial-delay-ms",
+                "1",
+                "--max-delay-ms",
+                "2",
+                "--max-total-ms",
+                "500",
+                "--json",
+            ],
+            mf_buf,
+        )
+        assert rc_mf == 0, rc_mf
+        mf_rep = json.loads(mf_buf.getvalue())
+        assert "scope" in mf_rep and mf_rep["scope"]["truncated"] is True, mf_rep
+        assert mf_rep["scope"]["upstreamTruncated"] is True and mf_rep["scope"]["truncationReasons"] == ["max_depth"], mf_rep["scope"]
 
         # Invalid cap options fail cleanly with exit 2 and no traceback
         for bad_args in (
@@ -509,6 +642,8 @@ def test_simbridge_and_python_caps_in_lockstep() -> None:
         "INIX_BRIDGE_AX_MAX_DEPTH",
         "INIX_BRIDGE_AX_MAX_NODES",
         "truncationReasons",
+        "CGRectStandardize",
+        "stringValue",
     )
     for token in expected_tokens:
         assert token in src, f"simbridge.m missing expected token: {token}"

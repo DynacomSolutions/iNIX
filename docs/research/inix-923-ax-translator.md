@@ -12,9 +12,9 @@ CoreSimulator asks the simulator's translator (AXPTranslator) for the frontmost 
 - If the focus query returns no app, the bridge asks AXRuntime for the PID from its FrontBoard launch reply.
 - The bridge can use the Mac converter when the native iOS methods are absent. An unsupported method or an invalid reply gives a JSON error.
 - A file `ctl/ax.dump` in the device's control folder makes it write `ctl/ax.dump.done`. `sim-launch --springboard --ax-translator SECONDS` also makes it ask once, that long after the open.
-- Capped-scope traversal (`mo-9i927c`): large system apps such as Settings (`com.apple.Preferences`) can exceed an unbounded walk budget. Pass `--ax-max-depth N` (`1..64`, default `40`, env `INIX_BRIDGE_AX_MAX_DEPTH`) and `--ax-max-nodes N` (`1..10000`, default `5000`, env `INIX_BRIDGE_AX_MAX_NODES`) to `sim-launch --springboard --ax-translator`. The bridge records exact traversal counts and truncation reasons (`scope.truncated`, `scope.truncationReasons`: `max_depth` and/or `max_nodes`) in the reply instead of silently dropping subtrees.
+- Capped-scope traversal (`mo-9i927c`): large system apps such as Settings (`com.apple.Preferences`) may exceed the default caps (not yet measured on a live device). Pass `--ax-max-depth N` (`1..64`, default `40`, env `INIX_BRIDGE_AX_MAX_DEPTH`) and `--ax-max-nodes N` (`1..10000`, default `5000`, env `INIX_BRIDGE_AX_MAX_NODES`) to `sim-launch --springboard --ax-translator`. The bridge records exact traversal counts and truncation reasons (`scope.truncated`, `scope.truncationReasons`: `max_depth` and/or `max_nodes`) in the reply instead of silently dropping subtrees.
 - The reply is JSON (`scripts/darwinuser/sim_axt.py` has the shape). `sim_axt.py` maps it to idb's element JSON and enforces the same depth/node bounds offline (`apply_scope`, `traverse_tree`, `describe_scoped`). The type is the role without `AX`.
-- `sim-ui ui describe-all --translator FILE` reads a reply. Add `--max-depth N` and `--max-nodes N` to scope the query, `--with-scope` to return the `scope` envelope alongside the elements, and `--fail-on-truncated` to fail with exit 1 if the tree was truncated upstream or locally. A device with no app dump in its launch logs uses `Logs/ctl/ax.dump.done`. A device with a dump keeps using the dump.
+- `sim-ui ui describe-all --translator FILE` reads a reply. Add `--max-depth N` and `--max-nodes N` to scope the query, `--with-scope` to return the `scope` envelope alongside the elements, and `--fail-on-truncated` to fail closed with exit 1 if the tree was truncated upstream or locally (or if scope metadata is missing). Without `--fail-on-truncated`, `describe-all` and `describe-point` keep stdout in idb shape and write a single-line truncation warning to stderr. A device with no app dump in its launch logs uses `Logs/ctl/ax.dump.done`. A device with a dump keeps using the dump.
 
 ## SpringBoard check 1e
 
@@ -36,4 +36,5 @@ python3 scripts/darwinuser/sim_ui.py self-test
 ```
 
 The reply fixture in `docs/research/artifacts/inix-923/` uses data from the Mac idb list in 14.780.
+The `mo-9i927c` capped-scope additions in `simbridge.m` and `selftest.m` have not yet been compiled or run on a live iOS simulator or compared against a live Mac `idb` run.
 Use SpringBoard check 1e to compare a live ScreenProbe reply. Use the same CLI for the consumer apps.

@@ -427,6 +427,12 @@ def _parse_optional_scope_opts(opts, *, allow_with_scope=True):
     return max_depth, max_nodes, bool(opts.get("with-scope")), bool(opts.get("fail-on-truncated")), has_scope_opt
 
 
+def _warn_if_truncated(sim_axt, scope_meta):
+    msg = sim_axt.format_truncation_warning(scope_meta)
+    if msg:
+        sys.stderr.write(msg + "\n")
+
+
 def cmd_describe_all(words, opts):
     if words:
         die("ui describe-all takes no arguments", 2)
@@ -444,13 +450,14 @@ def cmd_describe_all(words, opts):
                     nested=bool(opts.get("nested")),
                     strict_complete=fail_on_truncated,
                 )
-            flat = sim_axt.describe_all(
+            scoped, scope_meta = sim_axt.apply_scope(
                 tr,
-                element,
                 max_depth=max_depth,
                 max_nodes=max_nodes,
                 strict_complete=fail_on_truncated,
             )
+            flat = sim_axt.describe_all(scoped, element)
+            _warn_if_truncated(sim_axt, scope_meta)
         except sim_axt.AxtError as ex:
             die(str(ex), 1)
         return nested(flat) if opts.get("nested") else flat
@@ -473,17 +480,16 @@ def cmd_describe_point(words, opts):
     if tr is not None:
         sim_axt = _load_sim_axt()
         try:
-            hit = sim_axt.describe_point(
+            scoped, scope_meta = sim_axt.apply_scope(
                 tr,
-                x,
-                y,
-                element,
                 max_depth=max_depth,
                 max_nodes=max_nodes,
                 strict_complete=fail_on_truncated,
             )
+            hit = sim_axt.describe_point(scoped, x, y, element)
         except sim_axt.AxtError as ex:
             die(str(ex), 1)
+        _warn_if_truncated(sim_axt, scope_meta)
         if hit is None:
             die(NO_TRANSLATION)
         return hit

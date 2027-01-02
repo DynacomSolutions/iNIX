@@ -114,14 +114,26 @@ static NSDictionary *ax_entry(id el, int depth, BOOL native)
         NSString *key = keys[i][native ? 2 : 1];
         if (!key) continue;
         id v = ax_get(el, key);
-        if ([v isKindOfClass:[NSString class]] ||
-            ([v isKindOfClass:[NSNumber class]] && isfinite([v doubleValue]))) d[keys[i][0]] = v;
+        if ([v isKindOfClass:[NSString class]]) {
+            d[keys[i][0]] = v;
+        } else if ([v isKindOfClass:[NSNumber class]] && isfinite([v doubleValue])) {
+            if ([keys[i][0] isEqualToString:@"value"]) {
+                if (CFGetTypeID((__bridge CFTypeRef)v) != CFBooleanGetTypeID())
+                    d[keys[i][0]] = v;
+                else
+                    d[keys[i][0]] = [v boolValue] ? @"1" : @"0";
+            } else {
+                d[keys[i][0]] = [(NSNumber *)v stringValue];
+            }
+        }
     }
     CGRect r = ax_frame(el, native);
-    CGFloat f4[4] = {r.origin.x, r.origin.y, r.size.width, r.size.height};
-    NSMutableArray *fa = [NSMutableArray array];
-    for (int i = 0; i < 4; i++) [fa addObject:@(isfinite(f4[i]) ? f4[i] : 0.0)];
-    d[@"frame"] = fa;
+    CGRect safe = {
+        {isfinite(r.origin.x) ? r.origin.x : 0.0, isfinite(r.origin.y) ? r.origin.y : 0.0},
+        {isfinite(r.size.width) ? r.size.width : 0.0, isfinite(r.size.height) ? r.size.height : 0.0}
+    };
+    safe = CGRectStandardize(safe);
+    d[@"frame"] = @[@(safe.origin.x), @(safe.origin.y), @(safe.size.width), @(safe.size.height)];
     id en = native ? nil : ax_get(el, @"isAccessibilityEnabled");
     if ([en isKindOfClass:[NSNumber class]]) d[@"enabled"] = en;
     id tr = ax_get(el, native ? @"traits" : @"accessibilityTraits");
