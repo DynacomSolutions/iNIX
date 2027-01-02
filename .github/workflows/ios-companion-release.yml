@@ -24,6 +24,9 @@ jobs:
   package:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
     env:
       VERSION: ${{ inputs.version }}
     steps:
@@ -45,7 +48,8 @@ jobs:
         continue-on-error: true
         env:
           INIX_SDK_IMAGE: ${{ vars.INIX_IOS_CI_IMAGE }}
-          INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN }}
+          INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN || github.token }}
+          INIX_REGISTRY_USER: ${{ github.actor }}
           INIX_SDK_DEST: ${{ runner.temp }}/inix-sdk
         run: |
           set -euo pipefail

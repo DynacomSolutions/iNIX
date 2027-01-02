@@ -49,6 +49,9 @@ jobs:
     name: Build iNIX Parity Runner.app on Linux
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -80,9 +83,12 @@ jobs:
 
       - name: Try pre-baked private macOS SDK CI image
         id: private-sdk
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         shell: bash
         env:
-          INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN }}
+          INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN || github.token }}
+          INIX_REGISTRY_USER: ${{ github.actor }}
+          INIX_GHCR_FALLBACK_ON_AUTH_ERROR: '1'
           INIX_MACOS_CI_IMAGE_OVERRIDE: ${{ vars.INIX_MACOS_CI_IMAGE }}
         run: |
           set -euo pipefail
@@ -99,6 +105,7 @@ jobs:
           fi
 
       - name: Install build dependencies
+        if: steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -164,7 +171,7 @@ jobs:
           echo "INIX_MACOS_SDK=$mac_sdk" >> "$GITHUB_ENV"
 
       - name: Install pinned rcodesign 0.29.0
-        if: github.ref != 'refs/heads/main'
+        if: github.ref != 'refs/heads/main' && steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -179,7 +186,7 @@ jobs:
           echo "INIX_RCODESIGN=$work/rcodesign" >> "$GITHUB_ENV"
 
       - name: Build pinned HFS+ DMG tools
-        if: github.ref != 'refs/heads/main'
+        if: github.ref != 'refs/heads/main' && steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -219,7 +226,7 @@ jobs:
               --volname "iNIX Parity Runner" \
               --applications-link \
               --volume-icon "$dist/iNIX Parity Runner.app/Contents/Resources/AppIcon.icns" \
-              --hfs-tools "$RUNNER_TEMP/hfs-tools"
+              --hfs-tools "${INIX_HFS_TOOLS:-$RUNNER_TEMP/hfs-tools}"
 
             python3 -I scripts/distribute/dist.py pkg \
               --mode dry-run \

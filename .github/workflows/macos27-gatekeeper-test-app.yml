@@ -108,6 +108,9 @@ jobs:
     if: inputs.mode != 'validate'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -115,11 +118,13 @@ jobs:
           persist-credentials: false
 
       - name: Try pre-baked private macOS SDK CI image
-        if: inputs.mode == 'dry-run'
+        if: inputs.mode == 'dry-run' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         id: private-sdk
         shell: bash
         env:
-          INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN }}
+          INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN || github.token }}
+          INIX_REGISTRY_USER: ${{ github.actor }}
+          INIX_GHCR_FALLBACK_ON_AUTH_ERROR: '1'
           INIX_MACOS_CI_IMAGE_OVERRIDE: ${{ vars.INIX_MACOS_CI_IMAGE }}
         run: |
           set -euo pipefail

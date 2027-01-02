@@ -26,50 +26,66 @@ The final runtime images carry the label `org.inix.visibility="private-only"` an
 
 ## Use in public GitHub Actions workflows
 
-Public repositories on `ubuntu-latest` can pull the private image in trusted runs (`main`, tags, and same-repo pull requests) when `INIX_GHCR_READ_TOKEN` is set. Always pass an immutable `@sha256:...` digest reference. `scripts/ci/use_private_sdk_image.sh` rejects any registry, repository, or mutable tag that does not match `^ghcr.io/dynacomsolutions/inix-(macos|ios)-ci@sha256:[0-9a-f]{64}$` before it calls `docker login`.
+Public repositories on `ubuntu-latest` can pull the private image in trusted runs (`main`, tags, and same-repo pull requests) when `INIX_GHCR_READ_TOKEN` is set, or via `github.token` fallback on same-org trusted refs when the job declares `packages: read` and the GHCR package grants read access to the repository. Pass `INIX_REGISTRY_USER: ${{ github.actor }}` when authenticating with `github.token`. Always pass an immutable `@sha256:...` digest reference. `scripts/ci/use_private_sdk_image.sh` rejects any registry, repository, or mutable tag that does not match `^ghcr.io/dynacomsolutions/inix-(macos|ios)-ci@sha256:[0-9a-f]{64}$` before it calls `docker login`.
 
-On untrusted fork pull requests, GitHub hides repository secrets. `scripts/ci/use_private_sdk_image.sh` writes `INIX_SDK_IMAGE_USED=false` to `$GITHUB_OUTPUT` and exits with status `10` so the workflow can fall back safely to `scripts/sdk/lazy_sdks.py extract` or skip the job.
+On untrusted fork pull requests, gate the private SDK step to trusted same-repo refs (`github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository`). When no token is present, or when `INIX_GHCR_FALLBACK_ON_AUTH_ERROR=1` is set and `docker login` or `docker pull` fails (for example, when a package ACL is not linked), `scripts/ci/use_private_sdk_image.sh` writes `INIX_SDK_IMAGE_USED=false` to `$GITHUB_OUTPUT` and exits with status `10` so the workflow can fall back safely to `scripts/sdk/lazy_sdks.py extract` or skip the job.
 
 ### macOS CI snippet
 
 ```yaml
-- name: Try pre-baked private macOS SDK CI image
-  id: private-sdk
-  shell: bash
-  env:
-    INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN }}
-    INIX_SDK_IMAGE: ${{ vars.INIX_MACOS_CI_IMAGE || 'ghcr.io/dynacomsolutions/inix-macos-ci@sha256:<64-hex-digest>' }}
-  run: |
-    set -euo pipefail
-    rc=0
-    sh scripts/ci/use_private_sdk_image.sh || rc=$?
-    if [ "$rc" -ne 0 ] && [ "$rc" -ne 10 ]; then
-      exit "$rc"
-    fi
+permissions:
+  contents: read
+  packages: read
 
-- name: Fallback cold SDK extraction
-  if: steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
-  shell: bash
-  run: |
-    echo "Run lazy_sdks.py extract for MacOSX here"
+steps:
+  - name: Try pre-baked private macOS SDK CI image
+    id: private-sdk
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    shell: bash
+    env:
+      INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN || github.token }}
+      INIX_REGISTRY_USER: ${{ github.actor }}
+      INIX_GHCR_FALLBACK_ON_AUTH_ERROR: '1'
+      INIX_SDK_IMAGE: ${{ vars.INIX_MACOS_CI_IMAGE || 'ghcr.io/dynacomsolutions/inix-macos-ci@sha256:<64-hex-digest>' }}
+    run: |
+      set -euo pipefail
+      rc=0
+      sh scripts/ci/use_private_sdk_image.sh || rc=$?
+      if [ "$rc" -ne 0 ] && [ "$rc" -ne 10 ]; then
+        exit "$rc"
+      fi
+
+  - name: Fallback cold SDK extraction
+    if: steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
+    shell: bash
+    run: |
+      echo "Run lazy_sdks.py extract for MacOSX here"
 ```
 
 ### iOS CI snippet
 
 ```yaml
-- name: Try pre-baked private iOS SDK CI image
-  id: private-sdk
-  shell: bash
-  env:
-    INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN }}
-    INIX_SDK_IMAGE: ${{ vars.INIX_IOS_CI_IMAGE || 'ghcr.io/dynacomsolutions/inix-ios-ci@sha256:<64-hex-digest>' }}
-  run: |
-    set -euo pipefail
-    rc=0
-    sh scripts/ci/use_private_sdk_image.sh || rc=$?
-    if [ "$rc" -ne 0 ] && [ "$rc" -ne 10 ]; then
-      exit "$rc"
-    fi
+permissions:
+  contents: read
+  packages: read
+
+steps:
+  - name: Try pre-baked private iOS SDK CI image
+    id: private-sdk
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    shell: bash
+    env:
+      INIX_GHCR_READ_TOKEN: ${{ secrets.INIX_GHCR_READ_TOKEN || github.token }}
+      INIX_REGISTRY_USER: ${{ github.actor }}
+      INIX_GHCR_FALLBACK_ON_AUTH_ERROR: '1'
+      INIX_SDK_IMAGE: ${{ vars.INIX_IOS_CI_IMAGE || 'ghcr.io/dynacomsolutions/inix-ios-ci@sha256:<64-hex-digest>' }}
+    run: |
+      set -euo pipefail
+      rc=0
+      sh scripts/ci/use_private_sdk_image.sh || rc=$?
+      if [ "$rc" -ne 0 ] && [ "$rc" -ne 10 ]; then
+        exit "$rc"
+      fi
 ```
 
 When the pull succeeds, the helper exports these variables to `$GITHUB_ENV`:
