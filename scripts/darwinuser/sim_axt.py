@@ -22,6 +22,13 @@ import math
 
 TRAIT_NAMES = None   # [(bit, name)]: sim_ui.py sets its own table here before it calls this module
 
+DEFAULT_AX_MAX_DEPTH = 40
+HARD_AX_MAX_DEPTH = 64
+DEFAULT_AX_MAX_NODES = 5000
+HARD_AX_MAX_NODES = 10000
+MAX_TRANSLATOR_FILE_BYTES = 16 * 1024 * 1024  # 16 MiB cap before parsing a translator reply
+VALID_TRUNCATION_REASONS = ("max_depth", "max_nodes")
+
 
 class AxtError(Exception):
     pass
@@ -63,6 +70,41 @@ def element(e, pid, render_native=None):
             "enabled": e.get("enabled") is not False, "role": role, "subrole": e.get("subrole"), "traits": list(traits), "pid": pid}
 
 
+def _validate_scope_metadata(scope, element_count):
+    if not isinstance(scope, dict):
+        raise AxtError("translator reply has an invalid scope (expected object)")
+    for key, upper in (("maxDepth", HARD_AX_MAX_DEPTH), ("maxNodes", HARD_AX_MAX_NODES)):
+        val = scope.get(key)
+        if val is not None and (type(val) is not int or val < 1 or val > upper):
+            raise AxtError("translator reply scope has invalid %s (expected integer in 1..%d)" % (key, upper))
+    for key in ("visitedNodes", "emittedElements", "maxDepthSeen", "sourceElements", "droppedByDepth", "droppedByNodes"):
+        val = scope.get(key)
+        if val is not None and (type(val) is not int or val < 0):
+            raise AxtError("translator reply scope has invalid %s (expected non-negative integer)" % key)
+    if "truncated" not in scope or type(scope["truncated"]) is not bool:
+        raise AxtError("translator reply scope has invalid truncated flag")
+    truncated = scope["truncated"]
+    if "truncationReasons" not in scope:
+        raise AxtError("translator reply scope has invalid truncationReasons")
+    reasons = scope["truncationReasons"]
+    if not isinstance(reasons, list) or not all(isinstance(r, str) and r in VALID_TRUNCATION_REASONS for r in reasons):
+        raise AxtError("translator reply scope has invalid truncationReasons")
+    if truncated != bool(reasons):
+        raise AxtError("translator reply scope truncated flag disagrees with truncationReasons")
+    if "upstreamTruncated" in scope and scope["upstreamTruncated"] is not None:
+        if type(scope["upstreamTruncated"]) is not bool:
+            raise AxtError("translator reply scope has invalid upstreamTruncated flag")
+        if scope["upstreamTruncated"] and not truncated:
+            raise AxtError("translator reply scope has upstreamTruncated=true with truncated=false")
+    if not truncated and ((scope.get("droppedByDepth") or 0) > 0 or (scope.get("droppedByNodes") or 0) > 0):
+        raise AxtError("translator reply scope has non-zero dropped counts with truncated=false")
+    if "emittedElements" in scope and scope["emittedElements"] is not None and scope["emittedElements"] != element_count:
+        raise AxtError(
+            "translator reply scope emittedElements (%d) does not match elements count (%d)"
+            % (scope["emittedElements"], element_count)
+        )
+
+
 def check(reply):
     """the reply if it is a usable one, else AxtError with the reason."""
     if not isinstance(reply, dict) or reply.get("version") != 1:
@@ -71,19 +113,47 @@ def check(reply):
         raise AxtError("the translator found no tree: %s" % reply["error"])
     if not isinstance(reply.get("elements"), list) or not isinstance(reply.get("application"), dict):
         raise AxtError("the translator reply has no application or no elements list")
+    if len(reply["elements"]) > HARD_AX_MAX_NODES:
+        raise AxtError("the translator reply has %d elements, exceeding hard cap %d" % (len(reply["elements"]), HARD_AX_MAX_NODES))
     pid = reply.get("pid")
     if pid is not None and (type(pid) is not int or pid < 0):
         raise AxtError("the translator reply has an invalid pid")
+    for meta_key in ("platform", "source"):
+        meta_val = reply.get(meta_key)
+        if meta_val is not None and not isinstance(meta_val, str):
+            raise AxtError("the translator reply has an invalid %s" % meta_key)
+    if "scope" in reply and reply["scope"] is not None:
+        _validate_scope_metadata(reply["scope"], len(reply["elements"]))
     for index, entry in enumerate([reply["application"], *reply["elements"]]):
         where = "application" if index == 0 else "element %d" % index
         if not isinstance(entry, dict):
             raise AxtError("translator %s is not an object" % where)
         frame = entry.get("frame")
-        if not isinstance(frame, list) or len(frame) != 4 or not all(valid_coordinate(n) for n in frame):
+        if (not isinstance(frame, list) or len(frame) != 4
+                or not all(valid_coordinate(n) for n in frame)
+                or frame[2] < 0 or frame[3] < 0):
             raise AxtError("translator %s has an invalid frame" % where)
+        depth = entry.get("depth")
+        if depth is not None:
+            if index == 0:
+                if type(depth) is not int or depth != 0:
+                    raise AxtError("translator %s has an invalid depth" % where)
+            elif type(depth) is not int or depth < 1 or depth > HARD_AX_MAX_DEPTH:
+                raise AxtError("translator %s has an invalid depth" % where)
         role = entry.get("role")
         if role is not None and not isinstance(role, str):
             raise AxtError("translator %s has an invalid role" % where)
+        for str_key in ("subrole", "roleDescription", "label", "identifier", "help"):
+            val = entry.get(str_key)
+            if val is not None and not isinstance(val, str):
+                raise AxtError("translator %s has an invalid %s" % (where, str_key))
+        val = entry.get("value")
+        if val is not None and not isinstance(val, str) and not valid_coordinate(val):
+            raise AxtError("translator %s has an invalid value" % where)
+        for bool_key in ("enabled", "listed"):
+            bval = entry.get(bool_key)
+            if bval is not None and type(bval) is not bool:
+                raise AxtError("translator %s has an invalid %s flag" % (where, bool_key))
         traits = entry.get("traits")
         if traits is not None and (not isinstance(traits, list) or not all(isinstance(t, str) for t in traits)):
             raise AxtError("translator %s has invalid traits" % where)
@@ -100,9 +170,251 @@ def valid_coordinate(value):
         return False
 
 
-def all_elements(reply, render_native=None):
-    """[(element, listed)] in walk order: the application first, as sim_ui.all_elements gives them."""
+def validate_scope_caps(max_depth=None, max_nodes=None):
+    """Validate optional accessibility traversal caps against hard limits."""
+    if max_depth is not None and (type(max_depth) is not int or max_depth < 1 or max_depth > HARD_AX_MAX_DEPTH):
+        raise AxtError("max_depth must be an integer in 1..%d" % HARD_AX_MAX_DEPTH)
+    if max_nodes is not None and (type(max_nodes) is not int or max_nodes < 1 or max_nodes > HARD_AX_MAX_NODES):
+        raise AxtError("max_nodes must be an integer in 1..%d" % HARD_AX_MAX_NODES)
+    return max_depth, max_nodes
+
+
+def apply_scope(reply, *, max_depth=None, max_nodes=None, strict_complete=False):
+    """Enforce deterministic depth/node caps on a validated translator reply.
+
+    Preserves any upstream truncation metadata emitted by simbridge (no silent downgrades).
+    When the reply omits ``scope``, upstream completeness is unknown (``truncated`` is ``None``
+    unless local caps dropped elements, and upstream caps remain ``None``). Under
+    ``strict_complete=True``, missing scope metadata fails closed with ``AxtError``.
+    When ``max_depth`` is set, every element must carry an explicit integer ``depth``.
+    """
     check(reply)
+    validate_scope_caps(max_depth, max_nodes)
+    raw_scope = reply.get("scope")
+    has_scope = raw_scope is not None
+    upstream = raw_scope if has_scope else {}
+    upstream_truncated = upstream["truncated"] if has_scope else None
+    upstream_reasons = list(upstream["truncationReasons"]) if has_scope else []
+
+    kept = []
+    dropped_by_depth = 0
+    dropped_by_nodes = 0
+    max_depth_seen = 0
+    for idx, entry in enumerate(reply["elements"], start=1):
+        depth = entry.get("depth")
+        if max_depth is not None and depth is None:
+            raise AxtError("translator element %d is missing depth, cannot enforce max_depth" % idx)
+        eff_depth = 1 if depth is None else depth
+        if max_depth is not None and eff_depth > max_depth:
+            dropped_by_depth += 1
+            continue
+        if max_nodes is not None and len(kept) >= max_nodes:
+            dropped_by_nodes += 1
+            continue
+        kept.append(entry)
+        if eff_depth > max_depth_seen:
+            max_depth_seen = eff_depth
+
+    reasons = []
+    for reason in VALID_TRUNCATION_REASONS:
+        if reason in upstream_reasons:
+            reasons.append(reason)
+        elif reason == "max_depth" and dropped_by_depth > 0:
+            reasons.append(reason)
+        elif reason == "max_nodes" and dropped_by_nodes > 0:
+            reasons.append(reason)
+    locally_truncated = dropped_by_depth > 0 or dropped_by_nodes > 0
+    if has_scope:
+        truncated = bool(upstream_truncated) or locally_truncated
+    else:
+        truncated = True if locally_truncated else None
+
+    up_depth = upstream.get("maxDepth") if has_scope else None
+    up_nodes = upstream.get("maxNodes") if has_scope else None
+    eff_max_depth = (
+        min(up_depth, max_depth) if (up_depth is not None and max_depth is not None)
+        else (max_depth if max_depth is not None else up_depth)
+    )
+    eff_max_nodes = (
+        min(up_nodes, max_nodes) if (up_nodes is not None and max_nodes is not None)
+        else (max_nodes if max_nodes is not None else up_nodes)
+    )
+    scope_meta = {
+        "maxDepth": eff_max_depth,
+        "maxNodes": eff_max_nodes,
+        "visitedNodes": upstream.get("visitedNodes") if has_scope else None,
+        "sourceElements": len(reply["elements"]),
+        "emittedElements": len(kept),
+        "droppedByDepth": dropped_by_depth,
+        "droppedByNodes": dropped_by_nodes,
+        "maxDepthSeen": max_depth_seen,
+        "truncated": truncated,
+        "upstreamTruncated": upstream_truncated,
+        "truncationReasons": reasons,
+    }
+    if strict_complete and not has_scope:
+        err = AxtError("translator reply has no scope metadata, completeness unknown")
+        err.scope = scope_meta
+        raise err
+    if strict_complete and truncated:
+        reason_str = ", ".join(reasons) if reasons else "upstream"
+        err = AxtError(
+            "translator tree truncated (%s): emitted %d of %d elements (max_depth=%s, max_nodes=%s)"
+            % (reason_str, len(kept), len(reply["elements"]), eff_max_depth, eff_max_nodes)
+        )
+        err.scope = scope_meta
+        raise err
+
+    scoped = dict(reply)
+    scoped["elements"] = kept
+    if truncated is not None:
+        scoped["scope"] = scope_meta
+    else:
+        scoped.pop("scope", None)
+    return scoped, scope_meta
+
+
+def format_truncation_warning(scope_meta):
+    """Return a deterministic single-line warning string when scope_meta is truncated, else None."""
+    if not isinstance(scope_meta, dict) or scope_meta.get("truncated") is not True:
+        return None
+    reasons = scope_meta.get("truncationReasons") or []
+    reason_str = ", ".join(reasons) if reasons else "unknown"
+    return (
+        "sim-ui: warning: accessibility tree truncated (%s): emitted %s of %s elements "
+        "(max_depth=%s, max_nodes=%s)"
+        % (
+            reason_str,
+            scope_meta.get("emittedElements"),
+            scope_meta.get("sourceElements"),
+            scope_meta.get("maxDepth"),
+            scope_meta.get("maxNodes"),
+        )
+    )
+
+
+def traverse_tree(
+    root,
+    *,
+    max_depth=DEFAULT_AX_MAX_DEPTH,
+    max_nodes=DEFAULT_AX_MAX_NODES,
+    children_key="children",
+    pid=None,
+    platform=None,
+    source="AXPTranslator",
+):
+    """Traverse a nested external accessibility tree into a bounded v1 translator reply.
+
+    Mirrors simbridge.m's ax_walk semantics for deterministic offline verification:
+    - detects object cycles via identity (id(node))
+    - skips null children
+    - filters native iOS container nodes when ``platform == "ios"`` and ``isAccessibleElement`` is False
+    - enforces hard depth and visited-node caps and records exact truncation reasons
+    """
+    validate_scope_caps(max_depth, max_nodes)
+    if not isinstance(root, dict):
+        raise AxtError("root accessibility node must be an object")
+    if pid is not None and (type(pid) is not int or pid < 0):
+        raise AxtError("pid must be a non-negative integer")
+    if not isinstance(children_key, str) or not children_key:
+        raise AxtError("children_key must be a non-empty string")
+    root_children = root.get(children_key)
+    if not isinstance(root_children, list):
+        raise AxtError("root accessibility node has no %s list" % children_key)
+
+    native = platform == "ios"
+    visited = {id(root)}
+    emitted = []
+    visited_nodes = 0
+    max_depth_seen = 0
+    depth_truncated = False
+    node_truncated = False
+
+    def _has_unvisited_child(node):
+        kids = node.get(children_key)
+        if not isinstance(kids, list):
+            return False
+        for child in kids:
+            if child is not None and id(child) not in visited:
+                return True
+        return False
+
+    def _copy_entry(node, depth):
+        entry = {k: v for k, v in node.items() if k not in (children_key, "isAccessibleElement")}
+        entry["depth"] = depth
+        return entry
+
+    def _walk(node, depth):
+        nonlocal visited_nodes, max_depth_seen, depth_truncated, node_truncated
+        kids = node.get(children_key)
+        if not isinstance(kids, list):
+            return
+        for child in kids:
+            if child is None:
+                continue
+            if not isinstance(child, dict):
+                raise AxtError("accessibility child at depth %d is not an object" % depth)
+            cid = id(child)
+            if cid in visited:
+                continue
+            if visited_nodes >= max_nodes:
+                node_truncated = True
+                break
+            visited_nodes += 1
+            if depth > max_depth_seen:
+                max_depth_seen = depth
+            visited.add(cid)
+            accessible = child.get("isAccessibleElement") if native else None
+            if not native or accessible is None or (isinstance(accessible, bool) and accessible):
+                emitted.append(_copy_entry(child, depth))
+            if depth < max_depth:
+                if visited_nodes < max_nodes:
+                    _walk(child, depth + 1)
+                elif _has_unvisited_child(child):
+                    node_truncated = True
+            elif _has_unvisited_child(child):
+                depth_truncated = True
+            if node_truncated:
+                break
+
+    _walk(root, 1)
+
+    app_entry = _copy_entry(root, 0)
+    app_entry["role"] = "AXApplication"
+    app_entry.setdefault("roleDescription", "application")
+    reasons = []
+    if depth_truncated:
+        reasons.append("max_depth")
+    if node_truncated:
+        reasons.append("max_nodes")
+    reply = {
+        "version": 1,
+        "pid": pid,
+        "application": app_entry,
+        "elements": emitted,
+        "scope": {
+            "maxDepth": max_depth,
+            "maxNodes": max_nodes,
+            "visitedNodes": visited_nodes,
+            "emittedElements": len(emitted),
+            "maxDepthSeen": max_depth_seen,
+            "truncated": depth_truncated or node_truncated,
+            "truncationReasons": reasons,
+        },
+    }
+    if platform is not None:
+        reply["platform"] = platform
+    if source is not None:
+        reply["source"] = source
+    return check(reply)
+
+
+def all_elements(reply, render_native=None, *, max_depth=None, max_nodes=None, strict_complete=False):
+    """[(element, listed)] in walk order: the application first, as sim_ui.all_elements gives them."""
+    if max_depth is not None or max_nodes is not None or strict_complete:
+        reply, _ = apply_scope(reply, max_depth=max_depth, max_nodes=max_nodes, strict_complete=strict_complete)
+    else:
+        check(reply)
     pid = reply.get("pid")
     if reply.get("platform") != "ios":
         render_native = None
@@ -116,14 +428,40 @@ def all_elements(reply, render_native=None):
     return out
 
 
-def describe_all(reply, render_native=None):
-    return [e for e, listed in all_elements(reply, render_native) if listed]
+def describe_all(reply, render_native=None, *, max_depth=None, max_nodes=None, strict_complete=False):
+    return [
+        e for e, listed in all_elements(
+            reply, render_native, max_depth=max_depth, max_nodes=max_nodes, strict_complete=strict_complete
+        ) if listed
+    ]
 
 
-def describe_point(reply, x, y, render_native=None):
+def describe_scoped(reply, render_native=None, *, max_depth=None, max_nodes=None, nested=False, strict_complete=False):
+    """Describe an external app reply with explicit scope and truncation metadata."""
+    scoped, scope_meta = apply_scope(
+        reply, max_depth=max_depth, max_nodes=max_nodes, strict_complete=strict_complete
+    )
+    flat = [e for e, listed in all_elements(scoped, render_native) if listed]
+    elements = [dict(flat[0], children=[dict(e, children=[]) for e in flat[1:]])] if nested else flat
+    out = {
+        "version": 1,
+        "pid": scoped.get("pid"),
+        "scope": scope_meta,
+        "elements": elements,
+    }
+    if scoped.get("platform") is not None:
+        out["platform"] = scoped["platform"]
+    if scoped.get("source") is not None:
+        out["source"] = scoped["source"]
+    return out
+
+
+def describe_point(reply, x, y, render_native=None, *, max_depth=None, max_nodes=None, strict_complete=False):
     """the element at a point as idb finds it: of the elements that hold it, the smallest by area, the last in walk order among equals; None when none holds it."""
     hit = None
-    for e, _ in all_elements(reply, render_native)[1:]:
+    for e, _ in all_elements(
+        reply, render_native, max_depth=max_depth, max_nodes=max_nodes, strict_complete=strict_complete
+    )[1:]:
         f = e["frame"]
         if f["x"] <= x < f["x"] + f["width"] and f["y"] <= y < f["y"] + f["height"]:
             if hit is None or f["width"] * f["height"] <= hit["frame"]["width"] * hit["frame"]["height"]:
@@ -133,9 +471,21 @@ def describe_point(reply, x, y, render_native=None):
 
 def load(path):
     try:
-        with open(path, encoding="utf-8") as stream:
-            return check(json.load(stream))
-    except (OSError, ValueError) as ex:
+        import os
+        st = os.stat(path)
+        if st.st_size > MAX_TRANSLATOR_FILE_BYTES:
+            raise AxtError(
+                "translator reply %s exceeds cap %d bytes (%d bytes)"
+                % (path, MAX_TRANSLATOR_FILE_BYTES, st.st_size)
+            )
+        with open(path, "rb") as stream:
+            raw = stream.read(MAX_TRANSLATOR_FILE_BYTES + 1)
+        if len(raw) > MAX_TRANSLATOR_FILE_BYTES:
+            raise AxtError("translator reply %s exceeds cap %d bytes" % (path, MAX_TRANSLATOR_FILE_BYTES))
+        return check(json.loads(raw.decode("utf-8")))
+    except AxtError:
+        raise
+    except (OSError, ValueError, UnicodeDecodeError, RecursionError) as ex:
         raise AxtError("cannot read the translator reply %s: %s" % (path, ex))
 
 
@@ -576,17 +926,31 @@ def move_forward(
         injected_sleep = sleep_fn is not None
         sleep_ms_fn = (lambda delay_ms: sleep_fn(delay_ms / 1000.0)) if injected_sleep else None
         effective_clock_fn = clock_fn if clock_fn is not None else ((lambda: 0.0) if injected_sleep else None)
-        report = settle_voiceover_move_forward(
-            lambda _idx: describe_all(reply_loader(), render_native=render_native),
-            previous_focus=previous_focus,
-            max_attempts=eff_attempts,
-            initial_delay_ms=eff_initial_ms,
-            max_delay_ms=eff_max_ms,
-            max_total_ms=eff_total_ms,
-            strategy=strategy,
-            clock_fn=effective_clock_fn,
-            sleep_fn=sleep_ms_fn,
-        )
+        last_scope = [None]
+
+        def _attempt(_idx):
+            raw = reply_loader()
+            scoped, scope_meta = apply_scope(raw)
+            last_scope[0] = scope_meta
+            return describe_all(scoped, render_native=render_native)
+
+        try:
+            report = settle_voiceover_move_forward(
+                _attempt,
+                previous_focus=previous_focus,
+                max_attempts=eff_attempts,
+                initial_delay_ms=eff_initial_ms,
+                max_delay_ms=eff_max_ms,
+                max_total_ms=eff_total_ms,
+                strategy=strategy,
+                clock_fn=effective_clock_fn,
+                sleep_fn=sleep_ms_fn,
+            )
+        except AxtError as ex:
+            if hasattr(ex, "report") and isinstance(ex.report, dict):
+                ex.report["scope"] = last_scope[0]
+            raise
+        report["scope"] = last_scope[0]
         if return_report:
             return report
         return report["result"], report["attempts"], [d / 1000.0 for d in report["delays_ms"]]

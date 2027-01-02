@@ -10,12 +10,14 @@
 // bundle in its own home, so the job runs with HOME, CFFIXED_USER_HOME and TMPDIR on the device's data folder (sim-launch's clientJobs).
 #import <Foundation/Foundation.h>
 #include <dlfcn.h>
+#include <errno.h>
 #include <mach/mach.h>
 #include <math.h>
 #include <notify.h>
 #include <objc/message.h>
 #include <signal.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 
 extern kern_return_t bootstrap_look_up(mach_port_t bp, const char *service_name, mach_port_t *sp);
@@ -112,14 +114,27 @@ static NSDictionary *ax_entry(id el, int depth, BOOL native)
         NSString *key = keys[i][native ? 2 : 1];
         if (!key) continue;
         id v = ax_get(el, key);
-        if ([v isKindOfClass:[NSString class]] ||
-            ([v isKindOfClass:[NSNumber class]] && isfinite([v doubleValue]))) d[keys[i][0]] = v;
+        if ([v isKindOfClass:[NSString class]]) {
+            d[keys[i][0]] = v;
+        } else if ([v isKindOfClass:[NSNumber class]] && isfinite([v doubleValue])) {
+            if ([keys[i][0] isEqualToString:@"value"]) {
+                if (CFGetTypeID((__bridge CFTypeRef)v) != CFBooleanGetTypeID())
+                    d[keys[i][0]] = v;
+                else
+                    d[keys[i][0]] = [v boolValue] ? @"1" : @"0";
+            } else {
+                d[keys[i][0]] = [(NSNumber *)v stringValue];
+            }
+        }
     }
     CGRect r = ax_frame(el, native);
-    CGFloat f4[4] = {r.origin.x, r.origin.y, r.size.width, r.size.height};
-    NSMutableArray *fa = [NSMutableArray array];
-    for (int i = 0; i < 4; i++) [fa addObject:@(isfinite(f4[i]) ? f4[i] : 0.0)];
-    d[@"frame"] = fa;
+    double x = isfinite(r.origin.x) ? r.origin.x : 0.0;
+    double y = isfinite(r.origin.y) ? r.origin.y : 0.0;
+    double w = isfinite(r.size.width) ? r.size.width : 0.0;
+    double h = isfinite(r.size.height) ? r.size.height : 0.0;
+    if (w < 0.0) { x += w; w = -w; }
+    if (h < 0.0) { y += h; h = -h; }
+    d[@"frame"] = @[@(isfinite(x) ? x : 0.0), @(isfinite(y) ? y : 0.0), @(w), @(h)];
     id en = native ? nil : ax_get(el, @"isAccessibilityEnabled");
     if ([en isKindOfClass:[NSNumber class]]) d[@"enabled"] = en;
     id tr = ax_get(el, native ? @"traits" : @"accessibilityTraits");
@@ -127,21 +142,84 @@ static NSDictionary *ax_entry(id el, int depth, BOOL native)
     return d;
 }
 
-static BOOL ax_walk(id el, int depth, BOOL native, NSMutableArray *out, NSUInteger *remaining,
-                    NSHashTable *visited)
+static BOOL ax_has_unvisited_child(id el, BOOL native, NSHashTable *visited)
 {
     id kids = ax_get(el, native ? @"children" : @"accessibilityChildren");
     if (![kids isKindOfClass:[NSArray class]]) return NO;
     for (id k in (NSArray *)kids) {
-        if (*remaining == 0) break;
-        --*remaining;
+        if (k != [NSNull null] && ![visited containsObject:k]) return YES;
+    }
+    return NO;
+}
+
+typedef struct {
+    int maxDepth;
+    NSUInteger maxNodes;
+    NSUInteger visitedNodes;
+    int maxDepthSeen;
+    BOOL depthTruncated;
+    BOOL nodeTruncated;
+} AxWalkState;
+
+static BOOL ax_walk(id el, int depth, BOOL native, NSMutableArray *out,
+                    AxWalkState *state, NSHashTable *visited)
+{
+    id kids = ax_get(el, native ? @"children" : @"accessibilityChildren");
+    if (![kids isKindOfClass:[NSArray class]]) return NO;
+    for (id k in (NSArray *)kids) {
         if (k == [NSNull null] || [visited containsObject:k]) continue;
+        if (state->visitedNodes >= state->maxNodes) {
+            state->nodeTruncated = YES;
+            break;
+        }
+        state->visitedNodes++;
+        if (depth > state->maxDepthSeen) state->maxDepthSeen = depth;
         [visited addObject:k];
         id accessible = native ? ax_get(k, @"isAccessibleElement") : nil;
         if (!accessible || ([accessible respondsToSelector:@selector(boolValue)] && [accessible boolValue]))
             [out addObject:ax_entry(k, depth, native)];
-        if (depth < 40 && *remaining) ax_walk(k, depth + 1, native, out, remaining, visited);
+        if (depth < state->maxDepth) {
+            if (state->visitedNodes < state->maxNodes) {
+                ax_walk(k, depth + 1, native, out, state, visited);
+            } else if (ax_has_unvisited_child(k, native, visited)) {
+                state->nodeTruncated = YES;
+            }
+        } else if (ax_has_unvisited_child(k, native, visited)) {
+            state->depthTruncated = YES;
+        }
+        if (state->nodeTruncated) break;
     }
+    return YES;
+}
+
+enum {
+    AX_DEFAULT_MAX_DEPTH = 40,
+    AX_HARD_MAX_DEPTH = 64,
+    AX_DEFAULT_MAX_NODES = 5000,
+    AX_HARD_MAX_NODES = 10000,
+};
+
+static BOOL ax_parse_cap_env(const char *name, int defaultVal, int hardMax, int *outVal, NSString **errOut)
+{
+    const char *raw = getenv(name);
+    if (!raw || !*raw) {
+        *outVal = defaultVal;
+        return YES;
+    }
+    if (raw[0] < '0' || raw[0] > '9') {
+        if (errOut)
+            *errOut = [NSString stringWithFormat:@"%s must be an integer in 1..%d (got %s)", name, hardMax, raw];
+        return NO;
+    }
+    char *end = NULL;
+    errno = 0;
+    long v = strtol(raw, &end, 10);
+    if (errno != 0 || end == raw || *end != '\0' || v < 1 || v > hardMax) {
+        if (errOut)
+            *errOut = [NSString stringWithFormat:@"%s must be an integer in 1..%d (got %s)", name, hardMax, raw];
+        return NO;
+    }
+    *outVal = (int)v;
     return YES;
 }
 
@@ -159,8 +237,14 @@ static id ax_application_from_translation(id resolver, Class elementClass, id tr
     }
 }
 
-static NSDictionary *ax_snapshot(id translator, id resolver, Class elementClass, Class uiElementClass, int openedPid)
+static NSDictionary *ax_snapshot_scoped(id translator, id resolver, Class elementClass, Class uiElementClass,
+                                        int openedPid, int maxDepth, int maxNodes)
 {
+    if (maxDepth < 1 || maxDepth > AX_HARD_MAX_DEPTH)
+        return ax_error([NSString stringWithFormat:@"maxDepth must be in 1..%d", AX_HARD_MAX_DEPTH]);
+    if (maxNodes < 1 || maxNodes > AX_HARD_MAX_NODES)
+        return ax_error([NSString stringWithFormat:@"maxNodes must be in 1..%d", AX_HARD_MAX_NODES]);
+
     SEL front = NSSelectorFromString(@"frontmostApplicationWithDisplayId:bridgeDelegateToken:");
     SEL request = NSSelectorFromString(@"processTranslatorRequest:");
     SEL tokenDelegate = NSSelectorFromString(@"setBridgeTokenDelegate:");
@@ -224,17 +308,37 @@ static NSDictionary *ax_snapshot(id translator, id resolver, Class elementClass,
         }
 
         NSMutableArray *els = [NSMutableArray array];
-        NSUInteger remaining = 5000;
+        AxWalkState state = {
+            .maxDepth = maxDepth,
+            .maxNodes = (NSUInteger)maxNodes,
+            .visitedNodes = 0,
+            .maxDepthSeen = 0,
+            .depthTruncated = NO,
+            .nodeTruncated = NO,
+        };
         NSHashTable *visited = [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality];
         [visited addObject:app];
-        if (!ax_walk(app, 1, native, els, &remaining, visited))
+        if (!ax_walk(app, 1, native, els, &state, visited))
             return ax_error(native ? @"AXElement returned no children array for the frontmost application" :
                                      @"the Mac platform element returned no accessibilityChildren array");
         NSMutableDictionary *a = [ax_entry(app, 0, native) mutableCopy];
         a[@"role"] = @"AXApplication";
+        NSMutableArray *reasons = [NSMutableArray array];
+        if (state.depthTruncated) [reasons addObject:@"max_depth"];
+        if (state.nodeTruncated) [reasons addObject:@"max_nodes"];
+        BOOL truncated = state.depthTruncated || state.nodeTruncated;
         NSMutableDictionary *reply = [@{@"version": @1, @"pid": pid, @"application": a, @"elements": els} mutableCopy];
         if (native) reply[@"platform"] = @"ios";
         if (usedPidFallback) reply[@"source"] = @"AXRuntime PID fallback";
+        reply[@"scope"] = @{
+            @"maxDepth": @(maxDepth),
+            @"maxNodes": @(maxNodes),
+            @"visitedNodes": @(state.visitedNodes),
+            @"emittedElements": @([els count]),
+            @"maxDepthSeen": @(state.maxDepthSeen),
+            @"truncated": @(truncated),
+            @"truncationReasons": reasons,
+        };
         return reply;
     } @finally {
         ((void (*)(id, SEL, id))objc_msgSend)(translator, tokenDelegate, nil);
@@ -242,8 +346,20 @@ static NSDictionary *ax_snapshot(id translator, id resolver, Class elementClass,
     }
 }
 
+static NSDictionary *ax_snapshot(id translator, id resolver, Class elementClass, Class uiElementClass, int openedPid)
+{
+    return ax_snapshot_scoped(translator, resolver, elementClass, uiElementClass, openedPid,
+                              AX_DEFAULT_MAX_DEPTH, AX_DEFAULT_MAX_NODES);
+}
+
 static NSDictionary *ax_reply(void)
 {
+    int maxDepth = AX_DEFAULT_MAX_DEPTH, maxNodes = AX_DEFAULT_MAX_NODES;
+    NSString *capErr = nil;
+    if (!ax_parse_cap_env("INIX_BRIDGE_AX_MAX_DEPTH", AX_DEFAULT_MAX_DEPTH, AX_HARD_MAX_DEPTH, &maxDepth, &capErr))
+        return ax_error(capErr);
+    if (!ax_parse_cap_env("INIX_BRIDGE_AX_MAX_NODES", AX_DEFAULT_MAX_NODES, AX_HARD_MAX_NODES, &maxNodes, &capErr))
+        return ax_error(capErr);
     static void *framework;
     if (!framework)
         framework = dlopen("/System/Library/PrivateFrameworks/AccessibilityPlatformTranslation.framework/AccessibilityPlatformTranslation", RTLD_NOW);
@@ -258,8 +374,8 @@ static NSDictionary *ax_reply(void)
     if (!translator) return ax_error(@"AXPTranslator +sharedInstance returned nil");
     SEL sharedIOS = NSSelectorFromString(@"sharediOSInstance");
     id resolver = [tc respondsToSelector:sharedIOS] ? ((id (*)(id, SEL))objc_msgSend)(tc, sharedIOS) : nil;
-    return ax_snapshot(translator, resolver ?: translator, NSClassFromString(@"AXElement"),
-                       NSClassFromString(@"AXUIElement"), app_opened_pid);
+    return ax_snapshot_scoped(translator, resolver ?: translator, NSClassFromString(@"AXElement"),
+                              NSClassFromString(@"AXUIElement"), app_opened_pid, maxDepth, maxNodes);
 }
 
 static void ax_apply(NSString *ctl, double afterSecs, BOOL *autodone)

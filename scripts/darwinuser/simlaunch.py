@@ -1383,7 +1383,12 @@ def screenshot_test():
         noenv = {k: v for k, v in os.environ.items() if k != "INIX_APPSNAP"}
         for args, why in (([ "--screenshot", os.path.join(base, "x.png"), "a.app"], "INIX_APPSNAP"), (["--springboard", "--until-exit", "--screenshot", "x.png", "a.app"], "--until-exit"),
                           (["--io-screenshots", "a.app"], "--io-screenshots needs --springboard"), (["--until-exit", "--done-file", "done", "a.app"], "--done-file does not go with"), (["--springboard", "--io-screenshots", "--screenshot", "x.png", "a.app"], "--io-screenshots does not go with"),
-                          (["--ax-translator", "5", "a.app"], "--ax-translator needs --springboard"), (["--springboard", "--ax-translator", "soon", "a.app"], "--ax-translator takes SECONDS")):
+                          (["--ax-translator", "5", "a.app"], "--ax-translator needs --springboard"), (["--springboard", "--ax-translator", "soon", "a.app"], "--ax-translator takes SECONDS"),
+                          (["--springboard", "--ax-max-depth", "4", "a.app"], "--ax-max-depth and --ax-max-nodes need --ax-translator"),
+                          (["--springboard", "--ax-translator", "0", "--ax-max-depth", "0", "a.app"], "--ax-max-depth takes an integer in 1..64"),
+                          (["--springboard", "--ax-translator", "0", "--ax-max-depth", "65", "a.app"], "--ax-max-depth takes an integer in 1..64"),
+                          (["--springboard", "--ax-translator", "0", "--ax-max-nodes", "0", "a.app"], "--ax-max-nodes takes an integer in 1..10000"),
+                          (["--springboard", "--ax-translator", "0", "--ax-max-nodes", "10001", "a.app"], "--ax-max-nodes takes an integer in 1..10000")):
             r = subprocess.run([sys.executable, "-I", os.path.abspath(__file__)] + args, capture_output=True, text=True, env=noenv)
             if r.returncode != 2 or why not in r.stderr: bad.append("%s: exit %d, stderr %r" % (args, r.returncode, r.stderr[-200:]))
         sp = os.path.join(HERE, "..", "..", ".github", "actions", "setup", "setup.sh")
@@ -2882,7 +2887,7 @@ def main(argv):
     if argv == ["--self-test"]: self_test(); sys.exit(0)
     if argv == ["--self-test-screenshot"]: screenshot_test(); sys.exit(0)
     alive_s, limit, want, until_exit, device = 5.0, 600, None, False, os.environ.get("INIX_SIM_DEVICE") or None
-    wait_logs, wait_log_exact, shot, io_shots, ax_after, install_apps = [], False, None, False, None, []
+    wait_logs, wait_log_exact, shot, io_shots, ax_after, ax_max_depth, ax_max_nodes, install_apps = [], False, None, False, None, None, None, []
     done_file = None
     springboard = os.environ.get("INIX_SIM_SPRINGBOARD") == "1"
     voiceover_groups = os.environ.get("INIX_SIM_VOICEOVER_GROUPS") == "1"
@@ -2908,6 +2913,14 @@ def main(argv):
             try: ax_after = float(argv[1])
             except ValueError: die(2, "--ax-translator takes SECONDS")
             argv = argv[2:]
+        elif argv[0] == "--ax-max-depth" and len(argv) > 1:   # mo-9i927c: capped-scope accessibility traversal depth limit
+            if not re.fullmatch(r"[0-9]+", argv[1]) or not (1 <= int(argv[1]) <= 64):
+                die(2, "--ax-max-depth takes an integer in 1..64")
+            ax_max_depth = int(argv[1]); argv = argv[2:]
+        elif argv[0] == "--ax-max-nodes" and len(argv) > 1:   # mo-9i927c: capped-scope accessibility traversal node limit
+            if not re.fullmatch(r"[0-9]+", argv[1]) or not (1 <= int(argv[1]) <= 10000):
+                die(2, "--ax-max-nodes takes an integer in 1..10000")
+            ax_max_nodes = int(argv[1]); argv = argv[2:]
         elif argv[0] == "--screenshot" and len(argv) > 1:
             if not argv[1]: die(2, "--screenshot takes a PATH")
             shot = os.path.abspath(argv[1]); argv = argv[2:]
@@ -2941,6 +2954,8 @@ def main(argv):
     if io_shots and not springboard: die(2, "--io-screenshots needs --springboard (the frames are SpringBoard's and the app's)")
     if io_shots and (until_exit or shot): die(2, "--io-screenshots does not go with --until-exit or --screenshot (the device starts with the Dynamic Island, and `simctl io` takes the screenshots)")
     if ax_after is not None and not springboard: die(2, "--ax-translator needs --springboard (the bridge asks for the frontmost app's tree)")
+    if (ax_max_depth is not None or ax_max_nodes is not None) and ax_after is None:
+        die(2, "--ax-max-depth and --ax-max-nodes need --ax-translator")
     if wait_logs and until_exit: die(2, "--wait-log does not go with --until-exit (that has no liveness window to start)")
     if wait_log_exact and not wait_logs: die(2, "--wait-log-exact needs --wait-log TEXT")
     if install_apps and not springboard: die(2, "--install-app needs --springboard (installd installs the extra app through simbridge)")
@@ -3168,6 +3183,8 @@ def main(argv):
             ["INIX_BRIDGE_SHELL_ID=" + shell_id] if shell_id != "com.apple.springboard" else []) + (
             ["INIX_BRIDGE_CTL=" + ctl] if io_shots or ax_after is not None else []) + (
             ["INIX_BRIDGE_AX_AFTER=%g" % ax_after] if ax_after is not None else []) + (
+            ["INIX_BRIDGE_AX_MAX_DEPTH=%d" % ax_max_depth] if ax_max_depth is not None else []) + (
+            ["INIX_BRIDGE_AX_MAX_NODES=%d" % ax_max_nodes] if ax_max_nodes is not None else []) + (
             ["INIX_BRIDGE_INSTALL_EXTRA=" + ":".join(install_apps)] if install_apps else []) + (
             bridge_mode(xcuitest, by_shell)) + bridge_shown(cat) + (
             ["INIX_BRIDGE_WARM_VOICEOVER=1"] if (xcuitest and voiceover_groups) else []) + (

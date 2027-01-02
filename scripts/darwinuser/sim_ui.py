@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """sim-ui: the accessibility and input commands of an iNIX simulator device, shaped like `idb ui ...` (14.INIX-811, 14.INIX-812).
 
-  sim-ui [--json] ui describe-all [--udid UDID] [--home DIR] [--json] [--nested] [--ax-lines FILE | --translator FILE [--expect-pid N]] [--app-label NAME] [--pid N]
-  sim-ui [--json] ui describe-point X Y [--udid UDID] [--home DIR] [--json] [--ax-lines FILE] [--app-label NAME] [--pid N]
+  sim-ui [--json] ui describe-all [--udid UDID] [--home DIR] [--json] [--nested] [--ax-lines FILE | --translator FILE [--expect-pid N]] [--max-depth N] [--max-nodes N] [--with-scope] [--fail-on-truncated] [--app-label NAME] [--pid N]
+  sim-ui [--json] ui describe-point X Y [--udid UDID] [--home DIR] [--json] [--ax-lines FILE | --translator FILE [--expect-pid N]] [--max-depth N] [--max-nodes N] [--fail-on-truncated] [--app-label NAME] [--pid N]
 
 The words and the places of the options are idb's (fb-idb 1.1.x): the subcommand group `ui`, the command, then `--udid` and `--json`
 after the command (a consumer iOS panel also puts `--json` before `ui`; both work). The output is idb's JSON: a list of element
@@ -408,14 +408,61 @@ def translator_reply(opts, *, raise_errors=False):
     return None
 
 
+def _parse_optional_scope_opts(opts, *, allow_with_scope=True):
+    sim_axt = _load_sim_axt()
+    has_scope_opt = any(k in opts for k in ("max-depth", "max-nodes", "with-scope", "fail-on-truncated"))
+    if not allow_with_scope and opts.get("with-scope"):
+        die("ui describe-point does not support --with-scope", 2)
+    try:
+        max_depth = (
+            _parse_positive_int_opt(opts, "max-depth", None, sim_axt.HARD_AX_MAX_DEPTH)
+            if "max-depth" in opts else None
+        )
+        max_nodes = (
+            _parse_positive_int_opt(opts, "max-nodes", None, sim_axt.HARD_AX_MAX_NODES)
+            if "max-nodes" in opts else None
+        )
+    except ValueError as ex:
+        die(str(ex), 2)
+    return max_depth, max_nodes, bool(opts.get("with-scope")), bool(opts.get("fail-on-truncated")), has_scope_opt
+
+
+def _warn_if_truncated(sim_axt, scope_meta):
+    msg = sim_axt.format_truncation_warning(scope_meta)
+    if msg:
+        sys.stderr.write(msg + "\n")
+
+
 def cmd_describe_all(words, opts):
     if words:
         die("ui describe-all takes no arguments", 2)
+    max_depth, max_nodes, with_scope, fail_on_truncated, has_scope_opt = _parse_optional_scope_opts(opts, allow_with_scope=True)
     tr = translator_reply(opts)
     if tr is not None:
-        import sim_axt
-        flat = sim_axt.describe_all(tr, element)
+        sim_axt = _load_sim_axt()
+        try:
+            if with_scope:
+                return sim_axt.describe_scoped(
+                    tr,
+                    element,
+                    max_depth=max_depth,
+                    max_nodes=max_nodes,
+                    nested=bool(opts.get("nested")),
+                    strict_complete=fail_on_truncated,
+                )
+            scoped, scope_meta = sim_axt.apply_scope(
+                tr,
+                max_depth=max_depth,
+                max_nodes=max_nodes,
+                strict_complete=fail_on_truncated,
+            )
+            flat = sim_axt.describe_all(scoped, element)
+            _warn_if_truncated(sim_axt, scope_meta)
+        except sim_axt.AxtError as ex:
+            die(str(ex), 1)
         return nested(flat) if opts.get("nested") else flat
+    if has_scope_opt:
+        die("--max-depth, --max-nodes, --with-scope, and --fail-on-truncated require an accessibility translator reply", 2)
     recs, label, pid = source(opts)
     flat = describe_all(recs, label, pid)
     return nested(flat) if opts.get("nested") else flat
@@ -428,13 +475,26 @@ def cmd_describe_point(words, opts):
         x, y = float(words[0]), float(words[1])
     except ValueError:
         die("ui describe-point: X and Y are numbers", 2)
+    max_depth, max_nodes, _with_scope, fail_on_truncated, has_scope_opt = _parse_optional_scope_opts(opts, allow_with_scope=False)
     tr = translator_reply(opts)
     if tr is not None:
-        import sim_axt
-        hit = sim_axt.describe_point(tr, x, y, element)
+        sim_axt = _load_sim_axt()
+        try:
+            scoped, scope_meta = sim_axt.apply_scope(
+                tr,
+                max_depth=max_depth,
+                max_nodes=max_nodes,
+                strict_complete=fail_on_truncated,
+            )
+            hit = sim_axt.describe_point(scoped, x, y, element)
+        except sim_axt.AxtError as ex:
+            die(str(ex), 1)
+        _warn_if_truncated(sim_axt, scope_meta)
         if hit is None:
             die(NO_TRANSLATION)
         return hit
+    if has_scope_opt:
+        die("--max-depth, --max-nodes, and --fail-on-truncated require an accessibility translator reply", 2)
     recs, label, pid = source(opts)
     hit = describe_point([e for e, _ in all_elements(recs, label, pid)], x, y)
     if hit is None:
@@ -576,7 +636,7 @@ def cmd_move_forward(words, opts, out=None):
     )
     if words:
         die(usage, 2)
-    for ignored in ("pid", "app-label", "ax-lines"):
+    for ignored in ("pid", "app-label", "ax-lines", "max-depth", "max-nodes", "with-scope", "fail-on-truncated"):
         if ignored in opts:
             die("move-forward does not support --%s" % ignored, 2)
     sim_axt = _load_sim_axt()
@@ -628,8 +688,8 @@ def cmd_move_forward(words, opts, out=None):
 
 
 UI_COMMANDS = {"describe-all": cmd_describe_all, "describe-point": cmd_describe_point}
-VALUE_OPTIONS = ("udid", "home", "ax-lines", "translator", "expect-pid", "app-label", "pid", "spool", "duration", "delta", "size", "target", "at", "units", "dz", "spread", "angle", "timestamps", "timestamps-file", "target-hz", "unit", "jank-multiplier", "max-attempts", "initial-delay-ms", "max-delay-ms", "max-total-ms", "backoff")
-FLAG_OPTIONS = ("json", "nested", "any-pid", "home-indicator", "fail-on-jank")
+VALUE_OPTIONS = ("udid", "home", "ax-lines", "translator", "expect-pid", "app-label", "pid", "spool", "duration", "delta", "size", "target", "at", "units", "dz", "spread", "angle", "timestamps", "timestamps-file", "target-hz", "unit", "jank-multiplier", "max-attempts", "initial-delay-ms", "max-delay-ms", "max-total-ms", "backoff", "max-depth", "max-nodes")
+FLAG_OPTIONS = ("json", "nested", "any-pid", "home-indicator", "fail-on-jank", "with-scope", "fail-on-truncated")
 
 
 def INPUT_COMMANDS():
