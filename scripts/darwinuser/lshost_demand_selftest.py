@@ -77,7 +77,7 @@ static pid_t ljob_start(struct ljob *job)
     return job->pid = 42;
 }
 
-static int is_sink(const char *name) { return !strcmp(name, "sink"); }
+static int is_sink(const char *name) { return !strcmp(name, "sink") || !strcmp(name, "com.apple.xpc.sim.launchd.rendezvous"); }
 static int is_indigo(const char *name) { return 0; }
 static int is_xsvc(const char *name) { return !strcmp(name, "instance"); }
 static struct sjob { int pid, done, xpcsvc; const char *svcs; } sj[4];
@@ -555,6 +555,8 @@ int main(int argc, char **argv)
     int automatic = service_entry("auto", "auto");
     int manual = service_entry("manual", "manual");
     assert(service_entry("sink", "sink") >= 0);
+    int rdv_e = service_entry("com.apple.xpc.sim.launchd.rendezvous", "com.apple.xpc.sim.launchd.rendezvous");
+    assert(rdv_e >= 0 && g_rendezvous_e == rdv_e && reg[rdv_e].moved == 1);
     int instance = service_entry("instance", "instance@one");
     assert(instance >= 0);
     assert(service_entry("not-an-xpc-service", "instance@two") == -1);
@@ -688,6 +690,7 @@ int main(void)
     setenv("LSHOST_SINK", "com.example.log", 1);
     unsetenv("LSHOST_NOROUTINE");
     assert(is_sink("com.example.log") && !is_noroutine("com.example.log") && !is_sink("com.example.power"));
+    assert(is_sink("com.apple.xpc.sim.launchd.rendezvous") && !is_noroutine("com.apple.xpc.sim.launchd.rendezvous"));
     setenv("LSHOST_NOROUTINE", "com.example.other,com.example.power", 1);
     assert(is_sink("com.example.power") && is_noroutine("com.example.power") && !is_noroutine("com.example.log") && !is_noroutine("com.example.pow"));
     mach_msg_header_t h = {MACH_MSGH_BITS(18, 17), 36, 77, 88, 0, 73022};
@@ -759,3 +762,598 @@ assert "if (live_ext && r >= 0 && reg[r].port != MACH_PORT_NULL" in source, "put
 assert "xsvc_dict_ext(j, items, items + strlen(items), sub_raw, e);" in source, "0x3ef must preserve _AdditionalSubServices in j->xsd"
 assert 'wkey(&d, "_AdditionalSubServices");' in source, "xsvc_dict_ext must write _AdditionalSubServices into j->xsd"
 assert "name = ext_lookup_name(ext_name, sizeof ext_name, orig_name, subsvc);" in source, "0x32c must resolve subservice endpoint via ext_lookup_name"
+
+# mo-9mom7r: host trampoline rendezvous (0x2c3 -> 0x327) and launchd_sim check-in (0x2c4 -> 0x328)
+rdv_block = source[source.index("#define SIM_RENDEZVOUS_SERVICE"):source.index("/* 14.INIX-936: the active host HID service")]
+# Replace kill()-based liveness check in the host harness so fake PIDs are deterministic.
+rdv_block_host = re.sub(
+    r"static int sim_rendezvous_pid_dead\(unsigned pid\)\n\{.*?\n\}",
+    "static unsigned fake_dead_pid;\nstatic int sim_rendezvous_pid_dead(unsigned pid) { return pid != 0 && pid == fake_dead_pid; }",
+    rdv_block,
+    count=1,
+    flags=re.DOTALL,
+)
+assert "fake_dead_pid" in rdv_block_host, "Failed to inject deterministic sim_rendezvous_pid_dead hook"
+
+rendezvous_test = r"""
+#define _GNU_SOURCE
+#include <assert.h>
+#include <errno.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/types.h>
+
+typedef uint32_t mach_port_t;
+typedef uint32_t mach_msg_bits_t;
+typedef uint32_t mach_msg_size_t;
+typedef int32_t mach_msg_id_t;
+typedef uint32_t mach_msg_type_name_t;
+typedef uint32_t mach_msg_descriptor_type_t;
+typedef int32_t kern_return_t;
+
+typedef struct {
+    mach_msg_bits_t msgh_bits;
+    mach_msg_size_t msgh_size;
+    mach_port_t msgh_remote_port;
+    mach_port_t msgh_local_port;
+    mach_port_t msgh_voucher_port;
+    mach_msg_id_t msgh_id;
+} mach_msg_header_t;
+
+typedef struct {
+    uint32_t msgh_descriptor_count;
+} mach_msg_body_t;
+
+typedef struct {
+    mach_port_t name;
+    mach_msg_size_t pad1;
+    uint16_t pad2;
+    uint8_t disposition;
+    uint8_t type;
+} mach_msg_port_descriptor_t;
+
+typedef struct {
+    uint8_t mig_vers, if_vers, reserved1, mig_encoding, int_rep, char_rep, float_rep, reserved2;
+} NDR_record_t;
+
+typedef struct {
+    mach_msg_header_t Head;
+    NDR_record_t NDR;
+    kern_return_t RetCode;
+} mig_reply_error_t;
+
+typedef struct { uint32_t val[2]; } security_token_t;
+typedef struct { uint32_t val[8]; } audit_token_t;
+
+typedef struct {
+    uint32_t msgh_trailer_type;
+    uint32_t msgh_trailer_size;
+    uint32_t msgh_seqno;
+    security_token_t msgh_sender;
+    audit_token_t msgh_audit;
+} mach_msg_audit_trailer_t;
+
+_Static_assert(sizeof(mach_msg_header_t) == 24, "mach_msg_header_t must be 24 bytes");
+_Static_assert(sizeof(mach_msg_body_t) == 4, "mach_msg_body_t must be 4 bytes");
+_Static_assert(sizeof(mach_msg_port_descriptor_t) == 12, "mach_msg_port_descriptor_t must be 12 bytes");
+_Static_assert(sizeof(mig_reply_error_t) == 36, "mig_reply_error_t must be 36 bytes");
+_Static_assert(sizeof(mach_msg_audit_trailer_t) == 52, "mach_msg_audit_trailer_t must be 52 bytes");
+
+static const NDR_record_t NDR_record = {0, 0, 0, 0, 1, 0, 0, 0};
+
+enum {
+    MACH_PORT_NULL = 0,
+    KERN_SUCCESS = 0,
+    KERN_INVALID_ARGUMENT = 4,
+    KERN_RESOURCE_SHORTAGE = 6,
+    MIG_BAD_ARGUMENTS = -304,
+    MACH_PORT_RIGHT_RECEIVE = 1,
+    MACH_MSG_TYPE_MOVE_RECEIVE = 16,
+    MACH_MSG_TYPE_PORT_RECEIVE = 16,
+    MACH_MSG_TYPE_MOVE_SEND = 17,
+    MACH_MSG_TYPE_PORT_SEND = 17,
+    MACH_MSG_TYPE_MOVE_SEND_ONCE = 18,
+    MACH_MSG_TYPE_PORT_SEND_ONCE = 18,
+    MACH_MSG_TYPE_COPY_SEND = 19,
+    MACH_MSG_PORT_DESCRIPTOR = 0,
+    MACH_MSG_OOL_DESCRIPTOR = 1,
+    MACH_MSG_TRAILER_FORMAT_0 = 0,
+    MACH_SEND_MSG = 1,
+    MACH_SEND_TIMEOUT = 16,
+    MACH_SEND_INVALID_DEST = 0x10000003
+};
+#define MACH_MSGH_BITS_COMPLEX 0x80000000u
+#define MACH_MSGH_BITS(remote, local) ((remote) | ((local) << 8))
+#define MACH_MSGH_BITS_REMOTE(bits) ((bits) & 0x1fu)
+
+static int mach_task_self(void) { return 1; }
+
+static struct {
+    char name[192];
+    mach_port_t port;
+    int moved;
+    unsigned cpid;
+    unsigned scope_pid;
+    int loaded_job;
+    unsigned char nonlaunching;
+    unsigned char pd_armed;
+} reg[16];
+static int nreg;
+
+static mach_port_t next_alloc_port = 0x9000;
+static kern_return_t alloc_result = KERN_SUCCESS;
+static int alloc_calls;
+static mach_port_t released_ports[64];
+static int nreleased;
+static int destroy_calls;
+static mach_port_t destroyed_remote;
+static mach_port_t destroyed_desc_port;
+
+static unsigned char last_sent[128];
+static mach_msg_size_t last_sent_size;
+static int send_calls;
+static kern_return_t send_result = KERN_SUCCESS;
+
+static kern_return_t mach_port_allocate(int task, int right, mach_port_t *p)
+{
+    (void)task;
+    assert(right == MACH_PORT_RIGHT_RECEIVE);
+    alloc_calls++;
+    if (alloc_result != KERN_SUCCESS) {
+        *p = MACH_PORT_NULL;
+        return alloc_result;
+    }
+    *p = ++next_alloc_port;
+    return KERN_SUCCESS;
+}
+
+static kern_return_t mach_port_mod_refs(int task, mach_port_t port, int right, int delta)
+{
+    (void)task;
+    assert(right == MACH_PORT_RIGHT_RECEIVE && delta == -1 && port != MACH_PORT_NULL);
+    if (nreleased < 64) released_ports[nreleased++] = port;
+    return KERN_SUCCESS;
+}
+
+static kern_return_t mach_msg(mach_msg_header_t *h, int opt, mach_msg_size_t sz, mach_msg_size_t rsz,
+                              mach_port_t rname, uint32_t tmo, mach_port_t notify)
+{
+    assert(opt == (MACH_SEND_MSG | MACH_SEND_TIMEOUT));
+    assert(rsz == 0 && rname == MACH_PORT_NULL && tmo == 0 && notify == MACH_PORT_NULL);
+    assert(sz <= sizeof last_sent);
+    send_calls++;
+    last_sent_size = sz;
+    memcpy(last_sent, h, sz);
+    return send_result;
+}
+
+static void mach_msg_destroy(mach_msg_header_t *h)
+{
+    destroy_calls++;
+    destroyed_remote = h->msgh_remote_port;
+    destroyed_desc_port = MACH_PORT_NULL;
+    if ((h->msgh_bits & MACH_MSGH_BITS_COMPLEX) &&
+        h->msgh_size >= sizeof(mach_msg_header_t) + sizeof(mach_msg_body_t) + sizeof(mach_msg_port_descriptor_t)) {
+        mach_msg_body_t *bd = (mach_msg_body_t *)(h + 1);
+        mach_msg_port_descriptor_t *pd = (mach_msg_port_descriptor_t *)(bd + 1);
+        if (bd->msgh_descriptor_count >= 1) destroyed_desc_port = pd->name;
+    }
+}
+""" + rdv_block_host + r"""
+
+typedef struct {
+    mach_msg_header_t h;
+    mach_msg_body_t bd;
+    mach_msg_port_descriptor_t d;
+} rdv_complex_t;
+_Static_assert(sizeof(rdv_complex_t) == 40, "rdv_complex_t must be 40 bytes");
+
+static void reset_counters(void)
+{
+    alloc_calls = 0;
+    nreleased = 0;
+    destroy_calls = 0;
+    destroyed_remote = MACH_PORT_NULL;
+    destroyed_desc_port = MACH_PORT_NULL;
+    send_calls = 0;
+    last_sent_size = 0;
+    memset(last_sent, 0, sizeof last_sent);
+    send_result = KERN_SUCCESS;
+    alloc_result = KERN_SUCCESS;
+    fake_dead_pid = 0;
+}
+
+static void make_0x2c3(rdv_complex_t *m, mach_port_t reply, mach_msg_type_name_t rdisp,
+                       mach_port_t port, uint8_t pdisp, uint8_t ptype, uint32_t dcnt)
+{
+    memset(m, 0, sizeof *m);
+    m->h.msgh_bits = MACH_MSGH_BITS(rdisp, 0) | MACH_MSGH_BITS_COMPLEX;
+    m->h.msgh_size = sizeof *m;
+    m->h.msgh_remote_port = reply;
+    m->h.msgh_id = (mach_msg_id_t)ROUTINE_SIM_RENDEZVOUS;
+    m->bd.msgh_descriptor_count = dcnt;
+    m->d.name = port;
+    m->d.disposition = pdisp;
+    m->d.type = ptype;
+}
+
+static void make_0x2c4(mach_msg_header_t *h, mach_port_t reply, mach_msg_type_name_t rdisp)
+{
+    memset(h, 0, sizeof *h);
+    h->msgh_bits = MACH_MSGH_BITS(rdisp, 0);
+    h->msgh_size = sizeof *h;
+    h->msgh_remote_port = reply;
+    h->msgh_id = (mach_msg_id_t)ROUTINE_SIM_CHECKIN;
+}
+
+static void check_audit_pid_bounds(void)
+{
+    struct {
+        mach_msg_header_t h;
+        mach_msg_audit_trailer_t tr;
+    } simple;
+    memset(&simple, 0, sizeof simple);
+    simple.h.msgh_size = sizeof simple.h;
+    simple.tr.msgh_trailer_type = MACH_MSG_TRAILER_FORMAT_0;
+    simple.tr.msgh_trailer_size = sizeof simple.tr;
+    simple.tr.msgh_audit.val[5] = 4242;
+    assert(sim_rendezvous_audit_pid(&simple.h, sizeof simple) == 4242);
+
+    /* Truncated buffer, invalid trailer type/size, bad msgh_size and overflow sizes fail closed to 0. */
+    assert(sim_rendezvous_audit_pid(&simple.h, sizeof simple - 1) == 0);
+    assert(sim_rendezvous_audit_pid(NULL, sizeof simple) == 0);
+    simple.tr.msgh_trailer_type = 99;
+    assert(sim_rendezvous_audit_pid(&simple.h, sizeof simple) == 0);
+    simple.tr.msgh_trailer_type = MACH_MSG_TRAILER_FORMAT_0;
+    simple.tr.msgh_trailer_size = sizeof simple.tr - 4;
+    assert(sim_rendezvous_audit_pid(&simple.h, sizeof simple) == 0);
+    simple.tr.msgh_trailer_size = sizeof simple.tr;
+    simple.h.msgh_size = sizeof simple.h - 4;
+    assert(sim_rendezvous_audit_pid(&simple.h, sizeof simple) == 0);
+    simple.h.msgh_size = 0xfffffffdu;
+    assert(sim_rendezvous_audit_pid(&simple.h, sizeof simple) == 0);
+
+    /* Complex 40-byte message + 52-byte audit trailer. */
+    struct {
+        rdv_complex_t c;
+        mach_msg_audit_trailer_t tr;
+    } cx;
+    memset(&cx, 0, sizeof cx);
+    cx.c.h.msgh_size = sizeof cx.c;
+    cx.tr.msgh_trailer_type = MACH_MSG_TRAILER_FORMAT_0;
+    cx.tr.msgh_trailer_size = sizeof cx.tr;
+    cx.tr.msgh_audit.val[5] = 7777;
+    assert(sim_rendezvous_audit_pid(&cx.c.h, sizeof cx) == 7777);
+}
+
+int main(void)
+{
+    check_audit_pid_bounds();
+
+    /* 1. Happy path: 0x2c3 deposit (PID 2001) -> 36-byte 0x327 reply, then 0x2c4 check-in -> 40-byte 0x328 complex reply. */
+    reset_counters();
+    rdv_complex_t dep;
+    make_0x2c3(&dep, 0x1001, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x4103, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 1);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 2001) == 1);
+    assert(send_calls == 1 && last_sent_size == 36);
+    mig_reply_error_t rep_err;
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert((rep_err.Head.msgh_bits & MACH_MSGH_BITS_COMPLEX) == 0);
+    assert(rep_err.Head.msgh_bits == MACH_MSGH_BITS(MACH_MSG_TYPE_MOVE_SEND_ONCE, 0));
+    assert(rep_err.Head.msgh_size == 36);
+    assert(rep_err.Head.msgh_remote_port == 0x1001);
+    assert(rep_err.Head.msgh_id == 0x327);
+    assert(rep_err.NDR.int_rep == 1 && rep_err.RetCode == KERN_SUCCESS);
+    assert(destroy_calls == 1 && destroyed_remote == MACH_PORT_NULL && destroyed_desc_port == MACH_PORT_NULL);
+
+    /* 2. Cross-PID isolation: PID 2002 calling 0x2c4 must NOT steal PID 2001's port 0x4103. */
+    reset_counters();
+    mach_msg_header_t chk;
+    make_0x2c4(&chk, 0x1002, MACH_MSG_TYPE_MOVE_SEND_ONCE);
+    assert(sim_rendezvous_handle(&chk, sizeof chk, 2002) == 1);
+    assert(alloc_calls == 1 && send_calls == 1 && last_sent_size == 40);
+    rdv_complex_t chk_rep;
+    memcpy(&chk_rep, last_sent, sizeof chk_rep);
+    assert(chk_rep.h.msgh_bits == (MACH_MSGH_BITS(MACH_MSG_TYPE_MOVE_SEND_ONCE, 0) | MACH_MSGH_BITS_COMPLEX));
+    assert(chk_rep.h.msgh_size == 40 && chk_rep.h.msgh_id == 0x328 && chk_rep.h.msgh_remote_port == 0x1002);
+    assert(chk_rep.bd.msgh_descriptor_count == 1);
+    assert(chk_rep.d.type == MACH_MSG_PORT_DESCRIPTOR && chk_rep.d.disposition == MACH_MSG_TYPE_MOVE_RECEIVE);
+    assert(chk_rep.d.name != 0x4103 && chk_rep.d.name == next_alloc_port);
+    assert(destroy_calls == 1 && destroyed_remote == MACH_PORT_NULL);
+
+    /* 3. PID 2001 calls 0x2c4 and receives its exact deposited port 0x4103 (no fresh allocation). */
+    reset_counters();
+    make_0x2c4(&chk, 0x1003, MACH_MSG_TYPE_MOVE_SEND);
+    assert(sim_rendezvous_handle(&chk, sizeof chk, 2001) == 1);
+    assert(alloc_calls == 0 && send_calls == 1 && last_sent_size == 40);
+    memcpy(&chk_rep, last_sent, sizeof chk_rep);
+    assert(chk_rep.h.msgh_bits == (MACH_MSGH_BITS(MACH_MSG_TYPE_MOVE_SEND, 0) | MACH_MSGH_BITS_COMPLEX));
+    assert(chk_rep.h.msgh_id == 0x328 && chk_rep.d.name == 0x4103 && chk_rep.d.disposition == MACH_MSG_TYPE_MOVE_RECEIVE);
+
+    /* 4. A second 0x2c4 from PID 2001 cannot replay 0x4103; it allocates a fresh receive port. */
+    reset_counters();
+    make_0x2c4(&chk, 0x1004, MACH_MSG_TYPE_MOVE_SEND_ONCE);
+    assert(sim_rendezvous_handle(&chk, sizeof chk, 2001) == 1);
+    assert(alloc_calls == 1 && send_calls == 1 && last_sent_size == 40);
+    memcpy(&chk_rep, last_sent, sizeof chk_rep);
+    assert(chk_rep.d.name != 0x4103 && chk_rep.d.name == next_alloc_port);
+
+    /* 5. Re-deposit by the same PID releases the previous untracked port without leaking. */
+    reset_counters();
+    make_0x2c3(&dep, 0x1005, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x4201, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 1);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 3001) == 1);
+    make_0x2c3(&dep, 0x1006, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x4202, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 1);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 3001) == 1);
+    assert(nreleased == 1 && released_ports[0] == 0x4201);
+    assert(sim_rendezvous_take(3001) == 0x4202);
+
+    /* 6. Child exit drops untracked port via mach_port_mod_refs, and restores tracked reg[e] without destroying it. */
+    reset_counters();
+    assert(sim_rendezvous_store(3002, 0x4301) == KERN_SUCCESS);
+    sim_rendezvous_drop(3002);
+    assert(nreleased == 1 && released_ports[0] == 0x4301 && sim_rendezvous_take(3002) == MACH_PORT_NULL);
+
+    reset_counters();
+    strcpy(reg[0].name, "com.apple.CoreSimulator.SimDevice.TEST");
+    reg[0].port = 0x4401;
+    reg[0].moved = 1;
+    reg[0].cpid = 3003;
+    reg[0].pd_armed = 1;
+    nreg = 1;
+    assert(sim_rendezvous_store(3003, 0x4401) == KERN_SUCCESS);
+    sim_rendezvous_drop(3003);
+    assert(nreleased == 0 && reg[0].moved == 0 && reg[0].cpid == 0 && reg[0].pd_armed == 0);
+    nreg = 0;
+
+    /* 7. Table full returns KERN_RESOURCE_SHORTAGE and leaves incoming port for mach_msg_destroy; dead PID is reclaimed. */
+    reset_counters();
+    for (unsigned i = 0; i < MAX_SIM_RENDEZVOUS; i++)
+        assert(sim_rendezvous_store(5000 + i, 0x5000 + i) == KERN_SUCCESS);
+    make_0x2c3(&dep, 0x1007, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x5999, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 1);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 6000) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x327 && rep_err.RetCode == KERN_RESOURCE_SHORTAGE);
+    assert(destroyed_desc_port == 0x5999);
+
+    reset_counters();
+    fake_dead_pid = 5005;
+    make_0x2c3(&dep, 0x1008, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x5999, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 1);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 6000) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x327 && rep_err.RetCode == KERN_SUCCESS);
+    assert(nreleased == 1 && released_ports[0] == 0x5005 && destroyed_desc_port == MACH_PORT_NULL);
+    for (unsigned i = 0; i < MAX_SIM_RENDEZVOUS; i++) sim_rendezvous_drop((pid_t)(5000 + i));
+    sim_rendezvous_drop(6000);
+
+    /* 8. Malformed 0x2c3 requests all return MIG_BAD_ARGUMENTS (id 0x327) and destroy incoming rights. */
+    /* 8a. Non-complex 0x2c3 */
+    reset_counters();
+    make_0x2c4(&chk, 0x1010, MACH_MSG_TYPE_MOVE_SEND_ONCE);
+    chk.msgh_id = (mach_msg_id_t)ROUTINE_SIM_RENDEZVOUS;
+    assert(sim_rendezvous_handle(&chk, sizeof chk, 7001) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x327 && rep_err.RetCode == MIG_BAD_ARGUMENTS);
+
+    /* 8b. Truncated complex 0x2c3 */
+    reset_counters();
+    make_0x2c3(&dep, 0x1011, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x7001, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 1);
+    dep.h.msgh_size = sizeof dep - 4;
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 7001) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x327 && rep_err.RetCode == MIG_BAD_ARGUMENTS);
+
+    /* 8c. Wrong descriptor count (0 and 2) */
+    reset_counters();
+    make_0x2c3(&dep, 0x1012, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x7002, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 0);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 7001) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x327 && rep_err.RetCode == MIG_BAD_ARGUMENTS);
+
+    reset_counters();
+    make_0x2c3(&dep, 0x1013, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x7003, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 2);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 7001) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x327 && rep_err.RetCode == MIG_BAD_ARGUMENTS && destroyed_desc_port == 0x7003);
+
+    /* 8d. Wrong descriptor type (OOL) and wrong disposition (SEND instead of RECEIVE) */
+    reset_counters();
+    make_0x2c3(&dep, 0x1014, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x7004, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_OOL_DESCRIPTOR, 1);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 7001) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x327 && rep_err.RetCode == MIG_BAD_ARGUMENTS);
+
+    reset_counters();
+    make_0x2c3(&dep, 0x1015, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x7005, MACH_MSG_TYPE_PORT_SEND, MACH_MSG_PORT_DESCRIPTOR, 1);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 7001) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x327 && rep_err.RetCode == MIG_BAD_ARGUMENTS && destroyed_desc_port == 0x7005);
+
+    /* 8e. NULL port name or zero audit PID */
+    reset_counters();
+    make_0x2c3(&dep, 0x1016, MACH_MSG_TYPE_MOVE_SEND_ONCE, MACH_PORT_NULL, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 1);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 7001) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x327 && rep_err.RetCode == MIG_BAD_ARGUMENTS);
+
+    reset_counters();
+    make_0x2c3(&dep, 0x1017, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x7006, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 1);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 0) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x327 && rep_err.RetCode == MIG_BAD_ARGUMENTS && destroyed_desc_port == 0x7006);
+
+    /* 9. Malformed / error 0x2c4 requests and send-failure cleanup. */
+    /* 9a. Complex 0x2c4 -> MIG_BAD_ARGUMENTS (0x328) */
+    reset_counters();
+    make_0x2c3(&dep, 0x1020, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x7010, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 1);
+    dep.h.msgh_id = (mach_msg_id_t)ROUTINE_SIM_CHECKIN;
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 7002) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x328 && rep_err.RetCode == MIG_BAD_ARGUMENTS && alloc_calls == 0);
+
+    /* 9b. Oversized 0x2c4 -> MIG_BAD_ARGUMENTS (0x328) */
+    reset_counters();
+    make_0x2c4(&chk, 0x1021, MACH_MSG_TYPE_MOVE_SEND_ONCE);
+    chk.msgh_size = 32;
+    assert(sim_rendezvous_handle(&chk, 64, 7002) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x328 && rep_err.RetCode == MIG_BAD_ARGUMENTS && alloc_calls == 0);
+
+    /* 9c. Missing reply port on 0x2c4 must NOT pop deposited port or allocate fresh port. */
+    reset_counters();
+    assert(sim_rendezvous_store(7003, 0x7030) == KERN_SUCCESS);
+    make_0x2c4(&chk, MACH_PORT_NULL, MACH_MSG_TYPE_MOVE_SEND_ONCE);
+    assert(sim_rendezvous_handle(&chk, sizeof chk, 7003) == 1);
+    assert(send_calls == 0 && alloc_calls == 0 && sim_rendezvous_take(7003) == 0x7030);
+
+    /* 9d. Fresh allocation failure on 0x2c4 replies with KERN_RESOURCE_SHORTAGE. */
+    reset_counters();
+    alloc_result = KERN_RESOURCE_SHORTAGE;
+    make_0x2c4(&chk, 0x1022, MACH_MSG_TYPE_MOVE_SEND_ONCE);
+    assert(sim_rendezvous_handle(&chk, sizeof chk, 7004) == 1);
+    memcpy(&rep_err, last_sent, sizeof rep_err);
+    assert(rep_err.Head.msgh_id == 0x328 && rep_err.RetCode == KERN_RESOURCE_SHORTAGE);
+
+    /* 9e. Send failure on 0x2c4 releases the receive port and preserves reply port for mach_msg_destroy. */
+    reset_counters();
+    send_result = MACH_SEND_INVALID_DEST;
+    assert(sim_rendezvous_store(7005, 0x7050) == KERN_SUCCESS);
+    make_0x2c4(&chk, 0x1023, MACH_MSG_TYPE_MOVE_SEND_ONCE);
+    assert(sim_rendezvous_handle(&chk, sizeof chk, 7005) == 1);
+    assert(nreleased == 1 && released_ports[0] == 0x7050 && destroyed_remote == 0x1023);
+
+    /* 9f. Send failure on 0x2c3 preserves reply port for mach_msg_destroy. */
+    reset_counters();
+    send_result = MACH_SEND_INVALID_DEST;
+    make_0x2c3(&dep, 0x1024, MACH_MSG_TYPE_MOVE_SEND_ONCE, 0x7060, MACH_MSG_TYPE_PORT_RECEIVE, MACH_MSG_PORT_DESCRIPTOR, 1);
+    assert(sim_rendezvous_handle(&dep.h, sizeof dep, 7006) == 1);
+    assert(destroyed_remote == 0x1024 && destroyed_desc_port == MACH_PORT_NULL);
+    sim_rendezvous_drop(7006);
+
+    /* 10. Out-of-bounds msgh_size > buf_cap and unknown msgh_id return 0 cleanly. */
+    reset_counters();
+    make_0x2c4(&chk, 0x1025, MACH_MSG_TYPE_MOVE_SEND_ONCE);
+    chk.msgh_size = 128;
+    assert(sim_rendezvous_handle(&chk, sizeof chk, 7007) == 0 && send_calls == 0);
+    make_0x2c4(&chk, 0x1026, MACH_MSG_TYPE_MOVE_SEND_ONCE);
+    chk.msgh_id = 0x2c5;
+    assert(sim_rendezvous_handle(&chk, sizeof chk, 7007) == 0 && send_calls == 0);
+
+    puts("lshost trampoline rendezvous 0x2c3/0x2c4 self-test passed");
+    return 0;
+}
+"""
+with tempfile.TemporaryDirectory(prefix="lshost-rendezvous-") as directory:
+    src = Path(directory) / "rendezvous.c"
+    binary = src.with_suffix("")
+    src.write_text(rendezvous_test)
+    cc = os.environ.get("CC", "cc")
+    cflags = ["-std=gnu11", "-O1", "-Wall", "-Werror"]
+    san = subprocess.run([cc, *cflags, "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined",
+                          str(src), "-o", str(binary)], capture_output=True)
+    if san.returncode != 0:
+        subprocess.run([cc, *cflags, str(src), "-o", str(binary)], check=True)
+    subprocess.run([str(binary)], check=True)
+
+# Structural guards for 0x2c3/0x2c4 routing and exit cleanup in lshost.c and simhost.c.
+assert 0 < serve.index("g_rendezvous_e >= 0 && m.h.msgh_local_port == reg[g_rendezvous_e].port") < serve.index("is_noroutine(reg[e].name))"), \
+    "serve_one must route com.apple.xpc.sim.launchd.rendezvous before noroutine/sink_free"
+assert "if (id == ROUTINE_SIM_RENDEZVOUS || id == ROUTINE_SIM_CHECKIN)" in serve, \
+    "serve_one must also handle 0x2c3/0x2c4 arriving on g_boot"
+assert source.count("sim_rendezvous_drop(") >= 5, \
+    "lshost.c must call sim_rendezvous_drop on spawned_add, ljob_exited, sjob_reap, and spool_reap"
+
+simhost_source = Path(__file__).with_name("fixtures").joinpath("simhost.c").read_text()
+assert "case 707:" in simhost_source and "case 708:" in simhost_source, "simhost.c must handle both 0x2c3 (707) and 0x2c4 (708)"
+assert "MACH_RCV_TRAILER_AUDIT" in simhost_source, "simhost.c must request audit trailer for per-PID rendezvous"
+assert "rdv_drop(pids[i]);" in simhost_source, "simhost.c must drop unclaimed rendezvous ports on child exit"
+
+simhost_rdv = simhost_source[simhost_source.index("#define MAX_SIM_RENDEZVOUS"):simhost_source.index("static pid_t spawn_child")]
+simhost_test = r"""
+#define _GNU_SOURCE
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/types.h>
+
+typedef uint32_t mach_port_t;
+typedef uint32_t mach_msg_bits_t;
+typedef uint32_t mach_msg_size_t;
+typedef int32_t mach_msg_id_t;
+typedef int32_t kern_return_t;
+
+typedef struct {
+    mach_msg_bits_t msgh_bits;
+    mach_msg_size_t msgh_size;
+    mach_port_t msgh_remote_port;
+    mach_port_t msgh_local_port;
+    mach_port_t msgh_voucher_port;
+    mach_msg_id_t msgh_id;
+} mach_msg_header_t;
+
+typedef struct { uint32_t val[2]; } security_token_t;
+typedef struct { uint32_t val[8]; } audit_token_t;
+
+typedef struct {
+    uint32_t msgh_trailer_type;
+    uint32_t msgh_trailer_size;
+    uint32_t msgh_seqno;
+    security_token_t msgh_sender;
+    audit_token_t msgh_audit;
+} mach_msg_audit_trailer_t;
+
+enum {
+    MACH_PORT_NULL = 0,
+    KERN_SUCCESS = 0,
+    KERN_INVALID_ARGUMENT = 4,
+    KERN_RESOURCE_SHORTAGE = 6,
+    MACH_PORT_RIGHT_RECEIVE = 1,
+    MACH_MSG_TRAILER_FORMAT_0 = 0
+};
+static int mach_task_self(void) { return 1; }
+static mach_port_t released[64];
+static int nreleased;
+static kern_return_t mach_port_mod_refs(int task, mach_port_t port, int right, int delta)
+{
+    (void)task;
+    assert(right == MACH_PORT_RIGHT_RECEIVE && delta == -1 && port != MACH_PORT_NULL);
+    released[nreleased++] = port;
+    return KERN_SUCCESS;
+}
+""" + simhost_rdv + r"""
+int main(void)
+{
+    assert(rdv_store(0, 0x11) == KERN_INVALID_ARGUMENT);
+    assert(rdv_store(100, MACH_PORT_NULL) == KERN_INVALID_ARGUMENT);
+    assert(rdv_store(100, 0x101) == KERN_SUCCESS);
+    assert(rdv_store(100, 0x102) == KERN_SUCCESS);
+    assert(nreleased == 1 && released[0] == 0x101);
+    assert(rdv_take(101) == MACH_PORT_NULL);
+    assert(rdv_take(100) == 0x102);
+    assert(rdv_take(100) == MACH_PORT_NULL);
+    assert(rdv_store(102, 0x103) == KERN_SUCCESS);
+    rdv_drop(102);
+    assert(nreleased == 2 && released[1] == 0x103);
+    for (unsigned i = 0; i < MAX_SIM_RENDEZVOUS; i++)
+        assert(rdv_store(200 + i, 0x200 + i) == KERN_SUCCESS);
+    assert(rdv_store(999, 0x999) == KERN_RESOURCE_SHORTAGE);
+    struct { mach_msg_header_t h; mach_msg_audit_trailer_t tr; } msg;
+    memset(&msg, 0, sizeof msg);
+    msg.h.msgh_size = sizeof msg.h;
+    msg.tr.msgh_trailer_type = MACH_MSG_TRAILER_FORMAT_0;
+    msg.tr.msgh_trailer_size = sizeof msg.tr;
+    msg.tr.msgh_audit.val[5] = 888;
+    assert(audit_pid_from_msg(&msg.h, sizeof msg) == 888);
+    assert(audit_pid_from_msg(&msg.h, sizeof msg - 1) == 0);
+    puts("simhost trampoline rendezvous self-test passed");
+    return 0;
+}
+"""
+with tempfile.TemporaryDirectory(prefix="simhost-rendezvous-") as directory:
+    src = Path(directory) / "simhost_rdv.c"
+    binary = src.with_suffix("")
+    src.write_text(simhost_test)
+    subprocess.run([os.environ.get("CC", "cc"), "-std=gnu11", "-O1", "-Wall", "-Werror", str(src), "-o", str(binary)], check=True)
+    subprocess.run([str(binary)], check=True)

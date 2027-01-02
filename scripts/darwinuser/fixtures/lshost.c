@@ -142,6 +142,7 @@ static struct {
 } reg[MAXSVC];
 static int nreg, ncheckin, after_name_seen;
 static int g_ind_e = -1;  /* 14.INIX-812: the entry of IndigoHIDRegistrationPort (LSHOST_INDIGO) */
+static int g_rendezvous_e = -1;  /* mo-9mom7r: com.apple.xpc.sim.launchd.rendezvous port in g_set */
 
 /* 10.INIX-694: LSHOST_SINK "NAME,...": names lshost answers a look-up of with a port it keeps and whose messages it discards. A simulator
  * process's logging looks com.apple.diagnosticd up again for every message while the name is unknown (lsd: over 500000 look-ups while it
@@ -162,6 +163,7 @@ static int is_sink(const char *n)
     if (is_noroutine(n)) return 1;  /* and here to refuse_routine */
     /* 14.INIX-936: without the Indigo spool (every lane but the simulator input lanes) the host HID service stays a sink, as before */
     if (!hid_live() && !strcmp(n, "com.apple.iohideventsystem")) return 1;
+    if (!strcmp(n, "com.apple.xpc.sim.launchd.rendezvous")) return 1;
     const char *p = getenv("LSHOST_SINK");
     while (p && *p) {
         const char *c = strchr(p, ','); size_t l = c ? (size_t)(c - p) : strlen(p);
@@ -276,6 +278,7 @@ static int add_service_port(const char *n)
     reg[e].port = p;
     if (is_sink(n)) { reg[e].moved = 1; mach_port_insert_member(mach_task_self(), p, g_set); }
     if (is_indigo(n)) g_ind_e = e;
+    if (!strcmp(n, "com.apple.xpc.sim.launchd.rendezvous")) g_rendezvous_e = e;
     return e;
 }
 
@@ -749,10 +752,12 @@ static time_t g_ljob_started[512];  /* 14.INIX-830: the last start of each loade
 /* every pid lshost spawned (job groups, submitted jobs, spool): a pid not here is not a job of this launchd (0x3f0 answers it {error: 113}) */
 static pid_t g_spawned[1024]; static int nspawned;
 static void jm_cache_drop(pid_t pid);
+static void sim_rendezvous_drop(pid_t pid);
 static void spawned_add(pid_t p)
 {
     if (p <= 0) return;
     jm_cache_drop(p);
+    sim_rendezvous_drop(p);
     if (nspawned < (int)(sizeof g_spawned / sizeof *g_spawned)) g_spawned[nspawned++] = p;
 }
 static int spawned_has(long long p) { for (int i = 0; i < nspawned; i++) if (g_spawned[i] == p) return 1; return 0; }
@@ -996,6 +1001,7 @@ static int ljob_has_evact(const struct ljob *j, const char *name)
 static void ljob_exited(pid_t pid, int st)
 {
     jm_cache_drop(pid);
+    sim_rendezvous_drop(pid);
     /* the exit message carries the job's additional-properties as its info answers do (INFERRED for a LaunchAngel: its exit not recorded) */
     for (int i = 0; i < nlj; i++) if (lj[i].pid > 0 && lj[i].pid == pid && !lj[i].done) { lj[i].done = 1; lj[i].st = st; ljob_evact_clear(&lj[i]); mon_end(lj[i].mon, &lj[i].nmon, lj[i].label, lj[i].program, lj[i].addl, lj[i].addl_n, st); }
 }
@@ -1306,6 +1312,7 @@ static void sjob_reap(void)
         if (!sj[i].done && sj[i].pid > 0 && waitpid(sj[i].pid, &st, WNOHANG) == sj[i].pid) {
             pid_t gone = sj[i].pid;
             jm_cache_drop(gone);
+            sim_rendezvous_drop(gone);
             sj[i].done = 1; sj[i].st = st; mon_end(sj[i].mon, &sj[i].nmon, sj[i].label, sj[i].program, sj[i].addl, sj[i].addl_n, st);
             if ((sj[i].ext && !sj[i].multi) || (!sj[i].xpcsvc && sj[i].svcs && *sj[i].svcs)) sjob_names_reset(gone);
             fprintf(stderr, "lshost: job %s pid %d exited status 0x%x\n", sj[i].label, gone, st);
@@ -2891,6 +2898,214 @@ static void refuse_routine(mach_msg_header_t *h)
     mach_msg_destroy(h);
 }
 
+/* mo-9mom7r: host trampoline rendezvous (0x2c3) and launchd_sim service-port check-in (0x2c4).
+ * launchd_sim_trampoline checks in its simulator device port, looks up com.apple.xpc.sim.launchd.rendezvous,
+ * and deposits that receive right with MIG 0x2c3 (40-byte complex message: header + body(1) + port descriptor)
+ * before execve(launchd_sim). Because execve preserves PID while resetting Mach port spaces, lshost keys the
+ * receive right by the audit-trailer PID and replies with a 36-byte MIG reply (id 0x327, NDR + KERN_SUCCESS).
+ * After exec, launchd_sim sends MIG 0x2c4 (24-byte simple header) and receives a 40-byte complex reply
+ * (id 0x328, header + body(1) + MOVE_RECEIVE) carrying its deposited port or a freshly allocated receive right. */
+#define SIM_RENDEZVOUS_SERVICE "com.apple.xpc.sim.launchd.rendezvous"
+#define ROUTINE_SIM_RENDEZVOUS 0x2c3u
+#define ROUTINE_SIM_CHECKIN    0x2c4u
+#define MAX_SIM_RENDEZVOUS     32
+
+static struct {
+    unsigned pid;
+    mach_port_t port;
+} g_rdv[MAX_SIM_RENDEZVOUS];
+
+static int sim_rendezvous_pid_dead(unsigned pid)
+{
+    return pid > 0 && kill((pid_t)pid, 0) < 0 && errno == ESRCH;
+}
+
+static void sim_rendezvous_release_port(mach_port_t port)
+{
+    if (port == MACH_PORT_NULL) return;
+    for (int e = 0; e < nreg; e++) {
+        if (reg[e].port == port) {
+            reg[e].moved = 0;
+            reg[e].cpid = 0;
+            reg[e].pd_armed = 0;
+            return;
+        }
+    }
+    mach_port_mod_refs(mach_task_self(), port, MACH_PORT_RIGHT_RECEIVE, -1);
+}
+
+static void sim_rendezvous_drop(pid_t pid)
+{
+    if (pid <= 0) return;
+    unsigned upid = (unsigned)pid;
+    for (int i = 0; i < MAX_SIM_RENDEZVOUS; i++) {
+        if (g_rdv[i].pid == upid) {
+            mach_port_t p = g_rdv[i].port;
+            g_rdv[i].pid = 0;
+            g_rdv[i].port = MACH_PORT_NULL;
+            sim_rendezvous_release_port(p);
+        }
+    }
+}
+
+static kern_return_t sim_rendezvous_store(unsigned pid, mach_port_t port)
+{
+    if (!pid || port == MACH_PORT_NULL) return KERN_INVALID_ARGUMENT;
+    int free_slot = -1;
+    for (int i = 0; i < MAX_SIM_RENDEZVOUS; i++) {
+        if (g_rdv[i].pid == pid) {
+            mach_port_t old = g_rdv[i].port;
+            g_rdv[i].port = port;
+            if (old != port) sim_rendezvous_release_port(old);
+            return KERN_SUCCESS;
+        }
+        if (!g_rdv[i].pid && free_slot < 0) free_slot = i;
+    }
+    if (free_slot < 0) {
+        for (int i = 0; i < MAX_SIM_RENDEZVOUS; i++) {
+            if (g_rdv[i].pid && sim_rendezvous_pid_dead(g_rdv[i].pid)) {
+                mach_port_t old = g_rdv[i].port;
+                g_rdv[i].pid = 0;
+                g_rdv[i].port = MACH_PORT_NULL;
+                sim_rendezvous_release_port(old);
+                if (free_slot < 0) free_slot = i;
+            }
+        }
+    }
+    if (free_slot < 0) return KERN_RESOURCE_SHORTAGE;
+    g_rdv[free_slot].pid = pid;
+    g_rdv[free_slot].port = port;
+    return KERN_SUCCESS;
+}
+
+static mach_port_t sim_rendezvous_take(unsigned pid)
+{
+    if (!pid) return MACH_PORT_NULL;
+    for (int i = 0; i < MAX_SIM_RENDEZVOUS; i++) {
+        if (g_rdv[i].pid == pid) {
+            mach_port_t p = g_rdv[i].port;
+            g_rdv[i].pid = 0;
+            g_rdv[i].port = MACH_PORT_NULL;
+            return p;
+        }
+    }
+    return MACH_PORT_NULL;
+}
+
+static unsigned sim_rendezvous_audit_pid(const mach_msg_header_t *h, size_t buf_cap)
+{
+    if (!h || h->msgh_size < sizeof *h || h->msgh_size > buf_cap) return 0;
+    size_t aligned = ((size_t)h->msgh_size + 3u) & ~(size_t)3u;
+    if (aligned > buf_cap || sizeof(mach_msg_audit_trailer_t) > buf_cap - aligned) return 0;
+    const mach_msg_audit_trailer_t *at = (const mach_msg_audit_trailer_t *)((const unsigned char *)h + aligned);
+    if (at->msgh_trailer_type != MACH_MSG_TRAILER_FORMAT_0) return 0;
+    if (at->msgh_trailer_size < sizeof(mach_msg_audit_trailer_t)) return 0;
+    return at->msgh_audit.val[5];
+}
+
+static void sim_rendezvous_reply_rc(mach_msg_header_t *h, kern_return_t rc)
+{
+    mach_msg_type_name_t rdisp = MACH_MSGH_BITS_REMOTE(h->msgh_bits);
+    if (h->msgh_remote_port == MACH_PORT_NULL ||
+        (rdisp != MACH_MSG_TYPE_MOVE_SEND_ONCE && rdisp != MACH_MSG_TYPE_MOVE_SEND))
+        return;
+    mig_reply_error_t r;
+    memset(&r, 0, sizeof r);
+    r.Head.msgh_bits = MACH_MSGH_BITS(rdisp, 0);
+    r.Head.msgh_size = sizeof r;
+    r.Head.msgh_remote_port = h->msgh_remote_port;
+    r.Head.msgh_id = h->msgh_id + 100;
+    r.NDR = NDR_record;
+    r.RetCode = rc;
+    if (mach_msg(&r.Head, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof r, 0, MACH_PORT_NULL, 0, MACH_PORT_NULL) == KERN_SUCCESS)
+        h->msgh_remote_port = MACH_PORT_NULL;
+}
+
+static int sim_rendezvous_handle(mach_msg_header_t *h, size_t buf_cap, unsigned rpid)
+{
+    if (!h || h->msgh_size < sizeof *h || h->msgh_size > buf_cap) return 0;
+    unsigned id = (unsigned)h->msgh_id;
+    if (id == ROUTINE_SIM_RENDEZVOUS) {
+        size_t need = sizeof(mach_msg_header_t) + sizeof(mach_msg_body_t) + sizeof(mach_msg_port_descriptor_t);
+        if (!(h->msgh_bits & MACH_MSGH_BITS_COMPLEX) || h->msgh_size < need || !rpid) {
+            sim_rendezvous_reply_rc(h, MIG_BAD_ARGUMENTS);
+            mach_msg_destroy(h);
+            return 1;
+        }
+        mach_msg_body_t *bd = (mach_msg_body_t *)(h + 1);
+        mach_msg_port_descriptor_t *pd = (mach_msg_port_descriptor_t *)(bd + 1);
+        if (bd->msgh_descriptor_count != 1 ||
+            pd->type != MACH_MSG_PORT_DESCRIPTOR ||
+            pd->disposition != MACH_MSG_TYPE_PORT_RECEIVE ||
+            pd->name == MACH_PORT_NULL) {
+            sim_rendezvous_reply_rc(h, MIG_BAD_ARGUMENTS);
+            mach_msg_destroy(h);
+            return 1;
+        }
+        mach_port_t port = pd->name;
+        kern_return_t rc = sim_rendezvous_store(rpid, port);
+        if (rc == KERN_SUCCESS) {
+            pd->name = MACH_PORT_NULL;  /* ownership moved into g_rdv */
+            fprintf(stderr, "lshost: trampoline rendezvous 0x2c3 pid %u -> stored port 0x%x\n", rpid, port);
+        } else {
+            fprintf(stderr, "lshost: trampoline rendezvous 0x2c3 pid %u failed: %d\n", rpid, rc);
+        }
+        sim_rendezvous_reply_rc(h, rc);
+        mach_msg_destroy(h);
+        return 1;
+    }
+    if (id == ROUTINE_SIM_CHECKIN) {
+        mach_msg_type_name_t rdisp = MACH_MSGH_BITS_REMOTE(h->msgh_bits);
+        if ((h->msgh_bits & MACH_MSGH_BITS_COMPLEX) != 0 || h->msgh_size != sizeof *h) {
+            sim_rendezvous_reply_rc(h, MIG_BAD_ARGUMENTS);
+            mach_msg_destroy(h);
+            return 1;
+        }
+        if (h->msgh_remote_port == MACH_PORT_NULL ||
+            (rdisp != MACH_MSG_TYPE_MOVE_SEND_ONCE && rdisp != MACH_MSG_TYPE_MOVE_SEND)) {
+            mach_msg_destroy(h);
+            return 1;
+        }
+        mach_port_t sp = sim_rendezvous_take(rpid);
+        int from_trampoline = (sp != MACH_PORT_NULL);
+        if (sp == MACH_PORT_NULL) {
+            kern_return_t akr = mach_port_allocate(mach_task_self(), MACH_PORT_RIGHT_RECEIVE, &sp);
+            if (akr != KERN_SUCCESS || sp == MACH_PORT_NULL) {
+                sim_rendezvous_reply_rc(h, akr ? akr : KERN_RESOURCE_SHORTAGE);
+                mach_msg_destroy(h);
+                return 1;
+            }
+        }
+        struct {
+            mach_msg_header_t h;
+            mach_msg_body_t bd;
+            mach_msg_port_descriptor_t d;
+        } rep;
+        _Static_assert(sizeof rep == 40, "0x2c4 reply must be 40 bytes");
+        memset(&rep, 0, sizeof rep);
+        rep.h.msgh_bits = MACH_MSGH_BITS(rdisp, 0) | MACH_MSGH_BITS_COMPLEX;
+        rep.h.msgh_size = (mach_msg_size_t)sizeof rep;
+        rep.h.msgh_remote_port = h->msgh_remote_port;
+        rep.h.msgh_id = (mach_msg_id_t)(ROUTINE_SIM_CHECKIN + 100u);
+        rep.bd.msgh_descriptor_count = 1;
+        rep.d.name = sp;
+        rep.d.disposition = MACH_MSG_TYPE_MOVE_RECEIVE;
+        rep.d.type = MACH_MSG_PORT_DESCRIPTOR;
+        kern_return_t kr = mach_msg(&rep.h, MACH_SEND_MSG | MACH_SEND_TIMEOUT, sizeof rep, 0, MACH_PORT_NULL, 0, MACH_PORT_NULL);
+        if (kr == KERN_SUCCESS) {
+            h->msgh_remote_port = MACH_PORT_NULL;
+            fprintf(stderr, "lshost: launchd_sim check-in 0x2c4 pid %u -> %s port 0x%x (size %zu)\n",
+                    rpid, from_trampoline ? "rendezvous" : "fresh", sp, sizeof rep);
+        } else {
+            fprintf(stderr, "lshost: launchd_sim check-in 0x2c4 pid %u reply failed: 0x%x\n", rpid, kr);
+            sim_rendezvous_release_port(sp);
+        }
+        mach_msg_destroy(h);
+        return 1;
+    }
+    return 0;
+}
+
 /* 14.INIX-936: the active host HID service accepts backboardd's initial MIG handshake (request 70000); only without the Indigo spool (see hid_live). */
 static void hid_system_reply(mach_port_t reply, unsigned id)
 {
@@ -3092,6 +3307,11 @@ static int serve_one(void)
     if (m.h.msgh_local_port != g_boot) {
         if (g_pd_port != MACH_PORT_NULL && m.h.msgh_local_port == g_pd_port) { handle_port_destroyed(&m.h); return 1; } /* mo-76p7c2 */
         if (g_ind_e >= 0 && m.h.msgh_local_port == reg[g_ind_e].port) { indigo_register(&m.h); return 1; }  /* 14.INIX-812 */
+        if (g_rendezvous_e >= 0 && m.h.msgh_local_port == reg[g_rendezvous_e].port) {  /* mo-9mom7r */
+            unsigned rpid = sim_rendezvous_audit_pid(&m.h, sizeof m);
+            if (!sim_rendezvous_handle(&m.h, sizeof m, rpid)) refuse_routine(&m.h);
+            return 1;
+        }
         for (int e = 0; !hid_live() && e < nreg; e++) if (reg[e].port == m.h.msgh_local_port &&
             !strcmp(reg[e].name, "com.apple.iohideventsystem") && m.h.msgh_id == 70000) {
             hid_system_reply(m.h.msgh_remote_port, m.h.msgh_id);
@@ -3129,6 +3349,10 @@ static int serve_one(void)
         sink_free(&m.h); return 1;
     }
     unsigned id = m.h.msgh_id, off = sizeof m.h;
+    if (id == ROUTINE_SIM_RENDEZVOUS || id == ROUTINE_SIM_CHECKIN) {
+        sim_rendezvous_handle(&m.h, sizeof m, sim_rendezvous_audit_pid(&m.h, sizeof m));
+        return 1;
+    }
     const mach_msg_audit_trailer_t *at = (const mach_msg_audit_trailer_t *)(m.b + ((m.h.msgh_size + 3) & ~3u));
     unsigned rpid = at->msgh_audit.val[5], rver = at->msgh_audit.val[7];
     if (m.h.msgh_bits & MACH_MSGH_BITS_COMPLEX) off += 4 + 12 * ((mach_msg_body_t *)(&m.h + 1))->msgh_descriptor_count;
@@ -3420,6 +3644,7 @@ static void spool_reap(const char *dir)
         if (job[i].pid && waitpid(job[i].pid, &st, WNOHANG) == job[i].pid) {
             fprintf(stderr, "lshost: spool %s: pid %d exited status 0x%x\n", job[i].name, job[i].pid, st);
             jm_cache_drop(job[i].pid);
+            sim_rendezvous_drop(job[i].pid);
             spool_write(dir, job[i].name, "exit", st);
             job[i].pid = 0;
         }
