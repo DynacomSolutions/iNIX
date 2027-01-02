@@ -128,12 +128,13 @@ static NSDictionary *ax_entry(id el, int depth, BOOL native)
         }
     }
     CGRect r = ax_frame(el, native);
-    CGRect safe = {
-        {isfinite(r.origin.x) ? r.origin.x : 0.0, isfinite(r.origin.y) ? r.origin.y : 0.0},
-        {isfinite(r.size.width) ? r.size.width : 0.0, isfinite(r.size.height) ? r.size.height : 0.0}
-    };
-    safe = CGRectStandardize(safe);
-    d[@"frame"] = @[@(safe.origin.x), @(safe.origin.y), @(safe.size.width), @(safe.size.height)];
+    double x = isfinite(r.origin.x) ? r.origin.x : 0.0;
+    double y = isfinite(r.origin.y) ? r.origin.y : 0.0;
+    double w = isfinite(r.size.width) ? r.size.width : 0.0;
+    double h = isfinite(r.size.height) ? r.size.height : 0.0;
+    if (w < 0.0) { x += w; w = -w; }
+    if (h < 0.0) { y += h; h = -h; }
+    d[@"frame"] = @[@(isfinite(x) ? x : 0.0), @(isfinite(y) ? y : 0.0), @(w), @(h)];
     id en = native ? nil : ax_get(el, @"isAccessibilityEnabled");
     if ([en isKindOfClass:[NSNumber class]]) d[@"enabled"] = en;
     id tr = ax_get(el, native ? @"traits" : @"accessibilityTraits");

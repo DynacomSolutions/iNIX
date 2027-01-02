@@ -642,11 +642,13 @@ def test_simbridge_and_python_caps_in_lockstep() -> None:
         "INIX_BRIDGE_AX_MAX_DEPTH",
         "INIX_BRIDGE_AX_MAX_NODES",
         "truncationReasons",
-        "CGRectStandardize",
+        "if (w < 0.0)",
+        "if (h < 0.0)",
         "stringValue",
     )
     for token in expected_tokens:
         assert token in src, f"simbridge.m missing expected token: {token}"
+    assert "CGRectStandardize" not in src, "simbridge.m must not depend on CoreGraphics CGRectStandardize"
 
 
 def main() -> int:

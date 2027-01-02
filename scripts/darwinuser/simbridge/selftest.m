@@ -248,7 +248,7 @@ int main(void)
         NSCAssert(!ax_parse_cap_env("INIX_TEST_CAP", 40, 64, &parsedVal, &parseErr), @"reject plus-prefixed cap env");
         unsetenv("INIX_TEST_CAP");
 
-        // CGRectStandardize normalizes negative frame dimensions
+        // Manual rect standardization normalizes negative frame dimensions without CoreGraphics
         TestElement *flipped = [TestElement new];
         flipped.isAccessibleElement = YES;
         flipped.label = @"Flipped";
