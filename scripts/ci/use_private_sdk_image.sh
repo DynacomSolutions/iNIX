@@ -5,8 +5,11 @@
 # Environment variables:
 #   INIX_SDK_IMAGE         Required digest-pinned image reference:
 #                          ghcr.io/dynacomsolutions/inix-(macos|ios)-ci@sha256:<64 lowercase hex>
-#   INIX_GHCR_READ_TOKEN   Registry read token (alias: INIX_REGISTRY_TOKEN)
-#   INIX_REGISTRY_USER     Optional username for docker login (default: github-actions)
+#   INIX_GHCR_READ_TOKEN   Registry read token (alias: INIX_REGISTRY_TOKEN;
+#                          trusted same-repo workflows may fall back to github.token
+#                          when the job grants `packages: read`)
+#   INIX_REGISTRY_USER     Optional username for docker login (default: github-actions;
+#                          pass ${{ github.actor }} when using github.token)
 #   INIX_GHCR_FALLBACK_ON_AUTH_ERROR
 #                          Optional (set to 1 to exit 10 with INIX_SDK_IMAGE_USED=false
 #                          instead of 1 when docker login or docker pull fails)
@@ -16,8 +19,9 @@
 #
 # Exit codes:
 #   0  Private SDK image pulled and extracted (INIX_SDK_IMAGE_USED=true)
-#   10 Token absent (e.g. untrusted fork PR); caller should fall back or skip (INIX_SDK_IMAGE_USED=false)
-#   1  Configuration or runtime error (e.g. invalid image ref, login/pull/copy failure)
+#   10 Token absent (e.g. untrusted fork PR), or docker login/pull failed while
+#      INIX_GHCR_FALLBACK_ON_AUTH_ERROR=1; caller should fall back or skip (INIX_SDK_IMAGE_USED=false)
+#   1  Configuration or runtime error (e.g. invalid image ref, login/pull failure without fallback, or copy failure)
 #
 # Usage:
 #   sh scripts/ci/use_private_sdk_image.sh

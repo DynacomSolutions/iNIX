@@ -171,7 +171,7 @@ jobs:
           echo "INIX_MACOS_SDK=$mac_sdk" >> "$GITHUB_ENV"
 
       - name: Install pinned rcodesign 0.29.0
-        if: github.ref != 'refs/heads/main'
+        if: github.ref != 'refs/heads/main' && steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -186,7 +186,7 @@ jobs:
           echo "INIX_RCODESIGN=$work/rcodesign" >> "$GITHUB_ENV"
 
       - name: Build pinned HFS+ DMG tools
-        if: github.ref != 'refs/heads/main'
+        if: github.ref != 'refs/heads/main' && steps.private-sdk.outputs.INIX_SDK_IMAGE_USED != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -226,7 +226,7 @@ jobs:
               --volname "iNIX Parity Runner" \
               --applications-link \
               --volume-icon "$dist/iNIX Parity Runner.app/Contents/Resources/AppIcon.icns" \
-              --hfs-tools "$RUNNER_TEMP/hfs-tools"
+              --hfs-tools "${INIX_HFS_TOOLS:-$RUNNER_TEMP/hfs-tools}"
 
             python3 -I scripts/distribute/dist.py pkg \
               --mode dry-run \
