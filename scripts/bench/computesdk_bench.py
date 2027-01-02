@@ -58,7 +58,12 @@ import time
 import zlib
 from typing import Any, Callable
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BENCH_DIR = os.path.dirname(os.path.abspath(__file__))
+if BENCH_DIR not in sys.path:
+    sys.path.insert(0, BENCH_DIR)
+import apple_platform_bench  # noqa: E402
+
+REPO_ROOT = os.path.dirname(os.path.dirname(BENCH_DIR))
 FIXTURES_DIR = os.path.join(REPO_ROOT, "apps", "inix-parity-runner", "Resources", "fixtures")
 ORACLE_DIGESTS_PATH = os.path.join(FIXTURES_DIR, "oracle-digests.json")
 BASELINE_PATH = os.path.join(FIXTURES_DIR, "m3max-xcode27.3-baseline.json")
@@ -2986,6 +2991,10 @@ def run_benchmark_suite(
     samples_cold: int,
     samples_warm: int,
     warmups: int,
+    apple_e2e_samples: int = 5,
+    apple_e2e_warmups: int = 1,
+    apple_toolchain_dir: str | None = None,
+    run_local_apple_e2e: bool = True,
 ) -> dict[str, Any]:
     """Execute all iNIX ComputeSDK-structured benchmark suites and return the bundle."""
     if samples_cold < 1 or samples_warm < 1:
@@ -3498,6 +3507,42 @@ def run_benchmark_suite(
             )
         )
 
+    # End-to-End Apple App & Mach-O Build Pipeline + `.app` Bundle & Incremental Rebuild suites
+    apple_suites, local_apple_meta = apple_platform_bench.build_apple_e2e_suites(
+        generated_at=generated_at,
+        git_sha=git_sha,
+        environment=environment,
+        samples_cold=apple_e2e_samples,
+        samples_warm=apple_e2e_samples,
+        warmups=apple_e2e_warmups,
+        toolchain_dir=apple_toolchain_dir,
+        run_local=run_local_apple_e2e,
+    )
+    suites.extend(apple_suites)
+    for a_suite in apple_suites:
+        local_rows = [
+            r for r in a_suite["results"]
+            if r["provider"].startswith("inix-local-linux-") and not r["skipped"] and r["iterations"]
+        ]
+        if local_rows:
+            combined_apple = [
+                {**it, "index": idx}
+                for idx, it in enumerate([it for r in local_rows for it in r["iterations"]])
+            ]
+            overall_reliability_results.append(
+                build_result_entry(
+                    provider=f"inix-local-apple:{a_suite['suite_id']}",
+                    mode="sequential",
+                    warmth="mixed",
+                    iterations=combined_apple,
+                    ceiling_ms=float(a_suite["methodology"]["ceiling_ms"]),
+                    capabilities={
+                        "suite_id": a_suite["suite_id"],
+                        "samples": len(combined_apple),
+                    },
+                )
+            )
+
     # Reliability rollup suites
     suites.append(
         make_suite(
@@ -3529,10 +3574,10 @@ def run_benchmark_suite(
         make_suite(
             suite_id="inix-suite-reliability",
             category="reliability",
-            name="Full Benchmark Suite Reliability & Consistency (13/13 Suites)",
+            name=f"Full Benchmark Suite Reliability & Consistency ({len(overall_reliability_results)}/{len(overall_reliability_results)} Suites)",
             description=(
-                "End-to-end pass rate and deterministic consistency across all 13 measured iNIX suites "
-                "(6 resource compilers, 2 CLI startup suites, 2 storage I/O suites, and 3 compute/burst suites)."
+                f"End-to-end pass rate and deterministic consistency across all {len(overall_reliability_results)} measured local iNIX suites "
+                "(6 resource compilers, 2 CLI startup suites, 2 storage I/O suites, 3 compute/burst suites, and Apple E2E / .app bundle suites)."
             ),
             generated_at=generated_at,
             git_sha=git_sha,
@@ -3541,12 +3586,12 @@ def run_benchmark_suite(
             ceiling_mode="mixed",
             mode="sequential",
             disclosure=(
-                f"Aggregates all {samples_cold} cold and {samples_warm} warm iterations across every measured "
-                f"local suite ({(samples_cold + samples_warm) * len(overall_reliability_results)} total executions). "
+                f"Aggregates all measured local iterations across every local suite "
+                f"({sum(r['sample_count'] for r in overall_reliability_results)} total executions). "
                 "Suite-level ceiling_ms is null (ceiling_mode='mixed') because individual rows keep their source "
                 "suite ceiling_ms (500 ms for cli-version, cli-tool-help, and compute-cmd-spawn; 1000 ms for "
-                "compilers, storage I/O, concurrent burst, and CPU throughput). Any non-zero exit, timeout, "
-                "I/O error, output mismatch, or SHA-256 mismatch reduces success_rate proportionally."
+                "compilers, storage I/O, concurrent burst, and CPU throughput; 5000 ms for Apple E2E and .app bundle suites). "
+                "Any non-zero exit, timeout, I/O error, output mismatch, or SHA-256 mismatch reduces success_rate proportionally."
             ),
             results=overall_reliability_results,
         )
@@ -3559,6 +3604,16 @@ def run_benchmark_suite(
         git_sha=git_sha,
         environment=environment,
     )
+    e2e_suite_obj = next((s for s in suites if s["suite_id"] == "inix-apple-app-e2e-build"), None)
+    platform_comparisons_doc = apple_platform_bench.build_platform_comparisons(
+        generated_at=generated_at,
+        git_sha=git_sha,
+        environment=environment,
+        compiler_matrix=multi_provider_doc.get("compiler_matrix"),
+        e2e_suite=e2e_suite_obj,
+        local_meta=local_apple_meta,
+        runwarden_summary=RUNWARDEN_CONTROLLED_EXEC_BASELINES,
+    )
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -3570,6 +3625,7 @@ def run_benchmark_suite(
             "git_dirty": git_dirty,
         },
         "environment": environment,
+        "platform_comparisons": platform_comparisons_doc,
         "computesdk_coverage": coverage_doc,
         "multi_provider_comparisons": multi_provider_doc,
         "suites": suites,
@@ -3811,6 +3867,8 @@ def validate_bundle_extensions(bundle: dict[str, Any]) -> list[str]:
         errors.append("computesdk_public_baselines missing explicit non-local disclosure")
 
     errors.extend(validate_bundle_scores(bundle))
+    if "platform_comparisons" in bundle:
+        errors.extend(apple_platform_bench.validate_apple_platform_extensions(bundle))
     return errors
 
 
@@ -3838,6 +3896,8 @@ def print_summary_table(bundle: dict[str, Any]) -> None:
             s = res["summary"]
             is_mac = res["provider"] == "apple-m3max-xcode27.3"
             speedup = res["capabilities"].get("speedup_vs_m3max")
+            if speedup is None:
+                speedup = res["capabilities"].get("build_speedup_vs_macos_xcode")
             sp_str = f"{speedup:.2f}x" if isinstance(speedup, (int, float)) else ("1.00x" if is_mac else "-")
             p50_str = "     n/a" if s["median_ms"] is None else f"{s['median_ms']:>8.3f}"
             p95_str = "     n/a" if s["p95_ms"] is None else f"{s['p95_ms']:>8.3f}"
@@ -4170,7 +4230,10 @@ def run_self_test(*, skip_snapshot_check: bool = False) -> int:
             p.pop("captured_at_note", None)
     assert validate_bundle_extensions(bad_mp), "Expected validation error when captured_at is null without note"
 
-    # 11. Validate checked-in snapshot (`docs/benchmarks/inix-computesdk-latest.json`) when enabled.
+    # 11. Validate Apple platform benchmark extensions (run 52330388366 + platform_comparisons).
+    assert apple_platform_bench.run_self_test(skip_snapshot_check=skip_snapshot_check) == 0
+
+    # 12. Validate checked-in snapshot (`docs/benchmarks/inix-computesdk-latest.json`) when enabled.
     snapshot_path = os.path.join(REPO_ROOT, "docs", "benchmarks", "inix-computesdk-latest.json")
     if not skip_snapshot_check and os.path.isfile(snapshot_path):
         snap = _load_json(snapshot_path)
@@ -4199,6 +4262,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--samples-cold", type=int, help="Override cold sample count (defaults to --samples).")
     parser.add_argument("--samples-warm", type=int, help="Override warm sample count (defaults to --samples).")
     parser.add_argument("--warmups", type=int, default=3, help="Number of unmeasured warmups before warm runs (default: 3).")
+    parser.add_argument("--apple-e2e-samples", type=int, default=5, help="Samples per mode for local Apple E2E and .app bundle suites (default: 5).")
+    parser.add_argument("--apple-e2e-warmups", type=int, default=1, help="Warmups for local Apple E2E and .app bundle suites (default: 1).")
+    parser.add_argument("--toolchain-dir", help="Optional directory containing staged Swift/clang/lld/qemu host tools for Apple E2E suites.")
+    parser.add_argument("--skip-local-apple-e2e", action="store_true", help="Include verified CI Apple E2E rows only without running local Apple E2E builds.")
     parser.add_argument("--output", help="Write full JSON bundle to this path.")
     parser.add_argument("--self-test", action="store_true", help="Run deterministic offline unit tests and exit.")
     parser.add_argument("--skip-snapshot-check", action="store_true", help="Skip validating docs/benchmarks/inix-computesdk-latest.json during --self-test.")
@@ -4215,6 +4282,10 @@ def main(argv: list[str] | None = None) -> int:
         samples_cold=samples_cold,
         samples_warm=samples_warm,
         warmups=args.warmups,
+        apple_e2e_samples=args.apple_e2e_samples,
+        apple_e2e_warmups=args.apple_e2e_warmups,
+        apple_toolchain_dir=args.toolchain_dir,
+        run_local_apple_e2e=not args.skip_local_apple_e2e,
     )
 
     for suite in bundle["suites"]:
@@ -4239,7 +4310,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{suite['suite_id']}/{res['provider']}/{res['warmth']} ({res['success_count']}/{res['sample_count']})"
         for suite in bundle["suites"]
         for res in suite["results"]
-        if res["success_rate"] < 1.0
+        if not res["skipped"] and res["success_rate"] < 1.0
     ]
     if failures:
         print("\nFAILURES:", file=sys.stderr)
