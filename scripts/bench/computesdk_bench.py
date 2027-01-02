@@ -17,10 +17,10 @@ Runs reproducible multi-sample benchmarks covering:
     multi-core SHA-256 and zlib compression).
   - Reliability & Consistency rollups (`inix-compiler-reliability` and
     `inix-suite-reliability`).
-  - Complete 100% ComputeSDK upstream benchmark coverage inventory (46/46 tests
-    on `github.com/computesdk/benchmarks` branch `master`) and multi-provider
-    comparison attribution with explicit capture dates, sources, and
-    disclosures.
+  - Complete ComputeSDK upstream benchmark classification inventory (46/46 tests
+    classified on `github.com/computesdk/benchmarks` branch `master`) and
+    multi-provider comparison attribution with explicit capture dates, sources,
+    and disclosures.
 
 Emits JSON strictly conforming to the unified `dynacom.benchmark.v1` schema
 (aligned with ComputeSDK's `benchmarks/sandbox/scoring.ts` and `types.ts`):
@@ -39,10 +39,12 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import ctypes
 from datetime import datetime, timezone
 import hashlib
 import json
 import math
+import mmap
 import os
 import platform
 import plistlib
@@ -137,38 +139,36 @@ GITHUB_CI_RUN_53188468551: dict[str, Any] = {
 RUNWARDEN_CONTROLLED_EXEC_BASELINES: dict[str, Any] = {
     "provider": "runwarden-k3s-runner-4vcpu",
     "label": "Runwarden Runner Pod (4 vCPU / 4.0 GiB, cgroup-verified)",
-    "captured_at": "2027-01-02T00:00:00Z",
-    "source": "DynacomSolutions/Runwarden controlled execution suite (mo-4ta5yv, PR #451)",
-    "passive_telemetry": {
-        "tracking_id": "mo-8nndzl",
-        "pr_number": 452,
-        "api_endpoint": "GET /api/v1/benchmarks?window_hours=24|72|168",
-        "suites": [
-            "runner-execution-runtime",
-            "runner-pickup-latency",
-            "runner-reliability",
-        ],
-        "cache_ttl_seconds": 300,
-        "snapshot_window_hours": 168,
-        "overhead": "Zero synthetic pods, zero hot-loop scheduling impact; detached single-flight rollup over existing job history.",
-    },
+    "captured_at": "2027-01-02T10:45:42Z",
+    "source": "Runwarden controlled 4 vCPU / 4 GiB Linux k3s runner execution benchmark (2027-01-02T10:45:42Z)",
+    "percentile_method": "linear_interpolated_r_type_7_untrimmed",
     "disclosure": (
-        "Measured inside a cgroup-verified 4 vCPU / 4.0 GiB Runwarden k3s runner pod using Runwarden's controlled "
-        "execution harness (scripts/bench/exec_workloads.py, dynacom.benchmark.v1). Uses Runwarden suite ceilings "
-        "(15,000 ms for CPU/FS I/O; 30,000 ms for cold/warm build) and 60/25/15 weights; not directly interchangeable "
-        "with iNIX's 1,000 ms local single-fixture ceilings."
+        "Measured inside a cgroup-verified 4 vCPU / 4.0 GiB Runwarden k3s runner pod at 2027-01-02T10:45:42Z "
+        "(dynacom.benchmark.v1). Uses Runwarden suite ceilings (5,000 ms for CPU compute; 15,000 ms for "
+        "filesystem I/O and cold/warm build) and 60/25/15 weights; not directly interchangeable with iNIX's "
+        "1,000 ms local single-fixture ceilings. Runwarden computes percentiles using untrimmed linear "
+        "interpolation ((p/100)*(n-1), R type 7 / PERCENTILE.INC), whereas ComputeSDK's shared helper uses "
+        "nearest-rank with 5% end-trimming and local iNIX suites use untrimmed nearest-rank."
     ),
     "suites": [
         {
             "suite_id": "runner-cpu-compute",
             "category": "compute",
-            "ceiling_ms": 15000.0,
+            "ceiling_ms": 5000.0,
             "samples": 10,
             "success_rate": 1.0,
             "composite_score": 95.69,
-            "p50_ms": 170.9,
-            "p95_ms": 263.2,
-            "p99_ms": 315.8,
+            "summary": {
+                "min_ms": 167.208,
+                "median_ms": 170.863,
+                "p95_ms": 263.1683,
+                "p99_ms": 315.8097,
+                "max_ms": 328.97,
+                "mean_ms": 187.5368,
+            },
+            "p50_ms": 170.863,
+            "p95_ms": 263.1683,
+            "p99_ms": 315.8097,
             "throughput_mb_s": 561.85,
         },
         {
@@ -178,27 +178,53 @@ RUNWARDEN_CONTROLLED_EXEC_BASELINES: dict[str, Any] = {
             "samples": 10,
             "success_rate": 1.0,
             "composite_score": 93.21,
-            "p50_ms": 989.6,
-            "p95_ms": 1055.4,
-            "p99_ms": None,
+            "summary": {
+                "min_ms": 883.271,
+                "median_ms": 989.579,
+                "p95_ms": 1055.4337,
+                "p99_ms": 1069.9395,
+                "max_ms": 1073.566,
+                "mean_ms": 981.5311,
+            },
+            "p50_ms": 989.579,
+            "p95_ms": 1055.4337,
+            "p99_ms": 1069.9395,
             "throughput_mb_s": 129.35,
         },
         {
             "suite_id": "runner-build-warm-cold",
             "category": "ci-workloads",
-            "ceiling_ms": 30000.0,
+            "ceiling_ms": 15000.0,
             "samples": 5,
             "success_rate": 1.0,
             "cold": {
                 "composite_score": 97.83,
-                "p50_ms": 318.6,
-                "p95_ms": 334.6,
+                "summary": {
+                    "min_ms": 316.432,
+                    "median_ms": 318.553,
+                    "p95_ms": 334.6410,
+                    "p99_ms": 336.1578,
+                    "max_ms": 336.537,
+                    "mean_ms": 323.2712,
+                },
+                "p50_ms": 318.553,
+                "p95_ms": 334.6410,
+                "p99_ms": 336.1578,
             },
             "warm": {
                 "composite_score": 99.91,
-                "p50_ms": 12.7,
-                "p95_ms": 12.9,
-                "speedup_vs_cold": 25.2,
+                "summary": {
+                    "min_ms": 12.183,
+                    "median_ms": 12.662,
+                    "p95_ms": 12.8828,
+                    "p99_ms": 12.9102,
+                    "max_ms": 12.917,
+                    "mean_ms": 12.5676,
+                },
+                "p50_ms": 12.662,
+                "p95_ms": 12.8828,
+                "p99_ms": 12.9102,
+                "speedup_vs_cold": 25.16,
             },
         },
     ],
@@ -359,8 +385,20 @@ COMPUTESDK_PUBLIC_BASELINES: dict[str, Any] = {
     ],
 }
 
-# Complete 100% inventory of EVERY benchmark test under `benchmarks/**/*.bench.ts`
-# in `github.com/computesdk/benchmarks` (branch `master`, audited 2027-01-02): 46 / 46 tests.
+# Complete classification inventory of EVERY benchmark test under `benchmarks/**/*.bench.ts`
+# in `github.com/computesdk/benchmarks` (branch `master`, audited 2027-01-02): 46 / 46 tests classified.
+# Honest 4-tier classification:
+#   - `measured_equivalent`: directly measures the equivalent workload
+#   - `measured_partial_analogue`: measures a related iNIX/CI analogue with documented scope differences
+#   - `runwarden_scope_not_measured`: belongs to the runner/orchestration layer and is NOT currently measured
+#   - `non_applicable`: cloud-browser / web-scraping / third-party LLM gateway tests out of scope
+COMPUTESDK_COVERAGE_STATUSES: tuple[str, ...] = (
+    "measured_equivalent",
+    "measured_partial_analogue",
+    "runwarden_scope_not_measured",
+    "non_applicable",
+)
+
 COMPUTESDK_UPSTREAM_INVENTORY: tuple[dict[str, Any], ...] = (
     # --- Sandboxes (Public): 2 ---
     {
@@ -368,7 +406,7 @@ COMPUTESDK_UPSTREAM_INVENTORY: tuple[dict[str, Any], ...] = (
         "upstream_slug": "sandbox-dax",
         "upstream_name": "Sandbox DAX",
         "upstream_category": "Sandboxes (Public)",
-        "status": "implemented_measured",
+        "status": "measured_partial_analogue",
         "mapped_suite_ids": [
             "inix-compiler-actool",
             "inix-compiler-coremlc",
@@ -379,16 +417,16 @@ COMPUTESDK_UPSTREAM_INVENTORY: tuple[dict[str, Any], ...] = (
             "inix-compute-concurrent-burst",
             "runner-build-warm-cold",
         ],
-        "rationale": "Real developer build workload mapped to all 6 iNIX Apple resource compilers, parallel 6-compiler burst, and Runwarden cold/warm build execution.",
+        "rationale": "Partial analogue: upstream DAX runs package installs, Bun, git clone, install, and typecheck in a remote sandbox; iNIX measures real Apple resource builds across all 6 compilers, parallel 6-compiler burst, and Runwarden cold/warm builds.",
     },
     {
         "upstream_path": "benchmarks/sandbox/tti.bench.ts",
         "upstream_slug": "sandbox-tti",
         "upstream_name": "Sandbox TTI (Burst)",
         "upstream_category": "Sandboxes (Public)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-pickup-latency", "runner-execution-runtime"],
-        "rationale": "Multi-sandbox burst provisioning to first command; governed by Runwarden runner pod lifecycle and pickup telemetry (mo-og0m1q / mo-8nndzl).",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: 100-sandbox concurrent burst provisioning to first interactive command belongs to runner pool orchestration and has no controlled harness in this repository.",
     },
     # --- Sandboxes (Stealth): 20 ---
     {
@@ -396,180 +434,180 @@ COMPUTESDK_UPSTREAM_INVENTORY: tuple[dict[str, Any], ...] = (
         "upstream_slug": "sandbox-cpu",
         "upstream_name": "Sandbox CPU",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "implemented_measured",
+        "status": "measured_equivalent",
         "mapped_suite_ids": ["inix-compute-cpu-throughput", "runner-cpu-compute"],
-        "rationale": "Single-core and multi-core SHA-256 + zlib compression throughput measured locally in iNIX and inside 4 vCPU Runwarden runner pods.",
+        "rationale": "Directly measures single-core and multi-core SHA-256 plus zlib compression throughput locally in iNIX and inside controlled 4 vCPU Runwarden runner pods.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-cpu-burst.bench.ts",
         "upstream_slug": "sandbox-cpu-burst",
         "upstream_name": "Sandbox CPU Burst",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "implemented_measured",
+        "status": "measured_partial_analogue",
         "mapped_suite_ids": ["inix-compute-concurrent-burst", "inix-compute-cpu-throughput", "runner-cpu-compute"],
-        "rationale": "Concurrent burst CPU execution measured via parallel 6-compiler burst and multi-threaded SHA-256 throughput.",
+        "rationale": "Partial analogue: upstream tests sustained burst CPU throttling across cloud sandboxes; iNIX measures parallel 6-compiler bursts and 8-thread SHA-256 throughput locally plus 4 vCPU cgroup-limited Runwarden compute.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-fs-io.bench.ts",
         "upstream_slug": "sandbox-fs-io",
         "upstream_name": "Sandbox FS I/O",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "implemented_measured",
+        "status": "measured_equivalent",
         "mapped_suite_ids": ["inix-fs-sequential-io", "inix-fs-small-files", "runner-filesystem-io"],
-        "rationale": "In-environment filesystem read/write, fsync durability, cold page-cache eviction, and metadata churn measured directly.",
+        "rationale": "Directly measures in-environment filesystem sequential write/read, fsync durability, cold page-cache eviction, and small-file metadata churn.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/rootfs.bench.ts",
         "upstream_slug": "sandbox-rootfs",
         "upstream_name": "Sandbox Rootfs",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "implemented_measured",
+        "status": "measured_equivalent",
         "mapped_suite_ids": ["inix-fs-sequential-io", "inix-fs-small-files", "runner-filesystem-io"],
-        "rationale": "Workspace disk sequential throughput and small-file create/stat/unlink operations directly exercise root/workspace storage.",
+        "rationale": "Directly exercises workspace filesystem sequential throughput and small-file create/stat/read/unlink operations with SHA-256 verification.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-fs-api.bench.ts",
         "upstream_slug": "sandbox-fs-api",
         "upstream_name": "Sandbox Filesystem API Throughput",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "implemented_measured",
+        "status": "measured_partial_analogue",
         "mapped_suite_ids": ["inix-fs-small-files"],
-        "rationale": "High-frequency file create, stat, read, and unlink API latency and ops/sec measured across 200 deterministic files per iteration.",
+        "rationale": "Partial analogue: upstream invokes remote sandbox filesystem APIs over RPC; iNIX measures local POSIX create, stat, read, and unlink API latency across 200 deterministic files per iteration.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-reliability.bench.ts",
         "upstream_slug": "sandbox-reliability",
         "upstream_name": "Sandbox Reliability",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "implemented_measured",
-        "mapped_suite_ids": ["inix-compiler-reliability", "inix-suite-reliability", "runner-reliability"],
-        "rationale": "End-to-end determinism, error rate, and SHA-256 parity pass rate rolled up across all measured suites plus Runwarden passive reliability.",
+        "status": "measured_equivalent",
+        "mapped_suite_ids": ["inix-compiler-reliability", "inix-suite-reliability"],
+        "rationale": "Directly rolls up end-to-end pass rate, determinism, and SHA-256 parity/integrity checks across all 13 local measured suites.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-ci-capabilities.bench.ts",
         "upstream_slug": "sandbox-ci-capabilities",
         "upstream_name": "Sandbox CI Capabilities",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "implemented_measured",
+        "status": "measured_partial_analogue",
         "mapped_suite_ids": ["inix-cli-version", "inix-cli-tool-help", "inix-compute-cmd-spawn"],
-        "rationale": "CI toolchain command execution, JSON CLI readiness, and Apple compiler capabilities verified directly on every run.",
+        "rationale": "Partial analogue: upstream probes broad cloud-sandbox CI packages and git/network tools; iNIX verifies its CLI JSON readiness, tool help output, and repeated subprocess execution.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/os-capabilities.bench.ts",
         "upstream_slug": "os-capabilities",
         "upstream_name": "Sandbox OS Capabilities",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "implemented_measured",
+        "status": "measured_partial_analogue",
         "mapped_suite_ids": ["inix-compute-cmd-spawn", "inix-fs-sequential-io"],
-        "rationale": "OS process spawning, POSIX fsync and posix_fadvise page-cache controls, and multi-core concurrency verified on every run.",
+        "rationale": "Partial analogue: upstream probes kernel namespaces, networking, and sandbox OS features; iNIX exercises Linux subprocess spawning, POSIX fsync, posix_fadvise, and filesystem detection.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/oci-tti.bench.ts",
         "upstream_slug": "oci-tti",
         "upstream_name": "OCI Boot TTI",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-pickup-latency"],
-        "rationale": "Container image boot and first-command readiness belong to Runwarden k3s pod scheduling and image-pull lifecycle.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: OCI container image pull and first-command boot latency belong to k3s runner pod scheduling and are not measured by this harness.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-burst-survival.bench.ts",
         "upstream_slug": "sandbox-burst-survival",
         "upstream_name": "Sandbox Burst Survival",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-reliability"],
-        "rationale": "Concurrent runner pod survival under fleet burst load belongs to Runwarden pool scaling and admission control.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: concurrent runner fleet survival under admission burst load is not exercised by any current benchmark harness.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-burst-tti-1k.bench.ts",
         "upstream_slug": "sandbox-burst-tti-1k",
         "upstream_name": "Sandbox Burst TTI 1k",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-pickup-latency"],
-        "rationale": "1,000-sandbox scale-out burst TTI is an orchestrator/fleet benchmark mapped to Runwarden infrastructure.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: 1,000-sandbox scale-out burst TTI is a cluster fleet benchmark with no active benchmark harness.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/filesystem-snapshot.bench.ts",
         "upstream_slug": "filesystem-snapshot",
         "upstream_name": "Sandbox Filesystem Snapshot & Restore",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-build-warm-cold"],
-        "rationale": "Filesystem snapshot and restore lifecycle is a container/storage infrastructure capability mapped to Runwarden.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: filesystem snapshot creation and restore are not measured by iNIX or Runwarden controlled suites.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-snapshot.bench.ts",
         "upstream_slug": "sandbox-snapshot",
         "upstream_name": "Sandbox Snapshot",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-build-warm-cold"],
-        "rationale": "Whole-sandbox snapshot creation and restore belongs to Runwarden VM/container lifecycle management.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: whole-sandbox snapshot and restore lifecycle is not measured by any existing harness.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-heavy-snapshot.bench.ts",
         "upstream_slug": "sandbox-heavy-snapshot",
         "upstream_name": "Sandbox Heavy Snapshot",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-build-warm-cold"],
-        "rationale": "Large working-set snapshot and restore belongs to Runwarden warm-image and snapshot infrastructure.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: large working-set snapshot and restore has no active benchmark harness.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-snapshot-fanout.bench.ts",
         "upstream_slug": "sandbox-snapshot-fanout",
         "upstream_name": "Sandbox Snapshot Fanout",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-pickup-latency"],
-        "rationale": "Cloning many runner instances concurrently from one base snapshot belongs to Runwarden pool fanout.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: cloning many runner instances concurrently from one snapshot is not measured by any existing harness.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-pause-resume.bench.ts",
         "upstream_slug": "sandbox-pause-resume",
         "upstream_name": "Sandbox Pause Resume",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-build-warm-cold"],
-        "rationale": "Warm-pool pause and resume while preserving state belongs to Runwarden runner lifecycle management.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: suspending and resuming stateful runner environments is not measured by any existing harness.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-criu.bench.ts",
         "upstream_slug": "sandbox-criu",
         "upstream_name": "Sandbox CRIU",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-build-warm-cold"],
-        "rationale": "Linux CRIU process checkpoint/restore is a kernel/container runtime capability owned by Runwarden.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: Linux CRIU process checkpoint/restore is not implemented or measured in any current benchmark harness.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-fidelity.bench.ts",
         "upstream_slug": "sandbox-fidelity",
         "upstream_name": "Sandbox Fidelity",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-reliability"],
-        "rationale": "Application and file state fidelity across sandbox snapshot/restore belongs to Runwarden container lifecycle.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: process and filesystem fidelity across sandbox snapshot/restore is not currently measured.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/sandbox-soak.bench.ts",
         "upstream_slug": "sandbox-soak",
         "upstream_name": "Sandbox Soak",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-reliability"],
-        "rationale": "Multi-hour sustained soak availability is tracked continuously by Runwarden passive 24h/72h/7d rollups.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: multi-hour synthetic soak testing of long-lived sandboxes is not executed by this controlled harness.",
     },
     {
         "upstream_path": "benchmarks/stealth/sandbox/volumes.bench.ts",
         "upstream_slug": "sandbox-volumes",
         "upstream_name": "Sandbox Volumes",
         "upstream_category": "Sandboxes (Stealth)",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-filesystem-io"],
-        "rationale": "Persistent volume mount performance and cross-sandbox data durability belong to Runwarden cache volumes.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: cross-sandbox persistent volume detach/reattach durability is not measured by local filesystem I/O suites.",
     },
     # --- Storage (Public + Stealth): 5 ---
     {
@@ -577,45 +615,45 @@ COMPUTESDK_UPSTREAM_INVENTORY: tuple[dict[str, Any], ...] = (
         "upstream_slug": "storage-lifecycle",
         "upstream_name": "Storage Lifecycle",
         "upstream_category": "Storage",
-        "status": "implemented_measured",
+        "status": "measured_equivalent",
         "mapped_suite_ids": ["inix-fs-sequential-io", "runner-filesystem-io"],
-        "rationale": "Full write -> fsync -> read -> SHA-256 verify -> unlink storage lifecycle measured on local NVMe and Runwarden runner volumes.",
+        "rationale": "Directly measures full write -> fsync -> read -> SHA-256 verify -> unlink storage lifecycle on detected local disk and Runwarden runner storage.",
     },
     {
         "upstream_path": "benchmarks/stealth/storage/storage-cold-start.bench.ts",
         "upstream_slug": "storage-cold-start",
         "upstream_name": "Storage Cold First Request",
         "upstream_category": "Storage",
-        "status": "implemented_measured",
+        "status": "measured_equivalent",
         "mapped_suite_ids": ["inix-fs-sequential-io"],
-        "rationale": "Cold uncached read latency measured after fsync + POSIX_FADV_DONTNEED page-cache eviction.",
+        "rationale": "Directly measures cold uncached read latency after fsync and POSIX_FADV_DONTNEED page-cache eviction (verified via mincore where supported).",
     },
     {
         "upstream_path": "benchmarks/stealth/storage/storage-concurrency.bench.ts",
         "upstream_slug": "storage-concurrency",
         "upstream_name": "Storage Concurrency",
         "upstream_category": "Storage",
-        "status": "implemented_measured",
-        "mapped_suite_ids": ["inix-fs-small-files", "inix-compute-concurrent-burst"],
-        "rationale": "Concurrent workspace I/O and high-frequency small-file metadata churn measured under parallel execution.",
+        "status": "measured_partial_analogue",
+        "mapped_suite_ids": ["inix-compute-concurrent-burst"],
+        "rationale": "Partial analogue: upstream benchmarks parallel cloud object-storage uploads/downloads; iNIX exercises concurrent multi-process workspace reads and writes across 6 parallel compilers (`inix-fs-small-files` runs sequentially and is not counted as parallel storage concurrency).",
     },
     {
         "upstream_path": "benchmarks/stealth/storage/storage-range-reads.bench.ts",
         "upstream_slug": "storage-range-reads",
         "upstream_name": "Storage Range Reads",
         "upstream_category": "Storage",
-        "status": "implemented_measured",
+        "status": "measured_equivalent",
         "mapped_suite_ids": ["inix-fs-sequential-io"],
-        "rationale": "Four deterministic 64 KiB byte-range reads across a 16 MiB file with SHA-256 digest verification measured per iteration.",
+        "rationale": "Directly measures four deterministic 64 KiB byte-range reads across a 16 MiB file with SHA-256 verification and fresh page-cache eviction immediately prior to cold range reads.",
     },
     {
         "upstream_path": "benchmarks/storage/snapshot-fork.bench.ts",
         "upstream_slug": "snapshot-fork",
         "upstream_name": "Storage Snapshot/Fork",
         "upstream_category": "Storage",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-filesystem-io"],
-        "rationale": "Copy-on-write bucket/volume snapshot and fork lifecycle belongs to Runwarden cache storage infrastructure.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: copy-on-write storage snapshot and volume fork operations have no active benchmark harness.",
     },
     # --- Reliability & Composite: 2 ---
     {
@@ -623,18 +661,18 @@ COMPUTESDK_UPSTREAM_INVENTORY: tuple[dict[str, Any], ...] = (
         "upstream_slug": "provider-weekly-composite",
         "upstream_name": "Provider Weekly Composite",
         "upstream_category": "Reliability & Composite",
-        "status": "implemented_measured",
-        "mapped_suite_ids": ["inix-suite-reliability", "runner-reliability"],
-        "rationale": "Cross-suite composite scoring rolled up in iNIX (`inix-suite-reliability`) and continuously over 168h windows in Runwarden (`mo-8nndzl`).",
+        "status": "measured_partial_analogue",
+        "mapped_suite_ids": ["inix-suite-reliability"],
+        "rationale": "Partial analogue: upstream aggregates multi-day cloud provider composite scores; iNIX rolls up single-run cross-suite reliability and composite scores across all 13 local suites.",
     },
     {
         "upstream_path": "benchmarks/reliability/sandbox-opencode.bench.ts",
         "upstream_slug": "tensorlake-opencode-reliability",
         "upstream_name": "Sandbox OpenCode Reliability",
         "upstream_category": "Reliability & Composite",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-reliability"],
-        "rationale": "Long-running coding-agent reliability inside remote sandboxes maps to Runwarden passive job reliability tracking.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: multi-turn coding-agent execution inside remote sandboxes is not measured by this controlled benchmark harness.",
     },
     # --- Cloud Computer: 1 ---
     {
@@ -642,9 +680,9 @@ COMPUTESDK_UPSTREAM_INVENTORY: tuple[dict[str, Any], ...] = (
         "upstream_slug": "cloud-computer-persistence",
         "upstream_name": "Cloud Computer Persistence",
         "upstream_category": "Cloud Computer",
-        "status": "runwarden_mapped",
-        "mapped_suite_ids": ["runner-build-warm-cold"],
-        "rationale": "Installed toolchain persistence across idle windows and reattach maps to Runwarden persistent runner/cache lifecycles.",
+        "status": "runwarden_scope_not_measured",
+        "mapped_suite_ids": [],
+        "rationale": "Runner/orchestration scope, not currently measured: multi-hour cloud desktop persistence across idle windows and reattach is not measured by any current harness.",
     },
     # --- Browsers & Web Data: 11 (Explicitly Non-Applicable) ---
     {
@@ -879,7 +917,7 @@ def score_latency(value_ms: float, ceiling_ms: float) -> float:
 
 
 def compute_composite_score(
-    summary: dict[str, float],
+    summary: dict[str, float | None],
     success_rate: float,
     ceiling_ms: float,
     weights: dict[str, float] | None = None,
@@ -890,16 +928,25 @@ def compute_composite_score(
       score(v) = max(0.0, 100.0 * (1.0 - v / ceiling_ms))
       timing_score = w_median * score(median_ms) + w_p95 * score(p95_ms) + w_p99 * score(p99_ms)
       composite_score = round(timing_score * success_rate * 100.0) / 100.0
+
+    For median-only external baselines where `p95_ms` and `p99_ms` are `None`,
+    `median_ms` is used as the fallback input for the timing formula (labelled
+    `median_only_baseline: true` in capabilities).
     """
     w = weights or SCORING_WEIGHTS
     if not (0.0 <= success_rate <= 1.0) or not math.isfinite(success_rate):
         raise ValueError(f"success_rate must be in [0.0, 1.0], got {success_rate!r}")
     if success_rate == 0.0:
         return 0.0
+    med = summary["median_ms"]
+    if med is None:
+        raise ValueError("summary['median_ms'] cannot be None")
+    p95 = med if summary.get("p95_ms") is None else summary["p95_ms"]
+    p99 = med if summary.get("p99_ms") is None else summary["p99_ms"]
     timing_score = (
-        w["median"] * score_latency(summary["median_ms"], ceiling_ms)
-        + w["p95"] * score_latency(summary["p95_ms"], ceiling_ms)
-        + w["p99"] * score_latency(summary["p99_ms"], ceiling_ms)
+        w["median"] * score_latency(float(med), ceiling_ms)
+        + w["p95"] * score_latency(float(p95), ceiling_ms)
+        + w["p99"] * score_latency(float(p99), ceiling_ms)
     )
     return round(timing_score * success_rate * 100.0) / 100.0
 
@@ -1039,45 +1086,139 @@ def _fsync_path(path: str) -> None:
             pass
 
 
-def _advise_dontneed(paths: list[str]) -> dict[str, Any]:
+def _detect_filesystem_info(path: str) -> dict[str, Any]:
+    """Detect filesystem type and whether the mount is memory-backed (tmpfs/ramfs)."""
+    real = os.path.realpath(path)
+    best_mp = ""
+    best_fs = "unknown"
+    try:
+        with open("/proc/mounts", "r", encoding="utf-8") as fh:
+            for line in fh:
+                parts = line.split()
+                if len(parts) < 3:
+                    continue
+                mp = parts[1].replace("\\040", " ")
+                fs = parts[2]
+                if real == mp or real.startswith(mp.rstrip("/") + "/") or mp == "/":
+                    if len(mp) > len(best_mp):
+                        best_mp = mp
+                        best_fs = fs
+    except OSError:
+        pass
+    is_mem = best_fs.lower() in ("tmpfs", "ramfs")
+    return {
+        "fstype": best_fs,
+        "is_memory_backed": is_mem,
+        "cold_eviction_supported": not is_mem,
+    }
+
+
+def _mincore_residency(path: str) -> dict[str, int] | None:
+    """Check how many pages of `path` remain resident in the page cache via Linux mincore(2)."""
+    if platform.system() != "Linux":
+        return None
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        return None
+    if size <= 0:
+        return {"total_pages": 0, "resident_pages": 0}
+    try:
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        n_pages = (size + page_size - 1) // page_size
+        libc = ctypes.CDLL(None, use_errno=True)
+        libc.mmap.restype = ctypes.c_void_p
+        libc.mmap.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_size_t,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_long,
+        ]
+        libc.munmap.restype = ctypes.c_int
+        libc.munmap.argtypes = [ctypes.c_void_p, ctypes.c_size_t]
+        libc.mincore.restype = ctypes.c_int
+        libc.mincore.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_ubyte)]
+        fd = os.open(path, os.O_RDONLY)
+        try:
+            addr = libc.mmap(None, size, mmap.PROT_READ, mmap.MAP_SHARED, fd, 0)
+            if addr == ctypes.c_void_p(-1).value or addr is None:
+                return None
+            try:
+                vec = (ctypes.c_ubyte * n_pages)()
+                if libc.mincore(addr, size, vec) != 0:
+                    return None
+                resident = sum(1 for b in vec if (b & 1))
+                return {"total_pages": n_pages, "resident_pages": resident}
+            finally:
+                libc.munmap(addr, size)
+        finally:
+            os.close(fd)
+    except Exception:
+        return None
+
+
+def _advise_dontneed(paths: list[str], *, verify_mincore: bool = False) -> dict[str, Any]:
     """Issue best-effort POSIX_FADV_DONTNEED page-cache advice before a cold run.
 
     Never requires root. Returns actual counts of files advised vs failed so
-    provenance records whether eviction advice succeeded. The Python interpreter
-    binary and standard library are intentionally not evicted.
+    provenance records whether the kernel accepted the advice. When
+    `verify_mincore` is True on Linux, also checks page-cache residency via
+    `mincore(2)`. The Python interpreter binary and standard library are
+    intentionally not evicted.
     """
     supported = hasattr(os, "posix_fadvise") and hasattr(os, "POSIX_FADV_DONTNEED")
     advised = 0
     failed = 0
+    mincore_checked = 0
+    mincore_total_pages = 0
+    mincore_resident_pages = 0
     if not supported:
-        return {"supported": False, "advised_files": 0, "failed_files": 0}
+        return {
+            "supported": False,
+            "advised_files": 0,
+            "failed_files": 0,
+            "mincore_checked_files": 0,
+            "mincore_total_pages": 0,
+            "mincore_resident_pages": 0,
+        }
+
+    def _advise_file(full: str) -> None:
+        nonlocal advised, failed, mincore_checked, mincore_total_pages, mincore_resident_pages
+        try:
+            fd = os.open(full, os.O_RDONLY)
+            try:
+                os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+                advised += 1
+            finally:
+                os.close(fd)
+            if verify_mincore:
+                mc = _mincore_residency(full)
+                if mc is not None:
+                    mincore_checked += 1
+                    mincore_total_pages += mc["total_pages"]
+                    mincore_resident_pages += mc["resident_pages"]
+        except OSError:
+            failed += 1
+
     for path in paths:
         if not path:
             continue
         if os.path.isdir(path):
             for dirpath, _, filenames in os.walk(path):
                 for fn in filenames:
-                    full = os.path.join(dirpath, fn)
-                    try:
-                        fd = os.open(full, os.O_RDONLY)
-                        try:
-                            os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-                            advised += 1
-                        finally:
-                            os.close(fd)
-                    except OSError:
-                        failed += 1
+                    _advise_file(os.path.join(dirpath, fn))
         elif os.path.isfile(path):
-            try:
-                fd = os.open(path, os.O_RDONLY)
-                try:
-                    os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-                    advised += 1
-                finally:
-                    os.close(fd)
-            except OSError:
-                failed += 1
-    return {"supported": True, "advised_files": advised, "failed_files": failed}
+            _advise_file(path)
+    return {
+        "supported": True,
+        "advised_files": advised,
+        "failed_files": failed,
+        "mincore_checked_files": mincore_checked,
+        "mincore_total_pages": mincore_total_pages,
+        "mincore_resident_pages": mincore_resident_pages,
+    }
 
 
 def _sanitize_error_text(text: str, *, tmp_root: str | None = None, repo_root: str = REPO_ROOT) -> str:
@@ -1319,6 +1460,7 @@ def build_result_entry(
         "provider": provider,
         "mode": mode,
         "warmth": warmth,
+        "ceiling_ms": float(ceiling_ms),
         "sample_count": sample_count,
         "success_count": success_count,
         "success_rate": success_rate,
@@ -1342,13 +1484,13 @@ def build_mac_baseline_result(
     baseline_host: dict[str, Any],
 ) -> dict[str, Any]:
     """Represent the checked-in Apple M3 Max Xcode 27.3 baseline as a results[] entry."""
-    summary = {
-        "min_ms": round3(mac_ms),
+    summary: dict[str, float | None] = {
+        "min_ms": None,
         "median_ms": round3(mac_ms),
-        "p95_ms": round3(mac_ms),
-        "p99_ms": round3(mac_ms),
-        "max_ms": round3(mac_ms),
-        "mean_ms": round3(mac_ms),
+        "p95_ms": None,
+        "p99_ms": None,
+        "max_ms": None,
+        "mean_ms": None,
     }
     composite_score = compute_composite_score(summary, 1.0, ceiling_ms)
     parity_scope = (
@@ -1359,7 +1501,7 @@ def build_mac_baseline_result(
     timing_note = (
         "3-run warm median from checked-in Apple M3 Max Xcode 27.3 hardware baseline "
         "(includes xcrun invocation overhead). Only the median was recorded, so min, max, mean, "
-        "p95, and p99 carry no tail-spread data and composite_score is median-only."
+        "p95, and p99 are null (rendered as n/a) and composite_score is median-only."
     )
     if tool == "actool":
         timing_note += " Mac actool also writes a partial Info.plist whereas Linux actool does not."
@@ -1367,6 +1509,7 @@ def build_mac_baseline_result(
         "provider": "apple-m3max-xcode27.3",
         "mode": "sequential",
         "warmth": "warm",
+        "ceiling_ms": float(ceiling_ms),
         "sample_count": 3,
         "success_count": 3,
         "success_rate": 1.0,
@@ -1384,7 +1527,8 @@ def build_mac_baseline_result(
             "hardware": baseline_host.get("hardware", "Apple M3 Max"),
             "os": baseline_host.get("os", "macOS 27.3.1"),
             "xcode": baseline_host.get("xcode", XCODE_VERSION),
-            "captured_at": "2027-01-01T00:00:00Z",
+            "captured_at": None,
+            "captured_at_note": "capture date not recorded in baseline fixture",
             "source": "apps/inix-parity-runner/Resources/fixtures/m3max-xcode27.3-baseline.json",
             "timing_note": timing_note,
         },
@@ -1404,13 +1548,13 @@ def build_github_ci_baseline_result(
     ceiling_ms: float,
 ) -> dict[str, Any]:
     """Represent the verified live GitHub-Hosted ubuntu-latest CI run 53188468551 timing."""
-    summary = {
-        "min_ms": round3(ci_ms),
+    summary: dict[str, float | None] = {
+        "min_ms": None,
         "median_ms": round3(ci_ms),
-        "p95_ms": round3(ci_ms),
-        "p99_ms": round3(ci_ms),
-        "max_ms": round3(ci_ms),
-        "mean_ms": round3(ci_ms),
+        "p95_ms": None,
+        "p99_ms": None,
+        "max_ms": None,
+        "mean_ms": None,
     }
     composite_score = compute_composite_score(summary, 1.0, ceiling_ms)
     parity_scope = (
@@ -1422,6 +1566,7 @@ def build_github_ci_baseline_result(
         "provider": GITHUB_CI_RUN_53188468551["provider"],
         "mode": "sequential",
         "warmth": "warm",
+        "ceiling_ms": float(ceiling_ms),
         "sample_count": int(GITHUB_CI_RUN_53188468551["samples"]),
         "success_count": int(GITHUB_CI_RUN_53188468551["samples"]),
         "success_rate": 1.0,
@@ -1622,7 +1767,7 @@ def _run_cold_and_warm_compiler(
         "supported": evict_supported,
         "advised_files_total": evict_advised_total,
         "failed_files_total": evict_failed_total,
-        "all_succeeded": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
+        "advice_accepted": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
     }
 
     cold_res = build_result_entry(
@@ -1754,12 +1899,13 @@ def _run_cold_and_warm_cli(
         ceiling_ms=ceiling_ms,
         capabilities={
             "workload": workload_id,
+            "verification": "exit code 0 and expected stdout output (not SHA-256)",
             "eviction": "best-effort posix_fadvise(POSIX_FADV_DONTNEED) on fsynced binary",
             "eviction_result": {
                 "supported": evict_supported,
                 "advised_files_total": evict_advised_total,
                 "failed_files_total": evict_failed_total,
-                "all_succeeded": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
+                "advice_accepted": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
             },
         },
     )
@@ -1771,6 +1917,7 @@ def _run_cold_and_warm_cli(
         ceiling_ms=ceiling_ms,
         capabilities={
             "workload": workload_id,
+            "verification": "exit code 0 and expected stdout output (not SHA-256)",
             "warmups_discarded": warmups,
             "warmups_failed": warmups_failed,
         },
@@ -1786,8 +1933,21 @@ def _run_fs_sequential_io_suite(
     warmups: int,
     ceiling_ms: float,
     payload_bytes: int = FS_SEQ_PAYLOAD_BYTES,
+    fs_info_override: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Measure sequential write, fsync, cold/warm read, deterministic range reads, and unlink."""
+    """Measure sequential write, fsync, cold/warm read, deterministic range reads, and unlink.
+
+    Notes on timing and eviction honesty:
+    - Raw read I/O (`read_ms`) is timed separately from SHA-256 verification (`verify_ms`),
+      so read throughput (`read_mib_s` / `read_mb_s`) reflects storage I/O rather than hash CPU.
+    - For cold runs, `posix_fadvise(POSIX_FADV_DONTNEED)` is issued BOTH before the full-file read
+      AND again immediately before the range reads (because the full-file read refills the page cache),
+      with Linux `mincore(2)` residency sampling when supported.
+    - Warm writes deliberately omit `fsync` to measure buffered page-cache write throughput.
+    - If `work_root` resides on a memory-backed filesystem (`tmpfs`/`ramfs`), cold eviction is
+      impossible and the cold result is marked unsupported/skipped with an explicit disclosure.
+    """
+    fs_info = fs_info_override if fs_info_override is not None else _detect_filesystem_info(work_root)
     payload = _deterministic_bytes(payload_bytes, b"inix-fs-sequential-io-v1")
     expected_full_sha = hashlib.sha256(payload).hexdigest()
     range_specs = [
@@ -1799,9 +1959,21 @@ def _run_fs_sequential_io_suite(
     evict_supported = True
     evict_advised_total = 0
     evict_failed_total = 0
+    evict_mincore_checked = 0
+    evict_mincore_total_pages = 0
+    evict_mincore_resident_pages = 0
+
+    def _record_evict(ev: dict[str, Any]) -> None:
+        nonlocal evict_supported, evict_advised_total, evict_failed_total
+        nonlocal evict_mincore_checked, evict_mincore_total_pages, evict_mincore_resident_pages
+        evict_supported = evict_supported and bool(ev["supported"])
+        evict_advised_total += int(ev["advised_files"])
+        evict_failed_total += int(ev["failed_files"])
+        evict_mincore_checked += int(ev.get("mincore_checked_files", 0))
+        evict_mincore_total_pages += int(ev.get("mincore_total_pages", 0))
+        evict_mincore_resident_pages += int(ev.get("mincore_resident_pages", 0))
 
     def _run_one(index: int, *, cold: bool, tag: str) -> dict[str, Any]:
-        nonlocal evict_supported, evict_advised_total, evict_failed_total
         ts = _utc_now_iso()
         path = os.path.join(work_root, f"seq-io-{tag}-{index}.bin")
         err: str | None = None
@@ -1809,7 +1981,7 @@ def _run_fs_sequential_io_suite(
 
         t_start = time.perf_counter_ns()
         try:
-            # Phase 1: Sequential write (+ fsync for cold durability)
+            # Phase 1: Sequential write (+ fsync for cold durability; warm omits fsync)
             w0 = time.perf_counter_ns()
             with open(path, "wb") as fh:
                 fh.write(payload)
@@ -1818,34 +1990,48 @@ def _run_fs_sequential_io_suite(
                     os.fsync(fh.fileno())
             w1 = time.perf_counter_ns()
 
-            # Cold cache eviction before reading back
+            # Cold cache eviction before full sequential read
             if cold:
-                ev = _advise_dontneed([path])
-                evict_supported = evict_supported and bool(ev["supported"])
-                evict_advised_total += int(ev["advised_files"])
-                evict_failed_total += int(ev["failed_files"])
+                _record_evict(_advise_dontneed([path], verify_mincore=True))
 
-            # Phase 2: Full sequential read + SHA-256 verification
+            # Phase 2: Full sequential raw read (timed separately from SHA-256 verification)
             r0 = time.perf_counter_ns()
-            h = hashlib.sha256()
+            chunks: list[bytes] = []
             read_bytes = 0
             with open(path, "rb") as fh:
                 for chunk in iter(lambda: fh.read(262144), b""):
                     read_bytes += len(chunk)
-                    h.update(chunk)
+                    chunks.append(chunk)
             r1 = time.perf_counter_ns()
+
+            # Verify full-file SHA-256 outside raw read timer
+            v0 = time.perf_counter_ns()
+            h = hashlib.sha256()
+            for chunk in chunks:
+                h.update(chunk)
             digest = h.hexdigest()
+            chunks.clear()
+            v1 = time.perf_counter_ns()
+
+            # Re-evict page cache immediately before cold range reads because Phase 2 refilled it
+            if cold:
+                _record_evict(_advise_dontneed([path], verify_mincore=True))
 
             # Phase 3: Deterministic byte-range reads (storage-range-reads alignment)
             rr0 = time.perf_counter_ns()
+            range_segs: list[tuple[int, bytes, str]] = []
             with open(path, "rb") as fh:
                 for off, length, exp_range_sha in range_specs:
                     fh.seek(off)
-                    seg = fh.read(length)
-                    if hashlib.sha256(seg).hexdigest() != exp_range_sha:
-                        err = f"range read digest mismatch at offset {off}"
-                        break
+                    range_segs.append((off, fh.read(length), exp_range_sha))
             rr1 = time.perf_counter_ns()
+
+            rv0 = time.perf_counter_ns()
+            for off, seg, exp_range_sha in range_segs:
+                if hashlib.sha256(seg).hexdigest() != exp_range_sha:
+                    err = f"range read digest mismatch at offset {off}"
+                    break
+            rv1 = time.perf_counter_ns()
 
             # Phase 4: Unlink
             u0 = time.perf_counter_ns()
@@ -1871,6 +2057,7 @@ def _run_fs_sequential_io_suite(
 
         write_ms = (w1 - w0) / 1_000_000.0
         read_ms = (r1 - r0) / 1_000_000.0
+        verify_ms = ((v1 - v0) + (rv1 - rv0)) / 1_000_000.0
         range_ms = (rr1 - rr0) / 1_000_000.0
         unlink_ms = (u1 - u0) / 1_000_000.0
         total_ms = write_ms + read_ms + range_ms + unlink_ms
@@ -1882,6 +2069,7 @@ def _run_fs_sequential_io_suite(
                 "write_ms": round3(write_ms),
                 "read_ms": round3(read_ms),
                 "range_read_ms": round3(range_ms),
+                "verify_ms": round3(verify_ms),
                 "unlink_ms": round3(unlink_ms),
             },
             "error": err,
@@ -1891,7 +2079,85 @@ def _run_fs_sequential_io_suite(
             entry["sha256"] = digest
         return entry
 
-    cold_iters = [_run_one(i, cold=True, tag="cold") for i in range(samples_cold)]
+    mib = payload_bytes / (1024.0 * 1024.0)
+    mb_dec = payload_bytes / 1_000_000.0
+
+    def _throughput_caps(res: dict[str, Any], *, cold: bool) -> dict[str, Any]:
+        p = res["phases"]
+        w_ms = p.get("write_ms", 0.0)
+        r_ms = p.get("read_ms", 0.0)
+        tot_ms = res["summary"]["median_ms"]
+        return {
+            "workload": "fs-sequential-io",
+            "filesystem_type": fs_info["fstype"],
+            "filesystem_memory_backed": bool(fs_info["is_memory_backed"]),
+            "warm_write_fsync": False if not cold else True,
+            "read_timing_excludes_sha256": True,
+            "throughput_unit": "MiB/s (binary 1024^2 bytes/s); decimal MB/s also reported",
+            "payload_mib": round2(mib),
+            "range_read_count": len(range_specs),
+            "range_read_kib": FS_RANGE_LEN // 1024,
+            "expected_sha256": expected_full_sha,
+            "all_runs_sha256_verified": bool(res["iterations"]) and all(it["error"] is None for it in res["iterations"]),
+            "write_mib_s": round2(mib / (w_ms / 1000.0)) if w_ms > 0 else 0.0,
+            "read_mib_s": round2(mib / (r_ms / 1000.0)) if r_ms > 0 else 0.0,
+            "combined_mib_s": round2((2.0 * mib) / (tot_ms / 1000.0)) if tot_ms > 0 else 0.0,
+            "write_mb_s": round2(mb_dec / (w_ms / 1000.0)) if w_ms > 0 else 0.0,
+            "read_mb_s": round2(mb_dec / (r_ms / 1000.0)) if r_ms > 0 else 0.0,
+            "combined_mb_s": round2((2.0 * mb_dec) / (tot_ms / 1000.0)) if tot_ms > 0 else 0.0,
+        }
+
+    if fs_info["is_memory_backed"]:
+        cold_res = build_result_entry(
+            provider="inix-linux-fs",
+            mode="sequential",
+            warmth="cold",
+            iterations=[],
+            ceiling_ms=ceiling_ms,
+            skipped=True,
+            skip_reason=(
+                f"Cold page-cache eviction is unsupported on memory-backed filesystem "
+                f"{fs_info['fstype']!r}; POSIX_FADV_DONTNEED cannot evict pages."
+            ),
+        )
+        cold_res["capabilities"] = {
+            **_throughput_caps(cold_res, cold=True),
+            "eviction": f"unsupported on memory-backed filesystem {fs_info['fstype']!r}",
+            "eviction_result": {
+                "supported": False,
+                "advised_files_total": 0,
+                "failed_files_total": 0,
+                "advice_accepted": False,
+                "mincore_checked_files": 0,
+                "mincore_total_pages": 0,
+                "mincore_resident_pages": 0,
+            },
+        }
+    else:
+        cold_iters = [_run_one(i, cold=True, tag="cold") for i in range(samples_cold)]
+        cold_res = build_result_entry(
+            provider="inix-linux-fs",
+            mode="sequential",
+            warmth="cold",
+            iterations=cold_iters,
+            ceiling_ms=ceiling_ms,
+        )
+        cold_res["capabilities"] = {
+            **_throughput_caps(cold_res, cold=True),
+            "eviction": (
+                "fsync + best-effort posix_fadvise(POSIX_FADV_DONTNEED) before full sequential read "
+                "and again immediately before cold range reads (verified with mincore where available)"
+            ),
+            "eviction_result": {
+                "supported": evict_supported,
+                "advised_files_total": evict_advised_total,
+                "failed_files_total": evict_failed_total,
+                "advice_accepted": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
+                "mincore_checked_files": evict_mincore_checked,
+                "mincore_total_pages": evict_mincore_total_pages,
+                "mincore_resident_pages": evict_mincore_resident_pages,
+            },
+        }
 
     warmups_failed = 0
     for w in range(warmups):
@@ -1900,44 +2166,6 @@ def _run_fs_sequential_io_suite(
             warmups_failed += 1
 
     warm_iters = [_run_one(i, cold=False, tag="warm") for i in range(samples_warm)]
-
-    mib = payload_bytes / (1024.0 * 1024.0)
-
-    def _throughput_caps(res: dict[str, Any]) -> dict[str, Any]:
-        p = res["phases"]
-        w_ms = p.get("write_ms", 0.0)
-        r_ms = p.get("read_ms", 0.0)
-        tot_ms = res["summary"]["median_ms"]
-        return {
-            "workload": "fs-sequential-io",
-            "payload_mib": round2(mib),
-            "range_read_count": len(range_specs),
-            "range_read_kib": FS_RANGE_LEN // 1024,
-            "expected_sha256": expected_full_sha,
-            "all_runs_sha256_verified": all(it["error"] is None for it in res["iterations"]),
-            "write_mb_s": round2(mib / (w_ms / 1000.0)) if w_ms > 0 else 0.0,
-            "read_mb_s": round2(mib / (r_ms / 1000.0)) if r_ms > 0 else 0.0,
-            "combined_mb_s": round2((2.0 * mib) / (tot_ms / 1000.0)) if tot_ms > 0 else 0.0,
-        }
-
-    cold_res = build_result_entry(
-        provider="inix-linux-fs",
-        mode="sequential",
-        warmth="cold",
-        iterations=cold_iters,
-        ceiling_ms=ceiling_ms,
-    )
-    cold_res["capabilities"] = {
-        **_throughput_caps(cold_res),
-        "eviction": "fsync + best-effort posix_fadvise(POSIX_FADV_DONTNEED) before sequential and range reads",
-        "eviction_result": {
-            "supported": evict_supported,
-            "advised_files_total": evict_advised_total,
-            "failed_files_total": evict_failed_total,
-            "all_succeeded": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
-        },
-    }
-
     warm_res = build_result_entry(
         provider="inix-linux-fs",
         mode="sequential",
@@ -1946,7 +2174,7 @@ def _run_fs_sequential_io_suite(
         ceiling_ms=ceiling_ms,
     )
     warm_res["capabilities"] = {
-        **_throughput_caps(warm_res),
+        **_throughput_caps(warm_res, cold=False),
         "warmups_discarded": warmups,
         "warmups_failed": warmups_failed,
     }
@@ -1962,10 +2190,22 @@ def _run_fs_small_files_suite(
     ceiling_ms: float,
     file_count: int = FS_SMALL_FILE_COUNT,
     file_bytes: int = FS_SMALL_FILE_BYTES,
+    fs_info_override: dict[str, Any] | None = None,
+    post_write_hook: Callable[[list[str]], None] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Measure small-file create, stat, read, and unlink metadata churn (cold vs warm)."""
+    """Measure small-file create, stat, read, and unlink metadata churn (cold vs warm).
+
+    Verifies ALL `file_count` files deterministically via a combined SHA-256 digest
+    computed outside the timed read phase so read latency stays clean while any
+    corrupted file fails the iteration and records the actual mismatched digest.
+    """
+    fs_info = fs_info_override if fs_info_override is not None else _detect_filesystem_info(work_root)
     chunk = _deterministic_bytes(file_bytes, b"inix-fs-small-file-v1")
-    expected_sha = hashlib.sha256(chunk).hexdigest()
+    expected_h = hashlib.sha256()
+    for i in range(file_count):
+        expected_h.update(f"f-{i:04d}.dat\x00".encode("ascii"))
+        expected_h.update(chunk)
+    expected_combined_sha = expected_h.hexdigest()
 
     evict_supported = True
     evict_advised_total = 0
@@ -1978,6 +2218,7 @@ def _run_fs_small_files_suite(
         os.makedirs(sub, exist_ok=True)
         paths = [os.path.join(sub, f"f-{i:04d}.dat") for i in range(file_count)]
         err: str | None = None
+        actual_combined_sha: str | None = None
 
         t_start = time.perf_counter_ns()
         try:
@@ -1989,6 +2230,9 @@ def _run_fs_small_files_suite(
                         fh.flush()
                         os.fsync(fh.fileno())
             c1 = time.perf_counter_ns()
+
+            if post_write_hook is not None:
+                post_write_hook(paths)
 
             if cold:
                 ev = _advise_dontneed(paths)
@@ -2003,16 +2247,25 @@ def _run_fs_small_files_suite(
             s1 = time.perf_counter_ns()
 
             r0 = time.perf_counter_ns()
-            for i, p in enumerate(paths):
+            read_buffers: list[bytes] = []
+            for p in paths:
                 with open(p, "rb") as fh:
-                    data = fh.read()
-                if len(data) != file_bytes:
-                    err = f"short read on file {i}: {len(data)} != {file_bytes}"
-                    break
-                if i == 0 and hashlib.sha256(data).hexdigest() != expected_sha:
-                    err = "small-file content sha256 mismatch"
-                    break
+                    read_buffers.append(fh.read())
             r1 = time.perf_counter_ns()
+
+            # Hash ALL files deterministically outside timed read/write/unlink phases
+            v0 = time.perf_counter_ns()
+            actual_h = hashlib.sha256()
+            for i, data in enumerate(read_buffers):
+                actual_h.update(f"f-{i:04d}.dat\x00".encode("ascii"))
+                actual_h.update(data)
+                if err is None and len(data) != file_bytes:
+                    err = f"short read on file {i}: {len(data)} != {file_bytes}"
+            actual_combined_sha = actual_h.hexdigest()
+            read_buffers.clear()
+            if err is None and actual_combined_sha != expected_combined_sha:
+                err = f"small-file combined sha256 mismatch: got {actual_combined_sha}, expected {expected_combined_sha}"
+            v1 = time.perf_counter_ns()
 
             u0 = time.perf_counter_ns()
             for p in paths:
@@ -2035,6 +2288,7 @@ def _run_fs_small_files_suite(
         create_ms = (c1 - c0) / 1_000_000.0
         stat_ms = (s1 - s0) / 1_000_000.0
         read_ms = (r1 - r0) / 1_000_000.0
+        verify_ms = (v1 - v0) / 1_000_000.0
         unlink_ms = (u1 - u0) / 1_000_000.0
         total_ms = create_ms + stat_ms + read_ms + unlink_ms
         return {
@@ -2044,14 +2298,76 @@ def _run_fs_small_files_suite(
                 "create_ms": round3(create_ms),
                 "stat_ms": round3(stat_ms),
                 "read_ms": round3(read_ms),
+                "verify_ms": round3(verify_ms),
                 "unlink_ms": round3(unlink_ms),
             },
             "error": err,
             "timestamp_utc": ts,
-            "sha256": expected_sha,
+            "sha256": actual_combined_sha,
         }
 
-    cold_iters = [_run_one(i, cold=True, tag="cold") for i in range(samples_cold)]
+    total_ops = file_count * 4  # create + stat + read + unlink
+
+    if fs_info["is_memory_backed"]:
+        cold_res = build_result_entry(
+            provider="inix-linux-fs",
+            mode="sequential",
+            warmth="cold",
+            iterations=[],
+            ceiling_ms=ceiling_ms,
+            skipped=True,
+            skip_reason=(
+                f"Cold page-cache eviction is unsupported on memory-backed filesystem "
+                f"{fs_info['fstype']!r}; POSIX_FADV_DONTNEED cannot evict pages."
+            ),
+        )
+        cold_res["capabilities"] = {
+            "workload": "fs-small-files",
+            "filesystem_type": fs_info["fstype"],
+            "filesystem_memory_backed": True,
+            "file_count": file_count,
+            "file_bytes": file_bytes,
+            "ops_per_iteration": total_ops,
+            "ops_per_sec": 0.0,
+            "expected_sha256": expected_combined_sha,
+            "all_files_sha256_verified": False,
+            "eviction": f"unsupported on memory-backed filesystem {fs_info['fstype']!r}",
+            "eviction_result": {
+                "supported": False,
+                "advised_files_total": 0,
+                "failed_files_total": 0,
+                "advice_accepted": False,
+            },
+        }
+    else:
+        cold_iters = [_run_one(i, cold=True, tag="cold") for i in range(samples_cold)]
+        cold_res = build_result_entry(
+            provider="inix-linux-fs",
+            mode="sequential",
+            warmth="cold",
+            iterations=cold_iters,
+            ceiling_ms=ceiling_ms,
+        )
+        cold_med = cold_res["summary"]["median_ms"]
+        cold_res["capabilities"] = {
+            "workload": "fs-small-files",
+            "filesystem_type": fs_info["fstype"],
+            "filesystem_memory_backed": False,
+            "warm_write_fsync": True,
+            "file_count": file_count,
+            "file_bytes": file_bytes,
+            "ops_per_iteration": total_ops,
+            "ops_per_sec": round2(total_ops / (cold_med / 1000.0)) if cold_med > 0 else 0.0,
+            "expected_sha256": expected_combined_sha,
+            "all_files_sha256_verified": all(it["error"] is None for it in cold_iters),
+            "eviction": "per-file fsync + best-effort posix_fadvise(POSIX_FADV_DONTNEED) before stat/read",
+            "eviction_result": {
+                "supported": evict_supported,
+                "advised_files_total": evict_advised_total,
+                "failed_files_total": evict_failed_total,
+                "advice_accepted": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
+            },
+        }
 
     warmups_failed = 0
     for w in range(warmups):
@@ -2059,32 +2375,6 @@ def _run_fs_small_files_suite(
             warmups_failed += 1
 
     warm_iters = [_run_one(i, cold=False, tag="warm") for i in range(samples_warm)]
-
-    total_ops = file_count * 4  # create + stat + read + unlink
-
-    cold_res = build_result_entry(
-        provider="inix-linux-fs",
-        mode="sequential",
-        warmth="cold",
-        iterations=cold_iters,
-        ceiling_ms=ceiling_ms,
-    )
-    cold_med = cold_res["summary"]["median_ms"]
-    cold_res["capabilities"] = {
-        "workload": "fs-small-files",
-        "file_count": file_count,
-        "file_bytes": file_bytes,
-        "ops_per_iteration": total_ops,
-        "ops_per_sec": round2(total_ops / (cold_med / 1000.0)) if cold_med > 0 else 0.0,
-        "eviction": "per-file fsync + best-effort posix_fadvise(POSIX_FADV_DONTNEED) before stat/read",
-        "eviction_result": {
-            "supported": evict_supported,
-            "advised_files_total": evict_advised_total,
-            "failed_files_total": evict_failed_total,
-            "all_succeeded": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
-        },
-    }
-
     warm_res = build_result_entry(
         provider="inix-linux-fs",
         mode="sequential",
@@ -2095,10 +2385,15 @@ def _run_fs_small_files_suite(
     warm_med = warm_res["summary"]["median_ms"]
     warm_res["capabilities"] = {
         "workload": "fs-small-files",
+        "filesystem_type": fs_info["fstype"],
+        "filesystem_memory_backed": bool(fs_info["is_memory_backed"]),
+        "warm_write_fsync": False,
         "file_count": file_count,
         "file_bytes": file_bytes,
         "ops_per_iteration": total_ops,
         "ops_per_sec": round2(total_ops / (warm_med / 1000.0)) if warm_med > 0 else 0.0,
+        "expected_sha256": expected_combined_sha,
+        "all_files_sha256_verified": all(it["error"] is None for it in warm_iters),
         "warmups_discarded": warmups,
         "warmups_failed": warmups_failed,
     }
@@ -2114,9 +2409,11 @@ def _run_cmd_spawn_suite(
     warmups: int,
     ceiling_ms: float,
     burst_count: int = CMD_SPAWN_BURST_COUNT,
+    cmd_override: list[str] | None = None,
+    expected_bytes: bytes = b'"version"',
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Measure sequential command spawn burst latency (10 `inix version --json` spawns/iter)."""
-    cmd = [bin_path, "version", "--json"]
+    cmd = cmd_override if cmd_override is not None else [bin_path, "version", "--json"]
     evict_supported = True
     evict_advised_total = 0
     evict_failed_total = 0
@@ -2124,14 +2421,17 @@ def _run_cmd_spawn_suite(
     def _run_one(index: int, *, cold: bool) -> dict[str, Any]:
         nonlocal evict_supported, evict_advised_total, evict_failed_total
         ts = _utc_now_iso()
-        if cold:
-            ev = _advise_dontneed([bin_path])
-            evict_supported = evict_supported and bool(ev["supported"])
-            evict_advised_total += int(ev["advised_files"])
-            evict_failed_total += int(ev["failed_files"])
-        t0 = time.perf_counter_ns()
+        total_ns = 0
         err: str | None = None
         for sub_idx in range(burst_count):
+            if cold:
+                # Advise POSIX_FADV_DONTNEED before every cold spawn outside the spawn timer
+                # so spawns 2..N do not inherit page-cached binary pages from spawn 1.
+                ev = _advise_dontneed([bin_path])
+                evict_supported = evict_supported and bool(ev["supported"])
+                evict_advised_total += int(ev["advised_files"])
+                evict_failed_total += int(ev["failed_files"])
+            t0 = time.perf_counter_ns()
             try:
                 proc = subprocess.run(
                     cmd,
@@ -2140,13 +2440,14 @@ def _run_cmd_spawn_suite(
                     timeout=COMPILER_TIMEOUT_SECONDS,
                 )
             except Exception as exc:
+                total_ns += time.perf_counter_ns() - t0
                 err = _sanitize_error_text(f"spawn {sub_idx}: {exc}", tmp_root=work_root)
                 break
-            if proc.returncode != 0 or b'"version"' not in proc.stdout:
+            total_ns += time.perf_counter_ns() - t0
+            if proc.returncode != 0 or expected_bytes not in proc.stdout:
                 err = f"spawn {sub_idx}: exit={proc.returncode}"
                 break
-        t1 = time.perf_counter_ns()
-        total_ms = (t1 - t0) / 1_000_000.0
+        total_ms = total_ns / 1_000_000.0
         return {
             "index": index,
             "duration_ms": round3(total_ms),
@@ -2177,12 +2478,16 @@ def _run_cmd_spawn_suite(
         "workload": "compute-cmd-spawn",
         "commands_per_iteration": burst_count,
         "commands_per_sec": round2(burst_count / (c_med / 1000.0)) if c_med > 0 else 0.0,
-        "eviction": "best-effort posix_fadvise(POSIX_FADV_DONTNEED) on fsynced inix binary before burst",
+        "verification": "exit code 0 and expected JSON token on stdout (not SHA-256)",
+        "eviction": (
+            "best-effort posix_fadvise(POSIX_FADV_DONTNEED) on fsynced binary before every individual "
+            "cold spawn (outside timed window; shared kernel/loader pages remain resident)"
+        ),
         "eviction_result": {
             "supported": evict_supported,
             "advised_files_total": evict_advised_total,
             "failed_files_total": evict_failed_total,
-            "all_succeeded": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
+            "advice_accepted": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
         },
     }
 
@@ -2198,6 +2503,7 @@ def _run_cmd_spawn_suite(
         "workload": "compute-cmd-spawn",
         "commands_per_iteration": burst_count,
         "commands_per_sec": round2(burst_count / (w_med / 1000.0)) if w_med > 0 else 0.0,
+        "verification": "exit code 0 and expected JSON token on stdout (not SHA-256)",
         "warmups_discarded": warmups,
         "warmups_failed": warmups_failed,
     }
@@ -2319,7 +2625,7 @@ def _run_concurrent_compiler_burst_suite(
                 "supported": evict_supported,
                 "advised_files_total": evict_advised_total,
                 "failed_files_total": evict_failed_total,
-                "all_succeeded": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
+                "advice_accepted": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
             },
         },
     )
@@ -2442,6 +2748,9 @@ def _run_cpu_throughput_suite(
     single_mib = single_bytes / (1024.0 * 1024.0)
     zlib_mib = zlib_bytes / (1024.0 * 1024.0)
     multi_mib = (multi_per_worker_bytes * workers) / (1024.0 * 1024.0)
+    single_mb_dec = single_bytes / 1_000_000.0
+    zlib_mb_dec = zlib_bytes / 1_000_000.0
+    multi_mb_dec = (multi_per_worker_bytes * workers) / 1_000_000.0
 
     def _cpu_caps(res: dict[str, Any]) -> dict[str, Any]:
         p = res["phases"]
@@ -2451,12 +2760,16 @@ def _run_cpu_throughput_suite(
         return {
             "workload": "compute-cpu-throughput",
             "workers": workers,
+            "throughput_unit": "MiB/s (binary 1024^2 bytes/s); decimal MB/s also reported",
             "single_sha256_mib": round2(single_mib),
             "zlib_mib": round2(zlib_mib),
             "multi_sha256_total_mib": round2(multi_mib),
-            "single_sha256_mb_s": round2(single_mib / (s_ms / 1000.0)) if s_ms > 0 else 0.0,
-            "zlib_mb_s": round2(zlib_mib / (z_ms / 1000.0)) if z_ms > 0 else 0.0,
-            "multi_sha256_mb_s": round2(multi_mib / (m_ms / 1000.0)) if m_ms > 0 else 0.0,
+            "single_sha256_mib_s": round2(single_mib / (s_ms / 1000.0)) if s_ms > 0 else 0.0,
+            "zlib_mib_s": round2(zlib_mib / (z_ms / 1000.0)) if z_ms > 0 else 0.0,
+            "multi_sha256_mib_s": round2(multi_mib / (m_ms / 1000.0)) if m_ms > 0 else 0.0,
+            "single_sha256_mb_s": round2(single_mb_dec / (s_ms / 1000.0)) if s_ms > 0 else 0.0,
+            "zlib_mb_s": round2(zlib_mb_dec / (z_ms / 1000.0)) if z_ms > 0 else 0.0,
+            "multi_sha256_mb_s": round2(multi_mb_dec / (m_ms / 1000.0)) if m_ms > 0 else 0.0,
             "all_runs_sha256_verified": all(it["error"] is None for it in res["iterations"]),
         }
 
@@ -2474,7 +2787,7 @@ def _run_cpu_throughput_suite(
             "supported": evict_supported,
             "advised_files_total": evict_advised_total,
             "failed_files_total": evict_failed_total,
-            "all_succeeded": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
+            "advice_accepted": evict_supported and evict_advised_total > 0 and evict_failed_total == 0,
         },
     }
 
@@ -2494,19 +2807,26 @@ def _run_cpu_throughput_suite(
 
 
 def build_computesdk_coverage_document() -> dict[str, Any]:
-    """Build the 100% ComputeSDK upstream benchmark coverage inventory."""
+    """Build the 46/46 ComputeSDK upstream benchmark classification inventory dynamically."""
     items = [dict(entry) for entry in COMPUTESDK_UPSTREAM_INVENTORY]
-    counts = {
-        "implemented_measured": sum(1 for x in items if x["status"] == "implemented_measured"),
-        "runwarden_mapped": sum(1 for x in items if x["status"] == "runwarden_mapped"),
-        "non_applicable": sum(1 for x in items if x["status"] == "non_applicable"),
-    }
+    total = len(items)
+    counts = {status: sum(1 for x in items if x["status"] == status) for status in COMPUTESDK_COVERAGE_STATUSES}
+    classified = sum(counts.values())
+    measured_total = counts["measured_equivalent"] + counts["measured_partial_analogue"]
+    classified_percent = round2((classified / total) * 100.0) if total > 0 else 0.0
+    measured_percent = round2((measured_total / total) * 100.0) if total > 0 else 0.0
+    measured_equivalent_percent = round2((counts["measured_equivalent"] / total) * 100.0) if total > 0 else 0.0
     return {
         "upstream_repo": "https://github.com/computesdk/benchmarks",
         "upstream_branch": "master",
         "audited_at": "2027-01-02",
-        "total_upstream_tests": len(items),
-        "coverage_percent": 100.0,
+        "total_upstream_tests": total,
+        "classified_tests": classified,
+        "classified_percent": classified_percent,
+        "classification_summary": f"{classified_percent:.0f}% classified ({classified}/{total})",
+        "measured_total": measured_total,
+        "measured_percent": measured_percent,
+        "measured_equivalent_percent": measured_equivalent_percent,
         "counts": counts,
         "inix_native_apple_compilers": [t for t, _, _, _ in COMPILER_TOOLS],
         "tests": items,
@@ -2585,12 +2905,14 @@ def build_multi_provider_comparisons(
                 "provider_id": "apple-m3max-xcode27.3",
                 "label": "Apple M3 Max (Xcode 27.3 27C47)",
                 "kind": "hardware_baseline",
-                "captured_at": "2027-01-01T00:00:00Z",
+                "captured_at": None,
+                "captured_at_note": "capture date not recorded in baseline fixture",
                 "source": "apps/inix-parity-runner/Resources/fixtures/m3max-xcode27.3-baseline.json",
                 "hardware": "Apple M3 Max, macOS 27.3.1 (26C91), Xcode 27.3 (27C47)",
                 "disclosure": (
                     "Checked-in 3-run warm median on Apple M3 Max including xcrun invocation overhead. "
-                    "Only the median was recorded (no tail-spread data); Mac actool also writes a partial Info.plist."
+                    "Capture date is not recorded in the baseline fixture. Only the median was recorded "
+                    "(min, max, mean, p95, and p99 are null / n/a); Mac actool also writes a partial Info.plist."
                 ),
             },
             {
@@ -2627,12 +2949,22 @@ def make_suite(
     generated_at: str,
     git_sha: str,
     environment: dict[str, Any],
-    ceiling_ms: float,
+    ceiling_ms: float | None,
     mode: str,
     disclosure: str,
     results: list[dict[str, Any]],
+    ceiling_mode: str | None = None,
 ) -> dict[str, Any]:
     """Create one strictly conformant `dynacom.benchmark.v1` suite document."""
+    methodology: dict[str, Any] = {
+        "scoring_kind": "computesdk_weighted_latency_ceiling",
+        "ceiling_ms": ceiling_ms,
+        "weights": dict(SCORING_WEIGHTS),
+        "mode": mode,
+        "disclosure": disclosure,
+    }
+    if ceiling_mode is not None:
+        methodology["ceiling_mode"] = ceiling_mode
     return {
         "schema_version": SCHEMA_VERSION,
         "project": PROJECT_ID,
@@ -2642,13 +2974,7 @@ def make_suite(
         "description": description,
         "generated_at": generated_at,
         "git_sha": git_sha,
-        "methodology": {
-            "scoring_kind": "computesdk_weighted_latency_ceiling",
-            "ceiling_ms": ceiling_ms,
-            "weights": dict(SCORING_WEIGHTS),
-            "mode": mode,
-            "disclosure": disclosure,
-        },
+        "methodology": methodology,
         "environment": environment,
         "results": results,
     }
@@ -2978,7 +3304,7 @@ def run_benchmark_suite(
                 name="Filesystem Sequential I/O & Range Reads (16 MiB)",
                 description=(
                     "Deterministic 16 MiB sequential write, fsync, cold POSIX_FADV_DONTNEED eviction, "
-                    "full sequential read, 4x 64 KiB byte-range reads, SHA-256 verification, and unlink."
+                    "full sequential read, second cold eviction + 4x 64 KiB byte-range reads, separate SHA-256 verification, and unlink."
                 ),
                 generated_at=generated_at,
                 git_sha=git_sha,
@@ -2986,9 +3312,11 @@ def run_benchmark_suite(
                 ceiling_ms=STORAGE_IO_CEILING_MS,
                 mode="sequential",
                 disclosure=(
-                    f"Runs {samples_cold} cold (fsync + POSIX_FADV_DONTNEED page-cache eviction before reading) "
-                    f"and {samples_warm} warm (after {warmups} warmups) full write/read/range-read/unlink cycles "
-                    f"over a 16 MiB deterministic payload, verifying exact SHA-256 on full and range reads."
+                    f"Runs {samples_cold} cold (fsync + POSIX_FADV_DONTNEED page-cache eviction before full read "
+                    f"and again immediately before range reads, with mincore residency sampling where supported) "
+                    f"and {samples_warm} warm (buffered writes without fsync, after {warmups} warmups) cycles "
+                    f"over a 16 MiB deterministic payload on detected filesystem `{fs_seq_warm['capabilities']['filesystem_type']}`. "
+                    f"Raw read I/O is timed separately from SHA-256 verification (`verify_ms`)."
                 ),
                 results=[fs_seq_warm, fs_seq_cold],
             )
@@ -3017,8 +3345,8 @@ def run_benchmark_suite(
                 category="storage-cache",
                 name=f"Filesystem Small-File Metadata Churn ({FS_SMALL_FILE_COUNT}x 4 KiB)",
                 description=(
-                    f"Create, stat, read-verify, and unlink {FS_SMALL_FILE_COUNT} deterministic 4 KiB files per "
-                    "iteration (cold with per-file fsync + POSIX_FADV_DONTNEED vs warm)."
+                    f"Create, stat, read, verify combined SHA-256 across all {FS_SMALL_FILE_COUNT} deterministic 4 KiB files, "
+                    "and unlink per iteration (cold with per-file fsync + POSIX_FADV_DONTNEED vs warm without fsync)."
                 ),
                 generated_at=generated_at,
                 git_sha=git_sha,
@@ -3027,8 +3355,10 @@ def run_benchmark_suite(
                 mode="sequential",
                 disclosure=(
                     f"Runs {samples_cold} cold (per-file fsync + POSIX_FADV_DONTNEED eviction) and {samples_warm} warm "
-                    f"(after {warmups} warmups) metadata churn cycles covering {FS_SMALL_FILE_COUNT * 4} filesystem "
-                    "operations per iteration."
+                    f"(buffered writes without fsync, after {warmups} warmups) sequential metadata churn cycles covering "
+                    f"{FS_SMALL_FILE_COUNT * 4} filesystem operations per iteration on detected filesystem "
+                    f"`{fs_small_warm['capabilities']['filesystem_type']}`. Every iteration hashes all {FS_SMALL_FILE_COUNT} "
+                    f"files outside the timed I/O phases and records the actual computed combined SHA-256 digest."
                 ),
                 results=[fs_small_warm, fs_small_cold],
             )
@@ -3068,8 +3398,9 @@ def run_benchmark_suite(
                 ceiling_ms=CMD_SPAWN_CEILING_MS,
                 mode="sequential",
                 disclosure=(
-                    f"Runs {samples_cold} cold (POSIX_FADV_DONTNEED on fsynced binary before each burst) and "
-                    f"{samples_warm} warm (after {warmups} warmups) 10-command spawn bursts."
+                    f"Runs {samples_cold} cold (POSIX_FADV_DONTNEED advised on fsynced binary before every individual "
+                    f"spawn outside the timed window; shared kernel/loader pages remain resident) and "
+                    f"{samples_warm} warm (after {warmups} warmups) 10-command spawn bursts verifying exit code 0 and JSON output."
                 ),
                 results=[spawn_warm, spawn_cold],
             )
@@ -3206,12 +3537,16 @@ def run_benchmark_suite(
             generated_at=generated_at,
             git_sha=git_sha,
             environment=environment,
-            ceiling_ms=COMPILER_CEILING_MS,
+            ceiling_ms=None,
+            ceiling_mode="mixed",
             mode="sequential",
             disclosure=(
                 f"Aggregates all {samples_cold} cold and {samples_warm} warm iterations across every measured "
                 f"local suite ({(samples_cold + samples_warm) * len(overall_reliability_results)} total executions). "
-                "Any non-zero exit, timeout, I/O error, or SHA-256 mismatch reduces success_rate proportionally."
+                "Suite-level ceiling_ms is null (ceiling_mode='mixed') because individual rows keep their source "
+                "suite ceiling_ms (500 ms for cli-version, cli-tool-help, and compute-cmd-spawn; 1000 ms for "
+                "compilers, storage I/O, concurrent burst, and CPU throughput). Any non-zero exit, timeout, "
+                "I/O error, output mismatch, or SHA-256 mismatch reduces success_rate proportionally."
             ),
             results=overall_reliability_results,
         )
@@ -3269,6 +3604,8 @@ def validate_suite_schema(suite: dict[str, Any]) -> list[str]:
     for key in ("scoring_kind", "ceiling_ms", "weights", "mode", "disclosure"):
         if key not in meth:
             errors.append(f"missing methodology.{key}")
+    if meth.get("ceiling_ms") is None and meth.get("ceiling_mode") != "mixed":
+        errors.append("methodology.ceiling_ms may only be null when methodology.ceiling_mode == 'mixed'")
     weights = meth.get("weights") or {}
     if weights != SCORING_WEIGHTS:
         errors.append(f"weights mismatch: {weights!r} != {SCORING_WEIGHTS!r}")
@@ -3282,6 +3619,7 @@ def validate_suite_schema(suite: dict[str, Any]) -> list[str]:
         "provider",
         "mode",
         "warmth",
+        "ceiling_ms",
         "sample_count",
         "success_count",
         "success_rate",
@@ -3299,10 +3637,19 @@ def validate_suite_schema(suite: dict[str, Any]) -> list[str]:
                 errors.append(f"results[{idx}] missing key: {key}")
         if res.get("warmth") not in ("cold", "warm", "mixed"):
             errors.append(f"results[{idx}] invalid warmth: {res.get('warmth')!r}")
+        rc = res.get("ceiling_ms")
+        if not isinstance(rc, (int, float)) or isinstance(rc, bool) or rc <= 0:
+            errors.append(f"results[{idx}] invalid ceiling_ms: {rc!r}")
+        elif meth.get("ceiling_ms") is not None and float(rc) != float(meth["ceiling_ms"]):
+            errors.append(f"results[{idx}] ceiling_ms {rc!r} != suite ceiling_ms {meth['ceiling_ms']!r}")
         summ = res.get("summary") or {}
         for skey in ("min_ms", "median_ms", "p95_ms", "p99_ms", "max_ms", "mean_ms"):
             if skey not in summ:
                 errors.append(f"results[{idx}].summary missing key: {skey}")
+        if (res.get("capabilities") or {}).get("median_only_baseline"):
+            for null_key in ("min_ms", "p95_ms", "p99_ms", "max_ms", "mean_ms"):
+                if summ.get(null_key) is not None:
+                    errors.append(f"results[{idx}] median-only baseline must have summary.{null_key}=None")
         for it_idx, it in enumerate(res.get("iterations") or []):
             for ikey in ("index", "duration_ms", "phases_ms", "error", "timestamp_utc"):
                 if ikey not in it:
@@ -3311,20 +3658,89 @@ def validate_suite_schema(suite: dict[str, Any]) -> list[str]:
     return errors
 
 
+def validate_bundle_scores(bundle: dict[str, Any]) -> list[str]:
+    """Recompute every published composite_score from its declared ceiling_ms and stats."""
+    errors: list[str] = []
+    for suite in bundle.get("suites") or []:
+        sid = suite.get("suite_id", "<unknown>")
+        suite_ceiling = (suite.get("methodology") or {}).get("ceiling_ms")
+        for idx, res in enumerate(suite.get("results") or []):
+            row_ceiling = res.get("ceiling_ms")
+            eff_ceiling = row_ceiling if row_ceiling is not None else suite_ceiling
+            if eff_ceiling is None:
+                errors.append(f"{sid}[{idx}] ({res.get('provider')}): missing ceiling_ms")
+                continue
+            if res.get("skipped") or float(res.get("success_rate", 0.0)) == 0.0:
+                expected = 0.0
+            else:
+                expected = compute_composite_score(
+                    res["summary"],
+                    float(res["success_rate"]),
+                    float(eff_ceiling),
+                )
+            actual = res.get("composite_score")
+            if actual != expected:
+                errors.append(
+                    f"{sid}[{idx}] ({res.get('provider')}/{res.get('warmth')}): "
+                    f"composite_score={actual} != recomputed {expected} (ceiling={eff_ceiling})"
+                )
+
+    rw = (bundle.get("multi_provider_comparisons") or {}).get("runwarden_controlled_exec") or {}
+    for rw_suite in rw.get("suites") or []:
+        rsid = rw_suite.get("suite_id", "<unknown>")
+        c = rw_suite.get("ceiling_ms")
+        sr = float(rw_suite.get("success_rate", 0.0))
+        if c is None or float(c) <= 0:
+            errors.append(f"runwarden {rsid}: invalid ceiling_ms={c!r}")
+            continue
+        if "cold" in rw_suite and "warm" in rw_suite:
+            for arm in ("cold", "warm"):
+                arm_obj = rw_suite[arm]
+                summ = arm_obj.get("summary") or {
+                    "median_ms": arm_obj.get("p50_ms"),
+                    "p95_ms": arm_obj.get("p95_ms"),
+                    "p99_ms": arm_obj.get("p99_ms"),
+                }
+                if summ.get("p99_ms") is None:
+                    errors.append(f"runwarden {rsid} ({arm}): missing p99_ms")
+                    continue
+                expected = compute_composite_score(summ, sr, float(c))
+                if arm_obj.get("composite_score") != expected:
+                    errors.append(
+                        f"runwarden {rsid} ({arm}): composite_score={arm_obj.get('composite_score')} != recomputed {expected}"
+                    )
+        else:
+            summ = rw_suite.get("summary") or {
+                "median_ms": rw_suite.get("p50_ms"),
+                "p95_ms": rw_suite.get("p95_ms"),
+                "p99_ms": rw_suite.get("p99_ms"),
+            }
+            if summ.get("p99_ms") is None:
+                errors.append(f"runwarden {rsid}: missing p99_ms")
+                continue
+            expected = compute_composite_score(summ, sr, float(c))
+            if rw_suite.get("composite_score") != expected:
+                errors.append(
+                    f"runwarden {rsid}: composite_score={rw_suite.get('composite_score')} != recomputed {expected}"
+                )
+    return errors
+
+
 def validate_bundle_extensions(bundle: dict[str, Any]) -> list[str]:
-    """Validate 100% ComputeSDK coverage inventory and multi-provider attribution."""
+    """Validate 46/46 ComputeSDK classification inventory, multi-provider attribution, and scores."""
     errors: list[str] = []
     cov = bundle.get("computesdk_coverage")
     if not isinstance(cov, dict):
         return ["missing computesdk_coverage section"]
     tests = cov.get("tests") or []
-    if cov.get("total_upstream_tests") != len(tests) or len(tests) != 46:
-        errors.append(f"expected 46 upstream ComputeSDK tests, got {len(tests)}")
-    if cov.get("coverage_percent") != 100.0:
-        errors.append(f"expected 100.0% coverage, got {cov.get('coverage_percent')!r}")
+    total = len(tests)
+    if cov.get("total_upstream_tests") != total or total != 46:
+        errors.append(f"expected 46 upstream ComputeSDK tests, got {total}")
+    if "coverage_percent" in cov:
+        errors.append("legacy hardcoded coverage_percent field must not be present; use classified_percent/measured_percent")
     seen_paths: set[str] = set()
-    valid_statuses = {"implemented_measured", "runwarden_mapped", "non_applicable"}
-    status_counts = {k: 0 for k in valid_statuses}
+    valid_statuses = set(COMPUTESDK_COVERAGE_STATUSES)
+    status_counts = {k: 0 for k in COMPUTESDK_COVERAGE_STATUSES}
     for t in tests:
         p = t.get("upstream_path", "")
         if not p or p in seen_paths:
@@ -3335,10 +3751,24 @@ def validate_bundle_extensions(bundle: dict[str, Any]) -> list[str]:
             errors.append(f"invalid status {st!r} for {p}")
         else:
             status_counts[st] += 1
+        if st in ("runwarden_scope_not_measured", "non_applicable") and t.get("mapped_suite_ids"):
+            errors.append(f"{p} with status {st!r} must have empty mapped_suite_ids")
         if not t.get("rationale"):
             errors.append(f"missing rationale for {p}")
     if cov.get("counts") != status_counts:
         errors.append(f"coverage counts mismatch: {cov.get('counts')} != {status_counts}")
+    expected_classified = sum(status_counts.values())
+    expected_measured = status_counts["measured_equivalent"] + status_counts["measured_partial_analogue"]
+    if cov.get("classified_tests") != expected_classified:
+        errors.append(f"classified_tests mismatch: {cov.get('classified_tests')} != {expected_classified}")
+    if cov.get("classified_percent") != round2((expected_classified / total) * 100.0):
+        errors.append(f"classified_percent mismatch: {cov.get('classified_percent')}")
+    if cov.get("measured_total") != expected_measured:
+        errors.append(f"measured_total mismatch: {cov.get('measured_total')} != {expected_measured}")
+    if cov.get("measured_percent") != round2((expected_measured / total) * 100.0):
+        errors.append(f"measured_percent mismatch: {cov.get('measured_percent')}")
+    if cov.get("measured_equivalent_percent") != round2((status_counts["measured_equivalent"] / total) * 100.0):
+        errors.append(f"measured_equivalent_percent mismatch: {cov.get('measured_equivalent_percent')}")
 
     mp = bundle.get("multi_provider_comparisons")
     if not isinstance(mp, dict):
@@ -3357,13 +3787,30 @@ def validate_bundle_extensions(bundle: dict[str, Any]) -> list[str]:
     if missing:
         errors.append(f"missing multi-provider entries: {sorted(missing)}")
     for p in providers:
-        for req_k in ("provider_id", "label", "captured_at", "source", "disclosure"):
+        for req_k in ("provider_id", "label", "source", "disclosure"):
             if not p.get(req_k):
                 errors.append(f"provider {p.get('provider_id')!r} missing {req_k}")
+        if "captured_at" not in p:
+            errors.append(f"provider {p.get('provider_id')!r} missing captured_at key")
+        elif p["captured_at"] is None:
+            if not p.get("captured_at_note"):
+                errors.append(
+                    f"provider {p.get('provider_id')!r} has captured_at=null without explanatory captured_at_note"
+                )
+        elif not isinstance(p["captured_at"], str) or not p["captured_at"].strip():
+            errors.append(f"provider {p.get('provider_id')!r} has invalid captured_at={p['captured_at']!r}")
+
+    rw = mp.get("runwarden_controlled_exec") or {}
+    if "passive_telemetry" in rw:
+        errors.append("runwarden_controlled_exec must not include private passive_telemetry in public bundle")
+    if not rw.get("percentile_method"):
+        errors.append("runwarden_controlled_exec missing percentile_method disclosure")
 
     pub = mp.get("computesdk_public_baselines") or {}
     if not pub.get("disclosure") or "NOT executed on our local host" not in pub["disclosure"]:
         errors.append("computesdk_public_baselines missing explicit non-local disclosure")
+
+    errors.extend(validate_bundle_scores(bundle))
     return errors
 
 
@@ -3373,10 +3820,11 @@ def print_summary_table(bundle: dict[str, Any]) -> None:
     if cov:
         c = cov.get("counts", {})
         print(
-            f"ComputeSDK Coverage: {cov.get('total_upstream_tests', 0)}/{cov.get('total_upstream_tests', 0)} (100.0%) — "
-            f"{c.get('implemented_measured', 0)} Implemented & Measured, "
-            f"{c.get('runwarden_mapped', 0)} Runwarden-Mapped, "
-            f"{c.get('non_applicable', 0)} Explicitly Non-Applicable"
+            f"ComputeSDK Classification: {cov.get('classification_summary', '')} — "
+            f"{c.get('measured_equivalent', 0)} Measured Equivalent, "
+            f"{c.get('measured_partial_analogue', 0)} Measured Partial Analogue, "
+            f"{c.get('runwarden_scope_not_measured', 0)} Runwarden Scope (Not Measured), "
+            f"{c.get('non_applicable', 0)} Non-Applicable"
         )
     print(
         f"{'Suite':<30} {'Provider':<24} {'Warmth':<6} {'N':>3} {'Pass':>6} "
@@ -3388,22 +3836,24 @@ def print_summary_table(bundle: dict[str, Any]) -> None:
             continue
         for res in suite["results"]:
             s = res["summary"]
-            is_median_only = bool(res["capabilities"].get("median_only_baseline"))
             is_mac = res["provider"] == "apple-m3max-xcode27.3"
             speedup = res["capabilities"].get("speedup_vs_m3max")
             sp_str = f"{speedup:.2f}x" if isinstance(speedup, (int, float)) else ("1.00x" if is_mac else "-")
-            min_str = "    n/a" if is_median_only else f"{s['min_ms']:>7.3f}"
-            max_str = "    n/a" if is_median_only else f"{s['max_ms']:>7.3f}"
+            p50_str = "     n/a" if s["median_ms"] is None else f"{s['median_ms']:>8.3f}"
+            p95_str = "     n/a" if s["p95_ms"] is None else f"{s['p95_ms']:>8.3f}"
+            p99_str = "     n/a" if s["p99_ms"] is None else f"{s['p99_ms']:>8.3f}"
+            min_str = "    n/a" if s["min_ms"] is None else f"{s['min_ms']:>7.3f}"
+            max_str = "    n/a" if s["max_ms"] is None else f"{s['max_ms']:>7.3f}"
             print(
                 f"{suite['suite_id']:<30} {res['provider']:<24} {res['warmth']:<6} "
                 f"{res['sample_count']:>3} {res['success_rate'] * 100:>5.1f}% "
-                f"{s['median_ms']:>8.3f} {s['p95_ms']:>8.3f} {s['p99_ms']:>8.3f} "
+                f"{p50_str} {p95_str} {p99_str} "
                 f"{min_str} {max_str} {res['composite_score']:>7.2f} {sp_str:>9}"
             )
 
 
-def run_self_test() -> int:
-    """Deterministic offline self-tests for scoring, new suites, coverage, and multi-provider attribution."""
+def run_self_test(*, skip_snapshot_check: bool = False) -> int:
+    """Deterministic offline self-tests for scoring, suites, integrity, coverage, and checked-in snapshot."""
     # 1. Nearest-rank percentile and summary math on known sorted distribution (N=15 and N=20).
     vals15 = [float(i) for i in range(1, 16)]
     s15 = compute_summary(vals15)
@@ -3413,7 +3863,7 @@ def run_self_test() -> int:
     s20 = compute_summary(vals20)
     assert s20["median_ms"] == 105.0 and s20["p95_ms"] == 190.0 and s20["p99_ms"] == 200.0
 
-    # 2. Composite score matches exact ComputeSDK formula.
+    # 2. Composite score matches exact ComputeSDK formula (including median-only None p95/p99).
     s_const = compute_summary([200.0] * 10)
     assert compute_composite_score(s_const, 1.0, 10000.0) == 98.0
     s_mix = {"min_ms": 50.0, "median_ms": 100.0, "p95_ms": 200.0, "p99_ms": 500.0, "max_ms": 500.0, "mean_ms": 120.0}
@@ -3421,6 +3871,8 @@ def run_self_test() -> int:
     assert compute_composite_score(s_mix, 0.5, 1000.0) == 40.75
     assert compute_composite_score(compute_summary([1500.0, 2000.0, 3000.0]), 1.0, 1000.0) == 0.0
     assert compute_composite_score(s_mix, 0.0, 1000.0) == 0.0
+    s_med_only = {"min_ms": None, "median_ms": 293.955, "p95_ms": None, "p99_ms": None, "max_ms": None, "mean_ms": None}
+    assert compute_composite_score(s_med_only, 1.0, 1000.0) == 70.6
 
     # 3. Failure accounting excludes failed durations from latency summary.
     iters_with_failures = [
@@ -3438,7 +3890,7 @@ def run_self_test() -> int:
     )
     assert res_fail["success_rate"] == 0.75 and res_fail["summary"]["min_ms"] == 10.0 and res_fail["composite_score"] == 74.04
 
-    # 4. Cold vs warm separation and strict schema validation.
+    # 4. Cold vs warm separation, per-row ceiling_ms, mixed-ceiling reliability suite, and strict schema validation.
     cold_entry = build_result_entry(
         provider="inix-linux-go",
         mode="sequential",
@@ -3452,6 +3904,13 @@ def run_self_test() -> int:
         warmth="warm",
         iterations=[{"index": i, "duration_ms": 5.0 + i * 0.5, "phases_ms": {"compile_ms": 5.0 + i * 0.5}, "error": None, "timestamp_utc": "2027-01-01T00:00:05Z"} for i in range(5)],
         ceiling_ms=1000.0,
+    )
+    cli_entry = build_result_entry(
+        provider="inix-linux-go:cli-version",
+        mode="sequential",
+        warmth="mixed",
+        iterations=[{"index": i, "duration_ms": 4.0 + i * 0.2, "phases_ms": {"exec_ms": 4.0 + i * 0.2}, "error": None, "timestamp_utc": "2027-01-01T00:00:05Z"} for i in range(5)],
+        ceiling_ms=500.0,
     )
     assert warm_entry["summary"]["median_ms"] < cold_entry["summary"]["median_ms"]
     suite = make_suite(
@@ -3467,7 +3926,22 @@ def run_self_test() -> int:
         disclosure="Synthetic self-test disclosure.",
         results=[warm_entry, cold_entry],
     )
+    mixed_rel_suite = make_suite(
+        suite_id="inix-suite-reliability",
+        category="reliability",
+        name="Mixed-Ceiling Self-Test Reliability",
+        description="Synthetic mixed-ceiling reliability rollup.",
+        generated_at="2027-01-01T00:00:00Z",
+        git_sha="a" * 40,
+        environment={"os": "Linux test", "arch": "x86_64", "cpu_cores": 4, "ram_gib": 16.0, "notes": "self-test"},
+        ceiling_ms=None,
+        ceiling_mode="mixed",
+        mode="sequential",
+        disclosure="Synthetic mixed-ceiling disclosure.",
+        results=[warm_entry, cli_entry],
+    )
     assert not validate_suite_schema(suite)
+    assert not validate_suite_schema(mixed_rel_suite)
 
     # 5. Checked-in manifests match across all 6 compilers + GitHub CI run 53188468551 entries.
     oracle_doc = _load_json(ORACLE_DIGESTS_PATH)
@@ -3488,6 +3962,7 @@ def run_self_test() -> int:
             ceiling_ms=COMPILER_CEILING_MS,
         )
         assert gh_res["capabilities"]["median_only_baseline"] is True
+        assert gh_res["summary"]["min_ms"] is None and gh_res["summary"]["p95_ms"] is None and gh_res["summary"]["p99_ms"] is None
         assert gh_res["capabilities"]["ci_run_id"] == 53188468551
         assert gh_res["capabilities"]["speedup_vs_m3max"] > 1.0
 
@@ -3508,7 +3983,9 @@ def run_self_test() -> int:
     assert REPO_ROOT not in san and "/tmp/inix-bench-123" not in san
     assert "<repo>/scripts/foo.py" in san and "<tmp>/out.nib" in san
 
-    # 8. Exercise new storage I/O, small-file churn, and CPU throughput suites at miniature self-test scale.
+    # 8. Exercise storage I/O (including re-eviction before range reads + tmpfs guard),
+    #    small-file churn (including corrupted non-zero file detection), CPU throughput,
+    #    cmd-spawn, and concurrent 6-compiler burst at miniature self-test scale.
     with tempfile.TemporaryDirectory(prefix="inix-bench-selftest-") as st_tmp:
         seq_c, seq_w = _run_fs_sequential_io_suite(
             work_root=st_tmp,
@@ -3518,9 +3995,30 @@ def run_self_test() -> int:
             ceiling_ms=STORAGE_IO_CEILING_MS,
             payload_bytes=512 * 1024,
         )
-        assert seq_c["success_rate"] == 1.0 and seq_w["success_rate"] == 1.0
-        assert seq_c["capabilities"]["all_runs_sha256_verified"] is True
-        assert seq_c["capabilities"]["write_mb_s"] > 0.0 and seq_w["capabilities"]["read_mb_s"] > 0.0
+        assert seq_w["success_rate"] == 1.0
+        assert seq_w["capabilities"]["read_timing_excludes_sha256"] is True
+        assert seq_w["capabilities"]["warm_write_fsync"] is False
+        assert seq_w["capabilities"]["write_mib_s"] > 0.0 and seq_w["capabilities"]["read_mib_s"] > 0.0
+        if not seq_c["skipped"]:
+            assert seq_c["success_rate"] == 1.0
+            assert seq_c["capabilities"]["all_runs_sha256_verified"] is True
+            # Cold sequential I/O must advise DONTNEED twice per iteration: before full read AND before range reads
+            assert seq_c["capabilities"]["eviction_result"]["advised_files_total"] == 4
+            assert "advice_accepted" in seq_c["capabilities"]["eviction_result"]
+            assert "all_succeeded" not in seq_c["capabilities"]["eviction_result"]
+
+        # Verify tmpfs guard marks cold run unsupported/skipped cleanly
+        seq_tmpfs_c, seq_tmpfs_w = _run_fs_sequential_io_suite(
+            work_root=st_tmp,
+            samples_cold=1,
+            samples_warm=1,
+            warmups=0,
+            ceiling_ms=STORAGE_IO_CEILING_MS,
+            payload_bytes=128 * 1024,
+            fs_info_override={"fstype": "tmpfs", "is_memory_backed": True, "cold_eviction_supported": False},
+        )
+        assert seq_tmpfs_c["skipped"] is True and "tmpfs" in (seq_tmpfs_c["skip_reason"] or "")
+        assert seq_tmpfs_w["success_rate"] == 1.0
 
         sm_c, sm_w = _run_fs_small_files_suite(
             work_root=st_tmp,
@@ -3531,8 +4029,32 @@ def run_self_test() -> int:
             file_count=16,
             file_bytes=1024,
         )
-        assert sm_c["success_rate"] == 1.0 and sm_w["success_rate"] == 1.0
-        assert sm_c["capabilities"]["ops_per_sec"] > 0.0
+        assert sm_w["success_rate"] == 1.0 and sm_w["capabilities"]["ops_per_sec"] > 0.0
+        assert sm_w["capabilities"]["all_files_sha256_verified"] is True
+        if not sm_c["skipped"]:
+            assert sm_c["success_rate"] == 1.0
+
+        # Corrupt non-zero file #7 in small-file suite and verify failure + actual mismatched digest recorded
+        def _corrupt_file_7(paths: list[str]) -> None:
+            with open(paths[7], "r+b") as fh:
+                fh.seek(16)
+                fh.write(b"CORRUPT!")
+
+        sm_bad_c, sm_bad_w = _run_fs_small_files_suite(
+            work_root=st_tmp,
+            samples_cold=1,
+            samples_warm=1,
+            warmups=0,
+            ceiling_ms=STORAGE_IO_CEILING_MS,
+            file_count=16,
+            file_bytes=1024,
+            post_write_hook=_corrupt_file_7,
+        )
+        assert sm_bad_w["success_rate"] == 0.0
+        assert sm_bad_w["iterations"][0]["error"] is not None
+        assert "sha256 mismatch" in sm_bad_w["iterations"][0]["error"]
+        assert sm_bad_w["iterations"][0]["sha256"] != sm_bad_w["capabilities"]["expected_sha256"]
+        assert SHA256_RE.fullmatch(sm_bad_w["iterations"][0]["sha256"])
 
         cpu_c, cpu_w = _run_cpu_throughput_suite(
             work_root=st_tmp,
@@ -3545,10 +4067,60 @@ def run_self_test() -> int:
             multi_per_worker_bytes=256 * 1024,
         )
         assert cpu_c["success_rate"] == 1.0 and cpu_w["success_rate"] == 1.0
-        assert cpu_c["capabilities"]["single_sha256_mb_s"] > 0.0
-        assert cpu_w["capabilities"]["multi_sha256_mb_s"] > 0.0
+        assert cpu_c["capabilities"]["single_sha256_mib_s"] > 0.0
+        assert cpu_w["capabilities"]["multi_sha256_mib_s"] > 0.0
 
-    # 9. Mac baseline disclosures.
+        # Exercise cmd-spawn suite with miniature command and verify per-spawn cold eviction
+        fake_bin = os.path.join(st_tmp, "fake-bin.py")
+        with open(fake_bin, "w", encoding="utf-8") as fh:
+            fh.write('print(\'{"version":"selftest"}\')\n')
+            fh.flush()
+            os.fsync(fh.fileno())
+        sp_c, sp_w = _run_cmd_spawn_suite(
+            bin_path=fake_bin,
+            work_root=st_tmp,
+            samples_cold=2,
+            samples_warm=2,
+            warmups=1,
+            ceiling_ms=CMD_SPAWN_CEILING_MS,
+            burst_count=3,
+            cmd_override=[sys.executable, "-I", fake_bin],
+        )
+        assert sp_c["success_rate"] == 1.0 and sp_w["success_rate"] == 1.0
+        assert sp_c["capabilities"]["eviction_result"]["advised_files_total"] == 6
+
+        # Exercise concurrent 6-compiler burst suite with 6 lightweight deterministic subprocesses
+        fake_tool_specs = {}
+        fake_expected_shas = {}
+        for tool, _, _, _ in COMPILER_TOOLS:
+            payload_txt = f"selftest-output-{tool}\n"
+            fake_expected_shas[tool] = hashlib.sha256(payload_txt.encode("utf-8")).hexdigest()
+
+            def _make_builder(txt: str = payload_txt, tname: str = tool):
+                def _builder(run_dir: str) -> tuple[list[str], dict[str, str] | None]:
+                    out_p = os.path.join(run_dir, f"{tname}.out")
+                    code = f"open({out_p!r}, 'w', encoding='utf-8').write({txt!r})"
+                    return ([sys.executable, "-I", "-c", code], None)
+                return _builder
+
+            def _make_hasher(tname: str = tool):
+                return lambda run_dir: _file_sha256(os.path.join(run_dir, f"{tname}.out"))
+
+            fake_tool_specs[tool] = (_make_builder(), _make_hasher(), [fake_bin])
+
+        b_c, b_w = _run_concurrent_compiler_burst_suite(
+            tool_specs=fake_tool_specs,
+            expected_shas=fake_expected_shas,
+            work_root=st_tmp,
+            samples_cold=1,
+            samples_warm=1,
+            warmups=1,
+            ceiling_ms=COMPUTE_CEILING_MS,
+        )
+        assert b_c["success_rate"] == 1.0 and b_w["success_rate"] == 1.0
+        assert b_c["mode"] == "concurrent" and b_w["mode"] == "concurrent"
+
+    # 9. Mac baseline disclosures (including null captured_at + explanatory note + null tail stats).
     mac_actool = build_mac_baseline_result(
         tool="actool",
         mac_ms=293.955,
@@ -3559,6 +4131,9 @@ def run_self_test() -> int:
     )
     assert mac_actool["capabilities"]["median_only_baseline"] is True
     assert mac_actool["capabilities"]["includes_partial_info_plist"] is True
+    assert mac_actool["capabilities"]["captured_at"] is None
+    assert mac_actool["capabilities"]["captured_at_note"] == "capture date not recorded in baseline fixture"
+    assert mac_actool["summary"]["min_ms"] is None and mac_actool["summary"]["p95_ms"] is None
 
     mac_scn = build_mac_baseline_result(
         tool="scntool",
@@ -3571,12 +4146,14 @@ def run_self_test() -> int:
     assert "empty-scene fixture (INIXSCN1), not raw .scn bytes" in mac_scn["capabilities"]["parity_scope"]
     assert mac_scn["capabilities"]["includes_partial_info_plist"] is False
 
-    # 10. Full 100% ComputeSDK coverage inventory & multi-provider attribution validation.
+    # 10. Full 46/46 ComputeSDK classification, multi-provider attribution, and score recomputation
+    #     (including Runwarden suites and mixed-ceiling reliability rows).
     fake_bundle = {
+        "suites": [suite, mixed_rel_suite],
         "computesdk_coverage": build_computesdk_coverage_document(),
         "multi_provider_comparisons": build_multi_provider_comparisons(
-            suites=[],
-            generated_at="2027-01-02T00:00:00Z",
+            suites=[suite],
+            generated_at="2027-01-02T10:45:42Z",
             git_sha="a" * 40,
             environment={"os": "Linux test", "arch": "x86_64", "cpu_cores": 8, "ram_gib": 32.0, "notes": "self-test"},
         ),
@@ -3586,12 +4163,33 @@ def run_self_test() -> int:
     assert fake_bundle["computesdk_coverage"]["total_upstream_tests"] == 46
     assert sum(fake_bundle["computesdk_coverage"]["counts"].values()) == 46
 
+    # Verify validate_bundle_extensions rejects null captured_at without captured_at_note
+    bad_mp = json.loads(json.dumps(fake_bundle))
+    for p in bad_mp["multi_provider_comparisons"]["providers"]:
+        if p["provider_id"] == "apple-m3max-xcode27.3":
+            p.pop("captured_at_note", None)
+    assert validate_bundle_extensions(bad_mp), "Expected validation error when captured_at is null without note"
+
+    # 11. Validate checked-in snapshot (`docs/benchmarks/inix-computesdk-latest.json`) when enabled.
+    snapshot_path = os.path.join(REPO_ROOT, "docs", "benchmarks", "inix-computesdk-latest.json")
+    if not skip_snapshot_check and os.path.isfile(snapshot_path):
+        snap = _load_json(snapshot_path)
+        for s in snap.get("suites") or []:
+            s_errs = validate_suite_schema(s)
+            assert not s_errs, f"Checked-in snapshot suite {s.get('suite_id')} schema errors: {s_errs}"
+        snap_ext_errs = validate_bundle_extensions(snap)
+        assert not snap_ext_errs, f"Checked-in snapshot validation errors: {snap_ext_errs}"
+        raw_snap_txt = open(snapshot_path, "r", encoding="utf-8").read()
+        for forbidden_tok in ("passive_telemetry", "PR #451", "PR #452", "/api/v1/benchmarks", "mo-4ta5yv", "mo-8nndzl"):
+            assert forbidden_tok not in raw_snap_txt, f"Checked-in snapshot contains private token: {forbidden_tok}"
+
     print(
         "OK: computesdk_bench.py --self-test passed "
-        "(percentiles, composite scoring, failure accounting, cold/warm separation, "
-        "storage I/O, small-file churn, CPU throughput, path sanitisation, fsync/fadvise eviction, "
-        "baseline & GitHub CI disclosures, 46/46 ComputeSDK 100% coverage, multi-provider attribution, "
-        "dynacom.benchmark.v1 schema, checked-in manifests)"
+        "(percentiles, composite scoring, score recomputation across all suites + Runwarden + mixed reliability, "
+        "failure accounting, cold/warm separation, storage I/O + double eviction + tmpfs guard, "
+        "small-file churn + non-zero file corruption detection, cmd-spawn, concurrent 6-compiler burst, "
+        "CPU throughput, path sanitisation, baseline & GitHub CI disclosures, 46/46 ComputeSDK 4-tier classification, "
+        "multi-provider attribution, dynacom.benchmark.v1 schema, checked-in manifests & snapshot)"
     )
     return 0
 
@@ -3605,10 +4203,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--warmups", type=int, default=3, help="Number of unmeasured warmups before warm runs (default: 3).")
     parser.add_argument("--output", help="Write full JSON bundle to this path.")
     parser.add_argument("--self-test", action="store_true", help="Run deterministic offline unit tests and exit.")
+    parser.add_argument("--skip-snapshot-check", action="store_true", help="Skip validating docs/benchmarks/inix-computesdk-latest.json during --self-test.")
     args = parser.parse_args(argv)
 
     if args.self_test:
-        return run_self_test()
+        return run_self_test(skip_snapshot_check=args.skip_snapshot_check)
 
     samples_cold = args.samples_cold if args.samples_cold is not None else args.samples
     samples_warm = args.samples_warm if args.samples_warm is not None else args.samples
