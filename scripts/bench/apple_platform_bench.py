@@ -1949,6 +1949,20 @@ def validate_apple_platform_extensions(bundle: dict[str, Any]) -> list[str]:
                 )
     if not e2e_found:
         errors.append("missing inix-apple-app-e2e-build suite")
+
+    # Guard against losing compiler metrics in platform_comparisons when compiler_matrix exists
+    cmatrix = (bundle.get("multi_provider_comparisons") or {}).get("compiler_matrix") or bundle.get("compiler_matrix")
+    if isinstance(cmatrix, list) and len(cmatrix) > 0:
+        measured_by_id = {m.get("platform_id"): m for m in measured}
+        for m in measured:
+            pid = m.get("platform_id", "")
+            metrics = m.get("metrics") or {}
+            if pid.startswith("inix-local-linux-") or pid == "github-ubuntu-latest-inix-x86_64":
+                if not metrics.get("compiler_warm_speedup_vs_m3max_range"):
+                    errors.append(f"measured_live entry {pid!r} missing compiler_warm_speedup_vs_m3max_range despite compiler_matrix")
+        m3 = measured_by_id.get("apple-m3max-xcode27.3")
+        if m3 and not (m3.get("metrics") or {}).get("compiler_baseline_median_ms"):
+            errors.append("measured_live entry 'apple-m3max-xcode27.3' missing compiler_baseline_median_ms despite compiler_matrix")
     return errors
 
 

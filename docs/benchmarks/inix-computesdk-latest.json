@@ -32,7 +32,10 @@
         "usd_per_1000_min": 0.0,
         "min_commitment": "Self-hosted bare metal ($0/min metered CI fee)",
         "metrics": {
-          "compiler_warm_speedup_vs_m3max_range": null,
+          "compiler_warm_speedup_vs_m3max_range": [
+            3.87,
+            10.24
+          ],
           "e2e_build_warm_ms": 594.203,
           "e2e_total_warm_ms": 666.529,
           "e2e_total_cold_ms": 1112.873,
@@ -60,7 +63,10 @@
         "usd_per_1000_min": 6.0,
         "min_commitment": "Per-minute billing (free on public repos; $0.006/min is the 2 vCPU / 8 GB private-repo SKU rate)",
         "metrics": {
-          "compiler_warm_speedup_vs_m3max_range": null,
+          "compiler_warm_speedup_vs_m3max_range": [
+            7.72,
+            18.23
+          ],
           "e2e_build_warm_ms": 352.32,
           "e2e_total_warm_ms": 396.09,
           "e2e_warm_score": 91.96,
@@ -151,7 +157,14 @@
         "usd_per_1000_min": null,
         "min_commitment": "Physical Apple Silicon workstation purchase (no per-minute SaaS billing)",
         "metrics": {
-          "compiler_baseline_median_ms": null
+          "compiler_baseline_median_ms": {
+            "actool": 293.955,
+            "coremlc": 41.576,
+            "ibtool": 18.983,
+            "metal": 45.301,
+            "momc": 394.334,
+            "scntool": 33.859
+          }
         },
         "disclosure": "Checked-in 3-run warm median on Apple M3 Max including xcrun invocation overhead. Capture date is not recorded in the baseline fixture (captured_at: null). Only the median was recorded (min, max, mean, p95, and p99 are null / n/a); Mac actool also writes a partial Info.plist."
       }
