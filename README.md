@@ -98,6 +98,7 @@ Preview and debugger command details are in [docs/preview-debugger.md](docs/prev
 ## Documentation
 
 - [Zero-gaps and performance parity invariant](docs/PARITY-INVARIANT.md)
+- [Benchmarks (ComputeSDK structure)](docs/benchmarks.md)
 - [Consumer CI guide](docs/consumer-ci.md)
 - [Physical device CLI (`inix device`)](docs/device-cli.md)
 - [Reusable Apple distribution workflow](.github/workflows/apple-distribute.yml)
