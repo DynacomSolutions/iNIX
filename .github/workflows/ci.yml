@@ -180,6 +180,7 @@ jobs:
           python3 -I scripts/ci/resource_feature_matrix.py --self-test
           python3 -I scripts/capability-matrix/matrix.py --self-test
           python3 -I scripts/ci/parallel_jobs.py --self-test
+          python3 -I scripts/image/selftest_inix_xcodebuild.py
           python3 -I scripts/ci/test_arm_modular_and_cache.py --self-test
           python3 -I scripts/ci/test_arm_cache_parallel.py --self-test
           python3 -I scripts/xcodeproj-ingest/selftest_multimod_graph.py --self-test
