@@ -147,7 +147,7 @@ ENV SWIFT_JOBS=${SWIFT_JOBS}
 RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-dev libncurses-dev pkg-config && rm -rf /var/lib/apt/lists/*
 COPY scripts/image/build-swift-tools.sh /src/scripts/image/build-swift-tools.sh
 COPY scripts/swiftbuild /src/scripts/swiftbuild
-COPY scripts/ci/swbuild-inputs.sh scripts/ci/swiftpm-driver-inputs.sh /src/scripts/ci/
+COPY scripts/ci/swbuild-inputs.sh scripts/ci/swiftpm-driver-inputs.sh scripts/ci/parallel_jobs.py /src/scripts/ci/
 
 FROM swift-src AS swbuild-build
 RUN sh /src/scripts/image/build-swift-tools.sh swbuild /work /out && rm -rf /work

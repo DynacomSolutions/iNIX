@@ -212,6 +212,33 @@ def dockerfile_part():
         if v not in ("INIX_DEVELOPER_DIR", "INIX_XCODEPROJ_SDKS", "INIX_XCODE_VERSION_PLIST", "INIX_VIRAPTOR_ACTOOL"): ok(f" {v}=" in s, f"Dockerfile.inix sets {v}")
     q = open(REPO + "/scripts/darwinuser/qemu/build.sh").read(); v = re.search(r"^VERSION=(\S+)", q, re.M).group(1)
     for f in ("Dockerfile.inix", "scripts/image/SOURCES.md", "scripts/image/smoke.sh"): ok(f"qemu-{v}.tar.xz" in open(f"{REPO}/{f}").read(), f"{f} names the QEMU version of its build script")
+    # Every scripts/ci/<file> or ../ci/<file> referenced by scripts/swiftbuild/*.sh or scripts/image/build-swift-tools.sh must be copied into swift-src.
+    swift_src = re.search(r"^FROM [^\n]+ AS swift-src\n(.*?)^FROM ", s, re.M | re.S)
+    ok(swift_src is not None, "Dockerfile.inix: swift-src stage present")
+    copied_ci = set()
+    for srcs, dst in re.findall(r"^COPY (?!--from=)(.+) (\S+)$", swift_src.group(1), re.M):
+        for src in srcs.split():
+            if src.startswith("scripts/ci/"): copied_ci.add(src)
+            elif src == "scripts/ci": copied_ci.add("scripts/ci/*")
+    # toolchains is the parent stage of swift-src
+    toolchains = re.search(r"^FROM [^\n]+ AS toolchains\n(.*?)^FROM ", s, re.M | re.S)
+    if toolchains:
+        for srcs, dst in re.findall(r"^COPY (?!--from=)(.+) (\S+)$", toolchains.group(1), re.M):
+            for src in srcs.split():
+                if src.startswith("scripts/ci/"): copied_ci.add(src)
+    ref_files = [os.path.join(REPO, "scripts/image/build-swift-tools.sh")]
+    sb_dir = os.path.join(REPO, "scripts/swiftbuild")
+    ref_files += sorted(os.path.join(sb_dir, f) for f in os.listdir(sb_dir) if f.endswith(".sh"))
+    refs = set()
+    for path in ref_files:
+        for line in open(path):
+            if line.lstrip().startswith("#"): continue
+            for m in re.finditer(r"(?:\.\./ci/|(?<!\w)scripts/ci/|\$S/ci/)([A-Za-z0-9_.-]+)", line):
+                name = m.group(1)
+                if os.path.isfile(os.path.join(REPO, "scripts/ci", name)): refs.add(f"scripts/ci/{name}")
+    ok("scripts/ci/parallel_jobs.py" in refs, "swift-src ci ref scan finds parallel_jobs.py")
+    for ref in sorted(refs):
+        ok(ref in copied_ci or "scripts/ci/*" in copied_ci, f"Dockerfile.inix swift-src (or toolchains) copies {ref}")
 
 
 def image_part(t):
