@@ -870,6 +870,8 @@ def main() -> int:
     test_voiceover_pre_attempt_budget_exhausted_without_calling_attempt()
     test_sim_ui_voiceover_uses_unified_settlement()
     test_voiceover_enforces_hard_caps()
+    import selftest_sim_axt_scope  # noqa: E402
+    assert selftest_sim_axt_scope.main() == 0
     print("selftest_simui_cadence_voiceover: ok (cadence 60Hz/120Hz, jank, percentiles, VoiceOver retry/settlement, budget, hard caps)")
     return 0
 

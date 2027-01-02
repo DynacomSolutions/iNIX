@@ -177,6 +177,77 @@ int main(void)
         NSCAssert([reply[@"error"] containsString:@"processTranslatorRequest:"], @"name the missing request selector");
         reply = ax_snapshot([NSObject new], ios, TestElement.class, Nil, 0);
         NSCAssert([reply[@"error"] containsString:@"frontmostApplicationWithDisplayId:"], @"name the missing frontmost selector");
+
+        // Capped-scope traversal tests (mo-9i927c)
+        ios.translation = [TestTranslation new];
+        ios.translation.pid = 781;
+        TestElement *settingsRoot = [TestElement new];
+        settingsRoot.label = @"Settings";
+        TestElement *groupA = [TestElement new];
+        TestElement *rowGeneral = [TestElement new];
+        rowGeneral.isAccessibleElement = YES;
+        rowGeneral.label = @"General";
+        rowGeneral.traits = 0x1;
+        TestElement *deepItem = [TestElement new];
+        deepItem.isAccessibleElement = YES;
+        deepItem.label = @"About";
+        deepItem.traits = 0x1;
+        rowGeneral.children = @[deepItem];
+        TestElement *rowWifi = [TestElement new];
+        rowWifi.isAccessibleElement = YES;
+        rowWifi.label = @"Wi-Fi";
+        rowWifi.traits = 0x1;
+        groupA.children = @[rowGeneral, rowWifi];
+        settingsRoot.children = @[groupA];
+        ios.element = settingsRoot;
+
+        // Depth cap = 2 stops before deepItem (depth 3) and marks max_depth truncation
+        reply = ax_snapshot_scoped(translator, ios, TestElement.class, Nil, 0, 2, 100);
+        NSCAssert(!reply[@"error"] && [reply[@"elements"] count] == 2, @"depth cap 2 emits General and Wi-Fi only");
+        NSCAssert([reply[@"scope"][@"truncated"] boolValue] &&
+                  [reply[@"scope"][@"truncationReasons"] isEqual:@[@"max_depth"]] &&
+                  [reply[@"scope"][@"maxDepth"] isEqual:@2] &&
+                  [reply[@"scope"][@"maxDepthSeen"] isEqual:@2], @"depth cap records max_depth truncation");
+
+        // Depth cap = 3 reaches deepItem with no truncation
+        reply = ax_snapshot_scoped(translator, ios, TestElement.class, Nil, 0, 3, 100);
+        NSCAssert(!reply[@"error"] && [reply[@"elements"] count] == 3 &&
+                  ![reply[@"scope"][@"truncated"] boolValue] &&
+                  [reply[@"scope"][@"truncationReasons"] count] == 0, @"depth cap 3 traverses entire tree without truncation");
+
+        // Node cap = 2 visits groupA + rowGeneral and marks max_nodes truncation
+        reply = ax_snapshot_scoped(translator, ios, TestElement.class, Nil, 0, 10, 2);
+        NSCAssert(!reply[@"error"] && [reply[@"elements"] count] == 1 &&
+                  [reply[@"elements"][0][@"label"] isEqual:@"General"] &&
+                  [reply[@"scope"][@"truncated"] boolValue] &&
+                  [reply[@"scope"][@"truncationReasons"] isEqual:@[@"max_nodes"]] &&
+                  [reply[@"scope"][@"visitedNodes"] isEqual:@2], @"node cap 2 stops cleanly and reports max_nodes");
+
+        // Invalid caps fail deterministically
+        reply = ax_snapshot_scoped(translator, ios, TestElement.class, Nil, 0, 0, 10);
+        NSCAssert([reply[@"error"] containsString:@"maxDepth"], @"reject maxDepth 0");
+        reply = ax_snapshot_scoped(translator, ios, TestElement.class, Nil, 0, AX_HARD_MAX_DEPTH + 1, 10);
+        NSCAssert([reply[@"error"] containsString:@"maxDepth"], @"reject maxDepth above hard cap");
+        reply = ax_snapshot_scoped(translator, ios, TestElement.class, Nil, 0, 10, 0);
+        NSCAssert([reply[@"error"] containsString:@"maxNodes"], @"reject maxNodes 0");
+        reply = ax_snapshot_scoped(translator, ios, TestElement.class, Nil, 0, 10, AX_HARD_MAX_NODES + 1);
+        NSCAssert([reply[@"error"] containsString:@"maxNodes"], @"reject maxNodes above hard cap");
+
+        // Environment variable cap parsing
+        int parsedVal = 0;
+        NSString *parseErr = nil;
+        setenv("INIX_TEST_CAP", "12", 1);
+        NSCAssert(ax_parse_cap_env("INIX_TEST_CAP", 40, 64, &parsedVal, &parseErr) && parsedVal == 12, @"parse valid cap env");
+        setenv("INIX_TEST_CAP", "0", 1);
+        NSCAssert(!ax_parse_cap_env("INIX_TEST_CAP", 40, 64, &parsedVal, &parseErr) && parseErr.length > 0, @"reject zero cap env");
+        setenv("INIX_TEST_CAP", "abc", 1);
+        NSCAssert(!ax_parse_cap_env("INIX_TEST_CAP", 40, 64, &parsedVal, &parseErr), @"reject non-integer cap env");
+        setenv("INIX_TEST_CAP", " 12", 1);
+        NSCAssert(!ax_parse_cap_env("INIX_TEST_CAP", 40, 64, &parsedVal, &parseErr), @"reject leading whitespace cap env");
+        setenv("INIX_TEST_CAP", "+12", 1);
+        NSCAssert(!ax_parse_cap_env("INIX_TEST_CAP", 40, 64, &parsedVal, &parseErr), @"reject plus-prefixed cap env");
+        unsetenv("INIX_TEST_CAP");
+
         puts("simbridge accessibility self-test passed");
     }
 }
