@@ -7,6 +7,9 @@
 #                          ghcr.io/dynacomsolutions/inix-(macos|ios)-ci@sha256:<64 lowercase hex>
 #   INIX_GHCR_READ_TOKEN   Registry read token (alias: INIX_REGISTRY_TOKEN)
 #   INIX_REGISTRY_USER     Optional username for docker login (default: github-actions)
+#   INIX_GHCR_FALLBACK_ON_AUTH_ERROR
+#                          Optional (set to 1 to exit 10 with INIX_SDK_IMAGE_USED=false
+#                          instead of 1 when docker login or docker pull fails)
 #   INIX_SDK_DEST          Optional extraction path (default: /opt/inix, or $RUNNER_TEMP/inix-sdk if not writable)
 #   GITHUB_ENV             Optional GitHub Actions env file to export INIX_* paths
 #   GITHUB_OUTPUT          Optional GitHub Actions output file to write INIX_SDK_IMAGE_USED=true|false
@@ -115,6 +118,10 @@ case "$1" in
     printf '{"auths":{"ghcr.io":{}}}\n' > "$DOCKER_CONFIG/config.json"
     ;;
   pull)
+    if [ "${FAKE_DOCKER_FAIL_PULL:-0}" = "1" ]; then
+      echo "Error response from daemon: Head \"https://ghcr.io/v2/...\": denied" >&2
+      exit 1
+    fi
     ;;
   create)
     printf 'fake-cid-123\n'
@@ -268,6 +275,61 @@ EOF
     exit 1
   fi
 
+  # Case 7: custom INIX_REGISTRY_USER is passed to docker login.
+  : > "$env_file"
+  : > "$out_file"
+  : > "$log_file"
+  HOME="$fake_home" \
+    PATH="$fake_bin:$PATH" \
+    FAKE_DOCKER_LOG="$log_file" \
+    INIX_SDK_IMAGE="$valid_ref" \
+    INIX_GHCR_READ_TOKEN="tok" \
+    INIX_REGISTRY_USER="ci-actor" \
+    INIX_SDK_DEST="$dest" \
+    GITHUB_ENV="$env_file" \
+    GITHUB_OUTPUT="$out_file" \
+    sh "$0" >/dev/null 2>&1
+  grep -q '^login ghcr.io -u ci-actor --password-stdin$' "$log_file"
+
+  # Case 8: docker pull failure without fallback -> exit 1 and INIX_SDK_IMAGE_USED=false.
+  : > "$out_file"
+  set +e
+  HOME="$fake_home" \
+    PATH="$fake_bin:$PATH" \
+    FAKE_DOCKER_LOG="$log_file" \
+    FAKE_DOCKER_FAIL_PULL=1 \
+    INIX_SDK_IMAGE="$valid_ref" \
+    INIX_GHCR_READ_TOKEN="tok" \
+    GITHUB_OUTPUT="$out_file" \
+    sh "$0" >/dev/null 2>&1
+  rc=$?
+  set -e
+  if [ "$rc" -ne 1 ]; then
+    echo "self-test fail: expected exit 1 on pull failure without fallback, got $rc" >&2
+    exit 1
+  fi
+  grep -q '^INIX_SDK_IMAGE_USED=false$' "$out_file"
+
+  # Case 9: docker pull failure with INIX_GHCR_FALLBACK_ON_AUTH_ERROR=1 -> exit 10 and INIX_SDK_IMAGE_USED=false.
+  : > "$out_file"
+  set +e
+  HOME="$fake_home" \
+    PATH="$fake_bin:$PATH" \
+    FAKE_DOCKER_LOG="$log_file" \
+    FAKE_DOCKER_FAIL_PULL=1 \
+    INIX_GHCR_FALLBACK_ON_AUTH_ERROR=1 \
+    INIX_SDK_IMAGE="$valid_ref" \
+    INIX_GHCR_READ_TOKEN="tok" \
+    GITHUB_OUTPUT="$out_file" \
+    sh "$0" >/dev/null 2>&1
+  rc=$?
+  set -e
+  if [ "$rc" -ne 10 ]; then
+    echo "self-test fail: expected exit 10 on pull failure with fallback, got $rc" >&2
+    exit 1
+  fi
+  grep -q '^INIX_SDK_IMAGE_USED=false$' "$out_file"
+
   echo "use_private_sdk_image self-test ok"
 }
 
@@ -317,10 +379,27 @@ cleanup() {
 trap cleanup EXIT
 
 export DOCKER_CONFIG="$docker_cfg"
-printf '%s' "$token" | docker login ghcr.io -u "$reg_user" --password-stdin >/dev/null
+if ! printf '%s' "$token" | docker login ghcr.io -u "$reg_user" --password-stdin >/dev/null; then
+  unset INIX_GHCR_READ_TOKEN INIX_REGISTRY_TOKEN token
+  emit_output "INIX_SDK_IMAGE_USED" "false"
+  if [ "${INIX_GHCR_FALLBACK_ON_AUTH_ERROR:-0}" = "1" ]; then
+    echo "::warning::GHCR login failed for ${reg_user}; falling back to public SDK extract." >&2
+    exit 10
+  fi
+  echo "error: GHCR login failed for ${reg_user}" >&2
+  exit 1
+fi
 unset INIX_GHCR_READ_TOKEN INIX_REGISTRY_TOKEN token
 
-docker pull "$image" >/dev/null
+if ! docker pull "$image" >/dev/null; then
+  emit_output "INIX_SDK_IMAGE_USED" "false"
+  if [ "${INIX_GHCR_FALLBACK_ON_AUTH_ERROR:-0}" = "1" ]; then
+    echo "::warning::Failed to pull private SDK image ${image} (check packages: read permission, package repository ACL, or INIX_GHCR_READ_TOKEN); falling back to public SDK extract." >&2
+    exit 10
+  fi
+  echo "error: failed to pull private SDK image ${image} (check packages: read permission, package repository ACL, or INIX_GHCR_READ_TOKEN)" >&2
+  exit 1
+fi
 cid="$(docker create "$image")"
 
 mkdir -p "$dest"
