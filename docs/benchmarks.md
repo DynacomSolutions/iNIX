@@ -1,39 +1,108 @@
-# iNIX Benchmarks (ComputeSDK Structure)
+# iNIX Benchmarks: Standardised Apple/macOS/iOS Build Suite & ComputeSDK Structure
 
-iNIX publishes reproducible performance, storage I/O, compute, and reliability benchmarks aligned with the [ComputeSDK benchmark methodology](https://www.computesdk.com/methodology) and the open-source [`computesdk/benchmarks`](https://github.com/computesdk/benchmarks/tree/master) repository (branch `master`).
+iNIX publishes reproducible Apple/macOS/iOS build, compiler parity, storage I/O, compute, and reliability benchmarks aligned with the [ComputeSDK benchmark methodology](https://www.computesdk.com/methodology) and the open-source [`computesdk/benchmarks`](https://github.com/computesdk/benchmarks/tree/master) repository (branch `master`).
 
-Raw benchmark snapshots live beside this document in [`docs/benchmarks/inix-computesdk-latest.json`](benchmarks/inix-computesdk-latest.json) and conform to the unified `dynacom.benchmark.v1` JSON schema.
+Raw benchmark snapshots live beside this document in the unified `dynacom.benchmark.v1` JSON schema:
 
-## Methodology
+- Unified 17-suite snapshot: [`docs/benchmarks/inix-computesdk-latest.json`](benchmarks/inix-computesdk-latest.json)
+- Focused Apple/macOS/iOS platforms snapshot (9 Apple suites + platform matrix): [`docs/benchmarks/inix-apple-platforms-latest.json`](benchmarks/inix-apple-platforms-latest.json)
 
-iNIX adopts the four ComputeSDK benchmark principles:
+## Headline Results (`2027-01-02T13:25:36Z`, Commit `d146223a7cfe`, `git_dirty=false`)
 
-1. **One workload per target**: every Linux iNIX compiler runs the same Apple parity fixture as the verified Apple M3 Max Xcode 27.3 baseline ([`m3max-xcode27.3-baseline.json`](../apps/inix-parity-runner/Resources/fixtures/m3max-xcode27.3-baseline.json)).
-2. **Multi-sample cold and warm separation**: each measured suite runs `N=15` cold invocations and `N=15` warm invocations (after 3 unmeasured warmups for the warm series).
-   - **Cold Go, CLI, storage, and CPU runs**: freshly built binaries, fixtures, and payload files are flushed with `fsync` before eviction, and best-effort unprivileged `posix_fadvise(POSIX_FADV_DONTNEED)` page-cache advice is issued before every cold iteration. For `inix-fs-sequential-io`, `POSIX_FADV_DONTNEED` is issued twice per cold iteration: once before the full sequential read and again immediately before the 4x 64 KiB cold range reads (because the full read refills the page cache), with Linux `mincore(2)` page-residency verification recorded alongside kernel advice acceptance (`advice_accepted`, `advised_files_total`, `failed_files_total`, `mincore_resident_pages`). Note that `advice_accepted: true` means the kernel accepted the `POSIX_FADV_DONTNEED` advice call; actual page eviction on local storage is additionally checked via `mincore(2)` where available. Storage suites detect the mount filesystem type from `/proc/mounts` (recording `filesystem_type`, e.g. `xfs`) and mark cold runs unsupported/skipped if run on a memory-backed filesystem (`tmpfs`/`ramfs`).
-   - **Cold command spawn (`inix-compute-cmd-spawn`)**: `POSIX_FADV_DONTNEED` is advised on the fsynced `inix` binary before every individual cold spawn outside the timed window. Shared kernel and dynamic loader pages remain resident.
-   - **Cold Python compilers (`actool`, `momc`)**: best-effort `posix_fadvise(POSIX_FADV_DONTNEED)` is issued on the entry script, imported helper modules under `scripts/assets/` or `scripts/appletools/`, and fsynced fixtures. Each cold iteration also runs `python3 -B -X pycache_prefix=<empty-dir> -I` so Python compiles `.py` sources from scratch instead of loading pre-existing `__pycache__/*.pyc` bytecode. The Python interpreter binary and standard library are intentionally not evicted.
-   - **Warm storage writes**: warm iterations in `inix-fs-sequential-io` and `inix-fs-small-files` deliberately omit `fsync` (`warm_write_fsync: false`) to measure buffered page-cache throughput, while cold iterations call `fsync` (`warm_write_fsync: true`).
-3. **Outcome-weighted composite scoring with parity and integrity verification**: latency is never scored in isolation.
-   - **Compilers (`inix-compiler-*` and `inix-compute-concurrent-burst`)**: every iteration verifies parity against the Xcode 27.3 oracle: **5/6 byte-for-byte SHA-256** (`actool`, `coremlc`, `ibtool`, `metal`, `momc`); **`scntool` canonical-content SHA-256 match on the empty-scene fixture (`INIXSCN1`), not raw `.scn` bytes**.
-   - **Storage & CPU payload suites (`inix-fs-sequential-io`, `inix-fs-small-files`, `inix-compute-cpu-throughput`)**: every iteration verifies deterministic SHA-256 digests (`inix-fs-sequential-io` verifies the full 16 MiB payload and all 4x 64 KiB range reads outside the raw read timer; `inix-fs-small-files` hashes all 200 files outside the timed I/O phases and records the actual computed combined SHA-256 digest; `inix-compute-cpu-throughput` verifies single-core SHA-256, zlib level-6 output, and all parallel worker digests).
-   - **CLI & command-spawn suites (`inix-cli-version`, `inix-cli-tool-help`, `inix-compute-cmd-spawn`)**: verified by exit code 0 and expected stdout output tokens (not SHA-256).
-   - Any non-zero exit, timeout, I/O error, output mismatch, or SHA-256 mismatch marks the iteration failed, excludes its duration from latency percentiles, and reduces the composite score proportionally.
-4. **Raw JSON committed without cherry-picking**: every iteration duration, phase breakdown, SHA-256 digest, provenance flag (`inix_bin_external`, `git_dirty`), and tail outlier stays in the published JSON snapshot.
+- **End-to-End Apple App & Mach-O Build (iNIX Linux vs GitHub macOS Xcode 26.6)**:
+  - **GitHub-Hosted `ubuntu-latest` (iNIX x86-64)**: build+sign median `352.320 ms` (**3.37x faster** than GitHub `macos-26-arm64` Xcode `1,185.595 ms`); build+sign+execute median `396.090 ms` (**3.06x faster**, ComputeSDK score **91.96/100** vs **74.00/100**).
+  - **GitHub-Hosted `ubuntu-24.04-arm` (iNIX ARM64, native `dxrun`)**: build+sign median `474.190 ms` (**2.50x faster**); build+sign+execute median `490.020 ms` (**2.48x faster**, score **90.11/100**); native ARM64 execute `15.831 ms` (**1.82x faster** than macOS loader `28.826 ms`).
+  - **iNIX Local Linux (`x86_64`)**: warm build+sign `594.203 ms` (**2.00x faster** than GitHub macOS Xcode; total `666.529 ms`, score **86.41/100**); cold clean build+sign `1,029.575 ms` (**1.15x faster** than warm GitHub macOS Xcode).
+  - **Apple `.app` Bundle Incremental Rebuild (single C edit)**: median `166.519 ms` (build+sign `94.811 ms`, score **96.63/100**) — **3.95x faster** than clean warm (`657.661 ms`) and **6.45x faster** than clean cold (`1,074.867 ms`).
+- **Apple Resource Compilers (6/6 Native Compilers, Parity-Verified)**:
+  - iNIX Local Linux (`x86_64`, N=15 warm): **3.87x–10.24x faster** than Apple M3 Max Xcode 27.3.
+  - GitHub-Hosted `ubuntu-latest` Public CI (N=5 warm): **7.72x–18.23x faster** than Apple M3 Max Xcode 27.3.
+- **macOS CI Platform Cost Savings (Published Rates, Retrieved `2027-01-02`)**:
+  - GitHub `ubuntu-latest` (`$6.00 / 1,000 mins`) vs GitHub `macos-latest` (`$62.00 / 1,000 mins`): **90.3% lower per-minute rate** (`10.33x`); `ubuntu-24.04-arm` (`$5.00 / 1,000 mins`) is **91.9% lower** (`12.40x`).
+  - GitHub `ubuntu-latest` vs Codemagic Mac mini M4 (`$114.00 / 1,000 mins`) and CircleCI `m4pro.medium` (`$120.00 / 1,000 mins`): **94.7%–95.0% lower per-minute rate** (`19.0x–20.0x`), with zero 24-hour Apple Dedicated Host lock-in.
+- **Reliability**: **415 / 415 (`100.0%`)** verified local runs across all 15 measured local suites (`0` failures, `0` parity mismatches).
 
-### Metric Directions
+## 1. End-to-End Apple App & Mach-O Build Pipeline (`inix-apple-app-e2e-build`, Ceiling `5,000 ms`)
 
-| Metric | Unit | Direction |
-| :--- | :--- | :--- |
-| Composite Score | `0-100` | Higher is better |
-| Latency (`p50`, `p95`, `p99`, `min`, `max`, `mean`) | `ms` | Lower is better |
-| Throughput | `MiB/s` (binary `1024^2 B/s`; decimal `MB/s` also recorded in JSON) or `ops/s` | Higher is better |
-| Success Rate | `%` (`0.0-1.0` in JSON) | Higher is better |
-| Speedup vs Apple M3 Max | `x` (`mac_ms / linux_p50_ms`) | Higher is better (`>= 1.00x` required by [PARITY-INVARIANT.md](PARITY-INVARIANT.md)) |
+Measures the identical multi-language Apple ARM64 workload (`scripts/benchmark/xcode-vs-inix/`, workload SHA-256 `ec55e090a4a4b641df08ef9eee9fb3ca4eb5cfe5b6aec78d3376b8e7734041bd`): C + Objective-C compile, Swift compile, Mach-O ARM64 link, `Assets.xcassets` to `Assets.car` resource compile, ad-hoc Mach-O `codesign` + strict verify, and ARM64 execution verifying pixel checksum `c39a48b70e223005` and `AccentColor #3366ccff`.
 
-### Composite Score Formula and Percentile Method Disclosures
+GitHub-hosted measurements come verbatim from live workflow run [52330388366](https://github.com/DynacomSolutions/iNIX/actions/runs/52330388366) (`benchmark-xcode-vs-inix.yml`, commit `bb8397b77ac7`, captured `2026-12-28T15:52:52Z`–`2026-12-28T15:52:54Z`, `N=5` clean builds after 1 warmup). Local Linux measurements ran on `2027-01-02T13:25:36Z` at commit `d146223a7cfe` (`N=5` cold + `N=5` warm).
 
-Each suite uses ComputeSDK's absolute latency-ceiling formula so scores do not shift when providers are added or removed:
+| Runner / Provider | Warmth | N | Pass | Clang (ms) | Swift (ms) | Link (ms) | Resources (ms) | Sign (ms) | Build+Sign (ms) | Execute (ms) | Total p50 (ms) | p95 (ms) | Score (0-100) | Build vs Xcode |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `github-ubuntu-latest-inix-x86_64` | warm | 5 | 100.0% | 37.586 | 229.249 | 7.648 | 41.726 | 36.539 | 352.320 | 43.761 | 396.090 | 411.459 | 91.96 | 3.37x |
+| `github-ubuntu-24.04-arm-inix-arm64` | warm | 5 | 100.0% | 36.629 | 328.425 | 7.297 | 67.140 | 36.188 | 474.190 | 15.831 | 490.020 | 500.846 | 90.11 | 2.50x |
+| `inix-local-linux-x86_64` | warm | 5 | 100.0% | 58.255 | 388.417 | 10.901 | 77.482 | 59.660 | 594.203 | 69.827 | 666.529 | 698.473 | 86.41 | 2.00x |
+| `inix-local-linux-x86_64` | cold | 5 | 100.0% | 137.950 | 400.907 | 49.356 | 222.478 | 221.083 | 1029.575 | 81.516 | 1112.873 | 1154.357 | 77.41 | 1.15x |
+| `github-macos-26-arm64-xcode` | warm | 5 | 100.0% | 72.944 | 496.450 | 100.208 | 463.851 | 35.222 | 1185.595 | 28.826 | 1212.991 | 1430.863 | 74.00 | 1.00x |
+
+### Apple `.app` Bundle Assembly & Incremental Rebuild (`inix-apple-app-bundle-pipeline`, Ceiling `5,000 ms`)
+
+Assembles a full `BenchmarkApp.app` bundle (`Contents/MacOS/BenchmarkApp`, `Contents/Info.plist`, `Contents/PkgInfo`, `Contents/Resources/Assets.car`), signs the Mach-O executable ad-hoc, verifies signature + `Assets.car` + bundle SHA-256, and executes the bundle binary under `dxrun`. Incremental rebuilds modify only `main.c` and reuse unchanged `pixel.o`, `palette.o`, `Assets.car`, `Info.plist`, and `PkgInfo`.
+
+| Mode | Provider | Warmth | N | Pass | Build+Bundle+Sign (ms) | Execute (ms) | Total p50 (ms) | p95 (ms) | Score (0-100) | Speedup |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| Incremental rebuild (1 C edit) | `inix-local-linux-x86_64:incremental` | warm | 5 | 100.0% | 94.811 | 72.697 | 166.519 | 171.813 | 96.63 | 3.95x vs warm / 6.45x vs cold |
+| Clean `.app` build | `inix-local-linux-x86_64` | warm | 5 | 100.0% | 583.759 | 70.855 | 657.661 | 669.031 | 86.76 | 1.00x clean warm |
+| Clean `.app` build | `inix-local-linux-x86_64` | cold | 5 | 100.0% | 991.993 | 77.259 | 1074.867 | 1115.027 | 78.18 | Cold `POSIX_FADV_DONTNEED` |
+
+## 2. Apple Resource Compilers (`category: "compilers"`, Ceiling `1,000 ms`, Multi-Provider)
+
+Every local iteration verifies parity against the Xcode 27.3 oracle (`5/6` byte-for-byte SHA-256; `scntool` canonical-content SHA-256 on the empty-scene fixture `INIXSCN1`, not raw `.scn` bytes).
+
+| Compiler | Provider | Warmth | N | Pass | p50 (ms) | p95 (ms) | p99 (ms) | Min (ms) | Max (ms) | Score (0-100) | vs M3 Max |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `actool` | `inix-linux-python` | warm | 15 | 100.0% | 75.900 | 77.218 | 77.218 | 72.088 | 77.218 | 92.36 | 3.87x |
+| `actool` | `inix-linux-python` | cold | 15 | 100.0% | 217.245 | 234.633 | 234.633 | 211.347 | 234.633 | 77.58 | 1.35x |
+| `actool` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 38.095 | n/a | n/a | n/a | n/a | 96.19 (median-only) | 7.72x |
+| `actool` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 293.955 | n/a | n/a | n/a | n/a | 70.60 (median-only) | 1.00x |
+| `coremlc` | `inix-linux-go` | warm | 15 | 100.0% | 4.061 | 4.804 | 4.804 | 3.676 | 4.804 | 99.56 | 10.24x |
+| `coremlc` | `inix-linux-go` | cold | 15 | 100.0% | 5.587 | 9.905 | 9.905 | 4.728 | 9.905 | 99.27 | 7.44x |
+| `coremlc` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 2.281 | n/a | n/a | n/a | n/a | 99.77 (median-only) | 18.23x |
+| `coremlc` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 41.576 | n/a | n/a | n/a | n/a | 95.84 (median-only) | 1.00x |
+| `ibtool` | `inix-linux-go` | warm | 15 | 100.0% | 4.000 | 5.080 | 5.080 | 3.625 | 5.080 | 99.56 | 4.75x |
+| `ibtool` | `inix-linux-go` | cold | 15 | 100.0% | 4.844 | 5.909 | 5.909 | 4.403 | 5.909 | 99.47 | 3.92x |
+| `ibtool` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 2.309 | n/a | n/a | n/a | n/a | 99.77 (median-only) | 8.22x |
+| `ibtool` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 18.983 | n/a | n/a | n/a | n/a | 98.10 (median-only) | 1.00x |
+| `metal` | `inix-linux-go` | warm | 15 | 100.0% | 5.224 | 5.723 | 5.723 | 4.842 | 5.723 | 99.46 | 8.67x |
+| `metal` | `inix-linux-go` | cold | 15 | 100.0% | 6.273 | 6.973 | 6.973 | 5.706 | 6.973 | 99.34 | 7.22x |
+| `metal` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 3.277 | n/a | n/a | n/a | n/a | 99.67 (median-only) | 13.82x |
+| `metal` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 45.301 | n/a | n/a | n/a | n/a | 95.47 (median-only) | 1.00x |
+| `momc` | `inix-linux-python` | warm | 15 | 100.0% | 76.281 | 83.445 | 83.445 | 72.855 | 83.445 | 92.09 | 5.17x |
+| `momc` | `inix-linux-python` | cold | 15 | 100.0% | 163.527 | 173.714 | 173.714 | 155.744 | 173.714 | 83.24 | 2.41x |
+| `momc` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 40.824 | n/a | n/a | n/a | n/a | 95.92 (median-only) | 9.66x |
+| `momc` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 394.334 | n/a | n/a | n/a | n/a | 60.57 (median-only) | 1.00x |
+| `scntool` | `inix-linux-go` | warm | 15 | 100.0% | 4.915 | 10.185 | 10.185 | 3.752 | 10.185 | 99.30 | 6.89x |
+| `scntool` | `inix-linux-go` | cold | 15 | 100.0% | 5.833 | 10.015 | 10.015 | 4.529 | 10.015 | 99.25 | 5.80x |
+| `scntool` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 2.236 | n/a | n/a | n/a | n/a | 99.78 (median-only) | 15.14x |
+| `scntool` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 33.859 | n/a | n/a | n/a | n/a | 96.61 (median-only) | 1.00x |
+
+## 3. iNIX Anywhere vs macOS CI Platform Cost & Spec Matrix (`2027-01-02`)
+
+**Honesty policy**: Platforms with live executed runs are tagged **`measured_live`** (exact run URL, commit SHA, capture timestamp, and raw timings). Platforms we did not execute on are tagged **`published_specs_and_pricing`** with verified official source URLs (retrieved `2027-01-02`) and explicit `latency_ms: null` (`n/a`) — latency is never invented for unmeasured platforms.
+
+| Platform / SKU | OS | iNIX? | Status | Hardware Specs | USD / min | USD / 1,000 mins | Minimum Commitment / Billing Notes | Official Source |
+| :--- | :--- | :--- | :--- | :--- | ---: | ---: | :--- | :--- |
+| Self-Hosted Linux (Runwarden Ref) | Linux | Yes | `measured_live` (runner ref) | 4 vCPU / 4.0 GiB Linux k3s pod | $0.0000 | $0.00 | No metered SaaS CI surcharge; cluster compute/power only | [docs/benchmarks.md](benchmarks.md) |
+| GitHub Actions `ubuntu-24.04-arm` | Linux | Yes | `measured_live` + Pricing | 2 vCPU ARM64, 7 GiB RAM | $0.0050 | $5.00 | Per-minute (rounded up/job); free on public repos | [GitHub Actions Pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) |
+| GitHub Actions `ubuntu-latest` | Linux | Yes | `measured_live` + Pricing | 2 vCPU x86_64, 7 GiB RAM | $0.0060 | $6.00 | Per-minute (rounded up/job); free on public repos | [GitHub Actions Pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) |
+| Bitrise `macOS Medium` | macOS | No | `published_specs_and_pricing` | M4 Medium (5 CPU, 6 GB) / M2 Pro Med (4 CPU, 6 GB) | $0.0072 | $7.20 | Published per-minute unit rate; Hobby free w/ PAYG cap, Starter $89–$99/mo | [Bitrise Pricing](https://bitrise.io/pricing) |
+| Apple Xcode Cloud (Tier 1) | macOS | No | `published_specs_and_pricing` | Apple-managed cloud macOS (specs unpublished) | $0.0083 | $8.33 | $49.99/mo for 100 hrs (+$99/yr Dev Program); 25 hrs free; no rollover | [Apple Xcode Cloud](https://developer.apple.com/xcode-cloud/) |
+| AWS EC2 `mac2.metal` | macOS | No | `published_specs_and_pricing` | Apple M1 (8-core, 16 GiB RAM, 10 Gbps) | $0.0108 | $10.83 | **24-hr min allocation ($15.60)**; $0.650/hr (~$475/mo continuous, EBS extra) | [AWS EC2 Mac](https://aws.amazon.com/ec2/instance-types/mac/) |
+| Bitrise `macOS 4Large` (M4 Pro) | macOS | No | `published_specs_and_pricing` | M4 Pro Large (7 CPU @ 4.52 GHz, 27 GB RAM) | $0.0144 | $14.40 | Published per-minute rate (4X Large $0.0293/min); Pro $200–$218/mo | [Bitrise Pricing](https://bitrise.io/pricing) |
+| AWS EC2 `mac2-m2.metal` | macOS | No | `published_specs_and_pricing` | Apple M2 (8-core, 24 GiB RAM, 10 Gbps) | $0.0146 | $14.63 | **24-hr min allocation ($21.07)**; $0.878/hr (~$641/mo continuous, EBS extra) | [AWS EC2 Mac](https://aws.amazon.com/ec2/instance-types/mac/) |
+| AWS EC2 `mac2-m2pro.metal` | macOS | No | `published_specs_and_pricing` | Apple M2 Pro (12-core, 32 GiB RAM, 10 Gbps) | $0.0260 | $26.00 | **24-hr min allocation ($37.44)**; $1.560/hr (~$1,139/mo continuous, EBS extra) | [AWS EC2 Mac](https://aws.amazon.com/ec2/instance-types/mac/) |
+| GitHub Actions `macos-latest` | macOS | No | `measured_live` + Pricing | 3–4 core Apple Silicon (M1/M2) or Intel, 7–14 GiB | $0.0620 | $62.00 | Per-minute (rounded up/job); free on public repos (10.33x `ubuntu-latest`) | [GitHub Actions Pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) |
+| GitHub Actions `macos_l` (12-core) | macOS | No | `published_specs_and_pricing` | 12-core Intel macOS larger runner, 30 GiB RAM | $0.0770 | $77.00 | Per-minute; no free tier for larger runners | [GitHub Actions Pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) |
+| Codemagic Mac mini M2 (PAYG) | macOS | No | `published_specs_and_pricing` | Apple M2 Mac mini (fixed unlimited $3,990/yr) | $0.0950 | $95.00 | PAYG per-minute (250 free M2 mins/mo); extra concurrency $49/mo | [Codemagic Pricing](https://codemagic.io/pricing/) |
+| GitHub Actions `macos_xl` (M2 Pro) | macOS | No | `published_specs_and_pricing` | 5-core Apple M2 Pro larger runner, 14 GiB RAM | $0.1020 | $102.00 | Per-minute; no free tier for larger runners (17.00x `ubuntu-latest`) | [GitHub Actions Pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) |
+| Codemagic Mac mini M4 (PAYG) | macOS | No | `published_specs_and_pricing` | Apple M4 Mac mini (fixed $5,400/yr; M4 Max $9,000/yr) | $0.1140 | $114.00 | PAYG per-minute; extra concurrency $49/mo (19.00x `ubuntu-latest`) | [Codemagic Pricing](https://codemagic.io/pricing/) |
+| CircleCI `m4pro.medium` | macOS | No | `published_specs_and_pricing` | Apple M4 Pro VM (6 vCPU @ 4.51 GHz, 28 GB RAM) | $0.1200 | $120.00 | 200 credits/min @ $0.0006/credit (30k free credits/mo, per-second billing) | [CircleCI Pricing](https://circleci.com/pricing/) |
+| CircleCI `m4pro.large` | macOS | No | `published_specs_and_pricing` | Apple M4 Pro VM (12 vCPU @ 4.51 GHz, 56 GB RAM) | $0.2400 | $240.00 | 400 credits/min @ $0.0006/credit (30k free credits/mo, per-second billing) | [CircleCI Pricing](https://circleci.com/pricing/) |
+
+## 4. Methodology & Scoring Disclosures
+
+Each suite uses ComputeSDK's absolute latency-ceiling formula so scores never shift when providers are added or removed:
 
 ```text
 score(v)        = max(0.0, 100.0 * (1.0 - v / ceiling_ms))
@@ -43,91 +112,47 @@ composite_score = round(timing_score * success_rate * 100.0) / 100.0
 
 - **Weights**: `60%` median (`p50`), `25%` `p95`, `15%` `p99`.
 - **Ceilings**:
-  - Local iNIX suites: `1000 ms` for `compilers`, `storage-cache`, `inix-compute-concurrent-burst`, `inix-compute-cpu-throughput`, and `inix-compiler-reliability`; `500 ms` for `inix-cli-version`, `inix-cli-tool-help`, and `inix-compute-cmd-spawn`.
-  - `inix-suite-reliability` rollup: `methodology.ceiling_ms` is `null` (`methodology.ceiling_mode: "mixed"`), and every individual row records its own `ceiling_ms` (`500.0` for `cli-version`, `cli-tool-help`, and `compute-cmd-spawn`; `1000.0` for all other suites) so every row's score recomputes cleanly from its declared `ceiling_ms`.
-  - Runwarden controlled execution suites: `5000 ms` for `runner-cpu-compute`; `15000 ms` for `runner-filesystem-io` and `runner-build-warm-cold` (cold and warm).
-  - Upstream ComputeSDK Sandbox TTI uses a `10000 ms` ceiling.
-- **Percentile method differences (explicit disclosure)**:
-  - **Local iNIX suites**: untrimmed nearest-rank percentiles (`ceil((p / 100) * N) - 1` clamped to `[0, N - 1]`; midpoint for median). Keeping all successful samples untrimmed preserves true tail outliers. At `N=15`, `p95` and `p99` both equal `max`. Pass `--samples 20` or `--samples 100` to separate `p95` from `p99`.
-  - **Runwarden controlled execution suites**: untrimmed linear-interpolated percentiles (`(p / 100) * (n - 1)`, R type 7 / `PERCENTILE.INC`).
-  - **Upstream ComputeSDK shared helper**: nearest-rank percentiles with 5% end-trimming on each end.
-- **Throughput units & read timing**: local storage and CPU suites report binary `MiB/s` (`1024^2` bytes/s) alongside decimal `MB/s` (`10^6` bytes/s) in JSON. In `inix-fs-sequential-io`, raw read I/O (`read_ms`) is timed separately from SHA-256 verification (`verify_ms`), so read throughput reflects storage I/O rather than hash CPU.
+  - `500 ms`: `inix-cli-version`, `inix-cli-tool-help`, `inix-compute-cmd-spawn`.
+  - `1,000 ms`: 6 Apple resource compilers, `inix-fs-sequential-io`, `inix-fs-small-files`, `inix-compute-concurrent-burst`, `inix-compute-cpu-throughput`, `inix-compiler-reliability`.
+  - `5,000 ms`: `inix-apple-app-e2e-build`, `inix-apple-app-bundle-pipeline`, Runwarden `runner-cpu-compute`.
+  - `15,000 ms`: Runwarden `runner-filesystem-io`, `runner-build-warm-cold`.
+  - `inix-suite-reliability` rollup: `methodology.ceiling_ms: null` (`ceiling_mode: "mixed"`), with every row carrying its source `ceiling_ms` (`500`, `1000`, or `5000`).
+- **Percentile methods**: Local iNIX and Apple E2E suites use untrimmed nearest-rank (`ceil((p/100)*N)-1`, midpoint for median). Runwarden uses untrimmed linear interpolation (R type 7 / `PERCENTILE.INC`). Upstream ComputeSDK's shared helper uses nearest-rank with 5% end-trimming.
+- **Cold cache separation**: Cold runs flush binaries/fixtures with `fsync`, advise unprivileged `posix_fadvise(POSIX_FADV_DONTNEED)` (verified with Linux `mincore(2)` on sequential I/O), and pass `python3 -B -X pycache_prefix=<empty-dir> -I` for Python tools. Warm storage writes omit `fsync` (`warm_write_fsync: false`).
+- **Multi-provider timestamps & median-only disclosures**:
+  - **iNIX Local Linux (`x86_64`)**: live capture `2027-01-02T13:25:36Z`, commit `d146223a7cfe`, `git_dirty=false`, `inix_bin_external=false`, Linux 7.2.15, AMD Ryzen Threadripper PRO 5995WX (128 logical CPUs), 251.5 GiB RAM, `xfs`, Go 1.27.5, Python 3.14.10.
+  - **GitHub Actions Run 52330388366 (E2E Xcode vs iNIX)**: `2026-12-28T15:52:52Z`–`15:52:54Z`, commit `bb8397b77ac7`, full `N=5` raw samples for `macos-26-arm64`, `ubuntu-latest`, and `ubuntu-24.04-arm`.
+  - **GitHub Actions Run 53188468551 (Public CI Compilers)**: `2027-01-01T19:34:13Z`, commit `3766dc293f1a`, 5-run warm medians (`min`/`max`/`mean`/`p95`/`p99` are `null`, rendered `n/a`, score labelled `median-only`).
+  - **Apple M3 Max (Xcode 27.3 `27C47`)**: checked-in 3-run warm medians ([`m3max-xcode27.3-baseline.json`](../apps/inix-parity-runner/Resources/fixtures/m3max-xcode27.3-baseline.json)), `captured_at: null` (capture date not recorded in baseline fixture), `median-only` (`n/a` tail stats); Mac `actool` also writes a partial `Info.plist`.
+  - **Runwarden Controlled Execution (4 vCPU / 4.0 GiB)**: `2027-01-02T10:45:42Z`, cgroup-verified Linux k3s runner pod (`dynacom.benchmark.v1`).
 
-### Multi-Provider Disclosures
+## 5. Local CLI, Storage I/O, Compute & Reliability Suites (415 / 415 Passed)
 
-- **iNIX on Linux (`x86_64`)**: live `N=15` cold + `N=15` warm runs captured on Linux 7.2.15 (`x86_64`, AMD Ryzen Threadripper PRO 5995WX 64-Cores, 128 logical CPUs, 251.5 GiB RAM, detected storage filesystem `xfs`, Go 1.27.5, Python 3.14.10) at commit `f2b13f0ab213` (`git_dirty=false`, `inix_bin_external=false`, captured `2027-01-02T12:40:43Z`).
-- **GitHub-Hosted `ubuntu-latest` (iNIX Public CI)**: verified 5-run warm median from live [Public CI run 53188468551](https://github.com/DynacomSolutions/iNIX/actions/runs/53188468551/job/164708075227) (`2027-01-01T19:34:13Z`, commit `3766dc293f1a`). Only the 5-run warm median was printed by the CI gate, so `p95`, `p99`, `min`, `max`, and `mean` are `null` in JSON (rendered as `n/a`) and its score is labelled `(median-only)`.
-- **Apple M3 Max (Xcode 27.3 `27C47`)**: checked-in 3-run warm median including `xcrun` invocation overhead ([`m3max-xcode27.3-baseline.json`](../apps/inix-parity-runner/Resources/fixtures/m3max-xcode27.3-baseline.json)). Capture date is not recorded in the baseline fixture (`captured_at: null`). Only the median was recorded (`p95`, `p99`, `min`, `max`, and `mean` are `null` in JSON, rendered as `n/a`, and score is `(median-only)`). Mac `actool` also writes a partial `Info.plist` whereas Linux `actool` does not.
-- **Runwarden Controlled Execution (4 vCPU / 4.0 GiB Runner Pod)**: controlled 4 vCPU / 4.0 GiB Linux k3s runner execution benchmark (`2027-01-02T10:45:42Z`, `dynacom.benchmark.v1`), using Runwarden's `5000 ms` (`runner-cpu-compute`) and `15000 ms` (`runner-filesystem-io`, `runner-build-warm-cold`) ceilings and untrimmed R type 7 linear-interpolated percentiles.
-- **ComputeSDK Public Provider Baselines**: published reference figures copied verbatim from [ComputeSDK `llms-full.txt`](https://www.computesdk.com/llms-full.txt) (generated `2027-01-02T09:13:05Z`, runs dated `2027-01-01` and `2027-01-02`) and [`computesdk/benchmarks`](https://github.com/computesdk/benchmarks/tree/master). These third-party numbers were measured by ComputeSDK on cloud sandbox and cloud object-storage workloads, not on our local host, and serve strictly as external context.
-
-## Verified Results Snapshot (15 Suites, 390 / 390 Local Runs Passed)
-
-Full raw data: [`docs/benchmarks/inix-computesdk-latest.json`](benchmarks/inix-computesdk-latest.json).
-
-### 1. Apple Resource Compilers (`category: "compilers"`, ceiling `1000 ms`, multi-provider)
-
-| Compiler | Provider | Warmth | N | Pass | p50 (ms) | p95 (ms) | p99 (ms) | Min (ms) | Max (ms) | Score (0-100) | vs M3 Max |
-| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `actool` | `inix-linux-python` | warm | 15 | 100.0% | 82.637 | 89.888 | 89.888 | 79.057 | 89.888 | 91.45 | 3.56x |
-| `actool` | `inix-linux-python` | cold | 15 | 100.0% | 248.998 | 278.748 | 278.748 | 229.876 | 278.748 | 73.91 | 1.18x |
-| `actool` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 38.095 | n/a | n/a | n/a | n/a | 96.19 (median-only) | 7.72x |
-| `actool` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 293.955 | n/a | n/a | n/a | n/a | 70.60 (median-only) | 1.00x |
-| `coremlc` | `inix-linux-go` | warm | 15 | 100.0% | 4.766 | 5.492 | 5.492 | 3.963 | 5.492 | 99.49 | 8.72x |
-| `coremlc` | `inix-linux-go` | cold | 15 | 100.0% | 6.532 | 12.667 | 12.667 | 5.484 | 12.667 | 99.10 | 6.36x |
-| `coremlc` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 2.281 | n/a | n/a | n/a | n/a | 99.77 (median-only) | 18.23x |
-| `coremlc` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 41.576 | n/a | n/a | n/a | n/a | 95.84 (median-only) | 1.00x |
-| `ibtool` | `inix-linux-go` | warm | 15 | 100.0% | 4.119 | 4.790 | 4.790 | 3.871 | 4.790 | 99.56 | 4.61x |
-| `ibtool` | `inix-linux-go` | cold | 15 | 100.0% | 6.066 | 6.798 | 6.798 | 4.894 | 6.798 | 99.36 | 3.13x |
-| `ibtool` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 2.309 | n/a | n/a | n/a | n/a | 99.77 (median-only) | 8.22x |
-| `ibtool` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 18.983 | n/a | n/a | n/a | n/a | 98.10 (median-only) | 1.00x |
-| `metal` | `inix-linux-go` | warm | 15 | 100.0% | 6.002 | 7.167 | 7.167 | 5.502 | 7.167 | 99.35 | 7.55x |
-| `metal` | `inix-linux-go` | cold | 15 | 100.0% | 8.000 | 13.320 | 13.320 | 6.796 | 13.320 | 98.99 | 5.66x |
-| `metal` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 3.277 | n/a | n/a | n/a | n/a | 99.67 (median-only) | 13.82x |
-| `metal` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 45.301 | n/a | n/a | n/a | n/a | 95.47 (median-only) | 1.00x |
-| `momc` | `inix-linux-python` | warm | 15 | 100.0% | 82.864 | 96.301 | 96.301 | 78.757 | 96.301 | 91.18 | 4.76x |
-| `momc` | `inix-linux-python` | cold | 15 | 100.0% | 181.444 | 192.692 | 192.692 | 172.604 | 192.692 | 81.41 | 2.17x |
-| `momc` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 40.824 | n/a | n/a | n/a | n/a | 95.92 (median-only) | 9.66x |
-| `momc` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 394.334 | n/a | n/a | n/a | n/a | 60.57 (median-only) | 1.00x |
-| `scntool` | `inix-linux-go` | warm | 15 | 100.0% | 5.546 | 6.064 | 6.064 | 4.992 | 6.064 | 99.42 | 6.11x |
-| `scntool` | `inix-linux-go` | cold | 15 | 100.0% | 6.100 | 11.626 | 11.626 | 5.270 | 11.626 | 99.17 | 5.55x |
-| `scntool` | `github-ubuntu-latest-ci` | warm | 5 | 100.0% | 2.236 | n/a | n/a | n/a | n/a | 99.78 (median-only) | 15.14x |
-| `scntool` | `apple-m3max-xcode27.3` | warm | 3 | 100.0% | 33.859 | n/a | n/a | n/a | n/a | 96.61 (median-only) | 1.00x |
-
-### 2. CLI Startup & Compute / Command Execution (`category: "ci-workloads"`)
+### CLI Startup & Compute / Command Execution (`category: "ci-workloads"`)
 
 | Suite | Provider | Warmth | Ceiling (ms) | N | Pass | p50 (ms) | p95 (ms) | Min (ms) | Max (ms) | Score (0-100) | Throughput / Notes |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
-| `inix-cli-version` | `inix-linux-go` | warm | 500 | 15 | 100.0% | 4.426 | 5.385 | 3.353 | 5.385 | 99.04 | `inix version --json` (exit code + output check) |
-| `inix-cli-version` | `inix-linux-go` | cold | 500 | 15 | 100.0% | 6.118 | 8.027 | 5.656 | 8.027 | 98.62 | `POSIX_FADV_DONTNEED` advised before each run |
-| `inix-cli-tool-help` | `inix-linux-go` | warm | 500 | 15 | 100.0% | 5.374 | 7.779 | 4.256 | 7.779 | 98.73 | `inix tool --help` (exit code + output check) |
-| `inix-cli-tool-help` | `inix-linux-go` | cold | 500 | 15 | 100.0% | 5.881 | 7.218 | 5.237 | 7.218 | 98.72 | `POSIX_FADV_DONTNEED` advised before each run |
-| `inix-compute-cmd-spawn` | `inix-linux-go` | warm | 500 | 15 | 100.0% | 40.429 | 44.787 | 36.708 | 44.787 | 91.57 | 247.35 cmds/s (10 spawns/iter, exit code + JSON check) |
-| `inix-compute-cmd-spawn` | `inix-linux-go` | cold | 500 | 15 | 100.0% | 55.400 | 75.461 | 49.212 | 75.461 | 87.32 | 180.51 cmds/s (`POSIX_FADV_DONTNEED` before every spawn) |
-| `inix-compute-concurrent-burst` | `inix-linux-mixed` | warm | 1000 | 15 | 100.0% | 85.007 | 88.006 | 82.827 | 88.006 | 91.38 | All 6 compilers in parallel + 6/6 SHA-256 parity |
-| `inix-compute-concurrent-burst` | `inix-linux-mixed` | cold | 1000 | 15 | 100.0% | 236.877 | 254.763 | 230.699 | 254.763 | 75.60 | Cold 6-compiler parallel burst + 6/6 SHA-256 parity |
-| `inix-compute-cpu-throughput` | `inix-linux-cpu` | warm | 1000 | 15 | 100.0% | 48.658 | 49.638 | 47.902 | 49.638 | 95.10 | 1,758.63 MiB/s 1T SHA-256, 194.23 MiB/s zlib, 13,358.38 MiB/s 8T SHA-256 |
-| `inix-compute-cpu-throughput` | `inix-linux-cpu` | cold | 1000 | 15 | 100.0% | 57.729 | 59.578 | 56.528 | 59.578 | 94.15 | Cold disk reload + 1,743.77 MiB/s 1T SHA-256, 192.48 MiB/s zlib, 12,976.48 MiB/s 8T |
+| `inix-cli-version` | `inix-linux-go` | warm | 500 | 15 | 100.0% | 3.883 | 4.253 | 3.421 | 4.253 | 99.19 | `inix version --json` (exit code + JSON check) |
+| `inix-cli-version` | `inix-linux-go` | cold | 500 | 15 | 100.0% | 5.168 | 5.828 | 3.970 | 5.828 | 98.91 | `POSIX_FADV_DONTNEED` advised before each run |
+| `inix-cli-tool-help` | `inix-linux-go` | warm | 500 | 15 | 100.0% | 4.051 | 5.561 | 3.613 | 5.561 | 99.07 | `inix tool --help` (exit code + output check) |
+| `inix-cli-tool-help` | `inix-linux-go` | cold | 500 | 15 | 100.0% | 4.791 | 6.297 | 4.429 | 6.297 | 98.92 | `POSIX_FADV_DONTNEED` advised before each run |
+| `inix-compute-cmd-spawn` | `inix-linux-go` | warm | 500 | 15 | 100.0% | 43.860 | 75.281 | 35.967 | 75.281 | 88.71 | 228.00 cmds/s (10 spawns/iter, exit code + JSON check) |
+| `inix-compute-cmd-spawn` | `inix-linux-go` | cold | 500 | 15 | 100.0% | 48.647 | 66.089 | 45.177 | 66.089 | 88.88 | 205.56 cmds/s (`POSIX_FADV_DONTNEED` before every spawn) |
+| `inix-compute-concurrent-burst` | `inix-linux-mixed` | warm | 1000 | 15 | 100.0% | 82.613 | 89.125 | 79.516 | 89.125 | 91.48 | All 6 compilers in parallel + 6/6 SHA-256 parity |
+| `inix-compute-concurrent-burst` | `inix-linux-mixed` | cold | 1000 | 15 | 100.0% | 226.605 | 241.988 | 215.779 | 241.988 | 76.72 | Cold 6-compiler parallel burst + 6/6 SHA-256 parity |
+| `inix-compute-cpu-throughput` | `inix-linux-cpu` | warm | 1000 | 15 | 100.0% | 46.194 | 47.181 | 45.604 | 47.181 | 95.34 | 1,835.28 MiB/s 1T SHA-256, 203.14 MiB/s zlib, 14,128.04 MiB/s 8T |
+| `inix-compute-cpu-throughput` | `inix-linux-cpu` | cold | 1000 | 15 | 100.0% | 56.178 | 72.663 | 55.078 | 72.663 | 93.72 | Cold disk reload + 1,829.83 MiB/s 1T SHA-256, 203.41 MiB/s zlib, 13,775.29 MiB/s 8T |
 
-### 3. Filesystem & Storage I/O (`category: "storage-cache"`, ceiling `1000 ms`, detected `xfs`)
-
-Notes: warm writes do **not** call `fsync` (`warm_write_fsync: false`); cold writes call `fsync`. In `inix-fs-sequential-io`, raw read I/O (`read_ms`) is timed separately from SHA-256 verification (`verify_ms`), and `POSIX_FADV_DONTNEED` is issued before both the full read and the 4x 64 KiB cold range reads (0 / 122,880 pages resident via `mincore(2)`). In this snapshot, warm `inix-fs-sequential-io` median (`50.192 ms`) was higher than cold (`33.923 ms`) because the first 10 warm samples took ~50 ms while the final 5 took ~12 ms due to concurrent host background I/O noise. In `inix-fs-small-files`, all 200 files are hashed outside the timed I/O phases and the actual computed combined SHA-256 digest is recorded.
+### Filesystem & Storage I/O (`category: "storage-cache"`, Ceiling `1,000 ms`, Detected `xfs`)
 
 | Suite | Provider | Warmth | N | Pass | p50 (ms) | p95 (ms) | Min (ms) | Max (ms) | Score (0-100) | Throughput / Notes |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
-| `inix-fs-sequential-io` | `inix-linux-fs` | warm | 15 | 100.0% | 50.192 | 58.235 | 11.689 | 58.235 | 94.66 | 16 MiB buffered write (no `fsync`) / read (raw read 1,552.80 MiB/s, write 408.14 MiB/s; SHA-256 timed separately) |
-| `inix-fs-sequential-io` | `inix-linux-fs` | cold | 15 | 100.0% | 33.923 | 60.763 | 29.283 | 60.763 | 95.53 | `fsync` + double `POSIX_FADV_DONTNEED` (0 resident pages via `mincore`; write 808.86 MiB/s, raw read 1,262.03 MiB/s) |
-| `inix-fs-small-files` | `inix-linux-fs` | warm | 15 | 100.0% | 20.031 | 21.447 | 18.776 | 21.447 | 97.94 | 200x4 KiB sequential create (no `fsync`) / stat / read / unlink (39,938.10 ops/s, all 200 files SHA-256 verified) |
-| `inix-fs-small-files` | `inix-linux-fs` | cold | 15 | 100.0% | 176.489 | 284.148 | 135.317 | 284.148 | 78.04 | Per-file `fsync` + `POSIX_FADV_DONTNEED` (4,532.86 ops/s, all 200 files SHA-256 verified) |
+| `inix-fs-sequential-io` | `inix-linux-fs` | warm | 15 | 100.0% | 11.188 | 11.471 | 10.654 | 11.471 | 98.87 | 16 MiB buffered write (8,134.21 MiB/s) / raw read (1,779.76 MiB/s; SHA-256 timed separately) |
+| `inix-fs-sequential-io` | `inix-linux-fs` | cold | 15 | 100.0% | 16.165 | 18.334 | 15.444 | 18.334 | 98.30 | `fsync` + double `POSIX_FADV_DONTNEED` (`mincore` verified; write 4,259.85 MiB/s, raw read 1,381.33 MiB/s) |
+| `inix-fs-small-files` | `inix-linux-fs` | warm | 15 | 100.0% | 17.258 | 17.874 | 15.933 | 17.874 | 98.25 | 200x4 KiB create/stat/read/unlink (46,355.31 ops/s, all 200 files SHA-256 verified) |
+| `inix-fs-small-files` | `inix-linux-fs` | cold | 15 | 100.0% | 99.486 | 112.238 | 94.007 | 112.238 | 89.54 | Per-file `fsync` + `POSIX_FADV_DONTNEED` (8,041.33 ops/s, all 200 files SHA-256 verified) |
 
-### 4. Reliability & Consistency Rollups (`category: "reliability"`)
-
-- **`inix-compiler-reliability`** (ceiling `1000 ms`): `180 / 180` (`100.0%`) verified runs across all 6 Apple resource compilers (15 cold + 15 warm each; 5/6 byte-for-byte + `scntool` canonical-content `INIXSCN1`).
-- **`inix-suite-reliability`** (ceiling `mixed`, with per-row `ceiling_ms` of `500 ms` for CLI/spawn rows and `1000 ms` for all other rows): `390 / 390` (`100.0%`) verified runs across all 13 local measured suites (6 compilers, 2 CLI startup, 2 storage I/O, 3 compute/burst).
-
-### 5. Runwarden Controlled Execution Baselines (4 vCPU / 4.0 GiB Runner Pod)
-
-Measured inside a cgroup-verified 4 vCPU / 4.0 GiB Linux k3s runner pod (`2027-01-02T10:45:42Z`, `dynacom.benchmark.v1`, `60/25/15` weights). Runwarden computes untrimmed linear-interpolated percentiles (`(p/100)*(n-1)`, R type 7 / `PERCENTILE.INC`), whereas ComputeSDK's shared helper uses nearest-rank with 5% end-trimming and local iNIX suites use untrimmed nearest-rank.
+### Runwarden Controlled Execution Baselines (4 vCPU / 4.0 GiB Runner Pod)
 
 | Suite | Ceiling (ms) | N | Pass | p50 (ms) | p95 (ms) | p99 (ms) | Min (ms) | Max (ms) | Score (0-100) | Notes |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
@@ -136,92 +161,31 @@ Measured inside a cgroup-verified 4 vCPU / 4.0 GiB Linux k3s runner pod (`2027-0
 | `runner-build-warm-cold` (cold) | 15,000 | 5 | 100.0% | 318.553 | 334.6410 | 336.1578 | 316.432 | 336.537 | 97.83 | Cold build, archive/extract, and unittest |
 | `runner-build-warm-cold` (warm) | 15,000 | 5 | 100.0% | 12.662 | 12.8828 | 12.9102 | 12.183 | 12.917 | 99.91 | 25.16x speedup vs cold |
 
-### 6. ComputeSDK Public Provider Baselines (External Published Reference)
+### ComputeSDK Upstream Reference Classification (46 / 46 Tests, 100% Classified)
 
-Copied verbatim from [ComputeSDK `llms-full.txt`](https://www.computesdk.com/llms-full.txt) (generated `2027-01-02T09:13:05Z`). These are published third-party cloud sandbox and storage numbers measured by ComputeSDK on remote infrastructure, not on our local host.
+All 46 upstream `benchmarks/**/*.bench.ts` tests on [`github.com/computesdk/benchmarks`](https://github.com/computesdk/benchmarks/tree/master) (`master`, audited `2027-01-02`) are classified in [`docs/benchmarks/inix-computesdk-latest.json`](benchmarks/inix-computesdk-latest.json):
 
-| ComputeSDK Leaderboard | Last Run | Ranked | #1 Leader | #2 Provider | #3 Provider | Metric |
-| :--- | :--- | ---: | :--- | :--- | :--- | :--- |
-| Burst TTI (`sandbox-tti`) | 2027-01-01 | 54 | Kedge (20 ms) | Isorun (105 ms) | Promigence (189 ms) | Median TTI (ms, lower is better) |
-| DAX (`sandbox-dax`) | 2027-01-01 | 49 | Kedge (24.22 s) | Mosaic (29.48 s) | Promigence (31.09 s) | Median workload (s, lower is better) |
-| Sandbox CPU (`sandbox-cpu`) | 2027-01-02 | 61 | LithosAI (66.28) | Miosa (61.77) | Platinum (61.28) | Weekly score (0-100, higher is better) |
-| Sandbox CPU Burst (`sandbox-cpu-burst`) | 2027-01-02 | 61 | Kedge (89.79) | Miosa (77.54) | Freestyle (76.99) | Weekly score (0-100, higher is better) |
-| Sandbox FS I/O (`sandbox-fs-io`) | 2027-01-02 | 61 | Kedge (92.54) | Amber (82.62) | LithosAI (80.39) | Weekly score (0-100, higher is better) |
-| Sandbox Rootfs (`sandbox-rootfs`) | 2027-01-02 | 61 | Kedge (90.43) | Amber (84.88) | Isorun (84.83) | Weekly score (0-100, higher is better) |
-| Storage Upload 10 MB (`storage-lifecycle`) | 2027-01-01 | 9 | Azure Blob (134 ms) | Archil (287 ms) | Vercel Blob (356 ms) | Median upload (ms, lower is better) |
-| Storage Download 10 MB (`storage-lifecycle`) | 2027-01-01 | 9 | AWS S3 (127 ms) | Azure Blob (152 ms) | Tensorlake (163 ms) | Median download (ms, lower is better) |
-
-## ComputeSDK Upstream Benchmark Classification (100% Classified: 46 / 46 Tests)
-
-Every benchmark file under `benchmarks/**/*.bench.ts` in [`github.com/computesdk/benchmarks`](https://github.com/computesdk/benchmarks/tree/master) (branch `master`, audited `2027-01-02`) is classified honestly below into four distinct categories (all counts and percentages are computed dynamically from the inventory):
-
-- **2 / 46 (`4.35%`) `measured_equivalent`**: directly measures the equivalent workload
-- **12 / 46 (`26.09%`) `measured_partial_analogue`**: measures a related iNIX/CI analogue with documented scope differences (**14 / 46 = `30.43%` measured in total**, alongside iNIX's 6 native Apple resource compilers)
-- **16 / 46 (`34.78%`) `runwarden_scope_not_measured`**: belongs to the runner/orchestration layer (CRIU, snapshot/restore, pause/resume, volume fork, fleet burst TTI, soak, etc.) and is **not currently measured** by any existing harness
-- **16 / 46 (`34.78%`) `non_applicable`**: cloud-sandbox browser, web-scraping, and third-party LLM gateway tests out of scope
-
-| # | Upstream File (`computesdk/benchmarks` `master`) | Category | Classification | Mapped Suite(s) | Rationale |
-| ---: | :--- | :--- | :--- | :--- | :--- |
-| 1 | `benchmarks/sandbox/dax.bench.ts` | Sandboxes (Public) | `measured_partial_analogue` | All 6 compilers + `inix-compute-concurrent-burst` + `runner-build-warm-cold` | Partial analogue: Apple resource builds and Runwarden cold/warm builds instead of remote JS/Bun clone+install+typecheck |
-| 2 | `benchmarks/sandbox/tti.bench.ts` | Sandboxes (Public) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: 100-sandbox concurrent burst provisioning to first command |
-| 3 | `benchmarks/stealth/sandbox/cpu.bench.ts` | Sandboxes (Stealth) | `measured_equivalent` | `inix-compute-cpu-throughput`, `runner-cpu-compute` | Directly measures single-core and multi-core SHA-256 + zlib compression |
-| 4 | `benchmarks/stealth/sandbox/sandbox-cpu-burst.bench.ts` | Sandboxes (Stealth) | `measured_partial_analogue` | `inix-compute-concurrent-burst`, `inix-compute-cpu-throughput`, `runner-cpu-compute` | Partial analogue: local parallel 6-compiler burst + 8T SHA-256 and 4 vCPU cgroup compute vs cloud sandbox throttling |
-| 5 | `benchmarks/stealth/sandbox/sandbox-fs-io.bench.ts` | Sandboxes (Stealth) | `measured_partial_analogue` | `inix-fs-sequential-io`, `inix-fs-small-files`, `runner-filesystem-io` | Partial analogue: upstream runs a SQLite suite (inserts, queries, transactions, concurrent reads); iNIX measures sequential I/O, fsync, cold eviction, and small-file churn without SQLite |
-| 6 | `benchmarks/stealth/sandbox/rootfs.bench.ts` | Sandboxes (Stealth) | `measured_equivalent` | `inix-fs-sequential-io`, `inix-fs-small-files`, `runner-filesystem-io` | Directly exercises workspace filesystem sequential throughput and small-file operations |
-| 7 | `benchmarks/stealth/sandbox/sandbox-fs-api.bench.ts` | Sandboxes (Stealth) | `measured_partial_analogue` | `inix-fs-small-files` | Partial analogue: local POSIX create/stat/read/unlink latency vs remote sandbox RPC filesystem API |
-| 8 | `benchmarks/stealth/sandbox/sandbox-reliability.bench.ts` | Sandboxes (Stealth) | `measured_partial_analogue` | `inix-compiler-reliability`, `inix-suite-reliability` | Partial analogue: upstream runs per-minute remote sandbox create/probe/destroy checks; iNIX rolls up pass rate, determinism, and SHA-256 parity/integrity across one local multi-sample run of all 13 suites |
-| 9 | `benchmarks/stealth/sandbox/sandbox-ci-capabilities.bench.ts` | Sandboxes (Stealth) | `measured_partial_analogue` | `inix-cli-version`, `inix-cli-tool-help`, `inix-compute-cmd-spawn` | Partial analogue: verifies iNIX CLI JSON readiness, tool help, and repeated subprocess execution vs broad cloud-sandbox package probes |
-| 10 | `benchmarks/stealth/sandbox/os-capabilities.bench.ts` | Sandboxes (Stealth) | `measured_partial_analogue` | `inix-compute-cmd-spawn`, `inix-fs-sequential-io` | Partial analogue: exercises Linux process spawning, POSIX fsync, posix_fadvise, and filesystem detection vs broad sandbox namespace/network probes |
-| 11 | `benchmarks/stealth/sandbox/oci-tti.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: OCI container image boot latency |
-| 12 | `benchmarks/stealth/sandbox/sandbox-burst-survival.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: fleet survival under admission burst load |
-| 13 | `benchmarks/stealth/sandbox/sandbox-burst-tti-1k.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: 1,000-sandbox scale-out burst TTI |
-| 14 | `benchmarks/stealth/sandbox/filesystem-snapshot.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: filesystem snapshot creation and restore |
-| 15 | `benchmarks/stealth/sandbox/sandbox-snapshot.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: whole-sandbox snapshot and restore |
-| 16 | `benchmarks/stealth/sandbox/sandbox-heavy-snapshot.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: large working-set snapshot and restore |
-| 17 | `benchmarks/stealth/sandbox/sandbox-snapshot-fanout.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: concurrent snapshot fanout cloning |
-| 18 | `benchmarks/stealth/sandbox/sandbox-pause-resume.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: stateful environment pause and resume |
-| 19 | `benchmarks/stealth/sandbox/sandbox-criu.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: Linux CRIU process checkpoint/restore |
-| 20 | `benchmarks/stealth/sandbox/sandbox-fidelity.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: process/filesystem fidelity across snapshot/restore |
-| 21 | `benchmarks/stealth/sandbox/sandbox-soak.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: multi-hour synthetic soak testing |
-| 22 | `benchmarks/stealth/sandbox/volumes.bench.ts` | Sandboxes (Stealth) | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: cross-sandbox persistent volume detach/reattach |
-| 23 | `benchmarks/storage/storage.bench.ts` | Storage | `measured_partial_analogue` | `inix-fs-sequential-io`, `runner-filesystem-io` | Partial analogue: upstream measures cloud object-storage upload/download/delete via provider SDK; iNIX measures local filesystem write, fsync, read, SHA-256 verify, and unlink |
-| 24 | `benchmarks/stealth/storage/storage-cold-start.bench.ts` | Storage | `measured_partial_analogue` | `inix-fs-sequential-io` | Partial analogue: upstream measures first remote object-storage request (DNS/TCP/TLS/auth); iNIX measures cold local read after fsync + POSIX_FADV_DONTNEED (mincore verified) |
-| 25 | `benchmarks/stealth/storage/storage-concurrency.bench.ts` | Storage | `measured_partial_analogue` | `inix-compute-concurrent-burst` | Partial analogue: concurrent multi-process workspace I/O across 6 parallel compilers (`inix-fs-small-files` runs sequentially and is excluded here) |
-| 26 | `benchmarks/stealth/storage/storage-range-reads.bench.ts` | Storage | `measured_partial_analogue` | `inix-fs-sequential-io` | Partial analogue: upstream runs 200 random reads per cell on a 1 GiB remote object at concurrency 1 and 16; iNIX runs 4x 64 KiB fixed reads on a local 16 MiB file with fresh eviction before cold range reads |
-| 27 | `benchmarks/storage/snapshot-fork.bench.ts` | Storage | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: copy-on-write volume snapshot/fork |
-| 28 | `benchmarks/stealth/composite/provider-weekly-composite.bench.ts` | Reliability & Composite | `measured_partial_analogue` | `inix-suite-reliability` | Partial analogue: single-run cross-suite reliability and composite rollup across all 13 local suites vs multi-day cloud composite |
-| 29 | `benchmarks/reliability/sandbox-opencode.bench.ts` | Reliability & Composite | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: multi-turn coding-agent execution inside remote sandboxes |
-| 30 | `benchmarks/stealth/cloud-computer/cloud-computer-persistence.bench.ts` | Cloud Computer | `runwarden_scope_not_measured` | None | Runner/orchestration scope, not currently measured: multi-hour cloud desktop persistence across idle/reattach |
-| 31 | `benchmarks/browser/browser.bench.ts` | Browsers & Web Data | `non_applicable` | None | Cloud headless browser CDP session lifecycle |
-| 32 | `benchmarks/browser/browser-throughput.bench.ts` | Browsers & Web Data | `non_applicable` | None | Cloud browser sequential Wikipedia DOM actions/s |
-| 33 | `benchmarks/browser/browser-concurrent.bench.ts` | Browsers & Web Data | `non_applicable` | None | Public wrapper for cloud browser concurrency |
-| 34 | `benchmarks/stealth/browser/browser-concurrency.bench.ts` | Browsers & Web Data | `non_applicable` | None | Concurrent remote cloud browser fleet capacity |
-| 35 | `benchmarks/stealth/browser/browser-playwright-readiness.bench.ts` | Browsers & Web Data | `non_applicable` | None | Managed Playwright browser provision readiness |
-| 36 | `benchmarks/stealth/browser/browser-playwright-throughput.bench.ts` | Browsers & Web Data | `non_applicable` | None | Managed Playwright sequential web navigation actions/s |
-| 37 | `benchmarks/stealth/browser/file-transfer.bench.ts` | Browsers & Web Data | `non_applicable` | None | Remote CDP browser upload/download transfers |
-| 38 | `benchmarks/stealth/browser/idle-resume.bench.ts` | Browsers & Web Data | `non_applicable` | None | Cloud browser idle suspend and reconnect |
-| 39 | `benchmarks/stealth/browser/protected-sites.bench.ts` | Browsers & Web Data | `non_applicable` | None | Stealth browser anti-bot evasion on protected sites |
-| 40 | `benchmarks/stealth/browser/session-persistence.bench.ts` | Browsers & Web Data | `non_applicable` | None | Cloud browser cookie/localStorage persistence |
-| 41 | `benchmarks/stealth/web-data/web-data-scrape.bench.ts` | Browsers & Web Data | `non_applicable` | None | Managed URL-to-markdown web scraping APIs |
-| 42 | `benchmarks/ai-gateway/ai-gateway.bench.ts` | AI Gateway | `non_applicable` | None | Third-party LLM gateway API latency (Anthropic) |
-| 43 | `benchmarks/ai-gateway/ai-gateway-openai.bench.ts` | AI Gateway | `non_applicable` | None | Third-party LLM gateway API latency (OpenAI) |
-| 44 | `benchmarks/ai-gateway/ai-gateway-gemini.bench.ts` | AI Gateway | `non_applicable` | None | Third-party LLM gateway API latency (Gemini) |
-| 45 | `benchmarks/ai-gateway/ai-gateway-kimi.bench.ts` | AI Gateway | `non_applicable` | None | Third-party LLM gateway API latency (Kimi) |
-| 46 | `benchmarks/ai-gateway/ai-gateway-model-index.bench.ts` | AI Gateway | `non_applicable` | None | Third-party LLM gateway model/pricing catalogue scrape |
+- **2 / 46 (`4.35%`) `measured_equivalent`**: `cpu.bench.ts`, `rootfs.bench.ts`
+- **12 / 46 (`26.09%`) `measured_partial_analogue`**: `dax`, `sandbox-cpu-burst`, `sandbox-fs-io`, `sandbox-fs-api`, `sandbox-reliability`, `sandbox-ci-capabilities`, `os-capabilities`, `storage`, `storage-cold-start`, `storage-concurrency`, `storage-range-reads`, `provider-weekly-composite`
+- **16 / 46 (`34.78%`) `runwarden_scope_not_measured`**: runner/orchestration lifecycle tests (CRIU, snapshots, pause/resume, volume fork, fleet burst TTI, soak) not currently measured
+- **16 / 46 (`34.78%`) `non_applicable`**: cloud headless browser, web scraping, and third-party LLM gateway benchmarks
 
 ## Reproducing Locally
 
-Run the offline self-test suite (validates percentiles, composite scoring, score recomputation across all suites including Runwarden and mixed-ceiling reliability rows, failure accounting, cold/warm separation, storage I/O double eviction + `tmpfs` guard, small-file non-zero corruption detection, `cmd-spawn`, concurrent 6-compiler burst, CPU throughput, path sanitisation, 46/46 4-tier classification, multi-provider attribution, `dynacom.benchmark.v1` schema conformance, checked-in oracle manifests, and the checked-in JSON snapshot):
+Run offline self-tests (validates ComputeSDK scoring, score recomputation across all suites, Runwarden & mixed-ceiling reliability rows, run `52330388366` raw samples, `platform_comparisons` honesty & pricing math, 46/46 classification, and checked-in JSON snapshots):
 
 ```sh
 python3 -I scripts/bench/computesdk_bench.py --self-test
+python3 -I scripts/bench/apple_platform_bench.py --self-test
+python3 -I scripts/benchmark/xcode-vs-inix/selftest.py
 ```
 
-Run the full 15-suite benchmark against `inix` built from `HEAD` and write a fresh JSON snapshot:
+Run the unified 17-suite benchmark against `inix` built from `HEAD` (pass `--toolchain-dir <dir>` if Swift/clang/QEMU are staged outside `PATH`, or `--skip-local-apple-e2e` to include verified CI run `52330388366` without running local Swift builds):
 
 ```sh
 python3 -I scripts/bench/computesdk_bench.py \
   --samples 15 \
+  --apple-e2e-samples 5 \
   --output docs/benchmarks/inix-computesdk-latest.json
 ```
 
@@ -230,5 +194,3 @@ Run the M3 Max Xcode 27.3 CI parity and `>= 1.0x` performance gate:
 ```sh
 python3 -I scripts/ci/verify_m3max_oracle_parity.py --samples 5 --perf-gate
 ```
-
-For end-to-end ARM64 C/Objective-C/Swift build, signing, and execution comparisons across macOS Xcode, Linux `x86_64`, and native Linux `arm64`, see [`scripts/benchmark/xcode-vs-inix/`](../scripts/benchmark/xcode-vs-inix/benchmark.py).
